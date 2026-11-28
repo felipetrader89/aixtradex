@@ -28,7 +28,7 @@ export default async function IntelligencePage({ params }: Props) {
   const base = `/${locale}/account/accounts/${login}`;
   return (
     <div className="flex flex-col gap-5">
-      <PortalHeader title={`${t("title")} · ${login}`} intro={t("intro")}>
+      <PortalHeader icon="intel" title={`${t("title")} · ${login}`} intro={t("intro")}>
         <NextLink href={`/${locale}/account/accounts`} className="text-sm font-semibold text-brand-accent hover:underline">
           ← {tr("back")}
         </NextLink>

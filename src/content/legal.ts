@@ -75,7 +75,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "7. Requisitos",
           p: [
-            "MetaTrader 4 (o MT5 ainda não é suportado), conta Raw, Zero ou ECN, spread de até 10 pts no ouro e alavancagem 1:500 recomendada. Capital recomendado: US$500 no ouro e US$100 nos pares. O MT4 precisa ficar aberto, no seu computador ou numa VPS, com acesso à internet.",
+            "MetaTrader 4 (o MT5 ainda não é suportado), conta Raw, Zero ou ECN, spread de até 16 pts no ouro (limite só do ouro) e alavancagem 1:500 recomendada. Capital recomendado: US$500 no ouro e US$100 nos pares. O MT4 precisa ficar aberto, no seu computador ou numa VPS, com acesso à internet.",
           ],
         },
         {
@@ -269,7 +269,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "7. Requirements",
           p: [
-            "MetaTrader 4 (MT5 is not supported yet), a Raw, Zero or ECN account, spread of up to 10 pts on gold and 1:500 leverage recommended. Recommended capital: US$500 on gold and US$100 on currency pairs. MT4 must stay open, on your computer or a VPS, with internet access.",
+            "MetaTrader 4 (MT5 is not supported yet), a Raw, Zero or ECN account, spread of up to 16 pts on gold (gold-only limit) and 1:500 leverage recommended. Recommended capital: US$500 on gold and US$100 on currency pairs. MT4 must stay open, on your computer or a VPS, with internet access.",
           ],
         },
         {
@@ -463,7 +463,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "7. Requisitos",
           p: [
-            "MetaTrader 4 (MT5 todavía no es compatible), cuenta Raw, Zero o ECN, spread de hasta 10 pts en el oro y apalancamiento 1:500 recomendado. Capital recomendado: US$500 en el oro y US$100 en los pares. MT4 debe quedar abierto, en tu computadora o en un VPS, con acceso a internet.",
+            "MetaTrader 4 (MT5 todavía no es compatible), cuenta Raw, Zero o ECN, spread de hasta 16 pts en el oro (límite solo del oro) y apalancamiento 1:500 recomendado. Capital recomendado: US$500 en el oro y US$100 en los pares. MT4 debe quedar abierto, en tu computadora o en un VPS, con acceso a internet.",
           ],
         },
         {

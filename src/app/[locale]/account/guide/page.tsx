@@ -6,6 +6,9 @@ import { licenseServerUrl, siteConfig } from "@/lib/site-config";
 
 type Props = { params: Promise<{ locale: string }> };
 
+// Calendário de notícias que o filtro do robô baixa (o mesmo endereço do AiXTradeX_NewsFilter.mqh).
+const NEWS_URL = "https://nfs.faireconomy.media";
+
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Portal" });
@@ -18,13 +21,13 @@ export default async function GuidePage({ params }: Props) {
   await requireCustomer(locale);
   const t = await getTranslations("Account");
   const tPay = await getTranslations("Payment");
-  const steps = t.raw("guide.steps") as { title: string; body: string; url?: boolean }[];
+  const steps = t.raw("guide.steps") as { title: string; body: string; url?: boolean; news?: boolean }[];
   const statuses = t.raw("guide.statuses") as { code: string; meaning: string }[];
   const tips = t.raw("guide.tips") as string[];
 
   return (
     <div className="flex flex-col gap-5">
-      <PortalHeader title={t("guide.title")} intro={t("guide.intro")} />
+      <PortalHeader icon="guide" title={t("guide.title")} intro={t("guide.intro")} />
       <Card>
         <ol className="flex flex-col gap-5">
           {steps.map((step, i) => (
@@ -35,10 +38,10 @@ export default async function GuidePage({ params }: Props) {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-brand-ink">{step.title}</p>
                 <p className="mt-1 text-sm leading-relaxed text-brand-ink-dim">{step.body}</p>
-                {step.url && (
+                {(step.url || step.news) && (
                   <div className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-brand-bg px-3 py-2">
-                    <code className="break-all font-mono text-sm text-brand-accent">{licenseServerUrl}</code>
-                    <CopyButton value={licenseServerUrl} label={tPay("copy")} copiedLabel={tPay("copied")} />
+                    <code className="break-all font-mono text-sm text-brand-accent">{step.news ? NEWS_URL : licenseServerUrl}</code>
+                    <CopyButton value={step.news ? NEWS_URL : licenseServerUrl} label={tPay("copy")} copiedLabel={tPay("copied")} />
                   </div>
                 )}
               </div>

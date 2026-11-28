@@ -1,15 +1,24 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { AccountStats } from "@/lib/db/schema";
 import type { AccountLiveState } from "@/lib/account-stats";
+import { PanelIconSvg, type PanelIcon } from "@/components/panel/PanelShell";
 
 // Peças visuais da área do cliente (server components).
 
-export function PortalHeader({ title, intro, children }: { title: string; intro?: string; children?: React.ReactNode }) {
+// Título da página: ícone do menu antes do nome e o subtítulo ao lado (no celular, embaixo).
+export function PortalHeader({ title, intro, icon, children }: { title: string; intro?: string; icon?: PanelIcon; children?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold text-chrome sm:text-3xl">{title}</h1>
-        {intro && <p className="mt-1 max-w-2xl text-sm text-brand-ink-dim">{intro}</p>}
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="flex min-w-0 items-center gap-3.5">
+        {icon && (
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-brand-accent/30 bg-brand-accent/10 text-brand-accent shadow-[0_0_24px_rgba(51,214,160,0.15)]">
+            <PanelIconSvg name={icon} className="h-6 w-6" />
+          </span>
+        )}
+        <div className="flex min-w-0 flex-col gap-x-4 gap-y-0.5 md:flex-row md:items-center">
+          <h1 className="shrink-0 font-display text-2xl font-extrabold text-chrome sm:text-3xl">{title}</h1>
+          {intro && <p className="max-w-2xl text-sm text-brand-ink-dim md:border-l md:border-brand-hairline md:pl-4">{intro}</p>}
+        </div>
       </div>
       {children}
     </div>
@@ -74,6 +83,7 @@ export function AccountStatsCard({
   lastCheckAt,
   configureHref,
   configureLabel,
+  defaultOpen = false,
   children,
 }: {
   login: string;
@@ -83,6 +93,7 @@ export function AccountStatsCard({
   lastCheckAt?: Date | null;
   configureHref?: string;
   configureLabel?: string;
+  defaultOpen?: boolean;
   children?: React.ReactNode;
 }) {
   const t = useTranslations("Portal.stats");
@@ -91,30 +102,39 @@ export function AccountStatsCard({
   const when = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" });
   const cur = stats?.currency;
 
+  // Fechado: só a faixa da conta (corretora, número, servidor, alavancagem, licença | status, atualização, configurar).
+  // Clicar na faixa abre os números embaixo. Compacto pra quem tem várias contas.
   return (
-    <Card>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs text-brand-ink-dim">{stats?.company ?? t("brokerUnknown")}</p>
-          <p className="font-mono text-xl font-extrabold text-chrome">{login}</p>
-          <p className="mt-0.5 text-xs text-brand-ink-dim">
-            {[stats?.server, stats?.leverage ? `1:${stats.leverage}` : null, planLabel]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
+    <details open={defaultOpen} className="group panel-card rounded-2xl border border-brand-hairline bg-brand-surface/90 backdrop-blur-sm open:pb-5">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-2xl p-5 transition-colors hover:bg-brand-surface-2/40 [&::-webkit-details-marker]:hidden">
+        <div className="flex min-w-0 items-center gap-3">
+          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-brand-ink-dim transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+          <div className="min-w-0">
+            <p className="text-xs text-brand-ink-dim">{stats?.company ?? t("brokerUnknown")}</p>
+            <p className="font-mono text-xl font-extrabold text-chrome">{login}</p>
+            <p className="mt-0.5 text-xs text-brand-ink-dim">
+              {[stats?.server, stats?.leverage ? `1:${stats.leverage}` : null, planLabel]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
         </div>
         <div className="flex flex-col items-end gap-1">
           <StateBadge state={state} />
           {stats && <p className="text-[11px] text-brand-ink-dim">{t("updated", { time: when.format(stats.reportedAt) })}</p>}
           {configureHref && (
-            <a href={configureHref} className="mt-1 text-xs font-semibold text-brand-accent hover:underline">
-              ⚙ {configureLabel}
+            <a href={configureHref} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-accent hover:underline">
+              <PanelIconSvg name="settings" className="h-3.5 w-3.5" />
+              {configureLabel}
             </a>
           )}
         </div>
-      </div>
+      </summary>
+      <div className="px-5">
 
-      <p className="mt-3 text-xs text-brand-ink-dim">
+      <p className="text-xs text-brand-ink-dim">
         {state === "inactive"
           ? t("stateHint.inactive", { date: when.format(stats?.reportedAt ?? lastCheckAt ?? new Date()) })
           : t(`stateHint.${state}`)}
@@ -145,6 +165,7 @@ export function AccountStatsCard({
         </>
       )}
       {children}
-    </Card>
+      </div>
+    </details>
   );
 }

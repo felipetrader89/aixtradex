@@ -1,0 +1,1 @@
+ALTER TABLE "robot_plans" ADD COLUMN "symbols" jsonb DEFAULT '[]'::jsonb NOT NULL;

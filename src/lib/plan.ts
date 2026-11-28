@@ -29,7 +29,7 @@ import {
 } from "@/lib/plan-math";
 
 // Assistente "Comece em 5 passos" (Área do cliente → página inicial). Matemática em src/lib/plan-math.ts.
-//  1) conta (o robô precisa estar ligado)  2) modo automático ou manual  3) meta e limite de perda do dia (perfil ou %)
+//  1) pares que a IA vai ler, na conta escolhida no seletor do topo (o robô precisa estar ligado; fim de semana = só cripto)  2) modo automático ou manual  3) meta e limite de perda do dia (perfil ou %)
 //  4) leitura completa de 1 mês dos pares (no terminal do cliente)  5) revisar a chance de bater a meta e ativar.
 // Automático: o portal escolhe os pares e a combinação de cada um e divide a meta; todo dia útil refaz sozinho.
 // Manual: o cliente escolhe os pares e a meta de cada um; pode trocar a configuração de um par pela da IA.
@@ -114,12 +114,14 @@ export type PlanDraft = {
   goalPct: number;
   lossPct: number;
   pairGoals: Record<string, number>;
+  symbols?: string[]; // pares marcados no passo 1 (o automático lê só esses)
 };
 
 // Passo 4: guarda o que o cliente escolheu e pede as leituras.
 export async function analyzePlan(product: string, login: string, draft: PlanDraft, policy: RobotPolicy | null, by: string, noLimit = false) {
   const config = await getRobotConfig(product, login);
-  const symbols = draft.mode === "auto" ? await autoSymbols(product, login, config, policy) : Object.keys(draft.pairGoals);
+  const symbols =
+    draft.mode === "manual" ? Object.keys(draft.pairGoals) : draft.symbols?.length ? draft.symbols.slice(0, PLAN_MAX_PAIRS) : await autoSymbols(product, login, config, policy);
   if (!symbols.length) return { ok: false as const, error: "invalid" as const };
   const r = await startRun(product, login, symbols, config, policy, by, noLimit);
   if (!r.ok) return r;
@@ -129,6 +131,7 @@ export async function analyzePlan(product: string, login: string, draft: PlanDra
     goalPct: draft.goalPct.toFixed(2),
     lossPct: draft.lossPct.toFixed(2),
     pairGoals: draft.pairGoals,
+    symbols: draft.mode === "auto" ? symbols : [],
     useAi: [],
     status: "analyzing" as const,
     scanIds: r.ids,
@@ -287,7 +290,8 @@ export async function maybeAutoRun(product: string, login: string) {
   await updatePlan(product, login, { lastTryAt: now });
   const config = await getRobotConfig(product, login);
   const policy = config.admin ? null : await getRobotPolicy();
-  const symbols = await autoSymbols(product, login, config, policy);
+  const chosen = ((plan.symbols as string[] | null) ?? []).filter((s) => typeof s === "string");
+  const symbols = chosen.length ? chosen.slice(0, PLAN_MAX_PAIRS) : await autoSymbols(product, login, config, policy);
   if (!symbols.length) return;
   const r = await startRun(product, login, symbols, config, policy, BY_AUTO, true); // reanálise diária não conta no limite
   if (!r.ok) return; // ocupado (leitura pedida pelo cliente): tenta de novo em 10 min

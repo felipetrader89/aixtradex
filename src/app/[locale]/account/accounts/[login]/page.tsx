@@ -35,7 +35,7 @@ export default async function RobotSettingsPage({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <PortalHeader title={t("title", { login })} intro={t("intro")}>
+      <PortalHeader icon="settings" title={t("title", { login })} intro={t("intro")}>
         <NextLink href={`/${locale}/account/accounts`} className="text-sm font-semibold text-brand-accent hover:underline">
           ← {t("back")}
         </NextLink>

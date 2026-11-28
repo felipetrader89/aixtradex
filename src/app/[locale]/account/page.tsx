@@ -96,7 +96,7 @@ export default async function AccountOverview({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PortalHeader title={user.name ? t("overview.title", { name: user.name.split(" ")[0] }) : t("overview.titleNoName")} intro={t("overview.intro", { product: PRODUCT.name })} />
+      <PortalHeader icon="dashboard" title={t("overview.titleNoName")} intro={user.name ? `${t("overview.title", { name: user.name.split(" ")[0] })} ${t("overview.intro", { product: PRODUCT.name })}` : t("overview.intro", { product: PRODUCT.name })} />
 
       <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         {kpis.map((k) => (

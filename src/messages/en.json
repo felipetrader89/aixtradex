@@ -292,7 +292,7 @@
         "accountType": "Account type",
         "accountTypeValue": "Raw, Zero or ECN",
         "spread": "Maximum spread",
-        "spreadValue": "Up to 10 pts on gold",
+        "spreadValue": "Up to 16 pts on gold",
         "leverage": "Leverage",
         "leverageValue": "1:500",
         "deposit": "Recommended capital",
@@ -329,7 +329,7 @@
     "license": {
       "tag": "License - up to 2 accounts (monthly) or up to 5 accounts (lifetime)",
       "description": "You get Ai X PULSE RS and install it directly on your MT4 accounts, with no account management by me. The monthly license covers up to 2 MT4 accounts and the lifetime license up to 5. You enter each account number at purchase and, if needed, can correct it once in My Account.",
-      "requirementsNote": "Use a low-spread account (Raw, Zero or ECN) with a gold spread of up to 10 pts. In the 2024-2026 tests, higher costs cut the results sharply, so the system does not open trades when the spread is above the limit.",
+      "requirementsNote": "Use a low-spread account (Raw, Zero or ECN) with a gold spread of up to 16 pts. In the 2024-2026 tests, higher costs cut the results sharply, so the system does not open trades when the spread is above the limit. This limit is for gold, for better performance on it; it does not apply to the other pairs, which each have their own limit.",
       "oneMonth": {
         "label": "Monthly License",
         "price": "$99",
@@ -406,7 +406,7 @@
     },
     "brokers": {
       "title": "Partner brokers",
-      "body": "Ai X PULSE RS works at any MetaTrader 4 broker, on a low-spread account (Raw, Zero or ECN) with a gold spread of up to 10 pts. At the partner brokers below you get a license discount by opening an account through my link or switching your account's IB code to mine: $30 per month on the Monthly License and $50 on the Lifetime License. This is not investment advice.",
+      "body": "Ai X PULSE RS works at any MetaTrader 4 broker, on a low-spread account (Raw, Zero or ECN) with a gold spread of up to 16 pts. At the partner brokers below you get a license discount by opening an account through my link or switching your account's IB code to mine: $30 per month on the Monthly License and $50 on the Lifetime License. This is not investment advice.",
       "comingSoon": "More brokers coming soon"
     },
     "closing": {
@@ -480,7 +480,7 @@
       },
       {
         "q": "Which brokers are compatible?",
-        "a": "Any broker with MetaTrader 4, on a low-spread account (Raw, Zero or ECN) with a gold spread of up to 10 pts. If you open an account through my link (or switch the IB code to mine) at a partner broker - FPMarkets, Tickmill, Vantage or Exness - you get $30 off per month on the Monthly License or $50 off the Lifetime License."
+        "a": "Any broker with MetaTrader 4, on a low-spread account (Raw, Zero or ECN) with a gold spread of up to 16 pts. If you open an account through my link (or switch the IB code to mine) at a partner broker - FPMarkets, Tickmill, Vantage or Exness - you get $30 off per month on the Monthly License or $50 off the Lifetime License."
       },
       {
         "q": "Does it work on MT5?",
@@ -488,7 +488,7 @@
       },
       {
         "q": "How much do I need to start?",
-        "a": "Recommended capital: from US$500 for gold and from US$100 for currency pairs, on an MT4 account with 1:500 leverage - Raw, Zero or ECN account, with a gold spread of up to 10 points. With less than that, even the broker's minimum lot (0.01) may risk more than your chosen profile allows."
+        "a": "Recommended capital: from US$500 for gold and from US$100 for currency pairs, on an MT4 account with 1:500 leverage - Raw, Zero or ECN account, with a gold spread of up to 16 points. With less than that, even the broker's minimum lot (0.01) may risk more than your chosen profile allows."
       },
       {
         "q": "Do I need to keep my computer on?",
@@ -496,7 +496,7 @@
       },
       {
         "q": "What are the technical details?",
-        "a": "MetaTrader 4, Raw, Zero or ECN account, gold spread up to 10 pts, 1:500 leverage recommended. The system sits on the gold chart (XAU/USD) and trades gold and the pairs you choose (the major forex pairs or other assets from your broker). Portal settings are read every 30 seconds, and accounts send balance and results to the dashboard every 5 minutes. Available in English, Portuguese and Spanish."
+        "a": "MetaTrader 4, Raw, Zero or ECN account, gold spread up to 16 pts, 1:500 leverage recommended. The system sits on the gold chart (XAU/USD) and trades gold and the pairs you choose (the major forex pairs or other assets from your broker). Portal settings are read every 30 seconds, and accounts send balance and results to the dashboard every 5 minutes. Available in English, Portuguese and Spanish."
       },
       {
         "q": "Can I test before subscribing?",
@@ -637,7 +637,7 @@
       "accountType": "Account type",
       "accountTypeValue": "Raw, Zero or ECN",
       "spread": "Maximum spread",
-      "spreadValue": "Up to 10 pts on gold",
+      "spreadValue": "Up to 16 pts on gold",
       "operation": "Operation",
       "operationValue": "Automatic, with manual controls",
       "dashboard": "Dashboard",
@@ -766,7 +766,7 @@
         "title": "Create your MT4 account with these settings",
         "body": "At your broker, open a MetaTrader 4 account like this:",
         "bodyBroker": "In your {broker} client area, open a MetaTrader 4 account like this:",
-        "bodyPass": "Enter the MT4 account where you will test the robot. It can be real or demo, at any broker, on a Raw, Zero or ECN account with a gold spread of up to 10 pts.",
+        "bodyPass": "Enter the MT4 account where you will test the robot. It can be real or demo, at any broker, on a Raw, Zero or ECN account with a gold spread of up to 16 pts.",
         "platform": "Platform",
         "platformValue": "MetaTrader 4",
         "leverage": "Leverage",
@@ -925,6 +925,11 @@
           "url": true
         },
         {
+          "title": "Allow the news filter",
+          "body": "In the same WebRequest list (Tools > Options > Expert Advisors tab), also add the address below and click OK. The robot downloads the news calendar from there to pause entries before and after high-impact news. Without it, the news filter stays off without warning.",
+          "news": true
+        },
+        {
           "title": "Check your MT4 accounts",
           "body": "On the Licenses page you'll find the accounts you entered at checkout. If you left a slot empty, fill it in and click Save accounts. The Monthly License allows up to 2 accounts and the Lifetime up to 5."
         },
@@ -991,7 +996,7 @@
       "tipsTitle": "Tips",
       "tips": [
         "To trade 24 hours a day, use a VPS: the robot only works while MT4 is open.",
-        "Use a Raw, Zero or ECN account with a gold spread of up to 10 points.",
+        "Use a Raw, Zero or ECN account with a gold spread of up to 16 points. This limit is for gold, for better performance on it; it does not apply to the other pairs, which each have their own limit.",
         "If the license expires, the robot stays on the chart but stops trading, including managing open orders. It comes back by itself when the license is active again, so renew before it expires.",
         "Need to change an MT4 account? You can change it once on the Licenses page. After that, message me on Telegram.",
         "To see full week and month results on MT4 Accounts, set the Account History tab in MT4 to \"All History\" (right-click inside the tab)."
@@ -1036,7 +1041,7 @@
   "Portal": {
     "nav": {
       "start": "AI Assistant",
-      "overview": "Overview",
+      "overview": "Dashboard",
       "accounts": "MT4 Accounts",
       "licenses": "Licenses",
       "orders": "Orders",
@@ -1057,7 +1062,7 @@
     "signedInAs": "Signed in as",
     "overview": {
       "title": "Hi, {name}!",
-      "titleNoName": "Overview",
+      "titleNoName": "Dashboard",
       "intro": "Summary of your {product} licenses and MT4 accounts.",
       "kpis": {
         "activeLicenses": "Active licenses",
@@ -1746,7 +1751,8 @@
       "goal": "Daily goal",
       "params": "Settings and analysis",
       "analyze": "Analysis",
-      "review": "Activate"
+      "review": "Activate",
+      "pairs": "Pairs"
     },
     "account": {
       "title": "Which account will trade?",
@@ -1767,8 +1773,8 @@
       "auto": "Automatic",
       "manual": "Manual",
       "recommended": "Recommended",
-      "autoText": "The AI analyzes your broker terminal, picks the best pairs and the best combination for each one and splits your goal between them. Every weekday it runs the analysis again and adjusts by itself.",
-      "manualText": "You choose the pairs, the goal for each one and the robot settings. The AI shows the chance of hitting the goal and, if you want, swaps a pair's setup for its own."
+      "autoText": "The AI analyzes the pairs you selected, keeps the best ones and the best combination for each, and splits your goal between them. Every trading day it redoes the analysis of those pairs and adjusts on its own.",
+      "manualText": "You set the goal for each selected pair and the robot settings. The AI shows the chance of hitting the goal and, if you want, swaps a pair's settings for its own."
     },
     "profiles": {
       "conservative": "Conservative",
@@ -1915,6 +1921,24 @@
         "both": "Senior trader: both sides",
         "none": "Senior trader: stay out"
       }
+    },
+    "pairs": {
+      "title": "Which pairs should the AI analyze?",
+      "account": "Account",
+      "switchHint": "To use another account, switch it in the selector at the top of the page.",
+      "groupForex": "Gold and forex",
+      "groupCrypto": "Cryptocurrencies",
+      "groupOther": "Other broker assets",
+      "closedTag": "closed",
+      "count": "{n} of up to {max} pairs selected",
+      "none": "Select at least 1 pair.",
+      "weekendTitle": "It's the weekend: only cryptocurrencies are open.",
+      "weekendText": "Gold and forex close on Friday at 21:00 and reopen on Sunday at 22:00 (UTC). That's why only the cryptos are selected: the AI analyzes them and the robot can trade them today. Check the selection and confirm below.",
+      "weekendAll": "You are preparing the gold and forex pairs: the analysis uses past data, and the robot only trades them when the market opens on Sunday at 22:00 (UTC).",
+      "weekendPrepare": "I'd rather prepare gold and forex for Monday",
+      "weekendCrypto": "Go back to analyzing only the cryptos",
+      "weekendNoCrypto": "It's the weekend and this account has no cryptocurrencies at the broker. The analysis works on past data, and the robot starts trading when the market opens on Sunday at 22:00 (UTC).",
+      "okCrypto": "OK, analyze the cryptos"
     }
   },
   "Tools": {

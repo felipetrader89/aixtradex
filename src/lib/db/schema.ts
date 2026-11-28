@@ -403,6 +403,7 @@ export const robotPlans = pgTable(
     lossPct: numeric("loss_pct", { precision: 5, scale: 2 }).notNull(),
     pairGoals: jsonb("pair_goals").notNull().default({}), // { XAUUSD: 3, EURUSD: 1, ... }
     useAi: jsonb("use_ai").notNull().default([]), // manual: pares em que o cliente escolheu a combinação da IA
+    symbols: jsonb("symbols").notNull().default([]), // 2026-11-28: pares que o cliente marcou no passo 1 (vazio = os de sempre)
     status: text("status", { enum: ["draft", "analyzing", "ready", "active"] }).notNull().default("draft"),
     scanIds: jsonb("scan_ids").notNull().default([]),
     pendingApply: boolean("pending_apply").notNull().default(false),

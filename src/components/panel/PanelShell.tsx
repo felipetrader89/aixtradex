@@ -86,6 +86,33 @@ function NavLink({ item, active, compact }: { item: PanelNavItem; active: boolea
   );
 }
 
+// Item do menu no celular: ícone em cima, nome embaixo (cabe em 3 colunas).
+function NavTile({ item, active }: { item: PanelNavItem; active: boolean }) {
+  const cls = `panel-nav-item relative flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center text-[11px] leading-tight transition-colors ${
+    active
+      ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent"
+      : "border-brand-hairline bg-brand-surface-2/60 text-brand-ink-dim hover:text-brand-ink"
+  }`;
+  const content = (
+    <>
+      <PanelIconSvg name={item.icon} className="h-5 w-5" />
+      <span>{item.label}</span>
+      {item.count ? (
+        <span className="badge-pop absolute right-1.5 top-1.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span>
+      ) : null}
+    </>
+  );
+  return item.external ? (
+    <a href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>
+      {content}
+    </a>
+  ) : (
+    <Link href={item.href} className={cls} aria-current={active ? "page" : undefined}>
+      {content}
+    </Link>
+  );
+}
+
 function PositionSwitch({
   position,
   onChange,
@@ -187,8 +214,8 @@ export function PanelShell({
   return (
     <div className="min-h-screen">
       <div className="panel-bg" aria-hidden />
-      {/* Celular/tablet: barra fixa no topo com o menu rolando de lado. */}
-      <header className="sticky top-0 z-50 border-b border-brand-hairline bg-brand-bg/95 px-4 pt-3 backdrop-blur lg:hidden">
+      {/* Celular/tablet: todos os itens do menu à vista, numa grade de ícones (antes rolava de lado e escondia metade). */}
+      <header className="relative z-50 border-b border-brand-hairline bg-brand-bg/95 px-4 pt-3 backdrop-blur lg:hidden">
         <div className="mb-2 flex items-center justify-between gap-3">
           {brand}
           <div className="flex items-center gap-3">
@@ -197,9 +224,9 @@ export function PanelShell({
           </div>
         </div>
         {account && <div className="mb-2 flex justify-end">{account}</div>}
-        <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+        <nav className="grid grid-cols-3 gap-1.5 pb-3 sm:grid-cols-5">
           {items.map((item) => (
-            <NavLink key={item.href} item={item} active={isActive(item)} compact />
+            <NavTile key={item.href} item={item} active={isActive(item)} />
           ))}
         </nav>
       </header>

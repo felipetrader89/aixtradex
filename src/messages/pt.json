@@ -292,7 +292,7 @@
         "accountType": "Tipo de conta",
         "accountTypeValue": "Raw, Zero ou ECN",
         "spread": "Spread máximo",
-        "spreadValue": "Até 10 pts no ouro",
+        "spreadValue": "Até 16 pts no ouro",
         "leverage": "Alavancagem",
         "leverageValue": "1:500",
         "deposit": "Capital recomendado",
@@ -329,7 +329,7 @@
     "license": {
       "tag": "Licença - até 2 contas (mensal) ou até 5 contas (vitalícia)",
       "description": "Você recebe o Ai X PULSE RS e instala direto nas suas contas MT4, sem que eu faça a gestão. A licença mensal libera até 2 contas MT4 e a vitalícia até 5. Você informa o número de cada conta na compra e, se precisar, pode corrigir 1 vez em Minha Conta.",
-      "requirementsNote": "Use uma conta de spread baixo (Raw, Zero ou ECN), com spread de até 10 pts no ouro. Nos testes de 2024 a 2026, com custo maior o resultado cai muito. Por isso o sistema não abre operação quando o spread passa do limite.",
+      "requirementsNote": "Use uma conta de spread baixo (Raw, Zero ou ECN), com spread de até 16 pts no ouro. Nos testes de 2024 a 2026, com custo maior o resultado cai muito. Por isso o sistema não abre operação quando o spread passa do limite. Esse limite é pro ouro, pra um melhor desempenho nele; não vale pros outros pares, que têm o limite próprio de cada um.",
       "oneMonth": {
         "label": "Licença Mensal",
         "price": "$99",
@@ -406,7 +406,7 @@
     },
     "brokers": {
       "title": "Corretoras parceiras",
-      "body": "O Ai X PULSE RS funciona em qualquer corretora com MetaTrader 4, numa conta de spread baixo (Raw, Zero ou ECN), com spread de até 10 pts no ouro. Nas corretoras parceiras abaixo você ganha desconto na licença, abrindo conta pelo meu link ou mudando o Código IB da sua conta pro meu: $30 por mês na Licença Mensal e $50 na Vitalícia. Isso não é indicação de investimento.",
+      "body": "O Ai X PULSE RS funciona em qualquer corretora com MetaTrader 4, numa conta de spread baixo (Raw, Zero ou ECN), com spread de até 16 pts no ouro. Nas corretoras parceiras abaixo você ganha desconto na licença, abrindo conta pelo meu link ou mudando o Código IB da sua conta pro meu: $30 por mês na Licença Mensal e $50 na Vitalícia. Isso não é indicação de investimento.",
       "comingSoon": "Mais corretoras em breve"
     },
     "closing": {
@@ -480,7 +480,7 @@
       },
       {
         "q": "Quais corretoras são compatíveis?",
-        "a": "Qualquer corretora com MetaTrader 4, numa conta de spread baixo (Raw, Zero ou ECN), com spread de até 10 pts no ouro. Se você abrir conta pelo meu link (ou mudar o Código IB pro meu) numa corretora parceira - FPMarkets, Tickmill, Vantage ou Exness - ganha $30 de desconto por mês na Licença Mensal ou $50 na Vitalícia."
+        "a": "Qualquer corretora com MetaTrader 4, numa conta de spread baixo (Raw, Zero ou ECN), com spread de até 16 pts no ouro. Se você abrir conta pelo meu link (ou mudar o Código IB pro meu) numa corretora parceira - FPMarkets, Tickmill, Vantage ou Exness - ganha $30 de desconto por mês na Licença Mensal ou $50 na Vitalícia."
       },
       {
         "q": "Funciona no MT5?",
@@ -488,7 +488,7 @@
       },
       {
         "q": "Quanto preciso pra começar?",
-        "a": "Capital recomendado: a partir de US$ 500 no ouro e a partir de US$ 100 nos pares de moedas, numa conta MT4 com alavancagem 1:500 - conta Raw, Zero ou ECN, com spread de até 10 pts no ouro. Com menos que isso, até o lote mínimo da corretora (0,01) pode arriscar mais do que o perfil escolhido."
+        "a": "Capital recomendado: a partir de US$ 500 no ouro e a partir de US$ 100 nos pares de moedas, numa conta MT4 com alavancagem 1:500 - conta Raw, Zero ou ECN, com spread de até 16 pts no ouro. Com menos que isso, até o lote mínimo da corretora (0,01) pode arriscar mais do que o perfil escolhido."
       },
       {
         "q": "Preciso deixar o computador ligado?",
@@ -496,7 +496,7 @@
       },
       {
         "q": "Quais são os detalhes técnicos?",
-        "a": "MetaTrader 4, conta Raw, Zero ou ECN, spread de até 10 pts no ouro, alavancagem 1:500 recomendada. O sistema fica no gráfico do ouro (XAU/USD) e opera o ouro e os pares que você escolher (os principais pares forex ou outros ativos da sua corretora). A configuração do portal é lida a cada 30 segundos, e as contas enviam saldo e resultados pro painel a cada 5 minutos. Disponível em português, inglês e espanhol."
+        "a": "MetaTrader 4, conta Raw, Zero ou ECN, spread de até 16 pts no ouro, alavancagem 1:500 recomendada. O sistema fica no gráfico do ouro (XAU/USD) e opera o ouro e os pares que você escolher (os principais pares forex ou outros ativos da sua corretora). A configuração do portal é lida a cada 30 segundos, e as contas enviam saldo e resultados pro painel a cada 5 minutos. Disponível em português, inglês e espanhol."
       },
       {
         "q": "Posso testar antes de assinar?",
@@ -637,7 +637,7 @@
       "accountType": "Tipo de conta",
       "accountTypeValue": "Raw, Zero ou ECN",
       "spread": "Spread máximo",
-      "spreadValue": "Até 10 pts no ouro",
+      "spreadValue": "Até 16 pts no ouro",
       "operation": "Operação",
       "operationValue": "Automática, com controles manuais",
       "dashboard": "Painel",
@@ -766,7 +766,7 @@
         "title": "Crie sua conta MT4 com estas configurações",
         "body": "Na sua corretora, abra uma conta MetaTrader 4 assim:",
         "bodyBroker": "Na área do cliente da {broker}, abra uma conta MetaTrader 4 assim:",
-        "bodyPass": "Informe a conta MT4 onde vai testar o robô. Pode ser real ou demo, de qualquer corretora, numa conta Raw, Zero ou ECN com spread de até 10 pts no ouro.",
+        "bodyPass": "Informe a conta MT4 onde vai testar o robô. Pode ser real ou demo, de qualquer corretora, numa conta Raw, Zero ou ECN com spread de até 16 pts no ouro.",
         "platform": "Plataforma",
         "platformValue": "MetaTrader 4",
         "leverage": "Alavancagem",
@@ -925,6 +925,11 @@
           "url": true
         },
         {
+          "title": "Libere o filtro de notícias",
+          "body": "Na mesma lista de WebRequest (Ferramentas > Opções > aba Expert Advisors), adicione também o endereço abaixo e clique em OK. É de lá que o robô baixa o calendário de notícias pra pausar as entradas antes e depois das notícias fortes. Sem isso, o filtro de notícias fica desligado sem avisar.",
+          "news": true
+        },
+        {
           "title": "Confira suas contas MT4",
           "body": "Na página Licenças estão as contas que você cadastrou na compra. Se deixou alguma vaga vazia, preencha e clique em Salvar contas. A Licença Mensal libera até 2 contas e a Vitalícia até 5."
         },
@@ -991,7 +996,7 @@
       "tipsTitle": "Dicas",
       "tips": [
         "Pra operar 24 horas, use uma VPS: o robô só funciona com o MT4 aberto.",
-        "Use uma conta Raw, Zero ou ECN, com spread de até 10 pontos no ouro.",
+        "Use uma conta Raw, Zero ou ECN, com spread de até 16 pontos no ouro. Esse limite é pro ouro, pra um melhor desempenho nele; não vale pros outros pares, que têm o limite próprio de cada um.",
         "Se a licença vencer, o robô não sai do gráfico, mas para de operar, inclusive de administrar ordens abertas. Ele volta sozinho quando a licença for liberada; por isso, renove antes do vencimento.",
         "Precisa trocar uma conta MT4? Você pode trocar 1 vez na página Licenças. Depois disso, fale comigo no Telegram.",
         "Pra ver os resultados da semana e do mês completos em Contas MT4, deixe a aba Histórico da conta, no MT4, em \"Todo o histórico\" (clique com o botão direito dentro da aba)."
@@ -1036,7 +1041,7 @@
   "Portal": {
     "nav": {
       "start": "Assistente IA",
-      "overview": "Visão geral",
+      "overview": "Dashboard",
       "accounts": "Contas MT4",
       "licenses": "Licenças",
       "orders": "Pedidos",
@@ -1057,7 +1062,7 @@
     "signedInAs": "Conectado como",
     "overview": {
       "title": "Olá, {name}!",
-      "titleNoName": "Visão geral",
+      "titleNoName": "Dashboard",
       "intro": "Resumo das suas licenças do {product} e das suas contas MT4.",
       "kpis": {
         "activeLicenses": "Licenças ativas",
@@ -1746,7 +1751,8 @@
       "goal": "Meta do dia",
       "params": "Ajustes e análise",
       "analyze": "Análise",
-      "review": "Ativar"
+      "review": "Ativar",
+      "pairs": "Pares"
     },
     "account": {
       "title": "Qual conta vai operar?",
@@ -1767,8 +1773,8 @@
       "auto": "Automático",
       "manual": "Manual",
       "recommended": "Recomendado",
-      "autoText": "A IA analisa o terminal da sua corretora, escolhe os melhores pares e a melhor combinação de cada um e divide a sua meta entre eles. Todo dia útil ela refaz a análise e ajusta sozinha.",
-      "manualText": "Você escolhe os pares, a meta de cada um e os ajustes do robô. A IA mostra a chance de bater a meta e, se quiser, troca a configuração de um par pela dela."
+      "autoText": "A IA analisa os pares que você marcou, fica com os melhores e a melhor combinação de cada um e divide a sua meta entre eles. Todo dia útil ela refaz a análise desses pares e ajusta sozinha.",
+      "manualText": "Você define a meta de cada par marcado e os ajustes do robô. A IA mostra a chance de bater a meta e, se quiser, troca a configuração de um par pela dela."
     },
     "profiles": {
       "conservative": "Conservador",
@@ -1915,6 +1921,24 @@
         "both": "Trader sênior: os dois lados",
         "none": "Trader sênior: não operar"
       }
+    },
+    "pairs": {
+      "title": "Quais pares a IA vai analisar?",
+      "account": "Conta",
+      "switchHint": "Pra usar outra conta, troque no seletor do topo da página.",
+      "groupForex": "Ouro e forex",
+      "groupCrypto": "Criptomoedas",
+      "groupOther": "Outros ativos da corretora",
+      "closedTag": "fechado",
+      "count": "{n} de até {max} pares marcados",
+      "none": "Marque pelo menos 1 par.",
+      "weekendTitle": "Hoje é fim de semana: só as criptomoedas estão abertas.",
+      "weekendText": "O ouro e o forex fecham na sexta às 21h e voltam no domingo às 22h (horário UTC). Por isso deixei marcadas só as criptos: a IA analisa e o robô pode operar nelas ainda hoje. Confira a escolha e confirme abaixo.",
+      "weekendAll": "Você está preparando os pares de ouro e forex: a análise usa o histórico, e o robô só opera neles quando o mercado abrir, no domingo às 22h (UTC).",
+      "weekendPrepare": "Prefiro preparar o ouro e o forex pra segunda",
+      "weekendCrypto": "Voltar a analisar só as criptos",
+      "weekendNoCrypto": "Hoje é fim de semana e essa conta não tem criptomoedas na corretora. A análise funciona com o histórico, e o robô começa a operar quando o mercado abrir, no domingo às 22h (UTC).",
+      "okCrypto": "OK, analisar as criptos"
     }
   },
   "Tools": {

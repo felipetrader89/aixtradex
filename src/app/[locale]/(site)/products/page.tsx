@@ -72,7 +72,7 @@ export default async function ProductsPage({ params }: Props) {
             {t("license.tag")}
           </p>
           <p className="mb-4 max-w-3xl text-brand-ink-dim">{t("license.description")}</p>
-          {/* Requisito de conta à vista (não só nos detalhes técnicos): Raw/Zero/ECN, spread até 10 pts no ouro */}
+          {/* Requisito de conta à vista (não só nos detalhes técnicos): Raw/Zero/ECN, spread até 16 pts no ouro */}
           <p className="mb-6 max-w-3xl rounded-xl border border-brand-accent/30 bg-brand-accent/5 px-4 py-3 text-sm text-brand-ink">
             {t("license.requirementsNote")}
           </p>

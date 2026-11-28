@@ -25,7 +25,7 @@ export default async function AccountsPage({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <PortalHeader title={t("accounts.title")} intro={t("accounts.intro")}>
+      <PortalHeader icon="accounts" title={t("accounts.title")} intro={t("accounts.intro")}>
         <NextLink href={`/${locale}/account/licenses`} className="text-sm font-semibold text-brand-accent hover:underline">
           {t("accounts.manage")} →
         </NextLink>
@@ -38,6 +38,7 @@ export default async function AccountsPage({ params }: Props) {
         rows.map(({ account, license, stats, state }) => (
           <AccountStatsCard
             key={account.id}
+            defaultOpen={rows.length === 1}
             login={account.login}
             planLabel={ta(`plan.${license.plan}`)}
             state={state}

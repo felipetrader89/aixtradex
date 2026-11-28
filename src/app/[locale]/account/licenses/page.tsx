@@ -33,7 +33,7 @@ export default async function LicensesPage({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <PortalHeader title={tp("licenses.title")} intro={tp("licenses.intro")} />
+      <PortalHeader icon="licenses" title={tp("licenses.title")} intro={tp("licenses.intro")} />
       {licenses.length === 0 ? (
         <Card className="text-center">
           <p className="text-sm text-brand-ink-dim">{t("empty")}</p>

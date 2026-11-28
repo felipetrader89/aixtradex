@@ -30,7 +30,7 @@ export default async function OrdersPage({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <PortalHeader title={tp("orders.title")} intro={tp("orders.intro")} />
+      <PortalHeader icon="orders" title={tp("orders.title")} intro={tp("orders.intro")} />
       {orders.length === 0 ? (
         <Card>
           <p className="text-sm text-brand-ink-dim">{t("ordersEmpty")}</p>

@@ -27,6 +27,13 @@ export async function analyzePlanAction(login: string, draft: PlanDraft): Promis
   if (!draft || (draft.mode !== "auto" && draft.mode !== "manual") || !isProfile(draft.profile)) return { ok: false, error: "invalid" };
   if (!isPct(draft.goalPct) || !isPct(draft.lossPct) || !(draft.goalPct > 0) || !(draft.lossPct >= 0)) return { ok: false, error: "invalid" };
   const pairGoals: Record<string, number> = {};
+  let symbols: string[] = [];
+  if (draft.mode === "auto" && draft.symbols !== undefined) {
+    const keys = await allowedSymbolKeys(PRODUCT.slug, login);
+    if (!Array.isArray(draft.symbols) || !draft.symbols.length || draft.symbols.length > PLAN_MAX_PAIRS) return { ok: false, error: "invalid" };
+    if (draft.symbols.some((s) => typeof s !== "string" || !keys.has(s))) return { ok: false, error: "invalid" };
+    symbols = [...new Set(draft.symbols)];
+  }
   if (draft.mode === "manual") {
     const keys = await allowedSymbolKeys(PRODUCT.slug, login);
     const entries = Object.entries(draft.pairGoals ?? {});
@@ -44,7 +51,7 @@ export async function analyzePlanAction(login: string, draft: PlanDraft): Promis
     if (!can("dailyGoalPct", draft.goalPct, cfg.dailyGoalPct) || !can("dailyLossPct", draft.lossPct, cfg.dailyLossPct)) return { ok: false, error: "blocked" };
     if (Object.values(pairGoals).some((v) => !can("goalPct", v, null))) return { ok: false, error: "blocked" };
   }
-  const r = await analyzePlan(PRODUCT.slug, login, { ...draft, pairGoals }, policy, user.email, user.isAdmin);
+  const r = await analyzePlan(PRODUCT.slug, login, { ...draft, pairGoals, symbols }, policy, user.email, user.isAdmin);
   if (!r.ok) return { ok: false, error: r.error };
   if (user.isAdmin) await logEvent(user.email, "robot.plan", `${login}: Assistente ${draft.mode} - meta ${draft.goalPct}% / perda ${draft.lossPct}% (análise pedida)`);
   refresh();

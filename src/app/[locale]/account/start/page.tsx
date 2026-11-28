@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
+import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { PRODUCT } from "@/lib/plans";
@@ -10,7 +11,15 @@ import { getPlan, planAnalyses, planScanFinished, PROFILE_RISK } from "@/lib/pla
 import { PCT_OPTIONS, RISK_PROFILES, ROBOT_SYMBOLS, hasValue, isStandardSymbol } from "@/lib/robot-options";
 import { Card, PortalHeader } from "@/components/portal/ui";
 import { PlanWizard, type WizardPlan } from "@/components/plan/PlanWizard";
-import type { PlanProfile } from "@/lib/plan-math";
+import { PLAN_MAX_PAIRS, type PlanProfile } from "@/lib/plan-math";
+import { ACCOUNT_COOKIE } from "@/lib/panel";
+
+// Forex e ouro fechados (hora UTC): sexta a partir das 21h até domingo 22h. Cripto abre todo dia.
+function forexClosed(now = new Date()) {
+  const d = now.getUTCDay();
+  const h = now.getUTCHours();
+  return d === 6 || (d === 5 && h >= 21) || (d === 0 && h < 22);
+}
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ login?: string }> };
 
@@ -33,7 +42,7 @@ export default async function StartPage({ params, searchParams }: Props) {
   if (!rows.length) {
     return (
       <div className="flex flex-col gap-6">
-        <PortalHeader title={t("title")} intro={t("intro")} />
+        <PortalHeader icon="intel" title={t("title")} intro={t("intro")} />
         <Card className="text-center">
           <p className="text-sm text-brand-ink-dim">{t("noAccount")}</p>
           <NextLink href={`${base}/licenses`} className="mt-4 inline-block text-sm font-semibold text-brand-accent hover:underline">
@@ -44,7 +53,12 @@ export default async function StartPage({ params, searchParams }: Props) {
     );
   }
 
-  const login = rows.some((r) => r.account.login === sp.login) ? sp.login! : rows[0].account.login;
+  // A conta é a do seletor do topo (cookie); ?login= só pra links antigos.
+  const jar = await cookies();
+  const chosen = jar.get(ACCOUNT_COOKIE)?.value;
+  const has = (l?: string) => !!l && rows.some((r) => r.account.login === l);
+  const login = has(sp.login) ? sp.login! : has(chosen) ? chosen! : rows[0].account.login;
+  const row = rows.find((r) => r.account.login === login)!;
   const product = PRODUCT.slug;
   let plan = await getPlan(product, login);
   if (plan?.status === "analyzing") {
@@ -63,13 +77,17 @@ export default async function StartPage({ params, searchParams }: Props) {
   const have = broker ? new Set(broker.symbols.map((s) => s.k)) : null;
   const canSym = (s: string) => !policy || (isStandardSymbol(s) ? hasValue(policy.symbols.allow, s) : hasValue(policy.symbols.allow, "*"));
   const symbols = [
-    ...ROBOT_SYMBOLS.filter((s) => (!have || have.has(s)) && canSym(s)).map((key) => ({ key, std: true })),
+    ...ROBOT_SYMBOLS.filter((s) => (!have || have.has(s)) && canSym(s)).map((key) => ({ key, std: true, crypto: false })),
     ...(broker?.symbols ?? [])
-      .map((s) => s.k)
-      .filter((k) => !isStandardSymbol(k) && canSym(k))
-      .sort()
-      .map((key) => ({ key, std: false })),
+      .filter((s) => !isStandardSymbol(s.k) && canSym(s.k))
+      .sort((a, b) => a.k.localeCompare(b.k))
+      .map((s) => ({ key: s.k, std: false, crypto: s.c === "crypto" })),
   ];
+  // Pares que já vêm marcados no passo 1: os do plano salvo, senão os de sempre (os 8 + os que a conta já liga).
+  const keys = new Set(symbols.map((s) => s.key));
+  const saved = ((plan?.symbols as string[] | undefined) ?? []).filter((s) => keys.has(s));
+  const usual = [...new Set([...symbols.filter((s) => s.std).map((s) => s.key), ...config.symbols.filter((s) => keys.has(s))])];
+  const preselected = (saved.length ? saved : usual).slice(0, PLAN_MAX_PAIRS);
   // só os perfis que o admin libera pro cliente (2026-11-27: Agressivo fora até ser testado)
   const profileRisk = Object.fromEntries(
     Object.entries(PROFILE_RISK)
@@ -93,11 +111,14 @@ export default async function StartPage({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PortalHeader title={t("title")} intro={t("intro")} />
+      <PortalHeader icon="intel" title={t("title")} intro={t("intro")} />
       <Card>
         <PlanWizard
+          key={login}
           login={login}
-          accounts={rows.map((r) => ({ login: r.account.login, state: r.state, company: r.stats?.company ?? null, level: robotLevel(product, r.account.login) }))}
+          account={{ login, state: row.state, company: row.stats?.company ?? null, level: robotLevel(product, login) }}
+          preselected={preselected}
+          forexClosed={forexClosed()}
           plan={wizardPlan}
           analyses={analyses}
           goalOptions={allowed("dailyGoalPct")}

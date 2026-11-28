@@ -38,13 +38,16 @@ export type WizardPlan = {
 
 type Props = {
   login: string;
-  accounts: { login: string; state: AccountLiveState; company: string | null; level: number | null }[];
+  // a conta é a escolhida no seletor do topo do painel
+  account: { login: string; state: AccountLiveState; company: string | null; level: number | null };
+  preselected: string[];
+  forexClosed: boolean;
   plan: WizardPlan | null;
   analyses: PairAnalysis[];
   goalOptions: number[];
   lossOptions: number[];
   pairGoalOptions: number[];
-  symbols: { key: string; std: boolean }[];
+  symbols: { key: string; std: boolean; crypto: boolean }[];
   enabled: string[];
   pairRisk: Record<string, number>;
   profileRisk: Record<string, number>;
@@ -64,7 +67,7 @@ const box = "rounded-2xl border border-brand-hairline bg-brand-surface-2/60 p-4"
 const total = (o: Record<string, number>) => Math.round(Object.values(o).reduce((s, v) => s + v, 0) * 100) / 100;
 
 export function PlanWizard(props: Props) {
-  const { login, accounts, plan, analyses } = props;
+  const { login, account, plan, analyses } = props;
   const t = useTranslations("Plan");
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -80,25 +83,42 @@ export function PlanWizard(props: Props) {
   const [pairGoals, setPairGoals] = useState<Record<string, number>>(plan?.mode === "manual" ? plan.pairGoals : {});
   const [params, setParams] = useState<"keep" | "default">("keep");
 
+  // Passo 1: pares. Fim de semana (forex e ouro fechados) → começa só com as criptos, e o cliente confirma ao avançar.
+  const cryptoKeys = props.symbols.filter((s) => s.crypto).map((s) => s.key);
+  const cryptoDefault = (() => {
+    const on = props.enabled.filter((s) => cryptoKeys.includes(s));
+    if (on.length) return on;
+    const main = ["BTCUSD", "ETHUSD"].filter((k) => cryptoKeys.includes(k));
+    return main.length ? main : cryptoKeys.slice(0, 2);
+  })();
+  const weekendCrypto = props.forexClosed && cryptoKeys.length > 0;
+  const [onlyCrypto, setOnlyCrypto] = useState(weekendCrypto && startStep === 1);
+  const [picked, setPicked] = useState<string[]>(onlyCrypto ? cryptoDefault : props.preselected);
+
   useEffect(() => {
     if (plan?.status !== "analyzing") return;
     const id = setInterval(() => router.refresh(), 6000);
     return () => clearInterval(id);
   }, [plan?.status, router]);
 
-  const account = accounts.find((a) => a.login === login);
   const oldRobot = account?.level != null && account.level < 3; // robô conectado, mas anterior à v7.4
   const robotOk = (account?.state === "running" || account?.state === "autotradingOff") && !oldRobot;
   const sumPairs = total(pairGoals);
   const manualOk = Object.keys(pairGoals).length > 0 && Math.abs(sumPairs - goal) < 1e-6;
-  const steps = [t("steps.account"), t("steps.mode"), t("steps.goal"), mode === "manual" ? t("steps.params") : t("steps.analyze"), t("steps.review")];
+  const steps = [t("steps.pairs"), t("steps.mode"), t("steps.goal"), mode === "manual" ? t("steps.params") : t("steps.analyze"), t("steps.review")];
 
   const fail = (code: string) => setError(t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.generic"));
+
+  // meta geral mudou: no manual, a divisão entre os pares acompanha
+  function changeGoal(v: number) {
+    setGoal(v);
+    if (mode === "manual") setPairGoals(splitGoal(v, picked));
+  }
 
   function pickProfile(p: PlanProfile) {
     setProfile(p);
     if (p !== "custom") {
-      setGoal(PLAN_PROFILES[p].goal);
+      changeGoal(PLAN_PROFILES[p].goal);
       setLoss(PLAN_PROFILES[p].loss);
     }
   }
@@ -110,11 +130,24 @@ export function PlanWizard(props: Props) {
         const d = await applyPlanDefaultsAction(login, Object.keys(pairGoals));
         if (!d.ok) return fail(d.error);
       }
-      const r = await analyzePlanAction(login, { mode, profile, goalPct: goal, lossPct: loss, pairGoals: mode === "manual" ? pairGoals : {} });
+      const r = await analyzePlanAction(login, {
+        mode,
+        profile,
+        goalPct: goal,
+        lossPct: loss,
+        pairGoals: mode === "manual" ? pairGoals : {},
+        symbols: mode === "auto" ? picked : undefined,
+      });
       if (!r.ok) return fail(r.error);
       setStep(4);
       router.refresh();
     });
+  }
+
+  // Manual: a meta de cada par começa dividida igual entre os pares marcados no passo 1.
+  function toGoals() {
+    if (mode === "manual") setPairGoals(splitGoal(goal, picked));
+    setStep(3);
   }
 
   function restart() {
@@ -152,56 +185,77 @@ export function PlanWizard(props: Props) {
 
       {shown === 1 && (
         <section className="flex flex-col gap-4">
-          <h2 className="font-display text-xl font-extrabold text-chrome">{t("account.title")}</h2>
-          {accounts.length > 1 && (
-            <div className="flex flex-wrap gap-2">
-              {accounts.map((a) => (
-                <a key={a.login} href={`${props.links.start}?login=${a.login}`} className={chip(a.login === login)}>
-                  <span className="font-mono">{a.login}</span>
-                  {a.company ? <span className="ml-1.5 text-[11px] font-normal opacity-70">{a.company}</span> : null}
-                </a>
-              ))}
-            </div>
-          )}
+          <h2 className="font-display text-xl font-extrabold text-chrome">{t("pairs.title")}</h2>
           <div className={box}>
-            {oldRobot && (
-              <p className="mb-2 text-sm text-amber-300">
-                ⚠ {t("account.oldRobot")}{" "}
-                <a href={props.links.downloads} className="font-semibold text-brand-accent hover:underline">
-                  {t("account.downloads")} →
-                </a>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p className="text-sm text-brand-ink">
+                <span className="text-brand-ink-dim">{t("pairs.account")}</span> <span className="font-mono font-bold">{login}</span>
+                {account.company ? <span className="text-brand-ink-dim"> · {account.company}</span> : null}
               </p>
-            )}
-            {account?.state === "running" && !oldRobot && <p className="text-sm text-brand-accent">✓ {t("account.running")}</p>}
-            {account?.state === "autotradingOff" && <p className="text-sm text-amber-300">⚠ {t("account.autotradingOff")}</p>}
-            {!robotOk && !oldRobot && (
-              <div className="flex flex-col gap-3 text-sm text-brand-ink">
-                <p className="text-amber-300">⚠ {t("account.offline")}</p>
-                <ol className="ml-5 list-decimal space-y-1 text-brand-ink-dim">
-                  <li>
-                    {t("account.how1")}{" "}
-                    <a href={props.links.downloads} className="font-semibold text-brand-accent hover:underline">
-                      {t("account.downloads")} →
-                    </a>
-                  </li>
-                  <li>{t("account.how2")}</li>
-                  <li>
-                    {t("account.how3")}{" "}
-                    <a href={props.links.guide} className="font-semibold text-brand-accent hover:underline">
-                      {t("account.guide")} →
-                    </a>
-                  </li>
-                </ol>
-                <button type="button" onClick={() => router.refresh()} className={`${btnGhost} self-start`}>
-                  ↻ {t("account.check")}
-                </button>
-              </div>
-            )}
-            <p className="mt-3 text-xs text-brand-ink-dim">{t("account.version")}</p>
+              <p className="text-xs text-brand-ink-dim">{t("pairs.switchHint")}</p>
+            </div>
+            <div className="mt-2">
+              {oldRobot && (
+                <p className="text-sm text-amber-300">
+                  ⚠ {t("account.oldRobot")}{" "}
+                  <a href={props.links.downloads} className="font-semibold text-brand-accent hover:underline">
+                    {t("account.downloads")} →
+                  </a>
+                </p>
+              )}
+              {account.state === "running" && !oldRobot && <p className="text-sm text-brand-accent">✓ {t("account.running")}</p>}
+              {account.state === "autotradingOff" && <p className="text-sm text-amber-300">⚠ {t("account.autotradingOff")}</p>}
+              {!robotOk && !oldRobot && (
+                <div className="flex flex-col gap-3 text-sm text-brand-ink">
+                  <p className="text-amber-300">⚠ {t("account.offline")}</p>
+                  <ol className="ml-5 list-decimal space-y-1 text-brand-ink-dim">
+                    <li>
+                      {t("account.how1")}{" "}
+                      <a href={props.links.downloads} className="font-semibold text-brand-accent hover:underline">
+                        {t("account.downloads")} →
+                      </a>
+                    </li>
+                    <li>{t("account.how2")}</li>
+                    <li>
+                      {t("account.how3")}{" "}
+                      <a href={props.links.guide} className="font-semibold text-brand-accent hover:underline">
+                        {t("account.guide")} →
+                      </a>
+                    </li>
+                  </ol>
+                  <button type="button" onClick={() => router.refresh()} className={`${btnGhost} self-start`}>
+                    ↻ {t("account.check")}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
+
+          {weekendCrypto ? (
+            <div className="rounded-2xl border border-sky-400/40 bg-sky-500/10 p-4 text-sm">
+              <p className="font-semibold text-sky-200">🌙 {t("pairs.weekendTitle")}</p>
+              <p className="mt-1 text-brand-ink-dim">{t(onlyCrypto ? "pairs.weekendText" : "pairs.weekendAll")}</p>
+              <button
+                type="button"
+                className="mt-2 text-sm font-semibold text-brand-accent hover:underline"
+                onClick={() => {
+                  setPicked(onlyCrypto ? props.preselected : cryptoDefault);
+                  setOnlyCrypto(!onlyCrypto);
+                }}
+              >
+                {t(onlyCrypto ? "pairs.weekendPrepare" : "pairs.weekendCrypto")} →
+              </button>
+            </div>
+          ) : props.forexClosed ? (
+            <p className="rounded-2xl border border-sky-400/40 bg-sky-500/10 p-4 text-sm text-brand-ink-dim">🌙 {t("pairs.weekendNoCrypto")}</p>
+          ) : null}
+
+          <PairPicker symbols={props.symbols} picked={picked} setPicked={setPicked} closed={props.forexClosed} />
+
+          <p className="text-xs text-brand-ink-dim">{t("account.version")}</p>
           <div className="flex justify-end">
-            <button type="button" className={btn} disabled={!robotOk} onClick={() => setStep(2)}>
-              {t("next")} →
+            <button type="button" className={btn} disabled={!robotOk || !picked.length} onClick={() => setStep(2)}>
+              {onlyCrypto ? t("pairs.okCrypto") : t("next")} →
             </button>
           </div>
         </section>
@@ -226,7 +280,7 @@ export function PlanWizard(props: Props) {
               </button>
             ))}
           </div>
-          <Nav back={() => setStep(1)} next={() => setStep(3)} label={t("next")} backLabel={t("back")} />
+          <Nav back={() => setStep(1)} next={toGoals} label={t("next")} backLabel={t("back")} />
         </section>
       )}
 
@@ -248,7 +302,7 @@ export function PlanWizard(props: Props) {
           <div className="flex flex-wrap items-end gap-5">
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold text-brand-ink">{t("goal.goal")}</span>
-              <select className={select} value={goal} onChange={(e) => setGoal(Number(e.target.value))}>
+              <select className={select} value={goal} onChange={(e) => changeGoal(Number(e.target.value))}>
                 {props.goalOptions.map((v) => (
                   <option key={v} value={v}>
                     {v}%
@@ -271,8 +325,7 @@ export function PlanWizard(props: Props) {
 
           {mode === "manual" && (
             <ManualPairs
-              symbols={props.symbols}
-              enabled={props.enabled}
+              picked={picked}
               options={props.pairGoalOptions}
               goal={goal}
               pairGoals={pairGoals}
@@ -340,101 +393,152 @@ function Nav({ back, next, label, backLabel, disabled }: { back: () => void; nex
   );
 }
 
-function ManualPairs({
+// Divide a meta igual entre os pares (em passos de 0,5%; cada par fica com pelo menos 0,5%).
+function splitGoal(goal: number, keys: string[]) {
+  const next: Record<string, number> = {};
+  if (!keys.length) return next;
+  const units = Math.round(goal / 0.5);
+  const base = Math.floor(units / keys.length);
+  keys.forEach((k, i) => (next[k] = Math.max(1, base + (i < units - base * keys.length ? 1 : 0)) * 0.5));
+  return next;
+}
+
+// Passo 1: os pares que a IA vai ler. Ouro e forex, criptos e (num menu) os outros ativos da corretora.
+function PairPicker({
   symbols,
-  enabled,
+  picked,
+  setPicked,
+  closed,
+}: {
+  symbols: { key: string; std: boolean; crypto: boolean }[];
+  picked: string[];
+  setPicked: (v: string[]) => void;
+  closed: boolean;
+}) {
+  const t = useTranslations("Plan");
+  const [extra, setExtra] = useState("");
+  const full = picked.length >= PLAN_MAX_PAIRS;
+  const toggle = (k: string) => setPicked(picked.includes(k) ? picked.filter((x) => x !== k) : full ? picked : [...picked, k]);
+  const std = symbols.filter((s) => s.std);
+  const crypto = symbols.filter((s) => s.crypto);
+  const others = symbols.filter((s) => !s.std && !s.crypto);
+  const othersOn = others.filter((s) => picked.includes(s.key));
+  const othersOff = others.filter((s) => !picked.includes(s.key));
+
+  const chipFor = (k: string, open: boolean) => {
+    const on = picked.includes(k);
+    return (
+      <button
+        key={k}
+        type="button"
+        aria-pressed={on}
+        disabled={!on && full}
+        onClick={() => toggle(k)}
+        className={`${chip(on)} flex items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:opacity-40`}
+      >
+        <span className="flex items-center gap-2">
+          <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] ${on ? "border-brand-accent bg-brand-accent text-brand-bg" : "border-brand-hairline"}`}>
+            {on ? "✓" : ""}
+          </span>
+          {symbolLabel(k)}
+        </span>
+        {closed && !open && <span className="text-[10px] font-normal opacity-70">{t("pairs.closedTag")}</span>}
+      </button>
+    );
+  };
+  const group = (title: string, list: { key: string; crypto: boolean }[]) =>
+    list.length > 0 && (
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{title}</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{list.map((s) => chipFor(s.key, s.crypto))}</div>
+      </div>
+    );
+
+  return (
+    <div className={`${box} flex flex-col gap-4`}>
+      {group(t("pairs.groupForex"), std)}
+      {group(t("pairs.groupCrypto"), crypto)}
+      {others.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{t("pairs.groupOther")}</p>
+          {othersOn.length > 0 && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{othersOn.map((s) => chipFor(s.key, false))}</div>}
+          {othersOff.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <select className={select} value={extra} onChange={(e) => setExtra(e.target.value)}>
+                <option value="">{t("goal.addOther")}</option>
+                {othersOff.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.key}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className={btnGhost}
+                disabled={!extra || full}
+                onClick={() => {
+                  if (!extra) return;
+                  setPicked([...picked, extra]);
+                  setExtra("");
+                }}
+              >
+                + {t("goal.add")}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      <p className={`text-sm font-semibold ${picked.length ? "text-brand-ink" : "text-amber-300"}`}>
+        {picked.length ? t("pairs.count", { n: picked.length, max: PLAN_MAX_PAIRS }) : t("pairs.none")}
+      </p>
+    </div>
+  );
+}
+
+function ManualPairs({
+  picked,
   options,
   goal,
   pairGoals,
   setPairGoals,
 }: {
-  symbols: { key: string; std: boolean }[];
-  enabled: string[];
+  picked: string[];
   options: number[];
   goal: number;
   pairGoals: Record<string, number>;
   setPairGoals: (v: Record<string, number>) => void;
 }) {
   const t = useTranslations("Plan");
-  const [extra, setExtra] = useState("");
-  const shown = [...new Set([...symbols.filter((s) => s.std).map((s) => s.key), ...enabled, ...Object.keys(pairGoals)])];
-  const others = symbols.filter((s) => !shown.includes(s.key));
   const sum = total(pairGoals);
   const count = Object.keys(pairGoals).length;
-
-  const toggle = (s: string) => {
-    const next = { ...pairGoals };
-    if (s in next) delete next[s];
-    else if (count < PLAN_MAX_PAIRS) next[s] = options.includes(1) ? 1 : options[0];
-    setPairGoals(next);
-  };
-  const split = () => {
-    const keys = Object.keys(pairGoals);
-    if (!keys.length) return;
-    const units = Math.round(goal / 0.5);
-    const base = Math.floor(units / keys.length);
-    const next: Record<string, number> = {};
-    keys.forEach((k, i) => (next[k] = Math.max(1, base + (i < units - base * keys.length ? 1 : 0)) * 0.5));
-    setPairGoals(next);
-  };
 
   return (
     <div className={`${box} flex flex-col gap-3`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold text-brand-ink">{t("goal.pairsTitle")}</p>
-        <button type="button" className="text-xs font-semibold text-brand-accent hover:underline" onClick={split}>
+        <button type="button" className="text-xs font-semibold text-brand-accent hover:underline" onClick={() => setPairGoals(splitGoal(goal, picked))}>
           {t("goal.split")}
         </button>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
-        {shown.map((s) => {
-          const on = s in pairGoals;
-          return (
-            <div key={s} className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${on ? "border-brand-accent/60 bg-brand-accent/5" : "border-brand-hairline"}`}>
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-ink">
-                <input type="checkbox" checked={on} onChange={() => toggle(s)} className="accent-[var(--color-brand-accent)]" />
-                {symbolLabel(s)}
-              </label>
-              {on && (
-                <select className={select} value={pairGoals[s]} onChange={(e) => setPairGoals({ ...pairGoals, [s]: Number(e.target.value) })}>
-                  {options.map((v) => (
-                    <option key={v} value={v}>
-                      {v}%
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-          );
-        })}
+        {picked.map((s) => (
+          <div key={s} className="flex items-center justify-between gap-2 rounded-xl border border-brand-accent/60 bg-brand-accent/5 px-3 py-2">
+            <span className="text-sm font-semibold text-brand-ink">{symbolLabel(s)}</span>
+            <select className={select} value={pairGoals[s] ?? options[0]} onChange={(e) => setPairGoals({ ...pairGoals, [s]: Number(e.target.value) })}>
+              {options.map((v) => (
+                <option key={v} value={v}>
+                  {v}%
+                </option>
+              ))}
+            </select>
+          </div>
+        ))}
       </div>
-      {others.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <select className={select} value={extra} onChange={(e) => setExtra(e.target.value)}>
-            <option value="">{t("goal.addOther")}</option>
-            {others.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.key}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className={btnGhost}
-            disabled={!extra || count >= PLAN_MAX_PAIRS}
-            onClick={() => {
-              if (!extra) return;
-              setPairGoals({ ...pairGoals, [extra]: options.includes(1) ? 1 : options[0] });
-              setExtra("");
-            }}
-          >
-            + {t("goal.add")}
-          </button>
-        </div>
-      )}
       <p className={`text-sm font-semibold ${Math.abs(sum - goal) < 1e-6 && count ? "text-brand-accent" : "text-amber-300"}`}>
         {t("goal.sum", { sum, goal })}
-        {count > 0 && Math.abs(sum - goal) >= 1e-6 && (sum < goal ? ` · ${t("goal.missing", { v: Math.round((goal - sum) * 100) / 100 })}` : ` · ${t("goal.over", { v: Math.round((sum - goal) * 100) / 100 })}`)}
+        {count > 0 &&
+          Math.abs(sum - goal) >= 1e-6 &&
+          (sum < goal ? ` · ${t("goal.missing", { v: Math.round((goal - sum) * 100) / 100 })}` : ` · ${t("goal.over", { v: Math.round((sum - goal) * 100) / 100 })}`)}
       </p>
     </div>
   );

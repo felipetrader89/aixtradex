@@ -29,7 +29,7 @@ export default async function DownloadsPage({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <PortalHeader title={tp("downloads.title")} intro={tp("downloads.intro")} />
+      <PortalHeader icon="downloads" title={tp("downloads.title")} intro={tp("downloads.intro")} />
       <Card>
         {!hasActive ? (
           <p className="text-sm text-brand-ink-dim">{licenses.length ? t("downloadsLocked") : t("empty")}</p>

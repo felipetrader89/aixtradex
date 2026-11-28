@@ -31,7 +31,7 @@ export default async function RoomPage({ params }: Props) {
   if (!row) {
     return (
       <>
-        <PortalHeader title={t("title")} intro={t("intro")} />
+        <PortalHeader icon="room" title={t("title")} intro={t("intro")} />
         <p className="text-sm text-brand-ink-dim">
           {t("noAccount")}{" "}
           <NextLink href={`/${locale}/account/licenses`} className="font-semibold text-brand-accent hover:underline">
@@ -63,7 +63,7 @@ export default async function RoomPage({ params }: Props) {
   return (
     <>
       <AutoRefresh seconds={30} />
-      <PortalHeader title={t("title")} intro={t("intro", { login: row.account.login })} />
+      <PortalHeader icon="room" title={t("title")} intro={t("intro", { login: row.account.login })} />
       {tiles.length > 0 && (
         <div className="stagger mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {tiles.map((x) => (
