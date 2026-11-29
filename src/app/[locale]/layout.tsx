@@ -6,6 +6,7 @@ import { Poppins, Inter } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/lib/site-config";
 import "../globals.css";
+import { AppSplash, PullRefresh } from "@/components/pwa/AppSplash";
 
 const OG_LOCALE: Record<string, string> = {
   pt: "pt_BR",
@@ -85,7 +86,12 @@ export default async function LocaleLayout({
         className={`${poppins.variable} ${inter.variable} font-body antialiased`}
       >
         {/* Site público em (site)/layout.tsx; área do cliente em account/layout.tsx (painel). */}
-        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
+          {/* app instalado: abertura com a logo se montando + puxar pra atualizar com ícone e nome */}
+          <AppSplash />
+          <PullRefresh />
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

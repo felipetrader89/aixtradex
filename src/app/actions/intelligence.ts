@@ -8,7 +8,7 @@ import { getRobotConfig, getRobotPolicy, saveRobotConfig, validateConfig } from 
 import { buildSpec, requestScan, robotLevel, SCAN_PERIODS, type ScanPeriod } from "@/lib/intelligence";
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { type ConfigValues, type PairParams, type ParamKey } from "@/lib/robot-options";
-import { FULL_KEYS, STRATEGY_KEYS, fixedGroups, policyCan } from "@/lib/intel-stats";
+import { FULL_KEYS, STRATEGY_KEYS, UNIT_KEYS, fixedGroups, policyCan, unitToPips } from "@/lib/intel-stats";
 import { generateAnalysis, type AnalysisError } from "@/lib/ai-analysis";
 
 type Fail = { ok: false; error: "denied" | "busy" | "limit" | "invalid" | "blocked" };
@@ -41,7 +41,7 @@ export async function applySuggestionAction(login: string, symbol: string, patch
   const keys = await allowedSymbolKeys(PRODUCT.slug, login);
   if (!keys.has(symbol)) return { ok: false, error: "invalid" };
   const changed = Object.keys(patch);
-  const allowedKeys = new Set<string>([...STRATEGY_KEYS, ...FULL_KEYS]);
+  const allowedKeys = new Set<string>([...STRATEGY_KEYS, ...FULL_KEYS, ...UNIT_KEYS]);
   if (!changed.length || changed.some((k) => !allowedKeys.has(k))) return { ok: false, error: "invalid" };
   const policy = await getRobotPolicy();
   const full = await getRobotConfig(PRODUCT.slug, login);
@@ -50,6 +50,7 @@ export async function applySuggestionAction(login: string, symbol: string, patch
     const can = policyCan(policy);
     const cur = full.pairs[symbol] ?? full.pairs[full.symbols[0]];
     for (const k of changed as ParamKey[]) {
+      if (unitToPips(k, patch[k])) continue;
       if (!policy[k].show || !can(k, patch[k], cur[k as keyof typeof cur])) return { ok: false, error: "blocked" };
     }
   }

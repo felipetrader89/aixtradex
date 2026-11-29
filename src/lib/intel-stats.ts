@@ -349,6 +349,11 @@ export function fullPatch(cfg: Record<string, number>, pair: PairParams): Partia
   return out;
 }
 
+// 2026-11-29: a leitura completa mede em pips; se o par estiver em valor ou % (ex.: alvo por operação do Assistente IA),
+// aplicar volta a unidade pra pips. Voltar pra pips (o padrão) é sempre permitido, mesmo com a unidade escondida do cliente.
+export const UNIT_KEYS = ["exitUnit", "mgmtUnit"] as const;
+export const unitToPips = (k: string, v: unknown) => (UNIT_KEYS as readonly string[]).includes(k) && v === "pips";
+
 // Grupos de ajustes da leitura completa: o grupo fica travado (o robô não mexe) se o cliente não pode mudar algum ajuste dele.
 export const FULL_GROUPS: Record<string, ParamKey[]> = {
   rsi: ["rsiTf", "rsiPeriod", "rsiZone", "breakout"],

@@ -310,8 +310,9 @@ export function PanelShell({
               position === "right" ? "border-l" : "border-r"
             }`}
           >
+            {/* logo na lateral: ocupa a largura que sobra, sem esticar (antes a altura ficava fixa e a largura era espremida) */}
             <div className="mb-8 flex items-center justify-between gap-2 px-3">
-              {brand}
+              <div className="min-w-0 flex-1 [&_img]:h-auto [&_img]:max-h-14 [&_img]:w-full [&_img]:object-contain [&_img]:object-left">{brand}</div>
               {actions}
             </div>
             {menuStyle === "tiles" ? (

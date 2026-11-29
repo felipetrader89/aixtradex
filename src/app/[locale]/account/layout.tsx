@@ -72,7 +72,7 @@ export default async function AccountLayout({ children, params }: { children: Re
   return (
     <>
     <PanelShell
-      actions={<ClientBell roomHref={`${base}/room`} />}
+      actions={selected ? <ClientBell key={selected} login={selected} homeHref={base} roomHref={`${base}/room`} /> : undefined}
       brand={
         <NextLink href={`/${locale}`} aria-label={siteConfig.name} className="block">
           <LogoMark variant="header" hasLogo={hasLogo()} />

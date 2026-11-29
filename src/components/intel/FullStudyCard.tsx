@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { fullPatch, fullStats, policyCan, type FullStudy } from "@/lib/intel-stats";
+import { fullPatch, fullStats, policyCan, type FullStudy, unitToPips } from "@/lib/intel-stats";
 import { tfLabel, type PairParams, type ParamKey } from "@/lib/robot-options";
 import { ApplyButton, type ApplyLabels } from "@/components/intel/IntelActions";
 
@@ -34,11 +34,14 @@ export async function FullStudyCard({
   const best = fullStats(full.best.st);
   const patch = fullPatch(full.best.cfg, pair);
   const changes = Object.entries(patch) as [ParamKey, unknown][];
-  const allowed = changes.every(([k, v]) => canAll(k, v, pair[k as keyof PairParams]));
+  const allowed = changes.every(([k, v]) => unitToPips(k, v) || canAll(k, v, pair[k as keyof PairParams]));
 
   const value = (k: string, v: unknown): string => {
     if (typeof v === "boolean") return v ? t("on") : t("off");
     switch (k) {
+      case "exitUnit":
+      case "mgmtUnit":
+        return t(`units.${String(v)}`);
       case "rsiTf":
       case "atrTf":
       case "adxTf":

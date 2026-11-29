@@ -1352,7 +1352,9 @@
         "lossPips": "Límite de pérdida",
         "profitPips": "Objetivo de ganancia",
         "mesa": "Mesa de Análisis: rigor",
-        "minRR": "Mesa: riesgo/beneficio mínimo"
+        "minRR": "Mesa: riesgo/beneficio mínimo",
+        "exitUnit": "Objetivo y pérdida medidos en",
+        "mgmtUnit": "Break-even y stop móvil en"
       },
       "auto": "automático",
       "entries": {
@@ -1372,7 +1374,12 @@
       },
       "mxTitle": "Mesa de Análisis: comparación",
       "mxHint": "El mismo gatillo y la misma salida, con la Mesa desactivada y en cada rigor. La última columna es el resultado en los días de prueba (entre paréntesis, cuántas operaciones).",
-      "mxVariant": "Mesa"
+      "mxVariant": "Mesa",
+      "units": {
+        "pips": "pips",
+        "money": "valor",
+        "pct": "% del saldo"
+      }
     },
     "robot": {
       "configure": "Configurar robot",
@@ -1814,7 +1821,10 @@
         "safari-mac": "En Safari, haz clic en Archivo → \"Agregar al Dock\".",
         "firefox": "Firefox no instala apps de sitios. Abre el portal en Chrome o Edge para instalarla.",
         "other": "Abre el portal en Chrome o Edge y usa la opción \"Instalar app\" del navegador."
-      }
+      },
+      "pull": "Desliza para actualizar",
+      "release": "Suelta para actualizar",
+      "refreshing": "Actualizando..."
     },
     "bell": {
       "label": "Avisos de operaciones ({count} nuevos)",
@@ -1828,7 +1838,8 @@
       "account": "cuenta {login}",
       "grade": "nota {grade}",
       "winTitle": "¡Ganancia en {symbol}!",
-      "lossTitle": "Pérdida en {symbol}"
+      "lossTitle": "Pérdida en {symbol}",
+      "dismiss": "Cerrar aviso"
     },
     "control": {
       "running": "Robot operando",

@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
+import { TradeCelebration } from "@/components/account/TradeCelebration";
 
 // Sininho do cliente: avisa quando uma operação fecha - com som de dinheiro no lucro e um tom grave e curto na perda.
 // Consulta /api/account/alerts a cada 20 s. Som e aviso no aparelho (notificação do sistema) podem ser ligados/desligados.
 // O som é gerado no navegador (sem arquivo de áudio). O navegador só libera som depois do primeiro toque na página.
+// 2026-11-29: só a conta escolhida no topo do painel (trocar de conta remonta o sininho, com o "já visto" de cada conta).
+// Na Dashboard o aviso é o cartão grande com efeitos (TradeCelebration); nas outras páginas, o pequeno do canto.
 
 type Item = { id: number; login: string; symbol: string; side: number; net: number; currency: string | null; closeAt: string; grade: number | null; title: Record<string, string> | null };
 
@@ -71,9 +75,12 @@ function play(win: boolean) {
   }
 }
 
-export function ClientBell({ roomHref }: { roomHref: string }) {
+export function ClientBell({ roomHref, homeHref, login }: { roomHref: string; homeHref: string; login: string }) {
   const t = useTranslations("Portal.bell");
   const locale = useLocale();
+  const pathname = usePathname();
+  const home = pathname === homeHref || pathname === `${homeHref}/`;
+  const seenKey = `${SEEN_KEY}_${login}`;
   const [items, setItems] = useState<Item[]>([]);
   const [seen, setSeen] = useState(0);
   const [open, setOpen] = useState(false);
@@ -81,6 +88,7 @@ export function ClientBell({ roomHref }: { roomHref: string }) {
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">("unsupported");
   const [ring, setRing] = useState(0);
   const [toast, setToast] = useState<Item | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
   const lastId = useRef<number | null>(null);
   const soundRef = useRef(true);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -105,7 +113,7 @@ export function ClientBell({ roomHref }: { roomHref: string }) {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/account/alerts", { cache: "no-store" });
+      const res = await fetch(`/api/account/alerts?login=${encodeURIComponent(login)}`, { cache: "no-store" });
       if (!res.ok) return;
       const data = (await res.json()) as { items: Item[] };
       const newest = data.items[0]?.id ?? 0;
@@ -122,13 +130,13 @@ export function ClientBell({ roomHref }: { roomHref: string }) {
       lastId.current = newest;
       setItems(data.items);
     } catch {}
-  }, [notifyDevice]);
+  }, [notifyDevice, login, setToast]);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(SOUND_KEY) !== "off";
       soundRef.current = saved;
-      const seenId = Number(localStorage.getItem(SEEN_KEY) ?? 0);
+      const seenId = Number(localStorage.getItem(seenKey) ?? 0);
       setTimeout(() => {
         setSound(saved);
         setSeen(seenId);
@@ -147,13 +155,13 @@ export function ClientBell({ roomHref }: { roomHref: string }) {
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("pointerdown", unlock);
     };
-  }, [load]);
+  }, [load, seenKey]);
 
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || home) return;
     const id = setTimeout(() => setToast(null), 7000);
     return () => clearTimeout(id);
-  }, [toast]);
+  }, [toast, home]);
 
   useEffect(() => {
     if (!open) return;
@@ -184,7 +192,7 @@ export function ClientBell({ roomHref }: { roomHref: string }) {
     if (next && items[0]) {
       setSeen(items[0].id);
       try {
-        localStorage.setItem(SEEN_KEY, String(items[0].id));
+        localStorage.setItem(seenKey, String(items[0].id));
       } catch {}
     }
   }
@@ -274,7 +282,9 @@ export function ClientBell({ roomHref }: { roomHref: string }) {
         </div>
       )}
 
-      {toast && !open && (
+      {toast && !open && home && <TradeCelebration key={toast.id} item={toast} onOpen={() => (location.href = roomHref)} onClose={closeToast} />}
+
+      {toast && !open && !home && (
         <button
           type="button"
           onClick={toggle}

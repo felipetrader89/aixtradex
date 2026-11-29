@@ -1352,7 +1352,9 @@
         "lossPips": "Loss limit",
         "profitPips": "Profit target",
         "mesa": "Analysis Desk: strictness",
-        "minRR": "Desk: minimum risk/reward"
+        "minRR": "Desk: minimum risk/reward",
+        "exitUnit": "Target and loss measured in",
+        "mgmtUnit": "Break-even and trailing in"
       },
       "auto": "automatic",
       "entries": {
@@ -1372,7 +1374,12 @@
       },
       "mxTitle": "Analysis Desk: comparison",
       "mxHint": "The same trigger and exit, with the Desk off and at each strictness. The last column is the result on the test days (in parentheses, how many trades).",
-      "mxVariant": "Desk"
+      "mxVariant": "Desk",
+      "units": {
+        "pips": "pips",
+        "money": "amount",
+        "pct": "% of balance"
+      }
     },
     "robot": {
       "configure": "Configure robot",
@@ -1814,7 +1821,10 @@
         "safari-mac": "In Safari, click File → \"Add to Dock\".",
         "firefox": "Firefox doesn't install website apps. Open the portal in Chrome or Edge to install it.",
         "other": "Open the portal in Chrome or Edge and use the browser's \"Install app\" option."
-      }
+      },
+      "pull": "Pull to refresh",
+      "release": "Release to refresh",
+      "refreshing": "Refreshing..."
     },
     "bell": {
       "label": "Trade alerts ({count} new)",
@@ -1828,7 +1838,8 @@
       "account": "account {login}",
       "grade": "score {grade}",
       "winTitle": "Profit on {symbol}!",
-      "lossTitle": "Loss on {symbol}"
+      "lossTitle": "Loss on {symbol}",
+      "dismiss": "Close alert"
     },
     "control": {
       "running": "Robot trading",

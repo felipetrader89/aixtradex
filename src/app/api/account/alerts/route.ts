@@ -6,11 +6,14 @@ import { PRODUCT } from "@/lib/plans";
 
 // Sininho do cliente: as últimas operações fechadas das contas dele (3 dias), com o título do comentário do trader sênior quando já houver.
 // O painel consulta a cada 20 s; o que for mais novo que o último visto vira aviso (com som de lucro ou de perda).
-export async function GET() {
+// 2026-11-29: ?login= limita à conta escolhida no topo do painel (só se for do cliente).
+export async function GET(req: Request) {
   const user = await getCurrentUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
   const { accounts } = await loadLicenses(user.id);
-  const logins = [...new Set(accounts.map((a) => a.login))];
+  const mine = [...new Set(accounts.map((a) => a.login))];
+  const want = new URL(req.url).searchParams.get("login");
+  const logins = want ? mine.filter((l) => l === want) : mine;
   if (!logins.length) return Response.json({ items: [] }, { headers: { "Cache-Control": "no-store" } });
   const since = new Date(Date.now() - 3 * 86_400_000);
   const [trades, stats] = await Promise.all([
