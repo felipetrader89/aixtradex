@@ -1698,6 +1698,7 @@
         "analyzing": "Analyzing",
         "goal": "Goal hit",
         "standby": "Waiting",
+        "closed": "Closed",
         "off": "Off",
         "offline": "Robot stopped"
       },
@@ -1709,7 +1710,8 @@
       "deskTag": "Desk",
       "offline": "This account's robot isn't sending data right now (MT4 closed, no internet or AutoTrading off). The analysts get back to work as soon as it's on.",
       "empty": "No pairs turned on in this account yet. Turn them on in MT4 Accounts > Configure robot.",
-      "legend": "Analyzing = the robot is watching the pair. Goal hit = the pair already made its goal today. Waiting = the Desk said no trading today. Results already net of commission and swap."
+      "legend": "Analyzing = the robot is watching the pair. Goal hit = the pair already made its goal today. Waiting = the Desk said no trading today. Results already net of commission and swap. Closed = weekend, the pair reopens Sunday at 22:00 (UTC); only cryptos trade.",
+      "idleTitle": "Turned off, traded in the last 7 days"
     }
   },
   "Claim": {

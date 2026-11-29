@@ -1698,6 +1698,7 @@
         "analyzing": "Analizando",
         "goal": "Meta lograda",
         "standby": "Esperando",
+        "closed": "Cerrado",
         "off": "Apagado",
         "offline": "Robot detenido"
       },
@@ -1709,7 +1710,8 @@
       "deskTag": "Mesa",
       "offline": "El robot de esta cuenta no está enviando datos ahora (MT4 cerrado, sin internet o AutoTrading apagado). Los analistas vuelven al trabajo en cuanto se encienda.",
       "empty": "Todavía no hay pares encendidos en esta cuenta. Enciéndelos en Cuentas MT4 > Configurar robot.",
-      "legend": "Analizando = el robot está mirando el par. Meta lograda = el par ya hizo su meta hoy. Esperando = la Mesa dijo no operar hoy. Resultado ya descontando comisión y swap."
+      "legend": "Analizando = el robot está mirando el par. Meta lograda = el par ya hizo su meta hoy. Esperando = la Mesa dijo no operar hoy. Resultado ya descontando comisión y swap. Cerrado = fin de semana, el par vuelve el domingo a las 22h (UTC); solo las criptos operan.",
+      "idleTitle": "Apagados que operaron en los últimos 7 días"
     }
   },
   "Claim": {

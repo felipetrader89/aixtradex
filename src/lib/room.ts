@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { brokerToday } from "@/lib/consistency";
 import { currentBias } from "@/lib/market-bias";
+import { getBrokerSymbols } from "@/lib/broker-symbols";
 
 // Sala de Operações: um analista por par que a conta opera, com o resultado de hoje e dos últimos 7 dias,
 // o viés do dia do trader sênior (IA) e o estado do robô. Tudo com dados reais que o robô manda.
@@ -10,6 +11,7 @@ import { currentBias } from "@/lib/market-bias";
 export type RoomPair = {
   symbol: string;
   active: boolean; // ligado na configuração da conta
+  crypto: boolean; // abre no fim de semana
   today: number;
   todayOps: number;
   todayWins: number;
@@ -51,7 +53,8 @@ export async function roomPairs(product: string, login: string, gmt: number | nu
   const params = (cfg?.params ?? {}) as StoredParams;
   const active = new Set(cfg?.symbols ?? []);
   const symbols = [...new Set([...(cfg?.symbols ?? []), ...rows.map((r) => r.symbol)])];
-  const bias = await currentBias(symbols);
+  const [bias, broker] = await Promise.all([currentBias(symbols), getBrokerSymbols(product, login)]);
+  const crypto = new Set((broker?.symbols ?? []).filter((s) => s.c === "crypto").map((s) => s.k));
   const bySym = new Map(rows.map((r) => [r.symbol, r]));
   return symbols
     .map((symbol) => {
@@ -60,6 +63,7 @@ export async function roomPairs(product: string, login: string, gmt: number | nu
       return {
         symbol,
         active: active.has(symbol),
+        crypto: crypto.has(symbol),
         today: Number(r?.today ?? 0),
         todayOps: r?.today_ops ?? 0,
         todayWins: r?.today_wins ?? 0,

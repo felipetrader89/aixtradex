@@ -1698,6 +1698,7 @@
         "analyzing": "Analisando",
         "goal": "Meta batida",
         "standby": "Esperando",
+        "closed": "Fechado",
         "off": "Desligado",
         "offline": "Robô parado"
       },
@@ -1709,7 +1710,8 @@
       "deskTag": "Mesa",
       "offline": "O robô desta conta não está mandando dados agora (MT4 fechado, sem internet ou AutoTrading desligado). Os analistas voltam ao trabalho assim que ele ligar.",
       "empty": "Nenhum par ligado nesta conta ainda. Ligue os pares em Contas MT4 > Configurar robô.",
-      "legend": "Analisando = o robô está olhando o par. Meta batida = o par já fez a meta dele hoje. Esperando = a Mesa mandou não operar hoje. Resultado já descontando comissão e swap."
+      "legend": "Analisando = o robô está olhando o par. Meta batida = o par já fez a meta dele hoje. Esperando = a Mesa mandou não operar hoje. Resultado já descontando comissão e swap. Fechado = fim de semana, o par volta domingo às 22h (UTC); só as criptos operam.",
+      "idleTitle": "Desligados que operaram nos últimos 7 dias"
     }
   },
   "Claim": {

@@ -5,14 +5,15 @@ import type { RoomPair } from "@/lib/room";
 // Os analistas que estão trabalhando levam o caso até a Mesa do Trader Sênior (IA, viés do dia) e voltam pro par.
 // O estado de cada um vem dos dados reais: robô ligado, meta do par batida, Mesa mandando esperar, resultado do dia.
 
-export type DeskState = "analyzing" | "goal" | "standby" | "off" | "offline";
+export type DeskState = "analyzing" | "goal" | "standby" | "closed" | "off" | "offline";
 
 const SHIRTS = ["#3b82f6", "#a855f7", "#f59e0b", "#ec4899", "#14b8a6", "#6366f1", "#ef4444", "#84cc16", "#06b6d4", "#f97316", "#8b5cf6", "#22c55e"];
 const shirtOf = (s: string) => SHIRTS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % SHIRTS.length];
 
-export function deskState(p: RoomPair, online: boolean, dayStart: number): DeskState {
+export function deskState(p: RoomPair, online: boolean, dayStart: number, marketClosed = false): DeskState {
   if (!online) return "offline";
   if (!p.active) return "off";
+  if (marketClosed && !p.crypto) return "closed"; // fim de semana: só cripto abre
   if (p.goalPct > 0 && dayStart > 0 && p.today >= (dayStart * p.goalPct) / 100) return "goal";
   if (p.bias === "none") return "standby";
   return "analyzing";
@@ -21,7 +22,7 @@ export function deskState(p: RoomPair, online: boolean, dayStart: number): DeskS
 // Analista sentado na mesa, de lado, olhando o monitor. viewBox 0 0 200 120.
 function DeskScene({ state, shirt }: { state: DeskState; shirt: string }) {
   const working = state === "analyzing";
-  const screen = state === "offline" || state === "off" ? "#0b1929" : state === "goal" ? "#0e6b52" : "#0f2a3d";
+  const screen = state === "offline" || state === "off" || state === "closed" ? "#0b1929" : state === "goal" ? "#0e6b52" : "#0f2a3d";
   const candles = [
     [0, 8, 1],
     [1, 12, 0],
@@ -84,14 +85,14 @@ function DeskScene({ state, shirt }: { state: DeskState; shirt: string }) {
         <circle cx="72" cy="27" r="10" fill="#f1c9a5" />
         <path d="M62 25 C62 15 82 13 83 23 C78 20 70 20 62 25 Z" fill="#2b2118" />
         {/* olho olhando o monitor (ou fechado dormindo) */}
-        {state === "offline" || state === "off" ? (
+        {state === "offline" || state === "off" || state === "closed" ? (
           <path d="M76 28 h4" stroke="#2b2118" strokeWidth="1.3" strokeLinecap="round" />
         ) : (
           <circle cx="78" cy="27" r="1.4" fill="#1b1b1b" className={working ? "room-eye" : undefined} />
         )}
       </g>
       {/* balões */}
-      {(state === "offline" || state === "off") && (
+      {(state === "offline" || state === "off" || state === "closed") && (
         <g className="room-zzz" fill="#8fa0ac" fontSize="9" fontWeight="700" fontFamily="ui-sans-serif, system-ui">
           <text x="86" y="16">z</text>
           <text x="93" y="9" fontSize="11">
@@ -197,6 +198,7 @@ const STATE_TONE: Record<DeskState, string> = {
   analyzing: "bg-brand-accent/15 text-brand-accent",
   goal: "bg-yellow-400/15 text-yellow-300",
   standby: "bg-orange-400/15 text-orange-300",
+  closed: "bg-sky-400/15 text-sky-300",
   off: "bg-brand-surface-2 text-brand-ink-dim",
   offline: "bg-brand-surface-2 text-brand-ink-dim",
 };
@@ -206,18 +208,23 @@ export function TradingRoom({
   online,
   dayStart,
   currency,
+  marketClosed = false,
 }: {
   pairs: RoomPair[];
   online: boolean;
   dayStart: number;
   currency: string | null;
+  marketClosed?: boolean;
 }) {
   const t = useTranslations("Portal.room");
   const locale = useLocale();
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money = (v: number) => `${v < 0 ? "-" : v > 0 ? "+" : ""}${nf.format(Math.abs(v))}${currency ? ` ${currency}` : ""}`;
   const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-400" : "text-brand-ink-dim");
-  const desks = pairs.map((p) => ({ p, state: deskState(p, online, dayStart), shirt: shirtOf(p.symbol) }));
+  // só os pares ligados ganham mesa; os desligados que operaram na semana ficam numa linha no fim
+  const all = pairs.map((p) => ({ p, state: deskState(p, online, dayStart, marketClosed), shirt: shirtOf(p.symbol) }));
+  const desks = all.filter((d) => d.p.active);
+  const idle = all.filter((d) => !d.p.active && d.p.weekOps > 0);
   const walkers = desks.filter((d) => d.state === "analyzing").map((d) => ({ symbol: d.p.symbol, shirt: d.shirt }));
   const withBias = pairs.filter((p) => p.active && p.bias);
 
@@ -290,6 +297,19 @@ export function TradingRoom({
         </ul>
       ) : (
         <p className="text-sm text-brand-ink-dim">{t("empty")}</p>
+      )}
+      {idle.length > 0 && (
+        <div className="rounded-xl border border-brand-hairline bg-brand-surface/60 px-4 py-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{t("idleTitle")}</p>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {idle.map(({ p }) => (
+              <li key={p.symbol} className="rounded-md bg-brand-surface-2 px-2 py-1 text-[11px] text-brand-ink-dim">
+                <span className="font-mono font-semibold text-brand-ink">{p.symbol}</span> <span className={`font-mono ${tone(p.week)}`}>{money(p.week)}</span>
+                <span className="opacity-70"> · {t("opsShort", { count: p.weekOps })}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       <p className="text-[11px] text-brand-ink-dim">{t("legend")}</p>
     </div>

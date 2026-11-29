@@ -9,6 +9,7 @@ import { roomPairs } from "@/lib/room";
 import { PortalHeader } from "@/components/portal/ui";
 import { TradingRoom } from "@/components/room/TradingRoom";
 import { AutoRefresh } from "@/components/room/AutoRefresh";
+import { forexClosed } from "@/lib/market-hours";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -74,7 +75,7 @@ export default async function RoomPage({ params }: Props) {
           ))}
         </div>
       )}
-      <TradingRoom pairs={pairs} online={row.state === "running"} dayStart={Number(s?.balanceDayStart ?? 0)} currency={cur} />
+      <TradingRoom pairs={pairs} online={row.state === "running"} dayStart={Number(s?.balanceDayStart ?? 0)} currency={cur} marketClosed={forexClosed()} />
     </>
   );
 }

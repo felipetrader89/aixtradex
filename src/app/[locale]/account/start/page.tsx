@@ -13,13 +13,7 @@ import { Card, PortalHeader } from "@/components/portal/ui";
 import { PlanWizard, type WizardPlan } from "@/components/plan/PlanWizard";
 import { PLAN_MAX_PAIRS, isPlanPeriod, type PlanProfile } from "@/lib/plan-math";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
-
-// Forex e ouro fechados (hora UTC): sexta a partir das 21h até domingo 22h. Cripto abre todo dia.
-function forexClosed(now = new Date()) {
-  const d = now.getUTCDay();
-  const h = now.getUTCHours();
-  return d === 6 || (d === 5 && h >= 21) || (d === 0 && h < 22);
-}
+import { forexClosed } from "@/lib/market-hours";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ login?: string }> };
 
