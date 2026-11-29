@@ -2,7 +2,7 @@ import { AI_CLIENT_DAILY_DEFAULT, BIAS_EVERY_DEFAULT, BIAS_EVERY_OPTIONS, REVIEW
 import { biasUsage30d, currentBias } from "@/lib/market-bias";
 import { symbolLabel } from "@/lib/robot-options";
 import { AI_MODEL, aiUsage30d } from "@/lib/ai-analysis";
-import { removeAiKeyAction, saveAiKeyAction, saveAiLimitAction, saveBiasEveryAction, saveReviewDailyAction, saveScanLimitAction, testAiAction } from "@/app/actions/settings";
+import { removeAiKeyAction, saveAiKeyAction, saveAiLimitAction, saveBiasEveryAction, saveBiasNewsAction, saveReviewDailyAction, saveScanLimitAction, testAiAction } from "@/app/actions/settings";
 import { reviewUsage30d } from "@/lib/trade-review";
 import { Badge, Flash, InfoRow, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 
@@ -135,7 +135,10 @@ export default async function AiSettings({ searchParams }: Props) {
         <p className="mb-3 text-sm text-brand-ink-dim">
           Os robôs v7.5 mandam o resumo do mercado (velas D1/H4/H1, médias, RSI, ADX, ATR, máximas e mínimas) de cada par que operam. A IA, no papel de
           um trader com décadas de mercado, decide o viés das próximas horas de cada ativo: compra, venda, os dois ou não operar. O viés vale pra todas as
-          contas e entra na Mesa de Análise do robô (contra = não entra naquele lado). Cada leitura custa em média US$ 0,03 a 0,08.
+          contas e entra na Mesa de Análise do robô (contra = não entra naquele lado). Além do intervalo abaixo, ele relê NA HORA quando o mercado
+          contraria o viés (o preço passa do ponto de invalidação ou anda 1,5× o ATR do H1 contra) - no máximo 1 releitura urgente a cada 30 min e 12
+          por dia por ativo. Com as notícias ligadas, antes de decidir ele busca na web as notícias quentes das últimas 24 h e lê o calendário econômico.
+          Cada leitura custa em média US$ 0,03 a 0,08 (com notícias, US$ 0,08 a 0,20). Robôs v7.9.2 mandam o resumo a cada 15 min, com velas de 15 min.
         </p>
         <form action={saveBiasEveryAction} className="flex flex-wrap items-end gap-3">
           <div>
@@ -154,6 +157,15 @@ export default async function AiSettings({ searchParams }: Props) {
             Salvar
           </button>
         </form>
+        <form action={saveBiasNewsAction} className="mt-3 flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm text-brand-ink">
+            <input type="checkbox" name="biasNews" defaultChecked={saved.biasNews !== false} className="accent-[var(--color-brand-accent)]" />
+            Ler notícias quentes (busca na web) e o calendário econômico antes de cada leitura
+          </label>
+          <button type="submit" className={adminBtnGhost}>
+            Salvar
+          </button>
+        </form>
         <InfoRow label="Últimos 30 dias">{`${biasUse.n} leitura(s) · ~US$ ${biasCost.toFixed(2)}`}</InfoRow>
         {bias.size > 0 ? (
           <ul className="mt-3 flex flex-col gap-2 text-sm">
@@ -163,6 +175,7 @@ export default async function AiSettings({ searchParams }: Props) {
                 <Badge tone={b.bias === "none" ? "bad" : b.bias === "both" ? "warn" : "ok"}>{biasLabel[b.bias] ?? b.bias}</Badge>{" "}
                 <span className="text-xs text-brand-ink-dim">
                   {b.confidence}% · {fmtDateTime(b.createdAt)}
+                  {["invalid", "move"].includes(String((b.analysis as { trigger?: string }).trigger)) ? " · releitura urgente" : ""}
                 </span>
                 <p className="mt-1 text-xs text-brand-ink-dim">{(b.analysis as { pt?: string }).pt}</p>
               </li>

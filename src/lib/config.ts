@@ -39,7 +39,7 @@ export type WalletSettings = Partial<Record<MethodKey, { value: string; enabled:
 export type AdminSettings = { emails: string[] };
 // Ai X Intelligence: análise escrita pela IA (Claude). clientDaily = análises por conta a cada 24 h pros clientes (0 = só o admin).
 // scanDaily = leituras de velas (pares) por conta a cada 24 h, pedidas por clientes (0 = sem limite). Admin e a reanálise diária do Assistente não contam.
-export type AiSettings = { apiKeyBox?: string; keyHint?: string; clientDaily?: number; scanDaily?: number; biasEvery?: number; reviewDaily?: number; savedAt?: string; savedBy?: string; lastTest?: { at: string; ok: boolean; error?: string } };
+export type AiSettings = { apiKeyBox?: string; keyHint?: string; clientDaily?: number; scanDaily?: number; biasEvery?: number; reviewDaily?: number; biasNews?: boolean; savedAt?: string; savedBy?: string; lastTest?: { at: string; ok: boolean; error?: string } };
 
 type SettingsMap = {
   binance_config: BinanceSettings;
@@ -118,7 +118,7 @@ export const BIAS_EVERY_DEFAULT = 8;
 // Comentarista IA: comentários de operação por conta a cada 24 h (0 = desligado)
 export const REVIEW_DAILY_DEFAULT = 20;
 export const REVIEW_DAILY_OPTIONS = [0, 10, 20, 50, 100];
-export const BIAS_EVERY_OPTIONS = [0, 4, 8, 12, 24];
+export const BIAS_EVERY_OPTIONS = [0, 1, 2, 4, 8, 12, 24];
 
 export async function getAiSettings(): Promise<AiSettings> {
   return (await getSetting("ai")) ?? {};

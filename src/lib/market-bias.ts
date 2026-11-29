@@ -5,6 +5,7 @@ import { db, schema } from "@/lib/db";
 import { BIAS_EVERY_DEFAULT, getAiKey, getAiSettings } from "@/lib/config";
 import { AI_MODEL } from "@/lib/ai-analysis";
 import { SYMBOL_KEY } from "@/lib/robot-options";
+import { calendarFor, hotNews } from "@/lib/market-news";
 
 // v7.5 MESA DE ANÁLISE - o trader sênior.
 // Os robôs v7.5 mandam, a cada vela nova do H4, um resumo do mercado de cada par que operam (velas D1/H4/H1 fechadas + médias 50/200,
@@ -28,7 +29,7 @@ export function parseSnapshot(body: string): Block[] {
       const symbol = line.slice(1, line.indexOf(";") > 0 ? line.indexOf(";") : undefined).trim();
       cur = SYMBOL_KEY.test(symbol) ? { symbol, text: line + "\n" } : null;
       if (cur) out.push(cur);
-    } else if (cur && /^(D1|H4|H1) /.test(line)) cur.text += line.slice(0, 12000) + "\n";
+    } else if (cur && /^(D1|H4|H1|M15) /.test(line)) cur.text += line.slice(0, 12000) + "\n";   // M15: robô v7.9.2 (momento das últimas horas)
   }
   return out.slice(0, 40);
 }
@@ -69,22 +70,81 @@ export async function biasForConfig(): Promise<Record<string, number>> {
 // Leituras em andamento (um processo só no servidor): o mesmo ativo não é lido duas vezes ao mesmo tempo.
 const RUNNING = ((globalThis as { __aixBiasRunning?: Set<string> }).__aixBiasRunning ??= new Set());
 
-// Resumo que chegou de um robô: lê com a IA os ativos cujo viés venceu (sem esperar - o robô recebe "OK" na hora).
+// 2026-11-28: além da leitura no intervalo normal (Admin → IA), o trader sênior relê NA HORA quando o mercado contraria o viés:
+//  • "invalid": o preço passou do ponto de invalidação que ele mesmo deu;
+//  • "move": o preço andou 1,5× o ATR do H1 contra o viés desde a última leitura (em "both"/"none": 2× ATR pra qualquer lado = rompimento).
+// No máximo uma releitura urgente a cada 30 min por ativo e 12 por dia. Os robôs v7.9.2 mandam o resumo a cada 15 min (antes: a cada vela de H4 do ouro).
+const ALERT_GAP_MS = 30 * 60_000;
+const ALERT_DAILY = 12;
+export type BiasTrigger = { kind: "time" | "invalid" | "move"; text: string };
+
+const headNum = (text: string, key: string) => {
+  const m = new RegExp(`[;#]${key}=([-0-9.]+)`).exec(text.slice(0, 2000));
+  return m ? Number(m[1]) : NaN;
+};
+
+function alertOf(block: Block, last: typeof schema.marketBias.$inferSelect): BiasTrigger | null {
+  const bid = headNum(block.text, "bid");
+  const atr = headNum(block.text, "atrh1");
+  const prevBid = headNum(last.snapshot ?? "", "bid");
+  if (!Number.isFinite(bid) || !(bid > 0)) return null;
+  const a = last.analysis as { invalidation?: number };
+  const inv = Number(a.invalidation) || 0;
+  if (inv > 0 && ((last.bias === "buy" && bid < inv) || (last.bias === "sell" && bid > inv)))
+    return { kind: "invalid", text: `URGENTE: o preço (${bid}) passou do ponto de invalidação (${inv}) do seu viés anterior (${last.bias}, confiança ${last.confidence}%).` };
+  if (Number.isFinite(atr) && atr > 0 && Number.isFinite(prevBid) && prevBid > 0) {
+    const d = bid - prevBid;
+    const against = last.bias === "buy" ? -d : last.bias === "sell" ? d : Math.abs(d);
+    const limit = last.bias === "buy" || last.bias === "sell" ? 1.5 * atr : 2 * atr;
+    if (against >= limit)
+      return {
+        kind: "move",
+        text: `URGENTE: desde a sua última leitura (viés ${last.bias}, preço ${prevBid}) o preço foi pra ${bid}, ${(Math.abs(d) / atr).toFixed(1)}× o ATR do H1${last.bias === "buy" || last.bias === "sell" ? " CONTRA o seu viés" : ""}.`,
+      };
+  }
+  return null;
+}
+
+async function alertsToday(symbol: string) {
+  const [row] = await db()
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.marketBias)
+    .where(
+      and(
+        eq(schema.marketBias.symbol, symbol),
+        gte(schema.marketBias.createdAt, new Date(Date.now() - 86_400_000)),
+        sql`${schema.marketBias.analysis}->>'trigger' in ('invalid', 'move')`
+      )
+    );
+  return row?.n ?? 0;
+}
+
+// Resumo que chegou de um robô: lê com a IA os ativos cujo viés venceu ou que o mercado contrariou (sem esperar - o robô recebe "OK" na hora).
 export async function handleSnapshot(login: string, body: string) {
   const blocks = parseSnapshot(body);
   const every = await biasEveryHours();
   if (!blocks.length || every <= 0) return blocks.length;
   const key = await getAiKey();
   if (!key) return blocks.length;
-  const fresh = await latestFor(
+  const recent = await latestFor(
     blocks.map((b) => b.symbol),
-    every * 3600_000 - 15 * 60_000
+    26 * 3600_000
   );
-  const done = new Set(fresh.map((r) => r.symbol));
+  const lastOf = new Map<string, (typeof recent)[number]>();
+  for (const r of recent) if (!lastOf.has(r.symbol)) lastOf.set(r.symbol, r);
   for (const b of blocks) {
-    if (done.has(b.symbol) || RUNNING.has(b.symbol)) continue;
+    if (RUNNING.has(b.symbol)) continue;
+    const last = lastOf.get(b.symbol);
+    const age = last ? Date.now() - last.createdAt.getTime() : Infinity;
+    let trigger: BiasTrigger | null = null;
+    if (age >= every * 3600_000 - 15 * 60_000) trigger = { kind: "time", text: "" };
+    else if (last && age >= ALERT_GAP_MS) {
+      const alert = alertOf(b, last);
+      if (alert && (await alertsToday(b.symbol)) < ALERT_DAILY) trigger = alert;
+    }
+    if (!trigger) continue;
     RUNNING.add(b.symbol);
-    void readBias(key.key, b, login)
+    void readBias(key.key, b, login, trigger, last ?? null)
       .catch((error) => console.error("market bias failed", b.symbol, error))
       .finally(() => RUNNING.delete(b.symbol));
   }
@@ -93,7 +153,7 @@ export async function handleSnapshot(login: string, body: string) {
 
 const SYSTEM = `Você é um trader profissional com mais de 25 anos de mercado (forex, metais, índices e cripto), ex-chefe de mesa, conhecido pela disciplina de risco e pela leitura limpa de gráfico. Você é o "trader sênior" da Mesa de Análise de um robô automático.
 
-Sua tarefa: ler o resumo do mercado de UM ativo (velas D1, H4 e H1 fechadas, da mais antiga pra mais nova, no formato abertura,máxima,mínima,fechamento; médias exponenciais 50/200 no D1, H4 e H1; RSI 14; ADX 14 do H4; ATR 14 do D1 e do H1; máxima e mínima do dia e da semana anteriores; preço atual) e decidir o VIÉS das próximas 4 a 8 horas pra esse robô.
+Sua tarefa: ler o resumo do mercado de UM ativo (velas D1, H4 e H1 fechadas, da mais antiga pra mais nova, no formato abertura,máxima,mínima,fechamento; médias exponenciais 50/200 no D1, H4 e H1; RSI 14; ADX 14 do H4; ATR 14 do D1 e do H1; máxima e mínima do dia e da semana anteriores; preço atual) e decidir o VIÉS das próximas 4 a 8 horas pra esse robô. Quando vier a linha M15 (velas de 15 min das últimas horas), use-a pra ler o momento de agora.
 
 Como o robô usa o seu viés: ele entra quando o RSI chega num extremo E as confluências da Mesa batem (tendência H4/H1, zona de suporte/resistência, vela de confirmação, divergência, MACD, horário, espaço até a próxima zona). O seu viés é mais uma confluência: a favor soma pontos; contra BLOQUEIA a entrada naquele lado. "none" bloqueia os dois lados.
 
@@ -103,7 +163,10 @@ Regras de leitura (como um veterano faz):
 - "sell": o espelho.
 - "both": mercado lateral com limites claros (suporte e resistência bem definidos), sem tendência dominante - o robô pode comprar no fundo e vender no topo.
 - "none": mercado sem vantagem - movimento caótico, velas enormes de notícia, preço espremido no meio do nada, conflito forte entre D1 e H4, ou volatilidade anormal. Na dúvida real, prefira "none" ou "both" a um lado errado: proteger o capital vem antes.
-- Não invente dados que não estão no resumo. Não fale de notícias que você não vê nos números.
+- Use só o que recebeu: o resumo do mercado e, quando vierem, o calendário econômico e as notícias quentes buscadas na web. Não invente notícia, número ou evento.
+- Notícia forte recente, ou evento de impacto alto nas próximas 2 horas, pesa: pode virar o viés, baixar a confiança ou pedir "none" até a poeira baixar.
+- Movimento forte e sustentado no M15/H1 contra o viés de cima é sinal pra rever, não pra ignorar: um veterano não briga com o mercado. Se a estrutura de curto prazo virou (rompeu topo/fundo relevante com força), ajuste o viés ou use "none".
+- Quando o pedido vier marcado URGENTE, o mercado acabou de contrariar a sua leitura anterior: reavalie do zero, sem apego ao viés antigo.
 - confidence: 0 a 100, honesto (raramente acima de 80).
 - supports / resistances: até 3 níveis de preço cada, os mais relevantes perto do preço atual, com o número de casas decimais do ativo.
 - invalidation: o preço que invalida o viés (buy: abaixo do qual a ideia de compra morre; sell: acima do qual a de venda morre). Em "both" ou "none" use 0.
@@ -127,7 +190,20 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-async function readBias(apiKey: string, block: Block, login: string) {
+async function readBias(apiKey: string, block: Block, login: string, trigger: BiasTrigger, last: typeof schema.marketBias.$inferSelect | null) {
+  const settings = await getAiSettings();
+  const withNews = settings.biasNews !== false;
+  const [news, cal] = withNews ? await Promise.all([hotNews(apiKey, block.symbol), calendarFor(block.symbol)]) : [null, null];
+  const extra = [
+    trigger.text,
+    last && trigger.kind !== "time"
+      ? `Sua leitura anterior (${last.createdAt.toISOString().slice(0, 16)} UTC): ${last.bias}, confiança ${last.confidence}%. ${String((last.analysis as { pt?: string }).pt ?? "").slice(0, 400)}`
+      : "",
+    cal ? `Calendário econômico (agora é ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC):\n${cal}` : "",
+    news ? `Notícias quentes das últimas 24 h (busca na web):\n${news}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const client = new Anthropic({ apiKey, timeout: 120_000, maxRetries: 2 });
   const response = await client.beta.messages.create({
     model: AI_MODEL,
@@ -136,7 +212,7 @@ async function readBias(apiKey: string, block: Block, login: string) {
     fallbacks: "default",
     output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
     system: SYSTEM,
-    messages: [{ role: "user", content: `Resumo do mercado de ${block.symbol}:\n${block.text}` }],
+    messages: [{ role: "user", content: `${extra ? `${extra}\n\n` : ""}Resumo do mercado de ${block.symbol}:\n${block.text}` }],
   });
   if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return;
   const text = response.content
@@ -160,6 +236,8 @@ async function readBias(apiKey: string, block: Block, login: string) {
         resistances: nums(r.resistances),
         invalidation: Number(r.invalidation) || 0,
         regime: String(r.regime ?? ""),
+        trigger: trigger.kind,
+        news: news ? news.slice(0, 1500) : null,
       },
       snapshot: block.text.slice(0, 20000),
       sourceLogin: login,

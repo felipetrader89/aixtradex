@@ -325,6 +325,14 @@ export async function saveBiasEveryAction(form: FormData) {
   back("ai", n === 0 ? "Trader sênior desligado: a Mesa segue sem o viés do dia." : `Trader sênior relê cada ativo a cada ${n} h.`);
 }
 
+export async function saveBiasNewsAction(form: FormData) {
+  const admin = await requireAdmin();
+  const on = field(form, "biasNews") === "on";
+  await setSetting("ai", { ...(await getAiSettings()), biasNews: on });
+  await logEvent(admin.email, "ai.biasNews", on ? "Trader sênior lê notícias e calendário" : "Trader sênior sem notícias");
+  back("ai", on ? "O trader sênior passa a ler as notícias quentes e o calendário antes de cada leitura." : "Notícias desligadas: o trader sênior lê só o gráfico.");
+}
+
 export async function saveReviewDailyAction(form: FormData) {
   const admin = await requireAdmin();
   const n = Number(field(form, "reviewDaily"));
@@ -337,7 +345,7 @@ export async function saveReviewDailyAction(form: FormData) {
 export async function removeAiKeyAction() {
   const admin = await requireAdmin();
   const saved = await getAiSettings();
-  await setSetting("ai", { clientDaily: saved.clientDaily, scanDaily: saved.scanDaily, biasEvery: saved.biasEvery, reviewDaily: saved.reviewDaily });
+  await setSetting("ai", { clientDaily: saved.clientDaily, scanDaily: saved.scanDaily, biasEvery: saved.biasEvery, reviewDaily: saved.reviewDaily, biasNews: saved.biasNews });
   await logEvent(admin.email, "ai.remove", "Chave da IA removida");
   back("ai", "Chave removida. Lembre de apagar a chave também no console da Anthropic, se não for mais usar.");
 }
