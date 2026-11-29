@@ -50,10 +50,17 @@ type ParsedTrade = {
   comment: string;
   key: string | null; // v7.1: nome do ativo no portal que o robô mandou (sem prefixo/sufixo)
   mesa: number | null; // v7.5: nota + confluências da Mesa de Análise na entrada
+  mfe: number | null; // v7.9.1: lucro máximo que a ordem chegou a ter (dinheiro da conta)
+  mae: number | null; // v7.9.1: perda máxima (negativa)
+  sl: number | null; // v7.9.1: stop e alvo na hora de fechar (0 = sem)
+  tp: number | null;
 };
 
 // 1ª linha: gmt=<fuso da corretora em s>;v=<versão>;magic=<n>. Depois uma operação por linha:
 // ticket;símbolo;tipo;lotes;abertura;fechamento;preço abertura;preço fechamento;lucro;swap;comissão;comentário[;ativo no portal (v7.1)][;Mesa (v7.5)]
+// campo numérico opcional do fim da linha (robô antigo não manda)
+const num = (v: string | undefined) => (v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+
 export function parseTrades(body: string) {
   const lines = body.replace(/\r/g, "").split("\n").filter(Boolean);
   const head = Object.fromEntries((lines[0] ?? "").split(";").map((x) => [x.slice(0, x.indexOf("=")), x.slice(x.indexOf("=") + 1)]));
@@ -77,6 +84,10 @@ export function parseTrades(body: string) {
       comment: (f[11] ?? "").slice(0, 64),
       key: f[12] && SYMBOL_KEY.test(f[12]) ? f[12] : null,
       mesa: f[13] && /^\d{1,12}$/.test(f[13]) ? Number(f[13]) : null,
+      mfe: num(f[14]),
+      mae: num(f[15]),
+      sl: num(f[16]),
+      tp: num(f[17]),
     };
     const nums = [t.ticket, t.lots, t.open, t.close, t.openPrice, t.closePrice, t.profit, t.swap, t.commission];
     if (!nums.every(Number.isFinite) || !(t.ticket > 0) || (t.side !== 0 && t.side !== 1) || !(t.lots > 0) || t.close < t.open) continue;
@@ -132,6 +143,10 @@ export async function saveTrades(product: string, login: string, body: string) {
       eaVersion: version || null,
       params: paramsAt(symbol, openAt),
       mesa: t.mesa,
+      mfe: t.mfe != null ? t.mfe.toFixed(2) : null,
+      mae: t.mae != null ? t.mae.toFixed(2) : null,
+      sl: t.sl ? String(t.sl) : null,
+      tp: t.tp ? String(t.tp) : null,
     };
   });
   const inserted = await db().insert(schema.robotTrades).values(rows).onConflictDoNothing().returning({ id: schema.robotTrades.id });

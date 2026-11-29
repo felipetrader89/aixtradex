@@ -7,6 +7,7 @@ import { noteRobotLevel, pendingScan, saveTrades, scanReport } from "@/lib/intel
 import { saveBrokerSymbols, symbolsRefreshPending } from "@/lib/broker-symbols";
 import { maybeAutoRun, planScanFinished } from "@/lib/plan";
 import { biasForConfig, handleSnapshot } from "@/lib/market-bias";
+import { reviewClosedTrades } from "@/lib/trade-review";
 
 // Consulta feita pelo robô (MQL4 WebRequest):
 //   GET /api/license/check?account=12345678&product=pulse-rs&nonce=abc123&v=1.00&server=Broker-Live
@@ -52,7 +53,12 @@ export async function POST(request: Request) {
   const expected = Buffer.from(createHmac("sha256", secret).update(`${account}|${nonce}|${body}`).digest("hex"));
   if (ts.length !== expected.length || !timingSafeEqual(ts, expected)) return reply("ERROR|bad_signature", 403);
   try {
-    if (params.get("trades") === "1") return reply(`OK|${await saveTrades(product, account, body)}`);
+    if (params.get("trades") === "1") {
+      const added = await saveTrades(product, account, body);
+      // Comentarista IA: análise de conclusão das operações novas, em segundo plano (não segura a resposta do robô)
+      if (added > 0) void reviewClosedTrades(product, account).catch((error) => console.error("trade reviews failed", account, error));
+      return reply(`OK|${added}`);
+    }
     if (params.get("symbols") === "1") return reply(`OK|${await saveBrokerSymbols(product, account, body)}`);
     if (params.get("snap") === "1") return reply(`OK|${await handleSnapshot(account, body)}`);
     const scanId = Number(params.get("scan"));

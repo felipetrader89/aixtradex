@@ -9,7 +9,9 @@ import { roomPairs } from "@/lib/room";
 import { PortalHeader } from "@/components/portal/ui";
 import { TradingRoom } from "@/components/room/TradingRoom";
 import { AutoRefresh } from "@/components/room/AutoRefresh";
-import { forexClosed } from "@/lib/market-hours";
+import { forexClosed, serverNow } from "@/lib/market-hours";
+import { closedSince, dayGoal, liveData } from "@/lib/dashboard";
+import { GoalBar, LivePositionCard, ReviewCard } from "@/components/portal/insights";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -44,7 +46,14 @@ export default async function RoomPage({ params }: Props) {
   }
 
   const s = row.stats;
-  const pairs = await roomPairs(PRODUCT.slug, row.account.login, s?.brokerGmt);
+  const login = row.account.login;
+  const [pairs, goal, live, closed] = await Promise.all([
+    roomPairs(PRODUCT.slug, login, s?.brokerGmt),
+    dayGoal(PRODUCT.slug, login, s),
+    liveData(PRODUCT.slug, login),
+    closedSince(PRODUCT.slug, login, new Date(serverNow() - 24 * 3600_000), 20),
+  ]);
+  const reviewOf = new Map(live.reviews.filter((r) => r.event === "close").map((r) => [r.ticket, r]));
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const cur = s?.currency ?? null;
   const money = (v: string | number | undefined, signed = true) => {
@@ -75,7 +84,46 @@ export default async function RoomPage({ params }: Props) {
           ))}
         </div>
       )}
+      {goal && (
+        <section className="panel-card mb-5 rounded-2xl border border-brand-hairline bg-brand-surface p-4">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-brand-accent">{t("scoreboard")}</p>
+          <GoalBar goal={goal} />
+        </section>
+      )}
+      {live.positions.length > 0 && (
+        <div className="mb-5 grid gap-4 lg:grid-cols-2">
+          {live.positions.map((p) => (
+            <LivePositionCard key={p.ticket} pos={p} currency={cur} base={goal?.base ?? 0} comment={live.liveComments[p.ticket] ?? null} />
+          ))}
+        </div>
+      )}
       <TradingRoom pairs={pairs} online={row.state === "running"} dayStart={Number(s?.balanceDayStart ?? 0)} currency={cur} marketClosed={forexClosed()} />
+      <section className="panel-card mt-5 rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-accent">{t("journal.eyebrow")}</p>
+        <h2 className="mt-1 font-display text-lg font-bold text-brand-ink">{t("journal.title")}</h2>
+        <p className="mt-1 text-xs text-brand-ink-dim">{t("journal.intro")}</p>
+        {closed.length ? (
+          <ul className="mt-4 flex flex-col divide-y divide-brand-hairline">
+            {closed.map((c) => {
+              const r = reviewOf.get(c.ticket);
+              return (
+                <li key={c.id} className="py-3">
+                  {r ? (
+                    <ReviewCard review={r} result={Number(c.net)} currency={cur} />
+                  ) : (
+                    <p className="text-sm text-brand-ink-dim">
+                      <span className="font-mono font-semibold text-brand-ink">{c.symbol}</span> · {t(c.side === 0 ? "journal.buy" : "journal.sell")} ·{" "}
+                      <span className={`font-mono font-bold ${tone(c.net)}`}>{money(c.net)}</span> · {t(serverNow() - c.closeAt.getTime() < 15 * 60_000 ? "journal.pending" : "journal.noReview")}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-brand-ink-dim">{t("journal.empty")}</p>
+        )}
+      </section>
     </>
   );
 }

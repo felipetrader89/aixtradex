@@ -1,8 +1,9 @@
-import { AI_CLIENT_DAILY_DEFAULT, BIAS_EVERY_DEFAULT, BIAS_EVERY_OPTIONS, SCAN_DAILY_DEFAULT, SCAN_DAILY_OPTIONS, getAiKey, getAiSettings } from "@/lib/config";
+import { AI_CLIENT_DAILY_DEFAULT, BIAS_EVERY_DEFAULT, BIAS_EVERY_OPTIONS, REVIEW_DAILY_DEFAULT, REVIEW_DAILY_OPTIONS, SCAN_DAILY_DEFAULT, SCAN_DAILY_OPTIONS, getAiKey, getAiSettings } from "@/lib/config";
 import { biasUsage30d, currentBias } from "@/lib/market-bias";
 import { symbolLabel } from "@/lib/robot-options";
 import { AI_MODEL, aiUsage30d } from "@/lib/ai-analysis";
-import { removeAiKeyAction, saveAiKeyAction, saveAiLimitAction, saveBiasEveryAction, saveScanLimitAction, testAiAction } from "@/app/actions/settings";
+import { removeAiKeyAction, saveAiKeyAction, saveAiLimitAction, saveBiasEveryAction, saveReviewDailyAction, saveScanLimitAction, testAiAction } from "@/app/actions/settings";
+import { reviewUsage30d } from "@/lib/trade-review";
 import { Badge, Flash, InfoRow, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 
 type Props = { searchParams: Promise<{ msg?: string; err?: string }> };
@@ -14,7 +15,9 @@ const PRICE_OUT = 20;
 export default async function AiSettings({ searchParams }: Props) {
   const { msg, err } = await searchParams;
   const [saved, creds] = await Promise.all([getAiSettings(), getAiKey()]);
-  const [usage, biasUse, bias] = await Promise.all([aiUsage30d(), biasUsage30d(), currentBias()]);
+  const [usage, biasUse, bias, reviewUse] = await Promise.all([aiUsage30d(), biasUsage30d(), currentBias(), reviewUsage30d()]);
+  const reviewCost = (reviewUse.input * PRICE_IN + reviewUse.output * PRICE_OUT) / 1_000_000;
+  const reviewDaily = saved.reviewDaily ?? REVIEW_DAILY_DEFAULT;
   const cost = (usage.input * PRICE_IN + usage.output * PRICE_OUT) / 1_000_000;
   const biasCost = (biasUse.input * PRICE_IN + biasUse.output * PRICE_OUT) / 1_000_000;
   const biasEvery = saved.biasEvery ?? BIAS_EVERY_DEFAULT;
@@ -168,6 +171,33 @@ export default async function AiSettings({ searchParams }: Props) {
         ) : (
           <p className="mt-3 text-xs text-brand-ink-dim">Nenhuma leitura ainda (chega quando um robô v7.5 manda o resumo do mercado).</p>
         )}
+      </Panel>
+
+      <Panel title="Comentarista IA (operações na Sala de Operações)">
+        <p className="mb-3 text-sm text-brand-ink-dim">
+          O trader sênior comenta as operações do robô pro cliente: uma análise de conclusão de cada operação fechada (com nota de 0 a 10 da decisão) e,
+          com o robô v7.9.1, comentários curtos ao vivo (abriu, meio caminho do alvo, stop no zero a zero, meio caminho do stop). Fica tudo guardado e
+          aparece na Sala de Operações e no Dashboard. Cada comentário custa em média US$ 0,02 a 0,04; conta com muitas operações por dia gasta mais,
+          por isso o limite por conta.
+        </p>
+        <form action={saveReviewDailyAction} className="flex flex-wrap items-end gap-3">
+          <div>
+            <label className={adminLabel} htmlFor="reviewDaily">
+              Comentários por conta a cada 24 h
+            </label>
+            <select id="reviewDaily" name="reviewDaily" defaultValue={reviewDaily} className={adminInput}>
+              {REVIEW_DAILY_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {n === 0 ? "Desligado" : String(n)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" className={adminBtnGhost}>
+            Salvar
+          </button>
+        </form>
+        <InfoRow label="Últimos 30 dias">{`${reviewUse.n} comentário(s) · ~US$ ${reviewCost.toFixed(2)}`}</InfoRow>
       </Panel>
     </div>
   );

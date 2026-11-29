@@ -1711,7 +1711,78 @@
       "offline": "El robot de esta cuenta no está enviando datos ahora (MT4 cerrado, sin internet o AutoTrading apagado). Los analistas vuelven al trabajo en cuanto se encienda.",
       "empty": "Todavía no hay pares encendidos en esta cuenta. Enciéndelos en Cuentas MT4 > Configurar robot.",
       "legend": "Analizando = el robot está mirando el par. Meta lograda = el par ya hizo su meta hoy. Esperando = la Mesa dijo no operar hoy. Resultado ya descontando comisión y swap. Cerrado = fin de semana, el par vuelve el domingo a las 22h (UTC); solo las criptos operan.",
-      "idleTitle": "Apagados que operaron en los últimos 7 días"
+      "idleTitle": "Apagados que operaron en los últimos 7 días",
+      "scoreboard": "Marcador del día",
+      "journal": {
+        "eyebrow": "Diario de la Mesa",
+        "title": "El trader sénior comenta cada operación",
+        "intro": "Después de que cada operación cierra, el trader sénior (IA) escribe qué pasó, qué salió bien, qué podría mejorar y le da una nota a la decisión. Últimas 24 horas.",
+        "empty": "Ninguna operación cerrada en las últimas 24 horas.",
+        "pending": "comentario en preparación...",
+        "noReview": "sin comentario",
+        "buy": "compra",
+        "sell": "venta"
+      }
+    },
+    "insights": {
+      "goalBar": {
+        "loss": "Límite -{v}%",
+        "noLoss": "Sin límite de pérdida",
+        "goal": "Meta +{v}%",
+        "hit": "¡Meta del día lograda! El robot descansa hasta mañana.",
+        "stopped": "Límite de pérdida del día alcanzado: el robot se detuvo para proteger la cuenta.",
+        "left": "Faltan {v}% para la meta del día.",
+        "noGoal": "Sin meta del día configurada."
+      },
+      "curve": {
+        "title": "Saldo en los últimos 30 días",
+        "empty": "La curva aparece cuando el robot cierre las primeras operaciones.",
+        "aria": "Curva del saldo de los últimos 30 días",
+        "start": "Hace 30 días: {v}",
+        "note": "Hecha con el resultado cerrado de cada día; depósitos y retiros no entran.",
+        "now": "Hoy: {v}"
+      },
+      "stats": {
+        "winRate": "Acierto (30 días)",
+        "trades": "{n} operaciones",
+        "profitFactor": "Factor de ganancia",
+        "profitFactorHint": "Cuánto ganó por cada 1 que perdió",
+        "positiveDays": "Días positivos",
+        "positiveDaysHint": "Días con operaciones en los últimos 30",
+        "bestPair": "Mejor par",
+        "none": "Todavía sin resultado"
+      },
+      "hero": {
+        "account": "Cuenta",
+        "balance": "Saldo",
+        "equity": "Patrimonio",
+        "floating": "Flotante",
+        "today": "Hoy",
+        "noData": "Los números de hoy aparecen cuando el robot envíe los datos de la cuenta.",
+        "room": "Seguir en la Sala de Operaciones",
+        "lastReview": "Último comentario del trader sénior",
+        "allReviews": "Ver todos en la Sala de Operaciones"
+      },
+      "grade": "nota",
+      "gradeHint": "Nota de 0 a 10 de la decisión (entrada y gestión), no solo del resultado",
+      "event": {
+        "close": "Análisis de cierre",
+        "open": "Orden abierta",
+        "half": "Mitad del camino al objetivo",
+        "be": "Stop en break even",
+        "risk": "Cerca del stop"
+      },
+      "live": {
+        "title": "Orden en vivo",
+        "buy": "COMPRA",
+        "sell": "VENTA",
+        "meta": "Lote {lots} · entrada {open} · abierta hace {min} min",
+        "extremes": "Máx. +{mfe} · mín. {mae}",
+        "entry": "Entrada",
+        "stop": "Stop",
+        "target": "Objetivo",
+        "oneR": "1R"
+      }
     }
   },
   "Claim": {

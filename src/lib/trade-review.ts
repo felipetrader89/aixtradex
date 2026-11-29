@@ -1,0 +1,312 @@
+import "server-only";
+import Anthropic from "@anthropic-ai/sdk";
+import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+import { REVIEW_DAILY_DEFAULT, getAiKey, getAiSettings } from "@/lib/config";
+import { AI_MODEL } from "@/lib/ai-analysis";
+import { MESA_BITS, decodeMesa, type MesaBit } from "@/lib/market-bias";
+import { getBrokerSymbols } from "@/lib/broker-symbols";
+
+// COMENTARISTA IA (2026-11-28) - o trader sênior da Mesa comenta as operações do robô pro cliente.
+//  • Fechamento ("close"): análise de conclusão de cada operação fechada - contexto da entrada, como andou, a saída, a lição e uma nota 0-10
+//    que julga a DECISÃO (entrada + condução), não só o resultado. Roda em segundo plano quando o robô manda operações novas.
+//  • Ao vivo ("open", "half", "be", "risk"): com o robô v7.9.1 mandando as ordens abertas, um comentário curto nos momentos que importam.
+// Tudo fica guardado (trade_reviews) e alimenta a Inteligência. Limite por conta a cada 24 h: Admin → Configurações → IA.
+
+export type ReviewEvent = "close" | "open" | "half" | "be" | "risk";
+export type ReviewText = { title: { pt: string; en: string; es: string }; pt: string; en: string; es: string };
+
+const RECENT_MS = 6 * 3600_000; // só operações fechadas nas últimas 6 h (o robô manda o histórico todo na 1ª conexão)
+const PER_RUN = 4; // no máximo 4 análises por vez (as mais recentes primeiro)
+const running = ((globalThis as { __aixReviewRunning?: Set<string> }).__aixReviewRunning ??= new Set());
+
+const MESA_TEXT: Record<MesaBit, string> = {
+  trendH4: "tendência do H4 a favor",
+  trendH1: "tendência do H1 a favor",
+  structure: "estrutura de topos e fundos a favor",
+  zone: "entrada numa zona de suporte/resistência",
+  candle: "vela de confirmação",
+  divergence: "divergência do RSI",
+  macd: "MACD a favor",
+  session: "horário de boa liquidez",
+  room: "espaço livre até a próxima zona",
+  aiBias: "viés do dia do trader sênior a favor",
+  counterTrend: "contra a tendência",
+  intoZone: "entrando de frente numa zona",
+  squeeze: "mercado comprimido (sem volatilidade)",
+  oppositeCandle: "vela contrária",
+  lowRoom: "pouco espaço até a próxima zona",
+};
+
+const SYSTEM = `Você é o trader sênior da Ai X TradeX: décadas de mercado, forex, ouro, índices e cripto. Você comenta, para o cliente, as operações que o robô Ai X PULSE RS fez na conta dele.
+Regras:
+- Fale como um profissional experiente conversando com o cliente: direto, claro, sem jargão desnecessário, sem hype, sem promessa de lucro.
+- Use só os dados recebidos. Não invente preço, notícia ou indicador que não veio nos dados. Se faltar um dado, não comente sobre ele.
+- Seja honesto: operação boa que perdeu é operação boa; ganho de sorte é sorte. Aponte o que poderia ter sido melhor quando houver.
+- Cada texto em um idioma (pt = português do Brasil, en = inglês, es = espanhol), com o mesmo conteúdo.`;
+
+const CLOSE_TASK = `Escreva a análise de conclusão desta operação fechada, em 3 a 5 frases curtas:
+1) o contexto da entrada (a favor ou contra o viés e as confluências, quando houver);
+2) como a operação andou (lucro máximo e perda máxima, caminho do preço, quando houver);
+3) a saída (stop, alvo, zero a zero ou saída automática do robô) e se foi bem conduzida;
+4) a lição em uma frase.
+grade = nota de 0 a 10 da DECISÃO (entrada e condução), não do resultado. title = resumo de no máximo 8 palavras.`;
+
+const LIVE_TASK: Record<Exclude<ReviewEvent, "close">, string> = {
+  open: "A ordem acabou de abrir. Em 2 frases curtas: por que faz sentido (ou o cuidado que pede) e o que o cliente deve observar agora.",
+  half: "A ordem chegou a meio caminho do alvo. Em 2 frases curtas: como está a operação e o que esperar daqui.",
+  be: "O stop da ordem foi pro zero a zero (ou acima). Em 2 frases curtas: o que isso significa pro cliente e o que esperar daqui.",
+  risk: "A ordem está a meio caminho do stop. Em 2 frases curtas, com calma e sem alarme: o que está acontecendo e como o robô protege a conta.",
+};
+
+const SCHEMA = {
+  type: "object",
+  properties: {
+    grade: { type: "integer" },
+    title_pt: { type: "string" },
+    title_en: { type: "string" },
+    title_es: { type: "string" },
+    pt: { type: "string" },
+    en: { type: "string" },
+    es: { type: "string" },
+  },
+  required: ["grade", "title_pt", "title_en", "title_es", "pt", "en", "es"],
+  additionalProperties: false,
+};
+
+type TradeRow = typeof schema.robotTrades.$inferSelect;
+
+const fmt = (v: number | string | null | undefined, d = 2) => (v == null || v === "" ? "-" : Number(v).toFixed(d));
+const minutes = (a: Date, b: Date) => Math.max(0, Math.round((b.getTime() - a.getTime()) / 60000));
+
+async function biasAt(symbol: string, at: Date) {
+  const [b] = await db()
+    .select()
+    .from(schema.marketBias)
+    .where(and(eq(schema.marketBias.symbol, symbol), lte(schema.marketBias.createdAt, at), gte(schema.marketBias.createdAt, new Date(at.getTime() - 26 * 3600_000))))
+    .orderBy(desc(schema.marketBias.createdAt))
+    .limit(1);
+  if (!b) return null;
+  const a = b.analysis as { pt?: string; supports?: number[]; resistances?: number[]; regime?: string };
+  return `viés ${b.bias} (confiança ${b.confidence}%), regime ${a.regime ?? "-"}, suportes ${(a.supports ?? []).join(", ") || "-"}, resistências ${(a.resistances ?? []).join(", ") || "-"}. Leitura: ${(a.pt ?? "").slice(0, 500)}`;
+}
+
+// Caminho do preço (só cripto, Binance pública): até ~120 velas entre um pouco antes da entrada e a saída.
+async function cryptoPath(symbol: string, from: Date, to: Date) {
+  const pair = symbol.endsWith("USDT") ? symbol : symbol.endsWith("USD") ? `${symbol}T` : null;
+  if (!pair) return null;
+  const span = Math.max(1, minutes(from, to) + 30);
+  const iv = ([[1, "1m"], [3, "3m"], [5, "5m"], [15, "15m"], [30, "30m"], [60, "1h"], [240, "4h"]] as const).find(([m]) => span / m <= 120) ?? [240, "4h"];
+  const url = `https://api.binance.com/api/v3/klines?symbol=${pair}&interval=${iv[1]}&startTime=${from.getTime() - 15 * 60000}&endTime=${to.getTime() + 15 * 60000}&limit=130`;
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000), cache: "no-store" });
+    if (!r.ok) return null;
+    const k = (await r.json()) as [number, string, string, string, string][];
+    if (!Array.isArray(k) || !k.length) return null;
+    const lines = k.map((c) => `${minutes(from, new Date(c[0])) - 0}min o${Number(c[1])} h${Number(c[2])} l${Number(c[3])} c${Number(c[4])}`);
+    return `velas de ${iv[1]} da Binance (${pair}; o preço da corretora pode diferir alguns pontos), minutos contados a partir da entrada:\n${lines.join("\n")}`;
+  } catch {
+    return null;
+  }
+}
+
+function mesaText(mesa: number | null) {
+  if (mesa == null) return null;
+  const { mask, score } = decodeMesa(mesa);
+  const on = (Object.entries(MESA_BITS) as [MesaBit, number][]).filter(([, bit]) => mask & bit).map(([k]) => MESA_TEXT[k]);
+  return `nota da Mesa de Análise ${score}; confluências: ${on.join(", ") || "nenhuma registrada"}`;
+}
+
+async function tradeContext(t: TradeRow, balance: number | null, crypto: boolean) {
+  const side = t.side === 0 ? "compra" : "venda";
+  const net = Number(t.net);
+  const p = (t.params ?? {}) as { riskPct?: number; rsiTf?: number; breakEven?: boolean; trailing?: boolean; exitUnit?: string };
+  const exit = t.comment?.includes("[sl]") ? "atingiu o stop na corretora" : t.comment?.includes("[tp]") ? "atingiu o alvo na corretora" : "fechada pelo robô (saída automática: alvo/perda virtual, zero a zero, stop móvel ou meta do dia)";
+  const lines = [
+    `Ativo: ${t.symbol}. Lado: ${side}. Lote: ${t.lots}.`,
+    `Entrada ${fmt(t.openPrice, 5)} em ${t.openAt.toISOString()}; saída ${fmt(t.closePrice, 5)} em ${t.closeAt.toISOString()} (${minutes(t.openAt, t.closeAt)} min).`,
+    `Resultado líquido: ${net.toFixed(2)}${balance ? ` (${((net / balance) * 100).toFixed(2)}% do saldo de ~${balance.toFixed(2)})` : ""}. Saída: ${exit}.`,
+    t.mfe != null ? `Lucro máximo durante a operação: ${fmt(t.mfe)}; perda máxima: ${fmt(t.mae)}.` : null,
+    t.sl || t.tp ? `Stop na hora de fechar: ${fmt(t.sl, 5)}; alvo: ${fmt(t.tp, 5)}.` : null,
+    p.riskPct != null ? `Configuração: risco ${p.riskPct}% por entrada, gatilho no gráfico de ${p.rsiTf ?? "-"} min, zero a zero ${p.breakEven ? "ligado" : "desligado"}, stop móvel ${p.trailing ? "ligado" : "desligado"}.` : null,
+    mesaText(t.mesa),
+  ].filter(Boolean) as string[];
+  const bias = await biasAt(t.symbol, t.openAt);
+  if (bias) lines.push(`Trader sênior antes da entrada: ${bias}`);
+  if (crypto) {
+    const path = await cryptoPath(t.symbol, t.openAt, t.closeAt);
+    if (path) lines.push(path);
+  }
+  return lines.join("\n");
+}
+
+async function ask(apiKey: string, task: string, context: string) {
+  const client = new Anthropic({ apiKey, timeout: 90_000, maxRetries: 2 });
+  const response = await client.beta.messages.create({
+    model: AI_MODEL,
+    max_tokens: 3000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
+    system: SYSTEM,
+    messages: [{ role: "user", content: `${task}\n\nDados:\n${context}` }],
+  });
+  if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return null;
+  const text = response.content
+    .filter((b) => b.type === "text")
+    .map((b) => (b as { text: string }).text)
+    .join("");
+  const r = JSON.parse(text) as Record<string, unknown>;
+  const s = (k: string, n: number) => String(r[k] ?? "").slice(0, n);
+  const analysis: ReviewText = {
+    title: { pt: s("title_pt", 90), en: s("title_en", 90), es: s("title_es", 90) },
+    pt: s("pt", 1200),
+    en: s("en", 1200),
+    es: s("es", 1200),
+  };
+  if (!analysis.pt) return null;
+  return { analysis, grade: Math.max(0, Math.min(10, Math.round(Number(r.grade) || 0))), model: response.model, usage: response.usage };
+}
+
+async function reviewsLast24h(product: string, login: string) {
+  const [row] = await db()
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.tradeReviews)
+    .where(and(eq(schema.tradeReviews.product, product), eq(schema.tradeReviews.login, login), gte(schema.tradeReviews.createdAt, new Date(Date.now() - 86_400_000))));
+  return row?.n ?? 0;
+}
+
+async function budget(product: string, login: string) {
+  const [settings, creds] = await Promise.all([getAiSettings(), getAiKey()]);
+  const daily = settings.reviewDaily ?? REVIEW_DAILY_DEFAULT;
+  if (!creds || daily <= 0) return null;
+  const left = daily - (await reviewsLast24h(product, login));
+  return left > 0 ? { key: creds.key, left } : null;
+}
+
+async function isCrypto(product: string, login: string, symbol: string) {
+  const broker = await getBrokerSymbols(product, login);
+  return !!broker?.symbols.some((s) => s.k === symbol && s.c === "crypto");
+}
+
+// Operações fechadas novas → análise de conclusão (em segundo plano, chamada depois que o robô manda as operações).
+export async function reviewClosedTrades(product: string, login: string) {
+  const key = `${product}|${login}`;
+  if (running.has(key)) return;
+  running.add(key);
+  try {
+    const b = await budget(product, login);
+    if (!b) return;
+    const rows = await db().execute<{ id: number }>(sql`
+      select t.id from robot_trades t
+      where t.product = ${product} and t.login = ${login} and t.close_at > ${new Date(Date.now() - RECENT_MS)}
+        and not exists (select 1 from trade_reviews r where r.product = t.product and r.login = t.login and r.ticket = t.ticket and r.event = 'close')
+      order by t.close_at desc
+      limit ${Math.min(PER_RUN, b.left)}`);
+    if (!rows.length) return;
+    const [stats] = await db()
+      .select({ balance: schema.accountStats.balance })
+      .from(schema.accountStats)
+      .where(and(eq(schema.accountStats.product, product), eq(schema.accountStats.login, login)));
+    for (const { id } of rows) {
+      const [t] = await db().select().from(schema.robotTrades).where(eq(schema.robotTrades.id, id));
+      if (!t) continue;
+      const context = await tradeContext(t, stats ? Number(stats.balance) : null, await isCrypto(product, login, t.symbol));
+      const r = await ask(b.key, CLOSE_TASK, context).catch((error) => {
+        console.error("trade review failed", login, t.ticket, error);
+        return null;
+      });
+      if (!r) continue;
+      await db()
+        .insert(schema.tradeReviews)
+        .values({
+          product,
+          login,
+          ticket: t.ticket,
+          symbol: t.symbol,
+          event: "close",
+          grade: r.grade,
+          analysis: r.analysis,
+          model: r.model,
+          inputTokens: r.usage.input_tokens,
+          outputTokens: r.usage.output_tokens,
+        })
+        .onConflictDoNothing();
+    }
+  } finally {
+    running.delete(key);
+  }
+}
+
+// Ao vivo (robô v7.9.1): comentário curto num momento da ordem aberta. Uma vez por ordem e momento.
+export async function reviewLiveEvent(
+  product: string,
+  login: string,
+  pos: { ticket: number; symbol: string; side: number; lots: number; openAt: Date; openPrice: number; sl: number | null; tp: number | null; price: number; profit: number; mfe: number | null; mae: number | null },
+  event: Exclude<ReviewEvent, "close">
+) {
+  const key = `${product}|${login}|${pos.ticket}|${event}`;
+  if (running.has(key)) return;
+  running.add(key);
+  try {
+    const [done] = await db()
+      .select({ id: schema.tradeReviews.id })
+      .from(schema.tradeReviews)
+      .where(and(eq(schema.tradeReviews.product, product), eq(schema.tradeReviews.login, login), eq(schema.tradeReviews.ticket, pos.ticket), eq(schema.tradeReviews.event, event)));
+    if (done) return;
+    const b = await budget(product, login);
+    if (!b) return;
+    const lines = [
+      `Ativo: ${pos.symbol}. Lado: ${pos.side === 0 ? "compra" : "venda"}. Lote: ${pos.lots}. Aberta há ${minutes(pos.openAt, new Date())} min.`,
+      `Entrada ${pos.openPrice}; preço agora ${pos.price}; stop ${pos.sl || "-"}; alvo ${pos.tp || "-"}.`,
+      `Resultado agora: ${pos.profit.toFixed(2)}; lucro máximo até aqui ${fmt(pos.mfe)}; perda máxima ${fmt(pos.mae)}.`,
+    ];
+    const bias = await biasAt(pos.symbol, new Date());
+    if (bias) lines.push(`Trader sênior agora: ${bias}`);
+    const r = await ask(b.key, `${LIVE_TASK[event]} grade = 0 (não use). title = resumo de no máximo 6 palavras.`, lines.join("\n")).catch((error) => {
+      console.error("live review failed", login, pos.ticket, error);
+      return null;
+    });
+    if (!r) return;
+    await db()
+      .insert(schema.tradeReviews)
+      .values({
+        product,
+        login,
+        ticket: pos.ticket,
+        symbol: pos.symbol,
+        event,
+        grade: null,
+        analysis: r.analysis,
+        model: r.model,
+        inputTokens: r.usage.input_tokens,
+        outputTokens: r.usage.output_tokens,
+      })
+      .onConflictDoNothing();
+  } finally {
+    running.delete(key);
+  }
+}
+
+// Comentários de uma conta (os mais recentes primeiro).
+export async function reviewsFor(product: string, login: string, since: Date, limit = 40) {
+  return db()
+    .select()
+    .from(schema.tradeReviews)
+    .where(and(eq(schema.tradeReviews.product, product), eq(schema.tradeReviews.login, login), gte(schema.tradeReviews.createdAt, since)))
+    .orderBy(desc(schema.tradeReviews.createdAt))
+    .limit(limit);
+}
+
+// Uso dos últimos 30 dias (Admin → Configurações → IA).
+export async function reviewUsage30d() {
+  const [row] = await db()
+    .select({
+      n: sql<number>`count(*)::int`,
+      input: sql<number>`coalesce(sum(${schema.tradeReviews.inputTokens}), 0)::int`,
+      output: sql<number>`coalesce(sum(${schema.tradeReviews.outputTokens}), 0)::int`,
+    })
+    .from(schema.tradeReviews)
+    .where(gte(schema.tradeReviews.createdAt, new Date(Date.now() - 30 * 86_400_000)));
+  return row ?? { n: 0, input: 0, output: 0 };
+}

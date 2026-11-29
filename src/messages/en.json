@@ -1711,7 +1711,78 @@
       "offline": "This account's robot isn't sending data right now (MT4 closed, no internet or AutoTrading off). The analysts get back to work as soon as it's on.",
       "empty": "No pairs turned on in this account yet. Turn them on in MT4 Accounts > Configure robot.",
       "legend": "Analyzing = the robot is watching the pair. Goal hit = the pair already made its goal today. Waiting = the Desk said no trading today. Results already net of commission and swap. Closed = weekend, the pair reopens Sunday at 22:00 (UTC); only cryptos trade.",
-      "idleTitle": "Turned off, traded in the last 7 days"
+      "idleTitle": "Turned off, traded in the last 7 days",
+      "scoreboard": "Today's scoreboard",
+      "journal": {
+        "eyebrow": "Desk journal",
+        "title": "The senior trader comments on every trade",
+        "intro": "After each trade closes, the senior trader (AI) writes what happened, what went right, what could be better and scores the decision. Last 24 hours.",
+        "empty": "No trades closed in the last 24 hours.",
+        "pending": "comment on the way...",
+        "noReview": "no comment",
+        "buy": "buy",
+        "sell": "sell"
+      }
+    },
+    "insights": {
+      "goalBar": {
+        "loss": "Limit -{v}%",
+        "noLoss": "No loss limit",
+        "goal": "Goal +{v}%",
+        "hit": "Daily goal hit! The robot rests until tomorrow.",
+        "stopped": "Daily loss limit reached: the robot stopped to protect the account.",
+        "left": "{v}% to go to the daily goal.",
+        "noGoal": "No daily goal set."
+      },
+      "curve": {
+        "title": "Balance over the last 30 days",
+        "empty": "The curve shows up once the robot closes its first trades.",
+        "aria": "Balance curve for the last 30 days",
+        "start": "30 days ago: {v}",
+        "note": "Built from each day's closed result; deposits and withdrawals are not included.",
+        "now": "Today: {v}"
+      },
+      "stats": {
+        "winRate": "Win rate (30 days)",
+        "trades": "{n} trades",
+        "profitFactor": "Profit factor",
+        "profitFactorHint": "How much it made for every 1 it lost",
+        "positiveDays": "Positive days",
+        "positiveDaysHint": "Days with trades in the last 30",
+        "bestPair": "Best pair",
+        "none": "No result yet"
+      },
+      "hero": {
+        "account": "Account",
+        "balance": "Balance",
+        "equity": "Equity",
+        "floating": "Floating",
+        "today": "Today",
+        "noData": "Today's numbers show up when the robot sends the account data.",
+        "room": "Follow it in the Trading Room",
+        "lastReview": "Latest comment from the senior trader",
+        "allReviews": "See all in the Trading Room"
+      },
+      "grade": "score",
+      "gradeHint": "0 to 10 score of the decision (entry and management), not just the result",
+      "event": {
+        "close": "Wrap-up analysis",
+        "open": "Order opened",
+        "half": "Halfway to target",
+        "be": "Stop at breakeven",
+        "risk": "Near the stop"
+      },
+      "live": {
+        "title": "Live order",
+        "buy": "BUY",
+        "sell": "SELL",
+        "meta": "Lot {lots} · entry {open} · open for {min} min",
+        "extremes": "Max +{mfe} · min {mae}",
+        "entry": "Entry",
+        "stop": "Stop",
+        "target": "Target",
+        "oneR": "1R"
+      }
     }
   },
   "Claim": {

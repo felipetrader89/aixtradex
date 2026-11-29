@@ -326,6 +326,11 @@ export const robotTrades = pgTable(
     eaVersion: text("ea_version"),
     params: jsonb("params"), // PairParams do par quando abriu (null = desconhecido)
     mesa: bigint("mesa", { mode: "number" }), // v7.5: nota + confluências da Mesa de Análise na entrada (máscara + (nota+32)×2^24)
+    // v7.9.1: lucro máximo / perda máxima que a ordem chegou a ter (dinheiro da conta) e o stop/alvo na hora de fechar
+    mfe: numeric("mfe", { precision: 18, scale: 2 }),
+    mae: numeric("mae", { precision: 18, scale: 2 }),
+    sl: numeric("sl", { precision: 18, scale: 6 }),
+    tp: numeric("tp", { precision: 18, scale: 6 }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -466,3 +471,51 @@ export type RobotTrade = typeof robotTrades.$inferSelect;
 export type RobotScan = typeof robotScans.$inferSelect;
 export type LicenseClaim = typeof licenseClaims.$inferSelect;
 export type BrokerSymbolsRow = typeof brokerSymbols.$inferSelect;
+
+// 2026-11-28 Comentarista IA (trader sênior): comentário de cada operação. event = "close" (análise de conclusão depois de fechar) ou,
+// com o robô v7.9.1 mandando as ordens abertas, os momentos ao vivo: "open", "half" (meio caminho do alvo), "be" (stop no zero a zero),
+// "risk" (meio caminho do stop). analysis = { title: {pt,en,es}, pt, en, es }.
+export const tradeReviews = pgTable(
+  "trade_reviews",
+  {
+    id: serial("id").primaryKey(),
+    product: text("product").notNull(),
+    login: text("login").notNull(),
+    ticket: bigint("ticket", { mode: "number" }).notNull(),
+    symbol: text("symbol").notNull(),
+    event: text("event").notNull(),
+    grade: integer("grade"), // 0 a 10 (só no "close")
+    analysis: jsonb("analysis").notNull(),
+    model: text("model"),
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("trade_reviews_event_uq").on(t.product, t.login, t.ticket, t.event),
+    index("trade_reviews_login_idx").on(t.product, t.login, t.createdAt),
+  ]
+);
+
+// v7.9.1: ordens abertas agora (o robô manda a cada 30 s). Some quando a ordem fecha.
+export const openPositions = pgTable(
+  "open_positions",
+  {
+    product: text("product").notNull(),
+    login: text("login").notNull(),
+    ticket: bigint("ticket", { mode: "number" }).notNull(),
+    symbol: text("symbol").notNull(),
+    side: integer("side").notNull(), // 0 compra, 1 venda
+    lots: numeric("lots", { precision: 12, scale: 2 }).notNull(),
+    openAt: timestamp("open_at", { withTimezone: true }).notNull(),
+    openPrice: numeric("open_price", { precision: 18, scale: 6 }).notNull(),
+    sl: numeric("sl", { precision: 18, scale: 6 }),
+    tp: numeric("tp", { precision: 18, scale: 6 }),
+    price: numeric("price", { precision: 18, scale: 6 }).notNull(),
+    profit: numeric("profit", { precision: 18, scale: 2 }).notNull(),
+    mfe: numeric("mfe", { precision: 18, scale: 2 }),
+    mae: numeric("mae", { precision: 18, scale: 2 }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.product, t.login, t.ticket] })]
+);

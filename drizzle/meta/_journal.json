@@ -106,6 +106,13 @@
       "when": 1795912795193,
       "tag": "0014_plan_period",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795916747932,
+      "tag": "0015_trade_reviews_live",
+      "breakpoints": true
     }
   ]
 }
