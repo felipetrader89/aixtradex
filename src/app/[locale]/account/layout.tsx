@@ -14,7 +14,7 @@ import { AccountSwitcher, type SwitchAccount } from "@/components/panel/AccountS
 import { hasLogo } from "@/lib/logo";
 import { siteConfig } from "@/lib/site-config";
 import { ClientBell } from "@/components/account/ClientBell";
-import { InstallApp } from "@/components/pwa/InstallApp";
+import { InstallApp, InstallButton } from "@/components/pwa/InstallApp";
 
 // Área do cliente: painel com menu (esquerda, direita ou topo - o cliente escolhe).
 export default async function AccountLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
@@ -124,6 +124,7 @@ export default async function AccountLayout({ children, params }: { children: Re
       }
       topRight={
         <>
+          <InstallButton />
           <NextLink href={`/${locale}`} className="flex items-center gap-1 text-xs text-brand-ink-dim hover:text-brand-accent" title={t("viewSite")}>
             <PanelIconSvg name="site" className="h-4 w-4" />
             <span className="hidden sm:inline">{t("viewSite")}</span>

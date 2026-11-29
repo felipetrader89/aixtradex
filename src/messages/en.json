@@ -1801,7 +1801,20 @@
       "doneHintPhone": "If it didn't open, tap the Ai X TradeX icon on your home screen.",
       "doneHintPc": "If it didn't open, use the Ai X TradeX shortcut on your desktop or start menu.",
       "open": "Open the app",
-      "close": "Close"
+      "close": "Close",
+      "installShort": "Install app",
+      "alreadyTitle": "The app is already installed on this device",
+      "alreadyPhone": "Open it from the Ai X TradeX icon on your home screen, or tap Open.",
+      "alreadyPc": "Open it from the Ai X TradeX shortcut on your desktop or start menu, or click Open.",
+      "how": {
+        "ios": "In Safari, tap Share (□↑) and then \"Add to Home Screen\".",
+        "android": "In Chrome, tap the ⋮ menu and then \"Install app\" (or \"Add to Home screen\").",
+        "chrome": "In Chrome, click the install icon in the address bar (a computer with an arrow) or the ⋮ menu → \"Cast, save and share\" → \"Install page as app\".",
+        "edge": "In Edge, click the ··· menu → \"Apps\" → \"Install this site as an app\".",
+        "safari-mac": "In Safari, click File → \"Add to Dock\".",
+        "firefox": "Firefox doesn't install website apps. Open the portal in Chrome or Edge to install it.",
+        "other": "Open the portal in Chrome or Edge and use the browser's \"Install app\" option."
+      }
     },
     "bell": {
       "label": "Trade alerts ({count} new)",

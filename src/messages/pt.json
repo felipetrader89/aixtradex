@@ -1801,7 +1801,20 @@
       "doneHintPhone": "Se não abriu, toque no ícone Ai X TradeX na sua tela inicial.",
       "doneHintPc": "Se não abriu, use o atalho Ai X TradeX na área de trabalho ou no menu iniciar.",
       "open": "Abrir o app",
-      "close": "Fechar"
+      "close": "Fechar",
+      "installShort": "Instalar app",
+      "alreadyTitle": "O app já está instalado neste aparelho",
+      "alreadyPhone": "Abra pelo ícone Ai X TradeX na tela inicial, ou toque em Abrir.",
+      "alreadyPc": "Abra pelo atalho Ai X TradeX na área de trabalho ou no menu iniciar, ou clique em Abrir.",
+      "how": {
+        "ios": "No Safari, toque em Compartilhar (□↑) e depois em \"Adicionar à Tela de Início\".",
+        "android": "No Chrome, toque no menu ⋮ e depois em \"Instalar app\" (ou \"Adicionar à tela inicial\").",
+        "chrome": "No Chrome, clique no ícone de instalar na barra de endereço (computador com seta) ou no menu ⋮ → \"Transmitir, salvar e compartilhar\" → \"Instalar página como app\".",
+        "edge": "No Edge, clique no menu ··· → \"Aplicativos\" → \"Instalar este site como aplicativo\".",
+        "safari-mac": "No Safari, clique em Arquivo → \"Adicionar ao Dock\".",
+        "firefox": "O Firefox não instala apps de sites. Abra o portal no Chrome ou no Edge pra instalar.",
+        "other": "Abra o portal no Chrome ou no Edge e use a opção \"Instalar app\" do navegador."
+      }
     },
     "bell": {
       "label": "Avisos de operações ({count} novos)",
