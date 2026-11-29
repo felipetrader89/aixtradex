@@ -19,36 +19,50 @@ const PIECES = Array.from({ length: GRID * GRID }, (_, i) => {
 });
 const NAME = ["A", "i", " ", "X", " ", "T", "r", "a", "d", "e", "X"];
 
+// Ícone se montando em 16 pedaços + brilho e anel verde. Usado na abertura do app e no topo da Home do site (2026-11-29).
+export function AssembleIcon({ size = 112, delay = 0 }: { size?: number; delay?: number }) {
+  return (
+    <div className="app-splash-icon" style={{ width: size, height: size, "--r": `${Math.round(size * 0.23)}px` } as React.CSSProperties}>
+      {PIECES.map((p, i) => (
+        <span
+          key={i}
+          className="app-splash-piece"
+          style={
+            {
+              left: `${p.c * 25}%`,
+              top: `${p.r * 25}%`,
+              backgroundPosition: `${(p.c / (GRID - 1)) * 100}% ${(p.r / (GRID - 1)) * 100}%`,
+              "--x": `${Math.round((p.x * size) / 112)}px`,
+              "--y": `${Math.round((p.y * size) / 112)}px`,
+              "--rot": `${p.rot}deg`,
+              animationDelay: `${delay + p.delay}ms`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+      <span className="app-splash-shine" style={delay ? { animationDelay: `${delay + 950}ms, ${delay + 1000}ms` } : undefined} />
+    </div>
+  );
+}
+
+// Nome "Ai X TradeX" subindo letra por letra (o primeiro X na cor de destaque).
+export function AssembleName({ className, delay = 900 }: { className?: string; delay?: number }) {
+  return (
+    <p className={className}>
+      {NAME.map((ch, i) => (
+        <span key={i} className={ch === "X" && i === 3 ? "text-brand-accent" : undefined} style={{ animationDelay: `${delay + i * 45}ms` }}>
+          {ch === " " ? " " : ch}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 export function AppSplash() {
   return (
     <div className="app-splash" aria-hidden>
-      <div className="app-splash-icon">
-        {PIECES.map((p, i) => (
-          <span
-            key={i}
-            className="app-splash-piece"
-            style={
-              {
-                left: `${p.c * 25}%`,
-                top: `${p.r * 25}%`,
-                backgroundPosition: `${(p.c / (GRID - 1)) * 100}% ${(p.r / (GRID - 1)) * 100}%`,
-                "--x": `${p.x}px`,
-                "--y": `${p.y}px`,
-                "--rot": `${p.rot}deg`,
-                animationDelay: `${p.delay}ms`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-        <span className="app-splash-shine" />
-      </div>
-      <p className="app-splash-name font-display">
-        {NAME.map((ch, i) => (
-          <span key={i} className={ch === "X" && i === 3 ? "text-brand-accent" : undefined} style={{ animationDelay: `${900 + i * 45}ms` }}>
-            {ch === " " ? " " : ch}
-          </span>
-        ))}
-      </p>
+      <AssembleIcon />
+      <AssembleName className="app-splash-name font-display" />
       <p className="app-splash-tag">AI TRADING · METATRADER 4</p>
       <span className="app-splash-bar" />
     </div>

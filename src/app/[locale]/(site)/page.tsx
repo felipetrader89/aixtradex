@@ -111,6 +111,7 @@ export default async function HomePage({ params }: Props) {
         ctaTertiaryHref={siteConfig.telegramUrl}
         trust={trust}
         visual={<PanelMockup />}
+        brand
       />
 
       <section aria-label={t("market.title")}>

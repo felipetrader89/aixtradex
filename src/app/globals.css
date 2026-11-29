@@ -644,22 +644,25 @@ html.panel-scroll.near-bar {
   }
 }
 @keyframes app-splash-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
-.app-splash-icon { position: relative; width: 112px; height: 112px; border-radius: 26px; overflow: visible; }
+.app-splash-icon { position: relative; width: 112px; height: 112px; border-radius: var(--r, 26px); overflow: visible; flex-shrink: 0; }
+/* Topo da Home do site: o mesmo ícone se montando, sem cobrir a página (o texto e os botões aparecem na hora) */
+.hero-brand-name { margin: 0; white-space: pre; }
+.hero-brand-name > span { display: inline-block; animation: app-splash-letter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .app-splash-piece {
   position: absolute; width: 25%; height: 25%;
   background-image: url("/app/icon-512.png"); background-size: 400% 400%;
   animation: app-splash-piece 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.app-splash-piece:nth-child(1) { border-top-left-radius: 26px; }
-.app-splash-piece:nth-child(4) { border-top-right-radius: 26px; }
-.app-splash-piece:nth-child(13) { border-bottom-left-radius: 26px; }
-.app-splash-piece:nth-child(16) { border-bottom-right-radius: 26px; }
+.app-splash-piece:nth-child(1) { border-top-left-radius: var(--r, 26px); }
+.app-splash-piece:nth-child(4) { border-top-right-radius: var(--r, 26px); }
+.app-splash-piece:nth-child(13) { border-bottom-left-radius: var(--r, 26px); }
+.app-splash-piece:nth-child(16) { border-bottom-right-radius: var(--r, 26px); }
 @keyframes app-splash-piece {
   from { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--rot)) scale(0.4); filter: blur(6px); }
   to { opacity: 1; transform: none; filter: none; }
 }
 .app-splash-shine {
-  position: absolute; inset: 0; border-radius: 26px; pointer-events: none;
+  position: absolute; inset: 0; border-radius: var(--r, 26px); pointer-events: none;
   background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%) no-repeat;
   background-size: 250% 100%; background-position: 150% 0;
   box-shadow: 0 0 0 0 rgba(51, 214, 160, 0);
@@ -677,6 +680,6 @@ html.panel-scroll.near-bar {
 
 @media (prefers-reduced-motion: reduce) {
   .celebrate-pop, .celebrate-shake, .celebrate-shine, .celebrate-glow, .celebrate-spark, .celebrate-coin,
-  .app-splash-piece, .app-splash-shine, .app-splash-name > span, .app-splash-tag, .app-splash-bar::after { animation: none; }
+  .app-splash-piece, .app-splash-shine, .app-splash-name > span, .hero-brand-name > span, .app-splash-tag, .app-splash-bar::after { animation: none; }
   .celebrate-spark, .celebrate-coin { display: none; }
 }

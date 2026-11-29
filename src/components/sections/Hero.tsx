@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { Eyebrow } from "@/components/brand/Eyebrow";
 import { IconChartUp, IconCheck, IconTelegram } from "@/components/brand/icons";
 import { Button } from "@/components/ui/Button";
+import { AssembleIcon, AssembleName } from "@/components/pwa/AppSplash";
 
 // Topo da Home: texto à esquerda e um visual (ilustração do painel) à direita; no celular o visual vem depois do texto.
 export function Hero({
@@ -18,6 +19,7 @@ export function Hero({
   ctaTertiaryHref,
   trust = [],
   visual,
+  brand = false,
 }: {
   eyebrow?: string;
   title: string;
@@ -30,6 +32,7 @@ export function Hero({
   ctaTertiaryHref?: string;
   trust?: string[];
   visual?: ReactNode;
+  brand?: boolean; // logo se montando no topo (Home)
 }) {
   const sectionRef = useRef<HTMLElement | null>(null);
 
@@ -54,6 +57,12 @@ export function Hero({
 
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
         <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+          {brand && (
+            <div className="flex items-center gap-3" aria-hidden>
+              <AssembleIcon size={52} delay={150} />
+              <AssembleName className="hero-brand-name font-display text-2xl font-extrabold text-brand-ink sm:text-3xl" delay={1000} />
+            </div>
+          )}
           <Eyebrow className="justify-center text-[10px] sm:text-xs lg:justify-start">{eyebrow ?? "AI POWERED FOREX TRADING"}</Eyebrow>
           <h1 className="text-balance font-display text-[2rem] font-extrabold uppercase leading-[1.08] tracking-tight text-chrome sm:text-5xl lg:text-[3.4rem]">
             {title}
