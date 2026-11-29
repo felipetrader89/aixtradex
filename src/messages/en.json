@@ -1863,7 +1863,7 @@
       "pairSuggest": "Safer goal for this pair: {goal}%",
       "manualTotal": "Total goal = sum of pairs: {goal}%",
       "doneTitle": "Done! Plan activated.",
-      "doneNext": "The robot has received the settings (within 30 seconds). Follow your day on the Today panel in Overview.",
+      "doneNext": "The robot has received the settings (within 30 seconds). Follow your day on the Today panel on the Dashboard.",
       "finish": "Finish and see the Today panel",
       "edit": "Change goals",
       "cancel": "Cancel",
@@ -1973,6 +1973,26 @@
       },
       "quickWarn": "With only a few days, the AI cannot set aside a part to double-check: it uses the best combination that made a profit, and the chance of hitting the goal is only a reference. When MT4 has more history, redo it with 1 month.",
       "quickReview": "Quick reading (1,000 candles): only a few days of results. Use it to test; the chance below is only a reference. Redo it with 1 month when MT4 has more history."
+    },
+    "done": {
+      "eyebrow": "AI Assistant activated",
+      "title": "Congratulations! The AI is now working on your account",
+      "text": "Account {login}. The robot follows the plan below on its own, going for the daily goal and respecting your loss limit.",
+      "when": "Activated on {when}",
+      "goal": "Daily goal",
+      "loss": "Loss limit",
+      "profile": "Profile",
+      "mode": "Mode",
+      "pairs": "Pairs and the goal for each",
+      "config": "The robot receives the settings within 30 seconds. No need to touch MT4.",
+      "auto": "Every trading day, right after midnight (UTC), the AI redoes the analysis of these pairs and adjusts the goals on its own.",
+      "manual": "The settings stay as you chose. Whenever you want, redo the analysis here in the Assistant.",
+      "weekend": "Gold and forex start trading when the market opens on Sunday at 22:00 (UTC). The cryptos are already live.",
+      "quick": "You used the quick reading (1,000 candles). When MT4 has more history, redo it with 1 month for a more reliable chance.",
+      "details": "See details and change goals",
+      "dashboard": "Go to Dashboard",
+      "room": "Follow it in the Trading Room",
+      "back": "Back"
     }
   },
   "Tools": {

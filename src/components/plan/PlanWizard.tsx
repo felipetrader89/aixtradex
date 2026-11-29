@@ -56,7 +56,7 @@ type Props = {
   pairRisk: Record<string, number>;
   profileRisk: Record<string, number>;
   days: number[];
-  links: { config: string; downloads: string; guide: string; start: string; home: string };
+  links: { config: string; downloads: string; guide: string; start: string; home: string; room: string };
 };
 
 const chip = (on: boolean) =>
@@ -87,6 +87,8 @@ export function PlanWizard(props: Props) {
   const [pairGoals, setPairGoals] = useState<Record<string, number>>(plan?.mode === "manual" ? plan.pairGoals : {});
   const [params, setParams] = useState<"keep" | "default">("keep");
   const [period, setPeriod] = useState<PlanPeriod>(plan?.period ?? "1m");
+  // plano ativo: abre na tela de sucesso; "Ver detalhes" mostra a revisão (pra alterar metas)
+  const [details, setDetails] = useState(false);
 
   // Passo 1: pares. Fim de semana (forex e ouro fechados) → começa só com as criptos, e o cliente confirma ao avançar.
   const cryptoKeys = props.symbols.filter((s) => s.crypto).map((s) => s.key);
@@ -389,8 +391,19 @@ export function PlanWizard(props: Props) {
         </section>
       )}
 
-      {shown === 5 && plan && (plan.status === "ready" || plan.status === "active") && (
-        <Review key={`${plan.status}-${plan.activatedAt}`} {...props} plan={plan} restart={restart} busy={pending} />
+      {shown === 5 && plan && plan.status === "active" && !details && (
+        <ActivePanel {...props} plan={plan} onDetails={() => setDetails(true)} restart={restart} busy={pending} />
+      )}
+      {shown === 5 && plan && (plan.status === "ready" || (plan.status === "active" && details)) && (
+        <Review
+          key={`${plan.status}-${plan.activatedAt}`}
+          {...props}
+          plan={plan}
+          restart={restart}
+          busy={pending}
+          onActivated={() => setDetails(false)}
+          onBack={plan.status === "active" ? () => setDetails(false) : undefined}
+        />
       )}
       {shown === 5 && (!plan || plan.status === "draft") && (
         <button type="button" className={btnGhost} onClick={() => setStep(1)}>
@@ -589,7 +602,21 @@ function Progress({ analyses }: { analyses: PairAnalysis[] }) {
   );
 }
 
-function Review({ plan, analyses, pairRisk, profileRisk, days, pairGoalOptions, goalOptions, login, links, restart, busy }: Props & { plan: WizardPlan; restart: () => void; busy: boolean }) {
+function Review({
+  plan,
+  analyses,
+  pairRisk,
+  profileRisk,
+  days,
+  pairGoalOptions,
+  goalOptions,
+  login,
+  links,
+  restart,
+  busy,
+  onActivated,
+  onBack,
+}: Props & { plan: WizardPlan; restart: () => void; busy: boolean; onActivated: () => void; onBack?: () => void }) {
   const t = useTranslations("Plan");
   const locale = useLocale();
   const router = useRouter();
@@ -655,6 +682,7 @@ function Review({ plan, analyses, pairRisk, profileRisk, days, pairGoalOptions, 
         return;
       }
       setEditing(false);
+      onActivated();
       window.scrollTo({ top: 0, behavior: "smooth" });
       router.refresh();
     });
@@ -882,11 +910,112 @@ function Review({ plan, analyses, pairRisk, profileRisk, days, pairGoalOptions, 
             <button type="button" className={btnGhost} onClick={() => setEditing(true)}>
               ✎ {t("review.edit")}
             </button>
-            <a href={links.home} className={btn}>
-              {t("review.finish")} →
-            </a>
+            {onBack ? (
+              <button type="button" className={btn} onClick={onBack}>
+                ← {t("done.back")}
+              </button>
+            ) : (
+              <a href={links.home} className={btn}>
+                {t("review.finish")} →
+              </a>
+            )}
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+// Tela de sucesso do plano ativo: o que o Assistente está fazendo, com que metas, e pra onde ir agora.
+function ActivePanel({
+  plan,
+  login,
+  account,
+  symbols,
+  forexClosed,
+  links,
+  onDetails,
+  restart,
+  busy,
+}: Props & { plan: WizardPlan; onDetails: () => void; restart: () => void; busy: boolean }) {
+  const t = useTranslations("Plan");
+  const locale = useLocale();
+  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const pairs = Object.entries(plan.pairGoals);
+  const crypto = new Set(symbols.filter((s) => s.crypto).map((s) => s.key));
+  const waiting = forexClosed && pairs.some(([s]) => !crypto.has(s));
+  const when = plan.activatedAt ? new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(new Date(plan.activatedAt)) : null;
+  const facts: { label: string; value: string }[] = [
+    { label: t("done.goal"), value: `${nf.format(plan.goalPct)}%` },
+    { label: t("done.loss"), value: plan.lossPct > 0 ? `-${nf.format(plan.lossPct)}%` : t("goal.lossOff") },
+    { label: t("done.profile"), value: t(`profiles.${plan.profile}`) },
+    { label: t("done.mode"), value: t(`mode.${plan.mode}`) },
+  ];
+
+  return (
+    <section className="flex flex-col gap-5">
+      <div className="relative overflow-hidden rounded-2xl border border-brand-accent/40 bg-gradient-to-br from-brand-accent/15 via-brand-surface-2/60 to-transparent p-6 text-center sm:p-8">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-accent text-brand-bg shadow-[0_0_40px_rgba(51,214,160,0.45)]">
+          <svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+        </div>
+        <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">{t("done.eyebrow")}</p>
+        <h2 className="mt-1 font-display text-2xl font-extrabold text-chrome sm:text-3xl">{t("done.title")}</h2>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-brand-ink-dim">
+          {t("done.text", { login: account.company ? `${login} · ${account.company}` : login })}
+        </p>
+        {when && <p className="mt-2 text-[11px] text-brand-ink-dim">{t("done.when", { when })}</p>}
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {facts.map((f) => (
+          <Metric key={f.label} label={f.label} value={f.value} />
+        ))}
+      </div>
+
+      <div className={`${box} flex flex-col gap-3`}>
+        <p className="text-sm font-semibold text-brand-ink">{t("done.pairs")}</p>
+        <div className="flex flex-wrap gap-2">
+          {pairs.map(([s, g]) => (
+            <span key={s} className="inline-flex items-center gap-2 rounded-xl border border-brand-accent/50 bg-brand-accent/10 px-3 py-1.5 text-sm font-semibold text-brand-ink">
+              {symbolLabel(s)}
+              <span className="font-mono text-brand-accent">{nf.format(g)}%</span>
+            </span>
+          ))}
+        </div>
+        {plan.summary && (plan.summary.added.length > 0 || plan.summary.removed.length > 0) && (
+          <p className="text-xs text-brand-ink-dim">
+            {plan.summary.added.length > 0 && t("review.added", { list: plan.summary.added.map(symbolLabel).join(", ") })}{" "}
+            {plan.summary.removed.length > 0 && t("review.removed", { list: plan.summary.removed.map(symbolLabel).join(", ") })}
+          </p>
+        )}
+        <ul className="flex flex-col gap-1.5 text-sm text-brand-ink-dim">
+          <li>⏱ {t("done.config")}</li>
+          <li>🔄 {t(plan.mode === "auto" ? "done.auto" : "done.manual")}</li>
+          {waiting && <li className="text-sky-200">🌙 {t("done.weekend")}</li>}
+          {planQuick(plan.period) && <li className="text-amber-300">⚠ {t("done.quick")}</li>}
+          {plan.summary?.note === "none" && <li className="text-amber-300">⚠ {t("review.noneToday")}</li>}
+        </ul>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          <button type="button" className="font-semibold text-brand-accent hover:underline" onClick={onDetails}>
+            {t("done.details")}
+          </button>
+          <button type="button" className="text-brand-ink-dim hover:text-brand-ink disabled:opacity-40" onClick={restart} disabled={busy}>
+            ↺ {t("review.restart")}
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <a href={links.home} className={btnGhost}>
+            {t("done.dashboard")}
+          </a>
+          <a href={links.room} className={btn}>
+            {t("done.room")} →
+          </a>
+        </div>
       </div>
     </section>
   );

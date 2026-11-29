@@ -1863,7 +1863,7 @@
       "pairSuggest": "Meta mais segura pra esse par: {goal}%",
       "manualTotal": "Meta geral = soma dos pares: {goal}%",
       "doneTitle": "Pronto! Plano ativado.",
-      "doneNext": "O robô já recebeu a configuração (em até 30 segundos). Acompanhe o dia no painel Hoje, na Visão geral.",
+      "doneNext": "O robô já recebeu a configuração (em até 30 segundos). Acompanhe o dia no painel Hoje, no Dashboard.",
       "finish": "Concluir e ver o painel Hoje",
       "edit": "Alterar metas",
       "cancel": "Cancelar",
@@ -1973,6 +1973,26 @@
       },
       "quickWarn": "Com poucos dias, a IA não tem como separar uma parte pra conferir: ela usa a melhor combinação que deu lucro, e a chance de bater a meta é só uma referência. Quando o MT4 tiver mais histórico, refaça com 1 mês.",
       "quickReview": "Leitura rápida (1.000 velas): poucos dias de resultado. Use pra testar; a chance abaixo é só uma referência. Refaça com 1 mês quando o MT4 tiver mais histórico."
+    },
+    "done": {
+      "eyebrow": "Assistente IA ativado",
+      "title": "Parabéns! A IA já está trabalhando na sua conta",
+      "text": "Conta {login}. O robô segue o plano abaixo sozinho, buscando a meta do dia e respeitando o seu limite de perda.",
+      "when": "Ativado em {when}",
+      "goal": "Meta do dia",
+      "loss": "Limite de perda",
+      "profile": "Perfil",
+      "mode": "Modo",
+      "pairs": "Pares e a meta de cada um",
+      "config": "O robô recebe a configuração em até 30 segundos. Não precisa mexer no MT4.",
+      "auto": "Todo dia útil, logo depois da meia-noite (UTC), a IA refaz a análise desses pares e ajusta as metas sozinha.",
+      "manual": "A configuração fica como você escolheu. Quando quiser, refaça a análise aqui no Assistente.",
+      "weekend": "Ouro e forex começam a operar quando o mercado abrir, no domingo às 22h (UTC). As criptos já estão valendo.",
+      "quick": "Você usou a leitura rápida (1.000 velas). Quando o MT4 tiver mais histórico, refaça com 1 mês pra uma chance mais confiável.",
+      "details": "Ver detalhes e alterar metas",
+      "dashboard": "Ir pro Dashboard",
+      "room": "Acompanhar na Sala de Operações",
+      "back": "Voltar"
     }
   },
   "Tools": {

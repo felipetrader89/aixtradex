@@ -1863,7 +1863,7 @@
       "pairSuggest": "Meta más segura para este par: {goal}%",
       "manualTotal": "Meta total = suma de los pares: {goal}%",
       "doneTitle": "¡Listo! Plan activado.",
-      "doneNext": "El robot ya recibió la configuración (en hasta 30 segundos). Sigue el día en el panel Hoy, en Resumen.",
+      "doneNext": "El robot ya recibió la configuración (en hasta 30 segundos). Sigue el día en el panel Hoy, en el Dashboard.",
       "finish": "Terminar y ver el panel Hoy",
       "edit": "Cambiar metas",
       "cancel": "Cancelar",
@@ -1973,6 +1973,26 @@
       },
       "quickWarn": "Con pocos días, la IA no puede separar una parte para comprobar: usa la mejor combinación que dio ganancia, y la probabilidad de alcanzar la meta es solo una referencia. Cuando el MT4 tenga más historial, repítelo con 1 mes.",
       "quickReview": "Lectura rápida (1.000 velas): pocos días de resultado. Úsala para probar; la probabilidad de abajo es solo una referencia. Repítela con 1 mes cuando el MT4 tenga más historial."
+    },
+    "done": {
+      "eyebrow": "Asistente IA activado",
+      "title": "¡Felicidades! La IA ya está trabajando en tu cuenta",
+      "text": "Cuenta {login}. El robot sigue solo el plan de abajo, buscando la meta del día y respetando tu límite de pérdida.",
+      "when": "Activado el {when}",
+      "goal": "Meta del día",
+      "loss": "Límite de pérdida",
+      "profile": "Perfil",
+      "mode": "Modo",
+      "pairs": "Pares y la meta de cada uno",
+      "config": "El robot recibe la configuración en hasta 30 segundos. No necesitas tocar el MT4.",
+      "auto": "Cada día hábil, justo después de la medianoche (UTC), la IA rehace el análisis de esos pares y ajusta las metas sola.",
+      "manual": "La configuración queda como la elegiste. Cuando quieras, rehaz el análisis aquí en el Asistente.",
+      "weekend": "El oro y el forex empiezan a operar cuando abra el mercado, el domingo a las 22h (UTC). Las criptos ya están activas.",
+      "quick": "Usaste la lectura rápida (1.000 velas). Cuando el MT4 tenga más historial, repítela con 1 mes para una probabilidad más confiable.",
+      "details": "Ver detalles y cambiar metas",
+      "dashboard": "Ir al Dashboard",
+      "room": "Seguir en la Sala de Operaciones",
+      "back": "Volver"
     }
   },
   "Tools": {

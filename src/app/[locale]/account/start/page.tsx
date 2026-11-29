@@ -136,6 +136,7 @@ export default async function StartPage({ params, searchParams }: Props) {
             guide: `${base}/guide`,
             start: `${base}/start`,
             home: base,
+            room: `${base}/room`,
           }}
         />
       </Card>
