@@ -4,6 +4,12 @@ export type MenuPosition = "left" | "right" | "top";
 export const parseMenuPosition = (value: string | undefined): MenuPosition =>
   value === "right" || value === "top" ? value : "left";
 
+// Estilo do menu no computador (2026-11-29), escolhido pelo admin em Configurações → Aparência - um pro admin e outro pros clientes.
+// No celular o menu é sempre a grade de quadrados.
+export const MENU_STYLES = ["pills", "tiles", "compact", "icons"] as const;
+export type MenuStyle = (typeof MENU_STYLES)[number];
+export const parseMenuStyle = (value: unknown): MenuStyle => ((MENU_STYLES as readonly unknown[]).includes(value) ? (value as MenuStyle) : "pills");
+
 // Conta MT4 escolhida no topo do painel do cliente (seletor de conta, estilo corretora).
 export const ACCOUNT_COOKIE = "aix_acct";
 // Conta demo pelo nome do servidor (Exness-Trial14, FPMarketsSC-Demo, ICMarkets-Demo02...); o resto é real.

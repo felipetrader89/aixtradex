@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { parseMenuStyle } from "@/lib/panel";
 import { redirect } from "next/navigation";
 import { EMAIL_RE, normalizeEmail, requireAdmin } from "@/lib/auth";
 import { fetchDepositAddress, fetchKeyPermissions } from "@/lib/binance";
@@ -323,6 +324,16 @@ export async function saveBiasEveryAction(form: FormData) {
   await setSetting("ai", { ...(await getAiSettings()), biasEvery: n });
   await logEvent(admin.email, "ai.bias", n === 0 ? "Trader sênior (viés do dia) desligado" : `Trader sênior relê cada ativo a cada ${n} h`);
   back("ai", n === 0 ? "Trader sênior desligado: a Mesa segue sem o viés do dia." : `Trader sênior relê cada ativo a cada ${n} h.`);
+}
+
+export async function saveUiAction(form: FormData) {
+  const admin = await requireAdmin();
+  const adminMenu = parseMenuStyle(field(form, "adminMenu"));
+  const clientMenu = parseMenuStyle(field(form, "clientMenu"));
+  await setSetting("ui", { adminMenu, clientMenu });
+  await logEvent(admin.email, "ui.menu", `Menu no computador: admin ${adminMenu}, clientes ${clientMenu}`);
+  revalidatePath("/", "layout");
+  back("appearance", "Aparência salva. Já vale no seu painel e no dos clientes.");
 }
 
 export async function saveBiasNewsAction(form: FormData) {

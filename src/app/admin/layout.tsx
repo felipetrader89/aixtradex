@@ -9,7 +9,8 @@ import { db, schema } from "@/lib/db";
 import { logoutAction } from "@/app/actions/auth";
 import { PanelIconSvg, PanelShell, type PanelNavItem } from "@/components/panel/PanelShell";
 import { AdminBell } from "@/components/admin/AdminBell";
-import { MENU_COOKIE, parseMenuPosition } from "@/lib/panel";
+import { MENU_COOKIE, parseMenuPosition, parseMenuStyle } from "@/lib/panel";
+import { getSetting } from "@/lib/config";
 import "../globals.css";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-poppins" });
@@ -25,11 +26,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) redirect("/pt/login?next=/admin");
   if (!user.isAdmin) notFound();
 
-  const [[pending], [unmatched], [claims], jar] = await Promise.all([
+  const [[pending], [unmatched], [claims], jar, ui] = await Promise.all([
     db().select({ n: count() }).from(schema.orders).where(eq(schema.orders.status, "pending")),
     db().select({ n: count() }).from(schema.cryptoDeposits).where(eq(schema.cryptoDeposits.status, "unmatched")),
     db().select({ n: count() }).from(schema.licenseClaims).where(eq(schema.licenseClaims.status, "pending")),
     cookies(),
+    getSetting("ui"),
   ]);
 
   const nav: PanelNavItem[] = [
@@ -66,6 +68,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           items={nav}
           actions={<AdminBell />}
           initialPosition={parseMenuPosition(jar.get(MENU_COOKIE)?.value)}
+          menuStyle={parseMenuStyle(ui?.adminMenu)}
           switchLabels={{ title: "Posição do menu", left: "Menu à esquerda", top: "Menu no topo", right: "Menu à direita" }}
           sideFooter={
             <>

@@ -47,6 +47,8 @@ type SettingsMap = {
   wallets: WalletSettings;
   admins: AdminSettings;
   ai: AiSettings;
+  // 2026-11-29: aparência dos painéis no computador (Configurações → Aparência)
+  ui: { adminMenu?: string; clientMenu?: string };
   // ddCap/ddDefault = primeira versão (só rebaixamento); policy = permissões de todos os parâmetros (v6.9).
   robot: { ddCap?: number; ddDefault?: number; policy?: Partial<Record<string, Partial<ParamPolicy>>> };
 };

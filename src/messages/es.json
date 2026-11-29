@@ -1790,7 +1790,18 @@
       "text": "Abre tu panel directo desde el ícono, en pantalla completa, y recibe los avisos de las operaciones.",
       "ios": "En Safari, toca Compartir (□↑) y luego \"Agregar a inicio\".",
       "install": "Instalar",
-      "later": "Ahora no"
+      "later": "Ahora no",
+      "installing": "Instalando la app...",
+      "shortcutPhone": "Creando el acceso directo en la pantalla de inicio...",
+      "shortcutPc": "Creando el acceso directo en el escritorio y en el menú de inicio...",
+      "wait": "Un momento, no cierres esta página.",
+      "doneTitle": "¡Listo! La app Ai X TradeX está instalada",
+      "doneTextPhone": "El ícono ya está en tu pantalla de inicio. Toca Abrir para entrar a la app.",
+      "doneTextPc": "El acceso directo ya está en el escritorio y en el menú de inicio. Haz clic en Abrir para entrar a la app.",
+      "doneHintPhone": "Si no se abrió, toca el ícono Ai X TradeX en tu pantalla de inicio.",
+      "doneHintPc": "Si no se abrió, usa el acceso directo Ai X TradeX en el escritorio o en el menú de inicio.",
+      "open": "Abrir la app",
+      "close": "Cerrar"
     },
     "bell": {
       "label": "Avisos de operaciones ({count} nuevos)",

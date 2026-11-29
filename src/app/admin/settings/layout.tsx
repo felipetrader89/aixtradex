@@ -24,6 +24,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
           { href: "/admin/settings/robot", label: "Robô" },
           { href: "/admin/settings/ai", label: "IA", dot: ai ? "ok" : "warn" },
           { href: "/admin/settings/admins", label: "Administradores" },
+          { href: "/admin/settings/appearance", label: "Aparência" },
           { href: "/admin/settings/system", label: "Sistema" },
         ]}
       />

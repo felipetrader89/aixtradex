@@ -1790,7 +1790,18 @@
       "text": "Abra o painel direto do ícone, em tela cheia, e receba os avisos das operações.",
       "ios": "No Safari, toque em Compartilhar (□↑) e depois em \"Adicionar à Tela de Início\".",
       "install": "Instalar",
-      "later": "Agora não"
+      "later": "Agora não",
+      "installing": "Instalando o app...",
+      "shortcutPhone": "Criando o atalho na tela inicial...",
+      "shortcutPc": "Criando o atalho na área de trabalho e no menu iniciar...",
+      "wait": "Só um instante, não feche esta página.",
+      "doneTitle": "Pronto! O app Ai X TradeX está instalado",
+      "doneTextPhone": "O ícone já está na sua tela inicial. Toque em Abrir pra entrar no app.",
+      "doneTextPc": "O atalho já está na área de trabalho e no menu iniciar. Clique em Abrir pra entrar no app.",
+      "doneHintPhone": "Se não abriu, toque no ícone Ai X TradeX na sua tela inicial.",
+      "doneHintPc": "Se não abriu, use o atalho Ai X TradeX na área de trabalho ou no menu iniciar.",
+      "open": "Abrir o app",
+      "close": "Fechar"
     },
     "bell": {
       "label": "Avisos de operações ({count} novos)",

@@ -1790,7 +1790,18 @@
       "text": "Open your dashboard straight from the icon, full screen, and get trade alerts.",
       "ios": "In Safari, tap Share (□↑) and then \"Add to Home Screen\".",
       "install": "Install",
-      "later": "Not now"
+      "later": "Not now",
+      "installing": "Installing the app...",
+      "shortcutPhone": "Creating the home screen shortcut...",
+      "shortcutPc": "Creating the desktop and start menu shortcut...",
+      "wait": "Just a moment, keep this page open.",
+      "doneTitle": "Done! The Ai X TradeX app is installed",
+      "doneTextPhone": "The icon is on your home screen. Tap Open to enter the app.",
+      "doneTextPc": "The shortcut is on your desktop and start menu. Click Open to enter the app.",
+      "doneHintPhone": "If it didn't open, tap the Ai X TradeX icon on your home screen.",
+      "doneHintPc": "If it didn't open, use the Ai X TradeX shortcut on your desktop or start menu.",
+      "open": "Open the app",
+      "close": "Close"
     },
     "bell": {
       "label": "Trade alerts ({count} new)",

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MENU_COOKIE, type MenuPosition } from "@/lib/panel";
+import { MENU_COOKIE, type MenuPosition, type MenuStyle } from "@/lib/panel";
 
 // Estrutura comum dos painéis (cliente e admin): menu na esquerda, na direita ou no topo - cada pessoa escolhe,
 // e a escolha fica num cookie (o servidor já desenha certo, sem piscar). No celular o menu fica sempre no topo.
@@ -55,8 +55,42 @@ function useActive() {
     !item.external && (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/"));
 }
 
-function NavLink({ item, active, compact }: { item: PanelNavItem; active: boolean; compact?: boolean }) {
-  const base = compact
+// Só ícone (estilo "icons", menu no topo): o nome aparece ao passar o mouse; o item ativo mostra o nome do lado.
+function NavIcon({ item, active }: { item: PanelNavItem; active: boolean }) {
+  const cls = `panel-nav-item group relative flex h-10 items-center justify-center gap-2 rounded-xl px-2.5 transition-colors ${
+    active ? "bg-brand-accent text-brand-bg font-semibold shadow-[0_0_18px_rgba(51,214,160,0.35)]" : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
+  }`;
+  const content = (
+    <>
+      <PanelIconSvg name={item.icon} className="h-5 w-5" />
+      {active ? <span className="text-sm">{item.label}</span> : <span className="sr-only">{item.label}</span>}
+      {item.count ? (
+        <span className="badge-pop absolute -right-1 -top-1 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span>
+      ) : null}
+      {!active && (
+        <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg border border-brand-hairline bg-brand-surface px-2 py-1 text-xs text-brand-ink opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
+          {item.label}
+        </span>
+      )}
+    </>
+  );
+  return item.external ? (
+    <a href={item.href} target="_blank" rel="noopener noreferrer" className={cls} title={item.label}>
+      {content}
+    </a>
+  ) : (
+    <Link href={item.href} className={cls} aria-current={active ? "page" : undefined} title={item.label}>
+      {content}
+    </Link>
+  );
+}
+
+function NavLink({ item, active, compact, mini }: { item: PanelNavItem; active: boolean; compact?: boolean; mini?: boolean }) {
+  const base = mini
+    ? `panel-nav-item flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors ${
+        active ? "bg-brand-accent text-brand-bg font-semibold" : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
+      }`
+    : compact
     ? `panel-nav-item flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${
         active ? "bg-brand-accent text-brand-bg font-semibold shadow-[0_0_18px_rgba(51,214,160,0.35)]" : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
       }`
@@ -67,9 +101,9 @@ function NavLink({ item, active, compact }: { item: PanelNavItem; active: boolea
       }`;
   const content = (
     <>
-      <PanelIconSvg name={item.icon} className={compact ? "h-4 w-4" : undefined} />
-      <span className={compact ? "" : "flex-1"}>{item.label}</span>
-      {item.external && !compact && <span className="text-xs opacity-60">↗</span>}
+      <PanelIconSvg name={item.icon} className={compact || mini ? (mini ? "h-3.5 w-3.5" : "h-4 w-4") : undefined} />
+      <span className={compact || mini ? "" : "flex-1"}>{item.label}</span>
+      {item.external && !compact && !mini && <span className="text-xs opacity-60">↗</span>}
       {item.count ? (
         <span className="badge-pop rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span>
       ) : null}
@@ -157,6 +191,7 @@ export function PanelShell({
   actions,
   account,
   switchLabels,
+  menuStyle = "pills",
   children,
 }: {
   brand: React.ReactNode;
@@ -170,6 +205,8 @@ export function PanelShell({
   // Seletor de conta (painel do cliente): fica no topo em qualquer posição do menu.
   account?: React.ReactNode;
   switchLabels: { title: string; left: string; top: string; right: string };
+  // estilo do menu no computador (Configurações → Aparência)
+  menuStyle?: MenuStyle;
   children: React.ReactNode;
 }) {
   const [position, setPosition] = useState<MenuPosition>(initialPosition);
@@ -244,11 +281,25 @@ export function PanelShell({
               <PositionSwitch position={position} onChange={choose} labels={switchLabels} />
             </div>
           </div>
-          <nav className="mx-auto flex max-w-7xl flex-wrap gap-1 px-8 pb-3 pt-2">
-            {items.map((item) => (
-              <NavLink key={item.href} item={item} active={isActive(item)} compact />
-            ))}
-          </nav>
+          {menuStyle === "tiles" ? (
+            <nav className="mx-auto grid max-w-7xl gap-1.5 px-8 pb-3 pt-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+              {items.map((item) => (
+                <NavTile key={item.href} item={item} active={isActive(item)} />
+              ))}
+            </nav>
+          ) : menuStyle === "icons" ? (
+            <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-1 px-8 pb-3 pt-2">
+              {items.map((item) => (
+                <NavIcon key={item.href} item={item} active={isActive(item)} />
+              ))}
+            </nav>
+          ) : (
+            <nav className={`mx-auto flex max-w-7xl flex-wrap px-8 pb-3 pt-2 ${menuStyle === "compact" ? "gap-0.5" : "gap-1"}`}>
+              {items.map((item) => (
+                <NavLink key={item.href} item={item} active={isActive(item)} compact={menuStyle !== "compact"} mini={menuStyle === "compact"} />
+              ))}
+            </nav>
+          )}
         </header>
       )}
 
@@ -263,11 +314,19 @@ export function PanelShell({
               {brand}
               {actions}
             </div>
-            <nav className="panel-scroll-area -mx-2 flex flex-col gap-1 overflow-y-auto px-2">
-              {items.map((item) => (
-                <NavLink key={item.href} item={item} active={isActive(item)} />
-              ))}
-            </nav>
+            {menuStyle === "tiles" ? (
+              <nav className="panel-scroll-area -mx-2 grid grid-cols-2 gap-1.5 overflow-y-auto px-2">
+                {items.map((item) => (
+                  <NavTile key={item.href} item={item} active={isActive(item)} />
+                ))}
+              </nav>
+            ) : (
+              <nav className={`panel-scroll-area -mx-2 flex flex-col overflow-y-auto px-2 ${menuStyle === "compact" || menuStyle === "icons" ? "gap-0.5" : "gap-1"}`}>
+                {items.map((item) => (
+                  <NavLink key={item.href} item={item} active={isActive(item)} mini={menuStyle === "compact" || menuStyle === "icons"} />
+                ))}
+              </nav>
+            )}
             <div className="mt-auto flex flex-col gap-3 border-t border-brand-hairline px-3 pt-4">
               {sideFooter}
               <PositionSwitch position={position} onChange={choose} labels={switchLabels} />

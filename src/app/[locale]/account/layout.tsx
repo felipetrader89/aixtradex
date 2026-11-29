@@ -8,7 +8,8 @@ import { logoutAction } from "@/app/actions/auth";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { PanelIconSvg, PanelShell, type PanelNavItem } from "@/components/panel/PanelShell";
-import { ACCOUNT_COOKIE, MENU_COOKIE, isDemoServer, parseMenuPosition } from "@/lib/panel";
+import { ACCOUNT_COOKIE, MENU_COOKIE, isDemoServer, parseMenuPosition, parseMenuStyle } from "@/lib/panel";
+import { getSetting } from "@/lib/config";
 import { AccountSwitcher, type SwitchAccount } from "@/components/panel/AccountSwitcher";
 import { hasLogo } from "@/lib/logo";
 import { siteConfig } from "@/lib/site-config";
@@ -22,13 +23,14 @@ export default async function AccountLayout({ children, params }: { children: Re
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal");
 
-  const [[pending], jar, { rows }] = await Promise.all([
+  const [[pending], jar, { rows }, ui] = await Promise.all([
     db()
       .select({ n: count() })
       .from(schema.orders)
       .where(and(eq(schema.orders.userId, user.id), eq(schema.orders.status, "pending"))),
     cookies(),
     loadAccountsWithStats(user.id),
+    getSetting("ui"),
   ]);
 
   // Contas MT4 do cliente pro seletor do topo (a escolhida fica num cookie; sem cookie = a primeira da lista).
@@ -96,6 +98,7 @@ export default async function AccountLayout({ children, params }: { children: Re
         ) : undefined
       }
       initialPosition={parseMenuPosition(jar.get(MENU_COOKIE)?.value)}
+      menuStyle={parseMenuStyle(ui?.clientMenu)}
       switchLabels={{ title: t("menu.title"), left: t("menu.left"), top: t("menu.top"), right: t("menu.right") }}
       sideFooter={
         <>
