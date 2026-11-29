@@ -1,8 +1,8 @@
-import { AI_CLIENT_DAILY_DEFAULT, BIAS_EVERY_DEFAULT, BIAS_EVERY_OPTIONS, REVIEW_DAILY_DEFAULT, REVIEW_DAILY_OPTIONS, SCAN_DAILY_DEFAULT, SCAN_DAILY_OPTIONS, getAiKey, getAiSettings } from "@/lib/config";
+import { AI_CLIENT_DAILY_DEFAULT, BIAS_EVERY_DEFAULT, BIAS_EVERY_OPTIONS, REVIEW_DAILY_DEFAULT, REVIEW_DAILY_OPTIONS, REVIEW_EVERY_DEFAULT, REVIEW_EVERY_OPTIONS, SCAN_DAILY_DEFAULT, SCAN_DAILY_OPTIONS, getAiKey, getAiSettings } from "@/lib/config";
 import { biasUsage30d, currentBias } from "@/lib/market-bias";
 import { symbolLabel } from "@/lib/robot-options";
 import { AI_MODEL, aiUsage30d } from "@/lib/ai-analysis";
-import { removeAiKeyAction, saveAiKeyAction, saveAiLimitAction, saveBiasEveryAction, saveBiasNewsAction, saveReviewDailyAction, saveScanLimitAction, testAiAction } from "@/app/actions/settings";
+import { removeAiKeyAction, saveAiKeyAction, saveAiLimitAction, saveBiasEveryAction, saveBiasNewsAction, saveReviewDailyAction, saveReviewEveryAction, saveScanLimitAction, testAiAction } from "@/app/actions/settings";
 import { reviewUsage30d } from "@/lib/trade-review";
 import { Badge, Flash, InfoRow, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 
@@ -18,6 +18,7 @@ export default async function AiSettings({ searchParams }: Props) {
   const [usage, biasUse, bias, reviewUse] = await Promise.all([aiUsage30d(), biasUsage30d(), currentBias(), reviewUsage30d()]);
   const reviewCost = (reviewUse.input * PRICE_IN + reviewUse.output * PRICE_OUT) / 1_000_000;
   const reviewDaily = saved.reviewDaily ?? REVIEW_DAILY_DEFAULT;
+  const reviewEvery = saved.reviewEvery ?? REVIEW_EVERY_DEFAULT;
   const cost = (usage.input * PRICE_IN + usage.output * PRICE_OUT) / 1_000_000;
   const biasCost = (biasUse.input * PRICE_IN + biasUse.output * PRICE_OUT) / 1_000_000;
   const biasEvery = saved.biasEvery ?? BIAS_EVERY_DEFAULT;
@@ -188,15 +189,41 @@ export default async function AiSettings({ searchParams }: Props) {
 
       <Panel title="Comentarista IA (operações na Sala de Operações)">
         <p className="mb-3 text-sm text-brand-ink-dim">
-          O trader sênior comenta as operações do robô pro cliente: uma análise de conclusão de cada operação fechada (com nota de 0 a 10 da decisão) e,
-          com o robô v7.9.1, comentários curtos ao vivo (abriu, meio caminho do alvo, stop no zero a zero, meio caminho do stop). Fica tudo guardado e
-          aparece na Sala de Operações e no Dashboard. Cada comentário custa em média US$ 0,02 a 0,04; conta com muitas operações por dia gasta mais,
-          por isso o limite por conta.
+          O trader sênior comenta as operações do robô pro cliente, com nota de 0 a 10 da decisão. Fica tudo guardado e aparece na Sala de Operações e no
+          Dashboard. Cada comentário custa em média US$ 0,02 a 0,04.
         </p>
+        <ul className="mb-3 list-disc pl-5 text-sm text-brand-ink-dim">
+          <li>
+            <b className="text-brand-ink">A cada 15, 30 ou 60 minutos</b> (recomendado): um resumo das operações que fecharam no período. Serve pra qualquer
+            conta, até a que fecha 200 operações por dia. No máximo 96, 48 ou 24 comentários por conta por dia (só nos períodos com operação). Sem
+            comentário ao vivo.
+          </li>
+          <li>
+            <b className="text-brand-ink">A cada operação</b>: um comentário por operação fechada e, com o robô v7.9.1, os momentos ao vivo (abriu, meio
+            caminho do alvo, zero a zero, perto do stop). Para no limite por conta abaixo; conta com muitas operações fica sem comentário no resto do dia.
+          </li>
+        </ul>
+        <form action={saveReviewEveryAction} className="mb-4 flex flex-wrap items-end gap-3">
+          <div>
+            <label className={adminLabel} htmlFor="reviewEvery">
+              Quando comentar
+            </label>
+            <select id="reviewEvery" name="reviewEvery" defaultValue={reviewEvery} className={adminInput}>
+              {REVIEW_EVERY_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {n === 0 ? "A cada operação" : `Resumo a cada ${n} minutos`}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" className={adminBtnGhost}>
+            Salvar
+          </button>
+        </form>
         <form action={saveReviewDailyAction} className="flex flex-wrap items-end gap-3">
           <div>
             <label className={adminLabel} htmlFor="reviewDaily">
-              Comentários por conta a cada 24 h
+              Limite por conta a cada 24 h (modo &quot;a cada operação&quot;; Desligado desliga o Comentarista)
             </label>
             <select id="reviewDaily" name="reviewDaily" defaultValue={reviewDaily} className={adminInput}>
               {REVIEW_DAILY_OPTIONS.map((n) => (

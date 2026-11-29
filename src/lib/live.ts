@@ -57,7 +57,7 @@ export function parsePositions(body: string) {
 }
 
 // Momento da ordem que pede comentário (um por vez; cada um só uma vez por ordem - o trade-review confere).
-function eventOf(p: Pos, isNew: boolean): Exclude<ReviewEvent, "close"> | null {
+function eventOf(p: Pos, isNew: boolean): Exclude<ReviewEvent, "close" | "window"> | null {
   const dir = p.side === 0 ? 1 : -1;
   const fav = (p.price - p.openPrice) * dir; // quanto andou a favor (em preço)
   const risk = p.sl ? (p.openPrice - p.sl) * dir : 0; // distância até o stop (positiva quando o stop protege perda)

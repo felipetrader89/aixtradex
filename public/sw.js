@@ -37,3 +37,25 @@ self.addEventListener("notificationclick", (event) => {
     })
   );
 });
+
+// Aviso com o app fechado (Web Push, 2026-11-29): o portal manda quando o robô fecha operações.
+// Com o painel aberto e na frente, não mostra (o próprio painel já avisa com som e o cartão).
+self.addEventListener("push", (event) => {
+  let d = {};
+  try {
+    d = event.data ? event.data.json() : {};
+  } catch (e) {}
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      if (list.some((c) => c.visibilityState === "visible" && c.focused)) return;
+      return self.registration.showNotification(d.title || "Ai X TradeX", {
+        body: d.body || "",
+        icon: "/app/icon-192.png",
+        badge: "/app/icon-192.png",
+        tag: d.tag || "aix",
+        renotify: true,
+        data: { url: d.url || "/account/room" },
+      });
+    })
+  );
+});

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { TradeCelebration } from "@/components/account/TradeCelebration";
+import { disablePush, enablePush, pushFlag, pushSupported } from "@/lib/push-client";
 
 // Sininho do cliente: avisa quando uma operação fecha - com som de dinheiro no lucro e um tom grave e curto na perda.
 // Consulta /api/account/alerts a cada 20 s. Som e aviso no aparelho (notificação do sistema) podem ser ligados/desligados.
@@ -86,6 +87,9 @@ export function ClientBell({ roomHref, homeHref, login }: { roomHref: string; ho
   const [open, setOpen] = useState(false);
   const [sound, setSound] = useState(true);
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">("unsupported");
+  // aviso no aparelho com o app fechado (Web Push): quando ligado, o próprio servidor avisa e a página não repete a notificação
+  const [push, setPush] = useState(false);
+  const pushRef = useRef(false);
   const [ring, setRing] = useState(0);
   const [toast, setToast] = useState<Item | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
@@ -100,7 +104,7 @@ export function ClientBell({ roomHref, homeHref, login }: { roomHref: string; ho
 
   const notifyDevice = useCallback(
     (i: Item) => {
-      if (typeof Notification === "undefined" || Notification.permission !== "granted" || !document.hidden) return;
+      if (pushRef.current || typeof Notification === "undefined" || Notification.permission !== "granted" || !document.hidden) return;
       const title = i.net >= 0 ? t("winTitle", { symbol: i.symbol }) : t("lossTitle", { symbol: i.symbol });
       const body = `${money(i)} · ${t("account", { login: i.login })}`;
       navigator.serviceWorker?.ready
@@ -142,6 +146,12 @@ export function ClientBell({ roomHref, homeHref, login }: { roomHref: string; ho
         setSeen(seenId);
         setPerm(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
       }, 0);
+      // já deu permissão antes: renova a inscrição deste aparelho (a não ser que o cliente tenha desligado)
+      if (pushSupported() && Notification.permission === "granted" && pushFlag() !== "0")
+        void enablePush(locale).then((on) => {
+          pushRef.current = on;
+          setPush(on);
+        });
     } catch {}
     const unlock = () => void getAudio()?.resume();
     window.addEventListener("pointerdown", unlock, { once: true });
@@ -155,7 +165,7 @@ export function ClientBell({ roomHref, homeHref, login }: { roomHref: string; ho
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("pointerdown", unlock);
     };
-  }, [load, seenKey]);
+  }, [load, seenKey, locale]);
 
   useEffect(() => {
     if (!toast || home) return;
@@ -209,8 +219,18 @@ export function ClientBell({ roomHref, homeHref, login }: { roomHref: string; ho
 
   async function askPermission() {
     if (typeof Notification === "undefined") return;
-    const p = await Notification.requestPermission();
+    const p = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
     setPerm(p);
+    if (p !== "granted") return;
+    const on = await enablePush(locale);
+    pushRef.current = on;
+    setPush(on);
+  }
+
+  async function turnOffPush() {
+    pushRef.current = false;
+    setPush(false);
+    await disablePush();
   }
 
   return (
@@ -248,10 +268,16 @@ export function ClientBell({ roomHref, homeHref, login }: { roomHref: string; ho
               >
                 {sound ? `🔔 ${t("soundOn")}` : `🔕 ${t("soundOff")}`}
               </button>
-              {perm === "default" && (
-                <button type="button" onClick={askPermission} className="rounded-full bg-brand-surface-2 px-2.5 py-1 text-[11px] font-semibold text-brand-ink hover:text-brand-accent">
-                  📲 {t("device")}
+              {push ? (
+                <button type="button" onClick={turnOffPush} title={t("deviceOnHint")} className="rounded-full bg-brand-accent/15 px-2.5 py-1 text-[11px] font-semibold text-brand-accent">
+                  📲 {t("deviceOn")}
                 </button>
+              ) : (
+                (perm === "default" || (perm === "granted" && pushSupported())) && (
+                  <button type="button" onClick={askPermission} title={t("deviceHint")} className="rounded-full bg-brand-surface-2 px-2.5 py-1 text-[11px] font-semibold text-brand-ink hover:text-brand-accent">
+                    📲 {t("device")}
+                  </button>
+                )
               )}
             </div>
           </div>

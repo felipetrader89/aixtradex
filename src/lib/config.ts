@@ -39,7 +39,7 @@ export type WalletSettings = Partial<Record<MethodKey, { value: string; enabled:
 export type AdminSettings = { emails: string[] };
 // Ai X Intelligence: análise escrita pela IA (Claude). clientDaily = análises por conta a cada 24 h pros clientes (0 = só o admin).
 // scanDaily = leituras de velas (pares) por conta a cada 24 h, pedidas por clientes (0 = sem limite). Admin e a reanálise diária do Assistente não contam.
-export type AiSettings = { apiKeyBox?: string; keyHint?: string; clientDaily?: number; scanDaily?: number; biasEvery?: number; reviewDaily?: number; biasNews?: boolean; savedAt?: string; savedBy?: string; lastTest?: { at: string; ok: boolean; error?: string } };
+export type AiSettings = { apiKeyBox?: string; keyHint?: string; clientDaily?: number; scanDaily?: number; biasEvery?: number; reviewDaily?: number; reviewEvery?: number; biasNews?: boolean; savedAt?: string; savedBy?: string; lastTest?: { at: string; ok: boolean; error?: string } };
 
 type SettingsMap = {
   binance_config: BinanceSettings;
@@ -47,6 +47,8 @@ type SettingsMap = {
   wallets: WalletSettings;
   admins: AdminSettings;
   ai: AiSettings;
+  // 2026-11-29: chaves do aviso no aparelho (Web Push); a privada criptografada (src/lib/push.ts)
+  push: { publicKey: string; privateBox: string; createdAt?: string };
   // 2026-11-29: aparência dos painéis no computador (Configurações → Aparência)
   ui: { adminMenu?: string; clientMenu?: string };
   // ddCap/ddDefault = primeira versão (só rebaixamento); policy = permissões de todos os parâmetros (v6.9).
@@ -120,6 +122,10 @@ export const BIAS_EVERY_DEFAULT = 8;
 // Comentarista IA: comentários de operação por conta a cada 24 h (0 = desligado)
 export const REVIEW_DAILY_DEFAULT = 20;
 export const REVIEW_DAILY_OPTIONS = [0, 10, 20, 50, 100];
+// Comentarista IA (2026-11-29): 0 = comenta cada operação (e os momentos ao vivo); 15/30/60 = um resumo das operações fechadas a cada X minutos
+// (conta com muitas operações por dia não estoura o limite e a Sala fica compacta). No modo resumo o teto é o número de períodos do dia.
+export const REVIEW_EVERY_DEFAULT = 30;
+export const REVIEW_EVERY_OPTIONS = [0, 15, 30, 60];
 export const BIAS_EVERY_OPTIONS = [0, 1, 2, 4, 8, 12, 24];
 
 export async function getAiSettings(): Promise<AiSettings> {

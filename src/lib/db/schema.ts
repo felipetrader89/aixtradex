@@ -539,3 +539,22 @@ export const robotCommands = pgTable(
   },
   (t) => [index("robot_commands_login_idx").on(t.product, t.login, t.id)]
 );
+
+// 2026-11-29: aparelhos do cliente que recebem aviso de operação fechada mesmo com o app/painel fechado (Web Push).
+// Um por navegador/aparelho (endpoint do serviço de push). Some sozinho quando o aparelho cancela (o envio volta 404/410).
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    locale: text("locale").notNull().default("pt"),
+    lastOkAt: timestamp("last_ok_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("push_subscriptions_user_idx").on(t.userId)]
+);

@@ -1723,12 +1723,18 @@
       "journal": {
         "eyebrow": "Desk journal",
         "title": "The senior trader comments on every trade",
-        "intro": "After each trade closes, the senior trader (AI) writes what happened, what went right, what could be better and scores the decision. Last 24 hours.",
+        "intro": "After each trade closes, the senior trader (AI) writes what happened, what went well, what could be better and grades the decision. Click a period to see the trades and the comments. Last 24 hours.",
         "empty": "No trades closed in the last 24 hours.",
         "pending": "comment on the way...",
         "noReview": "no comment",
         "buy": "buy",
-        "sell": "sell"
+        "sell": "sell",
+        "titleEvery": "The senior trader sums up the trades every {n} minutes",
+        "introEvery": "Every {n} minutes the senior trader (AI) reads the trades that closed in the period: what the robot did, the quality of the decisions, the best and the worst, and gives a grade. Click a period to see the comment and the trades. Last 24 hours.",
+        "running": "period in progress...",
+        "ops": "{count, plural, one {1 trade} other {# trades}} · {wins} in profit",
+        "day": "{count, plural, one {1 trade} other {# trades}} in 24 h · {wins} in profit",
+        "older": "{count, plural, one {1 earlier period} other {# earlier periods}}"
       },
       "idleCount": "{count, plural, one {# pair} other {# pairs}}"
     },
@@ -1778,7 +1784,8 @@
         "open": "Order opened",
         "half": "Halfway to target",
         "be": "Stop at breakeven",
-        "risk": "Near the stop"
+        "risk": "Near the stop",
+        "window": "{n}-min summary"
       },
       "live": {
         "title": "Live order",
@@ -1839,7 +1846,10 @@
       "grade": "score {grade}",
       "winTitle": "Profit on {symbol}!",
       "lossTitle": "Loss on {symbol}",
-      "dismiss": "Close alert"
+      "dismiss": "Close alert",
+      "deviceOn": "Device on",
+      "deviceOnHint": "Alerts on this device even with the app closed. Tap to turn off.",
+      "deviceHint": "Alerts on this device even with the app closed (on iPhone, only with the app installed)."
     },
     "control": {
       "running": "Robot trading",

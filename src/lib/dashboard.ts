@@ -122,9 +122,11 @@ export async function liveData(product: string, login: string) {
   // último comentário ao vivo de cada ordem aberta
   const liveComments: Record<number, (typeof reviews)[number]> = {};
   for (const r of reviews) if (r.event !== "close" && positions.some((p) => p.ticket === r.ticket) && !liveComments[r.ticket]) liveComments[r.ticket] = r;
-  const lastReview = reviews.find((r) => r.event === "close") ?? null;
+  // último comentário de fechamento: de uma operação ou o resumo de um período (modo "a cada X minutos")
+  const lastReview = reviews.find((r) => r.event === "close" || r.event === "window") ?? null;
   let lastResult: number | null = null;
-  if (lastReview) {
+  if (lastReview?.event === "window") lastResult = Number((lastReview.analysis as { window?: { net?: number } }).window?.net ?? 0);
+  else if (lastReview) {
     const [t] = await db()
       .select({ net: schema.robotTrades.net })
       .from(schema.robotTrades)

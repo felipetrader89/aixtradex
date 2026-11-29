@@ -1723,12 +1723,18 @@
       "journal": {
         "eyebrow": "Diário da Mesa",
         "title": "O trader sênior comenta cada operação",
-        "intro": "Depois que cada operação fecha, o trader sênior (IA) escreve o que aconteceu, o que deu certo, o que poderia ser melhor e dá uma nota pra decisão. Últimas 24 horas.",
+        "intro": "Depois que cada operação fecha, o trader sênior (IA) escreve o que aconteceu, o que deu certo, o que poderia ser melhor e dá uma nota pra decisão. Clique num período pra ver as operações e os comentários. Últimas 24 horas.",
         "empty": "Nenhuma operação fechada nas últimas 24 horas.",
         "pending": "comentário em preparo...",
         "noReview": "sem comentário",
         "buy": "compra",
-        "sell": "venda"
+        "sell": "venda",
+        "titleEvery": "O trader sênior resume as operações a cada {n} minutos",
+        "introEvery": "A cada {n} minutos o trader sênior (IA) lê as operações que fecharam no período: o que o robô fez, a qualidade das decisões, a melhor e a pior, e dá uma nota. Clique num período pra ver o comentário e as operações. Últimas 24 horas.",
+        "running": "período em andamento...",
+        "ops": "{count, plural, one {1 operação} other {# operações}} · {wins} no lucro",
+        "day": "{count, plural, one {1 operação} other {# operações}} em 24 h · {wins} no lucro",
+        "older": "{count, plural, one {1 período anterior} other {# períodos anteriores}}"
       },
       "idleCount": "{count, plural, one {# par} other {# pares}}"
     },
@@ -1778,7 +1784,8 @@
         "open": "Ordem aberta",
         "half": "Meio caminho do alvo",
         "be": "Stop no zero a zero",
-        "risk": "Perto do stop"
+        "risk": "Perto do stop",
+        "window": "Resumo de {n} min"
       },
       "live": {
         "title": "Ordem ao vivo",
@@ -1839,7 +1846,10 @@
       "grade": "nota {grade}",
       "winTitle": "Lucro no {symbol}!",
       "lossTitle": "Perda no {symbol}",
-      "dismiss": "Fechar aviso"
+      "dismiss": "Fechar aviso",
+      "deviceOn": "Aparelho ligado",
+      "deviceOnHint": "Avisa neste aparelho mesmo com o app fechado. Toque pra desligar.",
+      "deviceHint": "Avisa neste aparelho mesmo com o app fechado (no iPhone, só com o app instalado)."
     },
     "control": {
       "running": "Robô operando",

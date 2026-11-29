@@ -1723,12 +1723,18 @@
       "journal": {
         "eyebrow": "Diario de la Mesa",
         "title": "El trader sénior comenta cada operación",
-        "intro": "Después de que cada operación cierra, el trader sénior (IA) escribe qué pasó, qué salió bien, qué podría mejorar y le da una nota a la decisión. Últimas 24 horas.",
+        "intro": "Cuando cada operación cierra, el trader sénior (IA) escribe lo que pasó, lo que salió bien, lo que podría mejorar y pone una nota a la decisión. Haz clic en un período para ver las operaciones y los comentarios. Últimas 24 horas.",
         "empty": "Ninguna operación cerrada en las últimas 24 horas.",
         "pending": "comentario en preparación...",
         "noReview": "sin comentario",
         "buy": "compra",
-        "sell": "venta"
+        "sell": "venta",
+        "titleEvery": "El trader sénior resume las operaciones cada {n} minutos",
+        "introEvery": "Cada {n} minutos el trader sénior (IA) lee las operaciones que cerraron en el período: qué hizo el robot, la calidad de las decisiones, la mejor y la peor, y pone una nota. Haz clic en un período para ver el comentario y las operaciones. Últimas 24 horas.",
+        "running": "período en curso...",
+        "ops": "{count, plural, one {1 operación} other {# operaciones}} · {wins} en ganancia",
+        "day": "{count, plural, one {1 operación} other {# operaciones}} en 24 h · {wins} en ganancia",
+        "older": "{count, plural, one {1 período anterior} other {# períodos anteriores}}"
       },
       "idleCount": "{count, plural, one {# par} other {# pares}}"
     },
@@ -1778,7 +1784,8 @@
         "open": "Orden abierta",
         "half": "Mitad del camino al objetivo",
         "be": "Stop en break even",
-        "risk": "Cerca del stop"
+        "risk": "Cerca del stop",
+        "window": "Resumen de {n} min"
       },
       "live": {
         "title": "Orden en vivo",
@@ -1839,7 +1846,10 @@
       "grade": "nota {grade}",
       "winTitle": "¡Ganancia en {symbol}!",
       "lossTitle": "Pérdida en {symbol}",
-      "dismiss": "Cerrar aviso"
+      "dismiss": "Cerrar aviso",
+      "deviceOn": "Dispositivo activado",
+      "deviceOnHint": "Avisa en este dispositivo incluso con la app cerrada. Toca para desactivar.",
+      "deviceHint": "Avisa en este dispositivo incluso con la app cerrada (en iPhone, solo con la app instalada)."
     },
     "control": {
       "running": "Robot operando",

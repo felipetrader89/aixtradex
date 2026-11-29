@@ -1,8 +1,8 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { REVIEW_DAILY_DEFAULT, getAiKey, getAiSettings } from "@/lib/config";
+import { REVIEW_DAILY_DEFAULT, REVIEW_EVERY_DEFAULT, getAiKey, getAiSettings } from "@/lib/config";
 import { AI_MODEL } from "@/lib/ai-analysis";
 import { MESA_BITS, decodeMesa, type MesaBit } from "@/lib/market-bias";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
@@ -11,10 +11,16 @@ import { getBrokerSymbols } from "@/lib/broker-symbols";
 //  • Fechamento ("close"): análise de conclusão de cada operação fechada - contexto da entrada, como andou, a saída, a lição e uma nota 0-10
 //    que julga a DECISÃO (entrada + condução), não só o resultado. Roda em segundo plano quando o robô manda operações novas.
 //  • Ao vivo ("open", "half", "be", "risk"): com o robô v7.9.1 mandando as ordens abertas, um comentário curto nos momentos que importam.
-// Tudo fica guardado (trade_reviews) e alimenta a Inteligência. Limite por conta a cada 24 h: Admin → Configurações → IA.
+//  • Resumo por período ("window", 2026-11-29): no modo "a cada 15/30/60 min" (padrão 30) o trader sênior escreve UM comentário sobre todas as
+//    operações fechadas no período, em vez de uma por uma. Conta que fecha 200+ operações por dia estourava o limite de 20 às 4h da manhã e
+//    o resto do dia ficava sem comentário. Nesse modo os comentários ao vivo ficam desligados. Guardado com ticket = -(início do período em minutos UTC).
+// Tudo fica guardado (trade_reviews) e alimenta a Inteligência. Modo e limite por conta a cada 24 h: Admin → Configurações → IA.
 
-export type ReviewEvent = "close" | "open" | "half" | "be" | "risk";
+export type ReviewEvent = "close" | "open" | "half" | "be" | "risk" | "window";
 export type ReviewText = { title: { pt: string; en: string; es: string }; pt: string; en: string; es: string };
+export type WindowInfo = { from: string; to: string; every: number; n: number; wins: number; losses: number; net: number };
+export const windowTicket = (startMs: number) => -Math.round(startMs / 60_000);
+const GRACE_MS = 2 * 60_000; // espera 2 min depois do fim do período (a última operação pode chegar um pouco depois)
 
 const RECENT_MS = 6 * 3600_000; // só operações fechadas nas últimas 6 h (o robô manda o histórico todo na 1ª conexão)
 const PER_RUN = 4; // no máximo 4 análises por vez (as mais recentes primeiro)
@@ -52,7 +58,14 @@ const CLOSE_TASK = `Escreva a análise de conclusão desta operação fechada, e
 4) a lição em uma frase.
 grade = nota de 0 a 10 da DECISÃO (entrada e condução), não do resultado. title = resumo de no máximo 8 palavras.`;
 
-const LIVE_TASK: Record<Exclude<ReviewEvent, "close">, string> = {
+const WINDOW_TASK = (every: number) => `Escreva o resumo das operações que o robô fechou neste período de ${every} minutos, em 3 a 5 frases curtas:
+1) o que o robô fez (quantas operações, em quais ativos, compra ou venda) e o resultado do período;
+2) a qualidade das decisões: a favor ou contra o viés e as confluências, e como as operações andaram (lucro máximo e perda máxima), quando houver;
+3) a melhor e a pior operação, se fizer sentido destacar;
+4) a lição ou o que observar no próximo período, em uma frase.
+Não cite horários (o cliente vê no fuso dele). grade = nota de 0 a 10 das DECISÕES do período (entradas e condução), não só do resultado. title = resumo de no máximo 8 palavras.`;
+
+const LIVE_TASK: Record<Exclude<ReviewEvent, "close" | "window">, string> = {
   open: "A ordem acabou de abrir. Em 2 frases curtas: por que faz sentido (ou o cuidado que pede) e o que o cliente deve observar agora.",
   half: "A ordem chegou a meio caminho do alvo. Em 2 frases curtas: como está a operação e o que esperar daqui.",
   be: "O stop da ordem foi pro zero a zero (ou acima). Em 2 frases curtas: o que isso significa pro cliente e o que esperar daqui.",
@@ -168,20 +181,36 @@ async function ask(apiKey: string, task: string, context: string) {
   return { analysis, grade: Math.max(0, Math.min(10, Math.round(Number(r.grade) || 0))), model: response.model, usage: response.usage };
 }
 
-async function reviewsLast24h(product: string, login: string) {
+async function reviewsLast24h(product: string, login: string, event?: ReviewEvent) {
   const [row] = await db()
     .select({ n: sql<number>`count(*)::int` })
     .from(schema.tradeReviews)
-    .where(and(eq(schema.tradeReviews.product, product), eq(schema.tradeReviews.login, login), gte(schema.tradeReviews.createdAt, new Date(Date.now() - 86_400_000))));
+    .where(
+      and(
+        eq(schema.tradeReviews.product, product),
+        eq(schema.tradeReviews.login, login),
+        gte(schema.tradeReviews.createdAt, new Date(Date.now() - 86_400_000)),
+        event ? eq(schema.tradeReviews.event, event) : undefined
+      )
+    );
   return row?.n ?? 0;
+}
+
+// Modo do Comentarista: 0 = cada operação; 15/30/60 = resumo por período. "Desligado" (limite 0) desliga os dois.
+export async function reviewEvery() {
+  const s = await getAiSettings();
+  return s.reviewEvery ?? REVIEW_EVERY_DEFAULT;
 }
 
 async function budget(product: string, login: string) {
   const [settings, creds] = await Promise.all([getAiSettings(), getAiKey()]);
   const daily = settings.reviewDaily ?? REVIEW_DAILY_DEFAULT;
+  const every = settings.reviewEvery ?? REVIEW_EVERY_DEFAULT;
   if (!creds || daily <= 0) return null;
-  const left = daily - (await reviewsLast24h(product, login));
-  return left > 0 ? { key: creds.key, left } : null;
+  // no modo resumo o teto é o número de períodos do dia (48 com 30 min): o intervalo escolhido já define o gasto
+  const cap = every > 0 ? Math.ceil(1440 / every) : daily;
+  const left = cap - (await reviewsLast24h(product, login, every > 0 ? "window" : undefined));
+  return left > 0 ? { key: creds.key, left, every } : null;
 }
 
 async function isCrypto(product: string, login: string, symbol: string) {
@@ -197,6 +226,7 @@ export async function reviewClosedTrades(product: string, login: string) {
   try {
     const b = await budget(product, login);
     if (!b) return;
+    if (b.every > 0) return await reviewWindows(product, login, b);
     const rows = await db().execute<{ id: number }>(sql`
       select t.id from robot_trades t
       where t.product = ${product} and t.login = ${login} and t.close_at > ${new Date(Date.now() - RECENT_MS).toISOString()}::timestamptz
@@ -243,7 +273,7 @@ export async function reviewLiveEvent(
   product: string,
   login: string,
   pos: { ticket: number; symbol: string; side: number; lots: number; openAt: Date; openPrice: number; sl: number | null; tp: number | null; price: number; profit: number; mfe: number | null; mae: number | null },
-  event: Exclude<ReviewEvent, "close">
+  event: Exclude<ReviewEvent, "close" | "window">
 ) {
   const key = `${product}|${login}|${pos.ticket}|${event}`;
   if (running.has(key)) return;
@@ -255,7 +285,7 @@ export async function reviewLiveEvent(
       .where(and(eq(schema.tradeReviews.product, product), eq(schema.tradeReviews.login, login), eq(schema.tradeReviews.ticket, pos.ticket), eq(schema.tradeReviews.event, event)));
     if (done) return;
     const b = await budget(product, login);
-    if (!b) return;
+    if (!b || b.every > 0) return; // no modo resumo por período não há comentário ao vivo
     const lines = [
       `Ativo: ${pos.symbol}. Lado: ${pos.side === 0 ? "compra" : "venda"}. Lote: ${pos.lots}. Aberta há ${minutes(pos.openAt, new Date())} min.`,
       `Entrada ${pos.openPrice}; preço agora ${pos.price}; stop ${pos.sl || "-"}; alvo ${pos.tp || "-"}.`,
@@ -285,6 +315,111 @@ export async function reviewLiveEvent(
       .onConflictDoNothing();
   } finally {
     running.delete(key);
+  }
+}
+
+const exitOf = (t: TradeRow) => (t.comment?.includes("[sl]") ? "stop" : t.comment?.includes("[tp]") ? "alvo" : "saída do robô");
+
+async function windowContext(rows: TradeRow[], every: number, balance: number | null) {
+  const nets = rows.map((t) => Number(t.net));
+  const net = nets.reduce((a, b) => a + b, 0);
+  const wins = nets.filter((v) => v > 0).length;
+  const losses = nets.filter((v) => v < 0).length;
+  const bySymbol = new Map<string, { n: number; wins: number; net: number; buys: number }>();
+  for (const t of rows) {
+    const x = bySymbol.get(t.symbol) ?? { n: 0, wins: 0, net: 0, buys: 0 };
+    x.n++;
+    x.net += Number(t.net);
+    if (Number(t.net) > 0) x.wins++;
+    if (t.side === 0) x.buys++;
+    bySymbol.set(t.symbol, x);
+  }
+  // até 30 operações em detalhe (as de maior resultado, positivo ou negativo); o resto entra só no total
+  const shown = [...rows].sort((a, b) => Math.abs(Number(b.net)) - Math.abs(Number(a.net))).slice(0, 30);
+  const lines = [
+    `Período de ${every} minutos. ${rows.length} operação(ões) fechada(s): ${wins} no lucro, ${losses} na perda. Resultado líquido do período: ${net.toFixed(2)}${balance ? ` (${((net / balance) * 100).toFixed(2)}% do saldo de ~${balance.toFixed(2)})` : ""}.`,
+    `Por ativo: ${[...bySymbol].map(([sym, x]) => `${sym} ${x.n} op (${x.buys} compra, ${x.n - x.buys} venda), ${x.wins} no lucro, líquido ${x.net.toFixed(2)}`).join("; ")}.`,
+    `Operações${rows.length > shown.length ? ` (as ${shown.length} de maior resultado)` : ""}:`,
+    ...shown.map((t) => {
+      const mesa = t.mesa != null ? `, nota da Mesa ${decodeMesa(t.mesa).score}` : "";
+      const path = t.mfe != null ? `, lucro máx ${fmt(t.mfe)} / perda máx ${fmt(t.mae)}` : "";
+      return `- ${t.symbol} ${t.side === 0 ? "compra" : "venda"} ${t.lots}: ${Number(t.net).toFixed(2)} em ${minutes(t.openAt, t.closeAt)} min, ${exitOf(t)}${path}${mesa}`;
+    }),
+  ];
+  for (const sym of [...bySymbol.keys()].slice(0, 4)) {
+    const bias = await biasAt(sym, rows[rows.length - 1].openAt);
+    if (bias) lines.push(`Trader sênior sobre ${sym} antes do período: ${bias}`);
+  }
+  return { context: lines.join("\n"), info: { n: rows.length, wins, losses, net: Math.round(net * 100) / 100 } };
+}
+
+// Resumo por período: agrupa as operações fechadas nas últimas 6 h em períodos do relógio (UTC) e comenta os que já terminaram.
+async function reviewWindows(product: string, login: string, b: { key: string; left: number; every: number }) {
+  const ms = b.every * 60_000;
+  const now = Date.now();
+  const lastEnd = Math.floor((now - GRACE_MS) / ms) * ms; // períodos que terminaram antes disso estão completos
+  const rows = await db()
+    .select()
+    .from(schema.robotTrades)
+    .where(
+      and(
+        eq(schema.robotTrades.product, product),
+        eq(schema.robotTrades.login, login),
+        gte(schema.robotTrades.closeAt, new Date(now - RECENT_MS)),
+        lt(schema.robotTrades.closeAt, new Date(lastEnd))
+      )
+    )
+    .orderBy(desc(schema.robotTrades.closeAt))
+    .limit(3000);
+  if (!rows.length) return;
+  const groups = new Map<number, TradeRow[]>();
+  for (const t of rows) {
+    const start = Math.floor(t.closeAt.getTime() / ms) * ms;
+    groups.set(start, [...(groups.get(start) ?? []), t]);
+  }
+  const done = await db()
+    .select({ ticket: schema.tradeReviews.ticket })
+    .from(schema.tradeReviews)
+    .where(
+      and(
+        eq(schema.tradeReviews.product, product),
+        eq(schema.tradeReviews.login, login),
+        eq(schema.tradeReviews.event, "window"),
+        inArray(schema.tradeReviews.ticket, [...groups.keys()].map(windowTicket))
+      )
+    );
+  const seen = new Set(done.map((d) => d.ticket));
+  const todo = [...groups.keys()].filter((k) => !seen.has(windowTicket(k))).sort((a, c) => c - a).slice(0, Math.min(3, b.left));
+  if (!todo.length) return;
+  const [stats] = await db()
+    .select({ balance: schema.accountStats.balance })
+    .from(schema.accountStats)
+    .where(and(eq(schema.accountStats.product, product), eq(schema.accountStats.login, login)));
+  for (const start of todo) {
+    const list = groups.get(start)!;
+    const { context, info } = await windowContext(list, b.every, stats ? Number(stats.balance) : null);
+    const r = await ask(b.key, WINDOW_TASK(b.every), context).catch((error) => {
+      console.error("window review failed", login, new Date(start).toISOString(), error);
+      return null;
+    });
+    if (!r) continue;
+    const window: WindowInfo = { from: new Date(start).toISOString(), to: new Date(start + ms).toISOString(), every: b.every, ...info };
+    const symbols = [...new Set(list.map((t) => t.symbol))];
+    await db()
+      .insert(schema.tradeReviews)
+      .values({
+        product,
+        login,
+        ticket: windowTicket(start),
+        symbol: symbols.slice(0, 4).join(" · ").slice(0, 60),
+        event: "window",
+        grade: r.grade,
+        analysis: { ...r.analysis, window },
+        model: r.model,
+        inputTokens: r.usage.input_tokens,
+        outputTokens: r.usage.output_tokens,
+      })
+      .onConflictDoNothing();
   }
 }
 

@@ -8,6 +8,7 @@ import { saveBrokerSymbols, symbolsRefreshPending } from "@/lib/broker-symbols";
 import { maybeAutoRun, planScanFinished } from "@/lib/plan";
 import { biasForConfig, handleSnapshot } from "@/lib/market-bias";
 import { maybeReviewPending, reviewClosedTrades } from "@/lib/trade-review";
+import { pushClosedTrades } from "@/lib/push";
 import { savePositions } from "@/lib/live";
 import { nextCommand, noteRemote } from "@/lib/remote";
 
@@ -60,6 +61,8 @@ export async function POST(request: Request) {
       const added = await saveTrades(product, account, body);
       // Comentarista IA: análise de conclusão das operações novas, em segundo plano (não segura a resposta do robô)
       if (added > 0) void reviewClosedTrades(product, account).catch((error) => console.error("trade reviews failed", account, error));
+      // aviso no aparelho dos donos da conta, mesmo com o app fechado (Web Push)
+      if (added > 0) void pushClosedTrades(product, account, added).catch((error) => console.error("push trades failed", account, error));
       return reply(`OK|${added}`);
     }
     if (params.get("pos") === "1") return reply(`OK|${await savePositions(product, account, body)}`);

@@ -13,7 +13,9 @@ import { forexClosed, serverNow } from "@/lib/market-hours";
 import { closedSince, dayGoal, liveData } from "@/lib/dashboard";
 import { remoteState } from "@/lib/remote";
 import { RobotControls } from "@/components/portal/RobotControls";
-import { GoalBar, GradeBadge, LivePositionCard, ReviewCard, reviewText } from "@/components/portal/insights";
+import { GoalBar, LivePositionCard } from "@/components/portal/insights";
+import { RoomJournal } from "@/components/room/RoomJournal";
+import { reviewEvery, reviewsFor } from "@/lib/trade-review";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -49,14 +51,15 @@ export default async function RoomPage({ params }: Props) {
 
   const s = row.stats;
   const login = row.account.login;
-  const [pairs, goal, live, closed, remote] = await Promise.all([
+  const [pairs, goal, live, closed, remote, every, reviews] = await Promise.all([
     roomPairs(PRODUCT.slug, login, s?.brokerGmt),
     dayGoal(PRODUCT.slug, login, s),
     liveData(PRODUCT.slug, login),
-    closedSince(PRODUCT.slug, login, new Date(serverNow() - 24 * 3600_000), 20),
+    closedSince(PRODUCT.slug, login, new Date(serverNow() - 24 * 3600_000), 600),
     remoteState(PRODUCT.slug, login),
+    reviewEvery(),
+    reviewsFor(PRODUCT.slug, login, new Date(serverNow() - 25 * 3600_000), 800),
   ]);
-  const reviewOf = new Map(live.reviews.filter((r) => r.event === "close").map((r) => [r.ticket, r]));
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const cur = s?.currency ?? null;
   const money = (v: string | number | undefined, signed = true) => {
@@ -112,56 +115,7 @@ export default async function RoomPage({ params }: Props) {
         </div>
       )}
       <TradingRoom pairs={pairs} online={row.state === "running"} dayStart={Number(s?.balanceDayStart ?? 0)} currency={cur} marketClosed={forexClosed()} />
-      <section className="panel-card mt-5 rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-accent">{t("journal.eyebrow")}</p>
-        <h2 className="mt-1 font-display text-lg font-bold text-brand-ink">{t("journal.title")}</h2>
-        <p className="mt-1 text-xs text-brand-ink-dim">{t("journal.intro")}</p>
-        {closed.length ? (
-          <ul className="mt-4 flex flex-col divide-y divide-brand-hairline">
-            {closed.map((c, i) => {
-              const r = reviewOf.get(c.ticket);
-              const line = (
-                <p className="text-sm text-brand-ink-dim">
-                  <span className="font-mono font-semibold text-brand-ink">{c.symbol}</span> · {t(c.side === 0 ? "journal.buy" : "journal.sell")} ·{" "}
-                  <span className={`font-mono font-bold ${tone(c.net)}`}>{money(c.net)}</span> ·{" "}
-                  {r ? (
-                    <span className="text-brand-ink">{reviewText(r.analysis, locale).title}</span>
-                  ) : (
-                    t(serverNow() - c.closeAt.getTime() < 15 * 60_000 ? "journal.pending" : "journal.noReview")
-                  )}
-                </p>
-              );
-              // a mais recente aberta; as outras numa linha que abre ao clicar (a página não cresce sem fim)
-              if (i === 0 || !r)
-                return (
-                  <li key={c.id} className="py-3">
-                    {r ? <ReviewCard review={r} result={Number(c.net)} currency={cur} /> : line}
-                  </li>
-                );
-              return (
-                <li key={c.id}>
-                  <details className="group py-3">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-brand-ink-dim transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                          <path d="m9 6 6 6-6 6" />
-                        </svg>
-                        <span className="min-w-0 truncate">{line}</span>
-                      </span>
-                      {r.grade != null && <GradeBadge grade={r.grade} />}
-                    </summary>
-                    <div className="mt-3 pl-6">
-                      <ReviewCard review={r} result={Number(c.net)} currency={cur} />
-                    </div>
-                  </details>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="mt-4 text-sm text-brand-ink-dim">{t("journal.empty")}</p>
-        )}
-      </section>
+      <RoomJournal closed={closed} reviews={reviews} every={every} currency={cur} />
     </>
   );
 }

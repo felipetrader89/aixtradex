@@ -133,7 +133,8 @@ export function ReviewCard({ review, result, currency, compact = false }: { revi
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[11px] text-brand-ink-dim">
-              <span className="font-mono font-semibold text-brand-ink">{symbolLabel(review.symbol)}</span> · {t(`event.${review.event}`)} · {when.format(review.createdAt)}
+              <span className="font-mono font-semibold text-brand-ink">{review.symbol.split(" · ").map(symbolLabel).join(" · ")}</span> ·{" "}
+              {review.event === "window" ? t("event.window", { n: (review.analysis as { window?: { every?: number } }).window?.every ?? 30 }) : t(`event.${review.event}`)} · {when.format(review.createdAt)}
               {result != null && (
                 <span className={`ml-1.5 font-mono font-bold ${toneOf(result)}`}>
                   {result > 0 ? "+" : result < 0 ? "-" : ""}
@@ -144,7 +145,7 @@ export function ReviewCard({ review, result, currency, compact = false }: { revi
             </p>
             {title && <p className="mt-0.5 font-semibold text-brand-ink">{title}</p>}
           </div>
-          {review.grade != null && review.event === "close" && <GradeBadge grade={review.grade} />}
+          {review.grade != null && (review.event === "close" || review.event === "window") && <GradeBadge grade={review.grade} />}
         </div>
         <p className={`mt-1 text-sm leading-relaxed text-brand-ink-dim ${compact ? "line-clamp-3" : ""}`}>{text}</p>
       </div>

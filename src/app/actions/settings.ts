@@ -12,6 +12,7 @@ import {
   SCAN_DAILY_OPTIONS,
   BIAS_EVERY_OPTIONS,
   REVIEW_DAILY_OPTIONS,
+  REVIEW_EVERY_OPTIONS,
   getBinanceCreds,
   getBinanceSettings,
   getSetting,
@@ -353,10 +354,20 @@ export async function saveReviewDailyAction(form: FormData) {
   back("ai", n === 0 ? "Comentarista IA desligado." : `Comentarista IA: até ${n} comentários por conta a cada 24 h.`);
 }
 
+export async function saveReviewEveryAction(form: FormData) {
+  const admin = await requireAdmin();
+  const n = Number(field(form, "reviewEvery"));
+  if (!REVIEW_EVERY_OPTIONS.includes(n)) back("ai", "Escolha um dos valores da lista.", true);
+  await setSetting("ai", { ...(await getAiSettings()), reviewEvery: n });
+  const what = n === 0 ? "um comentário por operação (e os momentos ao vivo)" : `um resumo das operações fechadas a cada ${n} minutos`;
+  await logEvent(admin.email, "ai.reviewEvery", `Comentarista IA: ${what}`);
+  back("ai", `Comentarista IA: ${what}.`);
+}
+
 export async function removeAiKeyAction() {
   const admin = await requireAdmin();
   const saved = await getAiSettings();
-  await setSetting("ai", { clientDaily: saved.clientDaily, scanDaily: saved.scanDaily, biasEvery: saved.biasEvery, reviewDaily: saved.reviewDaily, biasNews: saved.biasNews });
+  await setSetting("ai", { clientDaily: saved.clientDaily, scanDaily: saved.scanDaily, biasEvery: saved.biasEvery, reviewDaily: saved.reviewDaily, reviewEvery: saved.reviewEvery, biasNews: saved.biasNews });
   await logEvent(admin.email, "ai.remove", "Chave da IA removida");
   back("ai", "Chave removida. Lembre de apagar a chave também no console da Anthropic, se não for mais usar.");
 }
