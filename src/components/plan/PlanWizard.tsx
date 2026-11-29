@@ -83,7 +83,8 @@ export function PlanWizard(props: Props) {
 
   const startStep = plan?.status === "analyzing" ? 4 : plan?.status === "ready" || plan?.status === "active" ? 5 : 1;
   const [step, setStep] = useState(startStep);
-  const shown = plan?.status === "ready" && step === 4 ? 5 : step; // leitura terminou enquanto o cliente olhava o passo 4
+  // leitura terminou (ou o plano foi ativado) enquanto o cliente estava no passo 4: vai pra revisão / tela de sucesso
+  const shown = (plan?.status === "ready" || plan?.status === "active") && step === 4 ? 5 : step;
   const [mode, setMode] = useState<"auto" | "manual">(plan?.mode ?? "auto");
   const [profile, setProfile] = useState<PlanProfile>(plan?.profile ?? "moderate");
   const [goal, setGoal] = useState(plan?.goalPct ?? PLAN_PROFILES.moderate.goal);
@@ -138,6 +139,7 @@ export function PlanWizard(props: Props) {
   function analyze() {
     setError(null);
     start(async () => {
+      try {
       if (mode === "manual" && params === "default") {
         const d = await applyPlanDefaultsAction(login, Object.keys(pairGoals));
         if (!d.ok) return fail(d.error);
@@ -155,6 +157,9 @@ export function PlanWizard(props: Props) {
       if (!r.ok) return fail(r.error);
       setStep(4);
       router.refresh();
+      } catch {
+        staleReload(setError, t("errors.stale"));
+      }
     });
   }
 
@@ -408,7 +413,10 @@ export function PlanWizard(props: Props) {
           plan={plan}
           restart={restart}
           busy={pending}
-          onActivated={() => setDetails(false)}
+          onActivated={() => {
+            setDetails(false);
+            setStep(5);
+          }}
           onBack={plan.status === "active" ? () => setDetails(false) : undefined}
         />
       )}
@@ -443,6 +451,12 @@ function TargetPicker({ value, onChange, pairGoal }: { value: TradeTarget; onCha
       <p className="text-xs text-brand-ink-dim">{t(value === "auto" ? "target.explainAuto" : "target.explain")}</p>
     </div>
   );
+}
+
+// O portal foi atualizado com a página aberta (a ação antiga não existe mais): avisa e recarrega a página.
+function staleReload(setError: (v: string) => void, text: string) {
+  setError(text);
+  setTimeout(() => window.location.reload(), 1800);
 }
 
 function Nav({ back, next, label, backLabel, disabled }: { back: () => void; next: () => void; label: string; backLabel: string; disabled?: boolean }) {
@@ -708,7 +722,11 @@ function Review({
   function activate() {
     setError(null);
     start(async () => {
-      const r = await activatePlanAction(login, { pairGoals: alloc, useAi: plan.mode === "manual" ? useAi : [], tradeTarget: target });
+      const r = await activatePlanAction(login, { pairGoals: alloc, useAi: plan.mode === "manual" ? useAi : [], tradeTarget: target }).catch(() => null);
+      if (!r) {
+        staleReload(setError, t("errors.stale"));
+        return;
+      }
       if (!r.ok) {
         setError(t.has(`errors.${r.error}`) ? t(`errors.${r.error}`) : t("errors.generic"));
         return;

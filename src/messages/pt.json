@@ -2028,7 +2028,8 @@
       "limit": "Essa conta chegou no limite de leituras das últimas 24 h (cada análise lê vários pares). Tente de novo mais tarde.",
       "state": "Faça a análise antes de ativar.",
       "noPairs": "Escolha pelo menos um par.",
-      "config": "A configuração não passou na conferência. Fale com o suporte."
+      "config": "A configuração não passou na conferência. Fale com o suporte.",
+      "stale": "O portal acabou de ser atualizado. Recarregando a página..."
     },
     "today": {
       "title": "Hoje",

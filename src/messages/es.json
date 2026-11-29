@@ -2028,7 +2028,8 @@
       "limit": "Esta cuenta llegó al límite de lecturas de las últimas 24 h (cada análisis lee varios pares). Intenta de nuevo más tarde.",
       "state": "Haz el análisis antes de activar.",
       "noPairs": "Elige al menos un par.",
-      "config": "La configuración no pasó la verificación. Habla con soporte."
+      "config": "La configuración no pasó la verificación. Habla con soporte.",
+      "stale": "El portal se acaba de actualizar. Recargando la página..."
     },
     "today": {
       "title": "Hoy",

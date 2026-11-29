@@ -2028,7 +2028,8 @@
       "limit": "This account reached its reading limit for the last 24 h (each analysis reads several pairs). Please try again later.",
       "state": "Run the analysis before activating.",
       "noPairs": "Choose at least one pair.",
-      "config": "The setup didn't pass the check. Contact support."
+      "config": "The setup didn't pass the check. Contact support.",
+      "stale": "The portal was just updated. Reloading the page..."
     },
     "today": {
       "title": "Today",
