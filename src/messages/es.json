@@ -2083,7 +2083,7 @@
       "options": {
         "1000": {
           "label": "1.000 velas",
-          "hint": "Rápida: unos 3 días. Para probar hoy, incluso con el MT4 recién instalado"
+          "hint": "Rápida: unos 4 días. Para probar hoy, incluso con el MT4 recién instalado"
         },
         "10000": {
           "label": "10.000 velas",
@@ -2146,6 +2146,11 @@
       "explainAuto": "La IA usa la salida que dio mejor resultado en la lectura de cada par (objetivo, break even y stop móvil).",
       "perTrade": "cierra en +{pct}%",
       "doneLine": "Objetivo de cada operación: {target}."
+    },
+    "inUse": {
+      "title": "El robot está operando con el plan activado el {when}",
+      "noPairs": "Pares del plan anterior",
+      "text": "Rehacer o analizar de nuevo no cambia nada en el robot. Solo cambia de plan cuando haces clic en Activar al final de los pasos."
     }
   },
   "Tools": {

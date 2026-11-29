@@ -202,6 +202,9 @@ export function PlanWizard(props: Props) {
 
       {error && <p className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</p>}
 
+      {/* plano que está valendo no robô enquanto o cliente refaz ou revisa (só some quando ativar outro) */}
+      {plan?.activatedAt && plan.status !== "active" && <PlanInUse plan={plan} />}
+
       {shown === 1 && (
         <section className="flex flex-col gap-4">
           <h2 className="font-display text-xl font-extrabold text-chrome">{t("pairs.title")}</h2>
@@ -457,6 +460,21 @@ function TargetPicker({ value, onChange, pairGoal }: { value: TradeTarget; onCha
 function staleReload(setError: (v: string) => void, text: string) {
   setError(text);
   setTimeout(() => window.location.reload(), 1800);
+}
+
+function PlanInUse({ plan }: { plan: WizardPlan }) {
+  const t = useTranslations("Plan");
+  const locale = useLocale();
+  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const when = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(new Date(plan.activatedAt!));
+  const pairs = (plan.summary?.pairs ?? []).map((p) => `${symbolLabel(p.symbol)} ${nf.format(p.goal)}%`).join(" · ");
+  return (
+    <div className="rounded-2xl border border-brand-accent/40 bg-brand-accent/10 p-3.5 text-sm">
+      <p className="font-semibold text-brand-accent">✓ {t("inUse.title", { when })}</p>
+      <p className="mt-0.5 text-brand-ink">{pairs || t("inUse.noPairs")}</p>
+      <p className="mt-1 text-xs text-brand-ink-dim">{t("inUse.text")}</p>
+    </div>
+  );
 }
 
 function Nav({ back, next, label, backLabel, disabled }: { back: () => void; next: () => void; label: string; backLabel: string; disabled?: boolean }) {

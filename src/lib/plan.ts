@@ -83,6 +83,12 @@ async function updatePlan(product: string, login: string, set: Partial<Plan>) {
     .where(and(eq(schema.robotPlans.product, product), eq(schema.robotPlans.login, login)));
 }
 
+// "Refazer o passo a passo": volta pro começo mas guarda o plano que está valendo no robô (data de ativação e resumo),
+// pro Assistente continuar mostrando o que o robô está usando até um plano novo ser ativado.
+export async function resetPlan(product: string, login: string) {
+  await updatePlan(product, login, { status: "draft", scanIds: [], pendingApply: false });
+}
+
 export async function deletePlan(product: string, login: string) {
   await db()
     .delete(schema.robotPlans)
@@ -110,7 +116,13 @@ export async function autoSymbols(product: string, login: string, config: Config
 async function startRun(product: string, login: string, symbols: string[], config: ConfigValues, policy: RobotPolicy | null, by: string, period: PlanPeriod, noLimit = false) {
   const fix = [...new Set([...fixedGroups(policy), "goal", "dloss"])];
   const mesa = (robotLevel(product, login) ?? 0) >= 4;   // v7.5 ligado: a leitura testa a Mesa e só ele faz
-  const items = symbols.map((s) => ({ symbol: s, spec: buildSpec(period, config.pairs[s] ?? config.pairs[config.symbols[0]] ?? DEFAULT_PAIR, { fix, daily: true, mesa }) }));
+  // 2026-11-29: as leituras de "1.000" e "10.000 velas" do Assistente viram ~4 e ~35 dias (velas de M5), seja qual for o tempo gráfico do par
+  // (antes contava no tempo gráfico do gatilho: com o par no M1, 1.000 velas davam menos de 1 dia)
+  const byDays: Partial<Record<PlanPeriod, number>> = { "1000": 4, "10000": 35 };
+  const items = symbols.map((s) => {
+    const spec = buildSpec(period, config.pairs[s] ?? config.pairs[config.symbols[0]] ?? DEFAULT_PAIR, { fix, daily: true, mesa });
+    return { symbol: s, spec: byDays[period] ? { ...spec, bars: undefined, days: byDays[period] } : spec };
+  });
   return requestScan(product, login, items, by, noLimit);
 }
 

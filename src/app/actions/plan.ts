@@ -9,7 +9,7 @@ import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { policyCan } from "@/lib/intel-stats";
 import { policyPair, type ConfigValues } from "@/lib/robot-options";
 import { PLAN_MAX_PAIRS, isPlanPeriod, isTradeTarget } from "@/lib/plan-math";
-import { activatePlan, analyzePlan, deletePlan, getPlan, isPct, isProfile, type ApplyError, type PlanDraft } from "@/lib/plan";
+import { activatePlan, analyzePlan, getPlan, resetPlan, isPct, isProfile, type ApplyError, type PlanDraft } from "@/lib/plan";
 
 type Fail = { ok: false; error: "denied" | "invalid" | "blocked" | "busy" | "limit" | "state" | ApplyError };
 
@@ -110,7 +110,7 @@ export async function activatePlanAction(login: string, choices: { pairGoals: Re
 export async function resetPlanAction(login: string): Promise<{ ok: true } | Fail> {
   const user = await canConfigure(login);
   if (!user) return { ok: false, error: "denied" };
-  await deletePlan(PRODUCT.slug, login);
+  await resetPlan(PRODUCT.slug, login);
   refresh();
   return { ok: true };
 }
