@@ -199,7 +199,7 @@ export async function reviewClosedTrades(product: string, login: string) {
     if (!b) return;
     const rows = await db().execute<{ id: number }>(sql`
       select t.id from robot_trades t
-      where t.product = ${product} and t.login = ${login} and t.close_at > ${new Date(Date.now() - RECENT_MS)}
+      where t.product = ${product} and t.login = ${login} and t.close_at > ${new Date(Date.now() - RECENT_MS).toISOString()}::timestamptz
         and not exists (select 1 from trade_reviews r where r.product = t.product and r.login = t.login and r.ticket = t.ticket and r.event = 'close')
       order by t.close_at desc
       limit ${Math.min(PER_RUN, b.left)}`);
