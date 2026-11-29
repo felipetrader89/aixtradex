@@ -8,6 +8,7 @@ import { saveBrokerSymbols, symbolsRefreshPending } from "@/lib/broker-symbols";
 import { maybeAutoRun, planScanFinished } from "@/lib/plan";
 import { biasForConfig, handleSnapshot } from "@/lib/market-bias";
 import { reviewClosedTrades } from "@/lib/trade-review";
+import { savePositions } from "@/lib/live";
 
 // Consulta feita pelo robô (MQL4 WebRequest):
 //   GET /api/license/check?account=12345678&product=pulse-rs&nonce=abc123&v=1.00&server=Broker-Live
@@ -37,6 +38,7 @@ function reply(body: string, status = 200) {
 //   ?trades=1  → operações fechadas deste robô (src/lib/intelligence.ts parseTrades) → "OK|<novas>"
 //   ?scan=<id> → "start" ou o resultado do estudo de velas → "OK"
 //   ?symbols=1 → (v7.1) ativos negociáveis da corretora (src/lib/broker-symbols.ts) → "OK|<quantos>"
+//   ?pos=1     → (v7.9.1) ordens abertas agora + lucro/perda máxima (src/lib/live.ts) → "OK|<quantas>"
 //   ?snap=1    → (v7.5) resumo do mercado dos pares que o robô opera, pro trader sênior (src/lib/market-bias.ts) → "OK|<pares>"
 // Assinatura: &ts=HMAC(LICENSE_SECRET, "conta|nonce|corpo").
 export async function POST(request: Request) {
@@ -59,6 +61,7 @@ export async function POST(request: Request) {
       if (added > 0) void reviewClosedTrades(product, account).catch((error) => console.error("trade reviews failed", account, error));
       return reply(`OK|${added}`);
     }
+    if (params.get("pos") === "1") return reply(`OK|${await savePositions(product, account, body)}`);
     if (params.get("symbols") === "1") return reply(`OK|${await saveBrokerSymbols(product, account, body)}`);
     if (params.get("snap") === "1") return reply(`OK|${await handleSnapshot(account, body)}`);
     const scanId = Number(params.get("scan"));
