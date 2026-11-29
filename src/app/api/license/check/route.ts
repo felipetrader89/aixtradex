@@ -7,7 +7,7 @@ import { noteRobotLevel, pendingScan, saveTrades, scanReport } from "@/lib/intel
 import { saveBrokerSymbols, symbolsRefreshPending } from "@/lib/broker-symbols";
 import { maybeAutoRun, planScanFinished } from "@/lib/plan";
 import { biasForConfig, handleSnapshot } from "@/lib/market-bias";
-import { reviewClosedTrades } from "@/lib/trade-review";
+import { maybeReviewPending, reviewClosedTrades } from "@/lib/trade-review";
 import { savePositions } from "@/lib/live";
 
 // Consulta feita pelo robô (MQL4 WebRequest):
@@ -105,6 +105,8 @@ export async function GET(request: Request) {
         noteRobotLevel(product, account, level);
         // Assistente no modo automático: pede a leitura do dia
         if (level >= 3) await maybeAutoRun(product, account).catch((error) => console.error("plan auto run failed", account, error));
+        // Comentarista IA: operações fechadas que ficaram sem comentário
+        if (level >= 3) maybeReviewPending(product, account);
         const scan = await pendingScan(product, account, level);
         if (scan) body += `
 SCAN|${scan.id}|${scan.spec}|${sign(`${account}|${nonce}|${scan.id}|${scan.spec}`)}`;

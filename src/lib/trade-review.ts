@@ -310,3 +310,14 @@ export async function reviewUsage30d() {
     .where(gte(schema.tradeReviews.createdAt, new Date(Date.now() - 30 * 86_400_000)));
   return row ?? { n: 0, input: 0, output: 0 };
 }
+
+// Conferência de pendências (na consulta de 30 s de qualquer robô, no máximo a cada 2 min por conta):
+// pega as operações fechadas sem comentário - envio que falhou, ou fechadas antes de o Comentarista existir.
+const lastCheck = ((globalThis as { __aixReviewCheck?: Map<string, number> }).__aixReviewCheck ??= new Map());
+export function maybeReviewPending(product: string, login: string) {
+  const key = `${product}|${login}`;
+  const now = Date.now();
+  if (now - (lastCheck.get(key) ?? 0) < 120_000) return;
+  lastCheck.set(key, now);
+  void reviewClosedTrades(product, login).catch((error) => console.error("pending reviews failed", login, error));
+}
