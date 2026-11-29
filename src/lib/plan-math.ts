@@ -215,10 +215,21 @@ export function testDaysOnly<T extends PairSeries>(p: T, split: number): T {
   return split > 0 ? { ...p, days: p.days.filter((d) => d >= split) } : p;
 }
 
+// 2026-11-28: período da leitura escolhido no passo 4. Velas = as do tempo gráfico do gatilho do par (M5 = 1.000 velas ~3,5 dias),
+// contadas no histórico que o MT4 já tem - por isso a rápida funciona até num MT4 recém-instalado.
+export const PLAN_PERIODS = ["1000", "10000", "1m", "3m", "6m"] as const;
+export type PlanPeriod = (typeof PLAN_PERIODS)[number];
+export const isPlanPeriod = (v: unknown): v is PlanPeriod => (PLAN_PERIODS as readonly unknown[]).includes(v);
+// mínimo de dias com resultado pra um par entrar (a leitura rápida tem poucos dias de propósito)
+export const planMinDays = (p: string | null | undefined) => (p === "1000" ? 1 : p === "10000" ? 5 : PLAN_MIN_DAYS);
+// leitura rápida: poucos dias pra separar uma parte de conferência - vale a melhor combinação positiva, mesmo sem confirmar
+export const planQuick = (p: string | null | undefined) => p === "1000";
+
 // Pares que o modo automático usa: melhor configuração confirmada e com média positiva no dia.
-export function autoCandidates(list: PairAnalysis[], riskOf: (symbol: string) => number, weekdays?: number[]): AutoCandidate[] {
+export function autoCandidates(list: PairAnalysis[], riskOf: (symbol: string) => number, weekdays?: number[], period?: string | null): AutoCandidate[] {
+  const minDays = planMinDays(period);
   return list
-    .filter((a) => a.best && a.validated && a.bestCfg && a.days >= PLAN_MIN_DAYS)
+    .filter((a) => a.best && (a.validated || planQuick(period)) && a.bestCfg && a.days >= minDays)
     .map((a) => ({ ...a.best!, risk: riskOf(a.symbol), w: avgDayPct(a.best!, riskOf(a.symbol), weekdays) }))
     .filter((c) => c.w > 0);
 }

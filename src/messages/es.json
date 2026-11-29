@@ -1808,7 +1808,7 @@
     },
     "analyze": {
       "title": "Análisis",
-      "text": "El robot va a leer el último mes de velas de cada par en tu broker y probar las combinaciones de entrada, salida, filtros y dirección. La IA se queda con las que también funcionaron en la parte del período que no entró en la elección.",
+      "text": "El robot va a leer las velas del período elegido abajo en cada par de tu bróker y probar las combinaciones de entrada, salida, filtros y dirección. La IA se queda con las que también funcionaron en la parte del período que no entró en la elección.",
       "time": "Tarda de 1 a 3 minutos y corre en tu MT4 sin molestar las operaciones. El robot debe estar encendido.",
       "start": "Analizar ahora",
       "sending": "Enviando...",
@@ -1939,6 +1939,40 @@
       "weekendCrypto": "Volver a analizar solo las criptos",
       "weekendNoCrypto": "Hoy es fin de semana y esta cuenta no tiene criptomonedas en el bróker. El análisis funciona con el historial, y el robot empieza a operar cuando abra el mercado, el domingo a las 22h (UTC).",
       "okCrypto": "OK, analizar las criptos"
+    },
+    "period": {
+      "title": "¿Cuánto historial va a leer la IA?",
+      "options": {
+        "1000": {
+          "label": "1.000 velas",
+          "hint": "Rápida: unos 3 días. Para probar hoy, incluso con el MT4 recién instalado"
+        },
+        "10000": {
+          "label": "10.000 velas",
+          "hint": "Cerca de 1 mes en M5, con el historial que el MT4 ya tiene"
+        },
+        "1m": {
+          "label": "1 mes",
+          "hint": "El equilibrio entre rapidez y confianza"
+        },
+        "3m": {
+          "label": "3 meses",
+          "hint": "Más confiable; el MT4 necesita tener ese historial"
+        },
+        "6m": {
+          "label": "6 meses",
+          "hint": "La más completa y la más lenta"
+        }
+      },
+      "time": {
+        "1000": "Tarda menos de 1 minuto por par y corre en tu MT4 sin molestar las operaciones. El robot tiene que estar encendido.",
+        "10000": "Tarda de 1 a 3 minutos por par y corre en tu MT4 sin molestar las operaciones. El robot tiene que estar encendido.",
+        "1m": "Tarda de 1 a 3 minutos por par y corre en tu MT4 sin molestar las operaciones. El robot tiene que estar encendido.",
+        "3m": "Tarda de 4 a 8 minutos por par y corre en tu MT4 sin molestar las operaciones. El robot tiene que estar encendido.",
+        "6m": "Tarda de 8 a 15 minutos por par y corre en tu MT4 sin molestar las operaciones. El robot tiene que estar encendido."
+      },
+      "quickWarn": "Con pocos días, la IA no puede separar una parte para comprobar: usa la mejor combinación que dio ganancia, y la probabilidad de alcanzar la meta es solo una referencia. Cuando el MT4 tenga más historial, repítelo con 1 mes.",
+      "quickReview": "Lectura rápida (1.000 velas): pocos días de resultado. Úsala para probar; la probabilidad de abajo es solo una referencia. Repítela con 1 mes cuando el MT4 tenga más historial."
     }
   },
   "Tools": {

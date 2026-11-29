@@ -66,14 +66,14 @@ export function AccountSwitcher({ accounts, selected, labels }: { accounts: Swit
   const tone = (demo: boolean) => (demo ? "text-orange-300" : "text-brand-accent");
 
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="relative w-full lg:w-auto">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
         title={labels.choose}
-        className="flex items-center gap-2 rounded-lg border border-brand-hairline bg-brand-surface/80 px-2.5 py-1.5 text-left transition hover:border-brand-accent/50 sm:gap-3 sm:px-3"
+        className="flex w-full items-center gap-2.5 rounded-xl border border-brand-hairline bg-brand-surface/80 px-3 py-2 text-left transition hover:border-brand-accent/50 sm:gap-3 lg:w-auto lg:rounded-lg lg:py-1.5"
       >
         <span
           className={`h-2 w-2 shrink-0 rounded-full ${current.online ? "bg-brand-accent shadow-[0_0_8px_var(--color-brand-accent)]" : "bg-brand-ink-dim/50"}`}
@@ -86,6 +86,14 @@ export function AccountSwitcher({ accounts, selected, labels }: { accounts: Swit
           </span>
           <span className={`font-mono text-sm font-bold ${tone(current.demo)}`}>{money(current.balance, current.currency)}</span>
         </span>
+        {/* celular: a faixa vai de canto a canto; o espaço da direita mostra corretora e patrimônio */}
+        <span className="flex min-w-0 flex-1 flex-col items-end leading-tight lg:hidden">
+          <span className="max-w-full truncate text-[11px] text-brand-ink-dim">{current.company ?? labels.noData}</span>
+          <span className="font-mono text-xs text-brand-ink">
+            <span className="text-brand-ink-dim">{labels.equity}: </span>
+            {money(current.equity, current.currency)}
+          </span>
+        </span>
         {accounts.length > 1 && (
           <svg viewBox="0 0 20 20" className={`h-4 w-4 text-brand-ink-dim transition ${open ? "rotate-180" : ""}`} aria-hidden>
             <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -97,7 +105,7 @@ export function AccountSwitcher({ accounts, selected, labels }: { accounts: Swit
         <ul
           role="listbox"
           aria-label={labels.choose}
-          className="absolute right-0 z-[60] mt-2 max-h-80 w-72 overflow-y-auto rounded-xl border border-brand-hairline bg-brand-surface p-1 shadow-2xl shadow-black/40"
+          className="absolute left-0 right-0 z-[60] mt-2 max-h-80 overflow-y-auto lg:left-auto lg:w-72 rounded-xl border border-brand-hairline bg-brand-surface p-1 shadow-2xl shadow-black/40"
         >
           {accounts.map((a) => (
             <li key={a.login} role="option" aria-selected={a.login === current.login}>

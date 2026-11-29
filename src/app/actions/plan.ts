@@ -8,7 +8,7 @@ import { getRobotConfig, getRobotPolicy, saveRobotConfig, validateConfig } from 
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { policyCan } from "@/lib/intel-stats";
 import { policyPair, type ConfigValues } from "@/lib/robot-options";
-import { PLAN_MAX_PAIRS } from "@/lib/plan-math";
+import { PLAN_MAX_PAIRS, isPlanPeriod } from "@/lib/plan-math";
 import { activatePlan, analyzePlan, deletePlan, getPlan, isPct, isProfile, type ApplyError, type PlanDraft } from "@/lib/plan";
 
 type Fail = { ok: false; error: "denied" | "invalid" | "blocked" | "busy" | "limit" | "state" | ApplyError };
@@ -26,6 +26,7 @@ export async function analyzePlanAction(login: string, draft: PlanDraft): Promis
   if (!user) return { ok: false, error: "denied" };
   if (!draft || (draft.mode !== "auto" && draft.mode !== "manual") || !isProfile(draft.profile)) return { ok: false, error: "invalid" };
   if (!isPct(draft.goalPct) || !isPct(draft.lossPct) || !(draft.goalPct > 0) || !(draft.lossPct >= 0)) return { ok: false, error: "invalid" };
+  if (draft.period !== undefined && !isPlanPeriod(draft.period)) return { ok: false, error: "invalid" };
   const pairGoals: Record<string, number> = {};
   let symbols: string[] = [];
   if (draft.mode === "auto" && draft.symbols !== undefined) {
@@ -53,7 +54,7 @@ export async function analyzePlanAction(login: string, draft: PlanDraft): Promis
   }
   const r = await analyzePlan(PRODUCT.slug, login, { ...draft, pairGoals, symbols }, policy, user.email, user.isAdmin);
   if (!r.ok) return { ok: false, error: r.error };
-  if (user.isAdmin) await logEvent(user.email, "robot.plan", `${login}: Assistente ${draft.mode} - meta ${draft.goalPct}% / perda ${draft.lossPct}% (análise pedida)`);
+  if (user.isAdmin) await logEvent(user.email, "robot.plan", `${login}: Assistente ${draft.mode} - meta ${draft.goalPct}% / perda ${draft.lossPct}% (análise ${draft.period ?? "1m"} pedida)`);
   refresh();
   return { ok: true };
 }

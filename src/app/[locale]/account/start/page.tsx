@@ -11,7 +11,7 @@ import { getPlan, planAnalyses, planScanFinished, PROFILE_RISK } from "@/lib/pla
 import { PCT_OPTIONS, RISK_PROFILES, ROBOT_SYMBOLS, hasValue, isStandardSymbol } from "@/lib/robot-options";
 import { Card, PortalHeader } from "@/components/portal/ui";
 import { PlanWizard, type WizardPlan } from "@/components/plan/PlanWizard";
-import { PLAN_MAX_PAIRS, type PlanProfile } from "@/lib/plan-math";
+import { PLAN_MAX_PAIRS, isPlanPeriod, type PlanProfile } from "@/lib/plan-math";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 
 // Forex e ouro fechados (hora UTC): sexta a partir das 21h até domingo 22h. Cripto abre todo dia.
@@ -106,6 +106,7 @@ export default async function StartPage({ params, searchParams }: Props) {
         status: plan.status,
         summary: (plan.summary as WizardPlan["summary"]) ?? null,
         activatedAt: plan.activatedAt?.toISOString() ?? null,
+        period: isPlanPeriod(plan.period) ? plan.period : "1m",
       }
     : null;
 

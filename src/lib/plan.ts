@@ -26,6 +26,8 @@ import {
   type PairAnalysis,
   type PlanProfile,
   PLAN_PROFILE_KEYS,
+  isPlanPeriod,
+  type PlanPeriod,
 } from "@/lib/plan-math";
 
 // Assistente "Comece em 5 passos" (Área do cliente → página inicial). Matemática em src/lib/plan-math.ts.
@@ -38,7 +40,8 @@ export type Plan = typeof schema.robotPlans.$inferSelect;
 export type PlanMode = Plan["mode"];
 export type PlanSummary = { at: string; pairs: { symbol: string; goal: number }[]; added: string[]; removed: string[]; note?: "none" | "kept" };
 
-const PERIOD = "1m" as const; // leitura de 1 mês: rápida (ouro M1 ~2 min) e recente
+// período da leitura: o que o cliente escolheu no passo 4 (padrão 1 mês: ouro M1 ~2 min por par)
+const periodOf = (p: unknown): PlanPeriod => (isPlanPeriod(p) ? p : "1m");
 const RETRY_MS = 10 * 60_000;
 const BY_AUTO = "Ai X Intelligence (auto)";
 
@@ -101,10 +104,10 @@ export async function autoSymbols(product: string, login: string, config: Config
 }
 
 // Pede a leitura completa de 1 mês dos pares (o robô faz um de cada vez). Meta/perda do dia ficam de fora (o Assistente decide).
-async function startRun(product: string, login: string, symbols: string[], config: ConfigValues, policy: RobotPolicy | null, by: string, noLimit = false) {
+async function startRun(product: string, login: string, symbols: string[], config: ConfigValues, policy: RobotPolicy | null, by: string, period: PlanPeriod, noLimit = false) {
   const fix = [...new Set([...fixedGroups(policy), "goal", "dloss"])];
   const mesa = (robotLevel(product, login) ?? 0) >= 4;   // v7.5 ligado: a leitura testa a Mesa e só ele faz
-  const items = symbols.map((s) => ({ symbol: s, spec: buildSpec(PERIOD, config.pairs[s] ?? config.pairs[config.symbols[0]] ?? DEFAULT_PAIR, { fix, daily: true, mesa }) }));
+  const items = symbols.map((s) => ({ symbol: s, spec: buildSpec(period, config.pairs[s] ?? config.pairs[config.symbols[0]] ?? DEFAULT_PAIR, { fix, daily: true, mesa }) }));
   return requestScan(product, login, items, by, noLimit);
 }
 
@@ -115,6 +118,7 @@ export type PlanDraft = {
   lossPct: number;
   pairGoals: Record<string, number>;
   symbols?: string[]; // pares marcados no passo 1 (o automático lê só esses)
+  period?: PlanPeriod; // período da leitura (passo 4)
 };
 
 // Passo 4: guarda o que o cliente escolheu e pede as leituras.
@@ -123,7 +127,8 @@ export async function analyzePlan(product: string, login: string, draft: PlanDra
   const symbols =
     draft.mode === "manual" ? Object.keys(draft.pairGoals) : draft.symbols?.length ? draft.symbols.slice(0, PLAN_MAX_PAIRS) : await autoSymbols(product, login, config, policy);
   if (!symbols.length) return { ok: false as const, error: "invalid" as const };
-  const r = await startRun(product, login, symbols, config, policy, by, noLimit);
+  const period = periodOf(draft.period);
+  const r = await startRun(product, login, symbols, config, policy, by, period, noLimit);
   if (!r.ok) return r;
   const values = {
     mode: draft.mode,
@@ -132,6 +137,7 @@ export async function analyzePlan(product: string, login: string, draft: PlanDra
     lossPct: draft.lossPct.toFixed(2),
     pairGoals: draft.pairGoals,
     symbols: draft.mode === "auto" ? symbols : [],
+    period,
     useAi: [],
     status: "analyzing" as const,
     scanIds: r.ids,
@@ -234,7 +240,7 @@ export async function applyPlan(opts: {
 
 // Escolha automática a partir das leituras (divisão da meta geral entre os melhores pares).
 export function autoChoice(plan: Plan, analyses: PairAnalysis[], config: ConfigValues) {
-  const cands = autoCandidates(analyses, (s) => riskFor(plan.profile, config.pairs[s]), config.days);
+  const cands = autoCandidates(analyses, (s) => riskFor(plan.profile, config.pairs[s]), config.days, plan.period);
   return evaluateAuto(cands, Number(plan.goalPct), Number(plan.lossPct), config.days);
 }
 
@@ -293,7 +299,7 @@ export async function maybeAutoRun(product: string, login: string) {
   const chosen = ((plan.symbols as string[] | null) ?? []).filter((s) => typeof s === "string");
   const symbols = chosen.length ? chosen.slice(0, PLAN_MAX_PAIRS) : await autoSymbols(product, login, config, policy);
   if (!symbols.length) return;
-  const r = await startRun(product, login, symbols, config, policy, BY_AUTO, true); // reanálise diária não conta no limite
+  const r = await startRun(product, login, symbols, config, policy, BY_AUTO, periodOf(plan.period), true); // reanálise diária não conta no limite
   if (!r.ok) return; // ocupado (leitura pedida pelo cliente): tenta de novo em 10 min
   await updatePlan(product, login, { scanIds: r.ids, pendingApply: true, lastRunAt: now });
 }

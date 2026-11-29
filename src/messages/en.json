@@ -1808,7 +1808,7 @@
     },
     "analyze": {
       "title": "Analysis",
-      "text": "The robot will read the last month of candles of each pair at your broker and test entry, exit, filter and direction combinations. The AI keeps the ones that also worked in the part of the period that was left out of the choice.",
+      "text": "The robot will read the candles of the period chosen below for each pair at your broker and test the entry, exit, filter and direction combinations. The AI keeps the ones that also worked in the part of the period that was left out of the choice.",
       "time": "Takes 1 to 3 minutes and runs in your MT4 without disturbing trading. The robot must be running.",
       "start": "Analyze now",
       "sending": "Sending...",
@@ -1939,6 +1939,40 @@
       "weekendCrypto": "Go back to analyzing only the cryptos",
       "weekendNoCrypto": "It's the weekend and this account has no cryptocurrencies at the broker. The analysis works on past data, and the robot starts trading when the market opens on Sunday at 22:00 (UTC).",
       "okCrypto": "OK, analyze the cryptos"
+    },
+    "period": {
+      "title": "How much history should the AI read?",
+      "options": {
+        "1000": {
+          "label": "1,000 candles",
+          "hint": "Quick: about 3 days. To test today, even on a freshly installed MT4"
+        },
+        "10000": {
+          "label": "10,000 candles",
+          "hint": "About 1 month on M5, with the history MT4 already has"
+        },
+        "1m": {
+          "label": "1 month",
+          "hint": "The balance between speed and confidence"
+        },
+        "3m": {
+          "label": "3 months",
+          "hint": "More reliable; MT4 needs to have this history"
+        },
+        "6m": {
+          "label": "6 months",
+          "hint": "The most complete and the slowest"
+        }
+      },
+      "time": {
+        "1000": "Takes under 1 minute per pair and runs in your MT4 without disturbing trades. The robot must be on.",
+        "10000": "Takes 1 to 3 minutes per pair and runs in your MT4 without disturbing trades. The robot must be on.",
+        "1m": "Takes 1 to 3 minutes per pair and runs in your MT4 without disturbing trades. The robot must be on.",
+        "3m": "Takes 4 to 8 minutes per pair and runs in your MT4 without disturbing trades. The robot must be on.",
+        "6m": "Takes 8 to 15 minutes per pair and runs in your MT4 without disturbing trades. The robot must be on."
+      },
+      "quickWarn": "With only a few days, the AI cannot set aside a part to double-check: it uses the best combination that made a profit, and the chance of hitting the goal is only a reference. When MT4 has more history, redo it with 1 month.",
+      "quickReview": "Quick reading (1,000 candles): only a few days of results. Use it to test; the chance below is only a reference. Redo it with 1 month when MT4 has more history."
     }
   },
   "Tools": {

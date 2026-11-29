@@ -7,7 +7,10 @@ import { activatePlanAction, analyzePlanAction, resetPlanAction, applyPlanDefaul
 import { symbolLabel } from "@/lib/robot-options";
 import {
   PLAN_MAX_PAIRS,
-  PLAN_MIN_DAYS,
+  PLAN_PERIODS,
+  planMinDays,
+  planQuick,
+  type PlanPeriod,
   PLAN_PROFILES,
   PLAN_TARGET_RATE,
   autoCandidates,
@@ -34,6 +37,7 @@ export type WizardPlan = {
   status: "draft" | "analyzing" | "ready" | "active";
   summary: { at: string; pairs: { symbol: string; goal: number }[]; added: string[]; removed: string[]; note?: string } | null;
   activatedAt: string | null;
+  period: PlanPeriod;
 };
 
 type Props = {
@@ -82,6 +86,7 @@ export function PlanWizard(props: Props) {
   const [loss, setLoss] = useState(plan?.lossPct ?? PLAN_PROFILES.moderate.loss);
   const [pairGoals, setPairGoals] = useState<Record<string, number>>(plan?.mode === "manual" ? plan.pairGoals : {});
   const [params, setParams] = useState<"keep" | "default">("keep");
+  const [period, setPeriod] = useState<PlanPeriod>(plan?.period ?? "1m");
 
   // Passo 1: pares. Fim de semana (forex e ouro fechados) → começa só com as criptos, e o cliente confirma ao avançar.
   const cryptoKeys = props.symbols.filter((s) => s.crypto).map((s) => s.key);
@@ -137,6 +142,7 @@ export function PlanWizard(props: Props) {
         lossPct: loss,
         pairGoals: mode === "manual" ? pairGoals : {},
         symbols: mode === "auto" ? picked : undefined,
+        period,
       });
       if (!r.ok) return fail(r.error);
       setStep(4);
@@ -361,7 +367,22 @@ export function PlanWizard(props: Props) {
               ) : (
                 <p className="text-sm text-brand-ink-dim">{t("analyze.text")}</p>
               )}
-              <p className="text-xs text-brand-ink-dim">{t("analyze.time")}</p>
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-semibold text-brand-ink">{t("period.title")}</p>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                  {PLAN_PERIODS.map((p) => (
+                    <button key={p} type="button" aria-pressed={period === p} onClick={() => setPeriod(p)} className={`${chip(period === p)} text-left`}>
+                      <span className="flex items-center justify-between gap-2">
+                        {t(`period.options.${p}.label`)}
+                        {p === "1m" && <span className="rounded-full bg-brand-accent/15 px-1.5 py-0.5 text-[10px] font-bold text-brand-accent">{t("mode.recommended")}</span>}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] font-normal opacity-80">{t(`period.options.${p}.hint`)}</span>
+                    </button>
+                  ))}
+                </div>
+                {planQuick(period) && <p className="text-xs text-amber-300">⚠ {t("period.quickWarn")}</p>}
+              </div>
+              <p className="text-xs text-brand-ink-dim">{t(`period.time.${period}`)}</p>
               <Nav back={() => setStep(3)} next={analyze} label={pending ? t("analyze.sending") : t("analyze.start")} backLabel={t("back")} disabled={pending} />
             </>
           )}
@@ -585,8 +606,9 @@ function Review({ plan, analyses, pairRisk, profileRisk, days, pairGoalOptions, 
   const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const pctTxt = (v: number, signed = false) => `${signed && v > 0 ? "+" : ""}${nf.format(v)}%`;
   const hasDaily = analyses.some((a) => a.daily);
+  const minDays = planMinDays(plan.period);
 
-  const cands = useMemo(() => autoCandidates(analyses, (s) => profileRisk[plan.profile] ?? pairRisk[s] ?? 1, days), [analyses, plan.profile, profileRisk, pairRisk, days]);
+  const cands = useMemo(() => autoCandidates(analyses, (s) => profileRisk[plan.profile] ?? pairRisk[s] ?? 1, days, plan.period), [analyses, plan.profile, profileRisk, pairRisk, days, plan.period]);
   // v7.5: a chance é medida nos DIAS DE TESTE (a IA escolheu a combinação sem olhar esses dias); o mês inteiro fica só como referência.
   const split = Math.max(0, ...analyses.map((a) => a.split || 0));
   const evalOn = (test: boolean): { alloc: Record<string, number>; ev: PlanEval | null } => {
@@ -640,7 +662,7 @@ function Review({ plan, analyses, pairRisk, profileRisk, days, pairGoalOptions, 
 
   const excluded = analyses.filter((a) => plan.mode === "auto" && !alloc[a.symbol]);
   const reason = (a: PairAnalysis) =>
-    a.status !== "done" ? t(`analyze.status.${a.status}`) : !a.full ? t("review.why.noFull") : !a.daily ? t("review.why.noDaily") : a.days < PLAN_MIN_DAYS ? t("review.why.short", { days: a.days }) : !a.validated ? t("review.why.notValidated") : t("review.why.weak");
+    a.status !== "done" ? t(`analyze.status.${a.status}`) : !a.full ? t("review.why.noFull") : !a.daily ? t("review.why.noDaily") : a.days < minDays ? t("review.why.short", { days: a.days }) : !a.validated && !planQuick(plan.period) ? t("review.why.notValidated") : t("review.why.weak");
 
   return (
     <section className="flex flex-col gap-4">
@@ -661,6 +683,8 @@ function Review({ plan, analyses, pairRisk, profileRisk, days, pairGoalOptions, 
           )}
         </div>
       )}
+
+      {planQuick(plan.period) && hasDaily && <p className={`${box} text-sm text-amber-300`}>⚠ {t("period.quickReview")}</p>}
 
       {!hasDaily ? (
         <p className={`${box} text-sm text-amber-300`}>⚠ {t("review.needsV74")}</p>
@@ -774,7 +798,7 @@ function Review({ plan, analyses, pairRisk, profileRisk, days, pairGoalOptions, 
               {t("review.excluded")}: {excluded.map((a) => `${symbolLabel(a.symbol)} (${reason(a)})`).join(" · ")}
             </p>
           )}
-          {excluded.some((a) => a.daily && a.days < PLAN_MIN_DAYS) && <p className="text-xs text-amber-300">💡 {t("review.historyTip")}</p>}
+          {excluded.some((a) => a.daily && a.days < minDays) && <p className="text-xs text-amber-300">💡 {t("review.historyTip")}</p>}
         </div>
       )}
 
@@ -817,7 +841,7 @@ function Review({ plan, analyses, pairRisk, profileRisk, days, pairGoalOptions, 
                       )}
                     </div>
                   )}
-                  {a && a.daily && a.days < PLAN_MIN_DAYS && <p className="text-[11px] text-amber-300">⚠ {t("review.why.short", { days: a.days })} · {t("review.historyTip")}</p>}
+                  {a && a.daily && a.days < minDays && <p className="text-[11px] text-amber-300">⚠ {t("review.why.short", { days: a.days })} · {t("review.historyTip")}</p>}
                   {hint != null && hint !== pg[s] && <p className="text-[11px] text-brand-ink-dim">💡 {t("review.pairSuggest", { goal: nf.format(hint) })}</p>}
                 </li>
               );

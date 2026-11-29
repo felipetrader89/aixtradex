@@ -99,6 +99,13 @@
       "when": 1795908917727,
       "tag": "0013_plan_symbols",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795912795193,
+      "tag": "0014_plan_period",
+      "breakpoints": true
     }
   ]
 }

@@ -223,7 +223,7 @@ export function PanelShell({
             {topRight}
           </div>
         </div>
-        {account && <div className="mb-2 flex justify-end">{account}</div>}
+        {account && <div className="mb-2">{account}</div>}
         <nav className="grid grid-cols-3 gap-1.5 pb-3 sm:grid-cols-5">
           {items.map((item) => (
             <NavTile key={item.href} item={item} active={isActive(item)} />

@@ -1808,7 +1808,7 @@
     },
     "analyze": {
       "title": "Análise",
-      "text": "O robô vai ler o último mês de velas de cada par da sua corretora e testar as combinações de entrada, saída, filtros e direção. A IA fica com as que deram certo também na parte do período que não entrou na escolha.",
+      "text": "O robô vai ler as velas do período escolhido abaixo em cada par da sua corretora e testar as combinações de entrada, saída, filtros e direção. A IA fica com as que deram certo também na parte do período que não entrou na escolha.",
       "time": "Leva de 1 a 3 minutos e roda no seu MT4 sem atrapalhar as operações. O robô precisa estar ligado.",
       "start": "Analisar agora",
       "sending": "Enviando...",
@@ -1939,6 +1939,40 @@
       "weekendCrypto": "Voltar a analisar só as criptos",
       "weekendNoCrypto": "Hoje é fim de semana e essa conta não tem criptomoedas na corretora. A análise funciona com o histórico, e o robô começa a operar quando o mercado abrir, no domingo às 22h (UTC).",
       "okCrypto": "OK, analisar as criptos"
+    },
+    "period": {
+      "title": "Quanto histórico a IA vai ler?",
+      "options": {
+        "1000": {
+          "label": "1.000 velas",
+          "hint": "Rápida: uns 3 dias. Pra testar hoje, mesmo com o MT4 recém-instalado"
+        },
+        "10000": {
+          "label": "10.000 velas",
+          "hint": "Cerca de 1 mês no M5, com o histórico que o MT4 já tem"
+        },
+        "1m": {
+          "label": "1 mês",
+          "hint": "O equilíbrio entre rapidez e confiança"
+        },
+        "3m": {
+          "label": "3 meses",
+          "hint": "Mais confiável; o MT4 precisa ter esse histórico"
+        },
+        "6m": {
+          "label": "6 meses",
+          "hint": "A mais completa e a mais demorada"
+        }
+      },
+      "time": {
+        "1000": "Leva menos de 1 minuto por par e roda no seu MT4 sem atrapalhar as operações. O robô precisa estar ligado.",
+        "10000": "Leva de 1 a 3 minutos por par e roda no seu MT4 sem atrapalhar as operações. O robô precisa estar ligado.",
+        "1m": "Leva de 1 a 3 minutos por par e roda no seu MT4 sem atrapalhar as operações. O robô precisa estar ligado.",
+        "3m": "Leva de 4 a 8 minutos por par e roda no seu MT4 sem atrapalhar as operações. O robô precisa estar ligado.",
+        "6m": "Leva de 8 a 15 minutos por par e roda no seu MT4 sem atrapalhar as operações. O robô precisa estar ligado."
+      },
+      "quickWarn": "Com poucos dias, a IA não tem como separar uma parte pra conferir: ela usa a melhor combinação que deu lucro, e a chance de bater a meta é só uma referência. Quando o MT4 tiver mais histórico, refaça com 1 mês.",
+      "quickReview": "Leitura rápida (1.000 velas): poucos dias de resultado. Use pra testar; a chance abaixo é só uma referência. Refaça com 1 mês quando o MT4 tiver mais histórico."
     }
   },
   "Tools": {

@@ -1,0 +1,1 @@
+ALTER TABLE "robot_plans" ADD COLUMN "period" text DEFAULT '1m' NOT NULL;
