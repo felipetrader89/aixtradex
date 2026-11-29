@@ -9,6 +9,7 @@ import { maybeAutoRun, planScanFinished } from "@/lib/plan";
 import { biasForConfig, handleSnapshot } from "@/lib/market-bias";
 import { maybeReviewPending, reviewClosedTrades } from "@/lib/trade-review";
 import { savePositions } from "@/lib/live";
+import { nextCommand, noteRemote } from "@/lib/remote";
 
 // Consulta feita pelo robô (MQL4 WebRequest):
 //   GET /api/license/check?account=12345678&product=pulse-rs&nonce=abc123&v=1.00&server=Broker-Live
@@ -110,6 +111,13 @@ export async function GET(request: Request) {
         const scan = await pendingScan(product, account, level);
         if (scan) body += `
 SCAN|${scan.id}|${scan.spec}|${sign(`${account}|${nonce}|${scan.id}|${scan.spec}`)}`;
+      }
+      // v7.9.3 (&cmd=1&cd=<último feito>): comando do painel pendente → "CMD|id|ação|ticket|assinatura"
+      if (params.get("cmd") === "1") {
+        noteRemote(product, account);
+        const cmd = await nextCommand(product, account, Math.max(0, Number.parseInt(params.get("cd") ?? "0", 10) || 0));
+        if (cmd) body += `
+CMD|${cmd.id}|${cmd.action}|${cmd.ticket}|${sign(`${account}|${nonce}|${cmd.id}|${cmd.action}|${cmd.ticket}`)}`;
       }
       return reply(body);
     } catch (error) {

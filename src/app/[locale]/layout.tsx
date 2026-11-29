@@ -56,8 +56,12 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
     },
+    // app instalável (src/app/manifest.ts): no iPhone abre em tela cheia com este nome
+    appleWebApp: { capable: true, title: "Ai X TradeX", statusBarStyle: "black-translucent" },
   };
 }
+
+export const viewport = { themeColor: "#010e20" };
 
 export default async function LocaleLayout({
   children,

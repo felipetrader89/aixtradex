@@ -299,9 +299,17 @@ export function TradingRoom({
         <p className="text-sm text-brand-ink-dim">{t("empty")}</p>
       )}
       {idle.length > 0 && (
-        <div className="rounded-xl border border-brand-hairline bg-brand-surface/60 px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{t("idleTitle")}</p>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
+        <details className="group rounded-xl border border-brand-hairline bg-brand-surface/60">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-2">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-brand-ink-dim transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{t("idleTitle")}</span>
+            </span>
+            <span className={`font-mono text-xs font-bold ${tone(idle.reduce((s, d) => s + d.p.week, 0))}`}>
+              {t("idleCount", { count: idle.length })} · {money(idle.reduce((s, d) => s + d.p.week, 0))}
+            </span>
+          </summary>
+          <ul className="flex flex-wrap gap-1.5 px-4 pb-3">
             {idle.map(({ p }) => (
               <li key={p.symbol} className="rounded-md bg-brand-surface-2 px-2 py-1 text-[11px] text-brand-ink-dim">
                 <span className="font-mono font-semibold text-brand-ink">{p.symbol}</span> <span className={`font-mono ${tone(p.week)}`}>{money(p.week)}</span>
@@ -309,7 +317,7 @@ export function TradingRoom({
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       )}
       <p className="text-[11px] text-brand-ink-dim">{t("legend")}</p>
     </div>

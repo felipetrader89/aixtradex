@@ -11,7 +11,7 @@ import { getPlan, planAnalyses, planScanFinished, PROFILE_RISK } from "@/lib/pla
 import { PCT_OPTIONS, RISK_PROFILES, ROBOT_SYMBOLS, hasValue, isStandardSymbol } from "@/lib/robot-options";
 import { Card, PortalHeader } from "@/components/portal/ui";
 import { PlanWizard, type WizardPlan } from "@/components/plan/PlanWizard";
-import { PLAN_MAX_PAIRS, isPlanPeriod, type PlanProfile } from "@/lib/plan-math";
+import { PLAN_MAX_PAIRS, isPlanPeriod, isTradeTarget, type PlanProfile } from "@/lib/plan-math";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { forexClosed } from "@/lib/market-hours";
 
@@ -101,6 +101,7 @@ export default async function StartPage({ params, searchParams }: Props) {
         summary: (plan.summary as WizardPlan["summary"]) ?? null,
         activatedAt: plan.activatedAt?.toISOString() ?? null,
         period: isPlanPeriod(plan.period) ? plan.period : "1m",
+        tradeTarget: isTradeTarget(plan.tradeTarget) ? plan.tradeTarget : "auto",
       }
     : null;
 

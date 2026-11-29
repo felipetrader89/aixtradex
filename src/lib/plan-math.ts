@@ -217,6 +217,15 @@ export function testDaysOnly<T extends PairSeries>(p: T, split: number): T {
 
 // 2026-11-28: período da leitura escolhido no passo 4. Velas = as do tempo gráfico do gatilho do par (M5 = 1.000 velas ~3,5 dias),
 // contadas no histórico que o MT4 já tem - por isso a rápida funciona até num MT4 recém-instalado.
+// 2026-11-29: alvo de cada operação, em % do saldo, como fração da meta do par ("auto" = o que a leitura da IA escolheu).
+export const TRADE_TARGETS = ["auto", "quarter", "half", "full"] as const;
+export type TradeTarget = (typeof TRADE_TARGETS)[number];
+export const TRADE_TARGET_FACTOR: Record<Exclude<TradeTarget, "auto">, number> = { quarter: 0.25, half: 0.5, full: 1 };
+export const isTradeTarget = (v: unknown): v is TradeTarget => (TRADE_TARGETS as readonly unknown[]).includes(v);
+// alvo da operação (% do saldo) pra uma meta de par; null = automático
+export const tradeTargetPct = (t: string | null | undefined, pairGoal: number) =>
+  isTradeTarget(t) && t !== "auto" ? Math.max(0.1, Math.round(pairGoal * TRADE_TARGET_FACTOR[t] * 100) / 100) : null;
+
 export const PLAN_PERIODS = ["1000", "10000", "1m", "3m", "6m"] as const;
 export type PlanPeriod = (typeof PLAN_PERIODS)[number];
 export const isPlanPeriod = (v: unknown): v is PlanPeriod => (PLAN_PERIODS as readonly unknown[]).includes(v);

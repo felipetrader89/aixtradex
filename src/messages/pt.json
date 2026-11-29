@@ -1722,7 +1722,8 @@
         "noReview": "sem comentário",
         "buy": "compra",
         "sell": "venda"
-      }
+      },
+      "idleCount": "{count, plural, one {# par} other {# pares}}"
     },
     "insights": {
       "goalBar": {
@@ -1783,6 +1784,45 @@
         "target": "Alvo",
         "oneR": "1R"
       }
+    },
+    "app": {
+      "title": "Instale o app Ai X TradeX",
+      "text": "Abra o painel direto do ícone, em tela cheia, e receba os avisos das operações.",
+      "ios": "No Safari, toque em Compartilhar (□↑) e depois em \"Adicionar à Tela de Início\".",
+      "install": "Instalar",
+      "later": "Agora não"
+    },
+    "bell": {
+      "label": "Avisos de operações ({count} novos)",
+      "title": "Operações fechadas",
+      "soundOn": "Som ligado",
+      "soundOff": "Som desligado",
+      "device": "Avisar no aparelho",
+      "empty": "Nenhuma operação fechada nos últimos 3 dias.",
+      "buy": "compra",
+      "sell": "venda",
+      "account": "conta {login}",
+      "grade": "nota {grade}",
+      "winTitle": "Lucro no {symbol}!",
+      "lossTitle": "Perda no {symbol}"
+    },
+    "control": {
+      "running": "Robô operando",
+      "paused": "Robô pausado",
+      "sending": "enviando ao robô...",
+      "pause": "Pausar robô",
+      "resume": "Retomar",
+      "closeAll": "Fechar {count, plural, one {a ordem aberta} other {as # ordens abertas}}",
+      "closing": "Fechando...",
+      "confirm": "Fechar {count, plural, one {a ordem} other {as # ordens}} agora, no preço de mercado?",
+      "yes": "Sim, fechar",
+      "no": "Cancelar",
+      "closeOne": "Fechar esta ordem",
+      "closeNow": "Fechar agora",
+      "closingOne": "Fechando no robô...",
+      "needsUpdate": "Pra usar estes botões, atualize o robô pra versão Atual (v7.9.3 ou mais nova) em Downloads.",
+      "pausedHint": "Pausado: o robô não abre ordem nova, mas continua cuidando das abertas (stop, alvo e saída). Retome quando quiser.",
+      "error": "Não deu pra enviar o comando. Tente de novo."
     }
   },
   "Claim": {
@@ -2066,6 +2106,21 @@
       "dashboard": "Ir pro Dashboard",
       "room": "Acompanhar na Sala de Operações",
       "back": "Voltar"
+    },
+    "target": {
+      "title": "Fechar cada operação no lucro de",
+      "options": {
+        "auto": "Automático (IA)",
+        "quarter": "1/4 da meta do par",
+        "half": "Metade da meta do par",
+        "full": "Meta inteira do par"
+      },
+      "autoHint": "o alvo que a leitura escolheu",
+      "pctHint": "+{pct}% do saldo por operação",
+      "explain": "Cada operação fecha sozinha quando o lucro dela chegar nesse % do saldo; a perda continua no risco do perfil. A chance de bater a meta foi calculada com a saída da IA, então pode mudar.",
+      "explainAuto": "A IA usa a saída que deu melhor resultado na leitura de cada par (alvo, zero a zero e stop móvel).",
+      "perTrade": "fecha em +{pct}%",
+      "doneLine": "Alvo de cada operação: {target}."
     }
   },
   "Tools": {

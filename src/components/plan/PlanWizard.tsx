@@ -8,6 +8,9 @@ import { symbolLabel } from "@/lib/robot-options";
 import {
   PLAN_MAX_PAIRS,
   PLAN_PERIODS,
+  TRADE_TARGETS,
+  tradeTargetPct,
+  type TradeTarget,
   planMinDays,
   planQuick,
   type PlanPeriod,
@@ -38,6 +41,7 @@ export type WizardPlan = {
   summary: { at: string; pairs: { symbol: string; goal: number }[]; added: string[]; removed: string[]; note?: string } | null;
   activatedAt: string | null;
   period: PlanPeriod;
+  tradeTarget: TradeTarget;
 };
 
 type Props = {
@@ -87,6 +91,7 @@ export function PlanWizard(props: Props) {
   const [pairGoals, setPairGoals] = useState<Record<string, number>>(plan?.mode === "manual" ? plan.pairGoals : {});
   const [params, setParams] = useState<"keep" | "default">("keep");
   const [period, setPeriod] = useState<PlanPeriod>(plan?.period ?? "1m");
+  const [tradeTarget, setTradeTarget] = useState<TradeTarget>(plan?.tradeTarget ?? "auto");
   // plano ativo: abre na tela de sucesso; "Ver detalhes" mostra a revisão (pra alterar metas)
   const [details, setDetails] = useState(false);
 
@@ -145,6 +150,7 @@ export function PlanWizard(props: Props) {
         pairGoals: mode === "manual" ? pairGoals : {},
         symbols: mode === "auto" ? picked : undefined,
         period,
+        tradeTarget,
       });
       if (!r.ok) return fail(r.error);
       setStep(4);
@@ -330,6 +336,7 @@ export function PlanWizard(props: Props) {
             </label>
           </div>
           <p className="text-xs text-brand-ink-dim">{t("goal.explain")}</p>
+          <TargetPicker value={tradeTarget} onChange={setTradeTarget} pairGoal={mode === "manual" && picked.length ? Math.max(...picked.map((s) => pairGoals[s] ?? 0)) : goal / Math.max(1, picked.length)} />
 
           {mode === "manual" && (
             <ManualPairs
@@ -410,6 +417,30 @@ export function PlanWizard(props: Props) {
           ← {t("back")}
         </button>
       )}
+    </div>
+  );
+}
+
+// Alvo de cada operação: o da IA (padrão) ou uma fração da meta do par, em % do saldo.
+function TargetPicker({ value, onChange, pairGoal }: { value: TradeTarget; onChange: (v: TradeTarget) => void; pairGoal: number }) {
+  const t = useTranslations("Plan");
+  const locale = useLocale();
+  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  return (
+    <div className={`${box} flex flex-col gap-2`}>
+      <p className="text-sm font-semibold text-brand-ink">{t("target.title")}</p>
+      <div className="grid gap-2 sm:grid-cols-4">
+        {TRADE_TARGETS.map((k) => {
+          const pct = tradeTargetPct(k, pairGoal);
+          return (
+            <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={`${chip(value === k)} text-left`}>
+              <span className="block">{t(`target.options.${k}`)}</span>
+              <span className="mt-0.5 block text-[11px] font-normal opacity-80">{pct == null ? t("target.autoHint") : t("target.pctHint", { pct: nf.format(pct) })}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-xs text-brand-ink-dim">{t(value === "auto" ? "target.explainAuto" : "target.explain")}</p>
     </div>
   );
 }
@@ -626,6 +657,7 @@ function Review({
   const [custom, setCustom] = useState<Record<string, number> | null>(plan.mode === "auto" && plan.status === "active" ? plan.pairGoals : null);
   const [pg, setPg] = useState<Record<string, number>>(plan.pairGoals);
   const [useAi, setUseAi] = useState<string[]>(plan.useAi);
+  const [target, setTarget] = useState<TradeTarget>(plan.tradeTarget);
   // plano ativo abre só pra conferir (fim do passo a passo); "Alterar metas" libera a edição
   const [editing, setEditing] = useState(plan.status !== "active");
   const loss = plan.lossPct;
@@ -676,7 +708,7 @@ function Review({
   function activate() {
     setError(null);
     start(async () => {
-      const r = await activatePlanAction(login, { pairGoals: alloc, useAi: plan.mode === "manual" ? useAi : [] });
+      const r = await activatePlanAction(login, { pairGoals: alloc, useAi: plan.mode === "manual" ? useAi : [], tradeTarget: target });
       if (!r.ok) {
         setError(t.has(`errors.${r.error}`) ? t(`errors.${r.error}`) : t("errors.generic"));
         return;
@@ -782,9 +814,9 @@ function Review({
                     return ms !== undefined && t.has(`review.mesaLevels.${ms}`) ? ` · ${t("review.mesaLevel", { level: t(`review.mesaLevels.${ms}`) })}` : "";
                   })()}
                 </span>
-                {custom && editing ? (
+                {editing ? (
                   <span className="flex items-center gap-1.5">
-                    <select className={select} value={custom[p.symbol]} onChange={(e) => setCustom({ ...custom, [p.symbol]: Number(e.target.value) })}>
+                    <select className={select} value={alloc[p.symbol]} onChange={(e) => setCustom({ ...(custom ?? alloc), [p.symbol]: Number(e.target.value) })}>
                       {pairGoalOptions.map((v) => (
                         <option key={v} value={v}>
                           {v}%
@@ -795,7 +827,7 @@ function Review({
                       type="button"
                       className="text-xs text-red-300 hover:underline"
                       onClick={() => {
-                        const next = { ...custom };
+                        const next = { ...(custom ?? alloc) };
                         delete next[p.symbol];
                         setCustom(next);
                       }}
@@ -880,6 +912,10 @@ function Review({
         </div>
       )}
 
+      {editing && hasDaily && Object.keys(alloc).length > 0 && (
+        <TargetPicker value={target} onChange={setTarget} pairGoal={Math.max(...Object.values(alloc))} />
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button type="button" className={btnGhost} onClick={restart} disabled={busy || pending}>
           ↺ {t("review.restart")}
@@ -951,6 +987,7 @@ function ActivePanel({
     { label: t("done.profile"), value: t(`profiles.${plan.profile}`) },
     { label: t("done.mode"), value: t(`mode.${plan.mode}`) },
   ];
+  const targetText = plan.tradeTarget === "auto" ? t("target.options.auto") : t(`target.options.${plan.tradeTarget}`);
 
   return (
     <section className="flex flex-col gap-5">
@@ -977,12 +1014,16 @@ function ActivePanel({
       <div className={`${box} flex flex-col gap-3`}>
         <p className="text-sm font-semibold text-brand-ink">{t("done.pairs")}</p>
         <div className="flex flex-wrap gap-2">
-          {pairs.map(([s, g]) => (
-            <span key={s} className="inline-flex items-center gap-2 rounded-xl border border-brand-accent/50 bg-brand-accent/10 px-3 py-1.5 text-sm font-semibold text-brand-ink">
-              {symbolLabel(s)}
-              <span className="font-mono text-brand-accent">{nf.format(g)}%</span>
-            </span>
-          ))}
+          {pairs.map(([s, g]) => {
+            const tp = tradeTargetPct(plan.tradeTarget, g);
+            return (
+              <span key={s} className="inline-flex items-center gap-2 rounded-xl border border-brand-accent/50 bg-brand-accent/10 px-3 py-1.5 text-sm font-semibold text-brand-ink">
+                {symbolLabel(s)}
+                <span className="font-mono text-brand-accent">{nf.format(g)}%</span>
+                {tp != null && <span className="text-[11px] font-normal text-brand-ink-dim">{t("target.perTrade", { pct: nf.format(tp) })}</span>}
+              </span>
+            );
+          })}
         </div>
         {plan.summary && (plan.summary.added.length > 0 || plan.summary.removed.length > 0) && (
           <p className="text-xs text-brand-ink-dim">
@@ -992,6 +1033,7 @@ function ActivePanel({
         )}
         <ul className="flex flex-col gap-1.5 text-sm text-brand-ink-dim">
           <li>⏱ {t("done.config")}</li>
+          <li>🎯 {t("target.doneLine", { target: targetText })}</li>
           <li>🔄 {t(plan.mode === "auto" ? "done.auto" : "done.manual")}</li>
           {waiting && <li className="text-sky-200">🌙 {t("done.weekend")}</li>}
           {planQuick(plan.period) && <li className="text-amber-300">⚠ {t("done.quick")}</li>}

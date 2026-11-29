@@ -10,6 +10,7 @@ import { currentBias } from "@/lib/market-bias";
 import { cookies } from "next/headers";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { accountSummary, liveData } from "@/lib/dashboard";
+import { remoteState } from "@/lib/remote";
 import { DashboardHero } from "@/components/portal/DashboardHero";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -39,9 +40,13 @@ export default async function AccountOverview({ params }: Props) {
   // destaque do topo: a conta escolhida no seletor
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
   const heroRow = rows.find((r) => r.account.login === chosen) ?? rows[0];
-  const [heroSummary, heroLive] = heroRow
-    ? await Promise.all([accountSummary(PRODUCT.slug, heroRow.account.login, heroRow.stats), liveData(PRODUCT.slug, heroRow.account.login)])
-    : [null, null];
+  const [heroSummary, heroLive, heroRemote] = heroRow
+    ? await Promise.all([
+        accountSummary(PRODUCT.slug, heroRow.account.login, heroRow.stats),
+        liveData(PRODUCT.slug, heroRow.account.login),
+        remoteState(PRODUCT.slug, heroRow.account.login),
+      ])
+    : [null, null, null];
   const now = new Date().getTime();
   const active = licenses.filter((l) => !l.expiresAt || l.expiresAt.getTime() > now).filter((l) => l.status === "active");
   const nextExpiry = active
@@ -108,7 +113,7 @@ export default async function AccountOverview({ params }: Props) {
     <div className="flex flex-col gap-6">
       <PortalHeader icon="dashboard" title={t("overview.titleNoName")} intro={user.name ? `${t("overview.title", { name: user.name.split(" ")[0] })} ${t("overview.intro", { product: PRODUCT.name })}` : t("overview.intro", { product: PRODUCT.name })} />
 
-      {heroRow && heroSummary && heroLive && (
+      {heroRow && heroSummary && heroLive && heroRemote && (
         <DashboardHero
           login={heroRow.account.login}
           state={heroRow.state}
@@ -119,6 +124,7 @@ export default async function AccountOverview({ params }: Props) {
           lastReview={heroLive.lastReview}
           lastResult={heroLive.lastResult}
           roomHref={`${base}/room`}
+          remote={heroRemote}
         />
       )}
 
@@ -175,6 +181,15 @@ export default async function AccountOverview({ params }: Props) {
           ))}
         </div>
       )}
+
+      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {kpis.map((k) => (
+          <div key={k.label} className="rounded-xl border border-brand-hairline bg-brand-surface/60 px-4 py-3">
+            <p className="text-xs text-brand-ink-dim">{k.label}</p>
+            <p className="mt-0.5 font-display text-lg font-extrabold text-chrome">{k.value}</p>
+          </div>
+        ))}
+      </div>
 
       {licenses.length === 0 ? (
         <Card className="text-center">
@@ -237,14 +252,6 @@ export default async function AccountOverview({ params }: Props) {
         </Card>
       )}
 
-      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpis.map((k) => (
-          <div key={k.label} className="rounded-xl border border-brand-hairline bg-brand-surface/60 px-4 py-3">
-            <p className="text-xs text-brand-ink-dim">{k.label}</p>
-            <p className="mt-0.5 font-display text-lg font-extrabold text-chrome">{k.value}</p>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

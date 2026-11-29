@@ -6,6 +6,8 @@ import type { AccountLiveState } from "@/lib/account-stats";
 import { symbolLabel } from "@/lib/robot-options";
 import { Card, StateBadge } from "@/components/portal/ui";
 import { EquityCurve, GoalBar, LivePositionCard, ReviewCard, type LivePosition, type ReviewItem } from "@/components/portal/insights";
+import { RobotControls } from "@/components/portal/RobotControls";
+import type { RemoteState } from "@/lib/remote";
 
 // Topo do Dashboard: a conta escolhida no seletor - saldo, resultado de hoje com a meta do dia, curva de 30 dias,
 // números que mostram a qualidade (acerto, fator de lucro, dias positivos, melhor par), a ordem ao vivo e o último comentário da IA.
@@ -19,6 +21,7 @@ export function DashboardHero({
   lastReview,
   lastResult,
   roomHref,
+  remote,
 }: {
   login: string;
   state: AccountLiveState;
@@ -29,6 +32,7 @@ export function DashboardHero({
   lastReview: ReviewItem | null;
   lastResult: number | null;
   roomHref: string;
+  remote: RemoteState;
 }) {
   const t = useTranslations("Portal.insights");
   const locale = useLocale();
@@ -81,6 +85,7 @@ export function DashboardHero({
               </div>
               {summary.goal ? <GoalBar goal={summary.goal} /> : <p className="text-xs text-brand-ink-dim">{t("hero.noData")}</p>}
             </div>
+            <RobotControls login={login} state={remote} openOrders={stats?.openOrders ?? 0} />
             <NextLink href={roomHref} className="self-start text-sm font-semibold text-brand-accent hover:underline">
               {t("hero.room")} →
             </NextLink>
@@ -109,7 +114,15 @@ export function DashboardHero({
       {(positions.length > 0 || lastReview) && (
         <div className={`grid gap-4 ${positions.length > 0 && lastReview ? "lg:grid-cols-2" : ""}`}>
           {positions.slice(0, 2).map((p) => (
-            <LivePositionCard key={p.ticket} pos={p} currency={cur} base={summary.goal?.base ?? 0} comment={liveComments[p.ticket] ?? null} />
+            <LivePositionCard
+              key={p.ticket}
+              pos={p}
+              currency={cur}
+              base={summary.goal?.base ?? 0}
+              comment={liveComments[p.ticket] ?? null}
+              login={remote.capable ? login : undefined}
+              closing={remote.pending.some((c) => c.action === "closeall" || (c.action === "close" && c.ticket === p.ticket))}
+            />
           ))}
           {lastReview && (
             <Card>

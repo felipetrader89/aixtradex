@@ -12,6 +12,8 @@ import { ACCOUNT_COOKIE, MENU_COOKIE, isDemoServer, parseMenuPosition } from "@/
 import { AccountSwitcher, type SwitchAccount } from "@/components/panel/AccountSwitcher";
 import { hasLogo } from "@/lib/logo";
 import { siteConfig } from "@/lib/site-config";
+import { ClientBell } from "@/components/account/ClientBell";
+import { InstallApp } from "@/components/pwa/InstallApp";
 
 // Área do cliente: painel com menu (esquerda, direita ou topo - o cliente escolhe).
 export default async function AccountLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
@@ -66,7 +68,9 @@ export default async function AccountLayout({ children, params }: { children: Re
   );
 
   return (
+    <>
     <PanelShell
+      actions={<ClientBell roomHref={`${base}/room`} />}
       brand={
         <NextLink href={`/${locale}`} aria-label={siteConfig.name} className="block">
           <LogoMark variant="header" hasLogo={hasLogo()} />
@@ -136,5 +140,7 @@ export default async function AccountLayout({ children, params }: { children: Re
     >
       {children}
     </PanelShell>
+    <InstallApp />
+    </>
   );
 }

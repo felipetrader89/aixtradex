@@ -410,6 +410,8 @@ export const robotPlans = pgTable(
     useAi: jsonb("use_ai").notNull().default([]), // manual: pares em que o cliente escolheu a combinação da IA
     symbols: jsonb("symbols").notNull().default([]), // 2026-11-28: pares que o cliente marcou no passo 1 (vazio = os de sempre)
     period: text("period").notNull().default("1m"), // 2026-11-28: período da leitura (1000 / 10000 velas, 1m, 3m, 6m)
+    // 2026-11-29: alvo de cada operação: "auto" (o que a leitura da IA escolheu) ou uma fração da meta do par, em % do saldo
+    tradeTarget: text("trade_target").notNull().default("auto"),
     status: text("status", { enum: ["draft", "analyzing", "ready", "active"] }).notNull().default("draft"),
     scanIds: jsonb("scan_ids").notNull().default([]),
     pendingApply: boolean("pending_apply").notNull().default(false),
@@ -518,4 +520,22 @@ export const openPositions = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.product, t.login, t.ticket] })]
+);
+
+// v7.9.3: comandos do painel pro robô (pausar, retomar, fechar uma ordem ou todas). O robô busca na consulta de 30 s
+// (linha "CMD|id|ação|ticket|assinatura"), executa e avisa o último que fez (&cd=id). Pendente há mais de 10 min = vence.
+export const robotCommands = pgTable(
+  "robot_commands",
+  {
+    id: serial("id").primaryKey(),
+    product: text("product").notNull(),
+    login: text("login").notNull(),
+    action: text("action", { enum: ["pause", "resume", "close", "closeall"] }).notNull(),
+    ticket: bigint("ticket", { mode: "number" }).notNull().default(0),
+    status: text("status", { enum: ["pending", "done", "expired"] }).notNull().default("pending"),
+    requestedBy: text("requested_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+  },
+  (t) => [index("robot_commands_login_idx").on(t.product, t.login, t.id)]
 );

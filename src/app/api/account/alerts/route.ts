@@ -1,0 +1,71 @@
+import { and, desc, eq, gte, inArray } from "drizzle-orm";
+import { getCurrentUser } from "@/lib/auth";
+import { db, schema } from "@/lib/db";
+import { loadLicenses } from "@/lib/portal";
+import { PRODUCT } from "@/lib/plans";
+
+// Sininho do cliente: as últimas operações fechadas das contas dele (3 dias), com o título do comentário do trader sênior quando já houver.
+// O painel consulta a cada 20 s; o que for mais novo que o último visto vira aviso (com som de lucro ou de perda).
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return new Response("Unauthorized", { status: 401 });
+  const { accounts } = await loadLicenses(user.id);
+  const logins = [...new Set(accounts.map((a) => a.login))];
+  if (!logins.length) return Response.json({ items: [] }, { headers: { "Cache-Control": "no-store" } });
+  const since = new Date(Date.now() - 3 * 86_400_000);
+  const [trades, stats] = await Promise.all([
+    db()
+      .select({
+        id: schema.robotTrades.id,
+        login: schema.robotTrades.login,
+        ticket: schema.robotTrades.ticket,
+        symbol: schema.robotTrades.symbol,
+        side: schema.robotTrades.side,
+        net: schema.robotTrades.net,
+        closeAt: schema.robotTrades.closeAt,
+      })
+      .from(schema.robotTrades)
+      .where(and(eq(schema.robotTrades.product, PRODUCT.slug), inArray(schema.robotTrades.login, logins), gte(schema.robotTrades.closeAt, since)))
+      .orderBy(desc(schema.robotTrades.id))
+      .limit(25),
+    db()
+      .select({ login: schema.accountStats.login, currency: schema.accountStats.currency })
+      .from(schema.accountStats)
+      .where(and(eq(schema.accountStats.product, PRODUCT.slug), inArray(schema.accountStats.login, logins))),
+  ]);
+  const reviews = trades.length
+    ? await db()
+        .select({ ticket: schema.tradeReviews.ticket, login: schema.tradeReviews.login, grade: schema.tradeReviews.grade, analysis: schema.tradeReviews.analysis })
+        .from(schema.tradeReviews)
+        .where(
+          and(
+            eq(schema.tradeReviews.product, PRODUCT.slug),
+            eq(schema.tradeReviews.event, "close"),
+            inArray(
+              schema.tradeReviews.ticket,
+              trades.map((t) => t.ticket)
+            )
+          )
+        )
+    : [];
+  const cur = new Map(stats.map((s) => [s.login, s.currency]));
+  return Response.json(
+    {
+      items: trades.map((t) => {
+        const r = reviews.find((x) => x.ticket === t.ticket && x.login === t.login);
+        return {
+          id: t.id,
+          login: t.login,
+          symbol: t.symbol,
+          side: t.side,
+          net: Number(t.net),
+          currency: cur.get(t.login) ?? null,
+          closeAt: t.closeAt.toISOString(),
+          grade: r?.grade ?? null,
+          title: r ? ((r.analysis as { title?: Record<string, string> }).title ?? null) : null,
+        };
+      }),
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}

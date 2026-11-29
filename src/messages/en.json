@@ -1722,7 +1722,8 @@
         "noReview": "no comment",
         "buy": "buy",
         "sell": "sell"
-      }
+      },
+      "idleCount": "{count, plural, one {# pair} other {# pairs}}"
     },
     "insights": {
       "goalBar": {
@@ -1783,6 +1784,45 @@
         "target": "Target",
         "oneR": "1R"
       }
+    },
+    "app": {
+      "title": "Install the Ai X TradeX app",
+      "text": "Open your dashboard straight from the icon, full screen, and get trade alerts.",
+      "ios": "In Safari, tap Share (□↑) and then \"Add to Home Screen\".",
+      "install": "Install",
+      "later": "Not now"
+    },
+    "bell": {
+      "label": "Trade alerts ({count} new)",
+      "title": "Closed trades",
+      "soundOn": "Sound on",
+      "soundOff": "Sound off",
+      "device": "Alert on this device",
+      "empty": "No trades closed in the last 3 days.",
+      "buy": "buy",
+      "sell": "sell",
+      "account": "account {login}",
+      "grade": "score {grade}",
+      "winTitle": "Profit on {symbol}!",
+      "lossTitle": "Loss on {symbol}"
+    },
+    "control": {
+      "running": "Robot trading",
+      "paused": "Robot paused",
+      "sending": "sending to the robot...",
+      "pause": "Pause robot",
+      "resume": "Resume",
+      "closeAll": "Close {count, plural, one {the open order} other {the # open orders}}",
+      "closing": "Closing...",
+      "confirm": "Close {count, plural, one {the order} other {the # orders}} now, at market price?",
+      "yes": "Yes, close",
+      "no": "Cancel",
+      "closeOne": "Close this order",
+      "closeNow": "Close now",
+      "closingOne": "Closing on the robot...",
+      "needsUpdate": "To use these buttons, update the robot to the Current version (v7.9.3 or newer) in Downloads.",
+      "pausedHint": "Paused: the robot opens no new orders but keeps managing the open ones (stop, target and exit). Resume whenever you want.",
+      "error": "Couldn't send the command. Try again."
     }
   },
   "Claim": {
@@ -2066,6 +2106,21 @@
       "dashboard": "Go to Dashboard",
       "room": "Follow it in the Trading Room",
       "back": "Back"
+    },
+    "target": {
+      "title": "Close each trade at a profit of",
+      "options": {
+        "auto": "Automatic (AI)",
+        "quarter": "1/4 of the pair goal",
+        "half": "Half of the pair goal",
+        "full": "The whole pair goal"
+      },
+      "autoHint": "the target the reading chose",
+      "pctHint": "+{pct}% of balance per trade",
+      "explain": "Each trade closes on its own when its profit reaches this % of the balance; the loss stays at the profile's risk. The chance of hitting the goal was measured with the AI's exit, so it may change.",
+      "explainAuto": "The AI uses the exit that worked best in each pair's reading (target, breakeven and trailing stop).",
+      "perTrade": "closes at +{pct}%",
+      "doneLine": "Target of each trade: {target}."
     }
   },
   "Tools": {

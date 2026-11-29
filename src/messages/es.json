@@ -1722,7 +1722,8 @@
         "noReview": "sin comentario",
         "buy": "compra",
         "sell": "venta"
-      }
+      },
+      "idleCount": "{count, plural, one {# par} other {# pares}}"
     },
     "insights": {
       "goalBar": {
@@ -1783,6 +1784,45 @@
         "target": "Objetivo",
         "oneR": "1R"
       }
+    },
+    "app": {
+      "title": "Instala la app Ai X TradeX",
+      "text": "Abre tu panel directo desde el ícono, en pantalla completa, y recibe los avisos de las operaciones.",
+      "ios": "En Safari, toca Compartir (□↑) y luego \"Agregar a inicio\".",
+      "install": "Instalar",
+      "later": "Ahora no"
+    },
+    "bell": {
+      "label": "Avisos de operaciones ({count} nuevos)",
+      "title": "Operaciones cerradas",
+      "soundOn": "Sonido activado",
+      "soundOff": "Sonido desactivado",
+      "device": "Avisar en el dispositivo",
+      "empty": "Ninguna operación cerrada en los últimos 3 días.",
+      "buy": "compra",
+      "sell": "venta",
+      "account": "cuenta {login}",
+      "grade": "nota {grade}",
+      "winTitle": "¡Ganancia en {symbol}!",
+      "lossTitle": "Pérdida en {symbol}"
+    },
+    "control": {
+      "running": "Robot operando",
+      "paused": "Robot en pausa",
+      "sending": "enviando al robot...",
+      "pause": "Pausar robot",
+      "resume": "Reanudar",
+      "closeAll": "Cerrar {count, plural, one {la orden abierta} other {las # órdenes abiertas}}",
+      "closing": "Cerrando...",
+      "confirm": "¿Cerrar {count, plural, one {la orden} other {las # órdenes}} ahora, a precio de mercado?",
+      "yes": "Sí, cerrar",
+      "no": "Cancelar",
+      "closeOne": "Cerrar esta orden",
+      "closeNow": "Cerrar ahora",
+      "closingOne": "Cerrando en el robot...",
+      "needsUpdate": "Para usar estos botones, actualiza el robot a la versión Actual (v7.9.3 o más nueva) en Descargas.",
+      "pausedHint": "En pausa: el robot no abre órdenes nuevas, pero sigue cuidando las abiertas (stop, objetivo y salida). Reanuda cuando quieras.",
+      "error": "No se pudo enviar el comando. Inténtalo de nuevo."
     }
   },
   "Claim": {
@@ -2066,6 +2106,21 @@
       "dashboard": "Ir al Dashboard",
       "room": "Seguir en la Sala de Operaciones",
       "back": "Volver"
+    },
+    "target": {
+      "title": "Cerrar cada operación con ganancia de",
+      "options": {
+        "auto": "Automático (IA)",
+        "quarter": "1/4 de la meta del par",
+        "half": "Mitad de la meta del par",
+        "full": "Meta completa del par"
+      },
+      "autoHint": "el objetivo que eligió la lectura",
+      "pctHint": "+{pct}% del saldo por operación",
+      "explain": "Cada operación se cierra sola cuando su ganancia llegue a ese % del saldo; la pérdida sigue en el riesgo del perfil. La probabilidad de lograr la meta se calculó con la salida de la IA, así que puede cambiar.",
+      "explainAuto": "La IA usa la salida que dio mejor resultado en la lectura de cada par (objetivo, break even y stop móvil).",
+      "perTrade": "cierra en +{pct}%",
+      "doneLine": "Objetivo de cada operación: {target}."
     }
   },
   "Tools": {

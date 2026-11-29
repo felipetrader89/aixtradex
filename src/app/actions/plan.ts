@@ -8,7 +8,7 @@ import { getRobotConfig, getRobotPolicy, saveRobotConfig, validateConfig } from 
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { policyCan } from "@/lib/intel-stats";
 import { policyPair, type ConfigValues } from "@/lib/robot-options";
-import { PLAN_MAX_PAIRS, isPlanPeriod } from "@/lib/plan-math";
+import { PLAN_MAX_PAIRS, isPlanPeriod, isTradeTarget } from "@/lib/plan-math";
 import { activatePlan, analyzePlan, deletePlan, getPlan, isPct, isProfile, type ApplyError, type PlanDraft } from "@/lib/plan";
 
 type Fail = { ok: false; error: "denied" | "invalid" | "blocked" | "busy" | "limit" | "state" | ApplyError };
@@ -27,6 +27,7 @@ export async function analyzePlanAction(login: string, draft: PlanDraft): Promis
   if (!draft || (draft.mode !== "auto" && draft.mode !== "manual") || !isProfile(draft.profile)) return { ok: false, error: "invalid" };
   if (!isPct(draft.goalPct) || !isPct(draft.lossPct) || !(draft.goalPct > 0) || !(draft.lossPct >= 0)) return { ok: false, error: "invalid" };
   if (draft.period !== undefined && !isPlanPeriod(draft.period)) return { ok: false, error: "invalid" };
+  if (draft.tradeTarget !== undefined && !isTradeTarget(draft.tradeTarget)) return { ok: false, error: "invalid" };
   const pairGoals: Record<string, number> = {};
   let symbols: string[] = [];
   if (draft.mode === "auto" && draft.symbols !== undefined) {
@@ -81,7 +82,7 @@ export async function applyPlanDefaultsAction(login: string, symbols: string[]):
 }
 
 // Passo 5: ativa (o robô recebe a configuração em ~30 s). pairGoals = metas por par que o cliente confirmou (podem ter sido ajustadas).
-export async function activatePlanAction(login: string, choices: { pairGoals: Record<string, number>; useAi: string[] }): Promise<{ ok: true } | Fail> {
+export async function activatePlanAction(login: string, choices: { pairGoals: Record<string, number>; useAi: string[]; tradeTarget?: string }): Promise<{ ok: true } | Fail> {
   const user = await canConfigure(login);
   if (!user) return { ok: false, error: "denied" };
   const plan = await getPlan(PRODUCT.slug, login);
@@ -98,7 +99,7 @@ export async function activatePlanAction(login: string, choices: { pairGoals: Re
   if (!isPct(total)) return { ok: false, error: "invalid" };
   const policy = user.isAdmin ? null : await getRobotPolicy();
   if (policy && !policyCan(policy)("dailyGoalPct", total, null)) return { ok: false, error: "blocked" };
-  const r = await activatePlan(PRODUCT.slug, login, { ...plan, goalPct: total.toFixed(2) }, { pairGoals, useAi }, user.email, user.isAdmin);
+  const r = await activatePlan(PRODUCT.slug, login, { ...plan, goalPct: total.toFixed(2) }, { pairGoals, useAi, tradeTarget: isTradeTarget(choices?.tradeTarget) ? choices.tradeTarget : undefined }, user.email, user.isAdmin);
   if (!r.ok) return r;
   if (user.isAdmin) await logEvent(user.email, "robot.plan", `${login}: Assistente ativado - ${Object.entries(pairGoals).map(([s, v]) => `${s} ${v}%`).join(", ")}`);
   refresh();

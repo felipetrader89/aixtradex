@@ -27,7 +27,10 @@ import {
   type PlanProfile,
   PLAN_PROFILE_KEYS,
   isPlanPeriod,
+  isTradeTarget,
+  tradeTargetPct,
   type PlanPeriod,
+  type TradeTarget,
 } from "@/lib/plan-math";
 
 // Assistente "Comece em 5 passos" (Área do cliente → página inicial). Matemática em src/lib/plan-math.ts.
@@ -119,6 +122,7 @@ export type PlanDraft = {
   pairGoals: Record<string, number>;
   symbols?: string[]; // pares marcados no passo 1 (o automático lê só esses)
   period?: PlanPeriod; // período da leitura (passo 4)
+  tradeTarget?: TradeTarget; // alvo de cada operação (passo 3)
 };
 
 // Passo 4: guarda o que o cliente escolheu e pede as leituras.
@@ -138,6 +142,7 @@ export async function analyzePlan(product: string, login: string, draft: PlanDra
     pairGoals: draft.pairGoals,
     symbols: draft.mode === "auto" ? symbols : [],
     period,
+    tradeTarget: isTradeTarget(draft.tradeTarget) ? draft.tradeTarget : "auto",
     useAi: [],
     status: "analyzing" as const,
     scanIds: r.ids,
@@ -173,7 +178,7 @@ export async function planAnalyses(product: string, login: string, plan: Plan): 
 
 const finished = (list: PairAnalysis[]) => list.length > 0 && list.every((a) => a.status !== "pending" && a.status !== "running");
 
-export type ApplyChoices = { pairGoals: Record<string, number>; useAi: string[] };
+export type ApplyChoices = { pairGoals: Record<string, number>; useAi: string[]; tradeTarget?: TradeTarget };
 export type ApplyError = "invalid" | "noPairs" | "config";
 
 // Passo 5 (e a reaplicação diária do automático): monta a configuração e salva. O robô recebe em ~30 s.
@@ -214,6 +219,11 @@ export async function applyPlan(opts: {
     if (riskKey && can("riskProfile", riskKey, pair.riskProfile)) pair = { ...pair, riskProfile: riskKey, riskPct: RISK_PROFILES[riskKey] };
     // 2026-11-27: o Assistente segue o modelo testado - sem recuperação (lote maior depois de perda)
     if (can("recovery", false, pair.recovery)) pair.recovery = false;
+    // alvo de cada operação escolhido pelo cliente: fecha no lucro de X% do saldo (fração da meta do par); a perda segue o risco do perfil
+    const target = tradeTargetPct(choices.tradeTarget ?? plan.tradeTarget, goals[s]);
+    if (target != null && can("exitUnit", "pct", pair.exitUnit)) {
+      pair = { ...pair, exitUnit: "pct", profitClose: true, profitValue: target, lossClose: true, lossValue: pair.riskPct };
+    }
     pair.goalPct = goals[s];
     pair.lossPct = 0; // o limite de perda é o da conta (para tudo)
     pairs[s] = pair;
@@ -312,6 +322,7 @@ export async function activatePlan(product: string, login: string, plan: Plan, c
     goalPct: plan.goalPct,
     pairGoals: Object.fromEntries(r.summary.pairs.map((p) => [p.symbol, p.goal])),
     useAi: choices.useAi,
+    ...(choices.tradeTarget ? { tradeTarget: choices.tradeTarget } : {}),
     summary: r.summary,
     activatedAt: new Date(),
     lastRunAt: new Date(), // a próxima leitura automática é no próximo dia útil

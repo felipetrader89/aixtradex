@@ -3,6 +3,7 @@ import type { CurvePoint, DayGoal } from "@/lib/dashboard";
 import { symbolLabel } from "@/lib/robot-options";
 import { PanelIconSvg } from "@/components/panel/PanelShell";
 import { serverNow } from "@/lib/market-hours";
+import { CloseOrderButton } from "@/components/portal/RobotControls";
 
 // Peças do Dashboard e da Sala de Operações (server components): meta do dia, curva do saldo, comentário do trader sênior, ordem ao vivo.
 
@@ -167,7 +168,21 @@ export type LivePosition = {
 };
 
 // Ordem aberta agora: entrada, preço, lucro e onde o preço está entre o stop e o alvo.
-export function LivePositionCard({ pos, currency, base, comment }: { pos: LivePosition; currency: string | null; base: number; comment?: ReviewItem | null }) {
+export function LivePositionCard({
+  pos,
+  currency,
+  base,
+  comment,
+  login,
+  closing = false,
+}: {
+  pos: LivePosition;
+  currency: string | null;
+  base: number;
+  comment?: ReviewItem | null;
+  login?: string; // com o robô v7.9.3: botão "Fechar esta ordem"
+  closing?: boolean;
+}) {
   const t = useTranslations("Portal.insights");
   const locale = useLocale();
   const nf = nfFor(locale);
@@ -210,6 +225,11 @@ export function LivePositionCard({ pos, currency, base, comment }: { pos: LivePo
           </p>
           {pct != null && <p className={`font-mono text-xs ${toneOf(profit)}`}>{`${pct > 0 ? "+" : ""}${nf.format(pct)}%`}</p>}
           {pos.mfe != null && <p className="text-[11px] text-brand-ink-dim">{t("live.extremes", { mfe: nf.format(Number(pos.mfe)), mae: nf.format(Number(pos.mae ?? 0)) })}</p>}
+          {login && (
+            <div className="mt-1.5 flex justify-end">
+              <CloseOrderButton login={login} ticket={pos.ticket} sent={closing} />
+            </div>
+          )}
         </div>
       </div>
       {bar && (
