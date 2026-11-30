@@ -870,10 +870,12 @@
         "order": "Pedido {code}",
         "recharge": "Essa conta já tem um passe: os dias novos somam ao tempo que falta.",
         "accountHint": "Assim que o pagamento for confirmado, sua licença aparece em Minha Conta. Entre com o email {email}.",
-        "senderNote": "Envie de uma carteira ou conta da Binance no seu nome. A Binance pode pedir o nome completo e o país de quem enviou: use os mesmos dados do pedido ({name}). Se o pagamento sair da conta de outra pessoa, me avise no Telegram com o nome dela."
+        "senderNote": "Prefira o Binance Pay. Pagando de outra carteira ou corretora, a Binance pede nome completo, país e número fiscal (CPF, NIF ou equivalente) de quem enviou, e o pagamento só é liberado depois disso. Envie de uma conta no seu nome e use os mesmos dados do pedido ({name}). Se o pagamento sair da conta de outra pessoa, me avise no Telegram com o nome dela."
       }
     },
-    "backToPlans": "← Voltar pra Planos"
+    "backToPlans": "← Voltar pra Planos",
+    "recommended": "Recomendado",
+    "payHint": "Entre contas Binance: confirma na hora e sem formulário de identificação."
   },
   "Auth": {
     "title": "Entrar na sua conta",

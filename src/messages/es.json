@@ -870,10 +870,12 @@
         "order": "Pedido {code}",
         "recharge": "Esta cuenta ya tiene un pase: los días nuevos se suman al tiempo que queda.",
         "accountHint": "En cuanto se confirme el pago, tu licencia aparece en Mi Cuenta. Entra con el email {email}.",
-        "senderNote": "Envía desde una billetera o cuenta de Binance a tu nombre. Binance puede pedir el nombre completo y el país de quien envió: usa los mismos datos del pedido ({name}). Si el pago sale de la cuenta de otra persona, avísame por Telegram con su nombre."
+        "senderNote": "Prefiere Binance Pay. Si pagas desde otra billetera o exchange, Binance pide el nombre completo, el país y el número fiscal (NIF/RFC o equivalente) de quien envió, y el pago solo se libera después de eso. Envía desde una cuenta a tu nombre y usa los mismos datos del pedido ({name}). Si el pago sale de la cuenta de otra persona, avísame por Telegram con su nombre."
       }
     },
-    "backToPlans": "← Volver a Planes"
+    "backToPlans": "← Volver a Planes",
+    "recommended": "Recomendado",
+    "payHint": "Entre cuentas Binance: se confirma al instante y sin formulario de identificación."
   },
   "Auth": {
     "title": "Entrar a tu cuenta",

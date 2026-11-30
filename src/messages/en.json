@@ -870,10 +870,12 @@
         "order": "Order {code}",
         "recharge": "This account already has a pass: the new days add to the time left.",
         "accountHint": "As soon as the payment is confirmed, your license shows up in My Account. Sign in with {email}.",
-        "senderNote": "Send from a wallet or Binance account in your own name. Binance may ask for the sender's full name and country: use the same details as the order ({name}). If the payment comes from someone else's account, tell me on Telegram with their name."
+        "senderNote": "Prefer Binance Pay. When you pay from another wallet or exchange, Binance asks for the sender's full name, country and tax number (NIF/TIN or equivalent), and the payment is only released after that. Send from an account in your own name and use the same details as the order ({name}). If the payment comes from someone else's account, tell me on Telegram with their name."
       }
     },
-    "backToPlans": "← Back to Plans"
+    "backToPlans": "← Back to Plans",
+    "recommended": "Recommended",
+    "payHint": "Between Binance accounts: confirmed instantly, with no identification form."
   },
   "Auth": {
     "title": "Sign in to your account",

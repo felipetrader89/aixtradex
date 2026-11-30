@@ -52,8 +52,16 @@ export function PaymentMethods({
                     {t("auto.badge")}
                   </span>
                 )}
+                {key === "binancePay" && (
+                  <span className="rounded-full bg-brand-accent px-2 py-0.5 font-body text-[10px] font-bold uppercase tracking-wide text-brand-bg">
+                    {t("recommended")}
+                  </span>
+                )}
               </p>
               <p className="text-xs text-brand-ink-dim">{t(`methods.${key}.network`)}</p>
+              {/* 2026-11-30: depósito vindo de fora da Binance cai na regra de identificação do remetente (nome, país e
+                  número fiscal) e fica preso até ser respondido; entre contas Binance (Pay) não tem esse formulário */}
+              {key === "binancePay" && <p className="mt-1 text-xs font-semibold text-brand-accent">{t("payHint")}</p>}
               <p className="mt-1 break-all font-mono text-xs text-brand-ink">{value}</p>
             </div>
             <CopyButton value={value} label={t("copy")} copiedLabel={t("copied")} />
