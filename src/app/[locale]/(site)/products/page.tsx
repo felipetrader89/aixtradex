@@ -88,6 +88,7 @@ export default async function ProductsPage({ params }: Props) {
                   badge={badge}
                   note={note}
                   discountNote={discountNote}
+                  plan={ctaHref.includes("Lifetime") ? "lifetime" : "monthly"}
                   className={highlight ? "!border-2 !border-brand-accent shadow-[0_0_40px_rgba(51,214,160,0.25)]" : ""}
                 />
                 <Link

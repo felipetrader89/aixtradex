@@ -7,6 +7,8 @@ import { Hero } from "@/components/sections/Hero";
 import { PanelMockup } from "@/components/sections/PanelMockup";
 import { MarketTicker } from "@/components/sections/MarketTicker";
 import { LiveWins } from "@/components/sections/LiveWins";
+import { HeroLive } from "@/components/sections/HeroLive";
+import { FounderPrice } from "@/components/founder/FounderPrice";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { ProfilesSection } from "@/components/sections/ProfilesSection";
 import { StepList, type Step } from "@/components/sections/StepList";
@@ -34,14 +36,26 @@ import { getHomeResultImages } from "@/lib/results";
 
 type Props = { params: Promise<{ locale: string }> };
 
-const BENEFIT_ICONS = [IconClock, IconShield, IconSpark, IconCandles, IconLock, IconChat];
+const BENEFIT_ICONS = [
+  IconClock,
+  IconShield,
+  IconSpark,
+  IconCandles,
+  IconLock,
+  IconChat,
+];
 const AI_ICONS = [IconSpark, IconCandles, IconChartUp];
 
 type Item = { title: string; body: string };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  return sitePageMetadata({ locale, href: "/", namespace: "Metadata.home", absoluteTitle: true });
+  return sitePageMetadata({
+    locale,
+    href: "/",
+    namespace: "Metadata.home",
+    absoluteTitle: true,
+  });
 }
 
 export default async function HomePage({ params }: Props) {
@@ -111,7 +125,7 @@ export default async function HomePage({ params }: Props) {
         ctaTertiary={t("hero.ctaTertiary")}
         ctaTertiaryHref={siteConfig.telegramUrl}
         trust={trust}
-        visual={<PanelMockup />}
+        visual={<HeroLive fallback={<PanelMockup />} />}
         brand
       />
 
@@ -139,8 +153,12 @@ export default async function HomePage({ params }: Props) {
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-accent/10">
                   <Icon className="h-6 w-6 text-brand-accent" />
                 </span>
-                <h3 className="mt-4 text-base font-bold text-brand-ink">{item.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-brand-ink-dim">{item.body}</p>
+                <h3 className="mt-4 text-base font-bold text-brand-ink">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-brand-ink-dim">
+                  {item.body}
+                </p>
               </GlowCard>
             );
           })}
@@ -172,13 +190,19 @@ export default async function HomePage({ params }: Props) {
                 className="glow-border hover-card rounded-2xl bg-gradient-to-b from-brand-surface-2 to-brand-surface p-6"
               >
                 <Icon className="h-8 w-8 text-brand-accent" />
-                <h3 className="mt-4 font-display text-lg font-bold text-chrome">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-brand-ink-dim">{item.body}</p>
+                <h3 className="mt-4 font-display text-lg font-bold text-chrome">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-brand-ink-dim">
+                  {item.body}
+                </p>
               </div>
             );
           })}
         </div>
-        <p className="mx-auto mt-6 max-w-3xl text-center text-sm text-brand-ink-dim">{t("ai.honest")}</p>
+        <p className="mx-auto mt-6 max-w-3xl text-center text-sm text-brand-ink-dim">
+          {t("ai.honest")}
+        </p>
       </section>
 
       {/* Perfis de risco */}
@@ -192,8 +216,12 @@ export default async function HomePage({ params }: Props) {
       <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
         <GlowCard className="grid grid-cols-1 gap-6 sm:!p-8 md:grid-cols-[1fr_1.3fr] md:items-center">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">{t("panel.eyebrow")}</p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold uppercase text-chrome">{t("panel.title")}</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">
+              {t("panel.eyebrow")}
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-extrabold uppercase text-chrome">
+              {t("panel.title")}
+            </h2>
           </div>
           <CheckList items={panelItems} />
         </GlowCard>
@@ -226,7 +254,11 @@ export default async function HomePage({ params }: Props) {
       {/* Licenças (resumo) */}
       <section className="band px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-5xl">
-          <SectionHeading eyebrow={t("plans.eyebrow")} title={t("plans.title")} intro={t("plans.intro")} />
+          <SectionHeading
+            eyebrow={t("plans.eyebrow")}
+            title={t("plans.title")}
+            intro={t("plans.intro")}
+          />
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {plans.map((plan) => (
               <Link
@@ -243,24 +275,59 @@ export default async function HomePage({ params }: Props) {
                     {t("plans.popular")}
                   </span>
                 )}
-                <span className="font-display text-base font-bold text-brand-accent">{plan.label}</span>
-                <span className="mt-3 font-display text-3xl font-extrabold text-chrome">
-                  {plan.from && (
-                    <span className="mr-2 text-base font-medium text-brand-ink-dim">{plan.from}</span>
-                  )}
-                  {plan.originalPrice && (
-                    <span className="mr-2 text-base font-medium text-brand-ink-dim line-through">
-                      {plan.originalPrice}
-                    </span>
-                  )}
-                  {plan.price}
-                  <span className="text-base font-medium text-brand-ink-dim">{plan.period}</span>
+                <span className="font-display text-base font-bold text-brand-accent">
+                  {plan.label}
                 </span>
-                <span className="mt-2 text-sm text-brand-ink-dim">{plan.note}</span>
+                <span className="mt-3 font-display text-3xl font-extrabold text-chrome">
+                  {plan.key === "pass" ? (
+                    <>
+                      {plan.from && (
+                        <span className="mr-2 text-base font-medium text-brand-ink-dim">
+                          {plan.from}
+                        </span>
+                      )}
+                      {plan.originalPrice && (
+                        <span className="mr-2 text-base font-medium text-brand-ink-dim line-through">
+                          {plan.originalPrice}
+                        </span>
+                      )}
+                      {plan.price}
+                      <span className="text-base font-medium text-brand-ink-dim">
+                        {plan.period}
+                      </span>
+                    </>
+                  ) : (
+                    <FounderPrice
+                      plan={plan.key === "lifetime" ? "lifetime" : "monthly"}
+                      regular={plan.originalPrice ?? plan.price}
+                      period={plan.period}
+                    >
+                      {plan.from && (
+                        <span className="mr-2 text-base font-medium text-brand-ink-dim">
+                          {plan.from}
+                        </span>
+                      )}
+                      {plan.originalPrice && (
+                        <span className="mr-2 text-base font-medium text-brand-ink-dim line-through">
+                          {plan.originalPrice}
+                        </span>
+                      )}
+                      {plan.price}
+                      <span className="text-base font-medium text-brand-ink-dim">
+                        {plan.period}
+                      </span>
+                    </FounderPrice>
+                  )}
+                </span>
+                <span className="mt-2 text-sm text-brand-ink-dim">
+                  {plan.note}
+                </span>
               </Link>
             ))}
           </div>
-          <p className="mt-5 text-center text-sm text-brand-ink-dim">{t("plans.ibNote")}</p>
+          <p className="mt-5 text-center text-sm text-brand-ink-dim">
+            {t("plans.ibNote")}
+          </p>
           <div className="mt-8 text-center">
             <Button href="/products">{t("plans.cta")}</Button>
           </div>
@@ -286,7 +353,10 @@ export default async function HomePage({ params }: Props) {
               className="group mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-accent"
             >
               {t("aboutTeaser.cta")}
-              <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+              <span
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:translate-x-1"
+              >
                 →
               </span>
             </Link>
@@ -299,7 +369,9 @@ export default async function HomePage({ params }: Props) {
         <h2 className="font-display text-xl font-bold uppercase text-chrome sm:text-2xl">
           {t("partners.title")}
         </h2>
-        <p className="mx-auto mb-8 mt-3 max-w-2xl text-sm text-brand-ink-dim">{t("partners.body")}</p>
+        <p className="mx-auto mb-8 mt-3 max-w-2xl text-sm text-brand-ink-dim">
+          {t("partners.body")}
+        </p>
         <div className="flex flex-wrap items-center justify-center gap-4">
           {PARTNER_LOGOS.map(({ slug, name }) =>
             hasPartnerLogo(slug) ? (
@@ -323,7 +395,7 @@ export default async function HomePage({ params }: Props) {
               >
                 {name}
               </span>
-            )
+            ),
           )}
         </div>
       </section>
@@ -334,7 +406,9 @@ export default async function HomePage({ params }: Props) {
           <h2 className="text-balance font-display text-2xl font-extrabold uppercase text-chrome sm:text-3xl">
             {t("finalCta.title")}
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-brand-ink-dim">{t("finalCta.body")}</p>
+          <p className="mx-auto mt-3 max-w-xl text-brand-ink-dim">
+            {t("finalCta.body")}
+          </p>
           <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Button href="/products#pass">{t("finalCta.primary")}</Button>
             <Button href={siteConfig.telegramDmUrl} variant="secondary">

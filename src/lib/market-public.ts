@@ -180,3 +180,77 @@ export function publicWins(): Promise<{ items: PublicWin[]; count24h: number }> 
     };
   });
 }
+
+// ---------------- Vitrine da Home (2026-11-29) ----------------
+// Primeira tela da Home com dados reais, no lugar da imagem ilustrativa: a conta que mais operou nos últimos 7 dias
+// (ou a escolhida no banco, chave "showcase"), em % do saldo, com os últimos 14 dias verde/vermelho, ordens abertas agora e a última vitória.
+
+export type Showcase = {
+  broker: string;
+  demo: boolean;
+  todayPct: number;
+  weekPct: number;
+  monthPct: number;
+  days: { d: number; net: number }[]; // últimos 14 dias da corretora (só os que operou)
+  positive30: { pos: number; total: number };
+  today: { n: number; wins: number };
+  open: { symbols: string[]; n: number };
+  reportedAt: string;
+};
+
+const pctOf = (v: unknown, base: unknown) => {
+  const b = Number(base);
+  return b > 0 ? (Number(v) / b) * 100 : 0;
+};
+
+export function publicShowcase(): Promise<Showcase | null> {
+  return cached("showcase", async () => {
+    const { dailyResultsFor, brokerToday } = await import("@/lib/consistency");
+    const { getSetting } = await import("@/lib/config");
+    const chosen = ((await getSetting("showcase").catch(() => null)) as { login?: string } | null)?.login;
+    let login = chosen ?? null;
+    if (!login) {
+      const [top] = await db()
+        .select({ login: schema.robotTrades.login, n: sql<number>`count(*)::int` })
+        .from(schema.robotTrades)
+        .where(and(eq(schema.robotTrades.product, PRODUCT.slug), gte(schema.robotTrades.closeAt, new Date(Date.now() - 7 * 86_400_000))))
+        .groupBy(schema.robotTrades.login)
+        .orderBy(desc(sql`count(*)`))
+        .limit(1);
+      login = top?.login ?? null;
+    }
+    if (!login) return null;
+    const [st] = await db()
+      .select()
+      .from(schema.accountStats)
+      .where(and(eq(schema.accountStats.product, PRODUCT.slug), eq(schema.accountStats.login, login)));
+    if (!st) return null;
+    const today = brokerToday(st.brokerGmt);
+    const daily = (await dailyResultsFor(PRODUCT.slug, [login])).get(login) ?? [];
+    const last30 = daily.filter((x) => x.d > today - 30);
+    const todayRow = daily.find((x) => x.d === today);
+    const dayStart = new Date((today * 86400 - (st.brokerGmt ?? 0)) * 1000);
+    const [[wins], open] = await Promise.all([
+      db()
+        .select({ n: sql<number>`count(*) filter (where ${schema.robotTrades.net} > 0)::int` })
+        .from(schema.robotTrades)
+        .where(and(eq(schema.robotTrades.product, PRODUCT.slug), eq(schema.robotTrades.login, login), gte(schema.robotTrades.closeAt, dayStart))),
+      db()
+        .select({ symbol: schema.openPositions.symbol })
+        .from(schema.openPositions)
+        .where(and(eq(schema.openPositions.product, PRODUCT.slug), eq(schema.openPositions.login, login), gte(schema.openPositions.updatedAt, new Date(Date.now() - 10 * 60_000)))),
+    ]);
+    return {
+      broker: brokerName(st.company, st.server),
+      demo: /demo|trial|contest/i.test(st.server ?? ""),
+      todayPct: pctOf(st.resultToday, st.balanceDayStart),
+      weekPct: pctOf(st.resultWeek, st.balanceWeekStart),
+      monthPct: pctOf(st.resultMonth, st.balanceMonthStart),
+      days: daily.filter((x) => x.d > today - 14).map((x) => ({ d: x.d, net: x.net })),
+      positive30: { pos: last30.filter((x) => x.net > 0).length, total: last30.length },
+      today: { n: todayRow?.n ?? 0, wins: wins?.n ?? 0 },
+      open: { symbols: [...new Set(open.map((o) => o.symbol))].slice(0, 4), n: open.length },
+      reportedAt: st.reportedAt.toISOString(),
+    };
+  });
+}

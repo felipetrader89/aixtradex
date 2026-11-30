@@ -6,6 +6,7 @@ import { MarketTicker } from "@/components/sections/MarketTicker";
 import { ScrollToTopButton } from "@/components/ui/ScrollToTopButton";
 import { LocaleSuggest } from "@/components/layout/LocaleSuggest";
 import { Suspense } from "react";
+import { FounderBanner } from "@/components/founder/FounderBanner";
 
 // Páginas públicas: cabeçalho, cotações e rodapé do site.
 export default async function SiteLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
@@ -13,6 +14,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const t = await getTranslations({ locale, namespace: "Common" });
   return (
     <>
+      <FounderBanner />
       <Header logoExists={hasLogo()} />
       <main>{children}</main>
       <section aria-label={t("marketTicker")}>

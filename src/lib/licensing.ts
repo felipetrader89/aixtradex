@@ -6,6 +6,7 @@ import type { License } from "@/lib/db/schema";
 import { findOrCreateUser } from "@/lib/auth";
 import { partnerBrokers } from "@/lib/site-config";
 import { recordActivity } from "@/lib/activity";
+import { founderPrice } from "@/lib/founder";
 import {
   FREE_ACCOUNT_SWAPS,
   MONTHLY_DAYS,
@@ -132,6 +133,7 @@ export async function createOrder(input: {
   licenseId?: string;
   locale?: string;
   passDays?: number;
+  coupon?: string | null;
 }) {
   const user = await findOrCreateUser(input.email, { name: input.name, country: input.country, track: true });
   const trial = input.plan === "trial";
@@ -150,6 +152,9 @@ export async function createOrder(input: {
       .limit(1);
     if (own) licenseId = own.id;
   }
+  // Oferta de fundador (compra nova de Mensal/Vitalícia): vale o menor preço entre o de fundador e o normal com desconto de corretora.
+  const founder = await founderPrice(input.plan, price, input.coupon, Boolean(licenseId));
+  if (founder) price = founder.price;
   if (!trial && !licenseId) {
     credit = Math.min(await passCredit(user.id), Math.floor(price * PASS_CREDIT_MAX_SHARE));
     price -= credit;
@@ -172,12 +177,14 @@ export async function createOrder(input: {
           licenseId,
           passDays,
           creditUsd: credit.toFixed(2),
+          promo: founder ? "founder" : null,
+          coupon: founder?.coupon ?? null,
         })
         .returning();
       await recordActivity(
         "order",
         user,
-        `${order.code} · ${planLabelPt(input.plan, passDays)} $${order.amountUsd}${licenseId ? (trial ? " · recarga" : " · renovação") : ""}${credit ? ` · crédito de passe $${credit}` : ""}`
+        `${order.code} · ${planLabelPt(input.plan, passDays)} $${order.amountUsd}${licenseId ? (trial ? " · recarga" : " · renovação") : ""}${credit ? ` · crédito de passe $${credit}` : ""}${founder ? ` · fundador${founder.coupon ? ` + cupom ${founder.coupon}` : ""}` : ""}`
       );
       return order;
     } catch (error) {

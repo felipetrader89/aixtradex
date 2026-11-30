@@ -23,6 +23,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
           { href: "/admin/settings/email", label: "Email", dot: smtp.pass ? "ok" : "bad" },
           { href: "/admin/settings/robot", label: "Robô" },
           { href: "/admin/settings/ai", label: "IA", dot: ai ? "ok" : "warn" },
+          { href: "/admin/settings/founder", label: "Oferta de fundador" },
           { href: "/admin/settings/admins", label: "Administradores" },
           { href: "/admin/settings/appearance", label: "Aparência" },
           { href: "/admin/settings/system", label: "Sistema" },

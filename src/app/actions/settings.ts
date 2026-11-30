@@ -371,3 +371,35 @@ export async function removeAiKeyAction() {
   await logEvent(admin.email, "ai.remove", "Chave da IA removida");
   back("ai", "Chave removida. Lembre de apagar a chave também no console da Anthropic, se não for mais usar.");
 }
+
+//=== Oferta de fundador ===============================================================================================
+
+export async function saveFounderAction(form: FormData) {
+  const admin = await requireAdmin();
+  // campos de data e hora chegam no horário de Brasília (UTC-3)
+  const br = (v: string) => new Date(`${v}:00-03:00`);
+  const startsAt = br(field(form, "startsAt"));
+  const endsAt = br(field(form, "endsAt"));
+  const num = (k: string) => Math.round(Number(field(form, k)));
+  const value = {
+    enabled: form.get("enabled") === "on",
+    startsAt: startsAt.toISOString(),
+    endsAt: endsAt.toISOString(),
+    seats: num("seats"),
+    monthly: num("monthly"),
+    lifetime: num("lifetime"),
+    coupon: field(form, "coupon").toUpperCase(),
+    couponOff: num("couponOff"),
+    couponUses: num("couponUses"),
+  };
+  if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || endsAt <= startsAt) back("founder", "Confira as datas: o fim tem que ser depois do começo.", true);
+  if (![value.seats, value.monthly, value.lifetime].every((n) => Number.isFinite(n) && n > 0)) back("founder", "Vagas e preços precisam ser maiores que zero.", true);
+  if (!/^[A-Z0-9]{3,30}$/.test(value.coupon) || !(value.couponOff >= 0) || !(value.couponUses >= 0)) back("founder", "Confira o cupom (só letras e números).", true);
+  await setSetting("founder", value);
+  await logEvent(
+    admin.email,
+    "founder.save",
+    `Oferta de fundador ${value.enabled ? "ligada" : "desligada"}: Vitalícia $${value.lifetime}, Mensal $${value.monthly}, ${value.seats} vagas, cupom ${value.coupon} -$${value.couponOff} (${value.couponUses} usos)`
+  );
+  back("founder", "Oferta de fundador salva.");
+}

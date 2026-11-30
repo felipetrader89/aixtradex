@@ -49,6 +49,8 @@ type SettingsMap = {
   ai: AiSettings;
   // 2026-11-29: chaves do aviso no aparelho (Web Push); a privada criptografada (src/lib/push.ts)
   push: { publicKey: string; privateBox: string; createdAt?: string };
+  founder: Partial<import("@/lib/founder").FounderConfig>;
+  showcase: { login: string };
   // 2026-11-29: aparência dos painéis no computador (Configurações → Aparência)
   ui: { adminMenu?: string; clientMenu?: string };
   // ddCap/ddDefault = primeira versão (só rebaixamento); policy = permissões de todos os parâmetros (v6.9).

@@ -69,6 +69,9 @@ export const orders = pgTable(
     passDays: integer("pass_days"),
     // Crédito de passes de teste descontado neste pedido (Mensal/Vitalícia).
     creditUsd: numeric("credit_usd", { precision: 12, scale: 2 }).notNull().default("0"),
+    // 2026-11-29: oferta de fundador ("founder" = preço promocional do lançamento) e cupom usado (ex.: FUNDADOR).
+    promo: text("promo"),
+    coupon: text("coupon"),
     amountUsd: numeric("amount_usd", { precision: 12, scale: 2 }).notNull(),
     // Valor exato a pagar em USDT/USDC: preço + centavos únicos (ex.: 99.37), pra Binance achar o pedido pelo depósito.
     payAmount: numeric("pay_amount", { precision: 12, scale: 2 }),

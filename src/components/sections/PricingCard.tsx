@@ -1,4 +1,5 @@
 import { GlowCard } from "@/components/brand/GlowCard";
+import { FounderPrice } from "@/components/founder/FounderPrice";
 
 export function PricingCard({
   label,
@@ -9,6 +10,7 @@ export function PricingCard({
   note,
   discountNote,
   className = "",
+  plan,
 }: {
   label: string;
   price: string;
@@ -18,6 +20,7 @@ export function PricingCard({
   note?: string;
   discountNote?: string;
   className?: string;
+  plan?: "monthly" | "lifetime";
 }) {
   return (
     <GlowCard
@@ -30,13 +33,23 @@ export function PricingCard({
       )}
       <p className="font-display text-lg font-bold text-brand-accent">{label}</p>
       <p className="font-display text-3xl font-extrabold text-chrome">
-        {originalPrice && (
-          <span className="mr-2 text-lg font-medium text-brand-ink-dim line-through">
-            {originalPrice}
-          </span>
+        {plan ? (
+          <FounderPrice plan={plan} regular={originalPrice ?? price} period={period}>
+            {originalPrice && <span className="mr-2 text-lg font-medium text-brand-ink-dim line-through">{originalPrice}</span>}
+            {price}
+            <span className="text-base font-medium text-brand-ink-dim">{period}</span>
+          </FounderPrice>
+        ) : (
+          <>
+            {originalPrice && (
+              <span className="mr-2 text-lg font-medium text-brand-ink-dim line-through">
+                {originalPrice}
+              </span>
+            )}
+            {price}
+            <span className="text-base font-medium text-brand-ink-dim">{period}</span>
+          </>
         )}
-        {price}
-        <span className="text-base font-medium text-brand-ink-dim">{period}</span>
       </p>
       {note && <p className="text-xs text-brand-ink-dim">{note}</p>}
       {discountNote && (

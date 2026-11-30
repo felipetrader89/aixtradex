@@ -282,6 +282,23 @@
       "lot": "lote {lots}",
       "empty": "Aguardando a próxima vitória. O mercado de moedas fecha no fim de semana.",
       "now": "agora"
+    },
+    "showcase": {
+      "label": "Resultado real do robô",
+      "live": "Ao vivo",
+      "accountDemo": "Conta demo · {broker}",
+      "accountReal": "Conta real · {broker}",
+      "month": "Este mês",
+      "week": "Semana",
+      "today": "Hoje",
+      "days": "Últimos 14 dias",
+      "positive": "{pos} de {total} dias no lucro (30 dias)",
+      "todayTrades": "Hoje",
+      "tradesValue": "{n} operações · {wins} no lucro",
+      "openNow": "Operando agora",
+      "waiting": "Aguardando sinal",
+      "lastWin": "Última vitória",
+      "note": "Resultado real do Ai X PULSE RS numa conta da corretora, em % do saldo, sem número da conta. Resultado passado não garante resultado futuro."
     }
   },
   "Products": {
@@ -2477,5 +2494,23 @@
       "tip": "O Ai X PULSE RS tem filtro de notícias: pausa as entradas antes e depois dos eventos de impacto alto.",
       "source": "Calendário fornecido pela TradingView."
     }
+  },
+  "Founder": {
+    "banner": "Oferta de fundador: Vitalícia por {lifetime} (de US$997) e Mensal por {monthly} no 1º mês",
+    "bannerShort": "Fundador: Vitalícia por {lifetime}",
+    "endsIn": "Termina em",
+    "startsIn": "Começa em",
+    "seatsLeft": "{n} vagas",
+    "cta": "Garantir a minha",
+    "badge": "Preço de fundador",
+    "badgeMonthly": "Fundador · 1º mês",
+    "checkoutNote": "Preço de fundador aplicado. Não soma com o desconto de corretora: vale sempre o maior.",
+    "monthlyNote": "No 1º mês. A renovação volta pra US$99/mês.",
+    "couponLabel": "Cupom de desconto",
+    "couponPlaceholder": "Ex.: FUNDADOR",
+    "couponApply": "Aplicar",
+    "couponOk": "Cupom aplicado: menos US${off}.",
+    "couponBad": "Cupom inválido ou esgotado.",
+    "couponOnlyLifetime": "O cupom vale só na Licença Vitalícia."
   }
 }

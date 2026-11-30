@@ -12,7 +12,8 @@ import { AccountIdSlots } from "@/components/payment/AccountIdSlots";
 import { InlineField } from "@/components/payment/InlineField";
 import { CountryField } from "@/components/payment/CountryField";
 import { PaymentMethods } from "@/components/payment/PaymentMethods";
-import { createOrderAction, orderStatusAction } from "@/app/actions/checkout";
+import { checkCouponAction, createOrderAction, orderStatusAction } from "@/app/actions/checkout";
+import { useFounder } from "@/components/founder/useFounder";
 import type { PublicPaymentMethod } from "@/lib/payment-methods";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -31,9 +32,14 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
   const t = useTranslations("Payment");
   const tFlow = useTranslations("Payment.flow");
   const tProducts = useTranslations("Products");
+  const tFounder = useTranslations("Founder");
+  const founder = useFounder();
 
   const [plan, setPlan] = useState<PlanKey | undefined>(initialPlan);
-  const [step, setStep] = useState<Step>(isPassKey(initialPlan) ? "account" : "discount");
+  const [rawStep, setStep] = useState<Step>(isPassKey(initialPlan) ? "account" : "discount");
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<{ code: string; ok: boolean; price: number | null } | null>(null);
+  const [checkingCoupon, startCoupon] = useTransition();
   const [wantsDiscount, setWantsDiscount] = useState(false);
   const [brokerSlug, setBrokerSlug] = useState<BrokerSlug | undefined>();
   const [accountIds, setAccountIds] = useState<string[]>([]);
@@ -61,27 +67,33 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
 
   // Passe de teste: sem desconto de corretora, 1 conta MT4, vai direto pros dados da conta.
   const isPass = isPassKey(plan);
+  // Oferta de fundador valendo (Mensal/Vitalícia): pula o desconto de corretora (não soma; o de fundador é sempre o maior).
+  const founderOn = Boolean(founder?.active) && Boolean(plan) && !isPass;
+  const step: Step = founderOn && (rawStep === "discount" || rawStep === "broker") ? "account" : rawStep;
+  const isLifetime = plan === "licenseLifetime";
+  const couponOk = founderOn && isLifetime && coupon?.ok ? coupon : null;
   const broker = partnerBrokers.find((b) => b.slug === brokerSlug);
-  const discountApplied = !isPass && wantsDiscount && Boolean(broker);
+  const discountApplied = !isPass && !founderOn && wantsDiscount && Boolean(broker);
   const planPath = plan ? PLAN_PATH[plan] : undefined;
   const planLabel = planPath ? tProducts(`${planPath}.label`) : "";
   const fullPrice = planPath ? tProducts(`${planPath}.price`) : "";
   const discount = planPath && !isPass ? tProducts(`${planPath}.discount`) : "";
   const discountPrice = planPath && !isPass ? tProducts(`${planPath}.discountPrice`) : "";
-  const listPrice = discountApplied ? discountPrice : fullPrice;
+  const founderValue = founderOn && founder ? (couponOk?.price ?? (isLifetime ? founder.lifetime : founder.monthly)) : null;
+  const listPrice = founderValue != null ? `$${founderValue}` : discountApplied ? discountPrice : fullPrice;
   const period = planPath ? tProducts(`${planPath}.period`) : "";
   const maxAccounts = plan ? PLAN_ACCOUNTS[plan] : 0;
   // Ao trocar de vitalícia pra mensal, só as primeiras contas cabem no plano.
   const savedIds = accountIds.slice(0, maxAccounts).filter(Boolean);
   const accounts = savedIds.join(", ");
   const accountStepDone = Boolean(customerName && customerCountry && customerEmail && savedIds.length > 0);
-  const orderKey = JSON.stringify([plan, brokerSlug, customerEmail, customerName, customerCountry, savedIds]);
+  const orderKey = JSON.stringify([plan, brokerSlug, customerEmail, customerName, customerCountry, savedIds, founderOn, couponOk?.code ?? ""]);
   const orderCode = order?.key === orderKey ? order.code : "";
   const payAmount = order?.key === orderKey ? order.payAmount : null;
   const credit = order?.key === orderKey ? order.credit : null;
   const recharge = order?.key === orderKey && order.recharge;
   // Com crédito de passe de teste, o valor certo é o que o servidor calculou.
-  const finalPrice = credit && order ? `$${Number(order.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}` : listPrice;
+  const finalPrice = order?.key === orderKey && (credit || founderOn) ? `$${Number(order.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}` : listPrice;
 
   // Pagamento automático (Binance): confere o pedido a cada 8s enquanto o cliente está na tela de pagamento.
   useEffect(() => {
@@ -104,6 +116,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
         broker: discountApplied ? brokerSlug : null,
         logins: savedIds,
         locale,
+        coupon: couponOk?.code,
       }).catch(() => null);
       // Se o banco falhar, o cliente segue mesmo assim: os dados vão na mensagem do Telegram.
       setOrder(
@@ -129,7 +142,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
     : t("dmMessage", dmValues);
   const dmHref = `${siteConfig.telegramDmUrl}?text=${encodeURIComponent(dmText)}`;
 
-  const visibleSteps: readonly Step[] = isPass
+  const visibleSteps: readonly Step[] = isPass || founderOn
     ? STEPS.filter((s) => s === "account" || s === "payment")
     : wantsDiscount
       ? STEPS
@@ -172,7 +185,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
         {plan && (
           <>
             <p className="mt-4 font-display text-3xl font-extrabold text-chrome">
-              {discountApplied && (
+              {(discountApplied || founderOn) && (
                 <span className="mr-2 text-lg font-medium text-brand-ink-dim line-through">
                   {fullPrice}
                 </span>
@@ -184,6 +197,14 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
               <p className="mt-1 text-xs font-semibold text-brand-accent">
                 {tFlow("discountApplied", { discount, broker: broker!.name })}
               </p>
+            )}
+            {founderOn && (
+              <>
+                <p className="mt-2 inline-block rounded-full bg-amber-300/15 px-3 py-1 text-xs font-bold text-amber-200">🔥 {tFounder(isLifetime ? "badge" : "badgeMonthly")}</p>
+                <p className="mx-auto mt-2 max-w-md text-xs text-brand-ink-dim">
+                  {tFounder("checkoutNote")} {!isLifetime && tFounder("monthlyNote")}
+                </p>
+              </>
             )}
             {credit && <p className="mt-1 text-xs font-semibold text-brand-accent">{tFlow("passCredit", { credit: `$${credit}` })}</p>}
             {isPass && <p className="mx-auto mt-2 max-w-md text-xs text-brand-ink-dim">{tFlow("passNote")}</p>}
@@ -384,14 +405,46 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
                 </div>
               </div>
               <AccountIdSlots max={maxAccounts} ids={accountIds} onChange={setAccountIds} />
+              {founderOn && isLifetime && (founder?.couponLeft ?? 0) > 0 && (
+                <div className="mx-auto mt-5 max-w-md">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-brand-accent">{tFounder("couponLabel")}</p>
+                  <div className="flex gap-2">
+                    <input
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value.toUpperCase().replace(/\s/g, ""))}
+                      placeholder={tFounder("couponPlaceholder")}
+                      maxLength={30}
+                      className="min-w-0 flex-1 rounded-xl border border-brand-hairline bg-brand-bg px-4 py-2.5 font-mono text-sm text-brand-ink outline-none focus:border-brand-accent"
+                    />
+                    <button
+                      type="button"
+                      className={secondaryBtn}
+                      disabled={!couponInput || checkingCoupon}
+                      onClick={() =>
+                        startCoupon(async () => {
+                          const r = await checkCouponAction(couponInput).catch(() => ({ ok: false, price: null }));
+                          setCoupon({ code: couponInput, ok: r.ok, price: r.price });
+                        })
+                      }
+                    >
+                      {tFounder("couponApply")}
+                    </button>
+                  </div>
+                  {coupon && (
+                    <p className={`mt-2 text-xs font-semibold ${coupon.ok ? "text-brand-accent" : "text-red-300"}`}>
+                      {coupon.ok ? tFounder("couponOk", { off: founder?.couponOff ?? 0 }) : tFounder("couponBad")}
+                    </p>
+                  )}
+                </div>
+              )}
               <p className="mx-auto mt-3 max-w-md rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-xs text-amber-200">
                 ⚠️ {tFlow("account.lockNote")}
               </p>
               {!accountStepDone && (
                 <p className="mt-3 text-center text-xs text-brand-ink-dim">{tFlow("account.required")}</p>
               )}
-              <div className={`mt-6 flex items-center gap-3 ${isPass ? "justify-end" : "justify-between"}`}>
-                {!isPass && (
+              <div className={`mt-6 flex items-center gap-3 ${isPass || founderOn ? "justify-end" : "justify-between"}`}>
+                {!isPass && !founderOn && (
                   <button type="button" className={backBtn} onClick={() => goTo(wantsDiscount ? "broker" : "discount")}>
                     {tFlow("back")}
                   </button>

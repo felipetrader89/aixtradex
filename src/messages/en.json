@@ -282,6 +282,23 @@
       "lot": "lot {lots}",
       "empty": "Waiting for the next win. The currency market closes on weekends.",
       "now": "now"
+    },
+    "showcase": {
+      "label": "Real robot results",
+      "live": "Live",
+      "accountDemo": "Demo account · {broker}",
+      "accountReal": "Real account · {broker}",
+      "month": "This month",
+      "week": "Week",
+      "today": "Today",
+      "days": "Last 14 days",
+      "positive": "{pos} of {total} days in profit (30 days)",
+      "todayTrades": "Today",
+      "tradesValue": "{n} trades · {wins} in profit",
+      "openNow": "Trading now",
+      "waiting": "Waiting for a signal",
+      "lastWin": "Latest win",
+      "note": "Real Ai X PULSE RS results on a broker account, as % of balance, with no account number. Past results don't guarantee future results."
     }
   },
   "Products": {
@@ -2477,5 +2494,23 @@
       "tip": "Ai X PULSE RS has a news filter: it pauses entries before and after high-impact events.",
       "source": "Calendar provided by TradingView."
     }
+  },
+  "Founder": {
+    "banner": "Founder offer: Lifetime for {lifetime} (was US$997) and Monthly for {monthly} in the 1st month",
+    "bannerShort": "Founder: Lifetime for {lifetime}",
+    "endsIn": "Ends in",
+    "startsIn": "Starts in",
+    "seatsLeft": "{n} spots",
+    "cta": "Claim mine",
+    "badge": "Founder price",
+    "badgeMonthly": "Founder · 1st month",
+    "checkoutNote": "Founder price applied. It doesn't stack with the broker discount: the bigger one always applies.",
+    "monthlyNote": "For the 1st month. Renewal goes back to US$99/month.",
+    "couponLabel": "Discount code",
+    "couponPlaceholder": "E.g. FUNDADOR",
+    "couponApply": "Apply",
+    "couponOk": "Code applied: US${off} off.",
+    "couponBad": "Invalid or sold-out code.",
+    "couponOnlyLifetime": "The code only works on the Lifetime License."
   }
 }

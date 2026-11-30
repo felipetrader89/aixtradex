@@ -694,3 +694,17 @@ html.panel-scroll.near-bar {
 @media (prefers-reduced-motion: reduce) {
   .win-in { animation: none; }
 }
+
+/* Faixa da oferta de fundador (2026-11-29): verde da marca puxando pro âmbar, com um brilho passando. */
+.founder-bar {
+  background: linear-gradient(90deg, #33d6a0, #9be15d 55%, #f6c453);
+  background-size: 200% 100%;
+  animation: founder-shine 8s ease-in-out infinite alternate;
+}
+@keyframes founder-shine {
+  from { background-position: 0% 0; }
+  to { background-position: 100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .founder-bar { animation: none; }
+}
