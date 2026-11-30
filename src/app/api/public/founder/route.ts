@@ -1,11 +1,13 @@
+import { getCurrentUser } from "@/lib/auth";
 import { founderState } from "@/lib/founder";
 
-// Oferta de fundador (público): se está valendo, até quando e quantas vagas restam. A faixa do site consulta a cada minuto.
+// Oferta de lançamento: se está valendo pra quem está vendo, até quando e quantas vagas restam. No pré-lançamento só cliente ativo logado vê.
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    return Response.json(await founderState(), { headers: { "Cache-Control": "public, max-age=15, stale-while-revalidate=60" } });
+    const me = await getCurrentUser().catch(() => null);
+    return Response.json(await founderState(Date.now(), me?.id), { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("founder state failed", error);
     return Response.json({ active: false, upcoming: false }, { status: 503 });

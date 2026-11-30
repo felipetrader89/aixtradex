@@ -1,7 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { EMAIL_RE } from "@/lib/auth";
+import { EMAIL_RE, getCurrentUser } from "@/lib/auth";
 import { isAutoPayActive } from "@/lib/config";
 import { db, schema } from "@/lib/db";
 import { cleanLogins, createOrder } from "@/lib/licensing";
@@ -74,7 +74,8 @@ export async function orderStatusAction(code: string): Promise<"pending" | "paid
 
 // Confere o cupom antes do pedido (só pra mostrar o preço na tela; quem decide o valor é o createOrder no servidor).
 export async function checkCouponAction(code: string): Promise<{ ok: boolean; price: number | null }> {
-  const [c, s] = await Promise.all([founderConfig(), founderState()]);
+  const me = await getCurrentUser();
+  const [c, s] = await Promise.all([founderConfig(), founderState(Date.now(), me?.id)]);
   const ok = s.active && s.couponLeft > 0 && code.trim().toUpperCase() === c.coupon.toUpperCase();
   return { ok, price: ok ? Math.max(1, s.lifetime - c.couponOff) : null };
 }

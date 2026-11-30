@@ -2496,21 +2496,22 @@
     }
   },
   "Founder": {
-    "banner": "Founder offer: Lifetime for {lifetime} (was US$997) and Monthly for {monthly} in the 1st month",
-    "bannerShort": "Founder: Lifetime for {lifetime}",
+    "banner": "Launch offer: Lifetime for {lifetime} (was US$997) and Monthly for {monthly} in the 1st month",
+    "bannerShort": "Launch: Lifetime for {lifetime}",
     "endsIn": "Ends in",
     "startsIn": "Starts in",
     "seatsLeft": "{n} spots",
     "cta": "Claim mine",
-    "badge": "Founder price",
-    "badgeMonthly": "Founder · 1st month",
-    "checkoutNote": "Founder price applied. It doesn't stack with the broker discount: the bigger one always applies.",
+    "badge": "Launch price",
+    "badgeMonthly": "Launch · 1st month",
+    "checkoutNote": "Launch price applied. It doesn't stack with the broker discount: the bigger one always applies.",
     "monthlyNote": "For the 1st month. Renewal goes back to US$99/month.",
     "couponLabel": "Discount code",
     "couponPlaceholder": "E.g. FUNDADOR",
     "couponApply": "Apply",
     "couponOk": "Code applied: US${off} off.",
     "couponBad": "Invalid or sold-out code.",
-    "couponOnlyLifetime": "The code only works on the Lifetime License."
+    "couponOnlyLifetime": "The code only works on the Lifetime License.",
+    "clientsOnly": "Clients only"
   }
 }

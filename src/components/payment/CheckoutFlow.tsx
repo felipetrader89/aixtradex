@@ -93,7 +93,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
   const credit = order?.key === orderKey ? order.credit : null;
   const recharge = order?.key === orderKey && order.recharge;
   // Com crédito de passe de teste, o valor certo é o que o servidor calculou.
-  const finalPrice = order?.key === orderKey && (credit || founderOn) ? `$${Number(order.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}` : listPrice;
+  const finalPrice = order?.key === orderKey ? `$${Number(order.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}` : listPrice;
 
   // Pagamento automático (Binance): confere o pedido a cada 8s enquanto o cliente está na tela de pagamento.
   useEffect(() => {

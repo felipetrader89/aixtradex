@@ -153,7 +153,7 @@ export async function createOrder(input: {
     if (own) licenseId = own.id;
   }
   // Oferta de fundador (compra nova de Mensal/Vitalícia): vale o menor preço entre o de fundador e o normal com desconto de corretora.
-  const founder = await founderPrice(input.plan, price, input.coupon, Boolean(licenseId));
+  const founder = await founderPrice(input.plan, price, input.coupon, Boolean(licenseId), user.id);
   if (founder) price = founder.price;
   if (!trial && !licenseId) {
     credit = Math.min(await passCredit(user.id), Math.floor(price * PASS_CREDIT_MAX_SHARE));

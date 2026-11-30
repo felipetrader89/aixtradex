@@ -1,9 +1,10 @@
 import "server-only";
-import { and, eq, gte, or, sql } from "drizzle-orm";
+import { and, eq, gt, gte, isNull, or, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSetting } from "@/lib/config";
 
-// Oferta de fundador do lançamento (decidida pelo Alesson em 2026-11-29):
+// Oferta de lançamento (no código: "founder"; decidida pelo Alesson em 2026-11-29, renomeada pra "Oferta de lançamento" em 2026-11-30):
+//  • 2026-11-30: pré-lançamento só pros clientes ativos (audience "clients") até o lançamento de quarta; depois "public";
 //  • Vitalícia US$299 (de US$997) e Mensal US$69 no primeiro mês (renovação volta ao preço normal);
 //  • 50 vagas, de segunda 30/11 00:00 até quarta 02/12 23:59 (Brasília), o que acabar primeiro;
 //  • cupom FUNDADOR: mais US$50 na Vitalícia (299 → 249), só os 20 primeiros;
@@ -20,6 +21,7 @@ export type FounderConfig = {
   coupon: string;
   couponOff: number;
   couponUses: number;
+  audience: "clients" | "public";
 };
 
 export const FOUNDER_DEFAULT: FounderConfig = {
@@ -32,6 +34,7 @@ export const FOUNDER_DEFAULT: FounderConfig = {
   coupon: "FUNDADOR",
   couponOff: 50,
   couponUses: 20,
+  audience: "clients",
 };
 
 export type FounderState = {
@@ -45,6 +48,7 @@ export type FounderState = {
   lifetime: number;
   couponOff: number;
   couponLeft: number;
+  clientsOnly: boolean;
 };
 
 export async function founderConfig(): Promise<FounderConfig> {
@@ -60,8 +64,27 @@ async function countOrders(where: ReturnType<typeof and>) {
   return row?.n ?? 0;
 }
 
-export async function founderState(now = Date.now()): Promise<FounderState> {
+// Cliente ativo = tem alguma licença ativa e dentro da validade (vitalícia, mensal ou passe).
+export async function isActiveClient(userId: string | null | undefined) {
+  if (!userId) return false;
+  const [row] = await db()
+    .select({ id: schema.licenses.id })
+    .from(schema.licenses)
+    .where(
+      and(
+        eq(schema.licenses.userId, userId),
+        eq(schema.licenses.status, "active"),
+        or(isNull(schema.licenses.expiresAt), gt(schema.licenses.expiresAt, new Date()))
+      )
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
+// viewer: quem está vendo (id do usuário logado). No pré-lançamento só cliente ativo vê a oferta; pros outros ela não existe.
+export async function founderState(now = Date.now(), viewer?: string | null): Promise<FounderState> {
   const c = await founderConfig();
+  const allowed = c.audience === "public" || (await isActiveClient(viewer));
   const start = new Date(c.startsAt).getTime();
   const end = new Date(c.endsAt).getTime();
   const [used, couponUsed] = c.enabled
@@ -72,8 +95,8 @@ export async function founderState(now = Date.now()): Promise<FounderState> {
     : [0, 0];
   const seatsLeft = Math.max(0, c.seats - used);
   return {
-    active: c.enabled && now >= start && now < end && seatsLeft > 0,
-    upcoming: c.enabled && now < start,
+    active: allowed && c.enabled && now >= start && now < end && seatsLeft > 0,
+    upcoming: allowed && c.enabled && now < start,
     startsAt: c.startsAt,
     endsAt: c.endsAt,
     seats: c.seats,
@@ -82,13 +105,14 @@ export async function founderState(now = Date.now()): Promise<FounderState> {
     lifetime: c.lifetime,
     couponOff: c.couponOff,
     couponLeft: Math.max(0, c.couponUses - couponUsed),
+    clientsOnly: c.audience === "clients",
   };
 }
 
 // Preço de fundador de uma compra nova (não vale pra renovação nem passe). null = sem oferta agora.
-export async function founderPrice(plan: "monthly" | "lifetime" | "trial", regular: number, coupon: string | null | undefined, renewal: boolean) {
+export async function founderPrice(plan: "monthly" | "lifetime" | "trial", regular: number, coupon: string | null | undefined, renewal: boolean, userId: string) {
   if (plan === "trial" || renewal) return null;
-  const s = await founderState();
+  const s = await founderState(Date.now(), userId);
   if (!s.active) return null;
   const c = await founderConfig();
   const promo = Math.min(regular, plan === "lifetime" ? s.lifetime : s.monthly);

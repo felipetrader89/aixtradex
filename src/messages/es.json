@@ -2496,21 +2496,22 @@
     }
   },
   "Founder": {
-    "banner": "Oferta de fundador: Vitalicia por {lifetime} (antes US$997) y Mensual por {monthly} el 1.er mes",
-    "bannerShort": "Fundador: Vitalicia por {lifetime}",
+    "banner": "Oferta de lanzamiento: Vitalicia por {lifetime} (antes US$997) y Mensual por {monthly} el 1.er mes",
+    "bannerShort": "Lanzamiento: Vitalicia por {lifetime}",
     "endsIn": "Termina en",
     "startsIn": "Empieza en",
     "seatsLeft": "{n} cupos",
     "cta": "Quiero la mía",
-    "badge": "Precio de fundador",
-    "badgeMonthly": "Fundador · 1.er mes",
-    "checkoutNote": "Precio de fundador aplicado. No se suma al descuento del bróker: siempre vale el mayor.",
+    "badge": "Precio de lanzamiento",
+    "badgeMonthly": "Lanzamiento · 1.er mes",
+    "checkoutNote": "Precio de lanzamiento aplicado. No se suma al descuento del bróker: siempre vale el mayor.",
     "monthlyNote": "El 1.er mes. La renovación vuelve a US$99/mes.",
     "couponLabel": "Cupón de descuento",
     "couponPlaceholder": "Ej.: FUNDADOR",
     "couponApply": "Aplicar",
     "couponOk": "Cupón aplicado: US${off} menos.",
     "couponBad": "Cupón inválido o agotado.",
-    "couponOnlyLifetime": "El cupón solo vale en la Licencia Vitalicia."
+    "couponOnlyLifetime": "El cupón solo vale en la Licencia Vitalicia.",
+    "clientsOnly": "Solo clientes"
   }
 }

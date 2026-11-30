@@ -14,6 +14,7 @@ export type Founder = {
   lifetime: number;
   couponOff: number;
   couponLeft: number;
+  clientsOnly: boolean;
 };
 
 let shared: Promise<Founder | null> | null = null;

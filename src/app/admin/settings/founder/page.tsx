@@ -9,7 +9,7 @@ const toBr = (iso: string) => new Date(new Date(iso).getTime() - 3 * 3600_000).t
 const showBr = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }).format(new Date(iso));
 
-// Oferta de fundador do lançamento: preço promocional com contagem regressiva, vagas limitadas e cupom.
+// Oferta de lançamento: preço promocional com contagem regressiva, vagas limitadas e cupom (pré-lançamento só pra clientes ativos).
 export default async function FounderSettings({ searchParams }: Props) {
   const { msg, err } = await searchParams;
   const [c, s] = await Promise.all([founderConfig(), founderState()]);
@@ -22,6 +22,7 @@ export default async function FounderSettings({ searchParams }: Props) {
           <InfoRow label="Oferta">
             {s.active ? <Badge tone="ok">Valendo</Badge> : s.upcoming ? <Badge tone="warn">Ainda não começou</Badge> : <Badge tone="bad">Fora do ar</Badge>}
           </InfoRow>
+          <InfoRow label="Quem vê">{c.audience === "clients" ? "Só clientes ativos (pré-lançamento)" : "Todo mundo"}</InfoRow>
           <InfoRow label="Começa">{showBr(c.startsAt)}</InfoRow>
           <InfoRow label="Termina">{showBr(c.endsAt)}</InfoRow>
           <InfoRow label="Vagas">
@@ -43,6 +44,15 @@ export default async function FounderSettings({ searchParams }: Props) {
               <input type="checkbox" name="enabled" defaultChecked={c.enabled} className="h-4 w-4 accent-[#33d6a0]" />
               Oferta ligada
             </label>
+            <div className="sm:col-span-2">
+              <label className={adminLabel} htmlFor="audience">
+                Quem vê a oferta
+              </label>
+              <select id="audience" name="audience" defaultValue={c.audience} className={`${adminInput} w-full`}>
+                <option value="clients">Só clientes com licença ativa, logados (pré-lançamento)</option>
+                <option value="public">Todo mundo (lançamento)</option>
+              </select>
+            </div>
             <div>
               <label className={adminLabel} htmlFor="startsAt">
                 Começa (horário de Brasília)
@@ -57,13 +67,13 @@ export default async function FounderSettings({ searchParams }: Props) {
             </div>
             <div>
               <label className={adminLabel} htmlFor="lifetime">
-                Vitalícia de fundador (US$)
+                Vitalícia no lançamento (US$)
               </label>
               <input id="lifetime" name="lifetime" type="number" min={1} max={2000} required defaultValue={c.lifetime} className={`${adminInput} w-full`} />
             </div>
             <div>
               <label className={adminLabel} htmlFor="monthly">
-                Mensal de fundador, 1º mês (US$)
+                Mensal no lançamento, 1º mês (US$)
               </label>
               <input id="monthly" name="monthly" type="number" min={1} max={500} required defaultValue={c.monthly} className={`${adminInput} w-full`} />
             </div>

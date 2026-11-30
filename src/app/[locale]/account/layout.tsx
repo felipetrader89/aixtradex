@@ -15,6 +15,7 @@ import { hasLogo } from "@/lib/logo";
 import { siteConfig } from "@/lib/site-config";
 import { ClientBell } from "@/components/account/ClientBell";
 import { InstallApp, InstallButton } from "@/components/pwa/InstallApp";
+import { FounderBanner } from "@/components/founder/FounderBanner";
 
 // Área do cliente: painel com menu (esquerda, direita ou topo - o cliente escolhe).
 export default async function AccountLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
@@ -71,6 +72,7 @@ export default async function AccountLayout({ children, params }: { children: Re
 
   return (
     <>
+    <FounderBanner />
     <PanelShell
       actions={selected ? <ClientBell key={selected} login={selected} homeHref={base} roomHref={`${base}/room`} /> : undefined}
       brand={

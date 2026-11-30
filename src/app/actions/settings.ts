@@ -372,7 +372,7 @@ export async function removeAiKeyAction() {
   back("ai", "Chave removida. Lembre de apagar a chave também no console da Anthropic, se não for mais usar.");
 }
 
-//=== Oferta de fundador ===============================================================================================
+//=== Oferta de lançamento ===============================================================================================
 
 export async function saveFounderAction(form: FormData) {
   const admin = await requireAdmin();
@@ -391,6 +391,7 @@ export async function saveFounderAction(form: FormData) {
     coupon: field(form, "coupon").toUpperCase(),
     couponOff: num("couponOff"),
     couponUses: num("couponUses"),
+    audience: field(form, "audience") === "public" ? ("public" as const) : ("clients" as const),
   };
   if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || endsAt <= startsAt) back("founder", "Confira as datas: o fim tem que ser depois do começo.", true);
   if (![value.seats, value.monthly, value.lifetime].every((n) => Number.isFinite(n) && n > 0)) back("founder", "Vagas e preços precisam ser maiores que zero.", true);
@@ -399,7 +400,7 @@ export async function saveFounderAction(form: FormData) {
   await logEvent(
     admin.email,
     "founder.save",
-    `Oferta de fundador ${value.enabled ? "ligada" : "desligada"}: Vitalícia $${value.lifetime}, Mensal $${value.monthly}, ${value.seats} vagas, cupom ${value.coupon} -$${value.couponOff} (${value.couponUses} usos)`
+    `Oferta de lançamento ${value.enabled ? "ligada" : "desligada"} (${value.audience === "public" ? "todo mundo" : "só clientes ativos"}): Vitalícia $${value.lifetime}, Mensal $${value.monthly}, ${value.seats} vagas, cupom ${value.coupon} -$${value.couponOff} (${value.couponUses} usos)`
   );
-  back("founder", "Oferta de fundador salva.");
+  back("founder", "Oferta de lançamento salva.");
 }
