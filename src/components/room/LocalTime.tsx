@@ -23,3 +23,20 @@ export function LocalRange({ from, to, now }: { from: number; to: number; now: n
     </span>
   );
 }
+
+// Uma hora "14:30" (com o dia na frente quando não é hoje) no fuso do aparelho; no servidor sai em UTC.
+export function LocalClock({ iso, now }: { iso: string; now: number }) {
+  const locale = useLocale();
+  const local = useSyncExternalStore(noop, () => true, () => false);
+  const zone = local ? undefined : "UTC";
+  const at = new Date(iso).getTime();
+  const hm = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: zone });
+  const dm = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", timeZone: zone });
+  return (
+    <span className="tabular-nums">
+      {dm.format(at) !== dm.format(now) && `${dm.format(at)} `}
+      {hm.format(at)}
+      {!local && " UTC"}
+    </span>
+  );
+}

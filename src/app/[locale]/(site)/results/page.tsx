@@ -5,6 +5,7 @@ import { ResultsTabs } from "@/components/results/ResultsTabs";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { VerifiedSoon } from "@/components/sections/VerifiedSoon";
 import { RiskNotice } from "@/components/sections/RiskNotice";
+import { LiveWins } from "@/components/sections/LiveWins";
 import { GlowCard } from "@/components/brand/GlowCard";
 import { IconTelegram } from "@/components/brand/icons";
 import { Button } from "@/components/ui/Button";
@@ -31,6 +32,9 @@ export default async function ResultsPage({ params }: Props) {
       <PageHeader eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
 
       <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16">
+        <div className="mb-14">
+          <LiveWins compact />
+        </div>
         <div className="mb-12 grid grid-cols-1 gap-5 lg:grid-cols-2">
           <GlowCard>
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">

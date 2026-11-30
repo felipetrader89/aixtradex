@@ -267,6 +267,21 @@
       "assistantText": "Plan active · new analysis every weekday",
       "bias": "Senior trader",
       "biasValue": "both sides"
+    },
+    "live": {
+      "eyebrow": "Live",
+      "title": "Robot wins, the moment they happen",
+      "intro": "Every trade Ai X PULSE RS closes in profit, on the accounts running the robot, shows up here within seconds.",
+      "count": "wins in the last 24 h",
+      "note": "We only show trades closed in profit, from demo and real accounts, with no name or account number. Losses happen too: the full results are on the Results page and in the Telegram group.",
+      "cta": "See the full results",
+      "buy": "Buy",
+      "sell": "Sell",
+      "demo": "Demo account",
+      "real": "Real account",
+      "lot": "lot {lots}",
+      "empty": "Waiting for the next win. The currency market closes on weekends.",
+      "now": "now"
     }
   },
   "Products": {
@@ -2184,10 +2199,10 @@
       "items": {
         "calculators": "Lot size, simple interest, compound interest and loss recovery.",
         "sessions": "See which markets are open right now, in your time zone.",
-        "quotes": "Reference prices for gold and the major pairs.",
+        "quotes": "Broker prices for gold, Bitcoin, currencies and indices, with the AI reading.",
         "calendar": "Economic releases that move the market.",
         "analysis": "Each pair's bias for the day, written by AI.",
-        "news": "Today's headlines, linked to the source."
+        "news": "What is moving each asset, summarized by AI, plus the day's headlines."
       }
     },
     "cta": {
@@ -2382,17 +2397,85 @@
       "loading": "Loading your local time..."
     },
     "quotes": {
-      "metaTitle": "Gold & Forex Quotes",
-      "metaDescription": "Reference prices for gold (XAU/USD) and the major currency pairs, updated every 15 minutes.",
-      "eyebrow": "Reference",
+      "metaTitle": "Gold, Bitcoin and Forex Quotes",
+      "metaDescription": "Gold, Bitcoin, currency and index quotes straight from the broker, with the day's change, 24 h range and the AI senior trader's reading.",
+      "eyebrow": "Market",
       "title": "Quotes",
-      "intro": "Reference prices for gold and the major currency pairs.",
+      "intro": "Broker prices for gold, Bitcoin, major currencies and indices, with the day's change and the AI reading.",
       "updated": "Updated at {time}",
-      "delay": "Reference prices, delayed by up to 15 minutes. Don't use them to open or close trades: always check your platform.",
-      "sources": "Sources: gold-api.com (gold) and Twelve Data (currencies).",
+      "delay": "Broker price from the accounts running Ai X PULSE RS, updated every 15 minutes. Don't use it to open or close trades: always check your platform.",
+      "sources": "Source: brokers of the accounts running the robot (Exness and FP Markets). Reading: AI senior trader.",
       "empty": "Quotes are unavailable right now. Please try again in a few minutes.",
       "loading": "Loading quotes...",
       "gold": "Gold"
+    },
+    "market": {
+      "cls": {
+        "metal": "Metals",
+        "crypto": "Crypto",
+        "fx": "Currencies",
+        "index": "Indices",
+        "other": "Others"
+      },
+      "bias": {
+        "buy": "Buy",
+        "sell": "Sell",
+        "both": "Both sides",
+        "none": "Stay out"
+      },
+      "regime": {
+        "trend_up": "Uptrend",
+        "trend_down": "Downtrend",
+        "range": "Sideways",
+        "volatile": "Volatile"
+      },
+      "ai": "AI",
+      "range24": "24 h range",
+      "rsi": "RSI 1 h",
+      "closed": "Market closed",
+      "updated": "Price at <time></time>",
+      "supports": "Supports",
+      "resistances": "Resistances",
+      "invalidBuy": "The buy idea loses strength below {price}.",
+      "invalidSell": "The sell idea loses strength above {price}.",
+      "readAt": "Read at <time></time>",
+      "confidence": "Confidence",
+      "seeAnalysis": "See analysis",
+      "noBias": "No AI reading right now",
+      "empty": "No data right now. Check back in a few minutes.",
+      "all": "All"
+    },
+    "analysis": {
+      "metaTitle": "AI Daily Analysis: Gold, Bitcoin and Forex",
+      "metaDescription": "Today's bias for gold, Bitcoin, currencies and indices, written by an AI acting as a senior trader, with supports, resistances and invalidation level.",
+      "eyebrow": "AI senior trader",
+      "title": "Daily analysis",
+      "intro": "The same reading Ai X PULSE RS uses before every entry: an AI senior trader reads each asset's chart and states the bias for the next hours.",
+      "howTitle": "How the reading is made",
+      "howBody": "Every 15 minutes the robots send a market summary: daily, 4 h, 1 h and 15 min candles, moving averages, RSI, ADX and ATR. The AI reads it together with the economic calendar and the day's news, and renews the bias when it expires or when the market goes against it.",
+      "disclaimer": "Automatic reading made by AI for the robot itself. It's not investment advice or a signal to copy: the market can do the opposite."
+    },
+    "news": {
+      "metaTitle": "Market News: Gold, Bitcoin and Forex Today",
+      "metaDescription": "What is moving gold, Bitcoin, currencies and indices today, summarized by AI, plus the day's headlines with a link to the source.",
+      "eyebrow": "Today",
+      "title": "Market news",
+      "intro": "What is moving each asset right now, summarized by AI, plus the day's headlines with a link to the source.",
+      "aiTitle": "AI summary by asset",
+      "aiNote": "Before deciding the robot's bias, the AI searches the web for each asset's news from the last 24 h. It's an automatic summary and may contain mistakes: check the source before acting.",
+      "headlines": "Today's headlines",
+      "source": "Headlines provided by TradingView.",
+      "empty": "No news summary in the last few hours.",
+      "readAt": "Searched at <time></time>"
+    },
+    "calendar": {
+      "metaTitle": "Live Forex Economic Calendar",
+      "metaDescription": "The economic events that move gold and forex, in your time zone: impact, forecast and previous result.",
+      "eyebrow": "Schedule",
+      "title": "Economic calendar",
+      "intro": "The data and decisions that move gold and currencies, in your time zone.",
+      "tip": "Ai X PULSE RS has a news filter: it pauses entries before and after high-impact events.",
+      "source": "Calendar provided by TradingView."
     }
   }
 }

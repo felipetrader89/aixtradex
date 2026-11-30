@@ -12,7 +12,8 @@ const CAL_TTL = 3600_000;
 const NEWS_TTL = 30 * 60_000;
 
 type CalEvent = { title: string; country: string; date: string; impact: string; forecast?: string; previous?: string };
-type NewsCache = { cal?: { at: number; list: CalEvent[] }; news: Map<string, { at: number; text: string }> };
+export type NewsText = { pt: string; en: string | null; es: string | null };
+type NewsCache = { cal?: { at: number; list: CalEvent[] }; news: Map<string, { at: number; text: NewsText }> };
 const g = globalThis as { __aixNewsCache?: NewsCache };
 const cache: NewsCache = (g.__aixNewsCache ??= { news: new Map() });
 
@@ -77,14 +78,48 @@ const ASSET_NAME: Record<string, string> = {
 };
 const assetName = (s: string) => ASSET_NAME[s] ?? (/^[A-Z]{6}$/.test(s) ? `${s.slice(0, 3)}/${s.slice(3)}` : s);
 
-// Notícias quentes das últimas 24 h do ativo (busca na web feita pela IA). null = não deu pra buscar.
-export async function hotNews(apiKey: string, symbol: string): Promise<string | null> {
+// "[PT] ... [EN] ... [ES] ..." → um texto por idioma (sem os marcadores, tudo vira o português).
+function splitLangs(text: string): NewsText {
+  const part = (tag: string) => {
+    const m = new RegExp(String.raw`\[${tag}\]\s*([\s\S]*?)(?=\[(?:PT|EN|ES)\]|$)`).exec(text);
+    return m ? m[1].trim().slice(0, 1500) : null;
+  };
+  const pt = part("PT");
+  return pt ? { pt, en: part("EN"), es: part("ES") } : { pt: text.slice(0, 1500), en: null, es: null };
+}
+
+// No máximo 2 buscas ao mesmo tempo (2026-11-29: com 9 ativos lidos juntos, ~40% das buscas voltavam "limite atingido").
+const GATE = ((globalThis as { __aixNewsGate?: { running: number; queue: (() => void)[] } }).__aixNewsGate ??= { running: 0, queue: [] });
+async function gated<T>(fn: () => Promise<T>): Promise<T> {
+  if (GATE.running >= 2) await new Promise<void>((resolve) => GATE.queue.push(resolve));
+  GATE.running++;
+  try {
+    return await fn();
+  } finally {
+    GATE.running--;
+    GATE.queue.shift()?.();
+  }
+}
+
+const FAILED = "BUSCA_FALHOU";
+
+// Notícias quentes das últimas 24 h do ativo (busca na web feita pela IA), em pt/en/es (2026-11-29: o português vai pro trader sênior,
+// os três aparecem na página pública de Notícias). null = não deu pra buscar (aí não guarda e tenta de novo na próxima leitura).
+export async function hotNews(apiKey: string, symbol: string): Promise<NewsText | null> {
+  const hit = cache.news.get(symbol);
+  if (hit && Date.now() - hit.at < NEWS_TTL) return hit.text;
+  return gated(() => searchNews(apiKey, symbol));
+}
+
+async function searchNews(apiKey: string, symbol: string): Promise<NewsText | null> {
   const hit = cache.news.get(symbol);
   if (hit && Date.now() - hit.at < NEWS_TTL) return hit.text;
   const client = new Anthropic({ apiKey, timeout: 120_000, maxRetries: 1 });
   const ask = `Agora é ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC. Busque na web as notícias das últimas 24 horas que estão movendo ${assetName(symbol)} AGORA (bancos centrais, dados econômicos, geopolítica, fluxo, ETFs, liquidações, declarações, eventos do próprio ativo).
-Responda em português, no máximo 6 linhas, uma notícia por linha: hora aproximada em UTC, o fato em poucas palavras e o efeito provável no preço (alta, baixa ou volatilidade). Só fatos que você encontrou na busca, sem opinião. Se não houver nada relevante, responda apenas: sem notícia relevante.`;
+No máximo 6 linhas, uma notícia por linha: hora aproximada em UTC, o fato em poucas palavras e o efeito provável no preço (alta, baixa ou volatilidade). Só fatos que você encontrou na busca, sem opinião, sem frase de introdução, sem links e sem citar a fonte no meio do texto. Se a busca funcionou e não há nada relevante, a linha é só: sem notícia relevante. Se a busca falhou e você não encontrou nada, responda só: ${FAILED}
+Escreva o mesmo conteúdo três vezes, nesta ordem e com estes marcadores sozinhos na linha: [PT] em português do Brasil, [EN] em inglês, [ES] em espanhol. Nada antes do [PT].`;
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: ask }];
+  let found = 0;
   try {
     for (let round = 0; round < 3; round++) {
       const response = await client.beta.messages.create({
@@ -93,9 +128,11 @@ Responda em português, no máximo 6 linhas, uma notícia por linha: hora aproxi
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         output_config: { effort: "low" },
-        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 3 }],
+        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 4 }],
         messages,
       });
+      // buscas que trouxeram resultado (as que voltaram erro, como limite de uso, não contam)
+      for (const b of response.content) if (b.type === "web_search_tool_result" && Array.isArray(b.content) && b.content.length) found++;
       if (response.stop_reason === "pause_turn") {
         // a busca ainda estava rodando: manda de volta e o servidor continua de onde parou
         messages.push({ role: "assistant", content: response.content });
@@ -106,11 +143,14 @@ Responda em português, no máximo 6 linhas, uma notícia por linha: hora aproxi
         .filter((b) => b.type === "text")
         .map((b) => (b as { text: string }).text)
         .join("")
-        .trim()
-        .slice(0, 1500);
-      if (!text) return null;
-      cache.news.set(symbol, { at: Date.now(), text });
-      return text;
+        .trim();
+      if (!text || text.includes(FAILED) || !found) {
+        console.warn("hot news: busca sem resultado", symbol);
+        return null;
+      }
+      const out = splitLangs(text);
+      cache.news.set(symbol, { at: Date.now(), text: out });
+      return out;
     }
   } catch (error) {
     console.error("hot news failed", symbol, error);

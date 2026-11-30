@@ -558,3 +558,12 @@ export const pushSubscriptions = pgTable(
   },
   (t) => [index("push_subscriptions_user_idx").on(t.userId)]
 );
+
+// 2026-11-29: último resumo de mercado de cada ativo que os robôs mandam (a cada 15 min, v7.9.2+).
+// Alimenta as páginas públicas de Cotações e Análise do dia (preço, variação, faixa de 24 h, minigráfico). Uma linha por ativo.
+export const marketSnapshots = pgTable("market_snapshots", {
+  symbol: text("symbol").primaryKey(),
+  text: text("text").notNull(),
+  sourceLogin: text("source_login"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

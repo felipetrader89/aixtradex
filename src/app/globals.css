@@ -683,3 +683,14 @@ html.panel-scroll.near-bar {
   .app-splash-piece, .app-splash-shine, .app-splash-name > span, .hero-brand-name > span, .app-splash-tag, .app-splash-bar::after { animation: none; }
   .celebrate-spark, .celebrate-coin { display: none; }
 }
+
+/* Vitórias ao vivo: a operação nova entra no topo, desce e brilha em verde (2026-11-29). */
+@keyframes win-in {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.98); box-shadow: 0 0 0 0 rgba(51, 214, 160, 0); }
+  35% { opacity: 1; transform: none; box-shadow: 0 0 0 1px rgba(51, 214, 160, 0.7), 0 0 28px rgba(51, 214, 160, 0.35); }
+  100% { box-shadow: 0 0 0 1px rgba(51, 214, 160, 0), 0 0 0 rgba(51, 214, 160, 0); }
+}
+.win-in { animation: win-in 2.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .win-in { animation: none; }
+}

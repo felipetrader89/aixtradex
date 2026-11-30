@@ -267,6 +267,21 @@
       "assistantText": "Plano ativo · nova análise todo dia útil",
       "bias": "Trader sênior",
       "biasValue": "os dois lados"
+    },
+    "live": {
+      "eyebrow": "Ao vivo",
+      "title": "Vitórias do robô, na hora em que acontecem",
+      "intro": "Cada operação que o Ai X PULSE RS fecha no lucro, nas contas que rodam o robô, aparece aqui em segundos.",
+      "count": "vitórias nas últimas 24 h",
+      "note": "Mostramos só as operações fechadas no lucro, de contas demo e reais, sem nome nem número da conta. Perdas também acontecem: o resultado completo fica em Resultados e no grupo do Telegram.",
+      "cta": "Ver os resultados completos",
+      "buy": "Compra",
+      "sell": "Venda",
+      "demo": "Conta demo",
+      "real": "Conta real",
+      "lot": "lote {lots}",
+      "empty": "Aguardando a próxima vitória. O mercado de moedas fecha no fim de semana.",
+      "now": "agora"
     }
   },
   "Products": {
@@ -2184,10 +2199,10 @@
       "items": {
         "calculators": "Lote, juros simples, juros compostos e recuperação de perda.",
         "sessions": "Veja quais mercados estão abertos agora, no seu horário.",
-        "quotes": "Preço de referência do ouro e dos principais pares.",
+        "quotes": "Preço da corretora do ouro, Bitcoin, moedas e índices, com a leitura da IA.",
         "calendar": "Notícias econômicas que mexem com o mercado.",
         "analysis": "O viés do dia de cada par, escrito por IA.",
-        "news": "As manchetes do dia com link pra fonte."
+        "news": "O que está mexendo com cada ativo, resumido pela IA, e as manchetes do dia."
       }
     },
     "cta": {
@@ -2382,17 +2397,85 @@
       "loading": "Carregando o seu horário..."
     },
     "quotes": {
-      "metaTitle": "Cotações do Ouro e Forex",
-      "metaDescription": "Preço de referência do ouro (XAU/USD) e dos principais pares de moedas, atualizado a cada 15 minutos.",
-      "eyebrow": "Referência",
+      "metaTitle": "Cotações do Ouro, Bitcoin e Forex",
+      "metaDescription": "Cotações do ouro, Bitcoin, moedas e índices direto da corretora, com variação do dia, faixa de 24 h e a leitura do trader sênior IA.",
+      "eyebrow": "Mercado",
       "title": "Cotações",
-      "intro": "Preço de referência do ouro e dos principais pares de moedas.",
+      "intro": "Preço da corretora do ouro, Bitcoin, principais moedas e índices, com a variação do dia e a leitura da IA.",
       "updated": "Atualizado às {time}",
-      "delay": "Cotações de referência, com atraso de até 15 minutos. Não use pra abrir ou fechar operações: confira sempre na sua plataforma.",
-      "sources": "Fontes: gold-api.com (ouro) e Twelve Data (moedas).",
+      "delay": "Preço da corretora das contas que rodam o Ai X PULSE RS, atualizado a cada 15 minutos. Não use pra abrir ou fechar operações: confira sempre na sua plataforma.",
+      "sources": "Fonte: corretoras das contas que rodam o robô (Exness e FP Markets). Leitura: trader sênior IA.",
       "empty": "Cotações indisponíveis no momento. Tente de novo em alguns minutos.",
       "loading": "Carregando cotações...",
       "gold": "Ouro"
+    },
+    "market": {
+      "cls": {
+        "metal": "Metais",
+        "crypto": "Cripto",
+        "fx": "Moedas",
+        "index": "Índices",
+        "other": "Outros"
+      },
+      "bias": {
+        "buy": "Compra",
+        "sell": "Venda",
+        "both": "Os dois lados",
+        "none": "Ficar de fora"
+      },
+      "regime": {
+        "trend_up": "Tendência de alta",
+        "trend_down": "Tendência de baixa",
+        "range": "Lateral",
+        "volatile": "Volátil"
+      },
+      "ai": "IA",
+      "range24": "Faixa de 24 h",
+      "rsi": "RSI 1 h",
+      "closed": "Mercado fechado",
+      "updated": "Preço das <time></time>",
+      "supports": "Suportes",
+      "resistances": "Resistências",
+      "invalidBuy": "A ideia de compra perde força abaixo de {price}.",
+      "invalidSell": "A ideia de venda perde força acima de {price}.",
+      "readAt": "Lido às <time></time>",
+      "confidence": "Confiança",
+      "seeAnalysis": "Ver análise",
+      "noBias": "Sem leitura da IA agora",
+      "empty": "Sem dados no momento. Volte em alguns minutos.",
+      "all": "Todos"
+    },
+    "analysis": {
+      "metaTitle": "Análise do Dia com IA: Ouro, Bitcoin e Forex",
+      "metaDescription": "O viés do dia do ouro, Bitcoin, moedas e índices, escrito por IA no papel de um trader sênior, com suportes, resistências e ponto de invalidação.",
+      "eyebrow": "Trader sênior IA",
+      "title": "Análise do dia",
+      "intro": "A mesma leitura que o Ai X PULSE RS usa antes de cada entrada: um trader sênior IA lê o gráfico de cada ativo e diz o viés das próximas horas.",
+      "howTitle": "Como a leitura é feita",
+      "howBody": "A cada 15 minutos os robôs mandam o resumo do mercado: velas de 1 dia, 4 h, 1 h e 15 min, médias, RSI, ADX e ATR. A IA lê junto com o calendário econômico e as notícias do dia, e renova o viés quando ele vence ou quando o mercado contraria a leitura.",
+      "disclaimer": "Leitura automática feita por IA pro próprio robô. Não é recomendação de investimento nem sinal pra copiar: o mercado pode fazer o contrário."
+    },
+    "news": {
+      "metaTitle": "Notícias do Mercado: Ouro, Bitcoin e Forex Hoje",
+      "metaDescription": "O que está mexendo com o ouro, o Bitcoin, as moedas e os índices hoje, resumido por IA, e as manchetes do dia com link pra fonte.",
+      "eyebrow": "Hoje",
+      "title": "Notícias do mercado",
+      "intro": "O que está mexendo com cada ativo agora, resumido pela IA, e as manchetes do dia com link pra fonte.",
+      "aiTitle": "Resumo da IA por ativo",
+      "aiNote": "Antes de decidir o viés do robô, a IA busca na web as notícias das últimas 24 h de cada ativo. É um resumo automático e pode conter erros: confira na fonte antes de agir.",
+      "headlines": "Manchetes do dia",
+      "source": "Manchetes fornecidas pela TradingView.",
+      "empty": "Nenhum resumo de notícias nas últimas horas.",
+      "readAt": "Buscado às <time></time>"
+    },
+    "calendar": {
+      "metaTitle": "Calendário Econômico Forex ao Vivo",
+      "metaDescription": "Os eventos econômicos que mexem com o ouro e o forex, no seu horário: impacto, previsão e resultado anterior.",
+      "eyebrow": "Agenda",
+      "title": "Calendário econômico",
+      "intro": "Os dados e as decisões que mexem com o ouro e as moedas, no seu horário.",
+      "tip": "O Ai X PULSE RS tem filtro de notícias: pausa as entradas antes e depois dos eventos de impacto alto.",
+      "source": "Calendário fornecido pela TradingView."
     }
   }
 }

@@ -1,15 +1,18 @@
 // Ferramentas públicas pro trader. href = null → ainda não existe (aparece como "em breve", sem link).
-// Calendário econômico: o feed do ForexFactory/faireconomy proíbe republicar (forexfactory.com/notices), então fica "em breve".
-export const TOOLS = [
+// Calendário econômico: o feed do ForexFactory/faireconomy proíbe republicar (forexfactory.com/notices) - desde 2026-11-29 a página usa
+// o widget gratuito da TradingView. Análise do dia e Notícias saem do trader sênior IA (src/lib/market-public.ts).
+const TOOL_LIST = [
   { key: "calculators", href: "/tools/calculators" },
   { key: "sessions", href: "/tools/market-sessions" },
   { key: "quotes", href: "/tools/quotes" },
-  { key: "calendar", href: null },
-  { key: "analysis", href: null },
-  { key: "news", href: null },
+  { key: "calendar", href: "/tools/economic-calendar" },
+  { key: "analysis", href: "/tools/ai-analysis" },
+  { key: "news", href: "/tools/market-news" },
 ] as const;
 
-export type ToolKey = (typeof TOOLS)[number]["key"];
+export type ToolKey = (typeof TOOL_LIST)[number]["key"];
+// href null = "em breve" (aparece sem link)
+export const TOOLS: readonly { key: ToolKey; href: string | null }[] = TOOL_LIST;
 export const LIVE_TOOL_PATHS = TOOLS.flatMap((t) => (t.href ? [t.href] : []));
 
 // Página Calculadoras (desde 2026-11-27): cada calculadora tem a sua página, com abas pra trocar entre elas.

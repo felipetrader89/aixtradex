@@ -108,7 +108,7 @@ export function ClientBell({ roomHref, homeHref, login }: { roomHref: string; ho
       const title = i.net >= 0 ? t("winTitle", { symbol: i.symbol }) : t("lossTitle", { symbol: i.symbol });
       const body = `${money(i)} · ${t("account", { login: i.login })}`;
       navigator.serviceWorker?.ready
-        .then((reg) => reg.showNotification(title, { body, icon: "/app/icon-192.png", badge: "/app/icon-192.png", tag: `trade-${i.id}`, data: { url: roomHref } }))
+        .then((reg) => reg.showNotification(title, { body, icon: "/app/icon-192.png", badge: "/app/icon-192.png", tag: `trades-${i.login}`, renotify: true, data: { url: roomHref } } as NotificationOptions))
         .catch(() => {});
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

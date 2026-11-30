@@ -122,6 +122,13 @@ async function alertsToday(symbol: string) {
 // Resumo que chegou de um robô: lê com a IA os ativos cujo viés venceu ou que o mercado contrariou (sem esperar - o robô recebe "OK" na hora).
 export async function handleSnapshot(login: string, body: string) {
   const blocks = parseSnapshot(body);
+  // guarda o resumo mais novo de cada ativo pras páginas públicas (Cotações, Análise do dia)
+  if (blocks.length)
+    await db()
+      .insert(schema.marketSnapshots)
+      .values(blocks.map((b) => ({ symbol: b.symbol, text: b.text.slice(0, 30000), sourceLogin: login, updatedAt: new Date() })))
+      .onConflictDoUpdate({ target: schema.marketSnapshots.symbol, set: { text: sql`excluded.text`, sourceLogin: sql`excluded.source_login`, updatedAt: sql`excluded.updated_at` } })
+      .catch((error) => console.error("market snapshot save failed", error));
   const every = await biasEveryHours();
   if (!blocks.length || every <= 0) return blocks.length;
   const key = await getAiKey();
@@ -200,7 +207,7 @@ async function readBias(apiKey: string, block: Block, login: string, trigger: Bi
       ? `Sua leitura anterior (${last.createdAt.toISOString().slice(0, 16)} UTC): ${last.bias}, confiança ${last.confidence}%. ${String((last.analysis as { pt?: string }).pt ?? "").slice(0, 400)}`
       : "",
     cal ? `Calendário econômico (agora é ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC):\n${cal}` : "",
-    news ? `Notícias quentes das últimas 24 h (busca na web):\n${news}` : "",
+    news ? `Notícias quentes das últimas 24 h (busca na web):\n${news.pt}` : "",
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -237,7 +244,9 @@ async function readBias(apiKey: string, block: Block, login: string, trigger: Bi
         invalidation: Number(r.invalidation) || 0,
         regime: String(r.regime ?? ""),
         trigger: trigger.kind,
-        news: news ? news.slice(0, 1500) : null,
+        news: news ? news.pt : null,
+        newsEn: news?.en ?? null,
+        newsEs: news?.es ?? null,
       },
       snapshot: block.text.slice(0, 20000),
       sourceLogin: login,

@@ -1,12 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MENU_COOKIE, type MenuPosition, type MenuStyle } from "@/lib/panel";
 
 // Estrutura comum dos painéis (cliente e admin): menu na esquerda, na direita ou no topo - cada pessoa escolhe,
 // e a escolha fica num cookie (o servidor já desenha certo, sem piscar). No celular o menu fica sempre no topo.
+
+// Computador (lg) ou celular. Os botões fixos (sininho) só existem num lugar por vez: antes eram montados no topo do celular E no do
+// computador ao mesmo tempo (um escondido pelo CSS), e os dois tocavam som, mostravam o aviso e mandavam notificação (2026-11-29).
+const WIDE = "(min-width: 1024px)";
+const subscribeWide = (cb: () => void) => {
+  const m = window.matchMedia(WIDE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
 
 const ICONS: Record<string, React.ReactNode> = {
   dashboard: <path d="M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4Zm10-16v4h6V4h-6Z" />,
@@ -248,6 +258,7 @@ export function PanelShell({
   }
 
   const side = position !== "top";
+  const wide = useWide();
   return (
     <div className="min-h-screen">
       <div className="panel-bg" aria-hidden />
@@ -256,7 +267,7 @@ export function PanelShell({
         <div className="mb-2 flex items-center justify-between gap-3">
           {brand}
           <div className="flex items-center gap-3">
-            {actions}
+            {!wide && actions}
             {topRight}
           </div>
         </div>
@@ -276,7 +287,7 @@ export function PanelShell({
             {brand}
             <div className="flex shrink-0 items-center gap-4">
               {account}
-              {actions}
+              {wide && actions}
               {topRight}
               <PositionSwitch position={position} onChange={choose} labels={switchLabels} />
             </div>
@@ -313,7 +324,7 @@ export function PanelShell({
             {/* logo na lateral: ocupa a largura que sobra, sem esticar (antes a altura ficava fixa e a largura era espremida) */}
             <div className="mb-8 flex items-center justify-between gap-2 px-3">
               <div className="min-w-0 flex-1 [&_img]:h-auto [&_img]:max-h-14 [&_img]:w-full [&_img]:object-contain [&_img]:object-left">{brand}</div>
-              {actions}
+              {wide && actions}
             </div>
             {menuStyle === "tiles" ? (
               <nav className="panel-scroll-area -mx-2 grid grid-cols-2 gap-1.5 overflow-y-auto px-2">

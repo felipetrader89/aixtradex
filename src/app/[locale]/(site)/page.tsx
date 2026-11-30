@@ -6,6 +6,7 @@ import { withMembers } from "@/lib/telegram";
 import { Hero } from "@/components/sections/Hero";
 import { PanelMockup } from "@/components/sections/PanelMockup";
 import { MarketTicker } from "@/components/sections/MarketTicker";
+import { LiveWins } from "@/components/sections/LiveWins";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { ProfilesSection } from "@/components/sections/ProfilesSection";
 import { StepList, type Step } from "@/components/sections/StepList";
@@ -116,6 +117,11 @@ export default async function HomePage({ params }: Props) {
 
       <section aria-label={t("market.title")}>
         <MarketTicker />
+      </section>
+
+      {/* Vitórias ao vivo: cada operação fechada no lucro, na hora (2026-11-29) */}
+      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 sm:pt-16">
+        <LiveWins />
       </section>
 
       {/* Por que usar: vantagens */}
