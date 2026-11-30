@@ -74,6 +74,11 @@ function chime() {
   });
 }
 
+// Também usado pelo sininho do admin (vitórias e perdas de todas as contas).
+export function playTradeSound(win: boolean) {
+  play(win);
+}
+
 function play(win: boolean) {
   const ctx = getAudio();
   if (!ctx) return;

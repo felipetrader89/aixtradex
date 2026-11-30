@@ -1,16 +1,28 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import Link from "next/link";
+import { ScreenFx } from "@/components/account/ScreenFx";
+import { playTradeSound } from "@/components/account/ClientBell";
 
 // Sininho do admin: avisa (com som) quando cliente se cadastra, entra no portal, faz pedido, paga ou pede acesso.
-// Consulta /api/admin/activity a cada 15 s. O som é gerado no navegador (sem arquivo de áudio) e pode ser desligado.
+// 2026-11-30: também as operações fechadas de TODAS as contas (vitória/perda com o mesmo som e efeito de tela do cliente),
+// abas (Tudo, Vendas, Operações, Clientes), escolha de quais operações avisam (todas, só reais, nenhuma) e, no computador,
+// painel na lateral direita. Consulta /api/admin/activity a cada 15 s. Som e efeitos podem ser desligados.
 
 type Kind = "signup" | "online" | "order" | "paid" | "claim";
 type Item = { id: number; kind: Kind; email: string | null; name: string | null; detail: string | null; createdAt: string };
-type Feed = { unread: number; seen: number; online: { email: string; name: string | null; lastSeenAt: string }[]; items: Item[] };
+type Trade = { id: number; login: string; symbol: string; side: number; lots: number; net: number; currency: string | null; demo: boolean; closeAt: string };
+type Feed = { unread: number; seen: number; online: { email: string; name: string | null; lastSeenAt: string }[]; items: Item[]; trades: Trade[] };
+type TradesMode = "all" | "real" | "off";
+type Tab = "all" | "sales" | "trades" | "clients";
 
 const POLL_MS = 15_000;
 const SOUND_KEY = "aix_admin_sound";
+const FX_KEY = "aix_admin_fx";
+const TRADES_KEY = "aix_admin_trades";
+const TRADE_SEEN_KEY = "aix_admin_trade_seen";
 
 const KIND: Record<Kind, { icon: string; label: string; tone: string }> = {
   paid: { icon: "💰", label: "Pagamento confirmado", tone: "text-brand-accent" },
@@ -19,10 +31,11 @@ const KIND: Record<Kind, { icon: string; label: string; tone: string }> = {
   claim: { icon: "🔑", label: "Pedido de acesso", tone: "text-violet-300" },
   online: { icon: "🟢", label: "Cliente entrou no portal", tone: "text-brand-ink" },
 };
+const SALES: Kind[] = ["paid", "order", "claim"];
+const CLIENTS: Kind[] = ["signup", "online"];
 // Quando chegam vários de uma vez, toca o som do mais importante.
 const PRIORITY: Kind[] = ["paid", "order", "signup", "claim", "online"];
 
-// Notas de cada aviso (frequência em Hz, início e duração em segundos).
 const MELODY: Record<Kind, [number, number, number][]> = {
   online: [[880, 0, 0.22]],
   signup: [[660, 0, 0.16], [990, 0.13, 0.26]],
@@ -49,7 +62,7 @@ function play(kind: Kind) {
     osc.type = "sine";
     osc.frequency.value = freq;
     gain.gain.setValueAtTime(0.0001, t0 + start);
-    gain.gain.exponentialRampToValueAtTime(0.18, t0 + start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.3, t0 + start + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
     osc.connect(gain).connect(ctx.destination);
     osc.start(t0 + start);
@@ -67,37 +80,82 @@ function ago(iso: string, now: number) {
 }
 const who = (i: { name: string | null; email: string | null }) =>
   i.name || (i.email && !i.email.endsWith("@sem-email.invalid") ? i.email : null) || "Cliente";
+const money = (v: number, cur: string | null) =>
+  `${v > 0 ? "+" : v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${cur && cur !== "USD" ? ` ${cur}` : ""}`;
+
+type Row = { key: string; at: string; unread: boolean } & ({ type: "act"; item: Item } | { type: "trade"; trade: Trade });
 
 export function AdminBell() {
   const [feed, setFeed] = useState<Feed | null>(null);
   const [open, setOpen] = useState(false);
+  const [side, setSide] = useState(false);
+  const [tab, setTab] = useState<Tab>("all");
   const [sound, setSound] = useState(true);
+  const [fxOn, setFxOn] = useState(true);
+  const [mode, setMode] = useState<TradesMode>("all");
+  const [tradeSeen, setTradeSeen] = useState(0);
   const [ring, setRing] = useState(0);
-  const [toast, setToast] = useState<Item | null>(null);
+  const [toast, setToast] = useState<{ icon: string; title: string; sub: string; tone: string } | null>(null);
+  const [fx, setFx] = useState<{ key: number; win: boolean; text: string; label: string } | null>(null);
+  const closeFx = useCallback(() => setFx(null), []);
   const [now, setNow] = useState(0);
   const lastId = useRef<number | null>(null);
+  const lastTrade = useRef<number | null>(null);
   const soundRef = useRef(true);
+  const fxRef = useRef(true);
+  const modeRef = useRef<TradesMode>("all");
   const panelRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  // Lista abre colada no sino, qualquer que seja a posição do menu (esquerda, direita ou topo).
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 64, left: 12 });
+
+  const counts = (t: Trade) => modeRef.current === "all" || (modeRef.current === "real" && !t.demo);
 
   const load = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/activity", { cache: "no-store" });
       if (!res.ok) return;
       const data = (await res.json()) as Feed;
+      data.trades ??= [];
+      // portal: cadastro, pedido, pagamento...
       const newest = data.items[0]?.id ?? 0;
+      let toastSet = false;
       if (lastId.current !== null && newest > lastId.current) {
         const fresh = data.items.filter((i) => i.id > lastId.current!);
         const top = PRIORITY.map((k) => fresh.find((i) => i.kind === k)).find(Boolean);
         if (top) {
           if (soundRef.current) play(top.kind);
           setRing((r) => r + 1);
-          setToast(top);
+          setToast({ icon: KIND[top.kind].icon, title: KIND[top.kind].label, sub: `${who(top)}${top.detail ? ` · ${top.detail}` : ""}`, tone: KIND[top.kind].tone });
+          toastSet = true;
         }
       }
       lastId.current = newest;
+      // operações dos robôs
+      const newestTrade = data.trades[0]?.id ?? 0;
+      if (lastTrade.current !== null && newestTrade > lastTrade.current && modeRef.current !== "off") {
+        const fresh = data.trades.filter((t) => t.id > lastTrade.current! && counts(t));
+        if (fresh.length) {
+          const sum = fresh.reduce((s, t) => s + t.net, 0);
+          if (soundRef.current && !toastSet) playTradeSound(sum >= 0);
+          if (fxRef.current)
+            setFx({
+              key: newestTrade,
+              win: sum >= 0,
+              text: money(sum, fresh[0].currency),
+              label: fresh.length === 1 ? `${sum >= 0 ? "Lucro" : "Perda"} no ${fresh[0].symbol} · ${fresh[0].login}` : `${fresh.length} operações fechadas`,
+            });
+          setRing((r) => r + 1);
+          if (!toastSet)
+            setToast({
+              icon: sum >= 0 ? "💰" : "🛡️",
+              title: fresh.length === 1 ? `${sum >= 0 ? "Lucro" : "Perda"} no ${fresh[0].symbol}` : `${fresh.length} operações fechadas`,
+              sub: `${money(sum, fresh[0].currency)} · conta ${fresh[0].login}${fresh[0].demo ? " (demo)" : " (real)"}`,
+              tone: sum >= 0 ? "text-brand-accent" : "text-red-300",
+            });
+        }
+      }
+      lastTrade.current = Math.max(lastTrade.current ?? 0, newestTrade);
       setFeed(data);
       setNow(Date.now());
     } catch {}
@@ -106,11 +164,19 @@ export function AdminBell() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(SOUND_KEY) !== "off";
+      const fxSaved = localStorage.getItem(FX_KEY) !== "off";
+      const m = (localStorage.getItem(TRADES_KEY) as TradesMode | null) ?? "all";
+      const seen = Number(localStorage.getItem(TRADE_SEEN_KEY) ?? 0);
       soundRef.current = saved;
-      // Lido do navegador depois de montar (no servidor não existe localStorage).
-      setTimeout(() => setSound(saved), 0);
+      fxRef.current = fxSaved;
+      modeRef.current = ["all", "real", "off"].includes(m) ? m : "all";
+      setTimeout(() => {
+        setSound(saved);
+        setFxOn(fxSaved);
+        setMode(modeRef.current);
+        setTradeSeen(seen);
+      }, 0);
     } catch {}
-    // O navegador só libera som depois de um clique na página: prepara o áudio no primeiro clique.
     const unlock = () => void getAudio()?.resume();
     window.addEventListener("pointerdown", unlock, { once: true });
     const first = setTimeout(load, 0);
@@ -125,15 +191,15 @@ export function AdminBell() {
     };
   }, [load]);
 
-  // Some sozinho depois de 6 s.
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 6000);
+    const t = setTimeout(() => setToast(null), 7000);
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Número de não lidas no título da aba.
-  const unread = feed?.unread ?? 0;
+  const trades = (feed?.trades ?? []).filter((t) => mode === "all" || (mode === "real" && !t.demo));
+  const unreadTrades = mode === "off" ? 0 : trades.filter((t) => t.id > tradeSeen).length;
+  const unread = (feed?.unread ?? 0) + unreadTrades;
   useEffect(() => {
     const base = document.title.replace(/^\(\d+\) /, "");
     document.title = unread > 0 && !open ? `(${unread}) ${base}` : base;
@@ -142,7 +208,9 @@ export function AdminBell() {
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) setOpen(false);
+      const n = e.target as Node;
+      if (panelRef.current?.contains(n) || drawerRef.current?.contains(n)) return;
+      setOpen(false);
     };
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", close);
@@ -161,6 +229,7 @@ export function AdminBell() {
       const left = Math.max(12, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 12));
       setPos({ top: rect.bottom + 10, left });
     }
+    setSide(window.matchMedia("(min-width: 1024px)").matches);
     setOpen(next);
     setToast(null);
     const newest = feed?.items[0]?.id ?? 0;
@@ -168,19 +237,168 @@ export function AdminBell() {
       setFeed({ ...feed, unread: 0 });
       void fetch("/api/admin/activity", { method: "POST", body: JSON.stringify({ upTo: newest }) });
     }
+    const topTrade = feed?.trades[0]?.id ?? 0;
+    if (next && topTrade) {
+      setTradeSeen(topTrade);
+      try {
+        localStorage.setItem(TRADE_SEEN_KEY, String(topTrade));
+      } catch {}
+    }
   }
 
+  const save = (key: string, value: string) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  };
   function toggleSound() {
     const next = !sound;
     setSound(next);
     soundRef.current = next;
-    try {
-      localStorage.setItem(SOUND_KEY, next ? "on" : "off");
-    } catch {}
+    save(SOUND_KEY, next ? "on" : "off");
     if (next) play("online");
+  }
+  function toggleFx() {
+    const next = !fxOn;
+    setFxOn(next);
+    fxRef.current = next;
+    save(FX_KEY, next ? "on" : "off");
+    if (next) setFx({ key: Date.now(), win: true, text: "+$10,00", label: "Efeitos ligados" });
+  }
+  function chooseMode(m: TradesMode) {
+    setMode(m);
+    modeRef.current = m;
+    save(TRADES_KEY, m);
   }
 
   const onlineCount = feed?.online.length ?? 0;
+  const seenAct = feed?.seen ?? 0;
+  const rows: Row[] = [
+    ...(feed?.items ?? [])
+      .filter((i) => tab === "all" || (tab === "sales" && SALES.includes(i.kind)) || (tab === "clients" && CLIENTS.includes(i.kind)))
+      .map((i): Row => ({ key: `a${i.id}`, at: i.createdAt, unread: i.id > seenAct, type: "act", item: i })),
+    ...(tab === "all" || tab === "trades" ? trades : []).map((t): Row => ({ key: `t${t.id}`, at: t.closeAt, unread: t.id > tradeSeen, type: "trade", trade: t })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  const todayNet = trades.filter((t) => now - new Date(t.closeAt).getTime() < 86_400_000).reduce((s, t) => s + t.net, 0);
+  const chip = (on: boolean) => `rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${on ? "bg-brand-accent/15 text-brand-accent" : "bg-brand-surface-2 text-brand-ink-dim hover:text-brand-ink"}`;
+
+  const body = (
+    <>
+      <div className="border-b border-brand-hairline px-4 py-3 pr-12">
+        <p className="font-display text-sm font-bold text-chrome">Notificações</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <button type="button" onClick={toggleSound} className={chip(sound)} title="Som dos avisos">
+            {sound ? "🔔 Som" : "🔕 Sem som"}
+          </button>
+          <button type="button" onClick={toggleFx} className={chip(fxOn)} title="Confete na vitória e vidro trincando na perda">
+            🎉 {fxOn ? "Efeitos" : "Sem efeitos"}
+          </button>
+          <span className="mx-0.5 w-px self-stretch bg-brand-hairline" />
+          {(
+            [
+              ["all", "📈 Todas as operações"],
+              ["real", "💵 Só contas reais"],
+              ["off", "Sem operações"],
+            ] as [TradesMode, string][]
+          ).map(([m, label]) => (
+            <button key={m} type="button" onClick={() => chooseMode(m)} className={chip(mode === m)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex gap-1 border-b border-brand-hairline px-3 py-2">
+        {(
+          [
+            ["all", "Tudo"],
+            ["sales", "Vendas"],
+            ["trades", "Operações"],
+            ["clients", "Clientes"],
+          ] as [Tab, string][]
+        ).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setTab(k)}
+            className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-semibold ${tab === k ? "bg-brand-accent text-brand-bg" : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {(tab === "all" || tab === "clients") && (
+        <div className="border-b border-brand-hairline px-4 py-3">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">Online agora no portal · {onlineCount}</p>
+          {onlineCount === 0 ? (
+            <p className="text-xs text-brand-ink-dim">Nenhum cliente com o portal aberto agora.</p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              {feed!.online.map((o) => (
+                <span key={o.email} className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent/10 px-2.5 py-1 text-xs text-brand-ink" title={o.email}>
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-accent" />
+                  {who(o)}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {tab === "trades" && mode !== "off" && (
+        <div className="flex items-center justify-between border-b border-brand-hairline px-4 py-2.5 text-xs">
+          <span className="text-brand-ink-dim">Últimas 24 h ({mode === "real" ? "contas reais" : "todas as contas"})</span>
+          <span className={`font-mono font-bold ${todayNet >= 0 ? "text-brand-accent" : "text-red-300"}`}>{money(todayNet, null)}</span>
+        </div>
+      )}
+
+      <ul className="panel-scroll-area flex-1 overflow-y-auto py-1">
+        {rows.length === 0 ? (
+          <li className="px-4 py-6 text-center text-xs text-brand-ink-dim">{tab === "trades" && mode === "off" ? "Avisos de operações desligados." : "Nada por aqui ainda."}</li>
+        ) : (
+          rows.slice(0, 60).map((r) =>
+            r.type === "act" ? (
+              <li key={r.key} className={`flex gap-3 px-4 py-2.5 ${r.unread ? "bg-brand-accent/5" : ""}`}>
+                <span className="mt-0.5 text-base leading-none">{KIND[r.item.kind].icon}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-brand-ink">
+                    <span className={`font-semibold ${KIND[r.item.kind].tone}`}>{KIND[r.item.kind].label}</span> · {who(r.item)}
+                  </p>
+                  {r.item.detail && <p className="truncate text-xs text-brand-ink-dim">{r.item.detail}</p>}
+                  {r.item.email && !r.item.email.endsWith("@sem-email.invalid") && <p className="truncate text-[11px] text-brand-ink-dim">{r.item.email}</p>}
+                </div>
+                <span className="shrink-0 text-[11px] text-brand-ink-dim">{ago(r.at, now)}</span>
+              </li>
+            ) : (
+              <li key={r.key}>
+                <Link href={`/admin/trades?l=${r.trade.login}`} onClick={() => setOpen(false)} className={`flex gap-3 px-4 py-2.5 hover:bg-brand-surface-2 ${r.unread ? "bg-brand-accent/5" : ""}`}>
+                  <span className="mt-0.5 text-base leading-none">{r.trade.net >= 0 ? "💰" : "🛡️"}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-brand-ink">
+                      <span className="font-mono font-semibold">{r.trade.symbol}</span> · {r.trade.side === 0 ? "compra" : "venda"} {r.trade.lots.toFixed(2)} ·{" "}
+                      <span className={`font-mono font-bold ${r.trade.net >= 0 ? "text-brand-accent" : "text-red-400"}`}>{money(r.trade.net, r.trade.currency)}</span>
+                    </p>
+                    <p className="text-[11px] text-brand-ink-dim">
+                      conta {r.trade.login} · <span className={r.trade.demo ? "text-amber-300" : "text-brand-accent"}>{r.trade.demo ? "demo" : "real"}</span>
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-[11px] text-brand-ink-dim">{ago(r.at, now)}</span>
+                </Link>
+              </li>
+            )
+          )
+        )}
+      </ul>
+      <div className="grid grid-cols-2 border-t border-brand-hairline text-center text-xs font-semibold">
+        <Link href="/admin" onClick={() => setOpen(false)} className="border-r border-brand-hairline px-3 py-2.5 text-brand-accent hover:bg-brand-surface-2">
+          Centro de Comando
+        </Link>
+        <Link href="/admin/trades" onClick={() => setOpen(false)} className="px-3 py-2.5 text-brand-accent hover:bg-brand-surface-2">
+          Operações ao vivo →
+        </Link>
+      </div>
+    </>
+  );
 
   return (
     <div ref={panelRef} className="relative">
@@ -210,67 +428,38 @@ export function AdminBell() {
             {unread > 99 ? "99+" : unread}
           </span>
         )}
-        {onlineCount > 0 && (
-          <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-brand-bg bg-brand-accent" title={`${onlineCount} online`} />
-        )}
+        {onlineCount > 0 && <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-brand-bg bg-brand-accent" title={`${onlineCount} online`} />}
       </button>
 
-      {open && (
+      {open && !side && (
         <div
           style={{ top: pos.top, left: pos.left }}
-          className="animate-slide-down fixed z-[70] flex max-h-[75vh] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-brand-hairline bg-brand-surface/95 shadow-2xl shadow-black/50 backdrop-blur"
+          className="animate-slide-down fixed z-[70] flex max-h-[80vh] w-[min(26rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-brand-hairline bg-brand-surface/95 shadow-2xl shadow-black/50 backdrop-blur"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-brand-hairline px-4 py-3">
-            <p className="font-display text-sm font-bold text-chrome">Notificações</p>
-            <button
-              type="button"
-              onClick={toggleSound}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${sound ? "bg-brand-accent/15 text-brand-accent" : "bg-brand-surface-2 text-brand-ink-dim"}`}
-              title="Ligar/desligar o som dos avisos"
-            >
-              {sound ? "🔔 Som ligado" : "🔕 Som desligado"}
-            </button>
-          </div>
-
-          <div className="border-b border-brand-hairline px-4 py-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">
-              Online agora no portal · {onlineCount}
-            </p>
-            {onlineCount === 0 ? (
-              <p className="text-xs text-brand-ink-dim">Nenhum cliente com o portal aberto agora.</p>
-            ) : (
-              <div className="flex flex-wrap gap-1.5">
-                {feed!.online.map((o) => (
-                  <span key={o.email} className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent/10 px-2.5 py-1 text-xs text-brand-ink" title={o.email}>
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-accent" />
-                    {who(o)}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <ul className="panel-scroll-area flex-1 overflow-y-auto py-1">
-            {!feed || feed.items.length === 0 ? (
-              <li className="px-4 py-6 text-center text-xs text-brand-ink-dim">Nada por aqui ainda.</li>
-            ) : (
-              feed.items.map((i) => (
-                <li key={i.id} className={`flex gap-3 px-4 py-2.5 ${i.id > feed.seen ? "bg-brand-accent/5" : ""}`}>
-                  <span className="mt-0.5 text-base leading-none">{KIND[i.kind].icon}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm text-brand-ink">
-                      <span className={`font-semibold ${KIND[i.kind].tone}`}>{KIND[i.kind].label}</span> · {who(i)}
-                    </p>
-                    {i.detail && <p className="truncate text-xs text-brand-ink-dim">{i.detail}</p>}
-                    {i.email && !i.email.endsWith("@sem-email.invalid") && <p className="truncate text-[11px] text-brand-ink-dim">{i.email}</p>}
-                  </div>
-                  <span className="shrink-0 text-[11px] text-brand-ink-dim">{ago(i.createdAt, now)}</span>
-                </li>
-              ))
-            )}
-          </ul>
+          {body}
         </div>
       )}
+      {open &&
+        side &&
+        createPortal(
+          <>
+            <div className="fixed inset-0 z-[84] bg-black/40 backdrop-blur-[2px]" aria-hidden />
+            <div ref={drawerRef} role="dialog" aria-label="Notificações" className="bell-drawer fixed inset-y-0 right-0 z-[85] flex w-[28rem] max-w-[92vw] flex-col border-l border-brand-hairline bg-brand-surface shadow-2xl shadow-black/60">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Fechar"
+                className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
+              >
+                ✕
+              </button>
+              {body}
+            </div>
+          </>,
+          document.body
+        )}
+
+      {fx && <ScreenFx key={fx.key} win={fx.win} text={fx.text} label={fx.label} onDone={closeFx} />}
 
       {toast && !open && (
         <button
@@ -278,13 +467,10 @@ export function AdminBell() {
           onClick={toggle}
           className="animate-slide-down fixed bottom-5 right-5 z-[70] flex max-w-sm items-center gap-3 rounded-2xl border border-brand-accent/30 bg-brand-surface/95 px-4 py-3 text-left shadow-2xl shadow-black/50 backdrop-blur"
         >
-          <span className="text-xl">{KIND[toast.kind].icon}</span>
+          <span className="text-xl">{toast.icon}</span>
           <span className="min-w-0">
-            <span className={`block text-sm font-semibold ${KIND[toast.kind].tone}`}>{KIND[toast.kind].label}</span>
-            <span className="block truncate text-xs text-brand-ink-dim">
-              {who(toast)}
-              {toast.detail ? ` · ${toast.detail}` : ""}
-            </span>
+            <span className={`block text-sm font-semibold ${toast.tone}`}>{toast.title}</span>
+            <span className="block truncate text-xs text-brand-ink-dim">{toast.sub}</span>
           </span>
         </button>
       )}

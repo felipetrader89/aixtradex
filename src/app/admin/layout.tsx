@@ -36,7 +36,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   ]);
 
   const nav: PanelNavItem[] = [
-    { href: "/admin", label: "Painel", icon: "dashboard", exact: true },
+    { href: "/admin", label: "Centro de Comando", icon: "dashboard", exact: true },
+    { href: "/admin/trades", label: "Operações ao vivo", icon: "tools" },
     { href: "/admin/orders", label: "Pedidos", icon: "orders", count: pending.n },
     { href: "/admin/binance", label: "Recebimentos", icon: "receipts", count: unmatched.n },
     { href: "/admin/licenses", label: "Licenças", icon: "licenses" },
