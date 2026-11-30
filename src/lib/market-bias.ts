@@ -27,7 +27,8 @@ export function parseSnapshot(body: string): Block[] {
   for (const line of body.replace(/\r/g, "").split("\n")) {
     if (line.startsWith("#")) {
       const symbol = line.slice(1, line.indexOf(";") > 0 ? line.indexOf(";") : undefined).trim();
-      cur = SYMBOL_KEY.test(symbol) ? { symbol, text: line + "\n" } : null;
+      // 2026-11-30: robô v7.9.6 manda o mesmo ativo uma vez por estratégia - fica só o primeiro (o banco recusava o lote inteiro)
+      cur = SYMBOL_KEY.test(symbol) && !out.some((b) => b.symbol === symbol) ? { symbol, text: line + "\n" } : null;
       if (cur) out.push(cur);
     } else if (cur && /^(D1|H4|H1|M15) /.test(line)) cur.text += line.slice(0, 12000) + "\n";   // M15: robô v7.9.2 (momento das últimas horas)
   }

@@ -86,13 +86,12 @@ export async function recordVisit(input: { id: string; path: string; ref: string
 
 export async function visitsDashboard() {
   const q = <T extends Record<string, unknown>>(s: ReturnType<typeof sql>) => db().execute<T>(s);
-  const online = new Date(Date.now() - ONLINE_WINDOW_MS);
   const [live, [today], topPages, topCountries, topRefs, recent, days, hours] = await Promise.all([
     q<{ id: string; country: string | null; device: string | null; browser: string | null; os: string | null; current_path: string | null; session_start: string; session_pages: number; visits: number; referrer: string | null; landing: string | null; email: string | null; name: string | null; last_seen: string }>(sql`
       select v.id, v.country, v.device, v.browser, v.os, v.current_path, v.session_start::text, v.session_pages, v.visits, v.referrer, v.landing,
              u.email, u.name, v.last_seen::text
       from site_visitors v left join users u on u.id = v.user_id
-      where v.last_seen > ${online} order by v.session_start desc limit 100`),
+      where v.last_seen > now() - interval '2 minutes' order by v.session_start desc limit 100`),
     q<{ visitors: number; views: number; countries: number; new_visitors: number }>(sql`
       select count(distinct p.visitor_id)::int visitors, count(*)::int views, count(distinct p.country)::int countries,
              (select count(*)::int from site_visitors where first_seen >= date_trunc('day', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo') new_visitors
@@ -121,5 +120,5 @@ export async function visitsDashboard() {
 export async function onlineVisitors() {
   return db().execute<{ id: string; country: string | null; current_path: string | null; first_seen: string; device: string | null }>(sql`
     select id, country, current_path, first_seen::text, device from site_visitors
-    where last_seen > ${new Date(Date.now() - ONLINE_WINDOW_MS)} order by first_seen desc limit 30`);
+    where last_seen > now() - interval '2 minutes' order by first_seen desc limit 30`);
 }
