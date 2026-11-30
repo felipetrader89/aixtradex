@@ -4,6 +4,7 @@ import { and, count, eq, isNull } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { num } from "@/lib/market-public";
+import { hasPaidAccess } from "@/lib/portal";
 import { MAX_ACTIVE_ALERTS, myAlerts, type PriceAlertView } from "@/lib/price-alerts";
 
 type Result = { ok: true; items: PriceAlertView[] } | { ok: false; error: "denied" | "symbol" | "price" | "limit" };
@@ -11,7 +12,7 @@ type Result = { ok: true; items: PriceAlertView[] } | { ok: false; error: "denie
 // Cria um alerta de preço (Mesa Pro). O lado (acima/abaixo) sai do preço atual do resumo de mercado do robô.
 export async function createPriceAlertAction(symbol: string, price: number): Promise<Result> {
   const user = await getCurrentUser();
-  if (!user) return { ok: false, error: "denied" };
+  if (!user || !(await hasPaidAccess(user))) return { ok: false, error: "denied" };
   if (typeof symbol !== "string" || !/^[A-Z0-9]{3,10}$/.test(symbol)) return { ok: false, error: "symbol" };
   const [snap] = await db().select({ text: schema.marketSnapshots.text }).from(schema.marketSnapshots).where(eq(schema.marketSnapshots.symbol, symbol));
   const bid = snap ? num(snap.text.slice(0, 2000), "bid") : null;

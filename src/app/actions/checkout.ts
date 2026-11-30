@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { EMAIL_RE, getCurrentUser } from "@/lib/auth";
+import { cleanName, isValidFullName } from "@/lib/names";
 import { isAutoPayActive } from "@/lib/config";
 import { db, schema } from "@/lib/db";
 import { cleanLogins, createOrder } from "@/lib/licensing";
@@ -27,9 +28,9 @@ export async function createOrderAction(input: {
   if (!isPlanKey(input.planKey)) return { ok: false, error: "plan" };
   const plan = PLAN_TYPE[input.planKey];
   const email = input.email.trim().toLowerCase();
-  const name = input.name.trim().slice(0, 120);
+  const name = cleanName(input.name);
   const country = input.country.trim().slice(0, 80);
-  if (!EMAIL_RE.test(email) || !name || !country) return { ok: false, error: "fields" };
+  if (!EMAIL_RE.test(email) || !isValidFullName(name) || !country) return { ok: false, error: "fields" };
   const cleaned = cleanLogins(input.logins, PLAN_MAX_ACCOUNTS[plan]);
   if ("error" in cleaned || cleaned.logins!.length === 0) return { ok: false, error: "logins" };
 

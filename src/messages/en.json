@@ -2151,6 +2151,55 @@
         "symbols": "None of this strategy's pairs exist at this account's broker.",
         "noConfig": "Save this page's configuration once first."
       }
+    },
+    "profile": {
+      "title": "Complete your profile",
+      "intro": "Just one step left to open your dashboard.",
+      "nameLabel": "First and last name",
+      "namePlaceholder": "E.g. Mary Johnson",
+      "nameHint": "Your full name, as on your ID.",
+      "nameInvalid": "Enter your first and last name (letters only, at least two words).",
+      "countryLabel": "Country",
+      "countryMissing": "Choose your country.",
+      "save": "Save and continue",
+      "saving": "Saving...",
+      "error": "Couldn't save right now. Please try again.",
+      "why": "We use this to issue your license and for support. Nobody else sees it.",
+      "logout": "Log out"
+    },
+    "locked": {
+      "badge": "Licensed users only",
+      "title": "Unlock with any Ai X PULSE RS license",
+      "body": "This area is part of the full dashboard. Included in the Monthly License, Lifetime License or Trial Pass.",
+      "expiredTitle": "Your license has expired",
+      "expiredBody": "Renew to use this area and the full dashboard again.",
+      "plans": "See plans",
+      "renew": "Renew license",
+      "trial": "Try 1 day for $10",
+      "free": "The basic tools are still free on the site:",
+      "freeLink": "open tools",
+      "tools": {
+        "title": "Pro Desk",
+        "intro": "The site's tools in their full version, linked to your account and your robot.",
+        "items": [
+          "Candlestick chart with the AI levels",
+          "Technical panel for each asset",
+          "Your robot on each asset, live",
+          "Price alerts on the bell and on your phone",
+          "Calculators with your balance and real pace",
+          "Calendar with the robot's news filter"
+        ]
+      },
+      "ranking": {
+        "title": "Ranking",
+        "intro": "The pairs and settings delivering the best results across every account running the robot.",
+        "items": [
+          "Best pairs of the last 7, 30 and 90 days",
+          "Top settings with profit factor",
+          "Copy and activate on your account in one click",
+          "Real data from accounts running the robot"
+        ]
+      }
     }
   },
   "Claim": {

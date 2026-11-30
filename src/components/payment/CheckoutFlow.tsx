@@ -1,5 +1,6 @@
 "use client";
 
+import { isValidFullName } from "@/lib/names";
 import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
@@ -387,7 +388,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
                     value={customerName}
                     placeholder={tFlow("account.namePlaceholder")}
                     autoComplete="name"
-                    validate={(v) => (v.split(" ").length < 2 ? tFlow("account.nameInvalid") : null)}
+                    validate={(v) => (isValidFullName(v) ? null : tFlow("account.nameInvalid"))}
                     onSave={setCustomerName}
                   />
                   <CountryField value={customerCountry} onSave={setCustomerCountry} />

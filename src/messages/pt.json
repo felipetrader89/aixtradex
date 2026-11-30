@@ -2151,6 +2151,55 @@
         "symbols": "Nenhum par dessa estratégia existe na corretora desta conta.",
         "noConfig": "Salve a configuração desta página uma vez antes."
       }
+    },
+    "profile": {
+      "title": "Complete seu cadastro",
+      "intro": "Falta só um passo pra abrir o seu painel.",
+      "nameLabel": "Nome e sobrenome",
+      "namePlaceholder": "Ex.: Maria Oliveira",
+      "nameHint": "Seu nome completo, como no documento.",
+      "nameInvalid": "Digite seu nome e sobrenome (só letras, pelo menos duas palavras).",
+      "countryLabel": "País",
+      "countryMissing": "Escolha o seu país.",
+      "save": "Salvar e entrar",
+      "saving": "Salvando...",
+      "error": "Não deu pra salvar agora. Tente de novo.",
+      "why": "Usamos esses dados pra emitir a sua licença e no atendimento. Não aparecem pra mais ninguém.",
+      "logout": "Sair"
+    },
+    "locked": {
+      "badge": "Exclusivo para licenciados",
+      "title": "Libere com qualquer licença do Ai X PULSE RS",
+      "body": "Essa área faz parte do painel completo. Vale pra Licença Mensal, Vitalícia ou o Passe de teste.",
+      "expiredTitle": "Sua licença venceu",
+      "expiredBody": "Renove pra voltar a usar essa área e todo o painel completo.",
+      "plans": "Ver planos",
+      "renew": "Renovar licença",
+      "trial": "Testar 1 dia por $10",
+      "free": "As ferramentas básicas continuam grátis no site:",
+      "freeLink": "abrir ferramentas",
+      "tools": {
+        "title": "Mesa Pro",
+        "intro": "As ferramentas do site na versão completa, ligadas à sua conta e ao seu robô.",
+        "items": [
+          "Gráfico de velas com os níveis da IA",
+          "Painel técnico de cada ativo",
+          "O seu robô em cada ativo, ao vivo",
+          "Alertas de preço no sininho e no celular",
+          "Calculadoras com o seu saldo e o ritmo real",
+          "Calendário com o filtro de notícias do robô"
+        ]
+      },
+      "ranking": {
+        "title": "Ranking",
+        "intro": "Os pares e as configurações que mais estão dando resultado em todas as contas que rodam o robô.",
+        "items": [
+          "Melhores pares dos últimos 7, 30 e 90 dias",
+          "Configurações campeãs com fator de lucro",
+          "Copiar e ativar na sua conta com um clique",
+          "Dados reais das contas que rodam o robô"
+        ]
+      }
     }
   },
   "Claim": {

@@ -54,6 +54,7 @@ export type PanelNavItem = {
   label: string;
   icon: PanelIcon;
   count?: number;
+  badge?: string; // ex. "PRO" na Mesa Pro/Ranking de quem ainda não tem licença
   exact?: boolean;
   external?: boolean;
 };
@@ -72,6 +73,18 @@ function useActive() {
     !item.external && (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/"));
 }
 
+function ProBadge({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-0.5 rounded-md border border-brand-accent/50 bg-brand-bg/80 px-1 py-px text-[9px] font-bold uppercase leading-none tracking-wide text-brand-accent ${className}`}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-2.5 w-2.5" aria-hidden>
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </svg>
+      {text}
+    </span>
+  );
+}
+
 // Só ícone (estilo "icons", menu no topo): o nome aparece ao passar o mouse; o item ativo mostra o nome do lado.
 function NavIcon({ item, active }: { item: PanelNavItem; active: boolean }) {
   const cls = `panel-nav-item group relative flex h-10 items-center justify-center gap-2 rounded-xl px-2.5 transition-colors ${
@@ -84,6 +97,7 @@ function NavIcon({ item, active }: { item: PanelNavItem; active: boolean }) {
       {item.count ? (
         <span className="badge-pop absolute -right-1 -top-1 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span>
       ) : null}
+      {item.badge ? <ProBadge text={item.badge} className="absolute -right-1.5 -top-1.5" /> : null}
       {!active && (
         <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg border border-brand-hairline bg-brand-surface px-2 py-1 text-xs text-brand-ink opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
           {item.label}
@@ -121,6 +135,7 @@ function NavLink({ item, active, compact, mini }: { item: PanelNavItem; active: 
       <PanelIconSvg name={item.icon} className={compact || mini ? (mini ? "h-3.5 w-3.5" : "h-4 w-4") : undefined} />
       <span className={compact || mini ? "" : "flex-1"}>{item.label}</span>
       {item.external && !compact && !mini && <span className="text-xs opacity-60">↗</span>}
+      {item.badge ? <ProBadge text={item.badge} /> : null}
       {item.count ? (
         <span className="badge-pop rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span>
       ) : null}
@@ -151,6 +166,7 @@ function NavTile({ item, active }: { item: PanelNavItem; active: boolean }) {
       {item.count ? (
         <span className="badge-pop absolute right-1.5 top-1.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span>
       ) : null}
+      {item.badge ? <ProBadge text={item.badge} className="absolute right-1 top-1" /> : null}
     </>
   );
   return item.external ? (
@@ -396,6 +412,7 @@ export function PanelShell({
                   <PanelIconSvg name={item.icon} className="h-5 w-5" />
                   <span className="min-w-0 leading-tight">{item.label}</span>
                   {item.count ? <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span> : null}
+                  {item.badge ? <ProBadge text={item.badge} className="ml-auto" /> : null}
                 </>
               );
               const style = { animationDelay: `${60 + i * 35}ms` } as React.CSSProperties;

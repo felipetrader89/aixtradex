@@ -13,7 +13,7 @@ const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternal
 
 type Geo = { lookup: (ip: string) => { country?: string } | null };
 let geo: Geo | null = null;
-function countryOf(ip: string | null) {
+export function countryOf(ip: string | null) {
   if (!ip) return null;
   try {
     geo ??= createRequire(import.meta.url)("geoip-country") as Geo;

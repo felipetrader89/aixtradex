@@ -14,6 +14,20 @@ export async function requireCustomer(locale: string) {
   return user;
 }
 
+// Mesa Pro e Ranking (2026-11-30): só com licença ativa (passe de teste conta). Admin vê tudo.
+// had = já teve licença (vencida/suspensa): a tela de bloqueio oferece renovar em vez de "ver planos".
+export async function paidAccess(user: { id: string; isAdmin?: boolean }) {
+  const rows = await db()
+    .select({ status: schema.licenses.status, expiresAt: schema.licenses.expiresAt })
+    .from(schema.licenses)
+    .where(eq(schema.licenses.userId, user.id));
+  return { paid: Boolean(user.isAdmin) || rows.some((l) => licenseState(l) === "active"), had: rows.length > 0 };
+}
+
+export async function hasPaidAccess(user: { id: string; isAdmin?: boolean }) {
+  return (await paidAccess(user)).paid;
+}
+
 export async function loadLicenses(userId: string) {
   const licenses = await db()
     .select()

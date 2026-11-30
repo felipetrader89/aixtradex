@@ -1,9 +1,13 @@
 import NextLink from "next/link";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { and, count, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
+import { loadAccountsWithStats, paidAccess, requireCustomer } from "@/lib/portal";
+import { isValidFullName } from "@/lib/names";
+import { countryOf } from "@/lib/visits";
+import { getCountries } from "@/lib/countries";
+import { ProfileGate } from "@/components/account/ProfileGate";
 import { logoutAction } from "@/app/actions/auth";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -25,7 +29,26 @@ export default async function AccountLayout({ children, params }: { children: Re
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal");
 
-  const [[pending], jar, { rows }, ui] = await Promise.all([
+  // Cadastro incompleto (só o email do login): pede nome e sobrenome + país antes de abrir o painel. País já vem sugerido pelo IP.
+  if (!isValidFullName(user.name) || !user.country) {
+    let country = user.country ?? "";
+    if (!country) {
+      const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+      const code = countryOf(ip);
+      country = (code && getCountries(locale).find((c) => c.code === code)?.name) || "";
+    }
+    return (
+      <ProfileGate
+        locale={locale}
+        email={user.email}
+        initialName={user.name ?? ""}
+        initialCountry={country}
+        brand={<LogoMark variant="header" hasLogo={hasLogo()} />}
+      />
+    );
+  }
+
+  const [[pending], jar, { rows }, ui, access] = await Promise.all([
     db()
       .select({ n: count() })
       .from(schema.orders)
@@ -33,7 +56,9 @@ export default async function AccountLayout({ children, params }: { children: Re
     cookies(),
     loadAccountsWithStats(user.id),
     getSetting("ui"),
+    paidAccess(user),
   ]);
+  const pro = access.paid ? undefined : "PRO";
 
   // Contas MT4 do cliente pro seletor do topo (a escolhida fica num cookie; sem cookie = a primeira da lista).
   const switchAccounts: SwitchAccount[] = rows.map((r) => ({
@@ -54,8 +79,8 @@ export default async function AccountLayout({ children, params }: { children: Re
     { href: base, label: t("nav.overview"), icon: "dashboard", exact: true },
     { href: `${base}/room`, label: t("nav.room"), icon: "room" },
     { href: `${base}/start`, label: t("nav.start"), icon: "intel" },
-    { href: `${base}/tools`, label: t("nav.tools"), icon: "tools" },
-    { href: `${base}/ranking`, label: t("nav.ranking"), icon: "ranking" },
+    { href: `${base}/tools`, label: t("nav.tools"), icon: "tools", badge: pro },
+    { href: `${base}/ranking`, label: t("nav.ranking"), icon: "ranking", badge: pro },
     { href: `${base}/accounts`, label: t("nav.accounts"), icon: "accounts" },
     { href: `${base}/licenses`, label: t("nav.licenses"), icon: "licenses" },
     { href: `${base}/orders`, label: t("nav.orders"), icon: "orders", count: pending.n },

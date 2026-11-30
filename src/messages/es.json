@@ -2151,6 +2151,55 @@
         "symbols": "Ningún par de esta estrategia existe en el bróker de esta cuenta.",
         "noConfig": "Guarda la configuración de esta página una vez antes."
       }
+    },
+    "profile": {
+      "title": "Completa tu registro",
+      "intro": "Solo falta un paso para abrir tu panel.",
+      "nameLabel": "Nombre y apellido",
+      "namePlaceholder": "Ej.: María González",
+      "nameHint": "Tu nombre completo, como en tu documento.",
+      "nameInvalid": "Escribe tu nombre y apellido (solo letras, al menos dos palabras).",
+      "countryLabel": "País",
+      "countryMissing": "Elige tu país.",
+      "save": "Guardar y entrar",
+      "saving": "Guardando...",
+      "error": "No se pudo guardar ahora. Inténtalo de nuevo.",
+      "why": "Usamos estos datos para emitir tu licencia y en el soporte. Nadie más los ve.",
+      "logout": "Salir"
+    },
+    "locked": {
+      "badge": "Exclusivo para licenciatarios",
+      "title": "Desbloquea con cualquier licencia de Ai X PULSE RS",
+      "body": "Esta área es parte del panel completo. Incluida en la Licencia Mensual, Vitalicia o el Pase de prueba.",
+      "expiredTitle": "Tu licencia venció",
+      "expiredBody": "Renueva para volver a usar esta área y todo el panel completo.",
+      "plans": "Ver planes",
+      "renew": "Renovar licencia",
+      "trial": "Probar 1 día por $10",
+      "free": "Las herramientas básicas siguen gratis en el sitio:",
+      "freeLink": "abrir herramientas",
+      "tools": {
+        "title": "Mesa Pro",
+        "intro": "Las herramientas del sitio en su versión completa, conectadas a tu cuenta y a tu robot.",
+        "items": [
+          "Gráfico de velas con los niveles de la IA",
+          "Panel técnico de cada activo",
+          "Tu robot en cada activo, en vivo",
+          "Alertas de precio en la campana y en el celular",
+          "Calculadoras con tu saldo y el ritmo real",
+          "Calendario con el filtro de noticias del robot"
+        ]
+      },
+      "ranking": {
+        "title": "Ranking",
+        "intro": "Los pares y las configuraciones que mejores resultados dan en todas las cuentas que usan el robot.",
+        "items": [
+          "Mejores pares de los últimos 7, 30 y 90 días",
+          "Configuraciones campeonas con factor de ganancia",
+          "Copiar y activar en tu cuenta con un clic",
+          "Datos reales de las cuentas que usan el robot"
+        ]
+      }
     }
   },
   "Claim": {
