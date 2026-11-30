@@ -40,7 +40,7 @@ export async function getBinanceState(): Promise<BinanceState | null> {
 }
 
 // Acha o único pedido pendente com exatamente esse valor. Mais de um (ou nenhum) = deixa pro admin.
-async function findOrderFor(payment: IncomingPayment) {
+export async function findOrderFor(payment: IncomingPayment) {
   if (!STABLE.has(payment.coin)) return null;
   const amount = Number(payment.amount);
   if (!Number.isFinite(amount) || amount <= 0) return null;

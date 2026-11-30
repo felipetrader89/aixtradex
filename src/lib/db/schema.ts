@@ -174,7 +174,7 @@ export const cryptoDeposits = pgTable(
   "crypto_deposits",
   {
     id: serial("id").primaryKey(),
-    source: text("source", { enum: ["deposit", "pay"] }).notNull(),
+    source: text("source", { enum: ["deposit", "pay", "chain"] }).notNull(),
     externalId: text("external_id").notNull().unique(),
     coin: text("coin").notNull(),
     network: text("network"),

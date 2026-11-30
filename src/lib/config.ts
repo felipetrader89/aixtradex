@@ -35,7 +35,8 @@ export type BinanceSettings = {
 };
 
 export type SmtpSettings = { host?: string; port?: number; user?: string; passBox?: string; from?: string };
-export type WalletSettings = Partial<Record<MethodKey, { value: string; enabled: boolean }>>;
+// self = carteira própria (autocustódia): o site lê a rede direto (src/lib/chain-watch.ts), sem a Binance no meio.
+export type WalletSettings = Partial<Record<MethodKey, { value: string; enabled: boolean; self?: boolean }>>;
 export type AdminSettings = { emails: string[] };
 // Ai X Intelligence: análise escrita pela IA (Claude). clientDaily = análises por conta a cada 24 h pros clientes (0 = só o admin).
 // scanDaily = leituras de velas (pares) por conta a cada 24 h, pedidas por clientes (0 = sem limite). Admin e a reanálise diária do Assistente não contam.
@@ -45,6 +46,8 @@ type SettingsMap = {
   binance_config: BinanceSettings;
   smtp: SmtpSettings;
   wallets: WalletSettings;
+  chain: { tronKeyBox?: string; tronKeyHint?: string; savedAt?: string; savedBy?: string }; // chave do TronGrid (2026-11-30)
+  chainWatch: import("@/lib/chain-watch").ChainWatchState;
   admins: AdminSettings;
   ai: AiSettings;
   // 2026-11-29: chaves do aviso no aparelho (Web Push); a privada criptografada (src/lib/push.ts)
@@ -113,9 +116,16 @@ export async function getBinanceCreds(): Promise<BinanceCreds | null> {
 }
 
 // Confirmação automática ligada = tem chave + o admin não desligou o interruptor.
-export async function isAutoPayActive() {
+// Binance conectada e com o pagamento automático ligado (os endereços da Binance confirmam sozinhos).
+export async function isBinanceAutoActive() {
   const [creds, saved] = await Promise.all([getBinanceCreds(), getBinanceSettings()]);
   return Boolean(creds) && saved.autoPay !== false;
+}
+
+// Algum caminho automático ligado: Binance ou carteira própria (lida na rede). Com ele o pedido ganha o valor exato.
+export async function isAutoPayActive() {
+  const [binance, wallets, saved] = await Promise.all([isBinanceAutoActive(), getWallets(), getBinanceSettings()]);
+  return binance || (saved.autoPay !== false && wallets.some((w) => w.self && w.enabled && w.value));
 }
 
 //--- IA (Claude) -----------------------------------------------------------------------------------------------------
@@ -170,14 +180,15 @@ export async function getWallets() {
     ...m,
     value: saved[m.key]?.value ?? m.defaultValue,
     enabled: saved[m.key]?.enabled ?? true,
+    self: Boolean(saved[m.key]?.self),
   }));
 }
 
 export async function getPublicPaymentMethods(): Promise<PublicPaymentMethod[]> {
-  const [wallets, auto] = await Promise.all([getWallets(), isAutoPayActive()]);
+  const [wallets, binance, saved] = await Promise.all([getWallets(), isBinanceAutoActive(), getBinanceSettings()]);
   return wallets
     .filter((w) => w.enabled && w.value)
-    .map((w) => ({ key: w.key, value: w.value, auto: auto && w.auto }));
+    .map((w) => ({ key: w.key, value: w.value, auto: w.auto && (w.self ? saved.autoPay !== false : binance) }));
 }
 
 //--- Administradores -------------------------------------------------------------------------------------------------

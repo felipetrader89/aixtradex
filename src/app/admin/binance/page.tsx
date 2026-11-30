@@ -125,7 +125,7 @@ export default async function AdminBinance({ searchParams }: Props) {
                       )}
                     </p>
                     <p className="mt-1 break-all text-xs text-brand-ink-dim">
-                      {fmtDateTime(d.receivedAt)} · {d.source === "pay" ? "Binance Pay" : `Depósito ${d.network ?? ""}`}
+                      {fmtDateTime(d.receivedAt)} · {d.source === "pay" ? "Binance Pay" : d.source === "chain" ? `Carteira própria · ${d.network ?? ""}` : `Depósito ${d.network ?? ""}`}
                       {d.sender ? ` · de ${d.sender}` : ""}
                       {d.txId ? ` · ${d.txId}` : ""}
                     </p>

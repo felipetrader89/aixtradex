@@ -67,7 +67,7 @@ async function signedGet<T>(creds: BinanceCreds, path: string, params: Record<st
 }
 
 export type IncomingPayment = {
-  source: "deposit" | "pay";
+  source: "deposit" | "pay" | "chain";
   externalId: string;
   coin: string;
   network: string | null;

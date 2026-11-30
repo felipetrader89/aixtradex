@@ -25,6 +25,7 @@ import {
   type WalletSettings,
 } from "@/lib/config";
 import { sendEmail, verifySmtp } from "@/lib/email";
+import { maskTail } from "@/lib/secret-box";
 import { aiErrorOf, callClaude } from "@/lib/ai-analysis";
 import { PAYMENT_METHODS, METHOD_LABELS, type MethodKey } from "@/lib/payment-methods";
 import { syncBinance, testBinanceConnection } from "@/lib/payments";
@@ -143,9 +144,10 @@ export async function saveWalletsAction(form: FormData) {
   for (const m of PAYMENT_METHODS) {
     const value = field(form, `value_${m.key}`);
     const enabled = field(form, `enabled_${m.key}`) === "on";
+    const self = field(form, `self_${m.key}`) === "on";
     if (enabled && !value) problems.push(`${METHOD_LABELS[m.key]}: ligado mas sem endereço`);
     if (value && ADDRESS_RULES[m.key] && !ADDRESS_RULES[m.key]!.test(value)) problems.push(`${METHOD_LABELS[m.key]}: formato não parece válido`);
-    next[m.key] = { value, enabled };
+    next[m.key] = { value, enabled, ...(self ? { self } : {}) };
   }
   if (problems.length) back("wallets", `Nada foi salvo. ${problems.join(" · ")}`, true);
   if (!Object.values(next).some((w) => w?.enabled)) back("wallets", "Deixe pelo menos uma forma de pagamento ligada.", true);
@@ -153,11 +155,21 @@ export async function saveWalletsAction(form: FormData) {
   const before = await getWallets();
   const changed = PAYMENT_METHODS.filter((m) => {
     const old = before.find((b) => b.key === m.key)!;
-    return old.value !== next[m.key]!.value || old.enabled !== next[m.key]!.enabled;
+    return old.value !== next[m.key]!.value || old.enabled !== next[m.key]!.enabled || old.self !== Boolean(next[m.key]!.self);
   }).map((m) => METHOD_LABELS[m.key]);
   await setSetting("wallets", next);
   await logEvent(admin.email, "wallets.save", changed.length ? `Alterado: ${changed.join(", ")}` : "Sem mudanças");
   back("wallets", changed.length ? `Carteiras salvas (${changed.length} alteração(ões)). O checkout já mostra os novos dados.` : "Nada mudou.");
+}
+
+// Chave grátis do TronGrid (leitura da rede Tron pra carteira própria). Fica criptografada; vazio = remove.
+export async function saveTronKeyAction(form: FormData) {
+  const admin = await requireAdmin();
+  const key = field(form, "tronKey");
+  if (key && !/^[0-9a-f-]{20,64}$/i.test(key)) back("wallets", "A chave do TronGrid não parece válida (copie de trongrid.io → API Keys).", true);
+  await setSetting("chain", key ? { tronKeyBox: seal(key), tronKeyHint: maskTail(key), savedAt: new Date().toISOString(), savedBy: admin.email } : {});
+  await logEvent(admin.email, "chain.tronKey", key ? "salva" : "removida");
+  back("wallets", key ? "Chave do TronGrid salva." : "Chave do TronGrid removida.");
 }
 
 // Compara cada carteira com o endereço de depósito que a Binance informa pra conta conectada.
@@ -169,7 +181,7 @@ export async function verifyWalletsAction() {
   const results: Partial<Record<MethodKey, "ok" | "different" | "error">> = {};
   const binanceAddresses: Partial<Record<MethodKey, string>> = {};
   for (const w of wallets) {
-    if (!w.binance || !w.value) continue;
+    if (!w.binance || !w.value || w.self) continue; // carteira própria não é da Binance
     try {
       const address = await fetchDepositAddress(creds, w.binance.coin, w.binance.network);
       binanceAddresses[w.key] = address;
