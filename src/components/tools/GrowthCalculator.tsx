@@ -47,9 +47,9 @@ export function GrowthCalculator({ mode, initialPrincipal, initialRate }: { mode
   const [showTable, setShowTable] = useState(false);
 
   const fmt = useMemo(() => {
-    const money2 = new Intl.NumberFormat(locale, { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const compact = new Intl.NumberFormat(locale, { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
-    const axis = new Intl.NumberFormat(locale, { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+    const money2 = new Intl.NumberFormat(locale, { style: "currency", currencyDisplay: "narrowSymbol", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const compact = new Intl.NumberFormat(locale, { style: "currency", currencyDisplay: "narrowSymbol", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
+    const axis = new Intl.NumberFormat(locale, { style: "currency", currencyDisplay: "narrowSymbol", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
     const pct = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
     const plain = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
     return {

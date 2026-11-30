@@ -14,7 +14,7 @@ export function FounderPrice({ plan, regular, period, children }: { plan: "month
     <span className="inline-flex flex-col items-center gap-1">
       <span>
         <span className="mr-2 text-lg font-medium text-brand-ink-dim line-through">{regular}</span>
-        US${value}
+        ${value}
         {period && <span className="text-base font-medium text-brand-ink-dim">{period}</span>}
       </span>
       <span className="rounded-full bg-amber-300/15 px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wide text-amber-200">

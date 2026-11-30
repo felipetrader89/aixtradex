@@ -6,7 +6,7 @@
     },
     "products": {
       "title": "Planes",
-      "description": "Licencia del Ai X PULSE RS: Mensual (US$99, hasta 2 cuentas MT4), Vitalicia (US$499, hasta 5 cuentas MT4) o pase de prueba desde US$10. Sin gestión de cuenta."
+      "description": "Licencia del Ai X PULSE RS: Mensual ($99, hasta 2 cuentas MT4), Vitalicia ($499, hasta 5 cuentas MT4) o pase de prueba desde $10. Sin gestión de cuenta."
     },
     "about": {
       "title": "Sobre mí",
@@ -112,7 +112,7 @@
       "title": "Inteligencia artificial de trading en tu cuenta MT4",
       "subtitle": "El Ai X PULSE RS se conecta a tu MetaTrader 4. La IA arma el plan del día contigo y el sistema opera solo, con meta y límite de pérdida, mientras el dinero sigue en tu bróker.",
       "ctaPrimary": "Empezar ahora",
-      "ctaSecondary": "Probar 1 día por US$10",
+      "ctaSecondary": "Probar 1 día por $10",
       "ctaTertiary": "Entrar al grupo de Telegram",
       "eyebrow": "Trading forex con inteligencia artificial",
       "trust": [
@@ -241,7 +241,7 @@
     },
     "finalCta": {
       "title": "¿Listo para probarlo en tu cuenta?",
-      "body": "Empieza con 1 día por US$10, en una cuenta demo o real. Sin compromiso.",
+      "body": "Empieza con 1 día por $10, en una cuenta demo o real. Sin compromiso.",
       "primary": "Probar 1 día",
       "secondary": "Hablar conmigo por Telegram"
     },
@@ -328,7 +328,7 @@
         "leverage": "Apalancamiento",
         "leverageValue": "1:500",
         "deposit": "Capital recomendado",
-        "depositValue": "US$ 500 en oro · US$ 100 en pares",
+        "depositValue": "$500 en oro · $100 en pares",
         "operation": "Operación",
         "operationValue": "24/5, automática (MT4 encendido o VPS)"
       }
@@ -520,7 +520,7 @@
       },
       {
         "q": "¿Cuánto necesito para empezar?",
-        "a": "Capital recomendado: desde US$ 500 en oro y desde US$ 100 en pares de divisas, en una cuenta MT4 con apalancamiento 1:500 - cuenta Raw, Zero o ECN, con spread de hasta 16 pts en el oro. Con menos, incluso el lote mínimo del bróker (0,01) puede arriesgar más de lo que permite el perfil elegido."
+        "a": "Capital recomendado: desde $500 en oro y desde $100 en pares de divisas, en una cuenta MT4 con apalancamiento 1:500 - cuenta Raw, Zero o ECN, con spread de hasta 16 pts en el oro. Con menos, incluso el lote mínimo del bróker (0,01) puede arriesgar más de lo que permite el perfil elegido."
       },
       {
         "q": "¿Tengo que dejar la computadora encendida?",
@@ -804,7 +804,7 @@
         "leverage": "Apalancamiento",
         "leverageValue": "1:500",
         "deposit": "Capital recomendado",
-        "depositValue": "US$ 500 en oro · US$ 100 en pares",
+        "depositValue": "$500 en oro · $100 en pares",
         "type": "Tipo de cuenta",
         "typeValue": "Raw, Zero o ECN",
         "note": "Después de crear la cuenta, completa tus datos y el número (login) de cada cuenta MT4 abajo. La licencia queda vinculada a esas cuentas.",
@@ -1636,17 +1636,17 @@
       "unitPips": "Pips",
       "unitMoney": "Valor",
       "unitPct": "% del saldo",
-      "unitHintMoney": "Valor en dinero de la cuenta por operación (US$ en una cuenta en dólares, centavos en una cuenta cent). Necesita el robot v7.8 o más nuevo; los anteriores usan el automático.",
+      "unitHintMoney": "Valor en dinero de la cuenta por operación ($en una cuenta en dólares, centavos en una cuenta cent). Necesita el robot v7.8 o más nuevo; los anteriores usan el automático.",
       "unitHintPct": "Porcentaje del saldo por operación (ej.: 0,5 = medio por ciento). Necesita el robot v7.8 o más nuevo; los anteriores usan el automático.",
       "valueHintMoney": "Hasta {max} en la moneda de la cuenta. Automático = el valor de siempre del robot.",
       "valueHintPct": "De 0,01% a {max}% del saldo. Automático = el valor de siempre del robot.",
       "lossValueHint": "Sin lote fijo, el lote sale del riesgo con el cierre automático y la pérdida pasa a ser este valor.",
       "unitPer001": "Valor cada 0,01",
-      "valueHintPer001": "Valor en dinero cada 0,01 lote (ej.: pérdida 5 = US$5 con 0,01, US$50 con 0,10). La distancia en el gráfico es la misma en cualquier tamaño de cuenta.",
+      "valueHintPer001": "Valor en dinero cada 0,01 lote (ej.: pérdida 5 = $5 con 0,01, $50 con 0,10). La distancia en el gráfico es la misma en cualquier tamaño de cuenta.",
       "lotPer": "Lote por saldo",
       "lotPerHint": "0,01 lote cada X de saldo: el lote crece junto con la cuenta. Tiene prioridad sobre el lote fijo y el riesgo.",
       "lotPerOff": "Desactivado",
-      "lotPerValue": "0,01 cada US${v}",
+      "lotPerValue": "0,01 cada ${v}",
       "htfRsi": "RSI 14 de temporalidad mayor",
       "htfRsiHint": "Solo entra si el RSI 14 de M15, M30 o H1 también está en el extremo. Menos entradas y retrocesos más fuertes.",
       "htfRsiOff": "Desactivado",
@@ -1983,7 +1983,7 @@
       "noZones": "sin zonas",
       "noAdx": "sin ADX",
       "mesa": "Mesa nivel {n}",
-      "exitMoney": "objetivo US${tp} · pérdida US${sl}",
+      "exitMoney": "objetivo ${tp} · pérdida ${sl}",
       "exitPct": "objetivo {tp}% · pérdida {sl}%",
       "exitPips": "objetivo {tp} pips · pérdida {sl} pips",
       "exitAuto": "salidas automáticas",
@@ -2451,7 +2451,7 @@
       "title": "¿Quieres que una IA lo haga por ti?",
       "body": "El Ai X PULSE RS calcula el lote según el riesgo, respeta horario y spread y se detiene en la meta o el límite del día, directo en tu cuenta MT4.",
       "button": "Conocer el Ai X PULSE RS",
-      "secondary": "Probar 1 día por US$10"
+      "secondary": "Probar 1 día por $10"
     },
     "calculator": {
       "metaTitle": "Calculadora de Lote y Valor del Pip",
@@ -2459,7 +2459,7 @@
       "eyebrow": "Herramienta gratis",
       "title": "Calculadora de lote",
       "intro": "Indica el saldo, cuánto aceptas arriesgar y dónde está el stop. La calculadora muestra el lote y cuánto vale cada pip.",
-      "balance": "Saldo de la cuenta (US$)",
+      "balance": "Saldo de la cuenta ($)",
       "riskPct": "Riesgo en esta operación (%)",
       "pair": "Activo",
       "stopMode": "Cómo indicar el stop",
@@ -2522,7 +2522,7 @@
       }
     },
     "growth": {
-      "principal": "Capital inicial (US$)",
+      "principal": "Capital inicial ($)",
       "rate": "Rendimiento (%)",
       "per": {
         "day": "al día",
@@ -2539,9 +2539,9 @@
       },
       "daysNote": "Cuenta solo los días de mercado abierto: 1 semana = 5 días, 1 mes = 21 días, 1 año = 252 días.",
       "capped": "El plazo máximo es de 10 años (2.520 días hábiles).",
-      "monthly": "Aporte mensual (US$)",
+      "monthly": "Aporte mensual ($)",
       "monthlyHint": "Opcional. Se deposita al final de cada mes.",
-      "goal": "Meta de saldo (US$)",
+      "goal": "Meta de saldo ($)",
       "goalPlaceholder": "Ej.: 10000",
       "goalHint": "Opcional. Muestra en cuánto tiempo llegas.",
       "invalid": "Completa capital, rendimiento (hasta 100%) y plazo con valores válidos.",
@@ -2590,7 +2590,7 @@
       "howSimpleTitle": "Cómo funciona el interés simple",
       "howSimple": "El rendimiento siempre se calcula sobre el monto depositado (capital inicial + aportes), nunca sobre la ganancia. La ganancia de cada día es la misma y el saldo crece en línea recta. Es el caso de quien retira la ganancia y mantiene siempre el mismo capital operando.",
       "disclaimer": "Simulación matemática, sin costos, impuestos ni spread. El trading tiene riesgo: el resultado varía de un día a otro, hay días de pérdida y los resultados pasados no garantizan resultados futuros.",
-      "huge": "más de US$ 1.000 billones",
+      "huge": "más de $1.000 billones",
       "hugePct": "más de 100.000 millones %"
     },
     "recovery": {
@@ -2598,8 +2598,8 @@
       "byPct": "En %",
       "byBalance": "Por el saldo",
       "lossPct": "Pérdida (%)",
-      "before": "Saldo antes de la pérdida (US$)",
-      "after": "Saldo actual (US$)",
+      "before": "Saldo antes de la pérdida ($)",
+      "after": "Saldo actual ($)",
       "rate": "Rendimiento esperado para recuperar (%)",
       "rateHint": "Opcional. Se usa para estimar el tiempo, con interés compuesto.",
       "invalid": "Indica una pérdida entre 0% y 100% (o un saldo actual menor que el anterior).",
@@ -2726,7 +2726,7 @@
     }
   },
   "Founder": {
-    "banner": "Oferta de lanzamiento: Vitalicia por {lifetime} (antes US$997) y Mensual por {monthly} el 1.er mes",
+    "banner": "Oferta de lanzamiento: Vitalicia por {lifetime} (antes $997) y Mensual por {monthly} el 1.er mes",
     "bannerShort": "Lanzamiento: Vitalicia por {lifetime}",
     "endsIn": "Termina en",
     "startsIn": "Empieza en",
@@ -2735,11 +2735,11 @@
     "badge": "Precio de lanzamiento",
     "badgeMonthly": "Lanzamiento · 1.er mes",
     "checkoutNote": "Precio de lanzamiento aplicado. No se suma al descuento del bróker: siempre vale el mayor.",
-    "monthlyNote": "El 1.er mes. La renovación vuelve a US$99/mes.",
+    "monthlyNote": "El 1.er mes. La renovación vuelve a $99/mes.",
     "couponLabel": "Cupón de descuento",
     "couponPlaceholder": "Ej.: FUNDADOR",
     "couponApply": "Aplicar",
-    "couponOk": "Cupón aplicado: US${off} menos.",
+    "couponOk": "Cupón aplicado: ${off} menos.",
     "couponBad": "Cupón inválido o agotado.",
     "couponOnlyLifetime": "El cupón solo vale en la Licencia Vitalicia.",
     "clientsOnly": "Solo clientes"

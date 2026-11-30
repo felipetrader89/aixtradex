@@ -22,8 +22,8 @@ export function FounderBanner() {
         <p className="flex items-center gap-2">
           <span aria-hidden>🔥</span>
           {f.clientsOnly && <span className="rounded-full bg-brand-bg/20 px-2 py-0.5 text-[11px] font-bold uppercase">{t("clientsOnly")}</span>}
-          <span className="hidden sm:inline">{t("banner", { lifetime: `US$${f.lifetime}`, monthly: `US$${f.monthly}` })}</span>
-          <span className="sm:hidden">{t("bannerShort", { lifetime: `US$${f.lifetime}` })}</span>
+          <span className="hidden sm:inline">{t("banner", { lifetime: `$${f.lifetime}`, monthly: `$${f.monthly}` })}</span>
+          <span className="sm:hidden">{t("bannerShort", { lifetime: `$${f.lifetime}` })}</span>
         </p>
         <div className="flex items-center gap-3">
           <span className="font-mono tabular-nums" aria-live="off">

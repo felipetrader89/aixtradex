@@ -89,7 +89,7 @@ const PARAMS: Record<ParamKey, { label: string; hint?: string; fmt: (v: PolicyVa
   },
   lotPer: {
     label: "Lote pelo saldo",
-    hint: "Robô v7.9.4+. 0,01 lote a cada X de saldo (ex.: 100 = 0,01 a cada US$100). Tem prioridade sobre o lote fixo e o risco.",
+    hint: "Robô v7.9.4+. 0,01 lote a cada X de saldo (ex.: 100 = 0,01 a cada $100). Tem prioridade sobre o lote fixo e o risco.",
     fmt: (v) => (Number(v) === 0 ? "Desligado" : `0,01 a cada ${v}`),
   },
   htfRsi: {

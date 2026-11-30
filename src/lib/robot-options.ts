@@ -50,7 +50,7 @@ export const FIXED_LOTS = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.1
 export const EXIT_UNITS = ["pips", "money", "pct", "per001"] as const;
 export type ExitUnit = (typeof EXIT_UNITS)[number];
 export const EXIT_UNIT_CODE: Record<ExitUnit, number> = { pips: 0, money: 1, pct: 2, per001: 3 };
-// v7.9.4: confluência do RSI 14 de tempo maior (nível; 0 = desligado) e lote pelo saldo (US$ por 0,01; 0 = desligado)
+// v7.9.4: confluência do RSI 14 de tempo maior (nível; 0 = desligado) e lote pelo saldo ($por 0,01; 0 = desligado)
 export const HTF_RSI_LEVELS = [0, 60, 65, 70, 75, 80] as const;
 export const LOT_PER_OPTIONS = [0, 50, 100, 200, 250, 300, 500, 1000, 2000] as const;
 // unidades e ajustes que só o robô v7.9.4+ entende
@@ -114,7 +114,7 @@ export type PairParams = {
   minRR: number;
   // v7.8 (robô v7.8+; os anteriores usam o lote pelo risco e as saídas automáticas quando a unidade não é pips)
   fixedLot: number; // 0 = lote pelo risco
-  lotPer: number; // v7.9.4: US$ de saldo por 0,01 lote (0 = desligado)
+  lotPer: number; // v7.9.4: $de saldo por 0,01 lote (0 = desligado)
   htfRsi: number; // v7.9.4: RSI 14 do M15/M30/H1 também no extremo (nível; 0 = desligado)
   exitUnit: ExitUnit; // alvo e perda de cada operação
   mgmtUnit: ExitUnit; // break-even e stop móvel

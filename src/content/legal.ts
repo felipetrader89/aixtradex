@@ -47,9 +47,9 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "3. Licenças e passes de teste",
           p: [
-            "Licença Mensal: US$99 a cada 30 dias, até 2 contas MT4. Licença Vitalícia: US$499, pagamento único, até 5 contas MT4, sem data de vencimento.",
-            "Passe de teste: 1 dia (US$10), 3 dias (US$25) ou 7 dias (US$49), em 1 conta MT4. Recargas somam dias. O que você pagou em passes nos últimos 7 dias vira desconto na Licença Mensal ou Vitalícia, até metade do preço.",
-            "Desconto de corretora parceira (FPMarkets, Tickmill, Vantage ou Exness, com conta aberta pelo nosso link ou Código IB trocado pro nosso): US$30 por mês na Mensal e US$50 na Vitalícia.",
+            "Licença Mensal: $99 a cada 30 dias, até 2 contas MT4. Licença Vitalícia: $499, pagamento único, até 5 contas MT4, sem data de vencimento.",
+            "Passe de teste: 1 dia ($10), 3 dias ($25) ou 7 dias ($49), em 1 conta MT4. Recargas somam dias. O que você pagou em passes nos últimos 7 dias vira desconto na Licença Mensal ou Vitalícia, até metade do preço.",
+            "Desconto de corretora parceira (FPMarkets, Tickmill, Vantage ou Exness, com conta aberta pelo nosso link ou Código IB trocado pro nosso): $30 por mês na Mensal e $50 na Vitalícia.",
             "A licença fica vinculada aos números das contas MT4 informados na compra. Você pode trocar as contas 1 vez em Minha Conta; outras trocas, só pelo suporte.",
           ],
         },
@@ -75,7 +75,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "7. Requisitos",
           p: [
-            "MetaTrader 4 (o MT5 ainda não é suportado), conta Raw, Zero ou ECN, spread de até 16 pts no ouro (limite só do ouro) e alavancagem 1:500 recomendada. Capital recomendado: US$500 no ouro e US$100 nos pares. O MT4 precisa ficar aberto, no seu computador ou numa VPS, com acesso à internet.",
+            "MetaTrader 4 (o MT5 ainda não é suportado), conta Raw, Zero ou ECN, spread de até 16 pts no ouro (limite só do ouro) e alavancagem 1:500 recomendada. Capital recomendado: $500 no ouro e $100 nos pares. O MT4 precisa ficar aberto, no seu computador ou numa VPS, com acesso à internet.",
           ],
         },
         {
@@ -242,9 +242,9 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "3. Licenses and trial passes",
           p: [
-            "Monthly License: US$99 every 30 days, up to 2 MT4 accounts. Lifetime License: US$499, one-time payment, up to 5 MT4 accounts, with no expiry date.",
-            "Trial pass: 1 day (US$10), 3 days (US$25) or 7 days (US$49), on 1 MT4 account. Top-ups add days. What you paid in passes over the last 7 days becomes a discount on the Monthly or Lifetime License, up to half the price.",
-            "Partner broker discount (FPMarkets, Tickmill, Vantage or Exness, with the account opened through our link or the IB code switched to ours): US$30 per month on the Monthly and US$50 on the Lifetime.",
+            "Monthly License: $99 every 30 days, up to 2 MT4 accounts. Lifetime License: $499, one-time payment, up to 5 MT4 accounts, with no expiry date.",
+            "Trial pass: 1 day ($10), 3 days ($25) or 7 days ($49), on 1 MT4 account. Top-ups add days. What you paid in passes over the last 7 days becomes a discount on the Monthly or Lifetime License, up to half the price.",
+            "Partner broker discount (FPMarkets, Tickmill, Vantage or Exness, with the account opened through our link or the IB code switched to ours): $30 per month on the Monthly and $50 on the Lifetime.",
             "The license is tied to the MT4 account numbers entered at purchase. You can change the accounts once in My Account; any further changes go through support.",
           ],
         },
@@ -270,7 +270,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "7. Requirements",
           p: [
-            "MetaTrader 4 (MT5 is not supported yet), a Raw, Zero or ECN account, spread of up to 16 pts on gold (gold-only limit) and 1:500 leverage recommended. Recommended capital: US$500 on gold and US$100 on currency pairs. MT4 must stay open, on your computer or a VPS, with internet access.",
+            "MetaTrader 4 (MT5 is not supported yet), a Raw, Zero or ECN account, spread of up to 16 pts on gold (gold-only limit) and 1:500 leverage recommended. Recommended capital: $500 on gold and $100 on currency pairs. MT4 must stay open, on your computer or a VPS, with internet access.",
           ],
         },
         {
@@ -437,9 +437,9 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "3. Licencias y pases de prueba",
           p: [
-            "Licencia Mensual: US$99 cada 30 días, hasta 2 cuentas MT4. Licencia Vitalicia: US$499, pago único, hasta 5 cuentas MT4, sin fecha de vencimiento.",
-            "Pase de prueba: 1 día (US$10), 3 días (US$25) o 7 días (US$49), en 1 cuenta MT4. Las recargas suman días. Lo que pagaste en pases en los últimos 7 días se convierte en descuento en la Licencia Mensual o Vitalicia, hasta la mitad del precio.",
-            "Descuento de bróker asociado (FPMarkets, Tickmill, Vantage o Exness, con la cuenta abierta con nuestro enlace o el código IB cambiado al nuestro): US$30 al mes en la Mensual y US$50 en la Vitalicia.",
+            "Licencia Mensual: $99 cada 30 días, hasta 2 cuentas MT4. Licencia Vitalicia: $499, pago único, hasta 5 cuentas MT4, sin fecha de vencimiento.",
+            "Pase de prueba: 1 día ($10), 3 días ($25) o 7 días ($49), en 1 cuenta MT4. Las recargas suman días. Lo que pagaste en pases en los últimos 7 días se convierte en descuento en la Licencia Mensual o Vitalicia, hasta la mitad del precio.",
+            "Descuento de bróker asociado (FPMarkets, Tickmill, Vantage o Exness, con la cuenta abierta con nuestro enlace o el código IB cambiado al nuestro): $30 al mes en la Mensual y $50 en la Vitalicia.",
             "La licencia queda vinculada a los números de las cuentas MT4 informados en la compra. Puedes cambiar las cuentas 1 vez en Mi Cuenta; otros cambios, solo por soporte.",
           ],
         },
@@ -465,7 +465,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "7. Requisitos",
           p: [
-            "MetaTrader 4 (MT5 todavía no es compatible), cuenta Raw, Zero o ECN, spread de hasta 16 pts en el oro (límite solo del oro) y apalancamiento 1:500 recomendado. Capital recomendado: US$500 en el oro y US$100 en los pares. MT4 debe quedar abierto, en tu computadora o en un VPS, con acceso a internet.",
+            "MetaTrader 4 (MT5 todavía no es compatible), cuenta Raw, Zero o ECN, spread de hasta 16 pts en el oro (límite solo del oro) y apalancamiento 1:500 recomendado. Capital recomendado: $500 en el oro y $100 en los pares. MT4 debe quedar abierto, en tu computadora o en un VPS, con acceso a internet.",
           ],
         },
         {

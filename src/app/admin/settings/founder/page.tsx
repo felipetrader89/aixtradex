@@ -67,13 +67,13 @@ export default async function FounderSettings({ searchParams }: Props) {
             </div>
             <div>
               <label className={adminLabel} htmlFor="lifetime">
-                Vitalícia no lançamento (US$)
+                Vitalícia no lançamento ($)
               </label>
               <input id="lifetime" name="lifetime" type="number" min={1} max={2000} required defaultValue={c.lifetime} className={`${adminInput} w-full`} />
             </div>
             <div>
               <label className={adminLabel} htmlFor="monthly">
-                Mensal no lançamento, 1º mês (US$)
+                Mensal no lançamento, 1º mês ($)
               </label>
               <input id="monthly" name="monthly" type="number" min={1} max={500} required defaultValue={c.monthly} className={`${adminInput} w-full`} />
             </div>
@@ -91,7 +91,7 @@ export default async function FounderSettings({ searchParams }: Props) {
             </div>
             <div>
               <label className={adminLabel} htmlFor="couponOff">
-                Cupom tira da Vitalícia (US$)
+                Cupom tira da Vitalícia ($)
               </label>
               <input id="couponOff" name="couponOff" type="number" min={0} max={1000} required defaultValue={c.couponOff} className={`${adminInput} w-full`} />
             </div>

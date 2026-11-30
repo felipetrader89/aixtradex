@@ -54,7 +54,7 @@ export function LotCalculator({ initialBalance }: { initialBalance?: number } = 
   const conv = convInput ?? (refConv ? String(refConv.price) : "");
 
   const money = useMemo(
-    () => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    () => new Intl.NumberFormat(locale, { style: "currency", currencyDisplay: "narrowSymbol", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     [locale]
   );
   const plain = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }), [locale]);

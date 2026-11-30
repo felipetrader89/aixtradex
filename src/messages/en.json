@@ -6,7 +6,7 @@
     },
     "products": {
       "title": "Plans",
-      "description": "Ai X PULSE RS license: Monthly (US$99, up to 2 MT4 accounts), Lifetime (US$499, up to 5 MT4 accounts) or a trial pass from US$10. No account management."
+      "description": "Ai X PULSE RS license: Monthly ($99, up to 2 MT4 accounts), Lifetime ($499, up to 5 MT4 accounts) or a trial pass from $10. No account management."
     },
     "about": {
       "title": "About",
@@ -112,7 +112,7 @@
       "title": "AI trading on your MT4 account",
       "subtitle": "Ai X PULSE RS connects to your MetaTrader 4. The AI builds the day's plan with you and the system trades on its own, with a daily target and loss limit, while your money stays at your broker.",
       "ctaPrimary": "Get started",
-      "ctaSecondary": "Try 1 day for US$10",
+      "ctaSecondary": "Try 1 day for $10",
       "ctaTertiary": "Join the Telegram group",
       "eyebrow": "AI powered forex trading",
       "trust": [
@@ -241,7 +241,7 @@
     },
     "finalCta": {
       "title": "Ready to try it on your account?",
-      "body": "Start with 1 day for US$10, on a demo or real account. No commitment.",
+      "body": "Start with 1 day for $10, on a demo or real account. No commitment.",
       "primary": "Try 1 day",
       "secondary": "Message me on Telegram"
     },
@@ -328,7 +328,7 @@
         "leverage": "Leverage",
         "leverageValue": "1:500",
         "deposit": "Recommended capital",
-        "depositValue": "US$500 on gold · US$100 on currency pairs",
+        "depositValue": "$500 on gold · $100 on currency pairs",
         "operation": "Operation",
         "operationValue": "24/5, automatic (MT4 on or VPS)"
       }
@@ -520,7 +520,7 @@
       },
       {
         "q": "How much do I need to start?",
-        "a": "Recommended capital: from US$500 for gold and from US$100 for currency pairs, on an MT4 account with 1:500 leverage - Raw, Zero or ECN account, with a gold spread of up to 16 points. With less than that, even the broker's minimum lot (0.01) may risk more than your chosen profile allows."
+        "a": "Recommended capital: from $500 for gold and from $100 for currency pairs, on an MT4 account with 1:500 leverage - Raw, Zero or ECN account, with a gold spread of up to 16 points. With less than that, even the broker's minimum lot (0.01) may risk more than your chosen profile allows."
       },
       {
         "q": "Do I need to keep my computer on?",
@@ -804,7 +804,7 @@
         "leverage": "Leverage",
         "leverageValue": "1:500",
         "deposit": "Recommended capital",
-        "depositValue": "US$500 on gold · US$100 on currency pairs",
+        "depositValue": "$500 on gold · $100 on currency pairs",
         "type": "Account type",
         "typeValue": "Raw, Zero or ECN",
         "note": "After creating the account, fill in your details and the number (login) of each MT4 account below. The license is linked to these accounts right away.",
@@ -1636,17 +1636,17 @@
       "unitPips": "Pips",
       "unitMoney": "Amount",
       "unitPct": "% of balance",
-      "unitHintMoney": "Amount in account money per trade (US$ on a dollar account, cents on a cent account). Needs robot v7.8 or newer; older ones use automatic.",
+      "unitHintMoney": "Amount in account money per trade ($on a dollar account, cents on a cent account). Needs robot v7.8 or newer; older ones use automatic.",
       "unitHintPct": "Percentage of the balance per trade (e.g. 0.5 = half a percent). Needs robot v7.8 or newer; older ones use automatic.",
       "valueHintMoney": "Up to {max} in the account currency. Automatic = the robot's usual value.",
       "valueHintPct": "From 0.01% to {max}% of the balance. Automatic = the robot's usual value.",
       "lossValueHint": "Without a fixed lot, the lot comes from the risk with the automatic loss close, and the loss becomes this amount.",
       "unitPer001": "Amount per 0.01",
-      "valueHintPer001": "Money amount per 0.01 lot (e.g. loss 5 = US$5 with 0.01, US$50 with 0.10). The chart distance is the same on any account size.",
+      "valueHintPer001": "Money amount per 0.01 lot (e.g. loss 5 = $5 with 0.01, $50 with 0.10). The chart distance is the same on any account size.",
       "lotPer": "Lot by balance",
       "lotPerHint": "0.01 lot for every X of balance: the lot grows with the account. Takes priority over fixed lot and risk.",
       "lotPerOff": "Off",
-      "lotPerValue": "0.01 per US${v}",
+      "lotPerValue": "0.01 per ${v}",
       "htfRsi": "Higher-timeframe RSI 14",
       "htfRsiHint": "Only enters if the RSI 14 on M15, M30 or H1 is also at the extreme. Fewer entries, stronger pullbacks.",
       "htfRsiOff": "Off",
@@ -1983,7 +1983,7 @@
       "noZones": "no zones",
       "noAdx": "no ADX",
       "mesa": "Desk level {n}",
-      "exitMoney": "target US${tp} · stop US${sl}",
+      "exitMoney": "target ${tp} · stop ${sl}",
       "exitPct": "target {tp}% · stop {sl}%",
       "exitPips": "target {tp} pips · stop {sl} pips",
       "exitAuto": "automatic exits",
@@ -2451,7 +2451,7 @@
       "title": "Want an AI to handle this for you?",
       "body": "Ai X PULSE RS sizes each position by risk, respects trading hours and spreads, and stops at the daily target or limit, right on your MT4 account.",
       "button": "Discover Ai X PULSE RS",
-      "secondary": "Try 1 day for US$10"
+      "secondary": "Try 1 day for $10"
     },
     "calculator": {
       "metaTitle": "Lot Size & Pip Value Calculator",
@@ -2459,7 +2459,7 @@
       "eyebrow": "Free tool",
       "title": "Lot size calculator",
       "intro": "Enter your balance, how much you're willing to risk and where your stop is. The calculator shows the lot size and the value of each pip.",
-      "balance": "Account balance (US$)",
+      "balance": "Account balance ($)",
       "riskPct": "Risk on this trade (%)",
       "pair": "Instrument",
       "stopMode": "How to enter the stop",
@@ -2522,7 +2522,7 @@
       }
     },
     "growth": {
-      "principal": "Starting capital (US$)",
+      "principal": "Starting capital ($)",
       "rate": "Return (%)",
       "per": {
         "day": "per day",
@@ -2539,9 +2539,9 @@
       },
       "daysNote": "Counts market days only: 1 week = 5 days, 1 month = 21 days, 1 year = 252 days.",
       "capped": "The maximum period is 10 years (2,520 trading days).",
-      "monthly": "Monthly deposit (US$)",
+      "monthly": "Monthly deposit ($)",
       "monthlyHint": "Optional. Added at the end of each month.",
-      "goal": "Balance target (US$)",
+      "goal": "Balance target ($)",
       "goalPlaceholder": "E.g. 10000",
       "goalHint": "Optional. Shows how long it takes to get there.",
       "invalid": "Enter valid values for capital, return (up to 100%) and period.",
@@ -2590,7 +2590,7 @@
       "howSimpleTitle": "How simple interest works",
       "howSimple": "The return is always calculated on the amount deposited (starting capital + deposits), never on the profit. Each day's profit is the same and the balance grows in a straight line. It is the case of someone who withdraws the profit and always keeps the same capital trading.",
       "disclaimer": "Mathematical simulation, without costs, taxes or spread. Trading involves risk: results vary from day to day, there are losing days and past results do not guarantee future results.",
-      "huge": "over US$ 1 quadrillion",
+      "huge": "over $1 quadrillion",
       "hugePct": "over 100 billion %"
     },
     "recovery": {
@@ -2598,8 +2598,8 @@
       "byPct": "In %",
       "byBalance": "By balance",
       "lossPct": "Loss (%)",
-      "before": "Balance before the loss (US$)",
-      "after": "Balance now (US$)",
+      "before": "Balance before the loss ($)",
+      "after": "Balance now ($)",
       "rate": "Expected return to recover (%)",
       "rateHint": "Optional. Used to estimate the time, with compound interest.",
       "invalid": "Enter a loss between 0% and 100% (or a current balance lower than before).",
@@ -2726,7 +2726,7 @@
     }
   },
   "Founder": {
-    "banner": "Launch offer: Lifetime for {lifetime} (was US$997) and Monthly for {monthly} in the 1st month",
+    "banner": "Launch offer: Lifetime for {lifetime} (was $997) and Monthly for {monthly} in the 1st month",
     "bannerShort": "Launch: Lifetime for {lifetime}",
     "endsIn": "Ends in",
     "startsIn": "Starts in",
@@ -2735,11 +2735,11 @@
     "badge": "Launch price",
     "badgeMonthly": "Launch · 1st month",
     "checkoutNote": "Launch price applied. It doesn't stack with the broker discount: the bigger one always applies.",
-    "monthlyNote": "For the 1st month. Renewal goes back to US$99/month.",
+    "monthlyNote": "For the 1st month. Renewal goes back to $99/month.",
     "couponLabel": "Discount code",
     "couponPlaceholder": "E.g. FUNDADOR",
     "couponApply": "Apply",
-    "couponOk": "Code applied: US${off} off.",
+    "couponOk": "Code applied: ${off} off.",
     "couponBad": "Invalid or sold-out code.",
     "couponOnlyLifetime": "The code only works on the Lifetime License.",
     "clientsOnly": "Clients only"

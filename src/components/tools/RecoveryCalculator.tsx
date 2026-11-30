@@ -32,7 +32,7 @@ export function RecoveryCalculator({ initial }: { initial?: { before: number; af
   const [ratePeriod, setRatePeriod] = useState<RatePeriod>("day");
 
   const fmt = useMemo(() => {
-    const money = new Intl.NumberFormat(locale, { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const money = new Intl.NumberFormat(locale, { style: "currency", currencyDisplay: "narrowSymbol", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const pct = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
     const plain = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
     return { money: money.format, pct: pct.format, plain: plain.format };

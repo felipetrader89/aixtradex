@@ -62,7 +62,7 @@ export function LiveWins({ compact = false }: { compact?: boolean }) {
     return rel.format(-Math.round(s / 86_400), "day");
   };
   const money = (w: Win) =>
-    `+${new Intl.NumberFormat(locale, { style: "currency", currency: /^[A-Z]{3}$/.test(w.currency) ? w.currency : "USD", minimumFractionDigits: 2 }).format(w.net)}`;
+    `+${new Intl.NumberFormat(locale, { style: "currency", currencyDisplay: "narrowSymbol", currency: /^[A-Z]{3}$/.test(w.currency) ? w.currency : "USD", minimumFractionDigits: 2 }).format(w.net)}`;
   const list = (items ?? []).slice(0, SHOW);
 
   return (
@@ -76,14 +76,14 @@ export function LiveWins({ compact = false }: { compact?: boolean }) {
           {t("eyebrow")}
         </p>
         <h2 className="mt-4 text-balance font-display text-2xl font-extrabold uppercase text-chrome sm:text-3xl">{t("title")}</h2>
-        <p className="mx-auto mt-3 max-w-xl text-brand-ink-dim lg:mx-0">{t("intro")}</p>
+        <p className={`mx-auto mt-3 max-w-2xl text-brand-ink-dim ${compact ? "" : "lg:mx-0"}`}>{t("intro")}</p>
         {count > 0 && (
           <p className="mt-6 font-display text-brand-ink">
             <span className="font-mono text-4xl font-extrabold text-brand-accent sm:text-5xl">{new Intl.NumberFormat(locale).format(count)}</span>
             <span className="ml-2 text-sm font-semibold uppercase tracking-wide text-brand-ink-dim">{t("count")}</span>
           </p>
         )}
-        <p className="mx-auto mt-4 max-w-xl text-xs leading-relaxed text-brand-ink-dim lg:mx-0">{t("note")}</p>
+        <p className={`mx-auto mt-4 max-w-2xl text-xs leading-relaxed text-brand-ink-dim ${compact ? "" : "lg:mx-0"}`}>{t("note")}</p>
         {!compact && (
           <Link href="/results" className="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-accent">
             {t("cta")}

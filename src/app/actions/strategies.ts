@@ -109,7 +109,7 @@ export async function applyStrategyAction(
 
 // Ranking → "Copiar pra minha conta e ativar": põe a configuração do ranking no par da conta escolhida, liga o par e salva.
 // O tamanho da posição continua o da conta do cliente (perfil, risco, lote fixo, meta e limite do par); alvo/perda em dinheiro
-// são ajustados à proporção do saldo (ex.: US$5 numa conta de 5.000 viram US$0,50 numa de 500).
+// são ajustados à proporção do saldo (ex.: $5 numa conta de 5.000 viram $0,50 numa de 500).
 export async function copyRankedConfigAction(
   login: string,
   symbol: string,

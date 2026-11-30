@@ -8,7 +8,7 @@ import { Badge, Flash, InfoRow, Panel, adminBtn, adminBtnGhost, adminInput, admi
 
 type Props = { searchParams: Promise<{ msg?: string; err?: string }> };
 
-// Preço do Claude Opus 5.5 (US$ por milhão de tokens) - pra estimar o gasto.
+// Preço do Claude Opus 5.5 ($por milhão de tokens) - pra estimar o gasto.
 const PRICE_IN = 4;
 const PRICE_OUT = 20;
 
@@ -40,11 +40,11 @@ export default async function AiSettings({ searchParams }: Props) {
               {saved.lastTest.ok ? <Badge tone="ok">OK</Badge> : <Badge tone="bad">Falhou</Badge>} {fmtDateTime(new Date(saved.lastTest.at))}
             </InfoRow>
           )}
-          <InfoRow label="Últimos 30 dias">{`${usage.n} análise(s) · ~US$ ${cost.toFixed(2)}`}</InfoRow>
+          <InfoRow label="Últimos 30 dias">{`${usage.n} análise(s) · ~$${cost.toFixed(2)}`}</InfoRow>
           <p className="mt-4 text-xs text-brand-ink-dim">
             A IA lê as estatísticas da conta (resultados reais, leituras de velas e o que funciona na comunidade) e escreve uma análise curta com os
             próximos passos, no idioma do cliente. Os números e as combinações com botão Aplicar continuam vindo do portal. Cada análise custa em média
-            US$ 0,05 a 0,15 na conta da Anthropic.
+            $0,05 a 0,15 na conta da Anthropic.
           </p>
           {creds && (
             <div className="mt-4 flex flex-wrap gap-2">
@@ -67,7 +67,7 @@ export default async function AiSettings({ searchParams }: Props) {
         <Panel title={creds ? "Trocar a chave da API" : "Ligar a análise por IA"} className="lg:col-span-3">
           <ol className="mb-4 list-decimal space-y-1 pl-5 text-sm text-brand-ink-dim">
             <li>Entre em console.anthropic.com (mesma conta do Claude ou uma nova).</li>
-            <li>Em Billing, coloque crédito (US$ 5 ou 10 dão pra centenas de análises).</li>
+            <li>Em Billing, coloque crédito ($5 ou 10 dão pra centenas de análises).</li>
             <li>Em API Keys, crie uma chave chamada &quot;Ai X TradeX portal&quot; e cole aqui.</li>
           </ol>
           <form action={saveAiKeyAction} className="flex flex-col gap-3">
@@ -139,7 +139,7 @@ export default async function AiSettings({ searchParams }: Props) {
           contas e entra na Mesa de Análise do robô (contra = não entra naquele lado). Além do intervalo abaixo, ele relê NA HORA quando o mercado
           contraria o viés (o preço passa do ponto de invalidação ou anda 1,5× o ATR do H1 contra) - no máximo 1 releitura urgente a cada 30 min e 12
           por dia por ativo. Com as notícias ligadas, antes de decidir ele busca na web as notícias quentes das últimas 24 h e lê o calendário econômico.
-          Cada leitura custa em média US$ 0,03 a 0,08 (com notícias, US$ 0,08 a 0,20). Robôs v7.9.2 mandam o resumo a cada 15 min, com velas de 15 min.
+          Cada leitura custa em média $0,03 a 0,08 (com notícias, $0,08 a 0,20). Robôs v7.9.2 mandam o resumo a cada 15 min, com velas de 15 min.
         </p>
         <form action={saveBiasEveryAction} className="flex flex-wrap items-end gap-3">
           <div>
@@ -167,7 +167,7 @@ export default async function AiSettings({ searchParams }: Props) {
             Salvar
           </button>
         </form>
-        <InfoRow label="Últimos 30 dias">{`${biasUse.n} leitura(s) · ~US$ ${biasCost.toFixed(2)}`}</InfoRow>
+        <InfoRow label="Últimos 30 dias">{`${biasUse.n} leitura(s) · ~$${biasCost.toFixed(2)}`}</InfoRow>
         {bias.size > 0 ? (
           <ul className="mt-3 flex flex-col gap-2 text-sm">
             {[...bias.values()].map((b) => (
@@ -190,7 +190,7 @@ export default async function AiSettings({ searchParams }: Props) {
       <Panel title="Comentarista IA (operações na Sala de Operações)">
         <p className="mb-3 text-sm text-brand-ink-dim">
           O trader sênior comenta as operações do robô pro cliente, com nota de 0 a 10 da decisão. Fica tudo guardado e aparece na Sala de Operações e no
-          Dashboard. Cada comentário custa em média US$ 0,02 a 0,04.
+          Dashboard. Cada comentário custa em média $0,02 a 0,04.
         </p>
         <ul className="mb-3 list-disc pl-5 text-sm text-brand-ink-dim">
           <li>
@@ -237,7 +237,7 @@ export default async function AiSettings({ searchParams }: Props) {
             Salvar
           </button>
         </form>
-        <InfoRow label="Últimos 30 dias">{`${reviewUse.n} comentário(s) · ~US$ ${reviewCost.toFixed(2)}`}</InfoRow>
+        <InfoRow label="Últimos 30 dias">{`${reviewUse.n} comentário(s) · ~$${reviewCost.toFixed(2)}`}</InfoRow>
       </Panel>
     </div>
   );

@@ -35,7 +35,7 @@ export default async function RankingPage({ params, searchParams }: Props) {
   const login = (rows.find((r) => r.account.login === chosen) ?? rows[0])?.account.login ?? null;
   const nf = (n: number, dg = 2) => new Intl.NumberFormat(locale, { minimumFractionDigits: dg, maximumFractionDigits: dg }).format(n);
   const pfText = (s: RankStats) => (s.pf === null ? "∞" : nf(s.pf));
-  const money = (n: number) => `${n >= 0 ? "+" : "-"}US$${nf(Math.abs(n))}`;
+  const money = (n: number) => `${n >= 0 ? "+" : "-"}$${nf(Math.abs(n))}`;
 
   // Resumo legível da configuração (o que o cliente reconhece do robô).
   const chips = (p: PairParams) => {

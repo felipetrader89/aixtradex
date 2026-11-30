@@ -68,12 +68,12 @@ export default async function ProductsPage({ params }: Props) {
       <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16">
         {/* Licenças */}
         <section id="licenses" className="scroll-mt-24">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-brand-accent">
+          <p className="mb-2 text-center text-xs font-semibold uppercase tracking-wide text-brand-accent">
             {t("license.tag")}
           </p>
-          <p className="mb-4 max-w-3xl text-brand-ink-dim">{t("license.description")}</p>
+          <p className="mb-4 text-pretty text-center text-brand-ink-dim">{t("license.description")}</p>
           {/* Requisito de conta à vista (não só nos detalhes técnicos): Raw/Zero/ECN, spread até 16 pts no ouro */}
-          <p className="mb-6 max-w-3xl rounded-xl border border-brand-accent/30 bg-brand-accent/5 px-4 py-3 text-sm text-brand-ink">
+          <p className="mb-6 text-pretty rounded-xl border border-brand-accent/30 bg-brand-accent/5 px-5 py-3 text-center text-sm text-brand-ink">
             {t("license.requirementsNote")}
           </p>
 

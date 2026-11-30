@@ -5,9 +5,9 @@ import { getSetting } from "@/lib/config";
 
 // Oferta de lançamento (no código: "founder"; decidida pelo Alesson em 2026-11-29, renomeada pra "Oferta de lançamento" em 2026-11-30):
 //  • 2026-11-30: pré-lançamento só pros clientes ativos (audience "clients") até o lançamento de quarta; depois "public";
-//  • Vitalícia US$299 (de US$997) e Mensal US$69 no primeiro mês (renovação volta ao preço normal);
+//  • Vitalícia $299 (de $997) e Mensal $69 no primeiro mês (renovação volta ao preço normal);
 //  • 50 vagas, de segunda 30/11 00:00 até quarta 02/12 23:59 (Brasília), o que acabar primeiro;
-//  • cupom FUNDADOR: mais US$50 na Vitalícia (299 → 249), só os 20 primeiros;
+//  • cupom FUNDADOR: mais $50 na Vitalícia (299 → 249), só os 20 primeiros;
 //  • não soma com o desconto de corretora parceira: vale o maior desconto.
 // Os valores podem ser trocados no Admin → Configurações → Oferta de fundador (chave "founder" no banco).
 
