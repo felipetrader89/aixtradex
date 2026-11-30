@@ -10,8 +10,9 @@ import { PRODUCT } from "@/lib/plans";
 import { ROBOT_SYMBOLS, getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { enforcePolicy, policyPair } from "@/lib/robot-options";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
-import { listStrategies } from "@/app/actions/strategies";
-import { and, eq } from "drizzle-orm";
+import { listStrategies, slotViews } from "@/app/actions/strategies";
+import { StrategySlotsPanel, type SlotStat } from "@/components/portal/StrategySlotsPanel";
+import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 
 // "PULSE RS v7.9.4" → compara com a versão mínima (robô sem versão = antigo)
@@ -39,16 +40,22 @@ export default async function RobotSettingsPage({ params }: Props) {
   const user = await canConfigure(login);
   if (!user) notFound();
   const [t, ti] = await Promise.all([getTranslations("Portal.robot"), getTranslations("Portal.intel")]);
-  const [config, policy, broker, strategies, [stat]] = await Promise.all([
+  const [config, policy, broker, strategies, [stat], slots, slotRows] = await Promise.all([
     getRobotConfig(PRODUCT.slug, login),
     getRobotPolicy(),
     getBrokerSymbols(PRODUCT.slug, login),
     listStrategies(),
     db()
-      .select({ eaVersion: schema.accountStats.eaVersion })
+      .select({ eaVersion: schema.accountStats.eaVersion, currency: schema.accountStats.currency })
       .from(schema.accountStats)
       .where(and(eq(schema.accountStats.product, PRODUCT.slug), eq(schema.accountStats.login, login))),
+    slotViews(login),
+    // v7.9.6: resultado de cada estratégia nos últimos 30 dias
+    db().execute<{ slot: number; n: number; w: number; net: string }>(sql`
+      select slot, count(*)::int n, count(*) filter (where net > 0)::int w, sum(net)::text net
+      from robot_trades where product = ${PRODUCT.slug} and login = ${login} and close_at > now() - interval '30 days' group by slot`),
   ]);
+  const slotStats: Record<string, SlotStat> = Object.fromEntries(slotRows.map((r) => [String(r.slot), { n: Number(r.n), w: Number(r.w), net: Number(r.net) }]));
   const { updatedAt, admin: savedByAdmin, ...values } = config;
   // Cliente sempre vê só o que o admin liberou (mesmo numa conta que um admin salvou); admin vê tudo.
   const formValues = user.isAdmin || !savedByAdmin ? values : enforcePolicy(values, policy);
@@ -64,6 +71,14 @@ export default async function RobotSettingsPage({ params }: Props) {
       <RobotTabs base={`/${locale}/account/accounts/${login}`} active="config" labels={{ config: ti("tabConfig"), intel: ti("tabIntel") }} />
       {updatedAt && <p className="-mt-2 text-xs text-brand-ink-dim">{t("updated", { date: date.format(updatedAt) })}</p>}
       {user.isAdmin && <p className="-mt-2 text-xs text-amber-300">{t("adminNote")}</p>}
+      <StrategySlotsPanel
+        login={login}
+        initial={slots}
+        strategies={strategies}
+        stats={slotStats}
+        enabled={user.isAdmin || robotAtLeast(stat?.eaVersion, [7, 9, 6])}
+        currency={stat?.currency || "USD"}
+      />
       <RobotSettingsForm
         login={login}
         initial={formValues}

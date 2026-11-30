@@ -55,8 +55,8 @@ export default async function AdminTrades({ searchParams }: Props) {
       select t.login, bool_or(${DEMO}) demo, max(s.company) company, count(*)::int n, count(*) filter (where t.net > 0)::int w, sum(t.net)::text net,
              max(s.balance)::text balance, max(s.currency) currency
       ${base} group by 1 order by sum(t.net) desc limit 50`),
-    db().execute<{ id: number; login: string; symbol: string; side: number; lots: string; net: string; open_at: string; close_at: string; demo: boolean; mfe: string | null; mae: string | null }>(sql`
-      select t.id, t.login, t.symbol, t.side, t.lots::text, t.net::text, t.open_at::text, t.close_at::text, ${DEMO} demo, t.mfe::text, t.mae::text
+    db().execute<{ id: number; login: string; symbol: string; side: number; lots: string; net: string; open_at: string; close_at: string; demo: boolean; mfe: string | null; mae: string | null; slot: number }>(sql`
+      select t.slot, t.id, t.login, t.symbol, t.side, t.lots::text, t.net::text, t.open_at::text, t.close_at::text, ${DEMO} demo, t.mfe::text, t.mae::text
       ${base} order by t.close_at desc limit 150`),
     db().execute<{ login: string; symbol: string; side: number; lots: string; profit: string; open_at: string; open_price: string; demo: boolean }>(sql`
       select o.login, o.symbol, o.side, o.lots::text, o.profit::text, o.open_at::text, o.open_price::text, ${DEMO} demo
@@ -246,6 +246,11 @@ export default async function AdminTrades({ searchParams }: Props) {
                   </td>
                   <td className="px-2 py-1.5">
                     <Link href={href({ s: t.symbol })} className="font-mono font-semibold hover:text-brand-accent">{t.symbol}</Link>
+                    {t.slot > 0 && (
+                      <span className="ml-1 rounded bg-sky-400/15 px-1 text-[9px] font-bold text-sky-300" title="Estratégia da conta (v7.9.6)">
+                        {t.slot === 9 ? "NOTÍCIAS" : `E${t.slot + 1}`}
+                      </span>
+                    )}
                   </td>
                   <td className={`px-2 py-1.5 font-semibold ${t.side === 0 ? "text-brand-accent" : "text-red-300"}`}>{t.side === 0 ? "Compra" : "Venda"}</td>
                   <td className="px-2 py-1.5 text-right font-mono">{n(t.lots).toFixed(2)}</td>

@@ -31,11 +31,14 @@ export async function recordConfigHistory(product: string, login: string, params
   await db().insert(schema.robotConfigHistory).values({ product, login, params });
 }
 
-type StoredConfig = { pairs?: Record<string, Partial<PairParams>> };
+type StoredConfig = { pairs?: Record<string, Partial<PairParams>>; slots?: Record<string, { pairs?: Record<string, Partial<PairParams>> }> };
+// v7.9.6: estratégia da operação (último campo): 0 = 1ª, 1 = 2ª, 2 = 3ª, 9 = notícias
+const slotOf = (v: string | undefined) => (v === "1" || v === "2" || v === "9" ? Number(v) : 0);
 
 // ------------------------------------------------------------------ operações fechadas
 
 type ParsedTrade = {
+  slot: number;
   ticket: number;
   brokerSymbol: string;
   side: number;
@@ -70,6 +73,7 @@ export function parseTrades(body: string) {
     const f = line.split(";");
     if (f.length < 11) continue;
     const t: ParsedTrade = {
+      slot: slotOf(f[18]),
       ticket: Number(f[0]),
       brokerSymbol: f[1].slice(0, 32),
       side: Number(f[2]),
@@ -111,13 +115,13 @@ export async function saveTrades(product: string, login: string, body: string) {
     .where(and(eq(schema.robotConfigHistory.product, product), eq(schema.robotConfigHistory.login, login)))
     .orderBy(asc(schema.robotConfigHistory.createdAt));
   // Ajustes do par quando a operação abriu = a última configuração salva antes disso (o robô recebe em ~30 s).
-  const paramsAt = (symbol: string, at: Date) => {
+  const paramsAt = (symbol: string, at: Date, slot = 0) => {
     let cfg: StoredConfig | null = null;
     for (const h of history) {
       if (h.createdAt.getTime() + 60_000 > at.getTime()) break;
       cfg = h.params as StoredConfig;
     }
-    const p = cfg?.pairs?.[symbol];
+    const p = slot === 1 || slot === 2 ? cfg?.slots?.[String(slot + 1)]?.pairs?.[symbol] : cfg?.pairs?.[symbol];
     return p ? { ...DEFAULT_PAIR, ...p } : null;
   };
   const rows = trades.map((t) => {
@@ -141,7 +145,8 @@ export async function saveTrades(product: string, login: string, body: string) {
       net: (t.profit + t.swap + t.commission).toFixed(2),
       comment: t.comment || null,
       eaVersion: version || null,
-      params: paramsAt(symbol, openAt),
+      params: t.slot === 9 ? null : paramsAt(symbol, openAt, t.slot),
+      slot: t.slot,
       mesa: t.mesa,
       mfe: t.mfe != null ? t.mfe.toFixed(2) : null,
       mae: t.mae != null ? t.mae.toFixed(2) : null,

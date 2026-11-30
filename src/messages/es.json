@@ -2125,7 +2125,33 @@
       "open": "Abrir el menú",
       "close": "Cerrar el menú"
     },
-    "reload": "Recargar la página"
+    "reload": "Recargar la página",
+    "slots": {
+      "title": "Estrategias funcionando en esta cuenta",
+      "period": "resultado de los últimos 30 días",
+      "intro": "Hasta 3 estrategias al mismo tiempo, cada una con su número en el robot: una no toca las órdenes de la otra y el resultado de cada una aparece por separado. La 1ª es la configuración de esta página; la 2ª y la 3ª las eliges en Mis estrategias (abajo).",
+      "needRobot": "Para usar más de una estrategia, la cuenta necesita el robot v7.9.6 o más nuevo.",
+      "main": "Estrategia principal",
+      "mainHint": "configuración de esta página ↓",
+      "empty": "Libre",
+      "choose": "Elegir estrategia guardada",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "noSaved": "Guarda una estrategia en Mis estrategias para usarla aquí.",
+      "noTrades": "sin operaciones",
+      "stat": "{n} operaciones · {pct}% con ganancia",
+      "news": "Estrategia de noticias",
+      "on": "Estrategia {n} activada. El robot la aplica en hasta 30 segundos.",
+      "onSkipped": "Estrategia {n} activada (fuera: {pairs}, el bróker de esta cuenta no los tiene).",
+      "off": "Estrategia {n} desactivada. Sus órdenes abiertas se siguen gestionando hasta cerrar.",
+      "note": "La meta y el límite de pérdida del día, la caída máxima y el máximo de operaciones abiertas valen para toda la cuenta, sumando las estrategias. Si activas más estrategias, revisa el máximo de operaciones.",
+      "err": {
+        "denied": "Sin permiso para esta cuenta.",
+        "notFound": "Estrategia no encontrada.",
+        "symbols": "Ningún par de esta estrategia existe en el bróker de esta cuenta.",
+        "noConfig": "Guarda la configuración de esta página una vez antes."
+      }
+    }
   },
   "Claim": {
     "title": "Ya soy cliente",

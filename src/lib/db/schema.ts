@@ -333,6 +333,7 @@ export const robotTrades = pgTable(
     mfe: numeric("mfe", { precision: 18, scale: 2 }),
     mae: numeric("mae", { precision: 18, scale: 2 }),
     sl: numeric("sl", { precision: 18, scale: 6 }),
+    slot: integer("slot").notNull().default(0), // v7.9.6: estratégia da conta (0 = 1ª, 1 = 2ª, 2 = 3ª, 9 = notícias)
     tp: numeric("tp", { precision: 18, scale: 6 }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -520,6 +521,7 @@ export const openPositions = pgTable(
     profit: numeric("profit", { precision: 18, scale: 2 }).notNull(),
     mfe: numeric("mfe", { precision: 18, scale: 2 }),
     mae: numeric("mae", { precision: 18, scale: 2 }),
+    slot: integer("slot").notNull().default(0), // v7.9.6: estratégia (0, 1, 2 ou 9 = notícias)
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.product, t.login, t.ticket] })]

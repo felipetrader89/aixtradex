@@ -2125,7 +2125,33 @@
       "open": "Abrir o menu",
       "close": "Fechar o menu"
     },
-    "reload": "Recarregar a página"
+    "reload": "Recarregar a página",
+    "slots": {
+      "title": "Estratégias rodando nesta conta",
+      "period": "resultado dos últimos 30 dias",
+      "intro": "Até 3 estratégias ao mesmo tempo, cada uma com o seu número no robô: uma não mexe nas ordens da outra e o resultado de cada uma aparece separado. A 1ª é a configuração desta página; a 2ª e a 3ª você escolhe em Minhas estratégias (logo abaixo).",
+      "needRobot": "Pra rodar mais de uma estratégia, a conta precisa do robô v7.9.6 ou mais novo.",
+      "main": "Estratégia principal",
+      "mainHint": "configuração desta página ↓",
+      "empty": "Livre",
+      "choose": "Escolher estratégia salva",
+      "turnOn": "Ativar",
+      "turnOff": "Desligar",
+      "noSaved": "Salve uma estratégia em Minhas estratégias pra usar aqui.",
+      "noTrades": "sem operações",
+      "stat": "{n} operações · {pct}% no lucro",
+      "news": "Estratégia de notícias",
+      "on": "Estratégia {n} ativada. O robô aplica em até 30 segundos.",
+      "onSkipped": "Estratégia {n} ativada (fora: {pairs}, a corretora desta conta não tem).",
+      "off": "Estratégia {n} desligada. As ordens abertas dela continuam sendo cuidadas até fechar.",
+      "note": "A meta e o limite de perda do dia, o rebaixamento máximo e o máximo de operações abertas valem pra conta toda, somando as estratégias. Se ligar mais estratégias, confira o máximo de operações.",
+      "err": {
+        "denied": "Sem permissão pra esta conta.",
+        "notFound": "Estratégia não encontrada.",
+        "symbols": "Nenhum par dessa estratégia existe na corretora desta conta.",
+        "noConfig": "Salve a configuração desta página uma vez antes."
+      }
+    }
   },
   "Claim": {
     "title": "Já sou cliente",

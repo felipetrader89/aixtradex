@@ -206,8 +206,16 @@ export type RobotConfig = {
   newsAfter: number;
   newsClose: number; // 0 = nada, 1 = posições, 2 = pendentes, 3 = tudo
   pairs: Record<string, PairParams>;
+  slots?: StrategySlots; // v7.9.6: estratégias 2 e 3 da conta (a 1ª é a configuração de sempre)
   updatedAt: Date | null;
 };
+
+// v7.9.6 VÁRIAS ESTRATÉGIAS NA CONTA: a 2ª e a 3ª vêm de "Minhas estratégias" (nome, pares e ajustes de cada par).
+// O robô usa o número mágico base+1 e base+2; meta e limite do dia continuam da conta toda.
+export type StrategySlot = { name: string; strategyId: number | null; symbols: string[]; pairs: Record<string, PairParams> };
+export const SLOT_KEYS = ["2", "3"] as const;
+export type SlotKey = (typeof SLOT_KEYS)[number];
+export type StrategySlots = Partial<Record<SlotKey, StrategySlot>>;
 
 export const SYMBOL_LABEL: Record<string, string> = {
   XAUUSD: "XAU/USD",
@@ -456,5 +464,12 @@ export function enforcePolicy(c: ConfigValues, policy: RobotPolicy): ConfigValue
     q.riskPct = RISK_PROFILES[q.riskProfile as keyof typeof RISK_PROFILES] ?? RISK_PROFILES.moderate;
     pairs[s] = q as PairParams;
   }
-  return { ...(out as ConfigValues), pairs };
+  // v7.9.6: as estratégias 2 e 3 passam pelas mesmas permissões do admin
+  const slots: StrategySlots = {};
+  for (const k of SLOT_KEYS) {
+    const sl = c.slots?.[k];
+    if (!sl) continue;
+    slots[k] = { ...sl, pairs: enforcePolicy({ ...c, slots: undefined, symbols: sl.symbols, pairs: sl.pairs }, policy).pairs };
+  }
+  return { ...(out as ConfigValues), pairs, slots };
 }

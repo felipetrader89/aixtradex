@@ -7,6 +7,9 @@ import { recordConfigHistory } from "@/lib/intelligence";
 import type { RobotSettings } from "@/lib/db/schema";
 import {
   ADX_LEVELS,
+  SLOT_KEYS,
+  type StrategySlot,
+  type StrategySlots,
   DD_OPTIONS,
   DEFAULT_PAIR,
   MAX_POSITIONS,
@@ -76,6 +79,25 @@ const MAX_PAIR_KEYS = 60;
 const pairKeys = (symbols: string[], stored?: Record<string, unknown>) =>
   [...new Set([...ROBOT_SYMBOLS, ...symbols, ...Object.keys(stored ?? {})])].filter((k) => SYMBOL_KEY.test(k)).slice(0, MAX_PAIR_KEYS);
 
+// v7.9.6: estratégias 2 e 3 guardadas (só pares válidos, cada um com todos os ajustes).
+function cleanSlots(raw: unknown, basePair: PairParams): StrategySlots {
+  const out: StrategySlots = {};
+  const src = (raw ?? {}) as Record<string, Partial<StrategySlot> | undefined>;
+  for (const k of SLOT_KEYS) {
+    const sl = src[k];
+    if (!sl || !Array.isArray(sl.symbols)) continue;
+    const symbols = sl.symbols.filter((s) => typeof s === "string" && SYMBOL_KEY.test(s)).slice(0, MAX_SYMBOLS);
+    if (!symbols.length) continue;
+    out[k] = {
+      name: String(sl.name ?? `Estratégia ${k}`).slice(0, 40),
+      strategyId: Number.isInteger(sl.strategyId) ? (sl.strategyId as number) : null,
+      symbols,
+      pairs: Object.fromEntries(symbols.map((s) => [s, pairOf(sl.pairs?.[s], basePair)])),
+    };
+  }
+  return out;
+}
+
 // admin = a última vez quem salvou foi um admin (aí os limites do admin não valem pra essa conta).
 function toConfig(row: RobotSettings | undefined, policy: RobotPolicy): RobotConfig & { admin: boolean } {
   const base = policyDefaults(policy);
@@ -118,6 +140,7 @@ function toConfig(row: RobotSettings | undefined, policy: RobotPolicy): RobotCon
   }
   delete (config as Partial<StoredParams>).admin;
   if (!config.symbols.length) config.symbols = base.symbols;
+  config.slots = cleanSlots(stored?.slots, basePair);
   const admin = stored?.admin === true;
   return { ...(admin ? config : enforcePolicy(config, policy)), updatedAt: row.updatedAt, admin };
 }
@@ -231,6 +254,11 @@ export function validateConfig(input: ConfigInput, isAdmin: boolean, allowedKeys
 
 export async function saveRobotConfig(product: string, login: string, raw: ConfigInput, updatedBy: string, isAdmin: boolean, policy: RobotPolicy) {
   const input = isAdmin ? raw : enforcePolicy(raw, policy);
+  const [prev] = await db()
+    .select({ params: schema.robotSettings.params })
+    .from(schema.robotSettings)
+    .where(and(eq(schema.robotSettings.product, product), eq(schema.robotSettings.login, login)));
+  const keepSlots = (prev?.params as { slots?: StrategySlots } | null)?.slots;
   const symbols = [...ROBOT_SYMBOLS.filter((s) => input.symbols.includes(s)), ...input.symbols.filter((s) => !isStandardSymbol(s))];
   const pairs = Object.fromEntries(
     pairKeys(symbols, input.pairs).map((s) => {
@@ -261,6 +289,7 @@ export async function saveRobotConfig(product: string, login: string, raw: Confi
     newsAfter: input.newsAfter,
     newsClose: input.newsClose,
     pairs,
+    ...(keepSlots && Object.keys(keepSlots).length ? { slots: keepSlots } : {}),
     admin: isAdmin,
   };
   const first = pairs[symbols[0]];
@@ -381,7 +410,7 @@ const tfMask = (list: number[]) => TIMEFRAMES.reduce((m, t, i) => (list.includes
 export function configPayload(c: ConfigValues, bias: Record<string, number> = {}) {
   const first = c.pairs[c.symbols[0]] ?? DEFAULT_PAIR;
   const body = [
-    `sym=${c.symbols.join(",")}`,
+    `sym=${[...c.symbols, ...SLOT_KEYS.flatMap((k) => (c.slots?.[k]?.symbols ?? []).map((s) => `${s}~${k}`))].join(",")}`,
     `risk=${n(first.riskPct)}`,
     `goal=${n(c.dailyGoalPct)}`,
     `loss=${n(c.dailyLossPct)}`,
@@ -398,6 +427,8 @@ export function configPayload(c: ConfigValues, bias: Record<string, number> = {}
     `na=${c.newsAfter}`,
     `nc=${c.newsClose}`,
     ...[...new Set([...ROBOT_SYMBOLS, ...c.symbols])].map((s) => `p.${s}=${pairPayload(c.pairs[s] ?? DEFAULT_PAIR, bias[s] ?? 0)}`),
+    // v7.9.6: pares das estratégias 2 e 3 ("XAUUSD~2"); robô antigo não acha esse nome na corretora e ignora
+    ...SLOT_KEYS.flatMap((k) => (c.slots?.[k]?.symbols ?? []).map((s) => `p.${s}~${k}=${pairPayload(c.slots![k]!.pairs[s] ?? DEFAULT_PAIR, bias[s] ?? 0)}`)),
   ].join(";");
   return `${body};ver=${createHash("sha256").update(body).digest("hex").slice(0, 12)}`;
 }

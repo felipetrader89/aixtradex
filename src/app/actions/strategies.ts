@@ -8,6 +8,8 @@ import { canConfigure } from "@/lib/robot-access";
 import { PRODUCT } from "@/lib/plans";
 import { getRobotConfig, getRobotPolicy, saveRobotConfig, validateConfig, type ConfigError, type ConfigInput } from "@/lib/robot-settings";
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
+import { recordConfigHistory } from "@/lib/intelligence";
+import { DEFAULT_PAIR, SLOT_KEYS, enforcePolicy, type SlotKey, type StrategySlots } from "@/lib/robot-options";
 
 // Estratégias salvas do cliente (2026-11-30): a configuração inteira do robô guardada com nome ("Estratégia 1", "Estratégia 2"...),
 // pra aplicar de novo nesta conta ou em outra conta dele. Até 30 por cliente.
@@ -146,4 +148,59 @@ export async function copyRankedConfigAction(
   await saveRobotConfig(PRODUCT.slug, login, input, user.email, user.isAdmin, await getRobotPolicy());
   revalidatePath("/[locale]/account", "layout");
   return { ok: true };
+}
+
+// ---------------------------------------------------------------- v7.9.6: várias estratégias na mesma conta
+// A estratégia 1 é a configuração da página; a 2 e a 3 vêm de "Minhas estratégias" e rodam juntas, cada uma com o seu
+// número mágico no robô (base+1, base+2). Mudar aqui não mexe no updated_at (o formulário da página não fica "desatualizado").
+export type SlotView = { key: SlotKey; name: string; strategyId: number | null; symbols: string[] };
+
+export async function slotViews(login: string): Promise<SlotView[]> {
+  const cfg = await getRobotConfig(PRODUCT.slug, login);
+  return SLOT_KEYS.flatMap((k) => {
+    const s = cfg.slots?.[k];
+    return s ? [{ key: k, name: s.name, strategyId: s.strategyId, symbols: s.symbols }] : [];
+  });
+}
+
+export async function setSlotAction(
+  login: string,
+  key: SlotKey,
+  strategyId: number | null
+): Promise<{ ok: true; slots: SlotView[]; skipped: string[] } | { ok: false; error: "denied" | "notFound" | "symbols" | "noConfig" }> {
+  const user = await canConfigure(login);
+  if (!user || !(SLOT_KEYS as readonly string[]).includes(key)) return { ok: false, error: "denied" };
+  const [row] = await db()
+    .select({ params: schema.robotSettings.params })
+    .from(schema.robotSettings)
+    .where(and(eq(schema.robotSettings.product, PRODUCT.slug), eq(schema.robotSettings.login, login)));
+  if (!row?.params) return { ok: false, error: "noConfig" };
+  const params = { ...(row.params as Record<string, unknown>) };
+  const slots = { ...((params.slots as StrategySlots | undefined) ?? {}) };
+  let skipped: string[] = [];
+  if (strategyId == null) delete slots[key];
+  else {
+    const [st] = await db()
+      .select()
+      .from(schema.robotStrategies)
+      .where(and(eq(schema.robotStrategies.id, Number(strategyId)), eq(schema.robotStrategies.userId, user.id)));
+    if (!st) return { ok: false, error: "notFound" };
+    const stored = st.config as ConfigInput;
+    const allowed = await allowedSymbolKeys(PRODUCT.slug, login);
+    const symbols = (stored.symbols ?? []).filter((s) => allowed.has(s));
+    skipped = (stored.symbols ?? []).filter((s) => !allowed.has(s));
+    if (!symbols.length) return { ok: false, error: "symbols" };
+    const pairs = Object.fromEntries(symbols.map((s) => [s, { ...DEFAULT_PAIR, ...(stored.pairs?.[s] ?? {}) }]));
+    // cliente: passa pelas permissões do admin (o admin escolhe tudo)
+    const safePairs = user.isAdmin ? pairs : enforcePolicy({ ...(await getRobotConfig(PRODUCT.slug, login)), symbols, pairs, slots: undefined }, await getRobotPolicy()).pairs;
+    slots[key] = { name: st.name, strategyId: st.id, symbols, pairs: safePairs };
+  }
+  params.slots = slots;
+  await db()
+    .update(schema.robotSettings)
+    .set({ params })
+    .where(and(eq(schema.robotSettings.product, PRODUCT.slug), eq(schema.robotSettings.login, login)));
+  await recordConfigHistory(PRODUCT.slug, login, params);
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true, slots: await slotViews(login), skipped };
 }

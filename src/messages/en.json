@@ -2125,7 +2125,33 @@
       "open": "Open menu",
       "close": "Close menu"
     },
-    "reload": "Reload page"
+    "reload": "Reload page",
+    "slots": {
+      "title": "Strategies running on this account",
+      "period": "result over the last 30 days",
+      "intro": "Up to 3 strategies at the same time, each with its own number in the robot: one never touches the other's orders and each result shows separately. The 1st is the configuration on this page; you pick the 2nd and 3rd from My strategies (below).",
+      "needRobot": "To run more than one strategy, the account needs robot v7.9.6 or newer.",
+      "main": "Main strategy",
+      "mainHint": "configuration on this page ↓",
+      "empty": "Free",
+      "choose": "Choose a saved strategy",
+      "turnOn": "Activate",
+      "turnOff": "Turn off",
+      "noSaved": "Save a strategy in My strategies to use it here.",
+      "noTrades": "no trades",
+      "stat": "{n} trades · {pct}% in profit",
+      "news": "News strategy",
+      "on": "Strategy {n} activated. The robot applies it within 30 seconds.",
+      "onSkipped": "Strategy {n} activated (left out: {pairs}, not available at this account's broker).",
+      "off": "Strategy {n} turned off. Its open orders are still managed until they close.",
+      "note": "The daily goal and loss limit, the maximum drawdown and the maximum open trades apply to the whole account, adding up all strategies. If you turn on more strategies, check the maximum trades.",
+      "err": {
+        "denied": "No permission for this account.",
+        "notFound": "Strategy not found.",
+        "symbols": "None of this strategy's pairs exist at this account's broker.",
+        "noConfig": "Save this page's configuration once first."
+      }
+    }
   },
   "Claim": {
     "title": "I'm already a client",
