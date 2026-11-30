@@ -133,6 +133,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           h: "5. Pra que usamos",
           p: [
             "Liberar e validar a licença, processar pagamentos, mostrar o painel e o histórico, gerar as análises da IA, mandar o código de acesso e avisos da licença por email, dar suporte e manter o serviço seguro. Não vendemos seus dados e não usamos seus dados pra publicidade.",
+            "As operações fechadas pelo sistema podem aparecer de forma anônima no site (área Vitórias ao vivo) e nas estatísticas do portal (Ranking): só o par, a direção, o lote, o resultado, a corretora e se a conta é demo ou real. Nunca o seu nome, email ou número da conta.",
           ],
         },
         {
@@ -327,6 +328,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           h: "5. What we use it for",
           p: [
             "Releasing and validating the license, processing payments, showing your dashboard and history, generating the AI analyses, emailing your access code and license notices, providing support and keeping the service secure. We do not sell your data and we do not use it for advertising.",
+            "Trades closed by the system may appear anonymously on the website (Live wins section) and in the portal statistics (Ranking): only the pair, direction, lot, result, broker and whether the account is demo or real. Never your name, email or account number.",
           ],
         },
         {
@@ -521,6 +523,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           h: "5. Para qué los usamos",
           p: [
             "Liberar y validar la licencia, procesar pagos, mostrar el panel y el historial, generar los análisis de la IA, enviar por email el código de acceso y avisos de la licencia, dar soporte y mantener el servicio seguro. No vendemos tus datos ni los usamos para publicidad.",
+            "Las operaciones cerradas por el sistema pueden aparecer de forma anónima en el sitio (sección Victorias en vivo) y en las estadísticas del portal (Ranking): solo el par, la dirección, el lote, el resultado, el bróker y si la cuenta es demo o real. Nunca tu nombre, email ni número de cuenta.",
           ],
         },
         {
