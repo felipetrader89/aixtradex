@@ -46,7 +46,7 @@ export function HeroLive({ fallback }: { fallback: React.ReactNode }) {
     return sec < 45 ? tLive("now") : sec < 3600 ? rel.format(-Math.round(sec / 60), "minute") : rel.format(-Math.round(sec / 3600), "hour");
   };
   const money = (w: Win) =>
-    `+${new Intl.NumberFormat(locale, { style: "currency", currencyDisplay: "narrowSymbol", currency: /^[A-Z]{3}$/.test(w.currency) ? w.currency : "USD" }).format(w.net)}`;
+    `+${new Intl.NumberFormat(locale, { style: "currency", currencyDisplay: "narrowSymbol", currency: /^[A-Z]{3}$/.test(w.currency) ? w.currency : "USD" }).format(w.net).replace(/\$\s/, "$")}`;
 
   return (
     <figure className="relative mx-auto w-full max-w-md" aria-label={t("label")}>

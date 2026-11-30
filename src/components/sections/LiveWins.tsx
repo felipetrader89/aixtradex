@@ -62,7 +62,7 @@ export function LiveWins({ compact = false }: { compact?: boolean }) {
     return rel.format(-Math.round(s / 86_400), "day");
   };
   const money = (w: Win) =>
-    `+${new Intl.NumberFormat(locale, { style: "currency", currencyDisplay: "narrowSymbol", currency: /^[A-Z]{3}$/.test(w.currency) ? w.currency : "USD", minimumFractionDigits: 2 }).format(w.net)}`;
+    `+${new Intl.NumberFormat(locale, { style: "currency", currencyDisplay: "narrowSymbol", currency: /^[A-Z]{3}$/.test(w.currency) ? w.currency : "USD", minimumFractionDigits: 2 }).format(w.net).replace(/\$\s/, "$")}`;
   const list = (items ?? []).slice(0, SHOW);
 
   return (
