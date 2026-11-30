@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { EMAIL_RE, findOrCreateUser, isPlaceholderEmail, normalizeEmail, requireAdmin } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { approveOrder, extendLicense, loginsInUse, newLicenseKey, newOrderCode, setLicenseAccounts } from "@/lib/licensing";
@@ -86,15 +86,44 @@ export async function createOrderFromDepositAction(form: FormData) {
   const logins = [...new Set(splitLogins(field(form, "logins")))];
   const max = PLAN_MAX_ACCOUNTS[plan];
   if (!logins.length || logins.length > max || logins.some((l) => !/^\d{4,12}$/.test(l))) back(form, `Informe de 1 a ${max} contas MT4 (só números).`);
-  const taken = await loginsInUse(logins);
-  if (taken.length) back(form, `Já estão em outra licença: ${taken.join(", ")}`);
-  const user = await findOrCreateUser(email, { name: field(form, "name") || undefined, country: field(form, "country") || undefined, track: true, fillOnly: true });
+  // Conta MT4 que já tem licença = RENOVAÇÃO daquela licença (ex.: cliente importado do robô antigo pagando a Mensal).
+  // Licença com email provisório (importada) passa pro email informado; licença de outro email real é recusada.
+  const existing = await db()
+    .select({ license: schema.licenses, owner: schema.users })
+    .from(schema.licenseAccounts)
+    .innerJoin(schema.licenses, eq(schema.licenses.id, schema.licenseAccounts.licenseId))
+    .innerJoin(schema.users, eq(schema.users.id, schema.licenses.userId))
+    .where(and(eq(schema.licenseAccounts.product, PRODUCT.slug), inArray(schema.licenseAccounts.login, logins)));
+  const licenseIds = [...new Set(existing.map((r) => r.license.id))];
+  if (licenseIds.length > 1) back(form, "Essas contas estão em licenças diferentes. Renove uma de cada vez.");
+  const renew = existing[0] ?? null;
+  if (renew) {
+    if (!isPlaceholderEmail(renew.owner.email) && renew.owner.email !== email) back(form, `A conta já é do cliente ${renew.owner.email}. Use o email dele.`);
+    if (renew.license.plan === "lifetime") back(form, "Essa conta tem licença Vitalícia - não há o que renovar.");
+    if (renew.license.plan !== plan) back(form, `A licença dessa conta é ${renew.license.plan === "trial" ? "Passe" : "Mensal"}. Escolha o mesmo plano pra renovar (troca de plano: fazer em Licenças).`);
+  }
+  const user = await findOrCreateUser(email, {
+    name: field(form, "name") || renew?.owner.name || undefined,
+    country: field(form, "country") || renew?.owner.country || undefined,
+    track: true,
+    fillOnly: true,
+  });
+  if (renew && renew.owner.id !== user.id) {
+    // mesma troca de dono do "Trocar email" de Licenças: licenças e pedidos do cadastro provisório vão pro email real
+    const oldOwner = renew.owner;
+    await db().transaction(async (tx) => {
+      await tx.update(schema.licenses).set({ userId: user.id }).where(eq(schema.licenses.userId, oldOwner.id));
+      await tx.update(schema.orders).set({ userId: user.id }).where(eq(schema.orders.userId, oldOwner.id));
+      await tx.delete(schema.users).where(eq(schema.users.id, oldOwner.id));
+    });
+  }
   const [order] = await db()
     .insert(schema.orders)
     .values({
       code: newOrderCode(),
       userId: user.id,
       product: PRODUCT.slug,
+      licenseId: renew?.license.id ?? null,
       plan,
       amountUsd: Number(deposit.amount).toFixed(2),
       payAmount: null,
@@ -112,7 +141,8 @@ export async function createOrderFromDepositAction(form: FormData) {
   await db().update(schema.cryptoDeposits).set({ status: "matched", orderId: order.id }).where(eq(schema.cryptoDeposits.id, deposit.id));
   await notifyOrderPaid(order.id, `Binance · ${deposit.amount} ${deposit.coin} (pedido criado no admin)`);
   const skipped = result.skippedLogins.length ? ` Contas já usadas, ficaram de fora: ${result.skippedLogins.join(", ")}.` : "";
-  await done(form, admin.email, "deposit.order", `${order.code} ← ${Number(deposit.amount)} ${deposit.coin} · ${email}`, `Pedido ${order.code} criado e aprovado para ${email}.${skipped}`);
+  const what = renew ? `renovação da licença ${renew.license.key}${isPlaceholderEmail(renew.owner.email) ? " (importada, agora no email dele)" : ""}` : "licença nova";
+  await done(form, admin.email, "deposit.order", `${order.code} ← ${Number(deposit.amount)} ${deposit.coin} · ${email} · ${what}`, `Pedido ${order.code} aprovado para ${email}: ${what}.${skipped}`);
 }
 
 // Depósito que não é de cliente (ex.: transferência sua) — some da lista de pendências.
