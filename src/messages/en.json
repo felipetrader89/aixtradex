@@ -366,7 +366,7 @@
         "label": "Monthly License",
         "price": "$99",
         "period": "/month",
-        "note": "Up to 2 MT4 accounts",
+        "note": "Up to 2 MT4 accounts · Ai X Pro included",
         "discount": "$30",
         "discountPrice": "$69",
         "discountNote": "or $69/month with a partner broker discount"
@@ -377,7 +377,7 @@
         "period": "",
         "originalPrice": "$997",
         "badge": "50% OFF",
-        "note": "One-time payment, lifetime access - up to 5 MT4 accounts",
+        "note": "One-time payment: robot and license forever - up to 5 MT4 accounts · Ai X Pro included for 3 months",
         "discount": "$50",
         "discountPrice": "$449",
         "discountNote": "or $449 with a partner broker discount"
@@ -387,7 +387,24 @@
       "ctaOneMonth": "Get the Monthly License",
       "ctaLifetime": "Get the Lifetime License"
     },
-    "faqCta": "Still unsure? See the FAQ"
+    "faqCta": "Still unsure? See the FAQ",
+    "pro": {
+      "title": "Ai X Pro: the dashboard tools",
+      "body": "Pro Desk (chart with the AI levels, price alerts and calculators), Ranking of the best settings, AI Assistant, candle study and trade commentator. And what's next: Ai X Builder and Ai X Signals.",
+      "monthly": {
+        "label": "Monthly License",
+        "value": "Included while active"
+      },
+      "pass": {
+        "label": "Trial Pass",
+        "value": "Included during the pass"
+      },
+      "lifetime": {
+        "label": "Lifetime License",
+        "value": "3 months included; then optional at $29/month or $290/year"
+      },
+      "note": "$29/month is a promotional launch price and may change once Ai X Signals is live. Without Ai X Pro, the Lifetime robot and license keep working normally."
+    }
   },
   "About": {
     "title": "About",
@@ -851,7 +868,8 @@
         "accounts": "MT4 accounts: {ids}",
         "order": "Order {code}",
         "recharge": "This account already has a pass: the new days add to the time left.",
-        "accountHint": "As soon as the payment is confirmed, your license shows up in My Account. Sign in with {email}."
+        "accountHint": "As soon as the payment is confirmed, your license shows up in My Account. Sign in with {email}.",
+        "senderNote": "Send from a wallet or Binance account in your own name. Binance may ask for the sender's full name and country: use the same details as the order ({name}). If the payment comes from someone else's account, tell me on Telegram with their name."
       }
     },
     "backToPlans": "← Back to Plans"

@@ -366,7 +366,7 @@
         "label": "Licença Mensal",
         "price": "$99",
         "period": "/mês",
-        "note": "Até 2 contas MT4",
+        "note": "Até 2 contas MT4 · Ai X Pro incluído",
         "discount": "$30",
         "discountPrice": "$69",
         "discountNote": "ou $69/mês com desconto de corretora parceira"
@@ -377,7 +377,7 @@
         "period": "",
         "originalPrice": "$997",
         "badge": "50% OFF",
-        "note": "Pagamento único, acesso vitalício - até 5 contas MT4",
+        "note": "Pagamento único: robô e licença para sempre - até 5 contas MT4 · Ai X Pro incluído por 3 meses",
         "discount": "$50",
         "discountPrice": "$449",
         "discountNote": "ou $449 com desconto de corretora parceira"
@@ -387,7 +387,24 @@
       "ctaOneMonth": "Obter Licença Mensal",
       "ctaLifetime": "Obter Licença Vitalícia"
     },
-    "faqCta": "Ainda com dúvida? Veja as perguntas frequentes"
+    "faqCta": "Ainda com dúvida? Veja as perguntas frequentes",
+    "pro": {
+      "title": "Ai X Pro: as ferramentas do painel",
+      "body": "Mesa Pro (gráfico com os níveis da IA, alertas de preço e calculadoras), Ranking das melhores configurações, Assistente IA, leitura de velas e Comentarista das operações. E as próximas: Ai X Construtor e Ai X Signals.",
+      "monthly": {
+        "label": "Licença Mensal",
+        "value": "Incluído enquanto estiver ativa"
+      },
+      "pass": {
+        "label": "Passe de teste",
+        "value": "Incluído durante o passe"
+      },
+      "lifetime": {
+        "label": "Licença Vitalícia",
+        "value": "3 meses incluídos; depois opcional por $29/mês ou $290/ano"
+      },
+      "note": "$29/mês é preço promocional de lançamento e pode mudar quando o Ai X Signals estiver no ar. Sem o Ai X Pro, o robô e a licença da Vitalícia continuam funcionando normalmente."
+    }
   },
   "About": {
     "title": "Sobre",
@@ -851,7 +868,8 @@
         "accounts": "Contas MT4: {ids}",
         "order": "Pedido {code}",
         "recharge": "Essa conta já tem um passe: os dias novos somam ao tempo que falta.",
-        "accountHint": "Assim que o pagamento for confirmado, sua licença aparece em Minha Conta. Entre com o email {email}."
+        "accountHint": "Assim que o pagamento for confirmado, sua licença aparece em Minha Conta. Entre com o email {email}.",
+        "senderNote": "Envie de uma carteira ou conta da Binance no seu nome. A Binance pode pedir o nome completo e o país de quem enviou: use os mesmos dados do pedido ({name}). Se o pagamento sair da conta de outra pessoa, me avise no Telegram com o nome dela."
       }
     },
     "backToPlans": "← Voltar pra Planos"

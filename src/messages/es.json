@@ -366,7 +366,7 @@
         "label": "Licencia Mensual",
         "price": "$99",
         "period": "/mes",
-        "note": "Hasta 2 cuentas MT4",
+        "note": "Hasta 2 cuentas MT4 · Ai X Pro incluido",
         "discount": "$30",
         "discountPrice": "$69",
         "discountNote": "o $69/mes con descuento de bróker asociado"
@@ -377,7 +377,7 @@
         "period": "",
         "originalPrice": "$997",
         "badge": "50% OFF",
-        "note": "Pago único, acceso vitalicio - hasta 5 cuentas MT4",
+        "note": "Pago único: robot y licencia para siempre - hasta 5 cuentas MT4 · Ai X Pro incluido por 3 meses",
         "discount": "$50",
         "discountPrice": "$449",
         "discountNote": "o $449 con descuento de bróker asociado"
@@ -387,7 +387,24 @@
       "ctaOneMonth": "Obtener Licencia Mensual",
       "ctaLifetime": "Obtener Licencia Vitalicia"
     },
-    "faqCta": "¿Todavía con dudas? Mira las preguntas frecuentes"
+    "faqCta": "¿Todavía con dudas? Mira las preguntas frecuentes",
+    "pro": {
+      "title": "Ai X Pro: las herramientas del panel",
+      "body": "Mesa Pro (gráfico con los niveles de la IA, alertas de precio y calculadoras), Ranking de las mejores configuraciones, Asistente IA, lectura de velas y Comentarista de las operaciones. Y lo que viene: Ai X Constructor y Ai X Signals.",
+      "monthly": {
+        "label": "Licencia Mensual",
+        "value": "Incluido mientras esté activa"
+      },
+      "pass": {
+        "label": "Pase de prueba",
+        "value": "Incluido durante el pase"
+      },
+      "lifetime": {
+        "label": "Licencia Vitalicia",
+        "value": "3 meses incluidos; después opcional por $29/mes o $290/año"
+      },
+      "note": "$29/mes es un precio promocional de lanzamiento y puede cambiar cuando Ai X Signals esté activo. Sin Ai X Pro, el robot y la licencia de la Vitalicia siguen funcionando normalmente."
+    }
   },
   "About": {
     "title": "Sobre mí",
@@ -851,7 +868,8 @@
         "accounts": "Cuentas MT4: {ids}",
         "order": "Pedido {code}",
         "recharge": "Esta cuenta ya tiene un pase: los días nuevos se suman al tiempo que queda.",
-        "accountHint": "En cuanto se confirme el pago, tu licencia aparece en Mi Cuenta. Entra con el email {email}."
+        "accountHint": "En cuanto se confirme el pago, tu licencia aparece en Mi Cuenta. Entra con el email {email}.",
+        "senderNote": "Envía desde una billetera o cuenta de Binance a tu nombre. Binance puede pedir el nombre completo y el país de quien envió: usa los mismos datos del pedido ({name}). Si el pago sale de la cuenta de otra persona, avísame por Telegram con su nombre."
       }
     },
     "backToPlans": "← Volver a Planes"

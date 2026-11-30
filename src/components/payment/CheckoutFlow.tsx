@@ -535,6 +535,10 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
                     {tFlow("payment.accountHint", { email: customerEmail })}
                   </p>
                 )}
+                {/* 2026-11-30: a Binance passou a pedir nome, sobrenome e país de quem envia cripto - o nome do pedido precisa bater */}
+                <p className="mx-auto mt-4 max-w-md rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-left text-xs text-amber-100">
+                  🪪 {tFlow("payment.senderNote", { name: customerName || "-" })}
+                </p>
               </GlowCard>
 
               <PaymentMethods dmHref={dmHref} methods={methods} exactAmount={payAmount} />

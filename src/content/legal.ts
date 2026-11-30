@@ -14,12 +14,12 @@ export const LEGAL_HREF: Record<LegalKey, "/terms" | "/privacy" | "/risk"> = {
   risk: "/risk",
 };
 
-const UPDATED = "2026-11-27";
+const UPDATED = "2026-11-30";
 
 export const LEGAL_UI: Record<LegalLocale, { updated: string; others: string; contact: string; date: string }> = {
-  pt: { updated: "Atualizado em", others: "Veja também", contact: "Dúvidas sobre este texto? Escreva pra support@aixtradex.com.", date: "27/11/2026" },
-  en: { updated: "Last updated", others: "See also", contact: "Questions about this page? Write to support@aixtradex.com.", date: "November 27, 2026" },
-  es: { updated: "Actualizado el", others: "Ver también", contact: "¿Dudas sobre este texto? Escribe a support@aixtradex.com.", date: "27/11/2026" },
+  pt: { updated: "Atualizado em", others: "Veja também", contact: "Dúvidas sobre este texto? Escreva pra support@aixtradex.com.", date: "30/11/2026" },
+  en: { updated: "Last updated", others: "See also", contact: "Questions about this page? Write to support@aixtradex.com.", date: "November 30, 2026" },
+  es: { updated: "Actualizado el", others: "Ver también", contact: "¿Dudas sobre este texto? Escribe a support@aixtradex.com.", date: "30/11/2026" },
 };
 export const LEGAL_UPDATED_ISO = UPDATED;
 
@@ -50,6 +50,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
             "Licença Mensal: $99 a cada 30 dias, até 2 contas MT4. Licença Vitalícia: $499, pagamento único, até 5 contas MT4, sem data de vencimento.",
             "Passe de teste: 1 dia ($10), 3 dias ($25) ou 7 dias ($49), em 1 conta MT4. Recargas somam dias. O que você pagou em passes nos últimos 7 dias vira desconto na Licença Mensal ou Vitalícia, até metade do preço.",
             "Desconto de corretora parceira (FPMarkets, Tickmill, Vantage ou Exness, com conta aberta pelo nosso link ou Código IB trocado pro nosso): $30 por mês na Mensal e $50 na Vitalícia.",
+            "Ai X Pro (ferramentas do painel: Mesa Pro, Ranking, Assistente IA, leitura de velas, Comentarista e as próximas, como o Ai X Construtor e o Ai X Signals): incluído enquanto a Licença Mensal ou o Passe de teste estiverem ativos. Na Licença Vitalícia, os 3 primeiros meses estão incluídos; depois, o Ai X Pro é opcional por $29/mês ou $290/ano. Esse é um preço promocional de lançamento e pode mudar quando o Ai X Signals estiver no ar. Sem o Ai X Pro, o robô, a licença e o restante do painel da Vitalícia continuam funcionando normalmente.",
             "A licença fica vinculada aos números das contas MT4 informados na compra. Você pode trocar as contas 1 vez em Minha Conta; outras trocas, só pelo suporte.",
           ],
         },
@@ -246,6 +247,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
             "Monthly License: $99 every 30 days, up to 2 MT4 accounts. Lifetime License: $499, one-time payment, up to 5 MT4 accounts, with no expiry date.",
             "Trial pass: 1 day ($10), 3 days ($25) or 7 days ($49), on 1 MT4 account. Top-ups add days. What you paid in passes over the last 7 days becomes a discount on the Monthly or Lifetime License, up to half the price.",
             "Partner broker discount (FPMarkets, Tickmill, Vantage or Exness, with the account opened through our link or the IB code switched to ours): $30 per month on the Monthly and $50 on the Lifetime.",
+            "Ai X Pro (dashboard tools: Pro Desk, Ranking, AI Assistant, candle study, AI commentator and the next ones, such as Ai X Builder and Ai X Signals): included while the Monthly License or the Trial Pass is active. On the Lifetime License, the first 3 months are included; after that, Ai X Pro is optional at $29/month or $290/year. This is a promotional launch price and may change once Ai X Signals is live. Without Ai X Pro, the robot, the license and the rest of the Lifetime dashboard keep working normally.",
             "The license is tied to the MT4 account numbers entered at purchase. You can change the accounts once in My Account; any further changes go through support.",
           ],
         },
@@ -442,6 +444,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
             "Licencia Mensual: $99 cada 30 días, hasta 2 cuentas MT4. Licencia Vitalicia: $499, pago único, hasta 5 cuentas MT4, sin fecha de vencimiento.",
             "Pase de prueba: 1 día ($10), 3 días ($25) o 7 días ($49), en 1 cuenta MT4. Las recargas suman días. Lo que pagaste en pases en los últimos 7 días se convierte en descuento en la Licencia Mensual o Vitalicia, hasta la mitad del precio.",
             "Descuento de bróker asociado (FPMarkets, Tickmill, Vantage o Exness, con la cuenta abierta con nuestro enlace o el código IB cambiado al nuestro): $30 al mes en la Mensual y $50 en la Vitalicia.",
+            "Ai X Pro (herramientas del panel: Mesa Pro, Ranking, Asistente IA, lectura de velas, Comentarista y las próximas, como Ai X Constructor y Ai X Signals): incluido mientras la Licencia Mensual o el Pase de prueba estén activos. En la Licencia Vitalicia, los 3 primeros meses están incluidos; después, Ai X Pro es opcional por $29/mes o $290/año. Es un precio promocional de lanzamiento y puede cambiar cuando Ai X Signals esté activo. Sin Ai X Pro, el robot, la licencia y el resto del panel de la Vitalicia siguen funcionando normalmente.",
             "La licencia queda vinculada a los números de las cuentas MT4 informados en la compra. Puedes cambiar las cuentas 1 vez en Mi Cuenta; otros cambios, solo por soporte.",
           ],
         },

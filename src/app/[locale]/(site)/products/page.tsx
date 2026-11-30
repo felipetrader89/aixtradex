@@ -106,6 +106,26 @@ export default async function ProductsPage({ params }: Props) {
             ))}
           </div>
 
+          {/* Ai X Pro (2026-11-30): ferramentas do painel - incluído na Mensal e no passe; na Vitalícia, 3 meses e depois opcional */}
+          <GlowCard className="mb-5 text-sm sm:!p-7">
+            <div className="flex items-start gap-3">
+              <span aria-hidden="true" className="text-2xl">⚡</span>
+              <div>
+                <p className="font-semibold text-brand-accent">{t("pro.title")}</p>
+                <p className="mt-1 text-brand-ink-dim">{t("pro.body")}</p>
+              </div>
+            </div>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+              {(["monthly", "pass", "lifetime"] as const).map((k) => (
+                <li key={k} className="rounded-xl border border-brand-hairline bg-brand-surface-2 px-3 py-2.5">
+                  <p className="text-xs font-semibold text-brand-ink">{t(`pro.${k}.label`)}</p>
+                  <p className="mt-0.5 text-xs text-brand-ink-dim">{t(`pro.${k}.value`)}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[11px] text-brand-ink-dim">{t("pro.note")}</p>
+          </GlowCard>
+
           <GlowCard className="mb-12 flex items-start gap-3 text-sm">
             <span aria-hidden="true" className="text-2xl">🎁</span>
             <div>
