@@ -262,22 +262,31 @@ function approveOrderTx(orderId: string, payment: { method: string; ref?: string
     const max = PLAN_MAX_ACCOUNTS[order.plan];
     const wanted = order.mt4Logins.slice(0, max);
     if (order.plan !== "trial" && wanted.length) {
-      // Cliente saindo do passe de teste pro plano: a conta MT4 sai do passe (que termina agora) e entra na licença nova.
-      const trials = await tx
-        .select({ id: schema.licenses.id })
+      // Cliente subindo de plano com a mesma conta MT4: a conta sai da licença menor dele e entra na nova.
+      // Passe → Mensal/Vitalícia: o passe termina agora. Mensal → Vitalícia (2026-11-30, clientes da Mensal na oferta de
+      // lançamento): a Mensal termina só se ficar sem nenhuma conta; com outras contas, ela segue até o vencimento.
+      const smaller = await tx
+        .select({ id: schema.licenses.id, plan: schema.licenses.plan })
         .from(schema.licenses)
-        .where(and(eq(schema.licenses.userId, order.userId), eq(schema.licenses.plan, "trial")));
-      if (trials.length) {
-        const ids = trials.map((t) => t.id);
+        .where(
+          and(
+            eq(schema.licenses.userId, order.userId),
+            order.plan === "lifetime" ? inArray(schema.licenses.plan, ["trial", "monthly"]) : eq(schema.licenses.plan, "trial")
+          )
+        );
+      if (smaller.length) {
+        const ids = smaller.map((t) => t.id);
         const moved = await tx
           .delete(schema.licenseAccounts)
           .where(and(inArray(schema.licenseAccounts.licenseId, ids), inArray(schema.licenseAccounts.login, wanted)))
           .returning({ licenseId: schema.licenseAccounts.licenseId });
-        if (moved.length)
-          await tx
-            .update(schema.licenses)
-            .set({ expiresAt: new Date(), notes: `Virou ${order.plan === "lifetime" ? "Vitalícia" : "Mensal"} (pedido ${order.code})` })
-            .where(inArray(schema.licenses.id, [...new Set(moved.map((m) => m.licenseId))]));
+        const note = `Virou ${order.plan === "lifetime" ? "Vitalícia" : "Mensal"} (pedido ${order.code})`;
+        for (const id of [...new Set(moved.map((m) => m.licenseId))]) {
+          const plan = smaller.find((x) => x.id === id)?.plan;
+          const [left] = await tx.select({ id: schema.licenseAccounts.id }).from(schema.licenseAccounts).where(eq(schema.licenseAccounts.licenseId, id)).limit(1);
+          if (plan === "trial" || !left) await tx.update(schema.licenses).set({ expiresAt: new Date(), notes: note }).where(eq(schema.licenses.id, id));
+          else await tx.update(schema.licenses).set({ notes: `Conta(s) ${wanted.join(", ")} foram pra Vitalícia (pedido ${order.code})` }).where(eq(schema.licenses.id, id));
+        }
       }
     }
     const takenRows = wanted.length
