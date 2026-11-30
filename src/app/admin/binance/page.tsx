@@ -3,7 +3,7 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getBinanceCreds, getBinanceSettings } from "@/lib/config";
 import { getBinanceState } from "@/lib/payments";
-import { approveDepositAction, ignoreDepositAction } from "@/app/actions/admin";
+import { approveDepositAction, createOrderFromDepositAction, ignoreDepositAction } from "@/app/actions/admin";
 import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnGhost, adminInput, fmtDateTime } from "@/components/admin/ui";
 
 type Props = { searchParams: Promise<{ msg?: string; filter?: string }> };
@@ -153,6 +153,37 @@ export default async function AdminBinance({ searchParams }: Props) {
                     </div>
                   )}
                 </div>
+                {d.status === "unmatched" && (
+                  <details className="mt-3 rounded-lg border border-brand-hairline bg-brand-bg/40 p-3">
+                    <summary className="cursor-pointer text-xs font-semibold text-brand-accent">Cliente pagou sem pedido? Criar pedido e aprovar</summary>
+                    <form action={createOrderFromDepositAction} className="mt-3 grid gap-2 sm:grid-cols-2">
+                      <input type="hidden" name="depositId" value={d.id} />
+                      <input type="hidden" name="back" value={back} />
+                      <input name="email" type="email" required placeholder="Email do cliente" className={adminInput} />
+                      <input name="name" placeholder="Nome e sobrenome" className={adminInput} />
+                      <input name="country" placeholder="País" className={adminInput} />
+                      <input name="logins" required placeholder="Contas MT4 (separadas por vírgula)" className={`${adminInput} font-mono`} />
+                      <select name="plan" defaultValue="monthly" className={adminInput}>
+                        <option value="monthly">Mensal</option>
+                        <option value="lifetime">Vitalícia</option>
+                        <option value="trial:1">Passe 1 dia</option>
+                        <option value="trial:3">Passe 3 dias</option>
+                        <option value="trial:7">Passe 7 dias</option>
+                      </select>
+                      <select name="locale" defaultValue="en" className={adminInput}>
+                        <option value="en">Email em inglês</option>
+                        <option value="pt">Email em português</option>
+                        <option value="es">Email em espanhol</option>
+                      </select>
+                      <label className="flex items-center gap-2 text-xs text-brand-ink-dim sm:col-span-2">
+                        <input type="checkbox" name="founder" defaultChecked /> Oferta de fundador (conta uma vaga)
+                      </label>
+                      <button type="submit" className={`${adminBtn} sm:col-span-2`}>
+                        Criar pedido de {Number(d.amount)} {d.coin} e aprovar
+                      </button>
+                    </form>
+                  </details>
+                )}
               </li>
             );
           })}

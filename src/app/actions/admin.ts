@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { and, eq, ne } from "drizzle-orm";
 import { EMAIL_RE, findOrCreateUser, isPlaceholderEmail, normalizeEmail, requireAdmin } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
-import { approveOrder, extendLicense, loginsInUse, newLicenseKey, setLicenseAccounts } from "@/lib/licensing";
+import { approveOrder, extendLicense, loginsInUse, newLicenseKey, newOrderCode, setLicenseAccounts } from "@/lib/licensing";
 import { MONTHLY_DAYS, PLAN_MAX_ACCOUNTS, PRODUCT, type PlanType } from "@/lib/plans";
 import { notifyOrderPaid } from "@/lib/notify";
 import { approveClaim, rejectClaim } from "@/lib/claims";
@@ -68,6 +68,51 @@ export async function approveDepositAction(form: FormData) {
     .where(eq(schema.cryptoDeposits.id, deposit.id));
   await notifyOrderPaid(order.id, `Binance · ${deposit.amount} ${deposit.coin} (vinculado no admin)`);
   await done(form, admin.email, "deposit.link", `${code} ← ${Number(deposit.amount)} ${deposit.coin}`, `Pedido ${code} aprovado com o depósito de ${Number(deposit.amount)} ${deposit.coin}.`);
+}
+
+// Recebimento sem pedido (2026-11-30): o cliente pagou mas o pedido não foi gravado (ex.: checkout com a versão antiga do site
+// aberta). O admin informa os dados (do Telegram) e o sistema cria o pedido com o valor recebido, aprova (licença com as contas
+// MT4, receita, vaga de fundador) e manda o email de pagamento confirmado - igual a um pedido pago pela Binance.
+export async function createOrderFromDepositAction(form: FormData) {
+  const admin = await requireAdmin();
+  const depositId = Number(field(form, "depositId"));
+  const [deposit] = await db().select().from(schema.cryptoDeposits).where(eq(schema.cryptoDeposits.id, depositId));
+  if (!deposit || deposit.status === "matched") back(form, "Recebimento não encontrado ou já usado.");
+  const email = normalizeEmail(field(form, "email"));
+  if (!EMAIL_RE.test(email) || isPlaceholderEmail(email)) back(form, "Email inválido.");
+  const raw = field(form, "plan");
+  const plan: PlanType = raw === "lifetime" ? "lifetime" : raw.startsWith("trial") ? "trial" : "monthly";
+  const passDays = plan === "trial" ? Math.min(7, Math.max(1, Number(raw.split(":")[1]) || 1)) : null;
+  const logins = [...new Set(splitLogins(field(form, "logins")))];
+  const max = PLAN_MAX_ACCOUNTS[plan];
+  if (!logins.length || logins.length > max || logins.some((l) => !/^\d{4,12}$/.test(l))) back(form, `Informe de 1 a ${max} contas MT4 (só números).`);
+  const taken = await loginsInUse(logins);
+  if (taken.length) back(form, `Já estão em outra licença: ${taken.join(", ")}`);
+  const user = await findOrCreateUser(email, { name: field(form, "name") || undefined, country: field(form, "country") || undefined, track: true, fillOnly: true });
+  const [order] = await db()
+    .insert(schema.orders)
+    .values({
+      code: newOrderCode(),
+      userId: user.id,
+      product: PRODUCT.slug,
+      plan,
+      amountUsd: Number(deposit.amount).toFixed(2),
+      payAmount: null,
+      locale: ["pt", "en", "es"].includes(field(form, "locale")) ? field(form, "locale") : "en",
+      broker: null,
+      mt4Logins: logins,
+      passDays,
+      creditUsd: "0.00",
+      promo: form.get("founder") === "on" ? "founder" : null,
+      coupon: null,
+    })
+    .returning();
+  const result = await approveOrder(order.id, { method: "binance", ref: deposit.externalId });
+  if (!result.ok) back(form, "Não deu pra aprovar o pedido criado.");
+  await db().update(schema.cryptoDeposits).set({ status: "matched", orderId: order.id }).where(eq(schema.cryptoDeposits.id, deposit.id));
+  await notifyOrderPaid(order.id, `Binance · ${deposit.amount} ${deposit.coin} (pedido criado no admin)`);
+  const skipped = result.skippedLogins.length ? ` Contas já usadas, ficaram de fora: ${result.skippedLogins.join(", ")}.` : "";
+  await done(form, admin.email, "deposit.order", `${order.code} ← ${Number(deposit.amount)} ${deposit.coin} · ${email}`, `Pedido ${order.code} criado e aprovado para ${email}.${skipped}`);
 }
 
 // Depósito que não é de cliente (ex.: transferência sua) — some da lista de pendências.
