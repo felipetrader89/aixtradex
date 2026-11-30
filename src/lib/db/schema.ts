@@ -455,7 +455,7 @@ export const activity = pgTable(
   "activity",
   {
     id: serial("id").primaryKey(),
-    kind: text("kind", { enum: ["signup", "online", "order", "paid", "claim"] }).notNull(),
+    kind: text("kind", { enum: ["signup", "online", "order", "paid", "claim", "ai"] }).notNull(), // ai = gasto da IA chegando no limite (2026-11-30)
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     email: text("email"),
     detail: text("detail"),
@@ -646,5 +646,22 @@ export const sitePageviews = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("site_pageviews_at_idx").on(t.createdAt), index("site_pageviews_visitor_idx").on(t.visitorId)]
+);
+
+// GASTO DA IA (2026-11-30): toda chamada ao Claude, por função, com tokens, buscas na web e o custo estimado em US$
+// (preços oficiais por milhão de tokens). Serve pro painel de gasto e pro limite diário (Admin → Configurações → IA).
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    id: serial("id").primaryKey(),
+    feature: text("feature").notNull(), // bias | news | review | analysis
+    model: text("model"),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    searches: integer("searches").notNull().default(0),
+    costUsd: numeric("cost_usd", { precision: 12, scale: 5 }).notNull().default("0"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("ai_usage_at_idx").on(t.createdAt)]
 );
 

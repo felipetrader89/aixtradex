@@ -12,7 +12,7 @@ import "flag-icons/css/flag-icons.min.css";
 // abas (Tudo, Vendas, Operações, Clientes), escolha de quais operações avisam (todas, só reais, nenhuma) e, no computador,
 // painel na lateral direita. Consulta /api/admin/activity a cada 15 s. Som e efeitos podem ser desligados.
 
-type Kind = "signup" | "online" | "order" | "paid" | "claim";
+type Kind = "signup" | "online" | "order" | "paid" | "claim" | "ai";
 type Item = { id: number; kind: Kind; email: string | null; name: string | null; detail: string | null; createdAt: string };
 type Trade = { id: number; login: string; symbol: string; side: number; lots: number; net: number; currency: string | null; demo: boolean; closeAt: string };
 type Visitor = { id: string; country: string | null; path: string | null; firstSeen: string; device: string | null };
@@ -39,14 +39,16 @@ const KIND: Record<Kind, { icon: string; label: string; tone: string }> = {
   signup: { icon: "✨", label: "Cadastro novo", tone: "text-sky-300" },
   claim: { icon: "🔑", label: "Pedido de acesso", tone: "text-violet-300" },
   online: { icon: "🟢", label: "Cliente entrou no portal", tone: "text-brand-ink" },
+  ai: { icon: "🤖", label: "Gasto da IA", tone: "text-amber-300" }, // 2026-11-30: aviso do limite de gasto
 };
-const SALES: Kind[] = ["paid", "order", "claim"];
+const SALES: Kind[] = ["paid", "order", "claim", "ai"];
 const CLIENTS: Kind[] = ["signup", "online"];
 // Quando chegam vários de uma vez, toca o som do mais importante.
-const PRIORITY: Kind[] = ["paid", "order", "signup", "claim", "online"];
+const PRIORITY: Kind[] = ["ai", "paid", "order", "signup", "claim", "online"];
 
 const MELODY: Record<Kind, [number, number, number][]> = {
   online: [[880, 0, 0.22]],
+  ai: [[988, 0, 0.18], [740, 0.16, 0.18], [988, 0.32, 0.3]],
   signup: [[660, 0, 0.16], [990, 0.13, 0.26]],
   claim: [[740, 0, 0.16], [587, 0.14, 0.26]],
   order: [[523, 0, 0.14], [659, 0.11, 0.14], [784, 0.22, 0.3]],

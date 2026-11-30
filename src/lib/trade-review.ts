@@ -1,9 +1,9 @@
 import "server-only";
+import { aiAllowed, logAiUsage, MODEL_FOR } from "@/lib/ai-usage";
 import Anthropic from "@anthropic-ai/sdk";
 import { and, desc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { REVIEW_DAILY_DEFAULT, REVIEW_EVERY_DEFAULT, getAiKey, getAiSettings } from "@/lib/config";
-import { AI_MODEL } from "@/lib/ai-analysis";
 import { MESA_BITS, decodeMesa, type MesaBit } from "@/lib/market-bias";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
 
@@ -154,9 +154,10 @@ async function tradeContext(t: TradeRow, balance: number | null, crypto: boolean
 }
 
 async function ask(apiKey: string, task: string, context: string) {
+  if (!(await aiAllowed("review"))) return null; // limite de gasto do dia
   const client = new Anthropic({ apiKey, timeout: 90_000, maxRetries: 2 });
   const response = await client.beta.messages.create({
-    model: AI_MODEL,
+    model: MODEL_FOR.review,
     max_tokens: 3000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
@@ -164,6 +165,7 @@ async function ask(apiKey: string, task: string, context: string) {
     system: SYSTEM,
     messages: [{ role: "user", content: `${task}\n\nDados:\n${context}` }],
   });
+  await logAiUsage("review", response.model, response.usage);
   if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return null;
   const text = response.content
     .filter((b) => b.type === "text")

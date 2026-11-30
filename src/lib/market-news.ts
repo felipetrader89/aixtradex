@@ -1,6 +1,6 @@
 import "server-only";
+import { aiAllowed, logAiUsage, MODEL_FOR } from "@/lib/ai-usage";
 import Anthropic from "@anthropic-ai/sdk";
-import { AI_MODEL } from "@/lib/ai-analysis";
 
 // Notícias pro trader sênior (2026-11-28): antes de decidir o viés, ele lê
 //  1) o calendário econômico da semana (o mesmo do filtro de notícias do robô) - eventos de impacto alto/médio perto de agora;
@@ -9,7 +9,7 @@ import { AI_MODEL } from "@/lib/ai-analysis";
 
 const CAL_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json";
 const CAL_TTL = 3600_000;
-const NEWS_TTL = 30 * 60_000;
+const NEWS_TTL = 3 * 3_600_000; // 2026-11-30: era 30 min (refazia a busca quase toda leitura e consumia os créditos)
 
 type CalEvent = { title: string; country: string; date: string; impact: string; forecast?: string; previous?: string };
 export type NewsText = { pt: string; en: string | null; es: string | null };
@@ -114,6 +114,7 @@ export async function hotNews(apiKey: string, symbol: string): Promise<NewsText 
 async function searchNews(apiKey: string, symbol: string): Promise<NewsText | null> {
   const hit = cache.news.get(symbol);
   if (hit && Date.now() - hit.at < NEWS_TTL) return hit.text;
+  if (!(await aiAllowed("news"))) return null; // limite de gasto do dia
   const client = new Anthropic({ apiKey, timeout: 120_000, maxRetries: 1 });
   const ask = `Agora é ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC. Busque na web as notícias das últimas 24 horas que estão movendo ${assetName(symbol)} AGORA (bancos centrais, dados econômicos, geopolítica, fluxo, ETFs, liquidações, declarações, eventos do próprio ativo).
 No máximo 6 linhas, uma notícia por linha: hora aproximada em UTC, o fato em poucas palavras e o efeito provável no preço (alta, baixa ou volatilidade). Só fatos que você encontrou na busca, sem opinião, sem frase de introdução, sem links e sem citar a fonte no meio do texto. Se a busca funcionou e não há nada relevante, a linha é só: sem notícia relevante. Se a busca falhou e você não encontrou nada, responda só: ${FAILED}
@@ -123,14 +124,15 @@ Escreva o mesmo conteúdo três vezes, nesta ordem e com estes marcadores sozinh
   try {
     for (let round = 0; round < 3; round++) {
       const response = await client.beta.messages.create({
-        model: AI_MODEL,
+        model: MODEL_FOR.news,
         max_tokens: 4000,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         output_config: { effort: "low" },
-        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 4 }],
+        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 2 }],
         messages,
       });
+      await logAiUsage("news", response.model, response.usage);
       // buscas que trouxeram resultado (as que voltaram erro, como limite de uso, não contam)
       for (const b of response.content) if (b.type === "web_search_tool_result" && Array.isArray(b.content) && b.content.length) found++;
       if (response.stop_reason === "pause_turn") {

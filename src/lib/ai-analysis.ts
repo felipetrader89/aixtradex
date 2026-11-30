@@ -1,4 +1,5 @@
 import "server-only";
+import { logAiUsage } from "@/lib/ai-usage";
 import Anthropic from "@anthropic-ai/sdk";
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -217,6 +218,7 @@ export async function callClaude(apiKey: string, systemText: string, user: strin
     system: systemText,
     messages: [{ role: "user", content: user }],
   });
+  await logAiUsage("analysis", response.model, response.usage);
   if (response.stop_reason === "refusal") return { ok: false as const, error: "refused" as const };
   const text = response.content
     .filter((b) => b.type === "text")

@@ -1,9 +1,9 @@
 import "server-only";
+import { aiAllowed, logAiUsage, MODEL_FOR } from "@/lib/ai-usage";
 import Anthropic from "@anthropic-ai/sdk";
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { BIAS_EVERY_DEFAULT, getAiKey, getAiSettings } from "@/lib/config";
-import { AI_MODEL } from "@/lib/ai-analysis";
 import { SYMBOL_KEY } from "@/lib/robot-options";
 import { calendarFor, hotNews } from "@/lib/market-news";
 
@@ -120,6 +120,23 @@ async function alertsToday(symbol: string) {
 }
 
 // Resumo que chegou de um robô: lê com a IA os ativos cujo viés venceu ou que o mercado contrariou (sem esperar - o robô recebe "OK" na hora).
+// Ativos que alguma conta ativa (robô mandou dados nos últimos 3 dias) opera, nas estratégias 1 a 3, + o ouro (vitrine do site).
+// O trader sênior só lê esses: antes lia tudo o que os robôs mandavam (ETH, DAX, Dow, BTC duplicado...).
+let activeMemo: { at: number; set: Set<string> } | null = null;
+async function activeSymbols() {
+  if (activeMemo && Date.now() - activeMemo.at < 10 * 60_000) return activeMemo.set;
+  const rows = await db().execute<{ s: string }>(sql`
+    select distinct unnest(r.symbols) s from robot_settings r
+      join account_stats a on a.product = r.product and a.login = r.login and a.reported_at > now() - interval '3 days'
+    union
+    select distinct jsonb_array_elements_text(v->'symbols') s from robot_settings r
+      join account_stats a on a.product = r.product and a.login = r.login and a.reported_at > now() - interval '3 days',
+      jsonb_each(coalesce(r.params->'slots', '{}'::jsonb)) e(k, v)`);
+  const set = new Set(["XAUUSD", ...rows.map((r) => r.s)]);
+  activeMemo = { at: Date.now(), set };
+  return set;
+}
+
 export async function handleSnapshot(login: string, body: string) {
   const blocks = parseSnapshot(body);
   // guarda o resumo mais novo de cada ativo pras páginas públicas (Cotações, Análise do dia)
@@ -144,8 +161,10 @@ export async function handleSnapshot(login: string, body: string) {
   );
   const lastOf = new Map<string, (typeof recent)[number]>();
   for (const r of recent) if (!lastOf.has(r.symbol)) lastOf.set(r.symbol, r);
+  const active = await activeSymbols();
   for (const b of blocks) {
     if (RUNNING.has(b.symbol)) continue;
+    if (!active.has(b.symbol)) continue; // 2026-11-30: só ativos que alguma conta opera (economia de créditos da IA)
     const last = lastOf.get(b.symbol);
     const age = last ? Date.now() - last.createdAt.getTime() : Infinity;
     let trigger: BiasTrigger | null = null;
@@ -203,6 +222,7 @@ const SCHEMA = {
 };
 
 async function readBias(apiKey: string, block: Block, login: string, trigger: BiasTrigger, last: typeof schema.marketBias.$inferSelect | null) {
+  if (!(await aiAllowed("bias"))) return; // limite de gasto do dia
   const settings = await getAiSettings();
   const withNews = settings.biasNews !== false;
   const [news, cal] = withNews ? await Promise.all([hotNews(apiKey, block.symbol), calendarFor(block.symbol)]) : [null, null];
@@ -218,7 +238,7 @@ async function readBias(apiKey: string, block: Block, login: string, trigger: Bi
     .join("\n\n");
   const client = new Anthropic({ apiKey, timeout: 120_000, maxRetries: 2 });
   const response = await client.beta.messages.create({
-    model: AI_MODEL,
+    model: MODEL_FOR.bias,
     max_tokens: 8000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
@@ -226,6 +246,7 @@ async function readBias(apiKey: string, block: Block, login: string, trigger: Bi
     system: SYSTEM,
     messages: [{ role: "user", content: `${extra ? `${extra}\n\n` : ""}Resumo do mercado de ${block.symbol}:\n${block.text}` }],
   });
+  await logAiUsage("bias", response.model, response.usage);
   if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return;
   const text = response.content
     .filter((b) => b.type === "text")

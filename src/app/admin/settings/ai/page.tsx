@@ -4,7 +4,12 @@ import { symbolLabel } from "@/lib/robot-options";
 import { AI_MODEL, aiUsage30d } from "@/lib/ai-analysis";
 import { removeAiKeyAction, saveAiKeyAction, saveAiLimitAction, saveBiasEveryAction, saveBiasNewsAction, saveReviewDailyAction, saveReviewEveryAction, saveScanLimitAction, testAiAction } from "@/app/actions/settings";
 import { reviewUsage30d } from "@/lib/trade-review";
+import { FEATURE_LABEL, MODEL_FOR, aiBudget, aiSpendReport, spentToday, type AiFeature } from "@/lib/ai-usage";
+import { saveAiBudgetAction } from "@/app/actions/settings";
+import { DayBars } from "@/components/admin/DayBars";
 import { Badge, Flash, InfoRow, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
+
+const serverNow = () => Date.now();
 
 type Props = { searchParams: Promise<{ msg?: string; err?: string }> };
 
@@ -16,6 +21,16 @@ export default async function AiSettings({ searchParams }: Props) {
   const { msg, err } = await searchParams;
   const [saved, creds] = await Promise.all([getAiSettings(), getAiKey()]);
   const [usage, biasUse, bias, reviewUse] = await Promise.all([aiUsage30d(), biasUsage30d(), currentBias(), reviewUsage30d()]);
+  const [budget, today, spend] = await Promise.all([aiBudget(), spentToday(true), aiSpendReport()]);
+  const now = serverNow();
+  const dayMap = new Map(spend.byDay.map((r) => [r.d, r]));
+  const spendDays = Array.from({ length: 30 }, (_, i) => {
+    const d = new Date(now - (29 - i) * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+    const r = dayMap.get(d);
+    return { d, v: Number(r?.usd ?? 0), n: r?.n ?? 0 };
+  });
+  const pctToday = budget.daily > 0 ? (today / budget.daily) * 100 : 0;
+  const usd = (v: number) => `$${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const reviewCost = (reviewUse.input * PRICE_IN + reviewUse.output * PRICE_OUT) / 1_000_000;
   const reviewDaily = saved.reviewDaily ?? REVIEW_DAILY_DEFAULT;
   const reviewEvery = saved.reviewEvery ?? REVIEW_EVERY_DEFAULT;
@@ -29,6 +44,90 @@ export default async function AiSettings({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <Flash msg={msg} err={err} tight />
+
+      {/* ===== GASTO DA IA E LIMITE DO DIA (2026-11-30) ===== */}
+      <Panel title="Gasto da IA - quanto cada função consome">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">Hoje (horário de Brasília)</p>
+            <p className={`mt-1 font-display text-4xl font-extrabold tabular-nums ${pctToday >= 100 ? "text-red-300" : pctToday >= budget.alertPct ? "text-amber-200" : "text-chrome"}`}>{usd(today)}</p>
+            {budget.daily > 0 ? (
+              <>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-surface-2">
+                  <div className={`h-full rounded-full ${pctToday >= 100 ? "bg-red-400" : pctToday >= budget.alertPct ? "bg-amber-300" : "bg-brand-accent"}`} style={{ width: `${Math.min(100, pctToday)}%` }} />
+                </div>
+                <p className="mt-1 text-xs text-brand-ink-dim">
+                  {Math.round(pctToday)}% do limite de {usd(budget.daily)} por dia
+                  {pctToday >= 100 ? " · funções automáticas pausadas até amanhã" : ""}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-xs text-amber-200">Sem limite diário.</p>
+            )}
+            <form action={saveAiBudgetAction} className="mt-4 flex flex-wrap items-end gap-2">
+              <label className="text-xs">
+                <span className={adminLabel}>Limite por dia (US$)</span>
+                <input name="daily" defaultValue={budget.daily} inputMode="decimal" className={`${adminInput} w-28`} />
+              </label>
+              <label className="text-xs">
+                <span className={adminLabel}>Avisar no sininho em</span>
+                <select name="alertPct" defaultValue={budget.alertPct} className={`${adminInput} w-28`}>
+                  {[50, 70, 80, 90].map((p) => (
+                    <option key={p} value={p}>
+                      {p}%
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="submit" className={adminBtn}>
+                Salvar
+              </button>
+            </form>
+            <p className="mt-3 text-xs leading-relaxed text-brand-ink-dim">
+              No limite, o trader sênior, a busca de notícias e o Comentarista param até a virada do dia (Brasília). O Assistente IA pedido pelo cliente continua.
+              0 = sem limite. Dica: no console da Anthropic (Settings → Limits) também dá pra pôr um teto mensal e aviso por email.
+            </p>
+          </div>
+          <div>
+            <DayBars bars={spendDays} mode="revenue" height={120} />
+          </div>
+        </div>
+        <div className="-mx-2 mt-5 overflow-x-auto">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+              <tr>
+                <th className="px-2 pb-2">Função</th>
+                <th className="px-2 pb-2">Modelo</th>
+                <th className="px-2 pb-2 text-right">Hoje</th>
+                <th className="px-2 pb-2 text-right">7 dias</th>
+                <th className="px-2 pb-2 text-right">30 dias</th>
+                <th className="px-2 pb-2 text-right">Chamadas · buscas (30 d)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {spend.byFeature.map((f) => (
+                <tr key={f.feature} className="border-t border-brand-hairline/60">
+                  <td className="px-2 py-1.5 text-brand-ink">{FEATURE_LABEL[f.feature as AiFeature] ?? f.feature}</td>
+                  <td className="px-2 py-1.5 font-mono text-[11px] text-brand-ink-dim">{MODEL_FOR[f.feature as AiFeature] ?? "-"}</td>
+                  <td className="px-2 py-1.5 text-right font-mono">{usd(Number(f.today))}</td>
+                  <td className="px-2 py-1.5 text-right font-mono">{usd(Number(f.d7))}</td>
+                  <td className="px-2 py-1.5 text-right font-mono font-semibold">{usd(Number(f.d30))}</td>
+                  <td className="px-2 py-1.5 text-right font-mono text-xs text-brand-ink-dim">
+                    {f.calls30} · {f.searches30}
+                  </td>
+                </tr>
+              ))}
+              {!spend.byFeature.length && (
+                <tr>
+                  <td colSpan={6} className="px-2 py-3 text-xs text-brand-ink-dim">
+                    O registro começou em 30/11/2026. As chamadas aparecem aqui assim que a IA voltar a rodar (com crédito na conta da Anthropic).
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
 
       <div className="grid gap-6 lg:grid-cols-5">
         <Panel title="Situação" className="lg:col-span-2">

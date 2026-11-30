@@ -404,3 +404,16 @@ export async function saveFounderAction(form: FormData) {
   );
   back("founder", "Oferta de lançamento salva.");
 }
+
+// 2026-11-30: limite diário de gasto da IA (US$) e o aviso no sininho ao chegar em X% dele.
+export async function saveAiBudgetAction(form: FormData) {
+  const admin = await requireAdmin();
+  const daily = Number(String(field(form, "daily")).replace(",", "."));
+  const alertPct = Number(field(form, "alertPct"));
+  if (!Number.isFinite(daily) || daily < 0 || daily > 500) back("ai", "Limite inválido (de 0 a 500 dólares por dia; 0 = sem limite).", true);
+  if (![50, 70, 80, 90].includes(alertPct)) back("ai", "Escolha um dos avisos da lista.", true);
+  await setSetting("aiBudget", { daily, alertPct });
+  await setSetting("aiBudgetState", {});
+  await logEvent(admin.email, "ai.budget", daily ? `Limite da IA: $${daily.toFixed(2)}/dia, aviso em ${alertPct}%` : "Limite da IA desligado");
+  back("ai", daily ? `Limite salvo: $${daily.toFixed(2)} por dia, aviso no sininho em ${alertPct}%.` : "Limite desligado: a IA não para por gasto.");
+}

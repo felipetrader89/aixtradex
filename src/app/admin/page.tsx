@@ -12,6 +12,7 @@ import { Flash, Panel } from "@/components/admin/ui";
 import { OrdersTable } from "@/components/admin/OrdersTable";
 import { DayBars } from "@/components/admin/DayBars";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
+import { aiBudget, spentToday } from "@/lib/ai-usage";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ const KIND: Record<string, { icon: string; label: string }> = {
   signup: { icon: "✨", label: "Cadastro novo" },
   claim: { icon: "🔑", label: "Pedido de acesso" },
   online: { icon: "🟢", label: "Entrou no portal" },
+  ai: { icon: "🤖", label: "Gasto da IA" },
 };
 
 // CENTRO DE COMANDO (2026-11-30): vendas, licenças, clientes, robôs ao vivo, operações, oferta e saúde do sistema.
@@ -70,6 +72,8 @@ export default async function AdminHome({ searchParams }: Props) {
     db().select({ n: count() }).from(schema.licenseClaims).where(eq(schema.licenseClaims.status, "pending")),
   ]);
 
+  const [aiB, aiToday] = await Promise.all([aiBudget(), spentToday(true)]);
+  const aiPct = aiB.daily > 0 ? (aiToday / aiB.daily) * 100 : 0;
   const walletChecks = Object.values(binance.walletCheck?.results ?? {});
   const binanceStale = !state || now.getTime() - new Date(state.lastRunAt).getTime() > 5 * 60_000;
   const snapAge = cc.system.snapAt ? now.getTime() - new Date(cc.system.snapAt).getTime() : Infinity;
@@ -90,6 +94,9 @@ export default async function AdminHome({ searchParams }: Props) {
     pendingRows.length > 0 ? { text: `${pendingRows.length} pedido(s) aguardando pagamento/confirmação.`, href: "/admin/orders" } : null,
     claims.n > 0 ? { text: `${claims.n} pedido(s) de acesso de clientes antigos esperando você.`, href: "/admin/claims" } : null,
     expiring.n > 0 ? { text: `${expiring.n} licença(s) vencem nos próximos 7 dias.`, href: "/admin/licenses?filter=expiring" } : null,
+    aiPct >= aiB.alertPct
+      ? { text: aiPct >= 100 ? `IA no limite do dia ($${aiToday.toFixed(2)} de $${aiB.daily.toFixed(2)}): trader sênior, notícias e Comentarista pausados até amanhã.` : `IA já gastou $${aiToday.toFixed(2)} hoje (${Math.round(aiPct)}% do limite de $${aiB.daily.toFixed(2)}).`, href: "/admin/settings/ai" }
+      : null,
     snapAge > 45 * 60_000 ? { text: "Nenhum robô mandou o resumo de mercado nos últimos 45 min (Cotações e Mesa Pro paradas).", href: "/admin/accounts" } : null,
   ].filter((a): a is { text: string; href: string } => Boolean(a));
 
@@ -318,6 +325,7 @@ export default async function AdminHome({ searchParams }: Props) {
               { ok: Boolean(smtp.pass), label: "Email de envio", value: smtp.pass ? "ok" : "falta configurar" },
               { ok: Boolean(creds) && !binanceStale && Boolean(state?.ok), label: "Binance (pagamentos)", value: !creds ? "desconectada" : state?.ok ? `lida ${ago(state.lastRunAt)}` : "com erro" },
               { ok: snapAge < 45 * 60_000, label: "Resumo de mercado dos robôs", value: ago(cc.system.snapAt) },
+              { ok: aiPct < aiB.alertPct, label: "Gasto da IA hoje", value: aiB.daily > 0 ? `$${aiToday.toFixed(2)} de $${aiB.daily.toFixed(2)}` : `$${aiToday.toFixed(2)}` },
               { ok: cc.system.bias24h > 0, label: "Leituras do trader sênior IA (24 h)", value: String(cc.system.bias24h) },
               { ok: true, label: "Comentários de operação IA (24 h)", value: String(cc.system.reviews24h) },
               { ok: true, label: "Aparelhos com aviso ligado", value: String(cc.system.push) },
