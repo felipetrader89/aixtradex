@@ -60,6 +60,7 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
   }, [assets, robot]);
   const [sel, setSel] = useState<string>(() => list[0]?.symbol ?? "");
   const [tf, setTf] = useState<ProTf>("H1");
+  const [picker, setPicker] = useState(false);
   const [alerts, setAlerts] = useState<PriceAlertView[]>(initialAlerts);
 
   // #XAUUSD no endereço abre direto o ativo (links da Sala de Operações e das Cotações).
@@ -110,44 +111,98 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
   const wk = weekPosition(a);
   const near = nearestLevels(a);
   const adx = adxLevel(a.ind.adxh4);
+  // nome, selos do robô, preço, viés e variação de um ativo (lista do computador, seletor e lista do celular)
+  const rowContent = (x: ProAsset) => {
+    const up = (x.change ?? 0) >= 0;
+    const rr = robot[x.symbol];
+    return (
+      <>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5">
+            <span className="truncate text-sm font-bold text-brand-ink">{assetName(x.symbol, locale)}</span>
+            {rr?.active && <span className="rounded bg-brand-accent/15 px-1 text-[9px] font-bold uppercase text-brand-accent">{t("robotTag")}</span>}
+            {!!rr?.positions.length && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" title={t("openNow")} />}
+          </span>
+          <span className="block font-mono text-[11px] tabular-nums text-brand-ink-dim">{priceFmt(locale, x.digits).format(x.price)}</span>
+        </span>
+        <span className="text-right">
+          {x.bias && <span className={`block text-xs font-bold ${BIAS_STYLE[x.bias.kind].split(" ").find((c) => c.startsWith("text-"))}`}>{BIAS_ICON[x.bias.kind]}</span>}
+          {x.change != null && <span className={`block font-mono text-[11px] font-semibold ${up ? "text-brand-accent" : "text-red-300"}`}>{pct.format(x.change)}%</span>}
+        </span>
+      </>
+    );
+  };
+  const choose = (sym: string) => {
+    setSel(sym);
+    setPicker(false);
+    history.replaceState(null, "", `#${sym}`);
+  };
   const card = "rounded-2xl border border-brand-hairline bg-brand-surface/90 p-5";
   const h2 = "mb-4 text-xs font-semibold uppercase tracking-wide text-brand-accent";
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-      {/* ===== LISTA DE ATIVOS ===== */}
-      <aside className="min-w-0">
-        <div className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist" aria-label={t("watchlist")}>
+      {/* ===== LISTA DE ATIVOS =====
+          Computador: lista na lateral. Celular (2026-11-30): um seletor com o ativo atual; tocando, abre a lista completa
+          (pares do robô primeiro) - rolar de lado escondia ativos. */}
+      <aside className="relative min-w-0">
+        <div className="lg:hidden">
+          <button
+            type="button"
+            onClick={() => setPicker((v) => !v)}
+            aria-expanded={picker}
+            aria-label={t("pickAsset")}
+            className="flex w-full items-center justify-between gap-3 rounded-xl border border-brand-accent/50 bg-brand-accent/10 px-3.5 py-3 text-left"
+          >
+            {rowContent(a)}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-5 w-5 shrink-0 text-brand-accent transition-transform ${picker ? "rotate-180" : ""}`} aria-hidden>
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <p className="mt-1.5 text-center text-[11px] text-brand-ink-dim">{t("pickHint", { n: list.length })}</p>
+          {picker && (
+            <>
+              <button type="button" aria-label={t("pickClose")} className="fixed inset-0 z-30 cursor-default bg-black/40" onClick={() => setPicker(false)} />
+              <div className="animate-slide-down absolute inset-x-0 top-[3.9rem] z-40 max-h-[65vh] overflow-y-auto rounded-2xl border border-brand-hairline bg-brand-surface p-2 shadow-2xl shadow-black/60">
+                {[
+                  { title: t("pickRobot"), items: list.filter((x) => robot[x.symbol]?.active) },
+                  { title: t("pickOthers"), items: list.filter((x) => !robot[x.symbol]?.active) },
+                ]
+                  .filter((g) => g.items.length)
+                  .map((g) => (
+                    <div key={g.title} className="mb-1">
+                      <p className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-brand-accent">{g.title}</p>
+                      {g.items.map((x) => (
+                        <button
+                          key={x.symbol}
+                          type="button"
+                          onClick={() => choose(x.symbol)}
+                          className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left ${x.symbol === a.symbol ? "bg-brand-accent/10" : "hover:bg-brand-surface-2"}`}
+                        >
+                          {rowContent(x)}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+              </div>
+            </>
+          )}
+        </div>
+        <div className="hidden flex-col gap-2 lg:flex" role="tablist" aria-label={t("watchlist")}>
           {list.map((x) => {
             const on = x.symbol === a.symbol;
-            const up = (x.change ?? 0) >= 0;
-            const rr = robot[x.symbol];
             return (
               <button
                 key={x.symbol}
                 type="button"
                 role="tab"
                 aria-selected={on}
-                onClick={() => {
-                  setSel(x.symbol);
-                  history.replaceState(null, "", `#${x.symbol}`);
-                }}
-                className={`flex min-w-44 shrink-0 items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors lg:min-w-0 ${
+                onClick={() => choose(x.symbol)}
+                className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
                   on ? "border-brand-accent/60 bg-brand-accent/10" : "border-brand-hairline bg-brand-surface/70 hover:border-brand-accent/30"
                 }`}
               >
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1.5">
-                    <span className="truncate text-sm font-bold text-brand-ink">{assetName(x.symbol, locale)}</span>
-                    {rr?.active && <span className="rounded bg-brand-accent/15 px-1 text-[9px] font-bold uppercase text-brand-accent">{t("robotTag")}</span>}
-                    {!!rr?.positions.length && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" title={t("openNow")} />}
-                  </span>
-                  <span className="block font-mono text-[11px] tabular-nums text-brand-ink-dim">{priceFmt(locale, x.digits).format(x.price)}</span>
-                </span>
-                <span className="text-right">
-                  {x.bias && <span className={`block text-xs font-bold ${BIAS_STYLE[x.bias.kind].split(" ").find((c) => c.startsWith("text-"))}`}>{BIAS_ICON[x.bias.kind]}</span>}
-                  {x.change != null && <span className={`block font-mono text-[11px] font-semibold ${up ? "text-brand-accent" : "text-red-300"}`}>{pct.format(x.change)}%</span>}
-                </span>
+                {rowContent(x)}
               </button>
             );
           })}

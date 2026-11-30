@@ -2107,7 +2107,12 @@
         "symbol": "Sin precio de este activo ahora. Intenta en unos minutos.",
         "price": "Precio inválido (muy lejos o igual al precio actual).",
         "limit": "Límite de 20 alertas activas. Borra alguna para crear otra."
-      }
+      },
+      "pickAsset": "Elegir el activo",
+      "pickHint": "Toca para cambiar de activo ({n} en la lista)",
+      "pickClose": "Cerrar la lista",
+      "pickRobot": "En tu robot",
+      "pickOthers": "Otros activos"
     },
     "mmenu": {
       "title": "Menú:",

@@ -2107,7 +2107,12 @@
         "symbol": "No price for this asset right now. Try again in a few minutes.",
         "price": "Invalid price (too far or equal to the current price).",
         "limit": "Limit of 20 active alerts. Delete one to create another."
-      }
+      },
+      "pickAsset": "Choose the asset",
+      "pickHint": "Tap to switch asset ({n} in the list)",
+      "pickClose": "Close the list",
+      "pickRobot": "On your robot",
+      "pickOthers": "Other assets"
     },
     "mmenu": {
       "title": "Menu:",

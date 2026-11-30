@@ -2107,7 +2107,12 @@
         "symbol": "Sem preço desse ativo agora. Tente em alguns minutos.",
         "price": "Preço inválido (muito longe ou igual ao preço atual).",
         "limit": "Limite de 20 alertas ativos. Apague algum pra criar outro."
-      }
+      },
+      "pickAsset": "Escolher o ativo",
+      "pickHint": "Toque pra trocar de ativo ({n} na lista)",
+      "pickClose": "Fechar a lista",
+      "pickRobot": "No seu robô",
+      "pickOthers": "Outros ativos"
     },
     "mmenu": {
       "title": "Menu:",
