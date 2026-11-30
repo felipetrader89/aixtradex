@@ -57,7 +57,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
     recharge: boolean;
   } | null>(null);
   const [paid, setPaid] = useState(false);
-  const [orderError, setOrderError] = useState<{ text: string; claimHref?: string } | null>(null);
+  const [orderError, setOrderError] = useState<{ text: string; claimHref?: string; reload?: boolean } | null>(null);
   const locale = useLocale();
   const [saving, startSaving] = useTransition();
   const topRef = useRef<HTMLDivElement>(null);
@@ -119,7 +119,12 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
         logins: savedIds,
         locale,
         coupon: couponOk?.code,
-      }).catch(() => null);
+      }).catch(() => "failed" as const);
+      // A chamada nem chegou (site atualizado enquanto a página estava aberta, ou sem internet): não avança sem pedido gravado.
+      if (result === "failed") {
+        setOrderError({ text: tFlow("account.errors.reload"), reload: true });
+        return;
+      }
       // Dado recusado (nome, contas MT4, conta já licenciada, limite): mostra o motivo e não avança.
       if (result && !result.ok && result.error !== "server") {
         const logins = (result.logins ?? []).join(", ");
@@ -462,6 +467,11 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
               {orderError && (
                 <div role="alert" className={`mx-auto mt-3 max-w-md rounded-xl border px-4 py-3 text-center text-sm ${orderError.claimHref ? "border-brand-accent/50 bg-brand-accent/10 text-brand-ink" : "border-red-400/40 bg-red-500/10 text-red-200"}`}>
                   <p>{orderError.text}</p>
+                  {orderError.reload && (
+                    <button type="button" onClick={() => window.location.reload()} className="mt-3 inline-block rounded-full bg-brand-accent px-4 py-2 text-xs font-bold text-brand-bg hover:brightness-110">
+                      {tFlow("account.errors.reloadCta")}
+                    </button>
+                  )}
                   {orderError.claimHref && (
                     <Link href={orderError.claimHref} className="mt-3 inline-block rounded-full bg-brand-accent px-4 py-2 text-xs font-bold text-brand-bg hover:brightness-110">
                       {tFlow("account.errors.legacyCta")} →

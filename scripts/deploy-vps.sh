@@ -25,6 +25,9 @@ npm ci --no-audit --no-fund --loglevel=error
 echo "→ Atualizando banco"
 npx drizzle-kit migrate
 echo "→ Build"
+# Identidade desta publicação (next.config.ts lê): navegador com a versão antiga aberta recarrega a página na próxima
+# navegação, em vez de chamar ações que não existem mais (2026-11-30: checkout de um cliente falhou assim após um deploy).
+printf '%s' "$RELEASE" > .deployment-id
 npm run build >/tmp/pulse-build.log 2>&1 || { tail -40 /tmp/pulse-build.log; exit 1; }
 ln -sfn "/srv/pulse/releases/$RELEASE" /srv/pulse/current
 sudo systemctl restart pulse-web

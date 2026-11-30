@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import { existsSync, readFileSync } from "node:fs";
+
+// Escrito pelo scripts/deploy-vps.sh em cada publicação (ausente no computador de desenvolvimento).
+const DEPLOYMENT_ID = existsSync(".deployment-id") ? readFileSync(".deployment-id", "utf8").trim() || undefined : undefined;
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
@@ -16,6 +20,7 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  deploymentId: DEPLOYMENT_ID,
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

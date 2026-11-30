@@ -839,7 +839,9 @@
           "inUse": "A conta MT4 {logins} já tem licença de outro cliente. Confira o número; se a conta é sua, fale comigo no Telegram.",
           "limit": "Muitos pedidos seguidos. Espere alguns minutos e tente de novo, ou fale comigo no Telegram.",
           "legacy": "A conta MT4 {logins} já tem licença comprada antes do novo portal. Não precisa comprar de novo: peça o acesso que eu ligo a licença ao seu email.",
-          "legacyCta": "Pedir meu acesso"
+          "legacyCta": "Pedir meu acesso",
+          "reload": "O site foi atualizado ou a conexão caiu, e o pedido não foi registrado. Recarregue a página e toque em continuar de novo.",
+          "reloadCta": "Recarregar a página"
         }
       },
       "payment": {

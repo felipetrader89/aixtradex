@@ -839,7 +839,9 @@
           "inUse": "MT4 account {logins} is already licensed to another client. Check the number; if the account is yours, message me on Telegram.",
           "limit": "Too many orders in a row. Wait a few minutes and try again, or message me on Telegram.",
           "legacy": "MT4 account {logins} already has a license bought before the new portal. No need to buy again: request access and I'll link the license to your email.",
-          "legacyCta": "Request my access"
+          "legacyCta": "Request my access",
+          "reload": "The site was updated or the connection dropped, and your order was not registered. Reload the page and tap continue again.",
+          "reloadCta": "Reload the page"
         }
       },
       "payment": {
