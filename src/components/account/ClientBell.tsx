@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
+import { createPortal } from "react-dom";
 import { TradeCelebration } from "@/components/account/TradeCelebration";
 import { ScreenFx } from "@/components/account/ScreenFx";
 import { disablePush, enablePush, pushFlag, pushSupported } from "@/lib/push-client";
@@ -124,7 +125,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
   const pushRef = useRef(false);
   const [ring, setRing] = useState(0);
   const [toast, setToast] = useState<Item | null>(null);
-  const [fx, setFx] = useState<{ key: number; win: boolean; text: string } | null>(null);
+  const [fx, setFx] = useState<{ key: number; win: boolean; text: string; label: string } | null>(null);
   const [fxOn, setFxOn] = useState(true);
   const fxRef = useRef(true);
   const closeFx = useCallback(() => setFx(null), []);
@@ -136,6 +137,9 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
   const lastId = useRef<number | null>(null);
   const soundRef = useRef(true);
   const panelRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  // computador: as notificações abrem num painel na lateral direita (2026-11-30); celular: a caixa embaixo do sino
+  const [side, setSide] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 64, left: 12 });
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -182,7 +186,8 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
           if (soundRef.current) play(sum >= 0);
           if (fxRef.current) {
             const cur = fresh[0].currency ? ` ${fresh[0].currency}` : "";
-            setFx({ key: newest, win: sum >= 0, text: `${sum > 0 ? "+" : sum < 0 ? "-" : ""}${nf.format(Math.abs(sum))}${cur}` });
+            const label = fresh.length === 1 ? t(sum >= 0 ? "winTitle" : "lossTitle", { symbol: fresh[0].symbol }) : t("fxMany", { n: fresh.length });
+            setFx({ key: newest, win: sum >= 0, text: `${sum > 0 ? "+" : sum < 0 ? "-" : ""}${nf.format(Math.abs(sum))}${cur}`, label });
           }
           setRing((r) => r + 1);
           setToast(top);
@@ -240,7 +245,9 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) setOpen(false);
+      const n = e.target as Node;
+      if (panelRef.current?.contains(n) || drawerRef.current?.contains(n)) return;
+      setOpen(false);
     };
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", close);
@@ -267,6 +274,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
       const left = Math.max(12, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 12));
       setPos({ top: rect.bottom + 10, left });
     }
+    setSide(window.matchMedia("(min-width: 1024px)").matches);
     setOpen(next);
     setToast(null);
     setAlertToast(null);
@@ -302,7 +310,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
     try {
       localStorage.setItem(FX_KEY, next ? "on" : "off");
     } catch {}
-    if (next) setFx({ key: Date.now(), win: true, text: "+10,00" });
+    if (next) setFx({ key: Date.now(), win: true, text: "+10,00", label: t("fxTest") });
   }
 
   async function askPermission() {
@@ -321,32 +329,9 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
     await disablePush();
   }
 
-  return (
-    <div ref={panelRef} className="relative">
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={toggle}
-        aria-label={t("label", { count: unread })}
-        aria-expanded={open}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-brand-ink-dim transition hover:bg-brand-surface-2 hover:text-brand-ink"
-      >
-        <svg key={`sino-${ring}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`h-5 w-5 ${ring ? "bell-ring" : ""}`} aria-hidden>
-          <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-        </svg>
-        {unread > 0 && (
-          <span key={`num-${unread}`} className="badge-pop absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-[18px] text-white shadow-[0_0_10px_rgba(239,68,68,0.6)]">
-            {unread > 9 ? "9+" : unread}
-          </span>
-        )}
-      </button>
-
-      {open && (
-        <div
-          style={{ top: pos.top, left: pos.left }}
-          className="animate-slide-down fixed z-[70] flex max-h-[75vh] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-brand-hairline bg-brand-surface/95 shadow-2xl shadow-black/50 backdrop-blur"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-hairline px-4 py-3">
+  const panelBody = (
+    <>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-hairline px-4 py-3 pr-12 lg:pr-12">
             <p className="font-display text-sm font-bold text-chrome">{t("title")}</p>
             <div className="flex gap-1.5">
               <button
@@ -421,10 +406,64 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
           <a href={toolsHref} className="border-t border-brand-hairline px-4 py-2.5 text-center text-xs font-semibold text-brand-accent hover:bg-brand-surface-2">
             🎯 {t("alertsCreate")} →
           </a>
+    </>
+  );
+
+  return (
+    <div ref={panelRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={toggle}
+        aria-label={t("label", { count: unread })}
+        aria-expanded={open}
+        className="relative flex h-9 w-9 items-center justify-center rounded-full text-brand-ink-dim transition hover:bg-brand-surface-2 hover:text-brand-ink"
+      >
+        <svg key={`sino-${ring}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`h-5 w-5 ${ring ? "bell-ring" : ""}`} aria-hidden>
+          <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+        </svg>
+        {unread > 0 && (
+          <span key={`num-${unread}`} className="badge-pop absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-[18px] text-white shadow-[0_0_10px_rgba(239,68,68,0.6)]">
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
+      </button>
+
+      {open && !side && (
+        <div
+          style={{ top: pos.top, left: pos.left }}
+          className="animate-slide-down fixed z-[70] flex max-h-[75vh] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-brand-hairline bg-brand-surface/95 shadow-2xl shadow-black/50 backdrop-blur"
+        >
+          {panelBody}
         </div>
       )}
 
-      {fx && <ScreenFx key={fx.key} win={fx.win} text={fx.text} onDone={closeFx} />}
+      {open &&
+        side &&
+        createPortal(
+          <>
+            <div className="fixed inset-0 z-[84] bg-black/40 backdrop-blur-[2px]" aria-hidden />
+            <div
+              ref={drawerRef}
+              role="dialog"
+              aria-label={t("title")}
+              className="bell-drawer fixed inset-y-0 right-0 z-[85] flex w-[26rem] max-w-[92vw] flex-col border-l border-brand-hairline bg-brand-surface shadow-2xl shadow-black/60"
+            >
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label={t("close")}
+                className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
+              >
+                ✕
+              </button>
+              {panelBody}
+            </div>
+          </>,
+          document.body
+        )}
+
+      {fx && <ScreenFx key={fx.key} win={fx.win} text={fx.text} label={fx.label} onDone={closeFx} />}
 
       {alertToast && !open && (
         <a

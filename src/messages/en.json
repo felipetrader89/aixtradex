@@ -1902,7 +1902,10 @@
       "alertHit": "{symbol} reached {price}",
       "alertUp": "Price rose to your alert",
       "alertDown": "Price fell to your alert",
-      "alertsCreate": "Create a price alert in the Pro Desk"
+      "alertsCreate": "Create a price alert in the Pro Desk",
+      "fxMany": "{n} trades closed",
+      "fxTest": "Effects on",
+      "close": "Close"
     },
     "control": {
       "running": "Robot trading",

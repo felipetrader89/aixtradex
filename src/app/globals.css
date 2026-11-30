@@ -749,3 +749,8 @@ html.panel-scroll.near-bar {
 @media (prefers-reduced-motion: reduce) {
   .panel-drawer, .panel-drawer-item { animation: none; }
 }
+
+/* Painel de notificações na lateral direita (computador, 2026-11-30) */
+.bell-drawer { animation: bell-drawer-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes bell-drawer-in { from { transform: translateX(100%); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bell-drawer { animation: none; } }

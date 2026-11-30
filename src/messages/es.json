@@ -1902,7 +1902,10 @@
       "alertHit": "{symbol} llegó a {price}",
       "alertUp": "El precio subió hasta tu alerta",
       "alertDown": "El precio bajó hasta tu alerta",
-      "alertsCreate": "Crear alerta de precio en la Mesa Pro"
+      "alertsCreate": "Crear alerta de precio en la Mesa Pro",
+      "fxMany": "{n} operaciones cerradas",
+      "fxTest": "Efectos activados",
+      "close": "Cerrar"
     },
     "control": {
       "running": "Robot operando",

@@ -14,7 +14,7 @@ const COLORS = ["#33d6a0", "#fbbf24", "#ffffff", "#38bdf8", "#f472b6", "#a78bfa"
 type P = { x: number; y: number; vx: number; vy: number; r: number; vr: number; w: number; h: number; c: string; round: boolean; delay: number };
 type Shard = { pts: [number, number][]; x: number; y: number; vx: number; vy: number; r: number; vr: number; delay: number };
 
-export function ScreenFx({ win, text, onDone }: { win: boolean; text: string; onDone: () => void }) {
+export function ScreenFx({ win, text, label, onDone }: { win: boolean; text: string; label?: string; onDone: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -205,12 +205,20 @@ export function ScreenFx({ win, text, onDone }: { win: boolean; text: string; on
     <div ref={boxRef} className="pointer-events-none fixed inset-0 z-[90]" aria-hidden>
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       <div className="absolute inset-0 flex items-center justify-center">
-        <span
-          className={`fx-amount font-display text-5xl font-extrabold tabular-nums sm:text-7xl ${win ? "text-brand-accent" : "text-red-400"}`}
-          style={{ textShadow: win ? "0 0 32px rgba(51,214,160,0.65), 0 4px 18px rgba(0,0,0,0.6)" : "0 0 28px rgba(248,113,113,0.6), 0 4px 18px rgba(0,0,0,0.6)" }}
+        {/* 2026-11-30: o valor fica num cartão escuro (no meio do confete os números sumiam) */}
+        <div
+          className={`fx-amount mx-4 flex flex-col items-center rounded-3xl border-2 bg-brand-bg/90 px-8 py-5 text-center backdrop-blur-md sm:px-12 sm:py-7 ${
+            win ? "border-brand-accent/70 shadow-[0_0_60px_rgba(51,214,160,0.45)]" : "border-red-400/70 shadow-[0_0_60px_rgba(248,113,113,0.4)]"
+          }`}
         >
-          {text}
-        </span>
+          {label && <span className={`mb-1 font-display text-sm font-bold uppercase tracking-wider sm:text-base ${win ? "text-brand-accent" : "text-red-300"}`}>{label}</span>}
+          <span
+            className={`font-display text-5xl font-extrabold tabular-nums sm:text-7xl ${win ? "text-brand-accent" : "text-red-400"}`}
+            style={{ textShadow: win ? "0 0 26px rgba(51,214,160,0.55)" : "0 0 24px rgba(248,113,113,0.5)" }}
+          >
+            {text}
+          </span>
+        </div>
       </div>
     </div>,
     document.body

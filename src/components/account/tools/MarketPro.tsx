@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -61,6 +61,16 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
   const [sel, setSel] = useState<string>(() => list[0]?.symbol ?? "");
   const [tf, setTf] = useState<ProTf>("H1");
   const [picker, setPicker] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  // lista de ativos aberta: tocar fora dela fecha
+  useEffect(() => {
+    if (!picker) return;
+    const close = (e: PointerEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) setPicker(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [picker]);
   const [alerts, setAlerts] = useState<PriceAlertView[]>(initialAlerts);
 
   // #XAUUSD no endereço abre direto o ativo (links da Sala de Operações e das Cotações).
@@ -146,7 +156,7 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
           Computador: lista na lateral. Celular (2026-11-30): um seletor com o ativo atual; tocando, abre a lista completa
           (pares do robô primeiro) - rolar de lado escondia ativos. */}
       <aside className="relative min-w-0">
-        <div className="lg:hidden">
+        <div ref={pickerRef} className="lg:hidden">
           <button
             type="button"
             onClick={() => setPicker((v) => !v)}
@@ -162,7 +172,6 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
           <p className="mt-1.5 text-center text-[11px] text-brand-ink-dim">{t("pickHint", { n: list.length })}</p>
           {picker && (
             <>
-              <button type="button" aria-label={t("pickClose")} className="fixed inset-0 z-30 cursor-default bg-black/40" onClick={() => setPicker(false)} />
               <div className="animate-slide-down absolute inset-x-0 top-[3.9rem] z-40 max-h-[65vh] overflow-y-auto rounded-2xl border border-brand-hairline bg-brand-surface p-2 shadow-2xl shadow-black/60">
                 {[
                   { title: t("pickRobot"), items: list.filter((x) => robot[x.symbol]?.active) },
