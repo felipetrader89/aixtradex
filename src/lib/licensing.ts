@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
-import { and, eq, gte, inArray, isNotNull, lt, ne, notInArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, isNull, lt, ne, notInArray, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import type { License } from "@/lib/db/schema";
 import { findOrCreateUser } from "@/lib/auth";
@@ -135,7 +135,7 @@ export async function createOrder(input: {
   passDays?: number;
   coupon?: string | null;
 }) {
-  const user = await findOrCreateUser(input.email, { name: input.name, country: input.country, track: true });
+  const user = await findOrCreateUser(input.email, { name: input.name, country: input.country, track: true, fillOnly: true });
   const trial = input.plan === "trial";
   const broker = isPartnerBroker(input.broker) && !trial ? input.broker : null;
   const passDays = trial ? (passKeyByDays(input.passDays) ? input.passDays! : 1) : null;
@@ -158,6 +158,28 @@ export async function createOrder(input: {
   if (!trial && !licenseId) {
     credit = Math.min(await passCredit(user.id), Math.floor(price * PASS_CREDIT_MAX_SHARE));
     price -= credit;
+  }
+  // 2026-11-30: o mesmo cliente refazendo o checkout não acumula pedidos pendentes (cada um prende um valor exato da Binance).
+  // Pedido igual (plano, contas, valor) → devolve o mesmo; diferente → o pendente anterior de compra nova é cancelado.
+  if (!licenseId) {
+    const pendings = await db()
+      .select()
+      .from(schema.orders)
+      .where(and(eq(schema.orders.userId, user.id), eq(schema.orders.status, "pending"), isNull(schema.orders.licenseId)));
+    const same = pendings.find(
+      (o) =>
+        o.plan === input.plan &&
+        Number(o.amountUsd) === Number(price.toFixed(2)) &&
+        (o.passDays ?? null) === passDays &&
+        o.mt4Logins.length === input.logins.length &&
+        o.mt4Logins.every((l) => input.logins.includes(l))
+    );
+    if (same) return same;
+    if (pendings.length)
+      await db()
+        .update(schema.orders)
+        .set({ status: "cancelled" })
+        .where(inArray(schema.orders.id, pendings.map((o) => o.id)));
   }
   // Dois clientes no mesmo segundo podem sortear o mesmo valor: o índice único barra e tentamos de novo.
   for (let attempt = 0; ; attempt++) {

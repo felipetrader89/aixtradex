@@ -6,6 +6,7 @@ import { db, schema } from "@/lib/db";
 import { isAdmin } from "@/lib/config";
 import type { User } from "@/lib/db/schema";
 import { recordActivity, touchLastSeen } from "@/lib/activity";
+import { isValidFullName } from "@/lib/names";
 
 const SESSION_COOKIE = "aix_session";
 const SESSION_DAYS = 30;
@@ -85,9 +86,18 @@ export async function verifyLoginCode(email: string, code: string): Promise<bool
 }
 
 // track: cadastro feito pelo próprio cliente (login ou checkout) - entra no sininho do admin.
-export async function findOrCreateUser(email: string, data: { name?: string; country?: string; track?: boolean } = {}) {
+// fillOnly (checkout público): num cadastro que já existe, só preenche nome/país que estiverem vazios - quem digita o email
+// de outra pessoa no checkout não consegue trocar o nome dela (2026-11-30).
+export async function findOrCreateUser(email: string, data: { name?: string; country?: string; track?: boolean; fillOnly?: boolean } = {}) {
   const normalized = normalizeEmail(email);
   const [existing] = await db().select().from(schema.users).where(eq(schema.users.email, normalized)).limit(1);
+  if (existing && data.fillOnly) {
+    const name = !isValidFullName(existing.name) && data.name ? data.name : existing.name;
+    const country = !existing.country && data.country ? data.country : existing.country;
+    if (name === existing.name && country === existing.country) return existing;
+    const [updated] = await db().update(schema.users).set({ name, country }).where(eq(schema.users.id, existing.id)).returning();
+    return updated;
+  }
   if (existing) {
     if (data.name || data.country) {
       const [updated] = await db()

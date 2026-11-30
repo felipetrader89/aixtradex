@@ -827,12 +827,20 @@
         "nameLabel": "Nome",
         "nameEmpty": "+ Nome e sobrenome - toque pra adicionar",
         "namePlaceholder": "Nome e sobrenome",
-        "nameInvalid": "Informe nome e sobrenome.",
+        "nameInvalid": "Digite nome e sobrenome (só letras, pelo menos duas palavras).",
         "countryLabel": "País",
         "countryEmpty": "+ País - toque pra adicionar",
         "countryPlaceholder": "Digite pra buscar o país",
         "countryNone": "Nenhum país encontrado",
-        "next": "Dados salvos, ir pro pagamento →"
+        "next": "Dados salvos, ir pro pagamento →",
+        "errors": {
+          "fields": "Confira nome e sobrenome, país e email.",
+          "logins": "Informe pelo menos 1 número de conta MT4 (só números). É ela que recebe a licença.",
+          "inUse": "A conta MT4 {logins} já tem licença de outro cliente. Confira o número; se a conta é sua, fale comigo no Telegram.",
+          "limit": "Muitos pedidos seguidos. Espere alguns minutos e tente de novo, ou fale comigo no Telegram.",
+          "legacy": "A conta MT4 {logins} já tem licença comprada antes do novo portal. Não precisa comprar de novo: peça o acesso que eu ligo a licença ao seu email.",
+          "legacyCta": "Pedir meu acesso"
+        }
       },
       "payment": {
         "title": "Pague {price} por uma das opções abaixo",
@@ -867,13 +875,21 @@
       "email": "Email inválido.",
       "wait": "Aguarde 1 minuto pra pedir outro código.",
       "code": "Código incorreto ou vencido.",
-      "server": "Erro no servidor. Tente de novo em instantes."
+      "server": "Erro no servidor. Tente de novo em instantes.",
+      "limit": "Muitas tentativas seguidas. Espere alguns minutos e tente de novo."
     },
     "email": {
       "subject": "Seu código de acesso: {code}",
       "intro": "Use o código abaixo pra entrar na sua conta Ai X TradeX:",
       "expires": "O código vale por 10 minutos.",
       "ignore": "Se você não pediu este código, ignore este email."
+    },
+    "noAccount": {
+      "subject": "Ai X TradeX: não achamos compra com este email",
+      "intro": "Alguém (talvez você) pediu um código pra entrar na área do cliente Ai X TradeX com este email, mas não achamos nenhuma compra feita com ele. A área do cliente é só pra quem tem licença do robô.",
+      "plans": "Ver planos e licenças",
+      "claim": "Comprou antes do portal? Peça seu acesso aqui",
+      "ignore": "Se não foi você, é só ignorar este email."
     }
   },
   "Account": {
@@ -2178,28 +2194,20 @@
       "trial": "Testar 1 dia por $10",
       "free": "As ferramentas básicas continuam grátis no site:",
       "freeLink": "abrir ferramentas",
-      "tools": {
-        "title": "Mesa Pro",
-        "intro": "As ferramentas do site na versão completa, ligadas à sua conta e ao seu robô.",
+      "panel": {
+        "title": "Área do cliente",
+        "intro": "O painel completo abre assim que a sua licença é confirmada.",
         "items": [
-          "Gráfico de velas com os níveis da IA",
-          "Painel técnico de cada ativo",
-          "O seu robô em cada ativo, ao vivo",
-          "Alertas de preço no sininho e no celular",
-          "Calculadoras com o seu saldo e o ritmo real",
-          "Calendário com o filtro de notícias do robô"
+          "Sala de Operações com o robô ao vivo",
+          "Configuração do robô pelo painel, por par",
+          "Mesa Pro: gráfico com níveis da IA, alertas de preço e calculadoras",
+          "Assistente IA e leitura de velas",
+          "Ranking das melhores configurações",
+          "Download do robô e guia de instalação"
         ]
       },
-      "ranking": {
-        "title": "Ranking",
-        "intro": "Os pares e as configurações que mais estão dando resultado em todas as contas que rodam o robô.",
-        "items": [
-          "Melhores pares dos últimos 7, 30 e 90 dias",
-          "Configurações campeãs com fator de lucro",
-          "Copiar e ativar na sua conta com um clique",
-          "Dados reais das contas que rodam o robô"
-        ]
-      }
+      "pending": "Pedido {code} aguardando pagamento ({amount}). Assim que o pagamento for confirmado, o painel abre.",
+      "pendingCta": "Ver pedido e como pagar"
     }
   },
   "Claim": {

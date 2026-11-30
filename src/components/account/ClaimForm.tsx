@@ -13,11 +13,11 @@ const primaryBtn =
   "inline-flex w-full items-center justify-center rounded-full bg-gradient-to-b from-brand-accent to-brand-accent-dark px-6 py-3 text-sm font-semibold text-brand-bg transition-[transform,filter] duration-200 hover:brightness-110 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40";
 
 // "Já sou cliente": quem comprou antes do portal pede acesso com email + conta MT4 (o admin confirma).
-export function ClaimForm() {
+export function ClaimForm({ initialEmail = "", initialLogin = "" }: { initialEmail?: string; initialLogin?: string }) {
   const t = useTranslations("Claim");
   const locale = useLocale();
-  const [email, setEmail] = useState("");
-  const [login, setLogin] = useState("");
+  const [email, setEmail] = useState(initialEmail);
+  const [login, setLogin] = useState(initialLogin);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [pending, startTransition] = useTransition();

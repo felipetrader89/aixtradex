@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { loadAccountsWithStats, paidAccess, requireCustomer } from "@/lib/portal";
-import { ProLocked } from "@/components/account/ProLocked";
+import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
 import { CopyRankedButton } from "@/components/portal/CopyRankedButton";
@@ -29,8 +28,6 @@ export default async function RankingPage({ params, searchParams }: Props) {
   const { d } = await searchParams;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
-  const access = await paidAccess(user);
-  if (!access.paid) return <ProLocked locale={locale} feature="ranking" hadLicense={access.had} />;
   const t = await getTranslations("Portal.ranking");
   const days = PERIODS.includes(Number(d) as (typeof PERIODS)[number]) ? Number(d) : 30;
   const [{ rows }, jar, pairs, configs] = await Promise.all([loadAccountsWithStats(user.id), cookies(), rankPairs(days), rankConfigs(days)]);

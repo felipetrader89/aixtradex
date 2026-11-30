@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { DAY_MS, loadAccountsWithStats, loadOrders, requireCustomer } from "@/lib/portal";
+import { DAY_MS, loadAccountsWithStats, loadOrders, paidAccess, requireCustomer } from "@/lib/portal";
+import { ProLocked } from "@/components/account/ProLocked";
 import { PRODUCT } from "@/lib/plans";
 import { Card, CardTitle, PortalHeader, StateBadge, resultTone } from "@/components/portal/ui";
 import { plansFor, todayFor } from "@/lib/plan";
@@ -29,6 +30,31 @@ export default async function AccountOverview({ params }: Props) {
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal");
   const base = `/${locale}/account`;
+
+  // Sem licença ativa (2026-11-30): a Visão geral vira o caminho da compra - pedido aguardando pagamento + o que o painel libera.
+  const access = await paidAccess(user);
+  if (!access.paid) {
+    const pendingOrders = (await loadOrders(user.id)).filter((o) => o.status === "pending");
+    const first = user.name?.split(" ")[0];
+    return (
+      <div className="flex flex-col gap-5">
+        {first && <p className="text-sm text-brand-ink-dim">{t("overview.title", { name: first })}</p>}
+        {pendingOrders.map((o) => (
+          <NextLink
+            key={o.id}
+            href={`${base}/orders`}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 px-5 py-4 text-sm text-amber-100 transition hover:border-amber-300"
+          >
+            <span>
+              ⏳ {t("locked.pending", { code: o.code, amount: `$${Number(o.payAmount ?? o.amountUsd).toFixed(2)}` })}
+            </span>
+            <span className="font-semibold text-amber-200">{t("locked.pendingCta")} →</span>
+          </NextLink>
+        ))}
+        <ProLocked locale={locale} hadLicense={access.had} />
+      </div>
+    );
+  }
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money = (v: string | number, cur?: string | null, signed = false) => {

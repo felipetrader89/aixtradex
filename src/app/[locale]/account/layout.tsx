@@ -58,7 +58,8 @@ export default async function AccountLayout({ children, params }: { children: Re
     getSetting("ui"),
     paidAccess(user),
   ]);
-  const pro = access.paid ? undefined : "PRO";
+  // Sem licença ativa: o menu mostra só o caminho da compra (Visão geral, Licenças, Pedidos, Suporte). Ver (paid)/layout.tsx.
+  const paid = access.paid;
 
   // Contas MT4 do cliente pro seletor do topo (a escolhida fica num cookie; sem cookie = a primeira da lista).
   const switchAccounts: SwitchAccount[] = rows.map((r) => ({
@@ -77,15 +78,23 @@ export default async function AccountLayout({ children, params }: { children: Re
   const base = `/${locale}/account`;
   const nav: PanelNavItem[] = [
     { href: base, label: t("nav.overview"), icon: "dashboard", exact: true },
-    { href: `${base}/room`, label: t("nav.room"), icon: "room" },
-    { href: `${base}/start`, label: t("nav.start"), icon: "intel" },
-    { href: `${base}/tools`, label: t("nav.tools"), icon: "tools", badge: pro },
-    { href: `${base}/ranking`, label: t("nav.ranking"), icon: "ranking", badge: pro },
-    { href: `${base}/accounts`, label: t("nav.accounts"), icon: "accounts" },
+    ...(paid
+      ? ([
+          { href: `${base}/room`, label: t("nav.room"), icon: "room" },
+          { href: `${base}/start`, label: t("nav.start"), icon: "intel" },
+          { href: `${base}/tools`, label: t("nav.tools"), icon: "tools" },
+          { href: `${base}/ranking`, label: t("nav.ranking"), icon: "ranking" },
+          { href: `${base}/accounts`, label: t("nav.accounts"), icon: "accounts" },
+        ] as PanelNavItem[])
+      : []),
     { href: `${base}/licenses`, label: t("nav.licenses"), icon: "licenses" },
     { href: `${base}/orders`, label: t("nav.orders"), icon: "orders", count: pending.n },
-    { href: `${base}/downloads`, label: t("nav.downloads"), icon: "downloads" },
-    { href: `${base}/guide`, label: t("nav.guide"), icon: "guide" },
+    ...(paid
+      ? ([
+          { href: `${base}/downloads`, label: t("nav.downloads"), icon: "downloads" },
+          { href: `${base}/guide`, label: t("nav.guide"), icon: "guide" },
+        ] as PanelNavItem[])
+      : []),
     { href: siteConfig.telegramDmUrl, label: t("nav.support"), icon: "support", external: true },
   ];
 
@@ -100,9 +109,10 @@ export default async function AccountLayout({ children, params }: { children: Re
 
   return (
     <>
-    <FounderBanner />
+    {/* oferta de lançamento: só pra quem ainda está no caminho da compra; quem já pagou não precisa dela aqui dentro */}
+    {!paid && <FounderBanner />}
     <PanelShell
-      actions={selected ? <ClientBell key={selected} login={selected} homeHref={base} roomHref={`${base}/room`} toolsHref={`${base}/tools`} /> : undefined}
+      actions={selected && paid ? <ClientBell key={selected} login={selected} homeHref={base} roomHref={`${base}/room`} toolsHref={`${base}/tools`} /> : undefined}
       brand={
         <NextLink href={`/${locale}`} aria-label={siteConfig.name} className="block">
           <LogoMark variant="header" hasLogo={hasLogo()} />
@@ -110,7 +120,7 @@ export default async function AccountLayout({ children, params }: { children: Re
       }
       items={nav}
       account={
-        selected ? (
+        selected && paid ? (
           <AccountSwitcher
             accounts={switchAccounts}
             selected={selected}

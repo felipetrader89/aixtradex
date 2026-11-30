@@ -827,12 +827,20 @@
         "nameLabel": "Name",
         "nameEmpty": "+ First and last name - tap to add",
         "namePlaceholder": "First and last name",
-        "nameInvalid": "Enter your first and last name.",
+        "nameInvalid": "Enter your first and last name (letters only, at least two words).",
         "countryLabel": "Country",
         "countryEmpty": "+ Country - tap to add",
         "countryPlaceholder": "Type to search your country",
         "countryNone": "No country found",
-        "next": "Details saved, go to payment →"
+        "next": "Details saved, go to payment →",
+        "errors": {
+          "fields": "Check your first and last name, country and email.",
+          "logins": "Enter at least 1 MT4 account number (digits only). That's the account the license goes to.",
+          "inUse": "MT4 account {logins} is already licensed to another client. Check the number; if the account is yours, message me on Telegram.",
+          "limit": "Too many orders in a row. Wait a few minutes and try again, or message me on Telegram.",
+          "legacy": "MT4 account {logins} already has a license bought before the new portal. No need to buy again: request access and I'll link the license to your email.",
+          "legacyCta": "Request my access"
+        }
       },
       "payment": {
         "title": "Pay {price} with one of the options below",
@@ -867,13 +875,21 @@
       "email": "Invalid email.",
       "wait": "Wait 1 minute before requesting another code.",
       "code": "Wrong or expired code.",
-      "server": "Server error. Please try again in a moment."
+      "server": "Server error. Please try again in a moment.",
+      "limit": "Too many attempts in a row. Wait a few minutes and try again."
     },
     "email": {
       "subject": "Your access code: {code}",
       "intro": "Use the code below to sign in to your Ai X TradeX account:",
       "expires": "The code is valid for 10 minutes.",
       "ignore": "If you didn't request this code, ignore this email."
+    },
+    "noAccount": {
+      "subject": "Ai X TradeX: no purchase found for this email",
+      "intro": "Someone (maybe you) asked for a code to sign in to the Ai X TradeX client area with this email, but we found no purchase made with it. The client area is only for robot license holders.",
+      "plans": "See plans and licenses",
+      "claim": "Bought before the portal? Request your access here",
+      "ignore": "If it wasn't you, just ignore this email."
     }
   },
   "Account": {
@@ -2178,28 +2194,20 @@
       "trial": "Try 1 day for $10",
       "free": "The basic tools are still free on the site:",
       "freeLink": "open tools",
-      "tools": {
-        "title": "Pro Desk",
-        "intro": "The site's tools in their full version, linked to your account and your robot.",
+      "panel": {
+        "title": "Client area",
+        "intro": "The full dashboard opens as soon as your license is confirmed.",
         "items": [
-          "Candlestick chart with the AI levels",
-          "Technical panel for each asset",
-          "Your robot on each asset, live",
-          "Price alerts on the bell and on your phone",
-          "Calculators with your balance and real pace",
-          "Calendar with the robot's news filter"
+          "Trading Room with the robot live",
+          "Robot settings from the dashboard, per pair",
+          "Pro Desk: chart with AI levels, price alerts and calculators",
+          "AI Assistant and candle study",
+          "Ranking of the best settings",
+          "Robot download and setup guide"
         ]
       },
-      "ranking": {
-        "title": "Ranking",
-        "intro": "The pairs and settings delivering the best results across every account running the robot.",
-        "items": [
-          "Best pairs of the last 7, 30 and 90 days",
-          "Top settings with profit factor",
-          "Copy and activate on your account in one click",
-          "Real data from accounts running the robot"
-        ]
-      }
+      "pending": "Order {code} awaiting payment ({amount}). The dashboard opens as soon as the payment is confirmed.",
+      "pendingCta": "See order and how to pay"
     }
   },
   "Claim": {

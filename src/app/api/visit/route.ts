@@ -1,11 +1,15 @@
 import { getCurrentUser } from "@/lib/auth";
 import { isBot, recordVisit } from "@/lib/visits";
+import { allow, ipFromRequest } from "@/lib/rate-limit";
 
 // Registro de visita (rastreador do próprio site, src/components/analytics/VisitTracker.tsx).
 // Corpo: { v: id do navegador, p: página, r: de onde veio, l: idioma, hb: 1 = só "ainda estou aqui" }.
 export async function POST(req: Request) {
   const ua = req.headers.get("user-agent") ?? "";
   if (isBot(ua)) return new Response(null, { status: 204 });
+  // teto por IP (página + "ainda estou aqui" a cada 30 s dá ~25 em 10 min por aba): segura quem tentar encher o banco
+  if (!allow(`visit-ip:${ipFromRequest(req)}`, 150, 10 * 60_000)) return new Response(null, { status: 204 });
+  if (Number(req.headers.get("content-length") ?? 0) > 4000) return new Response(null, { status: 413 });
   let body: { v?: unknown; p?: unknown; r?: unknown; l?: unknown; hb?: unknown };
   try {
     body = JSON.parse(await req.text());

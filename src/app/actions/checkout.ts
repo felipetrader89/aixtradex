@@ -1,18 +1,31 @@
 "use server";
 
-import { eq } from "drizzle-orm";
-import { EMAIL_RE, getCurrentUser } from "@/lib/auth";
+import { and, eq, inArray, ne } from "drizzle-orm";
+import { EMAIL_RE, getCurrentUser, isPlaceholderEmail } from "@/lib/auth";
 import { cleanName, isValidFullName } from "@/lib/names";
 import { isAutoPayActive } from "@/lib/config";
 import { db, schema } from "@/lib/db";
 import { cleanLogins, createOrder } from "@/lib/licensing";
+import { allow, clientIp } from "@/lib/rate-limit";
 import { founderConfig, founderState } from "@/lib/founder";
-import { PASS_DAYS, PLAN_MAX_ACCOUNTS, PLAN_TYPE, isPassKey, isPlanKey } from "@/lib/plans";
+import { PASS_DAYS, PLAN_MAX_ACCOUNTS, PLAN_TYPE, PRODUCT, isPassKey, isPlanKey } from "@/lib/plans";
 
 // payAmount só vem quando a leitura automática da Binance está ligada; sem ela o checkout segue no fluxo manual (Telegram).
 export type CreateOrderResult =
   | { ok: true; code: string; amount: string; payAmount: string | null; credit: string | null; recharge: boolean; founder: boolean; coupon: string | null }
-  | { ok: false; error: string };
+  | { ok: false; error: "plan" | "fields" | "logins" | "inUse" | "legacy" | "limit" | "server"; logins?: string[] };
+
+// Contas MT4 que já estão na licença de OUTRO cliente (as do próprio cliente podem: recarga de passe ou passe → plano).
+async function loginsOfOthers(logins: string[], email: string) {
+  if (!logins.length) return [];
+  const rows = await db()
+    .select({ login: schema.licenseAccounts.login, owner: schema.users.email })
+    .from(schema.licenseAccounts)
+    .innerJoin(schema.licenses, eq(schema.licenses.id, schema.licenseAccounts.licenseId))
+    .innerJoin(schema.users, eq(schema.users.id, schema.licenses.userId))
+    .where(and(eq(schema.licenseAccounts.product, PRODUCT.slug), inArray(schema.licenseAccounts.login, logins), ne(schema.users.email, email)));
+  return rows;
+}
 
 // Grava o pedido do checkout como "pendente". A licença só nasce quando o pagamento é aprovado.
 export async function createOrderAction(input: {
@@ -32,7 +45,17 @@ export async function createOrderAction(input: {
   const country = input.country.trim().slice(0, 80);
   if (!EMAIL_RE.test(email) || !isValidFullName(name) || !country) return { ok: false, error: "fields" };
   const cleaned = cleanLogins(input.logins, PLAN_MAX_ACCOUNTS[plan]);
+  // Sem ID MT4 não tem pedido: é a conta que o pagamento licencia (o robô confere a licença pela conta).
   if ("error" in cleaned || cleaned.logins!.length === 0) return { ok: false, error: "logins" };
+  // Limite contra robô/spam: cada pedido reserva um valor exato pra Binance e cria cadastro.
+  const ip = await clientIp();
+  if (!allow(`order-ip:${ip}`, 8, 30 * 60_000) || !allow(`order-email:${email}`, 6, 24 * 3_600_000)) return { ok: false, error: "limit" };
+  const taken = await loginsOfOthers(cleaned.logins!, email).catch(() => []);
+  // Licença importada do robô antigo (cliente que comprou antes do portal): não é compra nova - vai pro pedido de acesso,
+  // que liga a licença ao email dele depois que o admin confere (o número da conta MT4 aparece em prints, não prova dono).
+  const legacy = [...new Set(taken.filter((r) => isPlaceholderEmail(r.owner)).map((r) => r.login))];
+  if (legacy.length) return { ok: false, error: "legacy", logins: legacy };
+  if (taken.length) return { ok: false, error: "inUse", logins: [...new Set(taken.map((r) => r.login))] };
 
   try {
     const order = await createOrder({

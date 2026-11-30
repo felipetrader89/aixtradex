@@ -3,14 +3,14 @@ import { getTranslations } from "next-intl/server";
 import { PortalHeader } from "@/components/portal/ui";
 import type { PanelIcon } from "@/components/panel/PanelShell";
 
-// Mesa Pro e Ranking sem licença ativa (2026-11-30): em vez das ferramentas, mostra o que tem dentro e o caminho pra liberar.
-export async function ProLocked({ locale, feature, hadLicense }: { locale: string; feature: "tools" | "ranking"; hadLicense: boolean }) {
+// Área paga do painel sem licença ativa (2026-11-30): em vez da página, mostra o que o painel libera e o caminho pra comprar ou renovar.
+export async function ProLocked({ locale, hadLicense }: { locale: string; hadLicense: boolean }) {
   const t = await getTranslations("Portal.locked");
-  const icon: PanelIcon = feature === "tools" ? "tools" : "ranking";
-  const items = t.raw(`${feature}.items`) as string[];
+  const icon: PanelIcon = "licenses";
+  const items = t.raw("panel.items") as string[];
   return (
     <div className="flex flex-col">
-      <PortalHeader icon={icon} title={t(`${feature}.title`)} intro={t(`${feature}.intro`)} />
+      <PortalHeader icon={icon} title={t("panel.title")} intro={t("panel.intro")} />
       <section className="panel-card relative overflow-hidden rounded-2xl border border-brand-accent/30 bg-brand-surface/90 p-6 text-center backdrop-blur-sm sm:p-10">
         <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-2/3 rounded-full bg-brand-accent/15 blur-3xl" aria-hidden />
         <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-brand-accent/40 bg-brand-accent/10 text-brand-accent shadow-[0_0_28px_rgba(51,214,160,0.25)]">

@@ -57,6 +57,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
     recharge: boolean;
   } | null>(null);
   const [paid, setPaid] = useState(false);
+  const [orderError, setOrderError] = useState<{ text: string; claimHref?: string } | null>(null);
   const locale = useLocale();
   const [saving, startSaving] = useTransition();
   const topRef = useRef<HTMLDivElement>(null);
@@ -119,6 +120,20 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
         locale,
         coupon: couponOk?.code,
       }).catch(() => null);
+      // Dado recusado (nome, contas MT4, conta já licenciada, limite): mostra o motivo e não avança.
+      if (result && !result.ok && result.error !== "server") {
+        const logins = (result.logins ?? []).join(", ");
+        setOrderError(
+          result.error === "legacy"
+            ? {
+                text: tFlow("account.errors.legacy", { logins }),
+                claimHref: `/claim?login=${encodeURIComponent(result.logins?.[0] ?? "")}&email=${encodeURIComponent(customerEmail)}`,
+              }
+            : { text: result.error === "inUse" ? tFlow("account.errors.inUse", { logins }) : tFlow(`account.errors.${result.error === "plan" ? "fields" : result.error}`) }
+        );
+        return;
+      }
+      setOrderError(null);
       // Se o banco falhar, o cliente segue mesmo assim: os dados vão na mensagem do Telegram.
       setOrder(
         result?.ok
@@ -443,6 +458,16 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
               </p>
               {!accountStepDone && (
                 <p className="mt-3 text-center text-xs text-brand-ink-dim">{tFlow("account.required")}</p>
+              )}
+              {orderError && (
+                <div role="alert" className={`mx-auto mt-3 max-w-md rounded-xl border px-4 py-3 text-center text-sm ${orderError.claimHref ? "border-brand-accent/50 bg-brand-accent/10 text-brand-ink" : "border-red-400/40 bg-red-500/10 text-red-200"}`}>
+                  <p>{orderError.text}</p>
+                  {orderError.claimHref && (
+                    <Link href={orderError.claimHref} className="mt-3 inline-block rounded-full bg-brand-accent px-4 py-2 text-xs font-bold text-brand-bg hover:brightness-110">
+                      {tFlow("account.errors.legacyCta")} →
+                    </Link>
+                  )}
+                </div>
               )}
               <div className={`mt-6 flex items-center gap-3 ${isPass || founderOn ? "justify-end" : "justify-between"}`}>
                 {!isPass && !founderOn && (
