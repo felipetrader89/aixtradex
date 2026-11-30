@@ -105,7 +105,8 @@
     ],
     "customTitle": "Personalizado e outros perfis",
     "customBody": "ficam no portal: você define a meta e o limite de perda do dia e ajusta cada par.",
-    "warning": "Meta maior significa risco maior. A meta é um ponto de parada, não uma promessa de ganho. O limite de perda do dia pode ser desligado no portal, mas é ele que segura um dia ruim."
+    "warning": "Meta maior significa risco maior. A meta é um ponto de parada, não uma promessa de ganho. O limite de perda do dia pode ser desligado no portal, mas é ele que segura um dia ruim.",
+    "seeAll": "Ver os perfis"
   },
   "Home": {
     "hero": {

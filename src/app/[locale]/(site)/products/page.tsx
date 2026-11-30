@@ -168,7 +168,7 @@ export default async function ProductsPage({ params }: Props) {
         </section>
 
         {/* Perfis de risco */}
-        <section className="mb-14">
+        <section id="profiles" className="mb-14 scroll-mt-24">
           <ProfilesSection />
         </section>
 

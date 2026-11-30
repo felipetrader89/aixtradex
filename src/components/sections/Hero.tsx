@@ -100,7 +100,7 @@ export function Hero({
           )}
         </div>
 
-        {visual && <div className="w-full">{visual}</div>}
+        {visual && <div className="hidden w-full sm:block">{visual}</div>}
       </div>
     </section>
   );

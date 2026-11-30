@@ -105,11 +105,11 @@ export function LiveWins({ compact = false }: { compact?: boolean }) {
           <p className="px-4 py-16 text-center text-sm text-brand-ink-dim">{t("empty")}</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
-            {list.map((w) => {
+            {list.map((w, idx) => {
               const meta = assetMeta(w.symbol);
               const name = assetName(w.symbol, locale);
               return (
-                <li key={w.id} className={`flex items-center gap-3 rounded-xl bg-brand-bg/40 px-3 py-2.5 sm:px-4 ${fresh.has(w.id) ? "win-in" : ""}`}>
+                <li key={w.id} className={`flex items-center gap-3 rounded-xl bg-brand-bg/40 px-3 py-2.5 sm:px-4 ${idx >= 4 ? "max-sm:hidden" : ""} ${fresh.has(w.id) ? "win-in" : ""}`}>
                   <span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-accent/10 font-mono text-[10px] font-bold leading-tight text-brand-accent">
                     {meta.cls === "fx" ? (
                       <>

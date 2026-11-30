@@ -64,6 +64,7 @@ export default async function HomePage({ params }: Props) {
   const t = await getTranslations("Home");
   const tRisk = await getTranslations("Risk");
   const tProducts = await getTranslations("Products");
+  const tProfiles = await getTranslations("Profiles");
   const benefits = t.raw("benefits.items") as Item[];
   const steps = t.raw("how.items") as Step[];
   const aiItems = t.raw("ai.items") as Item[];
@@ -134,31 +135,36 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Vitórias ao vivo: cada operação fechada no lucro, na hora (2026-11-29) */}
-      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 sm:pt-16">
+      <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-16">
         <LiveWins />
       </section>
 
       {/* Por que usar: vantagens */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
         <SectionHeading
           eyebrow={t("benefits.eyebrow")}
           title={t("benefits.title")}
           intro={t("benefits.intro")}
         />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {benefits.map((item, i) => {
             const Icon = BENEFIT_ICONS[i % BENEFIT_ICONS.length];
             return (
-              <GlowCard key={item.title}>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-accent/10">
-                  <Icon className="h-6 w-6 text-brand-accent" />
-                </span>
-                <h3 className="mt-4 text-base font-bold text-brand-ink">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-brand-ink-dim">
-                  {item.body}
-                </p>
+              <GlowCard key={item.title} className="!p-4 sm:!p-6">
+                {/* celular: ícone ao lado do texto (Home mais curta, 2026-11-30); computador: ícone em cima */}
+                <div className="flex items-start gap-3 sm:block">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10 sm:h-11 sm:w-11">
+                    <Icon className="h-5 w-5 text-brand-accent sm:h-6 sm:w-6" />
+                  </span>
+                  <div>
+                    <h3 className="text-[15px] font-bold text-brand-ink sm:mt-4 sm:text-base">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-[13px] leading-relaxed text-brand-ink-dim sm:mt-1.5 sm:text-sm">
+                      {item.body}
+                    </p>
+                  </div>
+                </div>
               </GlowCard>
             );
           })}
@@ -166,7 +172,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Como funciona em 4 passos */}
-      <section className="band px-4 py-16 sm:px-6 sm:py-20">
+      <section className="band px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
           <SectionHeading eyebrow={t("how.eyebrow")} title={t("how.title")} />
           <StepList steps={steps} columns={4} />
@@ -179,23 +185,25 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Onde está a IA */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
         <SectionHeading eyebrow={t("ai.eyebrow")} title={t("ai.title")} />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
           {aiItems.map((item, i) => {
             const Icon = AI_ICONS[i % AI_ICONS.length];
             return (
               <div
                 key={item.title}
-                className="glow-border hover-card rounded-2xl bg-gradient-to-b from-brand-surface-2 to-brand-surface p-6"
+                className="glow-border hover-card flex items-start gap-3 rounded-2xl bg-gradient-to-b from-brand-surface-2 to-brand-surface p-4 sm:block sm:p-6"
               >
-                <Icon className="h-8 w-8 text-brand-accent" />
-                <h3 className="mt-4 font-display text-lg font-bold text-chrome">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-brand-ink-dim">
-                  {item.body}
-                </p>
+                <Icon className="h-7 w-7 shrink-0 text-brand-accent sm:h-8 sm:w-8" />
+                <div>
+                  <h3 className="font-display text-base font-bold text-chrome sm:mt-4 sm:text-lg">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1 text-[13px] leading-relaxed text-brand-ink-dim sm:mt-2 sm:text-sm">
+                    {item.body}
+                  </p>
+                </div>
               </div>
             );
           })}
@@ -206,14 +214,22 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Perfis de risco */}
-      <section className="band px-4 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto max-w-5xl">
+      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+        <div className="mx-auto hidden max-w-5xl sm:block">
           <ProfilesSection />
+        </div>
+        <div className="mx-auto max-w-md text-center sm:hidden">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">{tProfiles("eyebrow")}</p>
+          <h2 className="mt-2 font-display text-xl font-extrabold uppercase text-chrome">{tProfiles("title")}</h2>
+          <p className="mt-2 text-sm text-brand-ink-dim">{tProfiles("intro")}</p>
+          <Link href="/products#profiles" className="mt-4 inline-block text-sm font-semibold text-brand-accent hover:underline">
+            {tProfiles("seeAll")} →
+          </Link>
         </div>
       </section>
 
       {/* Área do cliente */}
-      <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+      <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-20">
         <GlowCard className="grid grid-cols-1 gap-6 sm:!p-8 md:grid-cols-[1fr_1.3fr] md:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">
@@ -228,7 +244,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Resultados */}
-      <section className="pb-16 sm:pb-20">
+      <section className="pb-10 sm:pb-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <SectionHeading
             eyebrow={t("results.eyebrow")}
@@ -252,7 +268,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Licenças (resumo) */}
-      <section className="band px-4 py-16 sm:px-6 sm:py-20">
+      <section className="band px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-5xl">
           <SectionHeading
             eyebrow={t("plans.eyebrow")}
@@ -335,7 +351,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Quem está por trás */}
-      <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+      <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-20">
         <GlowCard className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8 sm:!p-8">
           <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-accent/10">
             <IconUser className="h-9 w-9 text-brand-accent" />
@@ -365,7 +381,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Corretoras parceiras */}
-      <section className="mx-auto max-w-5xl px-4 pb-16 text-center sm:px-6">
+      <section className="mx-auto max-w-5xl px-4 pb-10 text-center sm:px-6 sm:pb-16">
         <h2 className="font-display text-xl font-bold uppercase text-chrome sm:text-2xl">
           {t("partners.title")}
         </h2>
@@ -419,7 +435,7 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
+      <section className="mx-auto max-w-5xl px-4 pb-10 sm:px-6 sm:pb-16">
         <RiskNotice title={tRisk("noticeTitle")} body={tRisk("noticeBody")} />
       </section>
     </>

@@ -105,7 +105,8 @@
     ],
     "customTitle": "Custom and other profiles",
     "customBody": "are available in the portal: set your own daily target and loss limit and fine-tune each pair.",
-    "warning": "A higher target means higher risk. The target is a stopping point, not a promise of profit. You can switch off the daily loss limit in the portal, but it's what protects you on a bad day."
+    "warning": "A higher target means higher risk. The target is a stopping point, not a promise of profit. You can switch off the daily loss limit in the portal, but it's what protects you on a bad day.",
+    "seeAll": "See the profiles"
   },
   "Home": {
     "hero": {
