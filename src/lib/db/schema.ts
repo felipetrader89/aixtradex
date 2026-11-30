@@ -610,3 +610,41 @@ export const priceAlerts = pgTable(
   (t) => [index("price_alerts_user_idx").on(t.userId), index("price_alerts_open_idx").on(t.symbol, t.triggeredAt)]
 );
 
+// VISITAS DO SITE (2026-11-30, admin → Visitas ao vivo): um registro por navegador (id aleatório guardado no próprio navegador)
+// e um por página aberta. O país sai do IP na hora (base local geoip-country); o IP NÃO é guardado.
+export const siteVisitors = pgTable(
+  "site_visitors",
+  {
+    id: text("id").primaryKey(), // id aleatório do navegador
+    country: text("country"), // código ISO (BR, US...)
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }), // cliente logado, se for
+    device: text("device"), // mobile | tablet | desktop
+    browser: text("browser"),
+    os: text("os"),
+    lang: text("lang"),
+    referrer: text("referrer"), // de onde veio na 1ª visita (domínio)
+    landing: text("landing"), // 1ª página
+    currentPath: text("current_path"),
+    sessionStart: timestamp("session_start", { withTimezone: true }).notNull().defaultNow(), // começo da visita atual (30 min sem sinal = visita nova)
+    sessionPages: integer("session_pages").notNull().default(0),
+    visits: integer("visits").notNull().default(1),
+    pages: integer("pages").notNull().default(0),
+    firstSeen: timestamp("first_seen", { withTimezone: true }).notNull().defaultNow(),
+    lastSeen: timestamp("last_seen", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("site_visitors_last_idx").on(t.lastSeen)]
+);
+
+export const sitePageviews = pgTable(
+  "site_pageviews",
+  {
+    id: serial("id").primaryKey(),
+    visitorId: text("visitor_id").notNull(),
+    path: text("path").notNull(),
+    referrer: text("referrer"),
+    country: text("country"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("site_pageviews_at_idx").on(t.createdAt), index("site_pageviews_visitor_idx").on(t.visitorId)]
+);
+

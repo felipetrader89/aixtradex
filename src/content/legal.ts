@@ -134,6 +134,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           p: [
             "Liberar e validar a licença, processar pagamentos, mostrar o painel e o histórico, gerar as análises da IA, mandar o código de acesso e avisos da licença por email, dar suporte e manter o serviço seguro. Não vendemos seus dados e não usamos seus dados pra publicidade.",
             "As operações fechadas pelo sistema podem aparecer de forma anônima no site (área Vitórias ao vivo) e nas estatísticas do portal (Ranking): só o par, a direção, o lote, o resultado, a corretora e se a conta é demo ou real. Nunca o seu nome, email ou número da conta.",
+            "Pra saber como o site é usado, registramos de forma anônima as páginas abertas, o país (calculado pelo IP na hora, sem guardar o IP), o tipo de aparelho e o site de onde a pessoa veio. Usamos um código aleatório guardado no seu navegador, sem cookies de publicidade e sem serviços de terceiros.",
           ],
         },
         {
@@ -329,6 +330,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           p: [
             "Releasing and validating the license, processing payments, showing your dashboard and history, generating the AI analyses, emailing your access code and license notices, providing support and keeping the service secure. We do not sell your data and we do not use it for advertising.",
             "Trades closed by the system may appear anonymously on the website (Live wins section) and in the portal statistics (Ranking): only the pair, direction, lot, result, broker and whether the account is demo or real. Never your name, email or account number.",
+            "To understand how the website is used, we record anonymously the pages opened, the country (worked out from the IP on the spot, without storing the IP), the device type and the site the visitor came from. We use a random code stored in your browser, with no advertising cookies and no third-party services.",
           ],
         },
         {
@@ -524,6 +526,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           p: [
             "Liberar y validar la licencia, procesar pagos, mostrar el panel y el historial, generar los análisis de la IA, enviar por email el código de acceso y avisos de la licencia, dar soporte y mantener el servicio seguro. No vendemos tus datos ni los usamos para publicidad.",
             "Las operaciones cerradas por el sistema pueden aparecer de forma anónima en el sitio (sección Victorias en vivo) y en las estadísticas del portal (Ranking): solo el par, la dirección, el lote, el resultado, el bróker y si la cuenta es demo o real. Nunca tu nombre, email ni número de cuenta.",
+            "Para saber cómo se usa el sitio, registramos de forma anónima las páginas abiertas, el país (calculado por la IP en el momento, sin guardar la IP), el tipo de dispositivo y el sitio de donde vino la persona. Usamos un código aleatorio guardado en tu navegador, sin cookies de publicidad y sin servicios de terceros.",
           ],
         },
         {

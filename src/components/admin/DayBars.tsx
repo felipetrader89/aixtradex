@@ -9,7 +9,7 @@ type Bar = { d: string; v: number; n?: number; w?: number };
 const money = (v: number) => `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const day = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
-export function DayBars({ bars, mode, height = 150 }: { bars: Bar[]; mode: "revenue" | "net"; height?: number }) {
+export function DayBars({ bars, mode, height = 150 }: { bars: Bar[]; mode: "revenue" | "net" | "count"; height?: number }) {
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...bars.map((b) => Math.abs(b.v)));
   const neg = mode === "net" && bars.some((b) => b.v < 0);
@@ -25,8 +25,10 @@ export function DayBars({ bars, mode, height = 150 }: { bars: Bar[]; mode: "reve
         {hb ? (
           <p className="text-brand-ink">
             <span className="font-semibold">{day(hb.d)}</span> ·{" "}
-            <span className={`font-mono font-bold ${hb.v > 0 ? "text-brand-accent" : hb.v < 0 ? "text-red-300" : "text-brand-ink-dim"}`}>{money(hb.v)}</span>
-            {mode === "revenue" ? (
+            <span className={`font-mono font-bold ${hb.v > 0 ? "text-brand-accent" : hb.v < 0 ? "text-red-300" : "text-brand-ink-dim"}`}>{mode === "count" ? `${hb.v} visitante(s)` : money(hb.v)}</span>
+            {mode === "count" ? (
+              <span className="text-brand-ink-dim"> · {hb.n ?? 0} página(s) vista(s)</span>
+            ) : mode === "revenue" ? (
               <span className="text-brand-ink-dim"> · {hb.n ?? 0} venda(s)</span>
             ) : (
               <span className="text-brand-ink-dim">

@@ -1,3 +1,4 @@
+import { VisitTracker } from "@/components/analytics/VisitTracker";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -90,6 +91,7 @@ export default async function LocaleLayout({
           {/* app instalado: abertura com a logo se montando + puxar pra atualizar com ícone e nome */}
           <AppSplash />
           <PullRefresh />
+          <VisitTracker />
           {children}
         </NextIntlClientProvider>
       </body>

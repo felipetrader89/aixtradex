@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ScreenFx } from "@/components/account/ScreenFx";
 import { playTradeSound } from "@/components/account/ClientBell";
+import "flag-icons/css/flag-icons.min.css";
 
 // Sininho do admin: avisa (com som) quando cliente se cadastra, entra no portal, faz pedido, paga ou pede acesso.
 // 2026-11-30: também as operações fechadas de TODAS as contas (vitória/perda com o mesmo som e efeito de tela do cliente),
@@ -14,7 +15,8 @@ import { playTradeSound } from "@/components/account/ClientBell";
 type Kind = "signup" | "online" | "order" | "paid" | "claim";
 type Item = { id: number; kind: Kind; email: string | null; name: string | null; detail: string | null; createdAt: string };
 type Trade = { id: number; login: string; symbol: string; side: number; lots: number; net: number; currency: string | null; demo: boolean; closeAt: string };
-type Feed = { unread: number; seen: number; online: { email: string; name: string | null; lastSeenAt: string }[]; items: Item[]; trades: Trade[] };
+type Visitor = { id: string; country: string | null; path: string | null; firstSeen: string; device: string | null };
+type Feed = { unread: number; seen: number; online: { email: string; name: string | null; lastSeenAt: string }[]; items: Item[]; trades: Trade[]; visitors: Visitor[] };
 type TradesMode = "all" | "real" | "off";
 type Tab = "all" | "sales" | "trades" | "clients";
 
@@ -23,6 +25,13 @@ const SOUND_KEY = "aix_admin_sound";
 const FX_KEY = "aix_admin_fx";
 const TRADES_KEY = "aix_admin_trades";
 const TRADE_SEEN_KEY = "aix_admin_trade_seen";
+const VISITS_KEY = "aix_admin_visits";
+const regionName = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["pt-BR"], { type: "region" }) : null;
+const countryName = (c: string | null) => (c ? (regionName?.of(c) ?? c) : "País desconhecido");
+const pagePath = (p: string | null) => (p ? p.replace(/^\/(pt|en|es)(?=\/|$)/, "") || "/" : "-");
+function Flag({ c }: { c: string | null }) {
+  return c && /^[A-Z]{2}$/.test(c) ? <span className={`fi fi-${c.toLowerCase()} rounded-[2px]`} /> : <span>🌐</span>;
+}
 
 const KIND: Record<Kind, { icon: string; label: string; tone: string }> = {
   paid: { icon: "💰", label: "Pagamento confirmado", tone: "text-brand-accent" },
@@ -93,6 +102,9 @@ export function AdminBell() {
   const [sound, setSound] = useState(true);
   const [fxOn, setFxOn] = useState(true);
   const [mode, setMode] = useState<TradesMode>("all");
+  const [visitsOn, setVisitsOn] = useState(true);
+  const visitsRef = useRef(true);
+  const knownVisitors = useRef<Set<string> | null>(null);
   const [tradeSeen, setTradeSeen] = useState(0);
   const [ring, setRing] = useState(0);
   const [toast, setToast] = useState<{ icon: string; title: string; sub: string; tone: string } | null>(null);
@@ -131,6 +143,18 @@ export function AdminBell() {
         }
       }
       lastId.current = newest;
+      // visitante novo chegando no site (2026-11-30)
+      data.visitors ??= [];
+      const ids = new Set(data.visitors.map((v) => v.id));
+      if (knownVisitors.current && visitsRef.current && !toastSet) {
+        const fresh = data.visitors.find((v) => !knownVisitors.current!.has(v.id));
+        if (fresh) {
+          if (soundRef.current) play("online");
+          setToast({ icon: "🌎", title: "Visitante no site", sub: `${countryName(fresh.country)} · ${pagePath(fresh.path)}`, tone: "text-sky-300" });
+          toastSet = true;
+        }
+      }
+      knownVisitors.current = ids;
       // operações dos robôs
       const newestTrade = data.trades[0]?.id ?? 0;
       if (lastTrade.current !== null && newestTrade > lastTrade.current && modeRef.current !== "off") {
@@ -167,6 +191,8 @@ export function AdminBell() {
       const fxSaved = localStorage.getItem(FX_KEY) !== "off";
       const m = (localStorage.getItem(TRADES_KEY) as TradesMode | null) ?? "all";
       const seen = Number(localStorage.getItem(TRADE_SEEN_KEY) ?? 0);
+      const vis = localStorage.getItem(VISITS_KEY) !== "off";
+      visitsRef.current = vis;
       soundRef.current = saved;
       fxRef.current = fxSaved;
       modeRef.current = ["all", "real", "off"].includes(m) ? m : "all";
@@ -175,6 +201,7 @@ export function AdminBell() {
         setFxOn(fxSaved);
         setMode(modeRef.current);
         setTradeSeen(seen);
+        setVisitsOn(vis);
       }, 0);
     } catch {}
     const unlock = () => void getAudio()?.resume();
@@ -265,6 +292,12 @@ export function AdminBell() {
     save(FX_KEY, next ? "on" : "off");
     if (next) setFx({ key: Date.now(), win: true, text: "+$10,00", label: "Efeitos ligados" });
   }
+  function toggleVisits() {
+    const next = !visitsOn;
+    setVisitsOn(next);
+    visitsRef.current = next;
+    save(VISITS_KEY, next ? "on" : "off");
+  }
   function chooseMode(m: TradesMode) {
     setMode(m);
     modeRef.current = m;
@@ -292,6 +325,9 @@ export function AdminBell() {
           </button>
           <button type="button" onClick={toggleFx} className={chip(fxOn)} title="Confete na vitória e vidro trincando na perda">
             🎉 {fxOn ? "Efeitos" : "Sem efeitos"}
+          </button>
+          <button type="button" onClick={toggleVisits} className={chip(visitsOn)} title="Avisar quando um visitante novo entrar no site">
+            🌎 {visitsOn ? "Avisar visitas" : "Sem aviso de visitas"}
           </button>
           <span className="mx-0.5 w-px self-stretch bg-brand-hairline" />
           {(
@@ -330,6 +366,26 @@ export function AdminBell() {
 
       {(tab === "all" || tab === "clients") && (
         <div className="border-b border-brand-hairline px-4 py-3">
+          <p className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">
+            <span>No site agora · {feed?.visitors?.length ?? 0}</span>
+            <Link href="/admin/visitors" onClick={() => setOpen(false)} className="normal-case text-brand-accent hover:underline">
+              Visitas ao vivo →
+            </Link>
+          </p>
+          {feed?.visitors?.length ? (
+            <ul className="mb-3 max-h-40 space-y-1 overflow-y-auto">
+              {feed.visitors.map((v) => (
+                <li key={v.id} className="flex items-center gap-2 text-xs">
+                  <Flag c={v.country} />
+                  <span className="text-brand-ink">{countryName(v.country)}</span>
+                  <span className="truncate text-brand-ink-dim">· {pagePath(v.path)}</span>
+                  <span className="ml-auto shrink-0 text-[10px] text-brand-ink-dim">{v.device === "mobile" ? "📱" : v.device === "tablet" ? "📱" : "💻"}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mb-3 text-xs text-brand-ink-dim">Ninguém navegando no site agora.</p>
+          )}
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">Online agora no portal · {onlineCount}</p>
           {onlineCount === 0 ? (
             <p className="text-xs text-brand-ink-dim">Nenhum cliente com o portal aberto agora.</p>

@@ -108,6 +108,7 @@ export default async function AdminHome({ searchParams }: Props) {
     },
     { label: "Licenças ativas", value: String(licTotal), sub: `${cc.licenses.monthly} mensal · ${cc.licenses.lifetime} vitalícia · ${cc.licenses.trial} passe`, href: "/admin/licenses" },
     { label: "Clientes", value: String(cc.users.total), sub: `+${cc.users.week} nos últimos 7 dias · ${cc.users.online} online agora`, href: "/admin/customers" },
+    { label: "Visitas no site agora", value: String(cc.system.visitorsOnline), sub: `${cc.system.visitorsToday} visitante(s) hoje · ver países e páginas`, href: "/admin/visitors", accent: cc.system.visitorsOnline > 0 },
     { label: "Robôs ao vivo", value: `${cc.robots.length}`, sub: `${robotsOn} com AutoTrading ligado · ${cc.system.accountsTotal} contas cadastradas`, href: "/admin/accounts?filter=running" },
     {
       label: "Operações hoje (UTC)",
@@ -164,7 +165,7 @@ export default async function AdminHome({ searchParams }: Props) {
       )}
 
       {/* Números principais */}
-      <div className="stagger mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="stagger mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {kpis.map((k) => (
           <Link
             key={k.label}

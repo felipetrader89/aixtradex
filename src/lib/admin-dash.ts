@@ -92,8 +92,10 @@ export async function commandCenter() {
              (select count(*)::int from market_bias where created_at > now() - interval '24 hours') bias_24h,
              (select coalesce(sum(coalesce(input_tokens,0) + coalesce(output_tokens,0)), 0)::text from market_bias where created_at > now() - interval '30 days') bias_tokens,
              (select count(*)::int from trade_reviews where created_at > now() - interval '24 hours') reviews_24h`),
-    q<{ push: number; alerts: number; strategies: number; accounts_total: number }>(sql`
+    q<{ push: number; alerts: number; strategies: number; accounts_total: number; visitors_online: number; visitors_today: number }>(sql`
       select (select count(*)::int from push_subscriptions) push,
+             (select count(*)::int from site_visitors where last_seen > now() - interval '2 minutes') visitors_online,
+             (select count(distinct visitor_id)::int from site_pageviews where created_at >= date_trunc('day', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo') visitors_today,
              (select count(*)::int from price_alerts where triggered_at is null) alerts,
              (select count(*)::int from robot_strategies) strategies,
              (select count(*)::int from license_accounts where product = ${P}) accounts_total`),
@@ -158,6 +160,8 @@ export async function commandCenter() {
       alerts: n(counts?.alerts),
       strategies: n(counts?.strategies),
       accountsTotal: n(counts?.accounts_total),
+      visitorsOnline: n(counts?.visitors_online),
+      visitorsToday: n(counts?.visitors_today),
     },
   };
 }

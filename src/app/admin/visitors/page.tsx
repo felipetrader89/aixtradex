@@ -1,0 +1,293 @@
+import "flag-icons/css/flag-icons.min.css";
+import { visitsDashboard } from "@/lib/visits";
+import { PageHeader, Panel } from "@/components/admin/ui";
+import { AutoRefresh } from "@/components/admin/AutoRefresh";
+import { DayBars } from "@/components/admin/DayBars";
+
+// VISITAS AO VIVO (admin, 2026-11-30): quem está no site agora (país, página, tempo, aparelho, de onde veio),
+// números do dia, gráficos, páginas, países e origens. Atualiza sozinho a cada 10 s.
+export const dynamic = "force-dynamic";
+
+const regionName = new Intl.DisplayNames(["pt-BR"], { type: "region" });
+const countryName = (c: string | null) => {
+  if (!c) return "País desconhecido";
+  try {
+    return regionName.of(c) ?? c;
+  } catch {
+    return c;
+  }
+};
+function Flag({ c, className = "" }: { c: string | null; className?: string }) {
+  if (!c || !/^[A-Z]{2}$/.test(c)) return <span className={`inline-flex h-[0.9em] w-[1.2em] items-center justify-center rounded-sm bg-brand-surface-2 text-[0.6em] ${className}`}>?</span>;
+  return <span className={`fi fi-${c.toLowerCase()} rounded-[2px] shadow-sm ${className}`} title={countryName(c)} />;
+}
+
+// "/pt/products" → "Planos" (nome que o Alesson reconhece) + idioma
+const PAGES: [RegExp, string][] = [
+  [/^\/?$/, "Início"],
+  [/^\/how-it-works/, "Como funciona"],
+  [/^\/results/, "Resultados"],
+  [/^\/products/, "Planos"],
+  [/^\/about/, "Sobre"],
+  [/^\/faq/, "FAQ"],
+  [/^\/payment/, "Pagamento (checkout)"],
+  [/^\/login/, "Login"],
+  [/^\/claim/, "Pedido de acesso"],
+  [/^\/legal|^\/terms|^\/privacy|^\/risk/, "Termos / privacidade"],
+  [/^\/tools\/calculators/, "Ferramentas · Calculadoras"],
+  [/^\/tools\/market-sessions/, "Ferramentas · Sessões"],
+  [/^\/tools\/quotes/, "Ferramentas · Cotações"],
+  [/^\/tools\/economic-calendar/, "Ferramentas · Calendário"],
+  [/^\/tools\/ai-analysis/, "Ferramentas · Análise do dia IA"],
+  [/^\/tools\/market-news/, "Ferramentas · Notícias"],
+  [/^\/tools/, "Ferramentas"],
+  [/^\/account\/tools/, "Painel · Mesa Pro"],
+  [/^\/account\/room/, "Painel · Sala de Operações"],
+  [/^\/account\/ranking/, "Painel · Ranking"],
+  [/^\/account\/accounts/, "Painel · Contas MT4"],
+  [/^\/account\/start/, "Painel · Assistente IA"],
+  [/^\/account\/licenses/, "Painel · Licenças"],
+  [/^\/account\/orders/, "Painel · Pedidos"],
+  [/^\/account\/downloads/, "Painel · Downloads"],
+  [/^\/account\/guide/, "Painel · Guia"],
+  [/^\/account/, "Painel · Dashboard"],
+];
+function pageName(path: string | null) {
+  if (!path) return { name: "-", lang: "" };
+  const m = /^\/(pt|en|es)(\/.*)?$/.exec(path);
+  const lang = m ? m[1].toUpperCase() : "";
+  const rest = m ? m[2] ?? "/" : path;
+  const hit = PAGES.find(([re]) => re.test(rest));
+  return { name: hit ? hit[1] : rest, lang };
+}
+const since = (iso: string) => {
+  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min`;
+  return `${Math.floor(s / 3600)}h${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`;
+};
+const hm = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "America/Sao_Paulo" });
+const serverNow = () => Date.now();
+const DEVICE: Record<string, string> = { mobile: "📱 Celular", tablet: "📱 Tablet", desktop: "💻 Computador" };
+
+export default async function AdminVisitors() {
+  const d = await visitsDashboard();
+  const now = serverNow();
+  const live = d.live;
+  const byCountryNow = Object.entries(
+    live.reduce<Record<string, number>>((m, v) => ((m[v.country ?? "?"] = (m[v.country ?? "?"] ?? 0) + 1), m), {})
+  ).sort((a, b) => b[1] - a[1]);
+  // 15 dias de visitantes, com os dias vazios
+  const dayMap = new Map(d.days.map((x) => [x.d, x]));
+  const days = Array.from({ length: 15 }, (_, i) => {
+    const day = new Date(now - (14 - i) * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+    const r = dayMap.get(day);
+    return { d: day, v: r?.v ?? 0, n: r?.n ?? 0 };
+  });
+  const hourMap = new Map(d.hours.map((x) => [x.h, x.v]));
+  const nowHour = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" })) % 24;
+  const hourMax = Math.max(1, ...d.hours.map((x) => x.v));
+  const countryMax = Math.max(1, ...d.topCountries.map((x) => x.v));
+  const pageMax = Math.max(1, ...d.topPages.map((x) => x.n));
+
+  const cards = [
+    { label: "Online agora", value: live.length, sub: byCountryNow.length ? `${byCountryNow.length} país(es)` : "ninguém no momento", live: true },
+    { label: "Visitantes hoje", value: d.today?.visitors ?? 0, sub: `${d.today?.new_visitors ?? 0} novo(s) hoje` },
+    { label: "Páginas vistas hoje", value: d.today?.views ?? 0, sub: d.today?.visitors ? `${((d.today.views ?? 0) / d.today.visitors).toFixed(1)} por visitante` : "-" },
+    { label: "Países hoje", value: d.today?.countries ?? 0, sub: "pelo IP, sem guardar o IP" },
+  ];
+
+  return (
+    <div>
+      <AutoRefresh seconds={10} />
+      <PageHeader title="Visitas ao vivo" description="Quem está no site agora, de que país, em qual página e de onde veio. Atualiza sozinho a cada 10 segundos." />
+
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {cards.map((c) => (
+          <div
+            key={c.label}
+            className={`panel-card rounded-2xl border p-4 ${c.live ? "border-brand-accent/50 bg-gradient-to-br from-brand-accent/15 to-brand-surface/90" : "border-brand-hairline bg-brand-surface/90"}`}
+          >
+            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">
+              {c.live && <span className={`h-2 w-2 rounded-full ${c.value ? "animate-pulse bg-brand-accent" : "bg-brand-ink-dim"}`} />}
+              {c.label}
+            </p>
+            <p className="mt-1.5 font-display text-3xl font-extrabold tabular-nums text-chrome">{c.value}</p>
+            <p className="mt-1 text-[11px] text-brand-ink-dim">{c.sub}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Online agora */}
+      <Panel title={`No site agora · ${live.length}`} className="mb-6">
+        {byCountryNow.length > 0 && (
+          <div className="mb-4 flex flex-wrap gap-2">
+            {byCountryNow.map(([c, n]) => (
+              <span key={c} className="inline-flex items-center gap-2 rounded-full bg-brand-surface-2 px-3 py-1 text-xs text-brand-ink">
+                <Flag c={c === "?" ? null : c} /> {countryName(c === "?" ? null : c)} <b className="font-mono">{n}</b>
+              </span>
+            ))}
+          </div>
+        )}
+        {live.length === 0 ? (
+          <p className="py-6 text-center text-sm text-brand-ink-dim">Ninguém navegando no site neste momento.</p>
+        ) : (
+          <ul className="grid gap-2 lg:grid-cols-2">
+            {live.map((v) => {
+              const pg = pageName(v.current_path);
+              return (
+                <li key={v.id} className="flex gap-3 rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
+                  <Flag c={v.country} className="mt-0.5 text-2xl" />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-x-2 text-sm">
+                      <span className="font-semibold text-brand-ink">{countryName(v.country)}</span>
+                      {v.email ? (
+                        <span className="rounded bg-brand-accent/15 px-1.5 text-[10px] font-bold text-brand-accent">CLIENTE · {v.name || v.email}</span>
+                      ) : v.visits > 1 ? (
+                        <span className="rounded bg-sky-400/15 px-1.5 text-[10px] font-bold text-sky-300">VOLTOU · {v.visits}ª visita</span>
+                      ) : (
+                        <span className="rounded bg-amber-400/15 px-1.5 text-[10px] font-bold text-amber-200">NOVO</span>
+                      )}
+                    </p>
+                    <p className="mt-1 truncate text-sm text-brand-ink">
+                      <span className="mr-1 text-brand-accent">▸</span>
+                      {pg.name}
+                      {pg.lang && <span className="ml-1.5 rounded bg-brand-surface-2 px-1 text-[10px] text-brand-ink-dim">{pg.lang}</span>}
+                    </p>
+                    <p className="mt-1 text-[11px] text-brand-ink-dim">
+                      {since(v.session_start)} no site · {v.session_pages} página(s) · {DEVICE[v.device ?? ""] ?? v.device} ({v.browser}, {v.os})
+                    </p>
+                    <p className="text-[11px] text-brand-ink-dim">
+                      Veio de: <span className="text-brand-ink">{v.referrer || "acesso direto"}</span>
+                      {v.landing && <> · entrou por {pageName(v.landing).name}</>}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
+
+      <div className="mb-6 grid gap-4 xl:grid-cols-2">
+        <Panel title="Visitantes por dia - 15 dias">
+          <DayBars bars={days} mode="count" />
+        </Panel>
+        <Panel title="Hoje, hora a hora (Brasília)">
+          <div className="mb-2 h-9 text-xs text-brand-ink-dim">Visitantes únicos em cada hora.</div>
+          <div className="flex h-[150px] items-end gap-[3px]">
+            {Array.from({ length: 24 }, (_, h) => {
+              const v = hourMap.get(h) ?? 0;
+              return (
+                <div key={h} className="relative flex h-full flex-1 items-end" title={`${String(h).padStart(2, "0")}h · ${v} visitante(s)`}>
+                  <div
+                    className={`w-full rounded-[3px] ${h === nowHour ? "bg-amber-300" : v ? "bg-brand-accent" : "bg-brand-hairline"}`}
+                    style={{ height: v ? `${Math.max(4, (v / hourMax) * 100)}%` : "2px" }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-1.5 flex justify-between text-[10px] text-brand-ink-dim">
+            <span>00h</span>
+            <span>06h</span>
+            <span>12h</span>
+            <span>18h</span>
+            <span>23h</span>
+          </div>
+        </Panel>
+      </div>
+
+      <div className="mb-6 grid gap-4 lg:grid-cols-3">
+        <Panel title="Páginas mais vistas - 24 h">
+          <ul className="space-y-2 text-sm">
+            {d.topPages.map((p) => {
+              const pg = pageName(p.path);
+              return (
+                <li key={p.path}>
+                  <div className="flex justify-between gap-2 text-xs">
+                    <span className="truncate text-brand-ink">
+                      {pg.name} {pg.lang && <span className="text-brand-ink-dim">· {pg.lang}</span>}
+                    </span>
+                    <span className="shrink-0 font-mono text-brand-ink-dim">
+                      {p.n} · {p.v} pess.
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-surface-2">
+                    <div className="h-full rounded-full bg-brand-accent" style={{ width: `${(p.n / pageMax) * 100}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+            {!d.topPages.length && <li className="text-brand-ink-dim">Sem visitas ainda.</li>}
+          </ul>
+        </Panel>
+        <Panel title="Países - 7 dias">
+          <ul className="space-y-2 text-sm">
+            {d.topCountries.map((c) => (
+              <li key={c.country ?? "?"}>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="flex items-center gap-2 text-brand-ink">
+                    <Flag c={c.country} /> {countryName(c.country)}
+                  </span>
+                  <span className="font-mono text-brand-ink-dim">{c.v} visitante(s)</span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-surface-2">
+                  <div className="h-full rounded-full bg-sky-400" style={{ width: `${(c.v / countryMax) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+            {!d.topCountries.length && <li className="text-brand-ink-dim">Sem visitas ainda.</li>}
+          </ul>
+        </Panel>
+        <Panel title="De onde vieram - 7 dias">
+          <ul className="space-y-1.5 text-sm">
+            {d.topRefs.map((r) => (
+              <li key={r.referrer ?? ""} className="flex justify-between gap-2">
+                <span className="truncate text-brand-ink">{r.referrer || "Acesso direto / app"}</span>
+                <span className="font-mono text-xs text-brand-ink-dim">{r.v}</span>
+              </li>
+            ))}
+            {!d.topRefs.length && <li className="text-brand-ink-dim">Sem visitas ainda.</li>}
+          </ul>
+        </Panel>
+      </div>
+
+      <Panel title="Últimas páginas abertas">
+        <div className="-mx-2 max-h-[30rem] overflow-auto">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead className="sticky top-0 bg-brand-surface text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+              <tr>
+                <th className="px-2 pb-2">Hora</th>
+                <th className="px-2 pb-2">País</th>
+                <th className="px-2 pb-2">Página</th>
+                <th className="px-2 pb-2">Veio de</th>
+                <th className="px-2 pb-2">Visitante</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.recent.map((r) => {
+                const pg = pageName(r.path);
+                return (
+                  <tr key={r.id} className="border-t border-brand-hairline/60">
+                    <td className="px-2 py-1.5 font-mono text-xs text-brand-ink-dim">{hm(r.created_at)}</td>
+                    <td className="px-2 py-1.5">
+                      <span className="flex items-center gap-2 text-xs">
+                        <Flag c={r.country} /> {countryName(r.country)}
+                      </span>
+                    </td>
+                    <td className="px-2 py-1.5 text-brand-ink">
+                      {pg.name} {pg.lang && <span className="text-[10px] text-brand-ink-dim">{pg.lang}</span>}
+                    </td>
+                    <td className="px-2 py-1.5 text-xs text-brand-ink-dim">{r.referrer || "-"}</td>
+                    <td className="px-2 py-1.5 font-mono text-[11px] text-brand-ink-dim">{r.email ?? `#${r.visitor_id.slice(0, 6)}`}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+    </div>
+  );
+}
