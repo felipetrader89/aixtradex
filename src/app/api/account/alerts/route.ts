@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { loadLicenses } from "@/lib/portal";
 import { PRODUCT } from "@/lib/plans";
+import { triggeredAlerts } from "@/lib/price-alerts";
 
 // Sininho do cliente: as últimas operações fechadas das contas dele (3 dias), com o título do comentário do trader sênior quando já houver.
 // O painel consulta a cada 20 s; o que for mais novo que o último visto vira aviso (com som de lucro ou de perda).
@@ -14,7 +15,9 @@ export async function GET(req: Request) {
   const mine = [...new Set(accounts.map((a) => a.login))];
   const want = new URL(req.url).searchParams.get("login");
   const logins = want ? mine.filter((l) => l === want) : mine;
-  if (!logins.length) return Response.json({ items: [] }, { headers: { "Cache-Control": "no-store" } });
+  // 2026-11-30: alertas de preço que dispararam (Mesa Pro) vão junto, separados das operações
+  const priceAlerts = await triggeredAlerts(user.id).catch(() => []);
+  if (!logins.length) return Response.json({ items: [], priceAlerts }, { headers: { "Cache-Control": "no-store" } });
   const since = new Date(Date.now() - 3 * 86_400_000);
   const [trades, stats] = await Promise.all([
     db()
@@ -54,6 +57,7 @@ export async function GET(req: Request) {
   const cur = new Map(stats.map((s) => [s.login, s.currency]));
   return Response.json(
     {
+      priceAlerts,
       items: trades.map((t) => {
         const r = reviews.find((x) => x.ticket === t.ticket && x.login === t.login);
         return {

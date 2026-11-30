@@ -105,3 +105,29 @@ export async function pushClosedTrades(product: string, login: string, added: nu
     })
   );
 }
+
+// Aviso avulso pra todos os aparelhos de alguns clientes (alertas de preço, 2026-11-30). build recebe o idioma de cada aparelho.
+export async function pushToUsers(userIds: string[], build: (locale: string) => { title: string; body: string; tag: string; url: string }) {
+  if (!userIds.length) return;
+  const subs = await db().select().from(schema.pushSubscriptions).where(inArray(schema.pushSubscriptions.userId, userIds));
+  if (!subs.length) return;
+  const k = await keys();
+  if (!k) return;
+  await Promise.all(
+    subs.map(async (sub) => {
+      try {
+        await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify(build(sub.locale)), {
+          vapidDetails: { subject: "mailto:support@aixtradex.com", publicKey: k.publicKey, privateKey: k.privateKey },
+          TTL: 3600,
+          urgency: "high",
+          timeout: 10_000,
+        });
+        await db().update(schema.pushSubscriptions).set({ lastOkAt: new Date() }).where(eq(schema.pushSubscriptions.id, sub.id));
+      } catch (error) {
+        const code = (error as { statusCode?: number }).statusCode;
+        if (code === 404 || code === 410) await db().delete(schema.pushSubscriptions).where(eq(schema.pushSubscriptions.id, sub.id));
+        else console.error("push failed", sub.id, code ?? error);
+      }
+    })
+  );
+}

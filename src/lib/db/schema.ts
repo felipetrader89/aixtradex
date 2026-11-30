@@ -589,3 +589,22 @@ export const robotStrategies = pgTable(
   },
   (t) => [index("robot_strategies_user_idx").on(t.userId, t.product)]
 );
+
+// Alertas de preço (Mesa Pro, 2026-11-30): o cliente escolhe um preço; quando o resumo de mercado do robô (de 15 em 15 min, com as velas
+// de M15) mostra que o preço tocou nele, o alerta dispara no sininho e no aparelho. direction = de que lado o preço estava quando criou.
+export const priceAlerts = pgTable(
+  "price_alerts",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    symbol: text("symbol").notNull(),
+    price: numeric("price", { precision: 18, scale: 6 }).notNull(),
+    direction: text("direction", { enum: ["above", "below"] }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    triggeredAt: timestamp("triggered_at", { withTimezone: true }),
+  },
+  (t) => [index("price_alerts_user_idx").on(t.userId), index("price_alerts_open_idx").on(t.symbol, t.triggeredAt)]
+);
+

@@ -148,6 +148,13 @@
       "when": 1796009861246,
       "tag": "0020_robot_strategies",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796044531578,
+      "tag": "0021_price_alerts",
+      "breakpoints": true
     }
   ]
 }

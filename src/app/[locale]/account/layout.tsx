@@ -8,7 +8,8 @@ import { logoutAction } from "@/app/actions/auth";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { PanelIconSvg, PanelShell, type PanelNavItem } from "@/components/panel/PanelShell";
-import { ACCOUNT_COOKIE, MENU_COOKIE, isDemoServer, parseMenuPosition, parseMenuStyle } from "@/lib/panel";
+import { ACCOUNT_COOKIE, MENU_COOKIE, MOBILE_MENU_COOKIE, isDemoServer, parseMenuPosition, parseMenuStyle, parseMobileMenu } from "@/lib/panel";
+import { ReloadButton } from "@/components/pwa/ReloadButton";
 import { getSetting } from "@/lib/config";
 import { AccountSwitcher, type SwitchAccount } from "@/components/panel/AccountSwitcher";
 import { hasLogo } from "@/lib/logo";
@@ -76,7 +77,7 @@ export default async function AccountLayout({ children, params }: { children: Re
     <>
     <FounderBanner />
     <PanelShell
-      actions={selected ? <ClientBell key={selected} login={selected} homeHref={base} roomHref={`${base}/room`} /> : undefined}
+      actions={selected ? <ClientBell key={selected} login={selected} homeHref={base} roomHref={`${base}/room`} toolsHref={`${base}/tools`} /> : undefined}
       brand={
         <NextLink href={`/${locale}`} aria-label={siteConfig.name} className="block">
           <LogoMark variant="header" hasLogo={hasLogo()} />
@@ -103,6 +104,8 @@ export default async function AccountLayout({ children, params }: { children: Re
       }
       initialPosition={parseMenuPosition(jar.get(MENU_COOKIE)?.value)}
       menuStyle={parseMenuStyle(ui?.clientMenu)}
+      initialMobileMenu={parseMobileMenu(jar.get(MOBILE_MENU_COOKIE)?.value)}
+      mobileLabels={{ title: t("mmenu.title"), drawer: t("mmenu.drawer"), compact: t("mmenu.compact"), grid: t("mmenu.grid"), open: t("mmenu.open"), close: t("mmenu.close") }}
       switchLabels={{ title: t("menu.title"), left: t("menu.left"), top: t("menu.top"), right: t("menu.right") }}
       sideFooter={
         <>
@@ -128,6 +131,7 @@ export default async function AccountLayout({ children, params }: { children: Re
       }
       topRight={
         <>
+          <ReloadButton label={t("reload")} />
           <InstallButton />
           <NextLink href={`/${locale}`} className="flex items-center gap-1 text-xs text-brand-ink-dim hover:text-brand-accent" title={t("viewSite")}>
             <PanelIconSvg name="site" className="h-4 w-4" />

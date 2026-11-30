@@ -1894,7 +1894,15 @@
       "dismiss": "Fechar aviso",
       "deviceOn": "Aparelho ligado",
       "deviceOnHint": "Avisa neste aparelho mesmo com o app fechado. Toque pra desligar.",
-      "deviceHint": "Avisa neste aparelho mesmo com o app fechado (no iPhone, só com o app instalado)."
+      "deviceHint": "Avisa neste aparelho mesmo com o app fechado (no iPhone, só com o app instalado).",
+      "fxOn": "Efeitos",
+      "fxOff": "Sem efeitos",
+      "fxHint": "Confete na vitória e vidro trincando na perda, no meio da tela",
+      "alertsTitle": "Alertas de preço",
+      "alertHit": "{symbol} chegou em {price}",
+      "alertUp": "O preço subiu até o seu alerta",
+      "alertDown": "O preço desceu até o seu alerta",
+      "alertsCreate": "Criar alerta de preço na Mesa Pro"
     },
     "control": {
       "running": "Robô operando",
@@ -2086,8 +2094,30 @@
       "minutes": "{n} min",
       "allAssets": "Todos",
       "newsNote": "Notícias encontradas pelo trader sênior IA nas buscas que ele faz antes de cada leitura, nos últimos 7 dias.",
-      "nextDay": "+1 dia"
-    }
+      "nextDay": "+1 dia",
+      "alertTitle": "Alerta de preço",
+      "alertNote": "Avisa no sininho e no aparelho quando o preço tocar (em até 15 min).",
+      "alertPrice": "Preço do alerta",
+      "alertCreate": "Criar alerta",
+      "alertCreated": "Alerta criado em {price}.",
+      "alertDelete": "Apagar alerta",
+      "alertDone": "tocou",
+      "alertErr": {
+        "denied": "Entre de novo pra criar alertas.",
+        "symbol": "Sem preço desse ativo agora. Tente em alguns minutos.",
+        "price": "Preço inválido (muito longe ou igual ao preço atual).",
+        "limit": "Limite de 20 alertas ativos. Apague algum pra criar outro."
+      }
+    },
+    "mmenu": {
+      "title": "Menu:",
+      "drawer": "Gaveta",
+      "compact": "Compacto",
+      "grid": "Grade",
+      "open": "Abrir o menu",
+      "close": "Fechar o menu"
+    },
+    "reload": "Recarregar a página"
   },
   "Claim": {
     "title": "Já sou cliente",

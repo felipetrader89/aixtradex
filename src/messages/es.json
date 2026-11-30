@@ -1894,7 +1894,15 @@
       "dismiss": "Cerrar aviso",
       "deviceOn": "Dispositivo activado",
       "deviceOnHint": "Avisa en este dispositivo incluso con la app cerrada. Toca para desactivar.",
-      "deviceHint": "Avisa en este dispositivo incluso con la app cerrada (en iPhone, solo con la app instalada)."
+      "deviceHint": "Avisa en este dispositivo incluso con la app cerrada (en iPhone, solo con la app instalada).",
+      "fxOn": "Efectos",
+      "fxOff": "Sin efectos",
+      "fxHint": "Confeti en la victoria y vidrio rompiéndose en la pérdida, en el centro de la pantalla",
+      "alertsTitle": "Alertas de precio",
+      "alertHit": "{symbol} llegó a {price}",
+      "alertUp": "El precio subió hasta tu alerta",
+      "alertDown": "El precio bajó hasta tu alerta",
+      "alertsCreate": "Crear alerta de precio en la Mesa Pro"
     },
     "control": {
       "running": "Robot operando",
@@ -2086,8 +2094,30 @@
       "minutes": "{n} min",
       "allAssets": "Todos",
       "newsNote": "Noticias encontradas por el trader sénior IA en las búsquedas que hace antes de cada lectura, en los últimos 7 días.",
-      "nextDay": "+1 día"
-    }
+      "nextDay": "+1 día",
+      "alertTitle": "Alerta de precio",
+      "alertNote": "Avisa en la campanita y en el dispositivo cuando el precio la toque (en hasta 15 min).",
+      "alertPrice": "Precio de la alerta",
+      "alertCreate": "Crear alerta",
+      "alertCreated": "Alerta creada en {price}.",
+      "alertDelete": "Borrar alerta",
+      "alertDone": "tocó",
+      "alertErr": {
+        "denied": "Vuelve a entrar para crear alertas.",
+        "symbol": "Sin precio de este activo ahora. Intenta en unos minutos.",
+        "price": "Precio inválido (muy lejos o igual al precio actual).",
+        "limit": "Límite de 20 alertas activas. Borra alguna para crear otra."
+      }
+    },
+    "mmenu": {
+      "title": "Menú:",
+      "drawer": "Cajón",
+      "compact": "Compacto",
+      "grid": "Cuadrícula",
+      "open": "Abrir el menú",
+      "close": "Cerrar el menú"
+    },
+    "reload": "Recargar la página"
   },
   "Claim": {
     "title": "Ya soy cliente",

@@ -129,6 +129,11 @@ export async function handleSnapshot(login: string, body: string) {
       .values(blocks.map((b) => ({ symbol: b.symbol, text: b.text.slice(0, 30000), sourceLogin: login, updatedAt: new Date() })))
       .onConflictDoUpdate({ target: schema.marketSnapshots.symbol, set: { text: sql`excluded.text`, sourceLogin: sql`excluded.source_login`, updatedAt: sql`excluded.updated_at` } })
       .catch((error) => console.error("market snapshot save failed", error));
+  // 2026-11-30: alertas de preço dos clientes (Mesa Pro) conferidos a cada resumo
+  if (blocks.length)
+    await import("@/lib/price-alerts")
+      .then((m) => m.checkPriceAlerts(blocks))
+      .catch((error) => console.error("price alerts check failed", error));
   const every = await biasEveryHours();
   if (!blocks.length || every <= 0) return blocks.length;
   const key = await getAiKey();

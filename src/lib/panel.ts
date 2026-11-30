@@ -1,5 +1,11 @@
 // Posição do menu dos painéis (cliente e admin), escolhida por cada pessoa e guardada num cookie.
 export const MENU_COOKIE = "aix_menu";
+// Menu no celular (2026-11-30): "drawer" = botão ☰ que abre o menu na tela toda (padrão), "compact" = nomes em linhas compactas,
+// "grid" = a grade de ícones de antes. Cada pessoa escolhe; fica num cookie.
+export const MOBILE_MENU_COOKIE = "aix_mmenu";
+export const MOBILE_MENUS = ["drawer", "compact", "grid"] as const;
+export type MobileMenu = (typeof MOBILE_MENUS)[number];
+export const parseMobileMenu = (value: string | undefined): MobileMenu => ((MOBILE_MENUS as readonly string[]).includes(value ?? "") ? (value as MobileMenu) : "drawer");
 export type MenuPosition = "left" | "right" | "top";
 export const parseMenuPosition = (value: string | undefined): MenuPosition =>
   value === "right" || value === "top" ? value : "left";

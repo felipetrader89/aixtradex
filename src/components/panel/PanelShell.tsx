@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MENU_COOKIE, type MenuPosition, type MenuStyle } from "@/lib/panel";
+import { MENU_COOKIE, MOBILE_MENU_COOKIE, type MenuPosition, type MenuStyle, type MobileMenu } from "@/lib/panel";
 
 // Estrutura comum dos painéis (cliente e admin): menu na esquerda, na direita ou no topo - cada pessoa escolhe,
 // e a escolha fica num cookie (o servidor já desenha certo, sem piscar). No celular o menu fica sempre no topo.
@@ -36,9 +36,13 @@ const ICONS: Record<string, React.ReactNode> = {
     <path d="M10.3 4.3a1.7 1.7 0 0 1 3.4 0l.2.9a1.7 1.7 0 0 0 2.5 1l.8-.4a1.7 1.7 0 0 1 2.4 2.4l-.4.8a1.7 1.7 0 0 0 1 2.5l.9.2a1.7 1.7 0 0 1 0 3.4l-.9.2a1.7 1.7 0 0 0-1 2.5l.4.8a1.7 1.7 0 0 1-2.4 2.4l-.8-.4a1.7 1.7 0 0 0-2.5 1l-.2.9a1.7 1.7 0 0 1-3.4 0l-.2-.9a1.7 1.7 0 0 0-2.5-1l-.8.4a1.7 1.7 0 0 1-2.4-2.4l.4-.8a1.7 1.7 0 0 0-1-2.5l-.9-.2a1.7 1.7 0 0 1 0-3.4l.9-.2a1.7 1.7 0 0 0 1-2.5l-.4-.8a1.7 1.7 0 0 1 2.4-2.4l.8.4a1.7 1.7 0 0 0 2.5-1l.2-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
   ),
   room: <path d="M3 20h18M5 20v-6h6v6M13 20v-9h6v9M7 14V9a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v5M15 11V5l2 2M8 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />,
-  tools: <path d="M3 3v18h18M7 15l3-4 3 2 5-6M17 7h3v3" />,
+  tools: <path d="M7 3v4M7 17v4M5 7h4v10H5V7Zm12-4v6M17 15v6M15 9h4v6h-4V9Z" />,
   ranking: <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Zm0 2H4a3 3 0 0 0 3 4m10-4h3a3 3 0 0 1-3 4" />,
   layoutLeft: <path d="M4 5h16v14H4V5Zm5 0v14" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  grid: <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />,
+  rows: <path d="M4 6h7M13 6h7M4 12h5M11 12h9M4 18h9M15 18h5" />,
   layoutTop: <path d="M4 5h16v14H4V5Zm0 4h16" />,
   layoutRight: <path d="M4 5h16v14H4V5Zm11 0v14" />,
 };
@@ -194,6 +198,35 @@ function PositionSwitch({
   );
 }
 
+// Escolha do menu no celular: gaveta (☰), compacto ou grade.
+function MobileSwitch({ value, onChange, labels }: { value: MobileMenu; onChange: (m: MobileMenu) => void; labels: MobileLabels }) {
+  const opts: { v: MobileMenu; icon: PanelIcon; label: string }[] = [
+    { v: "drawer", icon: "menu", label: labels.drawer },
+    { v: "compact", icon: "rows", label: labels.compact },
+    { v: "grid", icon: "grid", label: labels.grid },
+  ];
+  return (
+    <div className="flex items-center gap-1 text-[11px] text-brand-ink-dim" role="group" aria-label={labels.title}>
+      <span className="mr-1">{labels.title}</span>
+      {opts.map((o) => (
+        <button
+          key={o.v}
+          type="button"
+          onClick={() => onChange(o.v)}
+          aria-pressed={value === o.v}
+          className={`flex items-center gap-1 rounded-lg px-2 py-1 transition-colors ${value === o.v ? "bg-brand-accent/15 text-brand-accent" : "hover:text-brand-ink"}`}
+        >
+          <PanelIconSvg name={o.icon} className="h-3.5 w-3.5" />
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export type MobileLabels = { title: string; drawer: string; compact: string; grid: string; open: string; close: string };
+const MOBILE_LABELS: MobileLabels = { title: "Menu", drawer: "Gaveta", compact: "Compacto", grid: "Grade", open: "Abrir o menu", close: "Fechar o menu" };
+
 export function PanelShell({
   brand,
   items,
@@ -204,6 +237,8 @@ export function PanelShell({
   account,
   switchLabels,
   menuStyle = "pills",
+  initialMobileMenu = "drawer",
+  mobileLabels = MOBILE_LABELS,
   children,
 }: {
   brand: React.ReactNode;
@@ -219,9 +254,30 @@ export function PanelShell({
   switchLabels: { title: string; left: string; top: string; right: string };
   // estilo do menu no computador (Configurações → Aparência)
   menuStyle?: MenuStyle;
+  initialMobileMenu?: MobileMenu;
+  mobileLabels?: MobileLabels;
   children: React.ReactNode;
 }) {
   const [position, setPosition] = useState<MenuPosition>(initialPosition);
+  const [mobile, setMobile] = useState<MobileMenu>(initialMobileMenu);
+  const [drawer, setDrawer] = useState(false);
+  // gaveta aberta: a página de trás não rola; Esc fecha
+  useEffect(() => {
+    if (!drawer) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setDrawer(false);
+    window.addEventListener("keydown", esc);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", esc);
+    };
+  }, [drawer]);
+  function chooseMobile(m: MobileMenu) {
+    setMobile(m);
+    setDrawer(false);
+    document.cookie = `${MOBILE_MENU_COOKIE}=${m}; path=/; max-age=31536000; samesite=lax`;
+  }
   const isActive = useActive();
   const pathname = usePathname();
 
@@ -265,21 +321,97 @@ export function PanelShell({
     <div className="min-h-screen">
       <div className="panel-bg" aria-hidden />
       {/* Celular/tablet: todos os itens do menu à vista, numa grade de ícones (antes rolava de lado e escondia metade). */}
-      <header className="relative z-50 border-b border-brand-hairline bg-brand-bg/95 px-4 pt-3 backdrop-blur lg:hidden">
+      <header className={`z-50 border-b border-brand-hairline bg-brand-bg/95 px-4 pt-3 backdrop-blur lg:hidden ${mobile === "drawer" ? "sticky top-0" : "relative"}`}>
         <div className="mb-2 flex items-center justify-between gap-3">
-          {brand}
+          <div className="flex min-w-0 items-center gap-2">
+            {mobile === "drawer" && (
+              <button
+                type="button"
+                onClick={() => setDrawer(true)}
+                aria-label={mobileLabels.open}
+                aria-expanded={drawer}
+                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-hairline text-brand-ink transition hover:border-brand-accent hover:text-brand-accent"
+              >
+                <PanelIconSvg name="menu" className="h-5 w-5" />
+                {items.some((i) => i.count) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400" />}
+              </button>
+            )}
+            {brand}
+          </div>
           <div className="flex items-center gap-3">
             {!wide && actions}
             {topRight}
           </div>
         </div>
         {account && <div className="mb-2">{account}</div>}
-        <nav className="grid grid-cols-3 gap-1.5 pb-3 sm:grid-cols-5">
-          {items.map((item) => (
-            <NavTile key={item.href} item={item} active={isActive(item)} />
-          ))}
-        </nav>
+        {mobile === "grid" && (
+          <nav className="grid grid-cols-3 gap-1.5 pb-2 sm:grid-cols-5">
+            {items.map((item) => (
+              <NavTile key={item.href} item={item} active={isActive(item)} />
+            ))}
+          </nav>
+        )}
+        {mobile === "compact" && (
+          <nav className="flex flex-wrap gap-1 pb-2">
+            {items.map((item) => (
+              <NavLink key={item.href} item={item} active={isActive(item)} mini />
+            ))}
+          </nav>
+        )}
+        {mobile !== "drawer" && (
+          <div className="pb-2">
+            <MobileSwitch value={mobile} onChange={chooseMobile} labels={mobileLabels} />
+          </div>
+        )}
       </header>
+
+      {/* Gaveta do celular: abre de canto a canto, saindo do botão ☰ (círculo crescendo) e os itens entram um a um. */}
+      {drawer && !wide && (
+        <div className="panel-drawer fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-brand-bg/97 px-4 pb-6 pt-3 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDrawer(false)}
+                aria-label={mobileLabels.close}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-accent/50 text-brand-accent"
+              >
+                <PanelIconSvg name="close" className="h-5 w-5" />
+              </button>
+              {brand}
+            </div>
+          </div>
+          <nav className="grid grid-cols-2 gap-2" onClick={() => setDrawer(false)}>
+            {items.map((item, i) => {
+              const active = isActive(item);
+              const cls = `panel-drawer-item relative flex items-center gap-3 rounded-2xl border px-3.5 py-3.5 text-sm transition-colors ${
+                active ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent" : "border-brand-hairline bg-brand-surface/80 text-brand-ink"
+              }`;
+              const content = (
+                <>
+                  <PanelIconSvg name={item.icon} className="h-5 w-5" />
+                  <span className="min-w-0 leading-tight">{item.label}</span>
+                  {item.count ? <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span> : null}
+                </>
+              );
+              const style = { animationDelay: `${60 + i * 35}ms` } as React.CSSProperties;
+              return item.external ? (
+                <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" className={cls} style={style}>
+                  {content}
+                </a>
+              ) : (
+                <Link key={item.href} href={item.href} className={cls} style={style} aria-current={active ? "page" : undefined}>
+                  {content}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="mt-6 flex flex-col gap-3 border-t border-brand-hairline pt-4">
+            <MobileSwitch value={mobile} onChange={chooseMobile} labels={mobileLabels} />
+            {sideFooter}
+          </div>
+        </div>
+      )}
 
       {/* Computador: menu no topo. */}
       {!side && (

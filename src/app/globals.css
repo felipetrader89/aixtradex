@@ -708,3 +708,44 @@ html.panel-scroll.near-bar {
 @media (prefers-reduced-motion: reduce) {
   .founder-bar { animation: none; }
 }
+
+/* Efeito de tela cheia de operação fechada (ScreenFx, 2026-11-30): valor no centro e tremor do vidro na perda */
+.fx-amount { animation: fx-amount 3.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes fx-amount {
+  0% { opacity: 0; transform: scale(0.3); }
+  12% { opacity: 1; transform: scale(1.12); }
+  20% { transform: scale(1); }
+  78% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.92) translateY(-12px); }
+}
+.fx-shake { animation: fx-shake 0.42s ease-out; }
+@keyframes fx-shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 4px); }
+  30% { transform: translate(6px, -5px); }
+  45% { transform: translate(-5px, -3px); }
+  60% { transform: translate(4px, 3px); }
+  80% { transform: translate(-2px, 1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-amount { animation-duration: 2.5s; }
+  .fx-shake { animation: none; }
+}
+
+/* Gaveta do menu no celular (PanelShell, 2026-11-30): abre como um círculo crescendo a partir do botão ☰; itens entram um a um */
+.panel-drawer { animation: panel-drawer-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes panel-drawer-in {
+  from { clip-path: circle(0% at 36px 32px); opacity: 0.6; }
+  to { clip-path: circle(150% at 36px 32px); opacity: 1; }
+}
+.panel-drawer-item { animation: panel-drawer-item 0.35s ease-out both; }
+@keyframes panel-drawer-item {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+/* Botão de recarregar do app instalado */
+.reload-spin { animation: reload-spin 0.7s linear infinite; }
+@keyframes reload-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .panel-drawer, .panel-drawer-item { animation: none; }
+}

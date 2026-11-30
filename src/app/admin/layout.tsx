@@ -9,7 +9,8 @@ import { db, schema } from "@/lib/db";
 import { logoutAction } from "@/app/actions/auth";
 import { PanelIconSvg, PanelShell, type PanelNavItem } from "@/components/panel/PanelShell";
 import { AdminBell } from "@/components/admin/AdminBell";
-import { MENU_COOKIE, parseMenuPosition, parseMenuStyle } from "@/lib/panel";
+import { MENU_COOKIE, parseMenuPosition, parseMenuStyle, MOBILE_MENU_COOKIE, parseMobileMenu } from "@/lib/panel";
+import { ReloadButton } from "@/components/pwa/ReloadButton";
 import { getSetting } from "@/lib/config";
 import "../globals.css";
 
@@ -69,6 +70,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           actions={<AdminBell />}
           initialPosition={parseMenuPosition(jar.get(MENU_COOKIE)?.value)}
           menuStyle={parseMenuStyle(ui?.adminMenu)}
+          initialMobileMenu={parseMobileMenu(jar.get(MOBILE_MENU_COOKIE)?.value)}
           switchLabels={{ title: "Posição do menu", left: "Menu à esquerda", top: "Menu no topo", right: "Menu à direita" }}
           sideFooter={
             <>
@@ -86,6 +88,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           }
           topRight={
             <>
+              <ReloadButton label="Recarregar a página" />
               <Link href="/pt/account" className="hidden text-xs text-brand-ink-dim hover:text-brand-accent sm:inline">
                 Área do cliente
               </Link>

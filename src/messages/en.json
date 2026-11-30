@@ -1894,7 +1894,15 @@
       "dismiss": "Close alert",
       "deviceOn": "Device on",
       "deviceOnHint": "Alerts on this device even with the app closed. Tap to turn off.",
-      "deviceHint": "Alerts on this device even with the app closed (on iPhone, only with the app installed)."
+      "deviceHint": "Alerts on this device even with the app closed (on iPhone, only with the app installed).",
+      "fxOn": "Effects",
+      "fxOff": "No effects",
+      "fxHint": "Confetti on a win and cracking glass on a loss, in the middle of the screen",
+      "alertsTitle": "Price alerts",
+      "alertHit": "{symbol} reached {price}",
+      "alertUp": "Price rose to your alert",
+      "alertDown": "Price fell to your alert",
+      "alertsCreate": "Create a price alert in the Pro Desk"
     },
     "control": {
       "running": "Robot trading",
@@ -2086,8 +2094,30 @@
       "minutes": "{n} min",
       "allAssets": "All",
       "newsNote": "News found by the senior AI trader in the searches it runs before each reading, over the last 7 days.",
-      "nextDay": "+1 day"
-    }
+      "nextDay": "+1 day",
+      "alertTitle": "Price alert",
+      "alertNote": "Notifies you in the bell and on your device when price touches it (within 15 min).",
+      "alertPrice": "Alert price",
+      "alertCreate": "Create alert",
+      "alertCreated": "Alert created at {price}.",
+      "alertDelete": "Delete alert",
+      "alertDone": "hit",
+      "alertErr": {
+        "denied": "Sign in again to create alerts.",
+        "symbol": "No price for this asset right now. Try again in a few minutes.",
+        "price": "Invalid price (too far or equal to the current price).",
+        "limit": "Limit of 20 active alerts. Delete one to create another."
+      }
+    },
+    "mmenu": {
+      "title": "Menu:",
+      "drawer": "Drawer",
+      "compact": "Compact",
+      "grid": "Grid",
+      "open": "Open menu",
+      "close": "Close menu"
+    },
+    "reload": "Reload page"
   },
   "Claim": {
     "title": "I'm already a client",

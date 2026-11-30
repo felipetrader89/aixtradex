@@ -20,6 +20,8 @@ import {
 } from "@/lib/market-tech";
 import { CandleChart, type Level } from "@/components/account/tools/CandleChart";
 import { NewsText } from "@/components/account/tools/NewsFeed";
+import { PriceAlerts } from "@/components/account/tools/PriceAlerts";
+import type { PriceAlertView } from "@/lib/price-alerts";
 
 export type RobotOnAsset = {
   active: boolean;
@@ -44,7 +46,7 @@ const TREND_ICON: Record<Trend, string> = { up: "▲", down: "▼", mixed: "⇅"
 
 // Mesa Pro → Mercado: lista de ativos + o ativo escolhido com gráfico, painel técnico, leitura da IA, histórico das leituras,
 // última notícia e o que o robô da conta escolhida está fazendo nele. Atualiza sozinho a cada 2 min (o robô manda a cada 15).
-export function MarketPro({ assets, account, now }: { assets: ProAsset[]; account: ProAccount; now: number }) {
+export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: { assets: ProAsset[]; account: ProAccount; now: number; alerts?: PriceAlertView[] }) {
   const t = useTranslations("Portal.tools");
   const tm = useTranslations("Tools.market");
   const locale = useLocale();
@@ -58,6 +60,7 @@ export function MarketPro({ assets, account, now }: { assets: ProAsset[]; accoun
   }, [assets, robot]);
   const [sel, setSel] = useState<string>(() => list[0]?.symbol ?? "");
   const [tf, setTf] = useState<ProTf>("H1");
+  const [alerts, setAlerts] = useState<PriceAlertView[]>(initialAlerts);
 
   // #XAUUSD no endereço abre direto o ativo (links da Sala de Operações e das Cotações).
   useEffect(() => {
@@ -208,6 +211,21 @@ export function MarketPro({ assets, account, now }: { assets: ProAsset[]; accoun
           />
           <p className="mt-2 text-[11px] text-brand-ink-dim">{t("chartNote", { n: a.bars[tf].length, tf })}</p>
         </section>
+
+        <PriceAlerts
+          key={a.symbol}
+          symbol={a.symbol}
+          digits={a.digits}
+          price={a.price}
+          levels={[
+            ...(near.resistance != null ? [{ label: t("lvRes"), v: near.resistance }] : []),
+            ...(near.support != null ? [{ label: t("lvSup"), v: near.support }] : []),
+            ...(a.ind.pdh != null && a.ind.pdh !== near.resistance ? [{ label: t("lvPdh"), v: a.ind.pdh }] : []),
+            ...(a.ind.pdl != null && a.ind.pdl !== near.support ? [{ label: t("lvPdl"), v: a.ind.pdl }] : []),
+          ]}
+          items={alerts}
+          onChange={setAlerts}
+        />
 
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {/* painel técnico */}
