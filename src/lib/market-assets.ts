@@ -30,6 +30,21 @@ export type MarketAsset = {
   bias: MarketBiasView | null;
 };
 
+// Mesa Pro (painel do cliente, 2026-11-30): tudo o que o robô manda no resumo de mercado de 15 em 15 min.
+export type Bar = { o: number; h: number; l: number; c: number };
+export type ProTf = "M15" | "H1" | "H4" | "D1";
+export type ProIndicators = {
+  ema50d1: number | null; ema200d1: number | null; ema50h4: number | null; ema200h4: number | null; ema50h1: number | null; ema200h1: number | null;
+  rsid1: number | null; rsih4: number | null; rsih1: number | null; adxh4: number | null; atrd1: number | null; atrh1: number | null;
+  pdh: number | null; pdl: number | null; pwh: number | null; pwl: number | null;
+};
+export type ProAsset = MarketAsset & {
+  ind: ProIndicators;
+  bars: Record<ProTf, Bar[]>; // da mais antiga pra mais nova; a última é a vela em formação
+  history: { at: string; kind: BiasKind; confidence: number }[]; // leituras do trader sênior IA nas últimas 48 h (mais nova primeiro)
+  news: { at: string; text: { pt: string; en: string | null; es: string | null } } | null;
+};
+
 export type MarketNews = { symbol: string; pair: string; cls: AssetClass; at: string; text: { pt: string; en: string | null; es: string | null } };
 
 const META: Record<string, { cls: AssetClass; pair: string; name?: L3 }> = {

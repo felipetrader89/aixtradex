@@ -16,7 +16,7 @@ export function StrategyPanel({
   login: string;
   values: ConfigInput;
   initial: StrategyItem[];
-  onApplied: (values: ConfigInput) => void;
+  onApplied: (values: ConfigInput, version: string) => void;
 }) {
   const t = useTranslations("Portal.strategies");
   const tr = useTranslations("Portal.robot");
@@ -42,7 +42,7 @@ export function StrategyPanel({
       const r = await applyStrategyAction(login, s.id);
       setConfirm(null);
       if (r.ok) {
-        onApplied(r.values);
+        onApplied(r.values, r.version);
         setMsg({ ok: true, text: r.skipped.length ? t("appliedSkipped", { name: s.name, pairs: r.skipped.join(", ") }) : t("applied", { name: s.name }) });
       } else setMsg({ ok: false, text: r.error === "notFound" || r.error === "denied" ? t("denied") : tr(`errors.${r.error}`) });
     });

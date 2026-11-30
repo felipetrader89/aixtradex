@@ -4,26 +4,28 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { canConfigure } from "@/lib/robot-access";
 import { PRODUCT } from "@/lib/plans";
-import { getRobotPolicy, saveRobotConfig, validateConfig, type ConfigError, type ConfigInput } from "@/lib/robot-settings";
+import { getRobotPolicy, robotConfigVersion, saveRobotConfig, validateConfig, type ConfigError, type ConfigInput } from "@/lib/robot-settings";
 import { PARAM_KEYS, normalizePolicy, type RobotPolicy } from "@/lib/robot-options";
 import { getSetting, logEvent, setSetting } from "@/lib/config";
 import { allowedSymbolKeys, requestBrokerSymbols } from "@/lib/broker-symbols";
 
 export async function saveRobotSettingsAction(
   login: string,
-  input: ConfigInput
-): Promise<{ ok: true } | { ok: false; error: ConfigError | "denied" }> {
+  input: ConfigInput,
+  version?: string | null // versão que o formulário carregou (undefined = não confere)
+): Promise<{ ok: true; version: string } | { ok: false; error: ConfigError | "denied" | "stale" }> {
   const user = await canConfigure(login);
   if (!user) return { ok: false, error: "denied" };
   const error = validateConfig(input, user.isAdmin, await allowedSymbolKeys(PRODUCT.slug, login));
   if (error) return { ok: false, error };
-  await saveRobotConfig(PRODUCT.slug, login, input, user.email, user.isAdmin, await getRobotPolicy());
+  if (version !== undefined && (await robotConfigVersion(PRODUCT.slug, login)) !== version) return { ok: false, error: "stale" };
+  const at = await saveRobotConfig(PRODUCT.slug, login, input, user.email, user.isAdmin, await getRobotPolicy());
   if (user.isAdmin) {
     const risks = input.symbols.map((s) => `${s} ${input.pairs[s].riskProfile === "custom" ? `${input.pairs[s].riskPct}%` : input.pairs[s].riskProfile}`);
     await logEvent(user.email, "robot.settings", `${login}: ${risks.join(", ")} · DD ${input.ddPct}%`);
   }
   revalidatePath("/[locale]/account", "layout");
-  return { ok: true };
+  return { ok: true, version: at.toISOString() };
 }
 
 // v7.1: pede pro robô da conta mandar de novo a lista de ativos da corretora (chega em até ~30 s).

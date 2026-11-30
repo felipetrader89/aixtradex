@@ -83,7 +83,7 @@ export async function deleteStrategyAction(id: number): Promise<{ ok: boolean; i
 export async function applyStrategyAction(
   login: string,
   id: number
-): Promise<{ ok: true; values: ConfigInput; skipped: string[] } | { ok: false; error: ConfigError | "denied" | "notFound" }> {
+): Promise<{ ok: true; values: ConfigInput; skipped: string[]; version: string } | { ok: false; error: ConfigError | "denied" | "notFound" }> {
   const user = await canConfigure(login);
   if (!user) return { ok: false, error: "denied" };
   const [row] = await db()
@@ -101,11 +101,10 @@ export async function applyStrategyAction(
   const error = validateConfig(input, user.isAdmin, allowed);
   if (error) return { ok: false, error };
   await saveRobotConfig(PRODUCT.slug, login, input, user.email, user.isAdmin, await getRobotPolicy());
-  const { updatedAt: _u, admin: _a, ...values } = await getRobotConfig(PRODUCT.slug, login);
-  void _u;
+  const { updatedAt, admin: _a, ...values } = await getRobotConfig(PRODUCT.slug, login);
   void _a;
   revalidatePath("/[locale]/account", "layout");
-  return { ok: true, values, skipped };
+  return { ok: true, values, skipped, version: updatedAt ? updatedAt.toISOString() : "" };
 }
 
 // Ranking → "Copiar pra minha conta e ativar": põe a configuração do ranking no par da conta escolhida, liga o par e salva.

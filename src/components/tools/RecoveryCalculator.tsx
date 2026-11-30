@@ -17,16 +17,17 @@ const inputClass =
   "w-full rounded-xl border border-brand-hairline bg-brand-bg px-3.5 py-2.5 text-base text-brand-ink outline-none transition-colors placeholder:text-brand-ink-dim/60 focus:border-brand-accent focus-visible:outline-2 focus-visible:outline-brand-accent";
 const labelClass = "mb-1.5 block text-sm font-medium text-brand-ink";
 
-export function RecoveryCalculator() {
+// initial: no painel do cliente, quando a conta está abaixo do saldo do início do mês, já vem saldo antes/depois.
+export function RecoveryCalculator({ initial }: { initial?: { before: number; after: number } } = {}) {
   const t = useTranslations("Tools.recovery");
   const tg = useTranslations("Tools.growth");
   const locale = useLocale();
   const id = useId();
 
-  const [by, setBy] = useState<"pct" | "balance">("pct");
+  const [by, setBy] = useState<"pct" | "balance">(initial ? "balance" : "pct");
   const [lossPct, setLossPct] = useState("20");
-  const [before, setBefore] = useState("1000");
-  const [after, setAfter] = useState("800");
+  const [before, setBefore] = useState(initial ? String(initial.before) : "1000");
+  const [after, setAfter] = useState(initial ? String(initial.after) : "800");
   const [rate, setRate] = useState("1");
   const [ratePeriod, setRatePeriod] = useState<RatePeriod>("day");
 

@@ -439,6 +439,7 @@ export function RobotSettingsForm({
   broker,
   strategies = [],
   v794 = false,
+  version = null,
 }: {
   login: string;
   initial: RobotFormValues;
@@ -449,6 +450,7 @@ export function RobotSettingsForm({
   allowCustom: boolean;
   strategies?: StrategyItem[];
   v794?: boolean; // robô da conta é v7.9.4+ (entende lote pelo saldo, RSI do tempo maior e valor por 0,01)
+  version?: string | null; // hora da última gravação quando a página abriu (null = nunca salva)
 }) {
   const t = useTranslations("Portal.robot");
   const locale = useLocale();
@@ -457,6 +459,8 @@ export function RobotSettingsForm({
   const [editing, setEditing] = useState<string>(initial.symbols[0] ?? allSymbols[0]);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [ver, setVer] = useState<string | null>(version);
+  const [stale, setStale] = useState(false);
   const dirty = JSON.stringify(v) !== saved;
 
   // Permissões do admin: o que aparece e quais opções o cliente pode escolher.
@@ -575,11 +579,15 @@ export function RobotSettingsForm({
 
   function save() {
     start(async () => {
-      const result = await saveRobotSettingsAction(login, v);
+      const result = await saveRobotSettingsAction(login, v, ver);
       if (result.ok) {
+        setVer(result.version);
         setSaved(JSON.stringify(v));
         setStatus({ ok: true, text: t("saved") });
-      } else setStatus({ ok: false, text: t(`errors.${result.error}`) });
+      } else {
+        if (result.error === "stale") setStale(true);
+        setStatus({ ok: false, text: t(`errors.${result.error}`) });
+      }
     });
   }
 
@@ -595,8 +603,10 @@ export function RobotSettingsForm({
         login={login}
         values={v}
         initial={strategies}
-        onApplied={(nv) => {
+        onApplied={(nv, nver) => {
           const next = nv as RobotFormValues;
+          if (nver) setVer(nver);
+          setStale(false);
           setV(next);
           setSaved(JSON.stringify(next));
           if (!next.symbols.includes(editing)) setEditing(next.symbols[0] ?? editing);
@@ -1409,6 +1419,15 @@ export function RobotSettingsForm({
           </p>
         ) : (
           dirty && <p className="text-sm text-amber-300">{t("unsaved")}</p>
+        )}
+        {stale && (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-full border border-brand-accent px-4 py-2 text-sm font-semibold text-brand-accent hover:bg-brand-accent/10"
+          >
+            {t("reload")}
+          </button>
         )}
       </div>
     </div>

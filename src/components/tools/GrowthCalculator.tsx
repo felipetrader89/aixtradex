@@ -31,13 +31,14 @@ const inputClass =
 const labelClass = "mb-1.5 block text-sm font-medium text-brand-ink";
 const hintClass = "mt-1.5 text-xs text-brand-ink-dim";
 
-export function GrowthCalculator({ mode }: { mode: GrowthMode }) {
+// initialPrincipal / initialRate: no painel do cliente vêm o saldo e o ritmo real da conta (% por dia).
+export function GrowthCalculator({ mode, initialPrincipal, initialRate }: { mode: GrowthMode; initialPrincipal?: number; initialRate?: number }) {
   const t = useTranslations("Tools.growth");
   const locale = useLocale();
   const id = useId();
 
-  const [principal, setPrincipal] = useState("1000");
-  const [rate, setRate] = useState("1");
+  const [principal, setPrincipal] = useState(initialPrincipal && initialPrincipal > 0 ? String(Math.round(initialPrincipal * 100) / 100) : "1000");
+  const [rate, setRate] = useState(initialRate && initialRate > 0 ? String(Math.round(initialRate * 100) / 100) : "1");
   const [ratePeriod, setRatePeriod] = useState<RatePeriod>("day");
   const [horizon, setHorizon] = useState("3");
   const [unit, setUnit] = useState<HorizonUnit>("month");

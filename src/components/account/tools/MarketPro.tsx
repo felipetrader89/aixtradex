@@ -1,0 +1,394 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import NextLink from "next/link";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { LocalClock } from "@/components/room/LocalTime";
+import { BIAS_ICON, BIAS_STYLE, assetName, pick, priceFmt, type ProAsset, type ProTf } from "@/lib/market-assets";
+import {
+  adxLevel,
+  alignment,
+  dayRangeUsed,
+  nearestLevels,
+  pipSize,
+  rsiZone,
+  trendOf,
+  weekPosition,
+  whereVsYesterday,
+  type Trend,
+} from "@/lib/market-tech";
+import { CandleChart, type Level } from "@/components/account/tools/CandleChart";
+
+export type RobotOnAsset = {
+  active: boolean;
+  setup: string | null; // resumo da configuração do par ("RSI 15/85 · período 7 · M1")
+  today: number;
+  todayOps: number;
+  todayWins: number;
+  week: number;
+  weekOps: number;
+  positions: { side: number; lots: number; profit: number; openPrice: number }[];
+};
+export type ProAccount = { login: string; currency: string; href: string; robot: Record<string, RobotOnAsset> } | null;
+
+const TFS: ProTf[] = ["M15", "H1", "H4", "D1"];
+const TREND_STYLE: Record<Trend, string> = {
+  up: "text-brand-accent",
+  down: "text-red-300",
+  mixed: "text-amber-200",
+  na: "text-brand-ink-dim",
+};
+const TREND_ICON: Record<Trend, string> = { up: "▲", down: "▼", mixed: "⇅", na: "·" };
+
+// Mesa Pro → Mercado: lista de ativos + o ativo escolhido com gráfico, painel técnico, leitura da IA, histórico das leituras,
+// última notícia e o que o robô da conta escolhida está fazendo nele. Atualiza sozinho a cada 2 min (o robô manda a cada 15).
+export function MarketPro({ assets, account, now }: { assets: ProAsset[]; account: ProAccount; now: number }) {
+  const t = useTranslations("Portal.tools");
+  const tm = useTranslations("Tools.market");
+  const locale = useLocale();
+  const router = useRouter();
+  const robot = useMemo(() => account?.robot ?? {}, [account]);
+
+  // Ordem: ativos ligados no robô da conta primeiro, depois o resto na ordem do site.
+  const list = useMemo(() => {
+    const on = assets.filter((a) => robot[a.symbol]?.active);
+    return [...on, ...assets.filter((a) => !robot[a.symbol]?.active)];
+  }, [assets, robot]);
+  const [sel, setSel] = useState<string>(() => list[0]?.symbol ?? "");
+  const [tf, setTf] = useState<ProTf>("H1");
+
+  // #XAUUSD no endereço abre direto o ativo (links da Sala de Operações e das Cotações).
+  useEffect(() => {
+    const h = window.location.hash.slice(1).toUpperCase();
+    if (h && assets.some((a) => a.symbol === h)) setTimeout(() => setSel(h), 0);
+  }, [assets]);
+  useEffect(() => {
+    const id = setInterval(() => !document.hidden && router.refresh(), 120_000);
+    return () => clearInterval(id);
+  }, [router]);
+
+  const a = list.find((x) => x.symbol === sel) ?? list[0];
+  const pct = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "always" });
+  const nf1 = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const money = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "always" });
+
+  if (!a) return <p className="rounded-2xl border border-brand-hairline p-5 text-sm text-brand-ink-dim">{tm("empty")}</p>;
+
+  const fmt = priceFmt(locale, a.digits);
+  const b = a.bias;
+  const pip = pipSize(a);
+  // distância em pips (forex) ou em preço (ouro, índices, cripto)
+  const dist = (v: number) => {
+    const d = Math.abs(v - a.price);
+    return pip ? `${nf1.format(d / pip)} pips` : fmt.format(d);
+  };
+  const atrText = (v: number | null) => (v == null ? "—" : pip ? `${nf1.format(v / pip)} pips` : fmt.format(v));
+  const r = robot[a.symbol];
+  const ccy = account?.currency ?? "USD";
+
+  const levels: Level[] = [
+    ...(b?.resistances ?? []).map((v) => ({ v, kind: "res" as const, label: t("lvRes") })),
+    ...(b?.supports ?? []).map((v) => ({ v, kind: "sup" as const, label: t("lvSup") })),
+    ...(b && b.invalidation > 0 && (b.kind === "buy" || b.kind === "sell") ? [{ v: b.invalidation, kind: "inv" as const, label: t("lvInv") }] : []),
+    ...(a.ind.pdh != null ? [{ v: a.ind.pdh, kind: "pdh" as const, label: t("lvPdh") }] : []),
+    ...(a.ind.pdl != null ? [{ v: a.ind.pdl, kind: "pdl" as const, label: t("lvPdl") }] : []),
+  ];
+
+  const trends: { tf: string; trend: Trend; rsi: number | null }[] = [
+    { tf: "D1", trend: trendOf(a.price, a.ind.ema50d1, a.ind.ema200d1), rsi: a.ind.rsid1 },
+    { tf: "H4", trend: trendOf(a.price, a.ind.ema50h4, a.ind.ema200h4), rsi: a.ind.rsih4 },
+    { tf: "H1", trend: trendOf(a.price, a.ind.ema50h1, a.ind.ema200h1), rsi: a.ind.rsih1 },
+  ];
+  const al = alignment(a);
+  const used = dayRangeUsed(a);
+  const where = whereVsYesterday(a);
+  const wk = weekPosition(a);
+  const near = nearestLevels(a);
+  const adx = adxLevel(a.ind.adxh4);
+  const card = "rounded-2xl border border-brand-hairline bg-brand-surface/90 p-5";
+  const h2 = "mb-4 text-xs font-semibold uppercase tracking-wide text-brand-accent";
+
+  return (
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+      {/* ===== LISTA DE ATIVOS ===== */}
+      <aside className="min-w-0">
+        <div className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist" aria-label={t("watchlist")}>
+          {list.map((x) => {
+            const on = x.symbol === a.symbol;
+            const up = (x.change ?? 0) >= 0;
+            const rr = robot[x.symbol];
+            return (
+              <button
+                key={x.symbol}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => {
+                  setSel(x.symbol);
+                  history.replaceState(null, "", `#${x.symbol}`);
+                }}
+                className={`flex min-w-44 shrink-0 items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors lg:min-w-0 ${
+                  on ? "border-brand-accent/60 bg-brand-accent/10" : "border-brand-hairline bg-brand-surface/70 hover:border-brand-accent/30"
+                }`}
+              >
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5">
+                    <span className="truncate text-sm font-bold text-brand-ink">{assetName(x.symbol, locale)}</span>
+                    {rr?.active && <span className="rounded bg-brand-accent/15 px-1 text-[9px] font-bold uppercase text-brand-accent">{t("robotTag")}</span>}
+                    {!!rr?.positions.length && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" title={t("openNow")} />}
+                  </span>
+                  <span className="block font-mono text-[11px] tabular-nums text-brand-ink-dim">{priceFmt(locale, x.digits).format(x.price)}</span>
+                </span>
+                <span className="text-right">
+                  {x.bias && <span className={`block text-xs font-bold ${BIAS_STYLE[x.bias.kind].split(" ").find((c) => c.startsWith("text-"))}`}>{BIAS_ICON[x.bias.kind]}</span>}
+                  {x.change != null && <span className={`block font-mono text-[11px] font-semibold ${up ? "text-brand-accent" : "text-red-300"}`}>{pct.format(x.change)}%</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
+      {/* ===== ATIVO ESCOLHIDO ===== */}
+      <div className="flex min-w-0 flex-col gap-5">
+        <section className={`${card} flex flex-wrap items-center justify-between gap-4`}>
+          <div className="min-w-0">
+            <h2 className="font-display text-2xl font-extrabold text-chrome">{assetName(a.symbol, locale)}</h2>
+            <p className="font-mono text-xs text-brand-ink-dim">
+              {a.pair} · {tm.rich("updated", { time: () => <LocalClock iso={a.updatedAt} now={now} /> })}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {b && (
+              <span className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-display text-sm font-extrabold uppercase tracking-wide ${BIAS_STYLE[b.kind]}`}>
+                <span aria-hidden>{BIAS_ICON[b.kind]}</span>
+                {tm(`bias.${b.kind}`)} · {b.confidence}%
+              </span>
+            )}
+            <div className="text-right">
+              <p className="font-mono text-2xl font-bold tabular-nums text-brand-ink">{fmt.format(a.price)}</p>
+              {a.change != null && (
+                <p className={`font-mono text-sm font-semibold ${a.change >= 0 ? "text-brand-accent" : "text-red-300"}`}>
+                  {pct.format(a.change)}% {t("today")}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* gráfico */}
+        <section className={card}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-accent">{t("chart")}</h3>
+            <div role="tablist" className="flex gap-1 rounded-full border border-brand-hairline p-1">
+              {TFS.map((x) => (
+                <button
+                  key={x}
+                  type="button"
+                  role="tab"
+                  aria-selected={tf === x}
+                  onClick={() => setTf(x)}
+                  className={`rounded-full px-3 py-1 font-mono text-xs font-bold ${tf === x ? "bg-brand-accent text-brand-bg" : "text-brand-ink-dim hover:text-brand-ink"}`}
+                >
+                  {x}
+                </button>
+              ))}
+            </div>
+          </div>
+          <CandleChart
+            key={`${a.symbol}-${tf}`}
+            bars={a.bars[tf]}
+            digits={a.digits}
+            price={a.price}
+            levels={levels}
+            emaLabel={t("ema20")}
+            ohlcLabels={[t("o"), t("h"), t("l"), t("c")]}
+          />
+          <p className="mt-2 text-[11px] text-brand-ink-dim">{t("chartNote", { n: a.bars[tf].length, tf })}</p>
+        </section>
+
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          {/* painel técnico */}
+          <section className={card}>
+            <h3 className={h2}>{t("techTitle")}</h3>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+                  <th className="pb-2 font-semibold">{t("tf")}</th>
+                  <th className="pb-2 font-semibold">{t("trend")}</th>
+                  <th className="pb-2 text-right font-semibold">RSI 14</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trends.map((x) => {
+                  const z = rsiZone(x.rsi);
+                  return (
+                    <tr key={x.tf} className="border-t border-brand-hairline/60">
+                      <td className="py-2 font-mono font-bold text-brand-ink">{x.tf}</td>
+                      <td className={`py-2 font-semibold ${TREND_STYLE[x.trend]}`}>
+                        <span aria-hidden>{TREND_ICON[x.trend]}</span> {t(`trends.${x.trend}`)}
+                      </td>
+                      <td className="py-2 text-right">
+                        <span className="font-mono tabular-nums text-brand-ink">{x.rsi == null ? "—" : nf1.format(x.rsi)}</span>
+                        {z !== "na" && <span className={`ml-2 text-[11px] ${z === "overbought" || z === "oversold" ? "font-bold text-amber-200" : "text-brand-ink-dim"}`}>{t(`rsi.${z}`)}</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <dl className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+              <Stat label={t("alignTitle")} value={al.known ? t("align", { up: al.up, down: al.down, n: al.known }) : "—"} />
+              <Stat label={t("adxTitle")} value={a.ind.adxh4 == null ? "—" : `${nf1.format(a.ind.adxh4)} · ${t(`adx.${adx}`)}`} />
+              <Stat label={t("atrD1")} value={atrText(a.ind.atrd1)} />
+              <Stat label={t("atrH1")} value={atrText(a.ind.atrh1)} />
+              <Stat
+                label={t("dayUsed")}
+                value={used ? `${nf1.format(used.pct)}%` : "—"}
+                hint={used ? t(used.pct >= 100 ? "dayStretched" : used.pct >= 70 ? "dayLate" : "dayRoom") : undefined}
+                tone={used && used.pct >= 100 ? "warn" : undefined}
+              />
+              <Stat label={t("vsYesterday")} value={where === "na" ? "—" : t(`where.${where}`)} />
+              <Stat label={t("weekPos")} value={wk == null ? "—" : `${nf1.format(wk)}%`} hint={wk == null ? undefined : t("weekPosHint")} />
+              <Stat label={t("rangeLevels")} value={a.ind.pwh != null && a.ind.pwl != null ? `${fmt.format(a.ind.pwl)} – ${fmt.format(a.ind.pwh)}` : "—"} />
+            </dl>
+            <p className="mt-4 text-[11px] leading-relaxed text-brand-ink-dim">{t("techNote")}</p>
+          </section>
+
+          {/* leitura da IA */}
+          <section className={card}>
+            <h3 className={h2}>{t("aiTitle")}</h3>
+            {b ? (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  {b.regime && ["trend_up", "trend_down", "range", "volatile"].includes(b.regime) && (
+                    <span className="rounded-full border border-brand-hairline px-2.5 py-1 text-[11px] font-semibold text-brand-ink-dim">{tm(`regime.${b.regime}`)}</span>
+                  )}
+                  <span className="ml-auto flex items-center gap-2 text-[11px] text-brand-ink-dim">
+                    {tm("confidence")}
+                    <span className="relative h-1.5 w-20 overflow-hidden rounded-full bg-brand-bg" aria-hidden>
+                      <span className="absolute inset-y-0 left-0 rounded-full bg-brand-accent" style={{ width: `${Math.min(100, Math.max(0, b.confidence))}%` }} />
+                    </span>
+                    <span className="font-mono font-semibold text-brand-ink">{b.confidence}%</span>
+                  </span>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-brand-ink">{pick(b.text, locale) ?? b.text.pt}</p>
+                <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-xl bg-brand-bg/50 p-3">
+                    <dt className="font-semibold uppercase tracking-wide text-red-300">{tm("resistances")}</dt>
+                    <dd className="mt-1 space-y-0.5 font-mono tabular-nums text-brand-ink">
+                      {b.resistances.length ? b.resistances.map((v) => <span key={v} className="block">{fmt.format(v)} <span className="text-brand-ink-dim">({dist(v)})</span></span>) : "—"}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl bg-brand-bg/50 p-3">
+                    <dt className="font-semibold uppercase tracking-wide text-brand-accent">{tm("supports")}</dt>
+                    <dd className="mt-1 space-y-0.5 font-mono tabular-nums text-brand-ink">
+                      {b.supports.length ? b.supports.map((v) => <span key={v} className="block">{fmt.format(v)} <span className="text-brand-ink-dim">({dist(v)})</span></span>) : "—"}
+                    </dd>
+                  </div>
+                </dl>
+                {(near.support != null || near.resistance != null) && (
+                  <p className="mt-3 text-xs text-brand-ink-dim">
+                    {t("nearest", {
+                      sup: near.support != null ? `${fmt.format(near.support)} (${dist(near.support)})` : "—",
+                      res: near.resistance != null ? `${fmt.format(near.resistance)} (${dist(near.resistance)})` : "—",
+                    })}
+                  </p>
+                )}
+                {b.invalidation > 0 && (b.kind === "buy" || b.kind === "sell") && (
+                  <p className="mt-2 text-xs text-amber-200">{tm(b.kind === "buy" ? "invalidBuy" : "invalidSell", { price: fmt.format(b.invalidation) })}</p>
+                )}
+                <p className="mt-3 text-[11px] text-brand-ink-dim">{tm.rich("readAt", { time: () => <LocalClock iso={b.at} now={now} /> })}</p>
+              </>
+            ) : (
+              <p className="text-sm text-brand-ink-dim">{tm("noBias")}</p>
+            )}
+          </section>
+
+          {/* o robô neste ativo */}
+          <section className={card}>
+            <h3 className={h2}>{t("robotTitle")}</h3>
+            {!account ? (
+              <p className="text-sm text-brand-ink-dim">{t("noAccount")}</p>
+            ) : (
+              <>
+                <p className={`text-sm font-semibold ${r?.active ? "text-brand-accent" : "text-brand-ink-dim"}`}>
+                  {r?.active ? t("robotOn", { login: account.login }) : t("robotOff", { login: account.login })}
+                </p>
+                {r?.setup && <p className="mt-1 font-mono text-xs text-brand-ink-dim">{r.setup}</p>}
+                <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
+                  <Stat label={t("resToday")} value={r ? `${money.format(r.today)} ${ccy}` : "—"} hint={r ? t("ops", { n: r.todayOps, w: r.todayWins }) : undefined} tone={r && r.today < 0 ? "bad" : r && r.today > 0 ? "good" : undefined} />
+                  <Stat label={t("res7d")} value={r ? `${money.format(r.week)} ${ccy}` : "—"} hint={r ? t("opsOnly", { n: r.weekOps }) : undefined} tone={r && r.week < 0 ? "bad" : r && r.week > 0 ? "good" : undefined} />
+                </dl>
+                <h4 className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{t("openNow")}</h4>
+                {r?.positions.length ? (
+                  <ul className="mt-2 space-y-1.5 text-sm">
+                    {r.positions.map((p, i) => (
+                      <li key={i} className="flex items-center justify-between gap-2 rounded-lg bg-brand-bg/50 px-3 py-2">
+                        <span className={`font-bold ${p.side === 0 ? "text-brand-accent" : "text-red-300"}`}>
+                          {t(p.side === 0 ? "buy" : "sell")} {p.lots.toFixed(2)}
+                        </span>
+                        <span className="font-mono text-xs text-brand-ink-dim">{fmt.format(p.openPrice)}</span>
+                        <span className={`font-mono font-semibold tabular-nums ${p.profit >= 0 ? "text-brand-accent" : "text-red-300"}`}>
+                          {money.format(p.profit)} {ccy}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-1 text-sm text-brand-ink-dim">{t("noOpen")}</p>
+                )}
+                <NextLink href={account.href} className="mt-4 inline-block text-sm font-semibold text-brand-accent hover:underline">
+                  {t("adjust")} →
+                </NextLink>
+              </>
+            )}
+          </section>
+
+          {/* histórico das leituras + notícia */}
+          <section className={card}>
+            <h3 className={h2}>{t("historyTitle")}</h3>
+            {a.history.length ? (
+              <ol className="flex flex-wrap gap-1.5">
+                {[...a.history].reverse().map((h) => (
+                  <li
+                    key={h.at}
+                    title={`${tm(`bias.${h.kind}`)} · ${h.confidence}%`}
+                    className={`flex flex-col items-center rounded-lg border px-2 py-1 ${BIAS_STYLE[h.kind]}`}
+                  >
+                    <span className="text-xs font-bold" aria-hidden>{BIAS_ICON[h.kind]}</span>
+                    <span className="font-mono text-[10px] text-brand-ink-dim"><LocalClock iso={h.at} now={now} /></span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-brand-ink-dim">—</p>
+            )}
+            <p className="mt-2 text-[11px] text-brand-ink-dim">{t("historyNote")}</p>
+            <h4 className="mt-5 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{t("newsTitle")}</h4>
+            {a.news ? (
+              <>
+                <p className="mt-2 text-sm leading-relaxed text-brand-ink">{pick(a.news.text, locale) ?? a.news.text.pt}</p>
+                <p className="mt-1 text-[11px] text-brand-ink-dim"><LocalClock iso={a.news.at} now={now} /></p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm text-brand-ink-dim">{t("noNews")}</p>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "good" | "bad" | "warn" }) {
+  const c = tone === "good" ? "text-brand-accent" : tone === "bad" ? "text-red-300" : tone === "warn" ? "text-amber-200" : "text-brand-ink";
+  return (
+    <div className="rounded-xl bg-brand-bg/50 px-3 py-2.5">
+      <dt className="text-[11px] text-brand-ink-dim">{label}</dt>
+      <dd className={`mt-0.5 font-mono text-sm font-semibold tabular-nums ${c}`}>{value}</dd>
+      {hint && <dd className="mt-0.5 text-[11px] leading-snug text-brand-ink-dim">{hint}</dd>}
+    </div>
+  );
+}

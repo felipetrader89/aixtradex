@@ -264,6 +264,7 @@ export async function saveRobotConfig(product: string, login: string, raw: Confi
     admin: isAdmin,
   };
   const first = pairs[symbols[0]];
+  const at = new Date();
   // Colunas antigas continuam preenchidas (resumo; o robô v6.7 lê só esses campos).
   const values = {
     symbols,
@@ -279,7 +280,7 @@ export async function saveRobotConfig(product: string, login: string, raw: Confi
     endHour: input.endHour,
     params,
     updatedBy,
-    updatedAt: new Date(),
+    updatedAt: at,
   };
   await db()
     .insert(schema.robotSettings)
@@ -287,6 +288,17 @@ export async function saveRobotConfig(product: string, login: string, raw: Confi
     .onConflictDoUpdate({ target: [schema.robotSettings.product, schema.robotSettings.login], set: values });
   // v7: cada configuração salva fica no histórico (a Ai X Intelligence liga cada operação aos ajustes que ela usou).
   await recordConfigHistory(product, login, params);
+  return at;
+}
+
+// 2026-11-30: versão da configuração salva (hora da última gravação). O formulário manda a versão que carregou; se a do banco
+// for outra, alguém salvou depois (outra aba, outro aparelho, o admin) e o salvamento é recusado em vez de apagar a mais nova.
+export async function robotConfigVersion(product: string, login: string): Promise<string | null> {
+  const [row] = await db()
+    .select({ at: schema.robotSettings.updatedAt })
+    .from(schema.robotSettings)
+    .where(and(eq(schema.robotSettings.product, product), eq(schema.robotSettings.login, login)));
+  return row ? row.at.toISOString() : null;
 }
 
 const n = (v: number) => String(Math.round(v * 100) / 100);

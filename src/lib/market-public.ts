@@ -19,14 +19,14 @@ async function cached<T>(key: string, fn: () => Promise<T>): Promise<T> {
   return value;
 }
 
-const num = (head: string, key: string) => {
+export const num = (head: string, key: string) => {
   const m = new RegExp(`[;#]${key}=([-0-9.]+)`).exec(head);
   const v = m ? Number(m[1]) : NaN;
   return Number.isFinite(v) ? v : null;
 };
 
 // "H1 o,h,l,c o,h,l,c ..." → velas (da mais antiga pra mais nova)
-function bars(text: string, tf: string) {
+export function bars(text: string, tf: string) {
   const line = text.split("\n").find((l) => l.startsWith(`${tf} `));
   if (!line) return [];
   return line
@@ -38,7 +38,7 @@ function bars(text: string, tf: string) {
     .map(([o, h, l, c]) => ({ o, h, l, c }));
 }
 
-const okNews = (s: unknown): s is string => typeof s === "string" && s.length > 3 && !/BUSCA_FALHOU|não consegui|limite de uso|busca .*falhou/i.test(s);
+export const okNews = (s: unknown): s is string => typeof s === "string" && s.length > 3 && !/BUSCA_FALHOU|não consegui|limite de uso|busca .*falhou/i.test(s);
 
 export function publicMarket(): Promise<MarketAsset[]> {
   return cached("market", async () => {

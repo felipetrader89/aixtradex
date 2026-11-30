@@ -73,6 +73,7 @@ export default async function RobotSettingsPage({ params }: Props) {
         allowCustom={user.isAdmin}
         strategies={strategies}
         v794={user.isAdmin || robotAtLeast(stat?.eaVersion, [7, 9, 4])}
+        version={updatedAt ? updatedAt.toISOString() : null}
         broker={
           broker
             ? {

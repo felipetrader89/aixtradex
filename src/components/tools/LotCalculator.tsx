@@ -32,13 +32,14 @@ const inputClass =
   "w-full rounded-xl border border-brand-hairline bg-brand-bg px-3.5 py-2.5 text-base text-brand-ink outline-none transition-colors placeholder:text-brand-ink-dim/60 focus:border-brand-accent focus-visible:outline-2 focus-visible:outline-brand-accent";
 const labelClass = "mb-1.5 block text-sm font-medium text-brand-ink";
 
-export function LotCalculator() {
+// initialBalance: no painel do cliente já vem o saldo da conta escolhida.
+export function LotCalculator({ initialBalance }: { initialBalance?: number } = {}) {
   const t = useTranslations("Tools.calculator");
   const locale = useLocale();
   const id = useId();
   const { quotes } = useQuotes();
 
-  const [balance, setBalance] = useState("1000");
+  const [balance, setBalance] = useState(initialBalance && initialBalance > 0 ? String(Math.round(initialBalance * 100) / 100) : "1000");
   const [riskPct, setRiskPct] = useState("1");
   const [symbol, setSymbol] = useState("XAUUSD");
   const [mode, setMode] = useState<"pips" | "price">("pips");
