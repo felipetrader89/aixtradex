@@ -317,33 +317,38 @@ export function PanelShell({
 
   const side = position !== "top";
   const wide = useWide();
+  const burger = (
+    <button
+      type="button"
+      onClick={() => setDrawer(true)}
+      aria-label={mobileLabels.open}
+      aria-expanded={drawer}
+      className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-hairline bg-brand-surface/80 text-brand-ink transition hover:border-brand-accent hover:text-brand-accent"
+    >
+      <PanelIconSvg name="menu" className="h-6 w-6" />
+      {items.some((i) => i.count) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400" />}
+    </button>
+  );
   return (
     <div className="min-h-screen">
       <div className="panel-bg" aria-hidden />
       {/* Celular/tablet: todos os itens do menu à vista, numa grade de ícones (antes rolava de lado e escondia metade). */}
       <header className={`z-50 border-b border-brand-hairline bg-brand-bg/95 px-4 pt-3 backdrop-blur lg:hidden ${mobile === "drawer" ? "sticky top-0" : "relative"}`}>
+        {/* 2026-11-30: a logo fica sozinha no canto esquerdo (tamanho normal); o ☰ vai pra direita, ao lado do cartão da conta */}
         <div className="mb-2 flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            {mobile === "drawer" && (
-              <button
-                type="button"
-                onClick={() => setDrawer(true)}
-                aria-label={mobileLabels.open}
-                aria-expanded={drawer}
-                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-hairline text-brand-ink transition hover:border-brand-accent hover:text-brand-accent"
-              >
-                <PanelIconSvg name="menu" className="h-5 w-5" />
-                {items.some((i) => i.count) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400" />}
-              </button>
-            )}
-            {brand}
-          </div>
+          {brand}
           <div className="flex items-center gap-3">
             {!wide && actions}
             {topRight}
+            {mobile === "drawer" && !account && burger}
           </div>
         </div>
-        {account && <div className="mb-2">{account}</div>}
+        {account && (
+          <div className="mb-2 flex items-center gap-2">
+            <div className="min-w-0 flex-1">{account}</div>
+            {mobile === "drawer" && burger}
+          </div>
+        )}
         {mobile === "grid" && (
           <nav className="grid grid-cols-3 gap-1.5 pb-2 sm:grid-cols-5">
             {items.map((item) => (
@@ -369,17 +374,15 @@ export function PanelShell({
       {drawer && !wide && (
         <div className="panel-drawer fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-brand-bg/97 px-4 pb-6 pt-3 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setDrawer(false)}
-                aria-label={mobileLabels.close}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-accent/50 text-brand-accent"
-              >
-                <PanelIconSvg name="close" className="h-5 w-5" />
-              </button>
-              {brand}
-            </div>
+            {brand}
+            <button
+              type="button"
+              onClick={() => setDrawer(false)}
+              aria-label={mobileLabels.close}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-accent/50 text-brand-accent"
+            >
+              <PanelIconSvg name="close" className="h-6 w-6" />
+            </button>
           </div>
           <nav className="grid grid-cols-2 gap-2" onClick={() => setDrawer(false)}>
             {items.map((item, i) => {
