@@ -208,7 +208,10 @@ export function publicShowcase(): Promise<Showcase | null> {
     const { dailyResultsFor, brokerToday } = await import("@/lib/consistency");
     const { getSetting } = await import("@/lib/config");
     const chosen = ((await getSetting("showcase").catch(() => null)) as { login?: string } | null)?.login;
+    // 2026-11-30: só aparece com a conta escolhida pelo admin (chave "showcase"). A escolha automática (a que mais operou)
+    // pegou uma conta de teste no vermelho; a vitrine é decisão do Alesson.
     let login = chosen ?? null;
+    if (!login) return null;
     if (!login) {
       const [top] = await db()
         .select({ login: schema.robotTrades.login, n: sql<number>`count(*)::int` })
