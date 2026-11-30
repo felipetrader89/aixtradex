@@ -2085,7 +2085,8 @@
       "nfNote": "The robot downloads the calendar on its own and pauses at these times. Use the calendar below to see what's coming.",
       "minutes": "{n} min",
       "allAssets": "All",
-      "newsNote": "News found by the senior AI trader in the searches it runs before each reading, over the last 7 days."
+      "newsNote": "News found by the senior AI trader in the searches it runs before each reading, over the last 7 days.",
+      "nextDay": "+1 day"
     }
   },
   "Claim": {
@@ -2679,6 +2680,11 @@
       "intro": "The data and decisions that move gold and currencies, in your time zone.",
       "tip": "Ai X PULSE RS has a news filter: it pauses entries before and after high-impact events.",
       "source": "Calendar provided by TradingView."
+    },
+    "pro": {
+      "title": "Full version in the Pro Desk, for clients",
+      "body": "Candlestick chart with the AI levels, technical panel (trend on 3 timeframes, RSI, ADX, how far the day has moved), your robot on each asset, calculators with your balance and the news history.",
+      "button": "Open the Pro Desk"
     }
   },
   "Founder": {

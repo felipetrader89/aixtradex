@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { priceFmt, type Bar } from "@/lib/market-assets";
 import { emaSeries } from "@/lib/market-tech";
@@ -12,9 +12,8 @@ import { emaSeries } from "@/lib/market-tech";
 export type LevelKind = "res" | "sup" | "inv" | "pdh" | "pdl";
 export type Level = { v: number; kind: LevelKind; label: string };
 
-const W = 820;
-const H = 360;
-const PAD_R = 74; // coluna dos preços
+// O gráfico mede a largura da tela (1 unidade = 1 px): a letra fica do mesmo tamanho no celular e no computador.
+// Nomes dos níveis e preço atual ficam na coluna da direita (fora das velas), empurrados pra não encavalar.
 const PAD_T = 12;
 const PAD_B = 14;
 const UP = "var(--color-brand-accent)";
@@ -32,7 +31,20 @@ export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels 
   const locale = useLocale();
   const fmt = priceFmt(locale, digits);
   const svgRef = useRef<SVGSVGElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<number | null>(null);
+  const [W, setW] = useState(820);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(Math.max(280, Math.round(el.clientWidth))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const small = W < 560;
+  const H = small ? 300 : 380;
+  const PAD_R = small ? 118 : 168; // coluna dos preços e dos níveis
+  const FS = small ? 10 : 11;
 
   const g = useMemo(() => {
     const list = bars.length ? bars.map((b, i) => (i === bars.length - 1 ? { ...b, c: price, h: Math.max(b.h, price), l: Math.min(b.l, price) } : b)) : [];
@@ -48,25 +60,26 @@ export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels 
     const slot = plotW / list.length;
     const y = (v: number) => PAD_T + ((hi - v) / (hi - lo)) * (H - PAD_T - PAD_B);
     const ema = emaSeries(list, 20);
-    const ticks = Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * (i + 0.5)) / 5);
-    // rótulos dos níveis sem encavalar: ordena de cima pra baixo e empurra 13 px
-    let last = -Infinity;
-    const tags = [...shown]
-      .sort((a, b) => b.v - a.v)
-      .map((l) => {
-        const yy = Math.max(y(l.v), last + 13);
-        last = yy;
-        return { ...l, y: y(l.v), ty: yy };
-      });
+    // rótulos (níveis + preço atual) sem encavalar: de cima pra baixo, cada um pelo menos 15 px abaixo do anterior
+    const sorted = [...shown.map((l) => ({ ...l, price: false })), { v: price, kind: "pdh" as LevelKind, label: "", price: true }].sort((a, b) => b.v - a.v);
+    const tags: ((typeof sorted)[number] & { y: number; ty: number })[] = [];
+    for (const l of sorted) {
+      const prevTy = tags.length ? tags[tags.length - 1].ty : -Infinity;
+      tags.push({ ...l, y: y(l.v), ty: Math.max(y(l.v), prevTy + 15) });
+    }
+    const last = tags.length ? tags[tags.length - 1].ty : 0;
+    // se passou do fundo, sobe tudo o que for preciso
+    const over = last - (H - PAD_B - 4);
+    if (over > 0) for (const t of tags) t.ty = Math.max(PAD_T + 6, t.ty - over);
+    const ticks = Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * (i + 0.5)) / 5).filter((v) => tags.every((t) => Math.abs(t.ty - y(v)) > 14));
     return { list, slot, y, ema, ticks, tags, plotW };
-  }, [bars, levels, price]);
+  }, [bars, levels, price, W, H, PAD_R]);
 
-  if (!g) return <div className="flex h-60 items-center justify-center text-sm text-brand-ink-dim">—</div>;
+  if (!g) return <div ref={boxRef} className="flex h-60 items-center justify-center text-sm text-brand-ink-dim">—</div>;
 
   const bw = Math.max(1.5, Math.min(10, g.slot * 0.62));
   const emaPts = g.ema.flatMap((v, i) => (v == null ? [] : [`${(i * g.slot + g.slot / 2).toFixed(1)},${g.y(v).toFixed(1)}`])).join(" ");
   const hb = hover != null ? g.list[hover] : null;
-  const priceY = g.y(price);
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const r = svgRef.current?.getBoundingClientRect();
@@ -77,7 +90,7 @@ export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels 
   };
 
   return (
-    <div className="relative">
+    <div ref={boxRef} className="relative">
       <div className="pointer-events-none absolute left-2 top-1 z-10 flex flex-wrap gap-x-3 font-mono text-[11px] tabular-nums text-brand-ink-dim">
         {hb ? (
           ohlcLabels.map((lab, i) => (
@@ -94,7 +107,9 @@ export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels 
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full touch-pan-y select-none"
+        width={W}
+        height={H}
+        className="block max-w-full touch-pan-y select-none"
         role="img"
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
@@ -103,13 +118,13 @@ export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels 
         {g.ticks.map((v) => (
           <g key={v}>
             <line x1={0} x2={g.plotW} y1={g.y(v)} y2={g.y(v)} stroke="currentColor" className="text-brand-hairline" strokeWidth={1} />
-            <text x={W - 4} y={g.y(v) + 4} textAnchor="end" className="fill-brand-ink-dim font-mono" fontSize={11}>
+            <text x={W - 4} y={g.y(v) + 4} textAnchor="end" className="fill-brand-ink-dim font-mono" fontSize={FS}>
               {fmt.format(v)}
             </text>
           </g>
         ))}
         {/* níveis */}
-        {g.tags.map((l) => (
+        {g.tags.filter((l) => !l.price).map((l) => (
           <line
             key={`${l.kind}-${l.v}`}
             x1={0}
@@ -136,30 +151,26 @@ export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels 
           );
         })}
         {emaPts && <polyline points={emaPts} fill="none" stroke="#38bdf8" strokeWidth={1.6} strokeLinejoin="round" opacity={0.9} />}
-        {/* preço atual */}
-        <line x1={0} x2={g.plotW} y1={priceY} y2={priceY} stroke="currentColor" className="text-brand-ink" strokeWidth={0.8} strokeDasharray="1 3" />
-        <rect x={g.plotW + 2} y={priceY - 9} width={PAD_R - 4} height={18} rx={4} className="fill-brand-ink" />
-        <text x={W - 6} y={priceY + 4} textAnchor="end" className="fill-brand-bg font-mono font-bold" fontSize={11}>
-          {fmt.format(price)}
-        </text>
-        {/* nomes dos níveis (dentro do gráfico, à direita) */}
-        {g.tags.map((l) => (
-          <text
-            key={`t-${l.kind}-${l.v}`}
-            x={g.plotW - 6}
-            y={l.ty - 3}
-            textAnchor="end"
-            fontSize={10.5}
-            fontWeight={600}
-            fill={LEVEL_COLOR[l.kind]}
-            className="font-mono"
-            paintOrder="stroke"
-            stroke="var(--color-brand-bg)"
-            strokeWidth={3}
-          >
-            {l.label} {fmt.format(l.v)}
-          </text>
-        ))}
+        {/* linha do preço atual */}
+        <line x1={0} x2={g.plotW} y1={g.y(price)} y2={g.y(price)} stroke="currentColor" className="text-brand-ink" strokeWidth={0.8} strokeDasharray="1 3" />
+        {/* coluna da direita: cada nível com um traço ligando a linha ao nome (quando o nome foi empurrado) */}
+        {g.tags.map((l) =>
+          l.price ? (
+            <g key="price">
+              <rect x={g.plotW + 4} y={l.ty - 9} width={PAD_R - 6} height={18} rx={4} className="fill-brand-ink" />
+              <text x={g.plotW + 10} y={l.ty + 4} className="fill-brand-bg font-mono font-bold" fontSize={FS}>
+                {fmt.format(price)}
+              </text>
+            </g>
+          ) : (
+            <g key={`t-${l.kind}-${l.v}`}>
+              {Math.abs(l.ty - l.y) > 1 && <line x1={g.plotW} y1={l.y} x2={g.plotW + 4} y2={l.ty} stroke={LEVEL_COLOR[l.kind]} strokeWidth={1} />}
+              <text x={g.plotW + 6} y={l.ty + 4} fontSize={FS} fontWeight={600} fill={LEVEL_COLOR[l.kind]} className="font-mono">
+                {small ? fmt.format(l.v) : `${l.label} ${fmt.format(l.v)}`}
+              </text>
+            </g>
+          )
+        )}
         {/* mira */}
         {hb && hover != null && (
           <line x1={hover * g.slot + g.slot / 2} x2={hover * g.slot + g.slot / 2} y1={PAD_T} y2={H - PAD_B} stroke="currentColor" className="text-brand-ink-dim" strokeWidth={0.8} />

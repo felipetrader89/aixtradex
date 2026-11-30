@@ -5,6 +5,26 @@ import { useLocale, useTranslations } from "next-intl";
 import { LocalClock } from "@/components/room/LocalTime";
 import { assetName, pick, type MarketNews } from "@/lib/market-assets";
 
+// Texto da notícia da IA: **negrito** vira negrito de verdade e cada item com horário ("~13:30 UTC", "- ", "1.") começa numa linha.
+export function NewsText({ text, className = "" }: { text: string; className?: string }) {
+  const lines = text
+    .replace(/\s+-\s+(?=\*\*|~|\d{1,2}\/\d{1,2})/g, "\n")
+    .replace(/(?<!,)\s+(?=~\d{1,2}[:h]\d{2})/g, "\n")
+    .replace(/\s+(?=\d\.\s)/g, "\n")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  return (
+    <div className={`space-y-1.5 text-sm leading-relaxed text-brand-ink ${className}`}>
+      {lines.map((l, i) => (
+        <p key={i}>
+          {l.split(/\*\*(.+?)\*\*/g).map((part, j) => (j % 2 ? <b key={j} className="font-semibold text-chrome">{part}</b> : part.replace(/\*\*/g, "")))}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 // Mesa Pro → Notícias: linha do tempo (mais nova primeiro), com filtro por ativo.
 export function NewsFeed({ items, now }: { items: MarketNews[]; now: number }) {
   const t = useTranslations("Portal.tools");
@@ -39,7 +59,7 @@ export function NewsFeed({ items, now }: { items: MarketNews[]; now: number }) {
               <span className="rounded-md bg-brand-accent/10 px-2 py-0.5 font-bold text-brand-accent">{assetName(n.symbol, locale)}</span>
               <LocalClock iso={n.at} now={now} />
             </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-brand-ink">{pick(n.text, locale) ?? n.text.pt}</p>
+            <NewsText text={pick(n.text, locale) ?? n.text.pt} className="mt-1.5" />
           </li>
         ))}
       </ol>

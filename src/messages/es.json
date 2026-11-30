@@ -2085,7 +2085,8 @@
       "nfNote": "El robot descarga el calendario solo y hace pausa en esos horarios. Usa el calendario de abajo para saber lo que viene.",
       "minutes": "{n} min",
       "allAssets": "Todos",
-      "newsNote": "Noticias encontradas por el trader sénior IA en las búsquedas que hace antes de cada lectura, en los últimos 7 días."
+      "newsNote": "Noticias encontradas por el trader sénior IA en las búsquedas que hace antes de cada lectura, en los últimos 7 días.",
+      "nextDay": "+1 día"
     }
   },
   "Claim": {
@@ -2679,6 +2680,11 @@
       "intro": "Los datos y las decisiones que mueven el oro y las divisas, en tu horario.",
       "tip": "Ai X PULSE RS tiene filtro de noticias: pausa las entradas antes y después de los eventos de alto impacto.",
       "source": "Calendario proporcionado por TradingView."
+    },
+    "pro": {
+      "title": "Versión completa en la Mesa Pro, para clientes",
+      "body": "Gráfico de velas con los niveles de la IA, panel técnico (tendencia en 3 temporalidades, RSI, ADX, cuánto se ha movido el día), tu robot en cada activo, calculadoras con tu saldo y el historial de noticias.",
+      "button": "Abrir la Mesa Pro"
     }
   },
   "Founder": {

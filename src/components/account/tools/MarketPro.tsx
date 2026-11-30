@@ -19,6 +19,7 @@ import {
   type Trend,
 } from "@/lib/market-tech";
 import { CandleChart, type Level } from "@/components/account/tools/CandleChart";
+import { NewsText } from "@/components/account/tools/NewsFeed";
 
 export type RobotOnAsset = {
   active: boolean;
@@ -238,7 +239,7 @@ export function MarketPro({ assets, account, now }: { assets: ProAsset[]; accoun
                 })}
               </tbody>
             </table>
-            <dl className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+            <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
               <Stat label={t("alignTitle")} value={al.known ? t("align", { up: al.up, down: al.down, n: al.known }) : "—"} />
               <Stat label={t("adxTitle")} value={a.ind.adxh4 == null ? "—" : `${nf1.format(a.ind.adxh4)} · ${t(`adx.${adx}`)}`} />
               <Stat label={t("atrD1")} value={atrText(a.ind.atrd1)} />
@@ -369,7 +370,7 @@ export function MarketPro({ assets, account, now }: { assets: ProAsset[]; accoun
             <h4 className="mt-5 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{t("newsTitle")}</h4>
             {a.news ? (
               <>
-                <p className="mt-2 text-sm leading-relaxed text-brand-ink">{pick(a.news.text, locale) ?? a.news.text.pt}</p>
+                <NewsText text={pick(a.news.text, locale) ?? a.news.text.pt} className="mt-2" />
                 <p className="mt-1 text-[11px] text-brand-ink-dim"><LocalClock iso={a.news.at} now={now} /></p>
               </>
             ) : (

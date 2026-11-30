@@ -21,6 +21,7 @@ export function RobotSchedule({ startHour, endHour, days, gmt, login }: { startH
   }, []);
 
   const hm = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
+  const dm = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit" });
   // hora da corretora → instante UTC no dia de hoje da corretora
   const brokerNow = (now ?? 0) + gmt * 1000;
   const bDay = Math.floor(brokerNow / 86_400_000);
@@ -36,6 +37,7 @@ export function RobotSchedule({ startHour, endHour, days, gmt, login }: { startH
       <div className="flex flex-wrap items-center gap-4">
         <p className="font-mono text-2xl font-bold tabular-nums text-brand-ink">
           {now == null ? "—" : fullDay ? t("schedAllDay") : `${hm.format(at(startHour))} – ${hm.format(at(endHour))}`}
+          {now != null && !fullDay && dm.format(at(startHour)) !== dm.format(at(endHour)) && <sup className="ml-1 text-xs text-brand-ink-dim">{t("nextDay")}</sup>}
         </p>
         {now != null && (
           <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${inside ? "bg-brand-accent/15 text-brand-accent" : "bg-brand-surface-2 text-brand-ink-dim"}`}>
