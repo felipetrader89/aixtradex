@@ -10,6 +10,7 @@ import { PRODUCT } from "@/lib/plans";
 import { ROBOT_SYMBOLS, getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { enforcePolicy, policyPair } from "@/lib/robot-options";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
+import { listStrategies } from "@/app/actions/strategies";
 
 type Props = { params: Promise<{ locale: string; login: string }> };
 
@@ -27,7 +28,7 @@ export default async function RobotSettingsPage({ params }: Props) {
   const user = await canConfigure(login);
   if (!user) notFound();
   const [t, ti] = await Promise.all([getTranslations("Portal.robot"), getTranslations("Portal.intel")]);
-  const [config, policy, broker] = await Promise.all([getRobotConfig(PRODUCT.slug, login), getRobotPolicy(), getBrokerSymbols(PRODUCT.slug, login)]);
+  const [config, policy, broker, strategies] = await Promise.all([getRobotConfig(PRODUCT.slug, login), getRobotPolicy(), getBrokerSymbols(PRODUCT.slug, login), listStrategies()]);
   const { updatedAt, admin: savedByAdmin, ...values } = config;
   // Cliente sempre vê só o que o admin liberou (mesmo numa conta que um admin salvou); admin vê tudo.
   const formValues = user.isAdmin || !savedByAdmin ? values : enforcePolicy(values, policy);
@@ -50,6 +51,7 @@ export default async function RobotSettingsPage({ params }: Props) {
         policy={user.isAdmin ? null : policy}
         defaultPair={policyPair(policy)}
         allowCustom={user.isAdmin}
+        strategies={strategies}
         broker={
           broker
             ? {

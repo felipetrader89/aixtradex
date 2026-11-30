@@ -3,6 +3,8 @@
 import { useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { refreshBrokerSymbolsAction, saveRobotSettingsAction } from "@/app/actions/robot";
+import { StrategyPanel } from "@/components/portal/StrategyPanel";
+import type { StrategyItem } from "@/app/actions/strategies";
 import {
   ADX_LEVELS,
   MAX_POSITIONS,
@@ -432,6 +434,7 @@ export function RobotSettingsForm({
   defaultPair,
   allowCustom,
   broker,
+  strategies = [],
 }: {
   login: string;
   initial: RobotFormValues;
@@ -440,6 +443,7 @@ export function RobotSettingsForm({
   policy: RobotPolicy | null; // null = admin (vê e escolhe tudo)
   defaultPair: PairParams;
   allowCustom: boolean;
+  strategies?: StrategyItem[];
 }) {
   const t = useTranslations("Portal.robot");
   const locale = useLocale();
@@ -576,6 +580,18 @@ export function RobotSettingsForm({
 
   return (
     <div className="flex flex-col gap-5">
+      {/* ===== ESTRATÉGIAS SALVAS (2026-11-30) ===== */}
+      <StrategyPanel
+        login={login}
+        values={v}
+        initial={strategies}
+        onApplied={(nv) => {
+          const next = nv as RobotFormValues;
+          setV(next);
+          setSaved(JSON.stringify(next));
+          if (!next.symbols.includes(editing)) setEditing(next.symbols[0] ?? editing);
+        }}
+      />
       {/* ===== PARES ===== */}
       <section className={card}>
         <h2 className={h2}>{t("symbols")}</h2>

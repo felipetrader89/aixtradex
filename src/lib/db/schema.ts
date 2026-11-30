@@ -570,3 +570,22 @@ export const marketSnapshots = pgTable("market_snapshots", {
   sourceLogin: text("source_login"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// 2026-11-30: estratégias salvas pelo cliente ("Estratégia 1", "Estratégia 2"...): a configuração completa do robô (geral + cada par)
+// guardada com um nome, pra aplicar de novo na mesma conta ou em outra conta dele sem refazer tudo.
+export const robotStrategies = pgTable(
+  "robot_strategies",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    product: text("product").notNull(),
+    name: text("name").notNull(),
+    config: jsonb("config").notNull(),
+    sourceLogin: text("source_login"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("robot_strategies_user_idx").on(t.userId, t.product)]
+);

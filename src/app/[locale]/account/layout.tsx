@@ -53,6 +53,7 @@ export default async function AccountLayout({ children, params }: { children: Re
     { href: base, label: t("nav.overview"), icon: "dashboard", exact: true },
     { href: `${base}/room`, label: t("nav.room"), icon: "room" },
     { href: `${base}/start`, label: t("nav.start"), icon: "intel" },
+    { href: `${base}/ranking`, label: t("nav.ranking"), icon: "ranking" },
     { href: `${base}/accounts`, label: t("nav.accounts"), icon: "accounts" },
     { href: `${base}/licenses`, label: t("nav.licenses"), icon: "licenses" },
     { href: `${base}/orders`, label: t("nav.orders"), icon: "orders", count: pending.n },
