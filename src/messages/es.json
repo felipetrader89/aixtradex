@@ -1638,7 +1638,16 @@
       "unitHintPct": "Porcentaje del saldo por operación (ej.: 0,5 = medio por ciento). Necesita el robot v7.8 o más nuevo; los anteriores usan el automático.",
       "valueHintMoney": "Hasta {max} en la moneda de la cuenta. Automático = el valor de siempre del robot.",
       "valueHintPct": "De 0,01% a {max}% del saldo. Automático = el valor de siempre del robot.",
-      "lossValueHint": "Sin lote fijo, el lote sale del riesgo con el cierre automático y la pérdida pasa a ser este valor."
+      "lossValueHint": "Sin lote fijo, el lote sale del riesgo con el cierre automático y la pérdida pasa a ser este valor.",
+      "unitPer001": "Valor cada 0,01",
+      "valueHintPer001": "Valor en dinero cada 0,01 lote (ej.: pérdida 5 = US$5 con 0,01, US$50 con 0,10). La distancia en el gráfico es la misma en cualquier tamaño de cuenta.",
+      "lotPer": "Lote por saldo",
+      "lotPerHint": "0,01 lote cada X de saldo: el lote crece junto con la cuenta. Tiene prioridad sobre el lote fijo y el riesgo.",
+      "lotPerOff": "Desactivado",
+      "lotPerValue": "0,01 cada US${v}",
+      "htfRsi": "RSI 14 de temporalidad mayor",
+      "htfRsiHint": "Solo entra si el RSI 14 de M15, M30 o H1 también está en el extremo. Menos entradas y retrocesos más fuertes.",
+      "htfRsiOff": "Desactivado"
     },
     "downloads": {
       "title": "Descargas",

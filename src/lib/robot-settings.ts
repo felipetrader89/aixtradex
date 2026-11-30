@@ -28,6 +28,8 @@ import {
   EXIT_UNITS,
   EXIT_UNIT_CODE,
   EXIT_VALUE_MAX,
+  HTF_RSI_LEVELS,
+  LOT_PER_OPTIONS,
   EXIT_VALUE_KEYS,
   MGMT_VALUE_KEYS,
   type ExitUnit,
@@ -181,6 +183,7 @@ function validatePair(p: PairParams, isAdmin: boolean): ConfigError | null {
     return "strategy";
   // v7.8: lote fixo e saídas por valor/% (valores com até 2 casas; 0 = automático)
   if (!inList(p.fixedLot, FIXED_LOTS) || !EXIT_UNITS.includes(p.exitUnit) || !EXIT_UNITS.includes(p.mgmtUnit)) return "strategy";
+  if (!inList(p.lotPer ?? 0, LOT_PER_OPTIONS) || !inList(p.htfRsi ?? 0, HTF_RSI_LEVELS)) return "strategy";
   const valueOk = (unit: ExitUnit, keys: readonly (keyof PairParams)[]) =>
     keys.every((k) => {
       const v = p[k] as unknown;
@@ -350,6 +353,9 @@ function pairPayload(p: PairParams, bias = 0) {
     ...(um
       ? [`vbt:${val(p.beTriggerValue)}`, `vbo:${val(p.beOffsetValue)}`, `vts:${val(p.trailStartValue)}`, `vtd:${val(p.trailDistanceValue)}`, `vtt:${val(p.trailStepValue)}`]
       : []),
+    // v7.9.4 (o v7.9.3 ignora): RSI 14 do tempo maior e lote pelo saldo
+    `hr:${p.htfRsi ?? 0}`,
+    `lb:${n(p.lotPer ?? 0)}`,
   ].join(",");
 }
 

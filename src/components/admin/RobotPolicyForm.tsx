@@ -24,7 +24,7 @@ const pct = (v: PolicyValue) => (Number(v) === 0 ? "Desligado" : `${String(v).re
 const hour = (v: PolicyValue) => `${String(v).padStart(2, "0")}:00`;
 const WEEK = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const tf = (v: PolicyValue) => tfLabel(Number(v));
-const UNIT_LABEL: Record<string, string> = { pips: "Pips", money: "Valor (dinheiro da conta)", pct: "% do saldo" };
+const UNIT_LABEL: Record<string, string> = { pips: "Pips", money: "Valor (dinheiro da conta)", pct: "% do saldo", per001: "Valor a cada 0,01 lote (v7.9.4)" };
 const pipsFmt = (v: PolicyValue) => (Number(v) === 0 ? "Automático" : `${v} pips`);
 const autoHint = (k: keyof typeof AUTO_PIPS, what: string) =>
   `${what} Pips do par. Automático = ${AUTO_PIPS[k]} pips no ouro (1 pip = 0,01); nos outros pares acompanha a volatilidade do ouro.`;
@@ -87,6 +87,16 @@ const PARAMS: Record<ParamKey, { label: string; hint?: string; fmt: (v: PolicyVa
     hint: "Robô v7.8+. Pelo risco = o lote sai do risco % do saldo (como sempre). Com lote fixo, o perfil de risco não muda o lote.",
     fmt: (v) => (Number(v) === 0 ? "Pelo risco" : String(v)),
   },
+  lotPer: {
+    label: "Lote pelo saldo",
+    hint: "Robô v7.9.4+. 0,01 lote a cada X de saldo (ex.: 100 = 0,01 a cada US$100). Tem prioridade sobre o lote fixo e o risco.",
+    fmt: (v) => (Number(v) === 0 ? "Desligado" : `0,01 a cada ${v}`),
+  },
+  htfRsi: {
+    label: "RSI 14 do tempo maior",
+    hint: "Robô v7.9.4+. Só entra se o RSI 14 do M15, M30 ou H1 também estiver no extremo (ex.: 70 = venda com algum acima de 70, compra com algum abaixo de 30).",
+    fmt: (v) => (Number(v) === 0 ? "Desligado" : `${v}/${100 - Number(v)}`),
+  },
   exitUnit: { label: "Alvo e perda da operação em", hint: "Robô v7.8+. Valor = dinheiro da conta por operação; % = do saldo.", fmt: (v) => UNIT_LABEL[String(v)] ?? String(v) },
   mgmtUnit: { label: "Break-even e stop móvel em", hint: "Robô v7.8+.", fmt: (v) => UNIT_LABEL[String(v)] ?? String(v) },
   profitPips: { label: "Alvo de lucro", hint: autoHint("profitPips", "Fecha a posição quando o lucro chega aqui."), fmt: pipsFmt },
@@ -127,9 +137,9 @@ const GROUPS: { title: string; hint: string; keys: ParamKey[] }[] = [
     keys: ["symbols", "maxPositions", "ddPct", "dailyGoalPct", "dailyLossPct", "startHour", "endHour", "days"],
   },
   { title: "Notícias", hint: "", keys: ["newsFilter", "newsMedium", "newsBefore", "newsAfter", "newsClose"] },
-  { title: "Cada par: risco e metas", hint: "Valem pra cada par (o cliente clica no par pra ajustar).", keys: ["riskProfile", "fixedLot", "goalPct", "lossPct", "direction"] },
+  { title: "Cada par: risco e metas", hint: "Valem pra cada par (o cliente clica no par pra ajustar).", keys: ["riskProfile", "fixedLot", "lotPer", "goalPct", "lossPct", "direction"] },
   { title: "Cada par: recuperação", hint: "", keys: ["recovery", "recoveryLevels", "recoveryOpposite"] },
-  { title: "Cada par: estratégia", hint: "", keys: ["rsiZone", "rsiPeriod", "rsiTf", "breakout", "pending"] },
+  { title: "Cada par: estratégia", hint: "", keys: ["rsiZone", "rsiPeriod", "rsiTf", "htfRsi", "breakout", "pending"] },
   { title: "Cada par: Mesa de Análise (v7.5)", hint: "Análise gráfica e técnica antes de cada entrada, como um trader experiente.", keys: ["mesa", "minRR"] },
   { title: "Cada par: filtro de volatilidade (ATR)", hint: "Opera só quando o ATR atual ÷ a média fica entre o mínimo e o máximo.", keys: ["atr", "atrTf", "atrPeriod", "atrBars", "atrMin", "atrMax"] },
   { title: "Cada par: filtro de tendência (ADX)", hint: "", keys: ["adx", "adxTf", "adxPeriod", "adxLevel", "adxRising"] },

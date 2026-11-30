@@ -14,7 +14,7 @@ import type { PairParams } from "@/lib/robot-options";
 
 export const RANK_MIN_TRADES = 30;
 export const RANK_MIN_PF = 1.2;
-export const SIZING_KEYS = ["riskProfile", "riskPct", "goalPct", "lossPct", "fixedLot"] as const;
+export const SIZING_KEYS = ["riskProfile", "riskPct", "goalPct", "lossPct", "fixedLot", "lotPer"] as const;
 
 export type RankStats = { n: number; winRate: number; pf: number | null; per001: number; net: number; accounts: number };
 export type PairRank = RankStats & { symbol: string; ok: boolean };

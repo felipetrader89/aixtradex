@@ -11,6 +11,17 @@ import { ROBOT_SYMBOLS, getRobotConfig, getRobotPolicy } from "@/lib/robot-setti
 import { enforcePolicy, policyPair } from "@/lib/robot-options";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
 import { listStrategies } from "@/app/actions/strategies";
+import { and, eq } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+
+// "PULSE RS v7.9.4" → compara com a versão mínima (robô sem versão = antigo)
+function robotAtLeast(v: string | null | undefined, min: number[]) {
+  const m = /v(\d+)\.(\d+)(?:\.(\d+))?/.exec(v ?? "");
+  if (!m) return false;
+  const got = [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)];
+  for (let i = 0; i < 3; i++) if (got[i] !== min[i]) return got[i] > min[i];
+  return true;
+}
 
 type Props = { params: Promise<{ locale: string; login: string }> };
 
@@ -28,7 +39,16 @@ export default async function RobotSettingsPage({ params }: Props) {
   const user = await canConfigure(login);
   if (!user) notFound();
   const [t, ti] = await Promise.all([getTranslations("Portal.robot"), getTranslations("Portal.intel")]);
-  const [config, policy, broker, strategies] = await Promise.all([getRobotConfig(PRODUCT.slug, login), getRobotPolicy(), getBrokerSymbols(PRODUCT.slug, login), listStrategies()]);
+  const [config, policy, broker, strategies, [stat]] = await Promise.all([
+    getRobotConfig(PRODUCT.slug, login),
+    getRobotPolicy(),
+    getBrokerSymbols(PRODUCT.slug, login),
+    listStrategies(),
+    db()
+      .select({ eaVersion: schema.accountStats.eaVersion })
+      .from(schema.accountStats)
+      .where(and(eq(schema.accountStats.product, PRODUCT.slug), eq(schema.accountStats.login, login))),
+  ]);
   const { updatedAt, admin: savedByAdmin, ...values } = config;
   // Cliente sempre vê só o que o admin liberou (mesmo numa conta que um admin salvou); admin vê tudo.
   const formValues = user.isAdmin || !savedByAdmin ? values : enforcePolicy(values, policy);
@@ -52,6 +72,7 @@ export default async function RobotSettingsPage({ params }: Props) {
         defaultPair={policyPair(policy)}
         allowCustom={user.isAdmin}
         strategies={strategies}
+        v794={user.isAdmin || robotAtLeast(stat?.eaVersion, [7, 9, 4])}
         broker={
           broker
             ? {

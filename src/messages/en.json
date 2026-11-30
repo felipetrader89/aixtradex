@@ -1638,7 +1638,16 @@
       "unitHintPct": "Percentage of the balance per trade (e.g. 0.5 = half a percent). Needs robot v7.8 or newer; older ones use automatic.",
       "valueHintMoney": "Up to {max} in the account currency. Automatic = the robot's usual value.",
       "valueHintPct": "From 0.01% to {max}% of the balance. Automatic = the robot's usual value.",
-      "lossValueHint": "Without a fixed lot, the lot comes from the risk with the automatic loss close, and the loss becomes this amount."
+      "lossValueHint": "Without a fixed lot, the lot comes from the risk with the automatic loss close, and the loss becomes this amount.",
+      "unitPer001": "Amount per 0.01",
+      "valueHintPer001": "Money amount per 0.01 lot (e.g. loss 5 = US$5 with 0.01, US$50 with 0.10). The chart distance is the same on any account size.",
+      "lotPer": "Lot by balance",
+      "lotPerHint": "0.01 lot for every X of balance: the lot grows with the account. Takes priority over fixed lot and risk.",
+      "lotPerOff": "Off",
+      "lotPerValue": "0.01 per US${v}",
+      "htfRsi": "Higher-timeframe RSI 14",
+      "htfRsiHint": "Only enters if the RSI 14 on M15, M30 or H1 is also at the extreme. Fewer entries, stronger pullbacks.",
+      "htfRsiOff": "Off"
     },
     "downloads": {
       "title": "Downloads",

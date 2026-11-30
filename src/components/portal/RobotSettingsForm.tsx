@@ -32,6 +32,9 @@ import {
   FIXED_LOTS,
   EXIT_UNITS,
   EXIT_VALUE_MAX,
+  HTF_RSI_LEVELS,
+  LOT_PER_OPTIONS,
+  V794_UNITS,
   type ExitUnit,
   FILTER_TFS,
   TIMEFRAMES,
@@ -435,6 +438,7 @@ export function RobotSettingsForm({
   allowCustom,
   broker,
   strategies = [],
+  v794 = false,
 }: {
   login: string;
   initial: RobotFormValues;
@@ -444,6 +448,7 @@ export function RobotSettingsForm({
   defaultPair: PairParams;
   allowCustom: boolean;
   strategies?: StrategyItem[];
+  v794?: boolean; // robô da conta é v7.9.4+ (entende lote pelo saldo, RSI do tempo maior e valor por 0,01)
 }) {
   const t = useTranslations("Portal.robot");
   const locale = useLocale();
@@ -526,7 +531,9 @@ export function RobotSettingsForm({
 
   // v7.8: unidade das saídas (pips, valor ou % do saldo)
   const unitOptions = (k: "exitUnit" | "mgmtUnit") =>
-    allowed(k, EXIT_UNITS).map((u) => ({ value: u, label: t(u === "pips" ? "unitPips" : u === "money" ? "unitMoney" : "unitPct") }));
+    allowed(k, EXIT_UNITS)
+      .filter((u) => v794 || !V794_UNITS.includes(u) || u === p[k])
+      .map((u) => ({ value: u, label: t(u === "pips" ? "unitPips" : u === "money" ? "unitMoney" : u === "per001" ? "unitPer001" : "unitPct") }));
   const unitHint = (u: ExitUnit) => (u === "money" ? t("unitHintMoney") : u === "pct" ? t("unitHintPct") : undefined);
   type PipKey = "profitPips" | "lossPips" | "beTrigger" | "beOffset" | "trailStart" | "trailDistance" | "trailStep";
   type ValueKey = "profitValue" | "lossValue" | "beTriggerValue" | "beOffsetValue" | "trailStartValue" | "trailDistanceValue" | "trailStepValue";
@@ -546,7 +553,10 @@ export function RobotSettingsForm({
     ) : (
       <Field
         label={t(k)}
-        hint={[unit === "pct" ? t("valueHintPct", { max: pct(EXIT_VALUE_MAX.pct) }) : t("valueHintMoney", { max: pct(EXIT_VALUE_MAX.money) }), extra]
+        hint={[
+          unit === "pct" ? t("valueHintPct", { max: pct(EXIT_VALUE_MAX.pct) }) : unit === "per001" ? t("valueHintPer001") : t("valueHintMoney", { max: pct(EXIT_VALUE_MAX.money) }),
+          extra,
+        ]
           .filter(Boolean)
           .join(" ")}
         group
@@ -557,7 +567,7 @@ export function RobotSettingsForm({
           max={EXIT_VALUE_MAX[unit]}
           onChange={(x) => setPair(editing, { [vk]: x } as Partial<PairParams>)}
           autoLabel={t("auto")}
-          unit={unit === "pct" ? "%" : "$"}
+          unit={unit === "pct" ? "%" : unit === "per001" ? "$/0,01" : "$"}
           label={t(k)}
         />
       </Field>
@@ -720,6 +730,24 @@ export function RobotSettingsForm({
               </Field>
             </div>
           )}
+          {show("lotPer") && (v794 || (p.lotPer ?? 0) > 0) && (
+            <div className="mt-4 max-w-xs">
+              <Field label={t("lotPer")} hint={t("lotPerHint")}>
+                <select
+                  value={p.lotPer ?? 0}
+                  disabled={locked("lotPer")}
+                  onChange={(e) => setPair(editing, { lotPer: Number(e.target.value) })}
+                  className={field}
+                >
+                  {allowed("lotPer", LOT_PER_OPTIONS).map((o) => (
+                    <option key={o} value={o}>
+                      {o === 0 ? t("lotPerOff") : t("lotPerValue", { v: o.toLocaleString(locale) })}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          )}
         </div>
         )}
 
@@ -832,6 +860,17 @@ export function RobotSettingsForm({
               <select value={p.rsiTf} onChange={(e) => setPair(editing, { rsiTf: Number(e.target.value) })} className={field}>
                 {allowed("rsiTf", RSI_TIMEFRAMES).map((n) => (
                   <option key={n} value={n}>{`M${n}`}</option>
+                ))}
+              </select>
+            </Field>
+            )}
+            {show("htfRsi") && (v794 || (p.htfRsi ?? 0) > 0) && (
+            <Field label={t("htfRsi")} hint={t("htfRsiHint")}>
+              <select value={p.htfRsi ?? 0} disabled={locked("htfRsi")} onChange={(e) => setPair(editing, { htfRsi: Number(e.target.value) })} className={field}>
+                {allowed("htfRsi", HTF_RSI_LEVELS).map((n) => (
+                  <option key={n} value={n}>
+                    {n === 0 ? t("htfRsiOff") : `${100 - n}/${n}`}
+                  </option>
                 ))}
               </select>
             </Field>

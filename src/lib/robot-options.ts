@@ -46,10 +46,16 @@ export const MESA_LEVELS = [0, 1, 2, 3] as const;
 export const MIN_RR_OPTIONS = [0, 1, 1.5, 2, 2.5, 3] as const;
 // v7.8: lote fixo por par (0 = pelo risco) e unidade das saídas (pips do par, valor em dinheiro da conta ou % do saldo).
 export const FIXED_LOTS = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 3, 5] as const;
-export const EXIT_UNITS = ["pips", "money", "pct"] as const;
+// v7.9.4: "per001" = valor a cada 0,01 lote (a distância no preço não muda com o tamanho da conta)
+export const EXIT_UNITS = ["pips", "money", "pct", "per001"] as const;
 export type ExitUnit = (typeof EXIT_UNITS)[number];
-export const EXIT_UNIT_CODE: Record<ExitUnit, number> = { pips: 0, money: 1, pct: 2 };
-export const EXIT_VALUE_MAX: Record<Exclude<ExitUnit, "pips">, number> = { money: 100000, pct: 10 };
+export const EXIT_UNIT_CODE: Record<ExitUnit, number> = { pips: 0, money: 1, pct: 2, per001: 3 };
+// v7.9.4: confluência do RSI 14 de tempo maior (nível; 0 = desligado) e lote pelo saldo (US$ por 0,01; 0 = desligado)
+export const HTF_RSI_LEVELS = [0, 60, 65, 70, 75, 80] as const;
+export const LOT_PER_OPTIONS = [0, 50, 100, 200, 250, 300, 500, 1000, 2000] as const;
+// unidades e ajustes que só o robô v7.9.4+ entende
+export const V794_UNITS: readonly ExitUnit[] = ["per001"];
+export const EXIT_VALUE_MAX: Record<Exclude<ExitUnit, "pips">, number> = { money: 100000, pct: 10, per001: 1000 };
 export const tfLabel = (m: number) =>
   ({ 1: "M1", 5: "M5", 15: "M15", 30: "M30", 60: "H1", 240: "H4", 1440: "D1", 10080: "W1", 43200: "MN" })[m] ?? `M${m}`;
 
@@ -108,6 +114,8 @@ export type PairParams = {
   minRR: number;
   // v7.8 (robô v7.8+; os anteriores usam o lote pelo risco e as saídas automáticas quando a unidade não é pips)
   fixedLot: number; // 0 = lote pelo risco
+  lotPer: number; // v7.9.4: US$ de saldo por 0,01 lote (0 = desligado)
+  htfRsi: number; // v7.9.4: RSI 14 do M15/M30/H1 também no extremo (nível; 0 = desligado)
   exitUnit: ExitUnit; // alvo e perda de cada operação
   mgmtUnit: ExitUnit; // break-even e stop móvel
   profitValue: number; // valor (dinheiro da conta) ou % do saldo; 0 = automático
@@ -166,6 +174,8 @@ export const DEFAULT_PAIR: PairParams = {
   mesa: 0,
   minRR: 1.5,
   fixedLot: 0,
+  lotPer: 0,
+  htfRsi: 0,
   exitUnit: "pips",
   mgmtUnit: "pips",
   profitValue: 0,
@@ -294,6 +304,9 @@ export const PARAM_DEFS = {
   minRR: { scope: "pair", options: MIN_RR_OPTIONS, ordered: true },
   // v7.8
   fixedLot: { scope: "pair", options: FIXED_LOTS, ordered: true },
+  // v7.9.4
+  lotPer: { scope: "pair", options: LOT_PER_OPTIONS, ordered: true },
+  htfRsi: { scope: "pair", options: HTF_RSI_LEVELS, ordered: true },
   exitUnit: { scope: "pair", options: EXIT_UNITS },
   mgmtUnit: { scope: "pair", options: EXIT_UNITS },
 } satisfies Record<string, ParamDef>;
