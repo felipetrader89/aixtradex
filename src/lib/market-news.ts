@@ -1,15 +1,15 @@
 import "server-only";
 import { aiAllowed, logAiUsage, MODEL_FOR } from "@/lib/ai-usage";
 import Anthropic from "@anthropic-ai/sdk";
+import { getSetting, setSetting } from "@/lib/config";
 
 // Notícias pro trader sênior (2026-11-28): antes de decidir o viés, ele lê
 //  1) o calendário econômico da semana (o mesmo do filtro de notícias do robô) - eventos de impacto alto/médio perto de agora;
 //  2) as notícias quentes das últimas 24 h do ativo, buscadas na web pela própria IA (ferramenta web_search do Claude).
-// Os dois ficam guardados um tempo (calendário 1 h, notícias 30 min por ativo) pra não pagar a mesma busca duas vezes.
+// Calendário guardado 1 h; notícias: um resumo único a cada 4 h guardado no banco (ver fetchBriefing).
 
 const CAL_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json";
 const CAL_TTL = 3600_000;
-const NEWS_TTL = 3 * 3_600_000; // 2026-11-30: era 30 min (refazia a busca quase toda leitura e consumia os créditos)
 
 type CalEvent = { title: string; country: string; date: string; impact: string; forecast?: string; previous?: string };
 export type NewsText = { pt: string; en: string | null; es: string | null };
@@ -65,18 +65,6 @@ export async function calendarFor(symbol: string) {
   return lines.length ? lines.join("\n") : "sem evento de impacto alto ou médio nas moedas deste ativo de 6 h atrás até 12 h à frente";
 }
 
-const ASSET_NAME: Record<string, string> = {
-  XAUUSD: "ouro (XAU/USD)",
-  XAGUSD: "prata (XAG/USD)",
-  BTCUSD: "Bitcoin (BTC/USD)",
-  BTCUSDT: "Bitcoin (BTC/USDT)",
-  ETHUSD: "Ethereum (ETH/USD)",
-  US30: "índice Dow Jones (US30)",
-  USTEC: "índice Nasdaq 100",
-  US500: "índice S&P 500",
-  GER40: "índice DAX (GER40)",
-};
-const assetName = (s: string) => ASSET_NAME[s] ?? (/^[A-Z]{6}$/.test(s) ? `${s.slice(0, 3)}/${s.slice(3)}` : s);
 
 // "[PT] ... [EN] ... [ES] ..." → um texto por idioma (sem os marcadores, tudo vira o português).
 function splitLangs(text: string): NewsText {
@@ -88,55 +76,89 @@ function splitLangs(text: string): NewsText {
   return pt ? { pt, en: part("EN"), es: part("ES") } : { pt: text.slice(0, 1500), en: null, es: null };
 }
 
-// No máximo 2 buscas ao mesmo tempo (2026-11-29: com 9 ativos lidos juntos, ~40% das buscas voltavam "limite atingido").
-const GATE = ((globalThis as { __aixNewsGate?: { running: number; queue: (() => void)[] } }).__aixNewsGate ??= { running: 0, queue: [] });
-async function gated<T>(fn: () => Promise<T>): Promise<T> {
-  if (GATE.running >= 2) await new Promise<void>((resolve) => GATE.queue.push(resolve));
-  GATE.running++;
-  try {
-    return await fn();
-  } finally {
-    GATE.running--;
-    GATE.queue.shift()?.();
-  }
-}
-
 const FAILED = "BUSCA_FALHOU";
 
-// Notícias quentes das últimas 24 h do ativo (busca na web feita pela IA), em pt/en/es (2026-11-29: o português vai pro trader sênior,
-// os três aparecem na página pública de Notícias). null = não deu pra buscar (aí não guarda e tenta de novo na próxima leitura).
-export async function hotNews(apiKey: string, symbol: string): Promise<NewsText | null> {
-  const hit = cache.news.get(symbol);
-  if (hit && Date.now() - hit.at < NEWS_TTL) return hit.text;
-  return gated(() => searchNews(apiKey, symbol));
+// 2026-11-30 RESUMO ÚNICO DE NOTÍCIAS: antes era uma busca na web POR ATIVO (12+ ativos, ~US$0,09 cada, refeita a cada leitura e
+// apagada a cada publicação do site) - foi o que acabou com os créditos. Agora é UMA busca geral a cada 4 h, separada por moeda
+// (USD, EUR, GBP, JPY, AUD, CAD, CHF, NZD, ouro, cripto, índices), guardada no banco (sobrevive às publicações). Cada ativo usa as
+// linhas das moedas dele (EURUSD = EUR + USD; ouro = OURO + USD).
+const BRIEF_TTL = 4 * 3_600_000;
+const GROUPS = ["USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD", "GOLD", "CRYPTO", "INDICES"] as const;
+type Group = (typeof GROUPS)[number];
+type Briefing = { at: number; groups: Partial<Record<Group, NewsText>> };
+let briefMemo: Briefing | null = null;
+let briefRunning: Promise<Briefing | null> | null = null;
+
+function groupsOf(symbol: string): Group[] {
+  const s = symbol.toUpperCase();
+  const out: Group[] = [];
+  const add = (x: string) => {
+    const gk = (x === "XAU" || x === "XAG" ? "GOLD" : x === "BTC" || x === "ETH" ? "CRYPTO" : x) as Group;
+    if ((GROUPS as readonly string[]).includes(gk) && !out.includes(gk)) out.push(gk);
+  };
+  if (/^[A-Z]{6}$/.test(s)) {
+    add(s.slice(0, 3));
+    add(s.slice(3));
+  } else if (/^(BTC|ETH)/.test(s)) {
+    add("BTC");
+    add("USD");
+  } else {
+    out.push("INDICES");
+    if (/GER|DE40|DAX/.test(s)) add("EUR");
+    else add("USD");
+  }
+  return out;
 }
 
-async function searchNews(apiKey: string, symbol: string): Promise<NewsText | null> {
-  const hit = cache.news.get(symbol);
-  if (hit && Date.now() - hit.at < NEWS_TTL) return hit.text;
+async function loadBriefing(): Promise<Briefing | null> {
+  if (briefMemo) return briefMemo;
+  const saved = (await getSetting("newsBriefing").catch(() => null)) as Briefing | null;
+  if (saved?.at) briefMemo = saved;
+  return briefMemo;
+}
+
+async function fetchBriefing(apiKey: string): Promise<Briefing | null> {
   if (!(await aiAllowed("news"))) return null; // limite de gasto do dia
-  const client = new Anthropic({ apiKey, timeout: 120_000, maxRetries: 1 });
-  const ask = `Agora é ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC. Busque na web as notícias das últimas 24 horas que estão movendo ${assetName(symbol)} AGORA (bancos centrais, dados econômicos, geopolítica, fluxo, ETFs, liquidações, declarações, eventos do próprio ativo).
-No máximo 6 linhas, uma notícia por linha: hora aproximada em UTC, o fato em poucas palavras e o efeito provável no preço (alta, baixa ou volatilidade). Só fatos que você encontrou na busca, sem opinião, sem frase de introdução, sem links e sem citar a fonte no meio do texto. Se a busca funcionou e não há nada relevante, a linha é só: sem notícia relevante. Se a busca falhou e você não encontrou nada, responda só: ${FAILED}
-Escreva o mesmo conteúdo três vezes, nesta ordem e com estes marcadores sozinhos na linha: [PT] em português do Brasil, [EN] em inglês, [ES] em espanhol. Nada antes do [PT].`;
+  const client = new Anthropic({ apiKey, timeout: 180_000, maxRetries: 1 });
+  const labels: Record<Group, string> = {
+    USD: "dólar americano (Fed, dados dos EUA)",
+    EUR: "euro (BCE, zona do euro)",
+    GBP: "libra (Banco da Inglaterra, Reino Unido)",
+    JPY: "iene (Banco do Japão, Japão)",
+    AUD: "dólar australiano (RBA, Austrália, China)",
+    CAD: "dólar canadense (BoC, Canadá, petróleo)",
+    CHF: "franco suíço (SNB)",
+    NZD: "dólar neozelandês (RBNZ)",
+    GOLD: "ouro e prata",
+    CRYPTO: "Bitcoin e cripto",
+    INDICES: "bolsas (Dow Jones, S&P 500, Nasdaq, DAX)",
+  };
+  const ask = `Agora é ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC. Faça poucas buscas na web e monte um resumo das notícias das últimas 24 horas que estão movendo o mercado, separado por grupo:
+${GROUPS.map((k) => `- ${k}: ${labels[k]}`).join("\n")}
+Para cada grupo, no máximo 3 linhas, uma notícia por linha: hora aproximada em UTC, o fato em poucas palavras e o efeito provável (alta, baixa ou volatilidade). Só fatos que você encontrou, sem opinião, sem links, sem citar a fonte. Grupo sem nada relevante: a linha é só "sem notícia relevante". Se as buscas falharem, responda só: ${FAILED}
+Formato exato, nada antes nem depois (cada grupo com os três idiomas):
+### USD
+[PT] linhas em português do Brasil
+[EN] the same lines in English
+[ES] las mismas líneas en español
+### EUR
+...`;
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: ask }];
   let found = 0;
   try {
     for (let round = 0; round < 3; round++) {
       const response = await client.beta.messages.create({
         model: MODEL_FOR.news,
-        max_tokens: 4000,
+        max_tokens: 10000,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         output_config: { effort: "low" },
-        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 2 }],
+        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 4 }],
         messages,
       });
       await logAiUsage("news", response.model, response.usage);
-      // buscas que trouxeram resultado (as que voltaram erro, como limite de uso, não contam)
       for (const b of response.content) if (b.type === "web_search_tool_result" && Array.isArray(b.content) && b.content.length) found++;
       if (response.stop_reason === "pause_turn") {
-        // a busca ainda estava rodando: manda de volta e o servidor continua de onde parou
         messages.push({ role: "assistant", content: response.content });
         continue;
       }
@@ -147,15 +169,41 @@ Escreva o mesmo conteúdo três vezes, nesta ordem e com estes marcadores sozinh
         .join("")
         .trim();
       if (!text || text.includes(FAILED) || !found) {
-        console.warn("hot news: busca sem resultado", symbol);
+        console.warn("news briefing: busca sem resultado");
         return null;
       }
-      const out = splitLangs(text);
-      cache.news.set(symbol, { at: Date.now(), text: out });
-      return out;
+      const groups: Briefing["groups"] = {};
+      for (const part of text.split(/^###\s*/m)) {
+        const key = part.slice(0, part.indexOf("\n")).trim().toUpperCase() as Group;
+        if (!(GROUPS as readonly string[]).includes(key)) continue;
+        groups[key] = splitLangs(part.slice(part.indexOf("\n") + 1));
+      }
+      if (!Object.keys(groups).length) return null;
+      const brief: Briefing = { at: Date.now(), groups };
+      briefMemo = brief;
+      await setSetting("newsBriefing", brief).catch(() => {});
+      return brief;
     }
   } catch (error) {
-    console.error("hot news failed", symbol, error);
+    console.error("news briefing failed", error);
   }
   return null;
+}
+
+// Notícias quentes do ativo (do resumo geral). null = sem resumo recente (a leitura segue sem notícias).
+export async function hotNews(apiKey: string, symbol: string): Promise<NewsText | null> {
+  let brief = await loadBriefing();
+  if (!brief || Date.now() - brief.at > BRIEF_TTL) {
+    briefRunning ??= fetchBriefing(apiKey).finally(() => {
+      briefRunning = null;
+    });
+    brief = (await briefRunning) ?? brief;
+  }
+  if (!brief) return null;
+  const parts = groupsOf(symbol)
+    .map((gk) => brief!.groups[gk])
+    .filter((x): x is NewsText => Boolean(x) && !/^sem notícia relevante\.?$/i.test(x!.pt.trim()));
+  if (!parts.length) return { pt: "sem notícia relevante", en: "no relevant news", es: "sin noticias relevantes" };
+  const join = (k: keyof NewsText) => parts.map((p) => p[k] ?? p.pt).filter((t) => t && !/^(sem notícia relevante|no relevant news|sin noticias relevantes)\.?$/i.test(t.trim())).join("\n");
+  return { pt: join("pt"), en: join("en"), es: join("es") };
 }

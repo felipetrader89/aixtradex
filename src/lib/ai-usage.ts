@@ -19,9 +19,9 @@ const PRICES: Record<string, [number, number]> = {
 };
 export const SEARCH_USD = 0.01; // busca na web: estimativa de US$10 a cada 1.000 buscas
 
-// Modelo de cada função: análise que decide (trader sênior, Assistente) no Opus; resumo de notícias e comentário no Sonnet (metade do preço).
+// Modelo de cada função: Assistente IA (pedido pelo cliente) no Opus; trader sênior, notícias e comentário no Sonnet (metade do preço).
 export const MODEL_FOR = {
-  bias: "claude-opus-5-5",
+  bias: "claude-sonnet-5-5", // 2026-11-30: era Opus (com leitura a cada 1 h em 12 ativos custava ~$12/dia)
   analysis: "claude-opus-5-5",
   news: "claude-sonnet-5-5",
   review: "claude-sonnet-5-5",

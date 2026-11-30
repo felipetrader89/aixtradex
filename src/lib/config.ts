@@ -53,6 +53,7 @@ type SettingsMap = {
   showcase: { login: string };
   aiBudget: { daily?: number; alertPct?: number }; // limite diário de gasto da IA em US$ (2026-11-30)
   aiBudgetState: { day?: string; level?: number };
+  newsBriefing: { at: number; groups: Record<string, { pt: string; en: string | null; es: string | null }> }; // resumo único de notícias (2026-11-30)
   // 2026-11-29: aparência dos painéis no computador (Configurações → Aparência)
   ui: { adminMenu?: string; clientMenu?: string };
   // ddCap/ddDefault = primeira versão (só rebaixamento); policy = permissões de todos os parâmetros (v6.9).
