@@ -79,9 +79,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           switchLabels={{ title: "Posição do menu", left: "Menu à esquerda", top: "Menu no topo", right: "Menu à direita" }}
           sideFooter={
             <>
-              <Link href="/pt/account" className="text-xs text-brand-ink-dim hover:text-brand-accent">
-                Área do cliente ↗
-              </Link>
               <Link href="/pt" className="text-xs text-brand-ink-dim hover:text-brand-accent">
                 Ver o site ↗
               </Link>

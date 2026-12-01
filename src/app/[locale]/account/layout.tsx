@@ -158,11 +158,6 @@ export default async function AccountLayout({ children, params }: { children: Re
             </NextLink>
             <LanguageSwitcher up />
           </div>
-          {user.isAdmin && (
-            <NextLink href="/admin" className="text-xs font-semibold text-brand-accent hover:underline">
-              {t("admin")} →
-            </NextLink>
-          )}
           <div>
             <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t("signedInAs")}</p>
             <p className="truncate text-xs text-brand-ink" title={user.email}>
