@@ -484,6 +484,37 @@ export const activity = pgTable(
   (t) => [index("activity_created_idx").on(t.createdAt)]
 );
 
+// 2026-12-01 Ai X SIGNALS: estratégias das contas da Ai X que viram sinal (conta MT4 + estratégia 1/2/3 = slot 0/1/2).
+// O cliente segue no painel e o Ai X Connector (robô separado, no MT4 dele) copia as entradas e saídas.
+export const signalSources = pgTable("signal_sources", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: jsonb("name").$type<{ pt: string; en: string; es: string }>().notNull(),
+  description: jsonb("description").$type<{ pt: string; en: string; es: string }>(),
+  login: text("login").notNull(),
+  slot: integer("slot").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  createdAt: createdAt(),
+});
+
+export const signalSubscriptions = pgTable(
+  "signal_subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    login: text("login").notNull(), // conta MT4 do cliente onde o Connector copia
+    sourceId: integer("source_id")
+      .notNull()
+      .references(() => signalSources.id, { onDelete: "cascade" }),
+    mult: numeric("mult", { precision: 6, scale: 2 }).notNull().default("1"), // multiplicador do lote proporcional ao saldo
+    active: boolean("active").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("signal_subscriptions_login_source_uq").on(t.login, t.sourceId)]
+);
+
 export type User = typeof users.$inferSelect;
 export type Activity = typeof activity.$inferSelect;
 export type RobotSettings = typeof robotSettings.$inferSelect;

@@ -236,12 +236,21 @@ export async function applyBankStrategyAction(
   bankId: string,
   slot: "1" | SlotKey,
   chosen: string[]
-): Promise<{ ok: true; applied: string[]; skipped: string[] } | { ok: false; error: ConfigError | "denied" | "notFound" | "symbols" }> {
+): Promise<{ ok: true; applied: string[]; skipped: string[] } | { ok: false; error: ConfigError | "denied" | "notFound" | "symbols" | "robot" }> {
   const user = await canConfigure(login);
   if (!user) return { ok: false, error: "denied" };
   const { STRATEGY_BANK, bankParams, bankText, BANK_PAIR_GOAL, BANK_PAIR_LOSS } = await import("@/lib/strategy-bank");
   const preset = STRATEGY_BANK.find((s) => s.id === bankId);
   if (!preset || !(slot === "1" || (SLOT_KEYS as readonly string[]).includes(slot))) return { ok: false, error: "notFound" };
+  // motores de entrada (v7.9.9): conta com robô mais velho rodaria o RSI no lugar - não aplica
+  if (preset.minRobot) {
+    const { robotAtLeast } = await import("@/lib/robot-version");
+    const [st] = await db()
+      .select({ v: schema.accountStats.eaVersion })
+      .from(schema.accountStats)
+      .where(and(eq(schema.accountStats.product, PRODUCT.slug), eq(schema.accountStats.login, login)));
+    if (!robotAtLeast(st?.v, preset.minRobot)) return { ok: false, error: "robot" };
+  }
   const allowed = await allowedSymbolKeys(PRODUCT.slug, login);
   const list = [...new Set(chosen.map(String))].slice(0, 20);
   const symbols = list.filter((s) => allowed.has(s));

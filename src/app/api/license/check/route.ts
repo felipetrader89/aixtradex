@@ -11,6 +11,7 @@ import { maybeReviewPending, reviewClosedTrades } from "@/lib/trade-review";
 import { pushClosedTrades } from "@/lib/push";
 import { savePositions } from "@/lib/live";
 import { nextCommand, noteRemote } from "@/lib/remote";
+import { accountActive, connectorFeed } from "@/lib/signals";
 
 // Consulta feita pelo robô (MQL4 WebRequest):
 //   GET /api/license/check?account=12345678&product=pulse-rs&nonce=abc123&v=1.00&server=Broker-Live
@@ -92,6 +93,24 @@ export async function GET(request: Request) {
   if (!MT4_LOGIN.test(account) || !NONCE.test(nonce)) return reply("ERROR|bad_request", 400);
   if (!secret) return reply("ERROR|not_configured", 500);
   const sign = (text: string) => createHmac("sha256", secret).update(text).digest("hex");
+
+  // 2026-12-01 Ai X CONNECTOR (sinais): &feed=1&fs=HMAC(LICENSE_SECRET, "conta|nonce|feed") →
+  //   "FEED|hora_unix" + linhas "P|..." (src/lib/signals.ts connectorFeed) + "SIG|HMAC(conta|nonce|tudo antes desta linha)".
+  //   Conta sem licença ativa → "ERR|LICENSE" (também assinado).
+  if (params.get("feed") === "1") {
+    const fs = Buffer.from(params.get("fs") ?? "");
+    const expected = Buffer.from(sign(`${account}|${nonce}|feed`));
+    if (fs.length !== expected.length || !timingSafeEqual(fs, expected)) return reply("ERROR|bad_signature", 403);
+    try {
+      const ok = await accountActive(account);
+      const lines = ok ? [`FEED|${Math.floor(Date.now() / 1000)}`, ...(await connectorFeed(account))] : ["ERR|LICENSE"];
+      const text = lines.join(String.fromCharCode(10));
+      return reply(`${text}${String.fromCharCode(10)}SIG|${sign(`${account}|${nonce}|${text}`)}`);
+    } catch (error) {
+      console.error("connector feed failed", account, error);
+      return reply("ERROR|server", 500);
+    }
+  }
 
   if (params.get("cfgonly") === "1") {
     const cs = Buffer.from(params.get("cs") ?? "");

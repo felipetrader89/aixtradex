@@ -123,6 +123,10 @@ export type PairParams = {
   circuitMinutes: number; // v7.9.8: minutos de pausa depois da última perda
   pairStartHour: number; // v7.9.8: o par só abre ordem nova entre essas horas (UTC); 0-24 = o dia todo
   pairEndHour: number;
+  engine: number; // v7.9.9: motor de entrada (0 = RSI; 2 abertura, 3 Fimathe, 4 ciclos, 5 impulso, 6 tartaruga, 7 médias, 8 Bollinger, 9 varredura)
+  engineP1: number; // ajustes do motor (src/lib/engines.ts)
+  engineP2: number;
+  engineP3: number;
   exitUnit: ExitUnit; // alvo e perda de cada operação
   mgmtUnit: ExitUnit; // break-even e stop móvel
   profitValue: number; // valor (dinheiro da conta) ou % do saldo; 0 = automático
@@ -187,6 +191,10 @@ export const DEFAULT_PAIR: PairParams = {
   circuitMinutes: 60,
   pairStartHour: 0,
   pairEndHour: 24,
+  engine: 0,
+  engineP1: 0,
+  engineP2: 0,
+  engineP3: 0,
   exitUnit: "pips",
   mgmtUnit: "pips",
   profitValue: 0,

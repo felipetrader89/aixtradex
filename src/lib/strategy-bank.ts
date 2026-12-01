@@ -24,6 +24,7 @@ export type BankStrategy = {
   base: Partial<PairParams>;
   gold?: Partial<PairParams>; // saídas no ouro (pips de 0,01)
   other?: Partial<PairParams>; // saídas nos outros pares
+  minRobot?: [number, number, number]; // robô mínimo (motores de entrada = v7.9.9); conta com robô mais velho não aplica
 };
 
 const trail = (start: number, dist: number, step: number): Partial<PairParams> => ({
@@ -60,7 +61,7 @@ export const STRATEGY_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "US30", "GBPUSD"],
     tf: "M5 + M15",
-    base: { rsiZone: 2, rsiPeriod: 7, rsiTf: 5, breakout: true, pending: false, adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrTf: 5, atrPeriod: 14, atrBars: 200, atrMin: 1, atrMax: 3, zones: false, mesa: 0, htfRsi: 0, pairStartHour: 12, pairEndHour: 18 },
+    base: { rsiZone: 2, rsiPeriod: 7, rsiTf: 5, breakout: true, pending: false, adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrTf: 5, atrPeriod: 14, atrBars: 200, atrMin: 1, atrMax: 3, zones: false, mesa: 0, htfRsi: 0, pairStartHour: 12, pairEndHour: 18, engine: 5, engineP1: 10, engineP2: 6 },
     gold: { ...trail(150, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 750 },
     other: AUTO_EXITS,
   },
@@ -274,6 +275,189 @@ export const STRATEGY_BANK: BankStrategy[] = [
     other: AUTO_EXITS,
   },
 ];
+
+const V799: [number, number, number] = [7, 9, 9];
+const ENGINE_BASE: Partial<PairParams> = { adx: false, zones: false, mesa: 0, htfRsi: 0, pending: false, atr: true, atrMin: 0.1, atrMax: 3, breakout: false, rsiZone: 0 };
+
+export const ENGINE_BANK: BankStrategy[] = [
+  {
+    id: "fimathe",
+    name: { pt: "Fimathe - canal de referência", en: "Fimathe - reference channel", es: "Fimathe - canal de referencia" },
+    how: {
+      pt: "Método brasileiro de Marcelo Ferreira: o canal de referência é a máxima e a mínima das últimas 20 velas do M15. Quando o preço projeta 50% além do canal a favor da tendência do H1, entra. Sai pelo stop móvel.",
+      en: "Brazilian method by Marcelo Ferreira: the reference channel is the high and low of the last 20 M15 candles. When price projects 50% beyond it with the H1 trend, it enters. Exits by trailing stop.",
+      es: "Método brasileño de Marcelo Ferreira: el canal de referencia es el máximo y mínimo de las últimas 20 velas de M15. Cuando el precio proyecta 50% fuera del canal a favor de la tendencia de H1, entra. Sale por stop móvil.",
+    },
+    weak: {
+      pt: "Ponto fraco: canal que rompe e volta (falso rompimento). Tratado com: entrada só na projeção de 50% (não no toque), tendência maior obrigatória e disjuntor.",
+      en: "Weak point: channels that break and come back (false breakout). Handled with: entry only at the 50% projection (not the touch), mandatory higher trend and circuit breaker.",
+      es: "Punto débil: canal que rompe y vuelve (falsa ruptura). Tratado con: entrada solo en la proyección de 50% (no en el toque), tendencia mayor obligatoria y disyuntor.",
+    },
+    status: "new",
+    risk: "medium",
+    symbols: ["XAUUSD", "US30", "EURUSD", "GBPUSD"],
+    tf: "M15 + H1",
+    base: { ...ENGINE_BASE, engine: 3, engineP1: 20, engineP2: 15, engineP3: 50 },
+    gold: { ...trail(200, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 600 },
+    other: AUTO_EXITS,
+    minRobot: V799,
+  },
+  {
+    id: "open-london",
+    name: { pt: "Abertura de Londres", en: "London open breakout", es: "Apertura de Londres" },
+    how: {
+      pt: "Marca a faixa dos primeiros 30 minutos depois das 07h UTC (4h de Brasília) e entra no rompimento, só a favor da média de 200 do H1. Vale até 4 h depois da abertura.",
+      en: "Marks the range of the first 30 minutes after 07:00 UTC and trades the breakout, only with the H1 200 EMA. Valid up to 4 h after the open.",
+      es: "Marca el rango de los primeros 30 minutos después de las 07h UTC y entra en la ruptura, solo a favor de la media de 200 de H1. Vale hasta 4 h después de la apertura.",
+    },
+    weak: {
+      pt: "Ponto fraco: dia sem direção, a faixa rompe dos dois lados. Tratado com: tendência do H1 obrigatória, um par só uma posição e disjuntor.",
+      en: "Weak point: directionless days, the range breaks both ways. Handled with: mandatory H1 trend, one position per pair and circuit breaker.",
+      es: "Punto débil: día sin dirección, el rango rompe a los dos lados. Tratado con: tendencia de H1 obligatoria, una posición por par y disyuntor.",
+    },
+    status: "new",
+    risk: "medium",
+    symbols: ["GBPUSD", "EURUSD", "XAUUSD", "EURJPY"],
+    tf: "M5",
+    base: { ...ENGINE_BASE, engine: 2, engineP1: 7, engineP2: 30, engineP3: 1 },
+    gold: { ...trail(150, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 500 },
+    other: AUTO_EXITS,
+    minRobot: V799,
+  },
+  {
+    id: "open-newyork",
+    name: { pt: "Abertura de Nova York", en: "New York open breakout", es: "Apertura de Nueva York" },
+    how: {
+      pt: "Faixa dos primeiros 30 minutos depois das 13h UTC (10h de Brasília; em horário de inverno dos EUA, escolha 14h) e rompimento a favor da tendência. Feito pra índices americanos e ouro.",
+      en: "Range of the first 30 minutes after 13:00 UTC (pick 14:00 in US winter time) and breakout with the trend. Made for US indices and gold.",
+      es: "Rango de los primeros 30 minutos después de las 13h UTC (en horario de invierno de EE. UU., elige 14h) y ruptura a favor de la tendencia. Hecho para índices americanos y oro.",
+    },
+    weak: {
+      pt: "Ponto fraco: notícia forte na abertura. Tratado com: filtro de notícias da conta, tendência do H1 e perda limitada.",
+      en: "Weak point: strong news at the open. Handled with: the account news filter, H1 trend and a limited loss.",
+      es: "Punto débil: noticia fuerte en la apertura. Tratado con: filtro de noticias de la cuenta, tendencia de H1 y pérdida limitada.",
+    },
+    status: "new",
+    risk: "medium",
+    symbols: ["US30", "US500", "USTEC", "XAUUSD"],
+    tf: "M5",
+    base: { ...ENGINE_BASE, engine: 2, engineP1: 13, engineP2: 30, engineP3: 1 },
+    gold: { ...trail(200, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 600 },
+    other: AUTO_EXITS,
+    minRobot: V799,
+  },
+  {
+    id: "cycles-squeeze",
+    name: { pt: "Ciclos - compressão e expansão", en: "Cycles - squeeze and expansion", es: "Ciclos - compresión y expansión" },
+    how: {
+      pt: "O mercado vive em ciclos de calmaria e explosão. Quando a volatilidade do M15 fica abaixo de 60% da média por 8 velas, marca a caixa e entra no lado que romper.",
+      en: "Markets live in cycles of calm and bursts. When M15 volatility stays below 60% of average for 8 candles, it marks the box and trades whichever side breaks.",
+      es: "El mercado vive en ciclos de calma y explosión. Cuando la volatilidad de M15 queda bajo el 60% de la media por 8 velas, marca la caja y entra al lado que rompa.",
+    },
+    weak: {
+      pt: "Ponto fraco: a primeira saída da caixa às vezes é falsa. Tratado com: precisa de várias velas comprimidas, stop móvel curto e disjuntor.",
+      en: "Weak point: the first move out of the box is sometimes fake. Handled with: several squeezed candles required, a short trailing stop and circuit breaker.",
+      es: "Punto débil: la primera salida de la caja a veces es falsa. Tratado con: varias velas comprimidas, stop móvil corto y disyuntor.",
+    },
+    status: "new",
+    risk: "medium",
+    symbols: ["XAUUSD", "GBPUSD", "USDJPY", "BTCUSD"],
+    tf: "M15",
+    base: { ...ENGINE_BASE, engine: 4, engineP1: 8, engineP2: 15, engineP3: 6 },
+    gold: { ...trail(150, 80, 25), profitClose: false, profitPips: 0, lossClose: true, lossPips: 400 },
+    other: AUTO_EXITS,
+    minRobot: V799,
+  },
+  {
+    id: "turtle",
+    name: { pt: "Tartaruga (Turtle Traders)", en: "Turtle Traders", es: "Tortuga (Turtle Traders)" },
+    how: {
+      pt: "O método dos Turtle Traders dos anos 80: compra quando o H1 fecha acima da máxima das últimas 20 velas e vende abaixo da mínima. Deixa o lucro correr com stop móvel largo.",
+      en: "The 1980s Turtle Traders method: buys when H1 closes above the last 20 candles' high and sells below the low. Lets profit run with a wide trailing stop.",
+      es: "El método de los Turtle Traders de los años 80: compra cuando H1 cierra sobre el máximo de las últimas 20 velas y vende bajo el mínimo. Deja correr la ganancia con stop móvil amplio.",
+    },
+    weak: {
+      pt: "Ponto fraco: muitas perdas pequenas em mercado lateral. Tratado com: perda curta, disjuntor e ganhos grandes nas tendências que pagam as perdas.",
+      en: "Weak point: many small losses in sideways markets. Handled with: short losses, circuit breaker and big trend wins that pay for them.",
+      es: "Punto débil: muchas pérdidas pequeñas en mercado lateral. Tratado con: pérdida corta, disyuntor y grandes ganancias en tendencia que las pagan.",
+    },
+    status: "new",
+    risk: "medium",
+    symbols: ["XAUUSD", "US30", "BTCUSD", "USDJPY"],
+    tf: "H1",
+    base: { ...ENGINE_BASE, engine: 6, engineP1: 20, engineP2: 60 },
+    gold: { ...trail(400, 250, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 900 },
+    other: AUTO_EXITS,
+    minRobot: V799,
+  },
+  {
+    id: "ma-cross",
+    name: { pt: "Cruzamento de médias 9/21", en: "9/21 moving average cross", es: "Cruce de medias 9/21" },
+    how: {
+      pt: "A média de 9 cruza a de 21 no M15, só a favor da média de 200. Um dos métodos mais usados no mundo.",
+      en: "The 9 EMA crosses the 21 on M15, only in the direction of the 200 EMA. One of the most used methods in the world.",
+      es: "La media de 9 cruza la de 21 en M15, solo a favor de la media de 200. Uno de los métodos más usados del mundo.",
+    },
+    weak: {
+      pt: "Ponto fraco: cruzamentos falsos em lateral. Tratado com: média de 200 como filtro, volatilidade mínima e disjuntor.",
+      en: "Weak point: false crosses in ranges. Handled with: 200 EMA filter, minimum volatility and circuit breaker.",
+      es: "Punto débil: cruces falsos en lateral. Tratado con: media de 200 como filtro, volatilidad mínima y disyuntor.",
+    },
+    status: "new",
+    risk: "low",
+    symbols: ["EURUSD", "GBPUSD", "XAUUSD", "AUDUSD"],
+    tf: "M15",
+    base: { ...ENGINE_BASE, engine: 7, engineP1: 9, engineP2: 21, engineP3: 15, atrMin: 0.5 },
+    gold: { ...trail(200, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 500 },
+    other: AUTO_EXITS,
+    minRobot: V799,
+  },
+  {
+    id: "bollinger",
+    name: { pt: "Bollinger - volta pra média", en: "Bollinger - back to the mean", es: "Bollinger - vuelta a la media" },
+    how: {
+      pt: "Quando uma vela do M15 fecha fora da banda de Bollinger e a seguinte volta pra dentro, entra na volta pra média. Melhor em mercado calmo.",
+      en: "When an M15 candle closes outside the Bollinger band and the next one comes back inside, it trades the return to the mean. Best in calm markets.",
+      es: "Cuando una vela de M15 cierra fuera de la banda de Bollinger y la siguiente vuelve adentro, entra en la vuelta a la media. Mejor en mercado tranquilo.",
+    },
+    weak: {
+      pt: "Ponto fraco: tendência forte que caminha na banda. Tratado com: volatilidade máxima 1,3x (não opera em explosão), alvo curto e disjuntor.",
+      en: "Weak point: strong trends that walk the band. Handled with: max volatility 1.3x (no trading in bursts), short target and circuit breaker.",
+      es: "Punto débil: tendencia fuerte que camina sobre la banda. Tratado con: volatilidad máxima 1,3x, objetivo corto y disyuntor.",
+    },
+    status: "new",
+    risk: "low",
+    symbols: ["EURUSD", "AUDUSD", "USDCHF", "NZDUSD", "EURJPY"],
+    tf: "M15",
+    base: { ...ENGINE_BASE, engine: 8, engineP1: 20, engineP2: 20, engineP3: 15, atrMax: 1.3 },
+    gold: { ...trail(150, 60, 25), profitClose: true, profitPips: 300, lossClose: true, lossPips: 400 },
+    other: AUTO_EXITS,
+    minRobot: V799,
+  },
+  {
+    id: "liquidity-sweep",
+    name: { pt: "Varredura de liquidez (máxima/mínima de ontem)", en: "Liquidity sweep (yesterday's high/low)", es: "Barrido de liquidez (máximo/mínimo de ayer)" },
+    how: {
+      pt: "Conceito dos grandes players (Smart Money): o preço passa da máxima ou mínima de ontem pra pegar os stops e volta. Quando a vela do M15 fecha de volta, entra na reversão.",
+      en: "Smart Money concept: price runs past yesterday's high or low to take the stops and comes back. When the M15 candle closes back inside, it trades the reversal.",
+      es: "Concepto Smart Money: el precio supera el máximo o mínimo de ayer para tomar los stops y vuelve. Cuando la vela de M15 cierra de vuelta, entra en la reversión.",
+    },
+    weak: {
+      pt: "Ponto fraco: às vezes não é varredura, é rompimento de verdade. Tratado com: confirmação pelo fechamento da vela, perda curta e disjuntor.",
+      en: "Weak point: sometimes it is not a sweep but a real breakout. Handled with: candle-close confirmation, short loss and circuit breaker.",
+      es: "Punto débil: a veces no es barrido sino ruptura real. Tratado con: confirmación por cierre de vela, pérdida corta y disyuntor.",
+    },
+    status: "new",
+    risk: "medium",
+    symbols: ["XAUUSD", "EURUSD", "GBPUSD", "US30"],
+    tf: "M15 + D1",
+    base: { ...ENGINE_BASE, engine: 9, engineP2: 15 },
+    gold: { ...trail(200, 100, 50), profitClose: true, profitPips: 800, lossClose: true, lossPips: 400 },
+    other: AUTO_EXITS,
+    minRobot: V799,
+  },
+];
+STRATEGY_BANK.push(...ENGINE_BANK);
 
 // Parâmetros completos da estratégia pra um par (sem o tamanho da posição, que continua o da conta).
 export function bankParams(s: BankStrategy, symbol: string): PairParams {

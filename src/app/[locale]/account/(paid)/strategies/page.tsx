@@ -80,6 +80,7 @@ export default async function StrategyBankPage({ params }: Props) {
                   {t("risk")}: <b className={riskCls[s.risk]}>{t(`risk_${s.risk}`)}</b>
                 </span>
                 <span>⏱ {s.tf}</span>
+                {s.minRobot && <span className="rounded-full bg-amber-400/15 px-2 font-semibold text-amber-200">{t("needRobot")}</span>}
                 <span className="font-mono">{s.symbols.join(" · ")}</span>
               </p>
               <p className="text-sm leading-relaxed text-brand-ink">{bankText(s.how, locale)}</p>

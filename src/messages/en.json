@@ -1148,7 +1148,8 @@
       "room": "Trading Room",
       "ranking": "Ranking",
       "tools": "Pro Desk",
-      "bank": "Strategy bank"
+      "bank": "Ai X Strategies",
+      "signals": "Ai X Signals"
     },
     "menu": {
       "title": "Menu position",
@@ -1754,7 +1755,9 @@
       "pairFrom": "Opens orders from",
       "pairTo": "Until",
       "pairHoursAll": "All day (follows the account hours).",
-      "pairHoursBr": "In Brasília time: {a}h to {b}h. Same at any broker."
+      "pairHoursBr": "In Brasília time: {a}h to {b}h. Same at any broker.",
+      "engine": "Entry engine",
+      "engineNote": "With this engine, the chosen method decides the entry (instead of RSI and ADX). Zones, Desk, exits, circuit breaker and hours still apply. Robot v7.9.9 or newer."
     },
     "downloads": {
       "title": "Downloads",
@@ -2319,7 +2322,7 @@
       "downloadFirst": "Download the robot"
     },
     "bank": {
-      "title": "Strategy bank",
+      "title": "Ai X Strategies",
       "intro": "Ready-made strategies you turn on with one tap, each with its weak point already handled. As clients use them, the safest and most accurate rise with the live-approved badge.",
       "buildTitle": "Build your own",
       "buildText": "Prefer your own way? In Configure robot you set each pair (trigger, filters, zones, exits and trailing stop), pick Strategy 1, 2 or 3 and save it by name in My strategies.",
@@ -2350,7 +2353,42 @@
       "errSymbols": "Your broker doesn't have these pairs. Pick others.",
       "errGeneric": "Couldn't apply. Reload the page and try again.",
       "noAccount": "Add an MT4 account to use the strategies.",
-      "footer": "Past results don't guarantee future results. Start with low risk and follow it in the Trading Room."
+      "footer": "Past results don't guarantee future results. Start with low risk and follow it in the Trading Room.",
+      "errRobot": "This strategy needs robot v7.9.9 or newer on this account. The version arrives in Downloads as soon as it is released.",
+      "needRobot": "Robot v7.9.9+"
+    },
+    "signals": {
+      "title": "Ai X Signals",
+      "intro": "Follow the strategies Ai X runs on its own accounts. The Ai X Connector copies entries and exits to your MT4, with a lot sized to your account.",
+      "connectorTitle": "Ai X Connector",
+      "connectorText": "A light robot, separate from PULSE RS: it doesn't trade on its own, it only copies the signals you follow here. It can run alongside the robot on the same account.",
+      "download": "Download Connector {v}",
+      "soon": "The Connector will be here soon.",
+      "howTitle": "How to install (2 minutes)",
+      "step1": "Copy the file to your MT4 MQL4 > Experts folder (File > Open Data Folder) and restart MT4.",
+      "step2": "In Tools > Options > Expert Advisors, tick Allow WebRequest and add https://license.aixtradex.com",
+      "step3": "Drag Ai X Connector onto any chart and turn on AutoTrading.",
+      "step4": "Below, choose the signals to follow on each account. Done: the next entries get copied.",
+      "howNote": "It only copies entries opened up to 2 minutes ago and never chases price. Unfollowing closes that signal's open copies.",
+      "empty": "The first signals are being prepared. Check back soon.",
+      "openNow": "{n} open now",
+      "trades": "Trades",
+      "winRate": "Win rate",
+      "factor": "Factor",
+      "followers": "Followers",
+      "statsNote": "Last 30 days on the Ai X account.",
+      "noAccount": "Add an MT4 account to follow signals.",
+      "account": "MT4 account",
+      "lot": "Lot size",
+      "follow": "Follow this signal",
+      "update": "Update",
+      "stop": "Unfollow",
+      "followingOn": "Following on {login} ({mult}x)",
+      "followed": "Done! Account {login} will copy this signal (with the Connector on).",
+      "stopped": "Account {login} stopped following. Open copies close.",
+      "error": "Something went wrong. Reload the page and try again.",
+      "lotNote": "1x = same size relative to the Ai X account balance. 0.5x = half the risk; 2x = double.",
+      "footer": "Past results don't guarantee future results. A copied signal may get a slightly different price (spread and internet delay)."
     }
   },
   "Claim": {

@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { refreshBrokerSymbolsAction, saveRobotSettingsAction } from "@/app/actions/robot";
 import { loadStrategyPairsAction } from "@/app/actions/strategies";
+import { ENGINES, engText, engineDef, engineDefaults } from "@/lib/engines";
 import { StrategyPanel } from "@/components/portal/StrategyPanel";
 import type { StrategyItem } from "@/app/actions/strategies";
 import {
@@ -1025,7 +1026,35 @@ export function RobotSettingsForm({
         {anyShown("rsiZone", "rsiPeriod", "rsiTf", "breakout", "pending") && (
         <div>
           <h3 className={h2}>{t("strategy")}</h3>
-          {anyShown("rsiZone", "rsiPeriod", "rsiTf") && (
+          {/* v7.9.9: motor de entrada (o método que decide a direção) */}
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <Field label={t("engine")} hint={engText(engineDef(p.engine).desc, locale)}>
+              <select
+                value={p.engine ?? 0}
+                onChange={(e) => setPair(editing, engineDefaults(Number(e.target.value)))}
+                className={field}
+              >
+                {ENGINES.map((en) => (
+                  <option key={en.id} value={en.id}>
+                    {engText(en.name, locale)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            {engineDef(p.engine).params.map((ep) => (
+              <Field key={ep.key} label={engText(ep.label, locale)}>
+                <select value={p[ep.key] ?? ep.def} onChange={(e) => setPair(editing, { [ep.key]: Number(e.target.value) } as Partial<PairParams>)} className={field}>
+                  {ep.options.map((o) => (
+                    <option key={o.v} value={o.v}>
+                      {engText(o.label, locale)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            ))}
+          </div>
+          {(p.engine ?? 0) >= 2 && <p className="mt-2 text-[11px] text-brand-ink-dim">{t("engineNote")}</p>}
+          {(p.engine ?? 0) < 2 && anyShown("rsiZone", "rsiPeriod", "rsiTf") && (
           <div className="mt-3 grid gap-4 sm:grid-cols-3">
             {show("rsiZone") && (
             <Field label={t("rsiZone")} hint={t("rsiZoneHint")}>
@@ -1071,7 +1100,7 @@ export function RobotSettingsForm({
           )}
           {anyShown("breakout", "pending") && (
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {show("breakout") && (
+            {show("breakout") && (p.engine ?? 0) < 2 && (
             <Field label={t("logic")} group>
               <Segmented
                 value={p.breakout ? 1 : 0}

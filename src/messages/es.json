@@ -1148,7 +1148,8 @@
       "room": "Sala de Operaciones",
       "ranking": "Ranking",
       "tools": "Mesa Pro",
-      "bank": "Banco de estrategias"
+      "bank": "Ai X Estrategias",
+      "signals": "Ai X Signals"
     },
     "menu": {
       "title": "Posición del menú",
@@ -1754,7 +1755,9 @@
       "pairFrom": "Abre órdenes desde",
       "pairTo": "Hasta",
       "pairHoursAll": "Todo el día (respeta el horario de la cuenta).",
-      "pairHoursBr": "En hora de Brasilia: de {a}h a {b}h. Igual en cualquier bróker."
+      "pairHoursBr": "En hora de Brasilia: de {a}h a {b}h. Igual en cualquier bróker.",
+      "engine": "Motor de entrada",
+      "engineNote": "Con este motor, el método elegido decide la entrada (en lugar del RSI y el ADX). Zonas, Mesa, salidas, disyuntor y horario siguen valiendo. Robot v7.9.9 o más nuevo."
     },
     "downloads": {
       "title": "Descargas",
@@ -2319,7 +2322,7 @@
       "downloadFirst": "Descargar el robot"
     },
     "bank": {
-      "title": "Banco de estrategias",
+      "title": "Ai X Estrategias",
       "intro": "Estrategias listas para activar con un toque, cada una con su punto débil ya tratado. A medida que los clientes las usan, las más seguras y certeras suben con el sello de aprobada en vivo.",
       "buildTitle": "Arma la tuya",
       "buildText": "¿Prefieres a tu manera? En Configurar robot ajustas cada par (gatillo, filtros, zonas, salidas y stop móvil), eliges la Estrategia 1, 2 o 3 y la guardas con nombre en Mis estrategias.",
@@ -2350,7 +2353,42 @@
       "errSymbols": "Tu bróker no tiene esos pares. Elige otros.",
       "errGeneric": "No se pudo aplicar. Recarga la página e inténtalo de nuevo.",
       "noAccount": "Registra una cuenta MT4 para usar las estrategias.",
-      "footer": "Resultados pasados no garantizan resultados futuros. Empieza con riesgo bajo y acompáñalo en la Sala de Operaciones."
+      "footer": "Resultados pasados no garantizan resultados futuros. Empieza con riesgo bajo y acompáñalo en la Sala de Operaciones.",
+      "errRobot": "Esta estrategia necesita el robot v7.9.9 o más nuevo en esta cuenta. La versión llega a Descargas en cuanto se libere.",
+      "needRobot": "Robot v7.9.9+"
+    },
+    "signals": {
+      "title": "Ai X Signals",
+      "intro": "Sigue las estrategias que Ai X opera en sus propias cuentas. El Ai X Connector copia entradas y salidas en tu MT4, con el lote del tamaño de tu cuenta.",
+      "connectorTitle": "Ai X Connector",
+      "connectorText": "Robot liviano, separado del PULSE RS: no opera solo, solo copia las señales que sigues aquí. Puede funcionar junto con el robot en la misma cuenta.",
+      "download": "Descargar el Connector {v}",
+      "soon": "El Connector llega aquí pronto.",
+      "howTitle": "Cómo instalar (2 minutos)",
+      "step1": "Copia el archivo a la carpeta MQL4 > Experts de tu MT4 (Archivo > Abrir carpeta de datos) y reinicia el MT4.",
+      "step2": "En Herramientas > Opciones > Asesores Expertos, marca Permitir WebRequest y agrega https://license.aixtradex.com",
+      "step3": "Arrastra el Ai X Connector a cualquier gráfico y activa el AutoTrading.",
+      "step4": "Abajo, elige las señales a seguir en cada cuenta. Listo: las próximas entradas se copian.",
+      "howNote": "Solo copia entradas abiertas hace hasta 2 minutos y no persigue el precio. Dejar de seguir cierra las copias abiertas de esa señal.",
+      "empty": "Las primeras señales se están preparando. Vuelve pronto.",
+      "openNow": "{n} abierta(s) ahora",
+      "trades": "Operaciones",
+      "winRate": "Acierto",
+      "factor": "Factor",
+      "followers": "Seguidores",
+      "statsNote": "Últimos 30 días en la cuenta de Ai X.",
+      "noAccount": "Registra una cuenta MT4 para seguir señales.",
+      "account": "Cuenta MT4",
+      "lot": "Tamaño del lote",
+      "follow": "Seguir esta señal",
+      "update": "Actualizar",
+      "stop": "Dejar de seguir",
+      "followingOn": "Siguiendo en {login} ({mult}x)",
+      "followed": "¡Listo! La cuenta {login} copiará esta señal (con el Connector encendido).",
+      "stopped": "La cuenta {login} dejó de seguir. Las copias abiertas se cierran.",
+      "error": "No funcionó. Recarga la página e inténtalo de nuevo.",
+      "lotNote": "1x = mismo tamaño proporcional al saldo de la cuenta de Ai X. 0,5x = mitad del riesgo; 2x = el doble.",
+      "footer": "Resultados pasados no garantizan resultados futuros. Una señal copiada puede tener un precio un poco distinto (spread y demora de internet)."
     }
   },
   "Claim": {

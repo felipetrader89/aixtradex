@@ -1,4 +1,5 @@
 import "server-only";
+import { ENGINE_IDS } from "@/lib/engines";
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -211,6 +212,8 @@ function validatePair(p: PairParams, isAdmin: boolean): ConfigError | null {
   if (!inList(p.lotPer ?? 0, LOT_PER_OPTIONS) || !inList(p.htfRsi ?? 0, HTF_RSI_LEVELS)) return "strategy";
   // v7.9.8: disjuntor e horário do par (UTC)
   if (!inList(p.circuitLosses ?? 0, CB_LOSSES) || !inList(p.circuitMinutes ?? 60, CB_MINUTES)) return "strategy";
+  // v7.9.9: motor de entrada
+  if (!ENGINE_IDS.includes(p.engine ?? 0) || ![p.engineP1 ?? 0, p.engineP2 ?? 0, p.engineP3 ?? 0].every((v) => isInt(v, 0, 1000))) return "strategy";
   if (!isInt(p.pairStartHour ?? 0, 0, 23) || !isInt(p.pairEndHour ?? 24, 1, 24) || (p.pairStartHour ?? 0) === (p.pairEndHour ?? 24)) return "hours";
   const valueOk = (unit: ExitUnit, keys: readonly (keyof PairParams)[]) =>
     keys.every((k) => {
@@ -444,6 +447,11 @@ function pairPayload(p: PairParams, bias = 0) {
     `cbm:${p.circuitMinutes ?? 60}`,
     `ph1:${p.pairStartHour ?? 0}`,
     `ph2:${p.pairEndHour ?? 24}`,
+    // v7.9.9 (o v7.9.8 ignora): motor de entrada e os ajustes dele
+    `en:${p.engine ?? 0}`,
+    `ep1:${p.engineP1 ?? 0}`,
+    `ep2:${p.engineP2 ?? 0}`,
+    `ep3:${p.engineP3 ?? 0}`,
   ].join(",");
 }
 

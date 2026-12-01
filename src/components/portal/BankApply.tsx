@@ -64,7 +64,7 @@ export function BankApply({
             ? t("appliedSkipped", { pairs: r.applied.join(", "), skipped: r.skipped.join(", "), n: slot })
             : t("applied", { pairs: r.applied.join(", "), n: slot }),
         });
-      else setMsg({ ok: false, text: t(r.error === "symbols" ? "errSymbols" : "errGeneric") });
+      else setMsg({ ok: false, text: t(r.error === "symbols" ? "errSymbols" : r.error === "robot" ? "errRobot" : "errGeneric") });
     });
   }
 

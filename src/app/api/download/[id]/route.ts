@@ -20,7 +20,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   if (!user.isAdmin) {
     const licenses = await db().select().from(schema.licenses).where(eq(schema.licenses.userId, user.id));
-    const allowed = licenses.some((l) => l.product === version.product && licenseState(l) === "active");
+    // o Ai X Connector (produto pulse-connector) vale pra quem tem licença ativa do robô
+    const product = version.product === "pulse-connector" ? "pulse-rs" : version.product;
+    const allowed = licenses.some((l) => l.product === product && licenseState(l) === "active");
     if (!allowed) return new Response("Forbidden", { status: 403 });
   }
 

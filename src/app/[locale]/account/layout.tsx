@@ -89,6 +89,7 @@ export default async function AccountLayout({ children, params }: { children: Re
           { href: `${base}/start`, label: t("nav.start"), icon: "intel" },
           { href: `${base}/tools`, label: t("nav.tools"), icon: "tools" },
           { href: `${base}/strategies`, label: t("nav.bank"), icon: "intel" },
+          { href: `${base}/signals`, label: t("nav.signals"), icon: "room" },
           { href: `${base}/ranking`, label: t("nav.ranking"), icon: "ranking" },
           { href: `${base}/accounts`, label: t("nav.accounts"), icon: "accounts" },
         ] as PanelNavItem[])
