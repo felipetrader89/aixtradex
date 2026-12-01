@@ -11,7 +11,7 @@ import { maybeReviewPending, reviewClosedTrades } from "@/lib/trade-review";
 import { pushClosedTrades } from "@/lib/push";
 import { savePositions } from "@/lib/live";
 import { nextCommand, noteRemote } from "@/lib/remote";
-import { accountActive, connectorFeed } from "@/lib/signals";
+import { accountActive, connectorFeed, engineCommand } from "@/lib/signals";
 
 // Consulta feita pelo robô (MQL4 WebRequest):
 //   GET /api/license/check?account=12345678&product=pulse-rs&nonce=abc123&v=1.00&server=Broker-Live
@@ -67,6 +67,8 @@ export async function POST(request: Request) {
       return reply(`OK|${added}`);
     }
     if (params.get("pos") === "1") return reply(`OK|${await savePositions(product, account, body)}`);
+    // 2026-12-01 Ai X Signal Engine (MT4 da Ai X): publica e atualiza sinais (src/lib/signals.ts engineCommand)
+    if (params.get("sigeng") === "1") return reply(await engineCommand(account, body));
     if (params.get("symbols") === "1") return reply(`OK|${await saveBrokerSymbols(product, account, body)}`);
     if (params.get("snap") === "1") return reply(`OK|${await handleSnapshot(account, body)}`);
     const scanId = Number(params.get("scan"));

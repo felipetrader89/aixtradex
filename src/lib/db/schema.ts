@@ -484,37 +484,57 @@ export const activity = pgTable(
   (t) => [index("activity_created_idx").on(t.createdAt)]
 );
 
-// 2026-12-01 Ai X SIGNALS: estratégias das contas da Ai X que viram sinal (conta MT4 + estratégia 1/2/3 = slot 0/1/2).
-// O cliente segue no painel e o Ai X Connector (robô separado, no MT4 dele) copia as entradas e saídas.
-export const signalSources = pgTable("signal_sources", {
-  id: serial("id").primaryKey(),
-  slug: text("slug").notNull().unique(),
-  name: jsonb("name").$type<{ pt: string; en: string; es: string }>().notNull(),
-  description: jsonb("description").$type<{ pt: string; en: string; es: string }>(),
-  login: text("login").notNull(),
-  slot: integer("slot").notNull().default(0),
-  active: boolean("active").notNull().default(true),
-  createdAt: createdAt(),
-});
-
-export const signalSubscriptions = pgTable(
-  "signal_subscriptions",
+// 2026-12-01 Ai X SIGNALS = sala de sinais (entrada, stop, TP1/TP2/TP3 + análise; relatório em pips do dia/semana/mês).
+// Os sinais vêm do "motor de sinais" (Ai X Signal Engine, MT4 da Ai X) ou do admin. O Ai X Connector (MT4 do cliente)
+// executa os sinais com o gerenciamento que o cliente escolhe no painel (signal_settings).
+export const signals = pgTable(
+  "signals",
   {
     id: serial("id").primaryKey(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    login: text("login").notNull(), // conta MT4 do cliente onde o Connector copia
-    sourceId: integer("source_id")
-      .notNull()
-      .references(() => signalSources.id, { onDelete: "cascade" }),
-    mult: numeric("mult", { precision: 6, scale: 2 }).notNull().default("1"), // multiplicador do lote proporcional ao saldo
-    active: boolean("active").notNull().default(true),
-    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }), // última busca do Connector nesta conta
+    symbol: text("symbol").notNull(), // nome base (XAUUSD, EURUSD, US30, BTCUSD...)
+    market: text("market").notNull(), // forex, metals, indices, crypto, stocks, energy
+    side: integer("side").notNull(), // 0 compra, 1 venda
+    entry: numeric("entry", { precision: 18, scale: 6 }).notNull(),
+    sl: numeric("sl", { precision: 18, scale: 6 }).notNull(),
+    tp1: numeric("tp1", { precision: 18, scale: 6 }).notNull(),
+    tp2: numeric("tp2", { precision: 18, scale: 6 }).notNull(),
+    tp3: numeric("tp3", { precision: 18, scale: 6 }).notNull(),
+    digits: integer("digits").notNull().default(5),
+    pip: numeric("pip", { precision: 18, scale: 8 }).notNull(), // tamanho de 1 pip em preço (relatório em pips)
+    method: text("method"), // fimathe, open, sweep, impulse, turtle, manual
+    timeframe: text("timeframe"),
+    analysis: jsonb("analysis").$type<{ pt: string; en: string; es: string }>(),
+    source: text("source").notNull().default("engine"), // engine | admin
+    // open = aguardando alvo; tp1/tp2 = bateu e segue; final: tp3, sl, be (voltou na entrada depois do TP1), closed, cancelled
+    status: text("status").notNull().default("open"),
+    tp1At: timestamp("tp1_at", { withTimezone: true }),
+    tp2At: timestamp("tp2_at", { withTimezone: true }),
+    tp3At: timestamp("tp3_at", { withTimezone: true }),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    closePrice: numeric("close_price", { precision: 18, scale: 6 }),
+    resultPips: numeric("result_pips", { precision: 12, scale: 1 }), // +pips do maior alvo atingido; -pips do stop
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("signal_subscriptions_login_source_uq").on(t.login, t.sourceId)]
+  (t) => [index("signals_created_idx").on(t.createdAt), index("signals_status_idx").on(t.status)]
 );
+
+// Gerenciamento do Connector por conta MT4 do cliente.
+export const signalSettings = pgTable("signal_settings", {
+  login: text("login").primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  active: boolean("active").notNull().default(true),
+  mode: text("mode").notNull().default("split123"), // tp1 | tp2 | tp3 | split12 | split123
+  breakEven: boolean("break_even").notNull().default(true), // stop pra entrada depois do TP1
+  riskPct: numeric("risk_pct", { precision: 5, scale: 2 }).notNull().default("1"), // % do saldo arriscado por sinal (0 = lote fixo)
+  fixedLot: numeric("fixed_lot", { precision: 8, scale: 2 }).notNull().default("0"),
+  markets: text("markets").array().notNull().default(sql`ARRAY['forex','metals','indices','crypto','stocks','energy']::text[]`),
+  maxOpen: integer("max_open").notNull().default(5),
+  maxDelayMin: integer("max_delay_min").notNull().default(10), // não entra em sinal publicado há mais que isso
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }), // última busca do Connector
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export type User = typeof users.$inferSelect;
 export type Activity = typeof activity.$inferSelect;

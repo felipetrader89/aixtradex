@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import NextLink from "next/link";
 import { cookies } from "next/headers";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -6,10 +7,10 @@ import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
 import { db, schema } from "@/lib/db";
-import { listSources } from "@/lib/signals";
-import { SignalFollow } from "@/components/portal/SignalFollow";
+import { MARKETS, listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
+import { SignalSettingsForm } from "@/components/portal/SignalSettingsForm";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ m?: string }> };
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -21,22 +22,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const pick = (l: { pt: string; en: string; es: string } | null | undefined, locale: string) =>
   l ? (locale === "pt" || locale === "en" || locale === "es" ? l[locale] : l.en) || l.pt : "";
 
-// Ai X Signals (2026-12-01): sinais das estratégias que a Ai X roda nas contas dela; o Ai X Connector copia no MT4 do cliente.
-export default async function SignalsPage({ params }: Props) {
+// Ai X Signals (2026-12-01): sala de sinais (entrada, stop, TP1/TP2/TP3 + análise, relatório em pips) e o Ai X Connector.
+export default async function SignalsPage({ params, searchParams }: Props) {
   const { locale } = await params;
+  const { m } = await searchParams;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.signals");
-  const [{ rows }, jar, sources] = await Promise.all([loadAccountsWithStats(user.id), cookies(), listSources(true)]);
+  const per = periodStarts();
+  const nowMs = new Date().getTime();
+  const [{ rows }, jar, list, day, week, month] = await Promise.all([
+    loadAccountsWithStats(user.id),
+    cookies(),
+    listSignals(80),
+    signalReport(per.day),
+    signalReport(per.week),
+    signalReport(per.month),
+  ]);
   const logins = rows.map((r) => r.account.login);
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
   const login = (rows.find((r) => r.account.login === chosen) ?? rows[0])?.account.login ?? null;
-  const subs = logins.length
-    ? await db()
-        .select()
-        .from(schema.signalSubscriptions)
-        .where(and(inArray(schema.signalSubscriptions.login, logins), eq(schema.signalSubscriptions.active, true)))
-    : [];
+  const settings = logins.length ? await db().select().from(schema.signalSettings).where(inArray(schema.signalSettings.login, logins)) : [];
   const [connector] = await db()
     .select({ id: schema.productVersions.id, version: schema.productVersions.version })
     .from(schema.productVersions)
@@ -44,32 +50,127 @@ export default async function SignalsPage({ params }: Props) {
     .orderBy(desc(schema.productVersions.createdAt))
     .limit(1);
   const lang = ["pt", "en", "es"].includes(locale) ? locale : "en";
-  const nf = (n: number, d = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+  const market = (MARKETS as readonly string[]).includes(m ?? "") ? m : null;
+  const shown = list.filter((s) => !market || s.market === market);
+  const nf = (n: number, d = 1) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+  const px = (v: string | null, d: number) => (v == null ? "-" : Number(v).toFixed(d));
+  const when = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+  const repCard = (label: string, r: Report) => (
+    <div className="flex min-w-0 flex-col gap-1 rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-accent">{label}</p>
+      <p className={`font-display text-2xl font-bold ${r.net > 0 ? "text-brand-accent" : r.net < 0 ? "text-red-300" : "text-brand-ink"}`}>
+        {r.net >= 0 ? "+" : ""}
+        {nf(r.net)} <span className="text-sm font-semibold">pips</span>
+      </p>
+      <p className="text-xs text-brand-ink-dim">
+        <span className="text-brand-accent">+{nf(r.won)}</span> · <span className="text-red-300">-{nf(r.lost)}</span> · {t("repSignals", { n: r.signals })}
+      </p>
+      <p className="text-[11px] text-brand-ink-dim">
+        {r.closed ? t("repWin", { pct: Math.round((r.wins / r.closed) * 100) }) : t("repNone")} · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3}
+      </p>
+    </div>
+  );
+
+  const statusChip = (st: string) => {
+    const map: Record<string, string> = {
+      open: "bg-sky-400/15 text-sky-300",
+      tp1: "bg-brand-accent/20 text-brand-accent",
+      tp2: "bg-brand-accent/25 text-brand-accent",
+      tp3: "bg-brand-accent text-brand-bg",
+      be: "bg-brand-accent/15 text-brand-accent",
+      sl: "bg-red-500/20 text-red-300",
+      closed: "bg-brand-surface-2 text-brand-ink",
+      cancelled: "bg-brand-surface-2 text-brand-ink-dim",
+    };
+    return <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${map[st] ?? map.closed}`}>{t(`st_${st}`)}</span>;
+  };
 
   return (
     <div className="flex flex-col gap-6">
       <PortalHeader icon="room" title={t("title")} intro={t("intro")} />
 
-      <section className="glow-border flex flex-col gap-3 rounded-2xl bg-brand-surface p-4 sm:p-5">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {repCard(t("today"), day)}
+        {repCard(t("week"), week)}
+        {repCard(t("month"), month)}
+      </section>
+
+      <nav className="flex flex-wrap gap-2">
+        {[null, ...MARKETS].map((mk) => (
+          <NextLink
+            key={mk ?? "all"}
+            href={`/${locale}/account/signals${mk ? `?m=${mk}` : ""}`}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold ${market === mk ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"}`}
+          >
+            {t(`mk_${mk ?? "all"}`)}
+          </NextLink>
+        ))}
+      </nav>
+
+      {shown.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-brand-hairline p-5 text-sm text-brand-ink-dim">{t("empty")}</p>
+      ) : (
+        <ul className="grid gap-3 lg:grid-cols-2">
+          {shown.map((s) => {
+            const buy = s.side === 0;
+            const r = s.resultPips == null ? null : Number(s.resultPips);
+            return (
+              <li key={s.id} className={`flex min-w-0 flex-col gap-2 rounded-2xl border bg-brand-surface/90 p-4 ${buy ? "border-brand-accent/30" : "border-red-400/30"}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="min-w-0 font-display text-base font-bold text-brand-ink">
+                    {buy ? "🟢" : "🔴"} {t(buy ? "buy" : "sell")} <span className="font-mono">{s.symbol}</span>
+                  </p>
+                  {statusChip(s.status)}
+                </div>
+                <p className="text-[11px] text-brand-ink-dim">
+                  #{s.id} · {when.format(s.createdAt)} · {s.method ? t(`me_${s.method}`) : ""} {s.timeframe ? `· ${s.timeframe}` : ""}
+                </p>
+                <dl className="grid grid-cols-5 gap-1.5 text-center text-[11px]">
+                  {[
+                    [t("entry"), px(s.entry, s.digits), ""],
+                    ["SL", px(s.sl, s.digits), s.status === "sl" ? "text-red-300" : ""],
+                    ["TP1", px(s.tp1, s.digits), s.tp1At ? "text-brand-accent" : ""],
+                    ["TP2", px(s.tp2, s.digits), s.tp2At ? "text-brand-accent" : ""],
+                    ["TP3", px(s.tp3, s.digits), s.tp3At ? "text-brand-accent" : ""],
+                  ].map(([k, v, c]) => (
+                    <div key={k} className="min-w-0 rounded-lg bg-brand-surface-2 px-0.5 py-1.5">
+                      <dt className="text-[10px] uppercase text-brand-ink-dim">
+                        {k}
+                        {c === "text-brand-accent" ? " ✓" : ""}
+                      </dt>
+                      <dd className={`truncate font-mono font-semibold ${c || "text-brand-ink"}`}>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {r != null && (
+                  <p className={`text-sm font-bold ${r > 0 ? "text-brand-accent" : r < 0 ? "text-red-300" : "text-brand-ink"}`}>
+                    {r >= 0 ? "+" : ""}
+                    {nf(r)} pips
+                  </p>
+                )}
+                {s.analysis && (
+                  <details>
+                    <summary className="cursor-pointer text-xs font-semibold text-brand-accent">{t("analysis")}</summary>
+                    <p className="mt-1 text-xs leading-relaxed text-brand-ink">{pick(s.analysis, locale)}</p>
+                  </details>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <section id="connector" className="glow-border flex flex-col gap-4 rounded-2xl bg-brand-surface p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="font-display text-base font-bold text-chrome">🔌 {t("connectorTitle")}</h2>
-            {(() => {
-              const seen = subs.map((x) => x.lastSeenAt?.getTime() ?? 0).reduce((a, b) => Math.max(a, b), 0);
-              return seen > Date.now() - 120_000 ? (
-                <p className="mt-1 text-xs font-semibold text-brand-accent">● {t("online")}</p>
-              ) : subs.length ? (
-                <p className="mt-1 text-xs font-semibold text-amber-200">○ {t("offline")}</p>
-              ) : null;
-            })()}
+            <h2 className="font-display text-lg font-bold text-chrome">🔌 {t("connectorTitle")}</h2>
             <p className="mt-1 text-xs leading-relaxed text-brand-ink-dim">{t("connectorText")}</p>
           </div>
-          {connector ? (
+          {connector && (
             <a href={`/api/download/${connector.id}?lang=${lang}`} className="shrink-0 rounded-full bg-brand-accent px-5 py-2.5 text-center text-sm font-bold text-brand-bg hover:brightness-110">
               ⬇ {t("download", { v: connector.version })}
             </a>
-          ) : (
-            <span className="text-xs text-amber-200">{t("soon")}</span>
           )}
         </div>
         <details className="rounded-xl bg-brand-bg/40 px-3 py-2">
@@ -80,49 +181,28 @@ export default async function SignalsPage({ params }: Props) {
             <li>{t("step3")}</li>
             <li>{t("step4")}</li>
           </ol>
-          <p className="mt-2 text-[11px] text-brand-ink-dim">{t("howNote")}</p>
         </details>
+        {login ? (
+          <SignalSettingsForm
+            accounts={logins}
+            initialLogin={login}
+            saved={settings.map((x) => ({
+              login: x.login,
+              active: x.active,
+              mode: x.mode,
+              breakEven: x.breakEven,
+              riskPct: Number(x.riskPct),
+              fixedLot: Number(x.fixedLot),
+              markets: x.markets,
+              maxOpen: x.maxOpen,
+              maxDelayMin: x.maxDelayMin,
+              online: Boolean(x.lastSeenAt && x.lastSeenAt.getTime() > nowMs - 120_000),
+            }))}
+          />
+        ) : (
+          <p className="text-xs text-amber-200">{t("noAccount")}</p>
+        )}
       </section>
-
-      {sources.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-brand-hairline p-5 text-sm text-brand-ink-dim">{t("empty")}</p>
-      ) : (
-        <ul className="grid gap-4 lg:grid-cols-2">
-          {sources.map((s) => {
-            const pf = s.stats.gl > 0 ? s.stats.gw / s.stats.gl : null;
-            const mine = subs.filter((x) => x.sourceId === s.id).map((x) => ({ login: x.login, mult: Number(x.mult) }));
-            return (
-              <li key={s.id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4 sm:p-5">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2 className="min-w-0 font-display text-lg font-bold text-brand-ink">{pick(s.name, locale)}</h2>
-                  {s.open > 0 && <span className="shrink-0 rounded-full bg-brand-accent/15 px-2.5 py-0.5 text-[11px] font-bold text-brand-accent">● {t("openNow", { n: s.open })}</span>}
-                </div>
-                {s.description && <p className="text-sm leading-relaxed text-brand-ink">{pick(s.description, locale)}</p>}
-                <p className="font-mono text-xs text-brand-ink-dim">{s.symbols.join(" · ") || "-"}</p>
-                <dl className="grid grid-cols-4 gap-2 text-center text-xs">
-                  {[
-                    [t("trades"), String(s.stats.n)],
-                    [t("winRate"), s.stats.n ? `${nf((s.stats.w / s.stats.n) * 100)}%` : "-"],
-                    [t("factor"), s.stats.n ? (pf === null ? "∞" : nf(pf, 2)) : "-"],
-                    [t("followers"), String(s.followers)],
-                  ].map(([k, v]) => (
-                    <div key={k} className="rounded-xl bg-brand-surface-2 px-1 py-2">
-                      <dd className="font-mono font-bold text-brand-ink">{v}</dd>
-                      <dt className="mt-0.5 text-[10px] uppercase tracking-wide text-brand-ink-dim">{k}</dt>
-                    </div>
-                  ))}
-                </dl>
-                <p className="text-[11px] text-brand-ink-dim">{t("statsNote")}</p>
-                {login ? (
-                  <SignalFollow sourceId={s.id} accounts={logins} initialLogin={login} following={mine} />
-                ) : (
-                  <p className="text-xs text-amber-200">{t("noAccount")}</p>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
       <p className="text-[11px] leading-relaxed text-brand-ink-dim">{t("footer")}</p>
     </div>
   );

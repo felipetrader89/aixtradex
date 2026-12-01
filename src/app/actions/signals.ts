@@ -7,9 +7,9 @@ import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { logEvent } from "@/lib/config";
-import { SIGNAL_MULTS } from "@/lib/signal-options";
+import { MARKETS, SIGNAL_MODES, marketOf, updateSignal } from "@/lib/signals";
 
-// Ai X Signals (2026-12-01): o cliente segue uma fonte de sinais numa conta MT4 dele (o Ai X Connector copia).
+// Ai X Signals (2026-12-01): gerenciamento do Ai X Connector por conta MT4 do cliente e publicação/fechamento de sinais pelo admin.
 
 async function ownsLogin(userId: string, login: string, isAdmin: boolean) {
   if (isAdmin) return true;
@@ -22,27 +22,47 @@ async function ownsLogin(userId: string, login: string, isAdmin: boolean) {
   return Boolean(row);
 }
 
-export async function followSignalAction(login: string, sourceId: number, mult: number): Promise<{ ok: boolean; error?: "denied" | "source" | "mult" }> {
+export type SignalSettingsInput = {
+  active: boolean;
+  mode: string;
+  breakEven: boolean;
+  riskPct: number;
+  fixedLot: number;
+  markets: string[];
+  maxOpen: number;
+  maxDelayMin: number;
+};
+const RISKS = [0, 0.25, 0.5, 1, 1.5, 2, 3];
+const LOTS = [0, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1];
+
+export async function saveSignalSettingsAction(login: string, v: SignalSettingsInput): Promise<{ ok: boolean; error?: "denied" | "invalid" }> {
   const user = await getCurrentUser();
   if (!user || !/^\d{4,12}$/.test(login) || !(await ownsLogin(user.id, login, user.isAdmin))) return { ok: false, error: "denied" };
-  if (!(SIGNAL_MULTS as readonly number[]).includes(Number(mult))) return { ok: false, error: "mult" };
-  const [src] = await db().select().from(schema.signalSources).where(and(eq(schema.signalSources.id, Number(sourceId)), eq(schema.signalSources.active, true)));
-  if (!src) return { ok: false, error: "source" };
-  await db()
-    .insert(schema.signalSubscriptions)
-    .values({ userId: user.id, login, sourceId: src.id, mult: String(mult), active: true })
-    .onConflictDoUpdate({ target: [schema.signalSubscriptions.login, schema.signalSubscriptions.sourceId], set: { mult: String(mult), active: true, userId: user.id } });
-  revalidatePath("/[locale]/account", "layout");
-  return { ok: true };
-}
-
-export async function unfollowSignalAction(login: string, sourceId: number): Promise<{ ok: boolean }> {
-  const user = await getCurrentUser();
-  if (!user || !(await ownsLogin(user.id, login, user.isAdmin))) return { ok: false };
-  await db()
-    .update(schema.signalSubscriptions)
-    .set({ active: false })
-    .where(and(eq(schema.signalSubscriptions.login, login), eq(schema.signalSubscriptions.sourceId, Number(sourceId))));
+  const markets = (Array.isArray(v.markets) ? v.markets : []).filter((m) => (MARKETS as readonly string[]).includes(m));
+  if (
+    !(SIGNAL_MODES as readonly string[]).includes(v.mode) ||
+    !RISKS.includes(Number(v.riskPct)) ||
+    !LOTS.includes(Number(v.fixedLot)) ||
+    (Number(v.riskPct) === 0 && Number(v.fixedLot) === 0) ||
+    !markets.length ||
+    !Number.isInteger(v.maxOpen) || v.maxOpen < 1 || v.maxOpen > 20 ||
+    ![5, 10, 15, 30].includes(Number(v.maxDelayMin))
+  )
+    return { ok: false, error: "invalid" };
+  const values = {
+    login,
+    userId: user.id,
+    active: Boolean(v.active),
+    mode: v.mode,
+    breakEven: Boolean(v.breakEven),
+    riskPct: String(v.riskPct),
+    fixedLot: String(v.fixedLot),
+    markets,
+    maxOpen: v.maxOpen,
+    maxDelayMin: Number(v.maxDelayMin),
+    updatedAt: new Date(),
+  };
+  await db().insert(schema.signalSettings).values(values).onConflictDoUpdate({ target: schema.signalSettings.login, set: values });
   revalidatePath("/[locale]/account", "layout");
   return { ok: true };
 }
@@ -53,28 +73,48 @@ function back(msg: string): never {
   revalidatePath("/admin", "layout");
   redirect(`/admin/signals?msg=${encodeURIComponent(msg)}`);
 }
+const num = (x: string) => Number(x.replace(",", "."));
 
-export async function createSignalSourceAction(form: FormData) {
+// Sinal publicado pelo admin (análise própria). O motor de sinais acompanha o preço e marca TP1/TP2/TP3/stop.
+export async function publishSignalAction(form: FormData) {
   const admin = await requireAdmin();
-  const slug = f(form, "slug").toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 40);
-  const login = f(form, "login");
-  const slot = Number(f(form, "slot"));
-  const name = { pt: f(form, "name_pt"), en: f(form, "name_en") || f(form, "name_pt"), es: f(form, "name_es") || f(form, "name_pt") };
-  const description = { pt: f(form, "desc_pt"), en: f(form, "desc_en") || f(form, "desc_pt"), es: f(form, "desc_es") || f(form, "desc_pt") };
-  if (!slug || !name.pt || !/^\d{4,12}$/.test(login) || ![0, 1, 2].includes(slot)) back("Preencha código, nome, conta e estratégia.");
-  const [dup] = await db().select({ id: schema.signalSources.id }).from(schema.signalSources).where(eq(schema.signalSources.slug, slug));
-  if (dup) back("Já existe uma fonte com esse código.");
-  await db().insert(schema.signalSources).values({ slug, name, description: description.pt ? description : null, login, slot, active: true });
-  await logEvent(admin.email, "signals.create", `${slug} · conta ${login} · estratégia ${slot + 1}`);
-  back(`Fonte "${name.pt}" criada.`);
+  const symbol = f(form, "symbol").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const side = f(form, "side") === "1" ? 1 : 0;
+  const [entry, sl, tp1, tp2, tp3] = ["entry", "sl", "tp1", "tp2", "tp3"].map((k) => num(f(form, k)));
+  if (!symbol || ![entry, sl, tp1, tp2, tp3].every((x) => Number.isFinite(x) && x > 0)) back("Preencha ativo, entrada, stop e os 3 alvos.");
+  const okDir = side === 0 ? sl < entry && entry < tp1 && tp1 <= tp2 && tp2 <= tp3 : sl > entry && entry > tp1 && tp1 >= tp2 && tp2 >= tp3;
+  if (!okDir) back(side === 0 ? "Compra: stop abaixo da entrada e alvos acima, em ordem." : "Venda: stop acima da entrada e alvos abaixo, em ordem.");
+  const decimals = Math.max(...[entry, sl, tp1, tp2, tp3].map((x) => (String(x).split(".")[1] ?? "").length));
+  const market = marketOf(symbol);
+  const pip = market === "forex" ? (/JPY$/.test(symbol) ? 0.01 : 0.0001) : market === "metals" ? (symbol.startsWith("XAU") ? 0.1 : 0.01) : 1;
+  const pt = f(form, "analysis_pt");
+  await db().insert(schema.signals).values({
+    symbol,
+    market,
+    side,
+    entry: String(entry),
+    sl: String(sl),
+    tp1: String(tp1),
+    tp2: String(tp2),
+    tp3: String(tp3),
+    digits: Math.min(8, decimals),
+    pip: String(pip),
+    method: "manual",
+    timeframe: f(form, "tf").slice(0, 10) || null,
+    analysis: pt ? { pt, en: f(form, "analysis_en") || pt, es: f(form, "analysis_es") || pt } : null,
+    source: "admin",
+  });
+  await logEvent(admin.email, "signals.publish", `${symbol} ${side ? "venda" : "compra"} ${entry} SL ${sl} TP ${tp1}/${tp2}/${tp3}`);
+  back(`Sinal ${symbol} publicado.`);
 }
 
-export async function toggleSignalSourceAction(form: FormData) {
+export async function adminCloseSignalAction(form: FormData) {
   const admin = await requireAdmin();
   const id = Number(f(form, "id"));
-  const [src] = await db().select().from(schema.signalSources).where(eq(schema.signalSources.id, id));
-  if (!src) back("Fonte não encontrada.");
-  await db().update(schema.signalSources).set({ active: !src.active }).where(eq(schema.signalSources.id, id));
-  await logEvent(admin.email, "signals.toggle", `${src.slug} → ${src.active ? "pausada" : "ativa"}`);
-  back(src.active ? "Fonte pausada (o Connector dos clientes fecha as cópias abertas dela)." : "Fonte ativada.");
+  const status = f(form, "status");
+  const price = num(f(form, "price"));
+  if (!["closed", "cancelled", "tp1", "tp2", "tp3", "sl"].includes(status) || (status !== "cancelled" && !(price > 0))) back("Informe o preço.");
+  await updateSignal(id, status, status === "cancelled" ? 0 : price);
+  await logEvent(admin.email, "signals.update", `#${id} → ${status}${price > 0 ? ` @ ${price}` : ""}`);
+  back(`Sinal #${id} atualizado.`);
 }

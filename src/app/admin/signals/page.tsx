@@ -1,133 +1,179 @@
+import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { eq } from "drizzle-orm";
-import { listSources } from "@/lib/signals";
-import { createSignalSourceAction, toggleSignalSourceAction } from "@/app/actions/signals";
-import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel } from "@/components/admin/ui";
+import { listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
+import { adminCloseSignalAction, publishSignalAction } from "@/app/actions/signals";
+import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 export const dynamic = "force-dynamic";
 
-// Ai X Signals (2026-12-01): quais estratégias das contas da Ai X viram sinal pros clientes copiarem com o Ai X Connector.
+const ST: Record<string, string> = { open: "aguardando", tp1: "TP1 ✓", tp2: "TP2 ✓", tp3: "TP3 ✓", be: "TP + entrada", sl: "stop", closed: "fechado", cancelled: "cancelado" };
+
+// Ai X Signals (2026-12-01): sala de sinais. O motor (Ai X Signal Engine, MT4 da demo FP) publica e acompanha; aqui o admin publica
+// sinais próprios, fecha/cancela e vê o relatório em pips.
 export default async function AdminSignals({ searchParams }: Props) {
   const { msg } = await searchParams;
-  const [sources, accounts, connector, subs] = await Promise.all([
-    listSources(false),
-    db().select({ login: schema.accountStats.login, company: schema.accountStats.company, ea: schema.accountStats.eaVersion }).from(schema.accountStats),
-    db().select({ version: schema.productVersions.version }).from(schema.productVersions).where(eq(schema.productVersions.product, "pulse-connector")),
+  const per = periodStarts();
+  const nowMs = new Date().getTime();
+  const [list, day, week, month, settings, connector] = await Promise.all([
+    listSignals(60),
+    signalReport(per.day),
+    signalReport(per.week),
+    signalReport(per.month),
     db()
-      .select({ login: schema.signalSubscriptions.login, sourceId: schema.signalSubscriptions.sourceId, mult: schema.signalSubscriptions.mult, seen: schema.signalSubscriptions.lastSeenAt, email: schema.users.email })
-      .from(schema.signalSubscriptions)
-      .innerJoin(schema.users, eq(schema.users.id, schema.signalSubscriptions.userId))
-      .where(eq(schema.signalSubscriptions.active, true)),
+      .select({ login: schema.signalSettings.login, active: schema.signalSettings.active, mode: schema.signalSettings.mode, seen: schema.signalSettings.lastSeenAt, email: schema.users.email })
+      .from(schema.signalSettings)
+      .innerJoin(schema.users, eq(schema.users.id, schema.signalSettings.userId))
+      .orderBy(desc(schema.signalSettings.updatedAt)),
+    db().select({ version: schema.productVersions.version }).from(schema.productVersions).where(eq(schema.productVersions.product, "pulse-connector")),
   ]);
+  const rep = (label: string, r: Report) => (
+    <div className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3 text-sm">
+      <p className="text-[11px] uppercase tracking-wide text-brand-accent">{label}</p>
+      <p className="font-display text-xl font-bold text-brand-ink">
+        {r.net >= 0 ? "+" : ""}
+        {r.net.toFixed(1)} pips
+      </p>
+      <p className="text-xs text-brand-ink-dim">
+        +{r.won.toFixed(1)} / -{r.lost.toFixed(1)} · {r.signals} sinais · {r.closed ? Math.round((r.wins / r.closed) * 100) : 0}% · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3}
+      </p>
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Ai X Signals"
-        description="Cada fonte = uma conta MT4 da Ai X + uma estratégia dela (1, 2 ou 3). Os clientes seguem no painel e o Ai X Connector copia no MT4 deles (entrada aberta há até 2 min, lote proporcional ao saldo, fecha junto)."
+        description="Sala de sinais: entrada, stop, TP1/TP2/TP3 e a análise. O Ai X Signal Engine (MT4 da demo FP) publica e acompanha o preço; aqui você publica sinais seus e fecha/cancela. O Connector dos clientes executa com o gerenciamento de cada um."
       />
       <Flash msg={msg} />
-      <p className="text-xs text-brand-ink-dim">
-        Connector publicado: {connector.length ? connector.map((c) => c.version).join(", ") : "nenhum (rode ea/make_connector.py e site/scripts/publish-connector.py)"}
-      </p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {rep("Hoje (UTC)", day)}
+        {rep("Semana", week)}
+        {rep("Mês", month)}
+      </div>
 
-      <Panel title={`Fontes (${sources.length})`}>
-        {sources.length === 0 && <p className="text-sm text-brand-ink-dim">Nenhuma fonte ainda.</p>}
-        <div className="grid gap-3 md:grid-cols-2">
-          {sources.map((s) => (
-            <div key={s.id} className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3.5 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-semibold text-brand-ink">
-                  {s.name.pt} <span className="font-mono text-xs text-brand-ink-dim">({s.slug})</span>
-                </p>
-                <Badge tone={s.active ? "ok" : "muted"}>{s.active ? "ativa" : "pausada"}</Badge>
-              </div>
-              <p className="mt-1 text-xs text-brand-ink-dim">
-                Conta {s.login} · Estratégia {s.slot + 1} · {s.symbols.join(", ") || "sem pares"}
-              </p>
-              <p className="mt-1 text-xs text-brand-ink-dim">
-                30 dias: {s.stats.n} op. · {s.stats.n ? Math.round((s.stats.w / s.stats.n) * 100) : 0}% · {s.stats.net >= 0 ? "+" : ""}
-                {s.stats.net.toFixed(2)} · abertas agora {s.open} · {s.followers} seguidor(es)
-              </p>
-              {subs.filter((x) => x.sourceId === s.id).length > 0 && (
-                <ul className="mt-1 space-y-0.5 text-[11px] text-brand-ink-dim">
-                  {subs
-                    .filter((x) => x.sourceId === s.id)
-                    .map((x) => (
-                      <li key={x.login}>
-                        {x.seen && x.seen.getTime() > Date.now() - 120_000 ? "🟢" : "⚪"} {x.login} · {x.email} · {x.mult}x
-                      </li>
-                    ))}
-                </ul>
-              )}
-              <form action={toggleSignalSourceAction} className="mt-2">
-                <input type="hidden" name="id" value={s.id} />
-                <button type="submit" className={adminBtnGhost}>
-                  {s.active ? "Pausar" : "Ativar"}
-                </button>
-              </form>
-            </div>
-          ))}
+      <Panel title={`Sinais (${list.length})`}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="text-xs text-brand-ink-dim">
+              <tr>
+                <th className="py-2 pr-3 font-medium">#</th>
+                <th className="py-2 pr-3 font-medium">Sinal</th>
+                <th className="py-2 pr-3 font-medium">Entrada / SL / TP1-2-3</th>
+                <th className="py-2 pr-3 font-medium">Estado</th>
+                <th className="py-2 pr-3 font-medium">Pips</th>
+                <th className="py-2 font-medium">Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((s) => (
+                <tr key={s.id} className="border-t border-brand-hairline align-top">
+                  <td className="py-2 pr-3 font-mono text-xs text-brand-ink-dim">{s.id}</td>
+                  <td className="py-2 pr-3">
+                    <p className="font-semibold text-brand-ink">
+                      {s.side === 0 ? "🟢 Compra" : "🔴 Venda"} {s.symbol}
+                    </p>
+                    <p className="text-[11px] text-brand-ink-dim">
+                      {fmtDateTime(s.createdAt)} · {s.method ?? "-"} {s.timeframe ?? ""} · {s.source === "admin" ? "manual" : "motor"}
+                    </p>
+                  </td>
+                  <td className="py-2 pr-3 font-mono text-xs">
+                    {Number(s.entry).toFixed(s.digits)} / {Number(s.sl).toFixed(s.digits)} / {Number(s.tp1).toFixed(s.digits)} · {Number(s.tp2).toFixed(s.digits)} · {Number(s.tp3).toFixed(s.digits)}
+                  </td>
+                  <td className="py-2 pr-3">
+                    <Badge tone={s.status === "sl" ? "bad" : ["tp3", "tp1", "tp2", "be"].includes(s.status) ? "ok" : "muted"}>{ST[s.status] ?? s.status}</Badge>
+                  </td>
+                  <td className="py-2 pr-3 font-mono text-xs">{s.resultPips == null ? "-" : `${Number(s.resultPips) > 0 ? "+" : ""}${s.resultPips}`}</td>
+                  <td className="py-2">
+                    {["open", "tp1", "tp2"].includes(s.status) && (
+                      <form action={adminCloseSignalAction} className="flex flex-wrap items-center gap-1.5">
+                        <input type="hidden" name="id" value={s.id} />
+                        <input name="price" placeholder="preço" className={`${adminInput} w-24`} />
+                        <select name="status" className={adminInput} defaultValue="closed">
+                          <option value="closed">Fechar no preço</option>
+                          <option value="cancelled">Cancelar (não valeu)</option>
+                        </select>
+                        <button type="submit" className={adminBtnGhost}>
+                          OK
+                        </button>
+                      </form>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </Panel>
 
-      <Panel title="Nova fonte de sinais">
-        <form action={createSignalSourceAction} className="grid gap-3 sm:grid-cols-2">
+      <Panel title="Publicar sinal (análise sua)">
+        <form action={publishSignalAction} className="grid gap-3 sm:grid-cols-4">
           <label>
-            <span className={adminLabel}>Código (sem espaço)</span>
-            <input name="slug" placeholder="ouro-impulso" className={`${adminInput} w-full`} required />
+            <span className={adminLabel}>Ativo</span>
+            <input name="symbol" placeholder="XAUUSD" className={`${adminInput} w-full`} required />
           </label>
           <label>
-            <span className={adminLabel}>Conta MT4 da Ai X</span>
-            <select name="login" className={`${adminInput} w-full`} required>
-              {accounts.map((a) => (
-                <option key={a.login} value={a.login}>
-                  {a.login} · {a.company ?? "-"} · {a.ea ?? ""}
-                </option>
-              ))}
+            <span className={adminLabel}>Direção</span>
+            <select name="side" className={`${adminInput} w-full`}>
+              <option value="0">Compra</option>
+              <option value="1">Venda</option>
             </select>
           </label>
           <label>
-            <span className={adminLabel}>Estratégia da conta</span>
-            <select name="slot" className={`${adminInput} w-full`}>
-              <option value="0">Estratégia 1</option>
-              <option value="1">Estratégia 2</option>
-              <option value="2">Estratégia 3</option>
-            </select>
-          </label>
-          <span />
-          <label>
-            <span className={adminLabel}>Nome (PT)</span>
-            <input name="name_pt" className={`${adminInput} w-full`} required />
+            <span className={adminLabel}>Tempo gráfico</span>
+            <input name="tf" placeholder="M15" className={`${adminInput} w-full`} />
           </label>
           <label>
-            <span className={adminLabel}>Nome (EN)</span>
-            <input name="name_en" className={`${adminInput} w-full`} />
+            <span className={adminLabel}>Entrada</span>
+            <input name="entry" inputMode="decimal" className={`${adminInput} w-full`} required />
           </label>
           <label>
-            <span className={adminLabel}>Nome (ES)</span>
-            <input name="name_es" className={`${adminInput} w-full`} />
+            <span className={adminLabel}>Stop (SL)</span>
+            <input name="sl" inputMode="decimal" className={`${adminInput} w-full`} required />
           </label>
-          <span />
+          <label>
+            <span className={adminLabel}>TP1</span>
+            <input name="tp1" inputMode="decimal" className={`${adminInput} w-full`} required />
+          </label>
+          <label>
+            <span className={adminLabel}>TP2</span>
+            <input name="tp2" inputMode="decimal" className={`${adminInput} w-full`} required />
+          </label>
+          <label>
+            <span className={adminLabel}>TP3</span>
+            <input name="tp3" inputMode="decimal" className={`${adminInput} w-full`} required />
+          </label>
+          <label className="sm:col-span-4">
+            <span className={adminLabel}>Análise (PT)</span>
+            <textarea name="analysis_pt" rows={2} className={`${adminInput} w-full`} />
+          </label>
           <label className="sm:col-span-2">
-            <span className={adminLabel}>Descrição (PT)</span>
-            <input name="desc_pt" className={`${adminInput} w-full`} />
+            <span className={adminLabel}>Análise (EN, opcional)</span>
+            <textarea name="analysis_en" rows={2} className={`${adminInput} w-full`} />
           </label>
           <label className="sm:col-span-2">
-            <span className={adminLabel}>Descrição (EN)</span>
-            <input name="desc_en" className={`${adminInput} w-full`} />
+            <span className={adminLabel}>Análise (ES, opcional)</span>
+            <textarea name="analysis_es" rows={2} className={`${adminInput} w-full`} />
           </label>
-          <label className="sm:col-span-2">
-            <span className={adminLabel}>Descrição (ES)</span>
-            <input name="desc_es" className={`${adminInput} w-full`} />
-          </label>
-          <div className="sm:col-span-2">
+          <div className="sm:col-span-4">
             <button type="submit" className={adminBtn}>
-              Criar fonte
+              Publicar sinal
             </button>
           </div>
         </form>
+      </Panel>
+
+      <Panel title={`Clientes com o Connector configurado (${settings.length})`}>
+        <p className="mb-2 text-xs text-brand-ink-dim">Connector publicado: {connector.map((c) => c.version).join(", ") || "nenhum"}</p>
+        <ul className="space-y-1 text-sm">
+          {settings.map((x) => (
+            <li key={x.login} className="text-brand-ink">
+              {x.seen && x.seen.getTime() > nowMs - 120_000 ? "🟢" : "⚪"} <span className="font-mono">{x.login}</span> · {x.email} · {x.mode} · {x.active ? "ligado" : "desligado"}
+            </li>
+          ))}
+          {!settings.length && <li className="text-brand-ink-dim">Ninguém ainda.</li>}
+        </ul>
       </Panel>
     </div>
   );
