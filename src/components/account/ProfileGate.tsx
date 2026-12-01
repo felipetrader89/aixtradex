@@ -1,19 +1,39 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { saveProfileAction } from "@/app/actions/profile";
 import { logoutAction } from "@/app/actions/auth";
 import { CountryField } from "@/components/payment/CountryField";
+import { PhoneField } from "@/components/ui/PhoneField";
+import { getCountries } from "@/lib/countries";
 import { cleanName, isValidFullName } from "@/lib/names";
 
 // "Complete seu cadastro" (2026-11-30): aparece no lugar do painel enquanto faltar nome e sobrenome válidos ou o país.
-export function ProfileGate({ locale, email, initialName, initialCountry, brand }: { locale: string; email: string; initialName: string; initialCountry: string; brand: React.ReactNode }) {
+export function ProfileGate({
+  locale,
+  email,
+  initialName,
+  initialCountry,
+  initialPhone,
+  ipCountry,
+  brand,
+}: {
+  locale: string;
+  email: string;
+  initialName: string;
+  initialCountry: string;
+  initialPhone: string;
+  ipCountry: string | null;
+  brand: React.ReactNode;
+}) {
   const t = useTranslations("Portal.profile");
   const router = useRouter();
   const [name, setName] = useState(initialName);
   const [country, setCountry] = useState(initialCountry);
+  const [phone, setPhone] = useState(initialPhone);
+  const phoneCountry = useMemo(() => getCountries(locale).find((c) => c.name === country)?.code ?? ipCountry, [locale, country, ipCountry]);
   const [touched, setTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, start] = useTransition();
@@ -24,11 +44,12 @@ export function ProfileGate({ locale, email, initialName, initialCountry, brand 
     setTouched(true);
     if (!nameOk) return setError(t("nameInvalid"));
     if (!country) return setError(t("countryMissing"));
+    if (!phone) return setError(t("phoneInvalid"));
     setError(null);
     start(async () => {
-      const r = await saveProfileAction(cleanName(name), country).catch(() => null);
+      const r = await saveProfileAction(cleanName(name), country, phone).catch(() => null);
       if (r?.ok) router.refresh();
-      else setError(r?.error === "name" ? t("nameInvalid") : r?.error === "country" ? t("countryMissing") : t("error"));
+      else setError(r?.error === "name" ? t("nameInvalid") : r?.error === "country" ? t("countryMissing") : r?.error === "phone" ? t("phoneInvalid") : t("error"));
     });
   }
 
@@ -64,6 +85,11 @@ export function ProfileGate({ locale, email, initialName, initialCountry, brand 
 
           <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wide text-brand-accent">{t("countryLabel")}</p>
           <CountryField value={country} onSave={setCountry} />
+
+          <label className="mb-2 mt-5 block text-xs font-semibold uppercase tracking-wide text-brand-accent" htmlFor="pf-phone">
+            {t("phoneLabel")}
+          </label>
+          <PhoneField id="pf-phone" value={phone} onChange={setPhone} defaultCountry={phoneCountry} />
 
           {error && <p className="mt-4 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</p>}
 

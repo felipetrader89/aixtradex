@@ -32,19 +32,20 @@ export default async function AccountLayout({ children, params }: { children: Re
   const t = await getTranslations("Portal");
 
   // Cadastro incompleto (só o email do login): pede nome e sobrenome + país antes de abrir o painel. País já vem sugerido pelo IP.
-  if (!isValidFullName(user.name) || !user.country) {
+  // 2026-12-01: telefone também (clientes que entraram antes respondem uma vez só)
+  if (!isValidFullName(user.name) || !user.country || !user.phone) {
     let country = user.country ?? "";
-    if (!country) {
-      const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-      const code = countryOf(ip);
-      country = (code && getCountries(locale).find((c) => c.code === code)?.name) || "";
-    }
+    const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+    const ipCountry = countryOf(ip);
+    if (!country) country = (ipCountry && getCountries(locale).find((c) => c.code === ipCountry)?.name) || "";
     return (
       <ProfileGate
         locale={locale}
         email={user.email}
         initialName={user.name ?? ""}
         initialCountry={country}
+        initialPhone={user.phone ?? ""}
+        ipCountry={ipCountry}
         brand={<LogoMark variant="header" hasLogo={hasLogo()} />}
       />
     );

@@ -127,6 +127,7 @@ export async function createOrder(input: {
   email: string;
   name: string;
   country: string;
+  phone?: string;
   plan: PlanType;
   broker?: string | null;
   logins: string[];
@@ -135,7 +136,7 @@ export async function createOrder(input: {
   passDays?: number;
   coupon?: string | null;
 }) {
-  const user = await findOrCreateUser(input.email, { name: input.name, country: input.country, track: true, fillOnly: true });
+  const user = await findOrCreateUser(input.email, { name: input.name, country: input.country, phone: input.phone, track: true, fillOnly: true });
   const trial = input.plan === "trial";
   const broker = isPartnerBroker(input.broker) && !trial ? input.broker : null;
   const passDays = trial ? (passKeyByDays(input.passDays) ? input.passDays! : 1) : null;

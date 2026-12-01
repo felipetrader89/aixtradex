@@ -23,6 +23,8 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   name: text("name"),
   country: text("country"),
+    // 2026-12-01: telefone no formato internacional (+5511961234567), obrigatório no cadastro
+    phone: text("phone"),
   // Última vez que o cliente abriu o portal (atualizado no máximo 1x por minuto) - mostra quem está online no admin.
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   // Admin: até qual item do feed de atividade ele já viu (o sininho conta o que vier depois).

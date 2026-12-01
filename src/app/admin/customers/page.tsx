@@ -2,6 +2,7 @@ import { and, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PLACEHOLDER_EMAIL_DOMAIN, isPlaceholderEmail } from "@/lib/auth";
 import { licenseState } from "@/lib/licensing";
+import { displayPhone } from "@/lib/phone";
 import { Badge, PageHeader, Panel, adminBtn, adminInput, fmtDate, usd } from "@/components/admin/ui";
 
 type Props = { searchParams: Promise<{ q?: string; filter?: string }> };
@@ -16,7 +17,7 @@ export default async function AdminCustomers({ searchParams }: Props) {
   const { q = "", filter = "all" } = await searchParams;
   const term = q.trim();
   const search = term
-    ? or(ilike(schema.users.email, `%${term}%`), ilike(schema.users.name, `%${term}%`), ilike(schema.users.country, `%${term}%`))
+    ? or(ilike(schema.users.email, `%${term}%`), ilike(schema.users.name, `%${term}%`), ilike(schema.users.country, `%${term}%`), ilike(schema.users.phone, `%${term.replace(/\D/g, "") || term}%`))
     : undefined;
   const noEmail = filter === "noemail" ? ilike(schema.users.email, `%@${PLACEHOLDER_EMAIL_DOMAIN}`) : undefined;
 
@@ -105,6 +106,15 @@ export default async function AdminCustomers({ searchParams }: Props) {
                       </a>
                     )}
                     {user.country && <span className="ml-2 text-xs text-brand-ink-dim">{user.country}</span>}
+                    {(() => {
+                      // 2026-12-01: telefone do cadastro, com atalho pro WhatsApp
+                      const ph = displayPhone(user.phone);
+                      return ph ? (
+                        <a href={`https://wa.me/${ph.digits}`} target="_blank" rel="noopener noreferrer" className="mt-0.5 block font-mono text-xs text-brand-ink-dim hover:text-brand-accent" title="Abrir no WhatsApp">
+                          📱 {ph.text}
+                        </a>
+                      ) : null;
+                    })()}
                   </td>
                   <td className="py-2.5 pr-4">
                     {active > 0 ? <Badge tone="ok">{active} ativa(s)</Badge> : total > 0 ? <Badge tone="warn">vencida</Badge> : <Badge tone="muted">nenhuma</Badge>}

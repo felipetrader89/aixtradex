@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { countryOf } from "@/lib/visits";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CheckoutFlow } from "@/components/payment/CheckoutFlow";
@@ -24,6 +26,7 @@ export default async function PaymentPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("Payment");
   const methods = await getPublicPaymentMethods();
+  const ipCountry = countryOf((await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
@@ -34,7 +37,7 @@ export default async function PaymentPage({ params, searchParams }: Props) {
         <p className="mx-auto max-w-xl text-brand-ink-dim">{t("intro")}</p>
       </header>
 
-      <CheckoutFlow initialPlan={isPlanKey(plan) ? plan : undefined} methods={methods} />
+      <CheckoutFlow initialPlan={isPlanKey(plan) ? plan : undefined} methods={methods} ipCountry={ipCountry} />
     </div>
   );
 }

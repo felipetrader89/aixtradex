@@ -1,7 +1,7 @@
 "use client";
 
 import { isValidFullName } from "@/lib/names";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { GlowCard } from "@/components/brand/GlowCard";
@@ -12,6 +12,8 @@ import { PASS_KEYS, PLAN_ACCOUNTS, PLAN_PATH, isPassKey, type PlanKey, MIN_ACCOU
 import { AccountIdSlots } from "@/components/payment/AccountIdSlots";
 import { InlineField } from "@/components/payment/InlineField";
 import { CountryField } from "@/components/payment/CountryField";
+import { PhoneField } from "@/components/ui/PhoneField";
+import { getCountries } from "@/lib/countries";
 import { PaymentMethods } from "@/components/payment/PaymentMethods";
 import { checkCouponAction, createOrderAction, orderStatusAction } from "@/app/actions/checkout";
 import { useFounder } from "@/components/founder/useFounder";
@@ -29,7 +31,7 @@ const secondaryBtn =
   "inline-flex items-center justify-center gap-2 rounded-full border border-brand-accent/40 px-6 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-accent hover:text-brand-accent";
 const backBtn = "text-sm text-brand-ink-dim transition-colors hover:text-brand-accent";
 
-export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; methods: PublicPaymentMethod[] }) {
+export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?: PlanKey; methods: PublicPaymentMethod[]; ipCountry?: string | null }) {
   const t = useTranslations("Payment");
   const tFlow = useTranslations("Payment.flow");
   const tProducts = useTranslations("Products");
@@ -47,6 +49,13 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
   const [customerName, setCustomerName] = useState("");
   const [customerCountry, setCustomerCountry] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const locale0 = useLocale();
+  // país do telefone: o escolhido no cadastro; antes disso, o do acesso (IP)
+  const phoneCountry = useMemo(
+    () => getCountries(locale0).find((c) => c.name === customerCountry)?.code ?? ipCountry ?? null,
+    [locale0, customerCountry, ipCountry]
+  );
   // Pedido gravado no banco; a chave evita criar outro pedido se o cliente só voltou e avançou de novo.
   const [order, setOrder] = useState<{
     key: string;
@@ -90,8 +99,8 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
   const savedIds = accountIds.slice(0, maxAccounts).filter(Boolean);
   const accounts = savedIds.join(", ");
   const minAccounts = isLifetime ? MIN_ACCOUNTS_LIFETIME : 1;
-  const accountStepDone = Boolean(customerName && customerCountry && customerEmail && savedIds.length >= minAccounts);
-  const orderKey = JSON.stringify([plan, brokerSlug, customerEmail, customerName, customerCountry, savedIds, founderOn, couponOk?.code ?? ""]);
+  const accountStepDone = Boolean(customerName && customerCountry && customerEmail && customerPhone && savedIds.length >= minAccounts);
+  const orderKey = JSON.stringify([plan, brokerSlug, customerEmail, customerName, customerCountry, customerPhone, savedIds, founderOn, couponOk?.code ?? ""]);
   const orderCode = order?.key === orderKey ? order.code : "";
   const payAmount = order?.key === orderKey ? order.payAmount : null;
   const credit = order?.key === orderKey ? order.credit : null;
@@ -117,6 +126,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
         email: customerEmail,
         name: customerName,
         country: customerCountry,
+        phone: customerPhone,
         broker: discountApplied ? brokerSlug : null,
         logins: savedIds,
         locale,
@@ -425,6 +435,10 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
                     validate={(v) => (EMAIL_RE.test(v) ? null : tFlow("account.emailInvalid"))}
                     onSave={setCustomerEmail}
                   />
+                  <div className="mt-1">
+                    <p className="mb-1.5 text-xs text-brand-ink-dim">{tFlow("account.phoneLabel")}</p>
+                    <PhoneField value={customerPhone} onChange={setCustomerPhone} defaultCountry={phoneCountry} />
+                  </div>
                 </div>
               </div>
               <AccountIdSlots max={maxAccounts} ids={accountIds} onChange={setAccountIds} />

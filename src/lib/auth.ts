@@ -88,14 +88,15 @@ export async function verifyLoginCode(email: string, code: string): Promise<bool
 // track: cadastro feito pelo próprio cliente (login ou checkout) - entra no sininho do admin.
 // fillOnly (checkout público): num cadastro que já existe, só preenche nome/país que estiverem vazios - quem digita o email
 // de outra pessoa no checkout não consegue trocar o nome dela (2026-11-30).
-export async function findOrCreateUser(email: string, data: { name?: string; country?: string; track?: boolean; fillOnly?: boolean } = {}) {
+export async function findOrCreateUser(email: string, data: { name?: string; country?: string; phone?: string; track?: boolean; fillOnly?: boolean } = {}) {
   const normalized = normalizeEmail(email);
   const [existing] = await db().select().from(schema.users).where(eq(schema.users.email, normalized)).limit(1);
   if (existing && data.fillOnly) {
     const name = !isValidFullName(existing.name) && data.name ? data.name : existing.name;
     const country = !existing.country && data.country ? data.country : existing.country;
-    if (name === existing.name && country === existing.country) return existing;
-    const [updated] = await db().update(schema.users).set({ name, country }).where(eq(schema.users.id, existing.id)).returning();
+    const phone = !existing.phone && data.phone ? data.phone : existing.phone;
+    if (name === existing.name && country === existing.country && phone === existing.phone) return existing;
+    const [updated] = await db().update(schema.users).set({ name, country, phone }).where(eq(schema.users.id, existing.id)).returning();
     return updated;
   }
   if (existing) {
@@ -111,7 +112,7 @@ export async function findOrCreateUser(email: string, data: { name?: string; cou
   }
   const [created] = await db()
     .insert(schema.users)
-    .values({ email: normalized, name: data.name, country: data.country })
+    .values({ email: normalized, name: data.name, country: data.country, phone: data.phone })
     .onConflictDoNothing()
     .returning();
   if (created) {

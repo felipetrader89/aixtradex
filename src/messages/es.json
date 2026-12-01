@@ -835,7 +835,7 @@
         "edit": "Editar",
         "invalid": "Solo números (de 4 a 12 dígitos).",
         "duplicate": "Este número ya fue agregado.",
-        "required": "Completa nombre, país, email y al menos 1 cuenta MT4 para continuar.",
+        "required": "Completa nombre, país, email, teléfono y al menos 1 cuenta MT4 para continuar.",
         "emailLabel": "Email",
         "emailEmpty": "+ Email - toca para agregar",
         "emailPlaceholder": "tu@email.com",
@@ -860,9 +860,11 @@
           "legacyCta": "Pedir mi acceso",
           "reload": "El sitio se actualizó o se cayó la conexión, y el pedido no se registró. Recarga la página y toca continuar de nuevo.",
           "reloadCta": "Recargar la página",
-          "loginsLifetime": "La Licencia Vitalicia necesita al menos 2 cuentas MT4. Ingresa las dos (solo números)."
+          "loginsLifetime": "La Licencia Vitalicia necesita al menos 2 cuentas MT4. Ingresa las dos (solo números).",
+          "phone": "Revisa el teléfono: debe ser un número válido del país elegido."
         },
-        "requiredLifetime": "Completa nombre, país, email y al menos 2 cuentas MT4 para continuar (la Vitalicia es para 2 a 5 cuentas)."
+        "requiredLifetime": "Completa nombre, país, email, teléfono y al menos 2 cuentas MT4 para continuar (la Vitalicia es para 2 a 5 cuentas).",
+        "phoneLabel": "WhatsApp / teléfono"
       },
       "payment": {
         "title": "Paga {price} con una de las opciones de abajo",
@@ -2228,7 +2230,9 @@
       "saving": "Guardando...",
       "error": "No se pudo guardar ahora. Inténtalo de nuevo.",
       "why": "Usamos estos datos para emitir tu licencia y en el soporte. Nadie más los ve.",
-      "logout": "Salir"
+      "logout": "Salir",
+      "phoneLabel": "WhatsApp / teléfono",
+      "phoneInvalid": "Ingresa un teléfono válido del país elegido (con código de área)."
     },
     "locked": {
       "badge": "Exclusivo para licenciatarios",
@@ -2892,5 +2896,12 @@
     "couponBad": "Cupón inválido o agotado.",
     "couponOnlyLifetime": "El cupón solo vale en la Licencia Vitalicia.",
     "clientsOnly": "Solo clientes"
+  },
+  "Phone": {
+    "chooseCountry": "País del teléfono: {country}",
+    "search": "Buscar país o código (+34)",
+    "none": "Ningún país encontrado",
+    "hint": "Número con código de área, en el formato de {country}.",
+    "invalid": "Número inválido para el país elegido. Ejemplo: {example}"
   }
 }

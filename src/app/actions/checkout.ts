@@ -3,6 +3,7 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { EMAIL_RE, getCurrentUser, isPlaceholderEmail } from "@/lib/auth";
 import { cleanName, isValidFullName } from "@/lib/names";
+import { normalizePhone } from "@/lib/phone";
 import { isAutoPayActive } from "@/lib/config";
 import { db, schema } from "@/lib/db";
 import { cleanLogins, createOrder } from "@/lib/licensing";
@@ -13,7 +14,7 @@ import { MIN_ACCOUNTS_LIFETIME, PASS_DAYS, PLAN_MAX_ACCOUNTS, PLAN_TYPE, PRODUCT
 // payAmount só vem quando a leitura automática da Binance está ligada; sem ela o checkout segue no fluxo manual (Telegram).
 export type CreateOrderResult =
   | { ok: true; code: string; amount: string; payAmount: string | null; credit: string | null; recharge: boolean; founder: boolean; coupon: string | null }
-  | { ok: false; error: "plan" | "fields" | "logins" | "loginsLifetime" | "inUse" | "legacy" | "limit" | "server"; logins?: string[] };
+  | { ok: false; error: "plan" | "fields" | "phone" | "logins" | "loginsLifetime" | "inUse" | "legacy" | "limit" | "server"; logins?: string[] };
 
 // Contas MT4 que já estão na licença de OUTRO cliente (as do próprio cliente podem: recarga de passe ou passe → plano).
 async function loginsOfOthers(logins: string[], email: string) {
@@ -33,6 +34,7 @@ export async function createOrderAction(input: {
   email: string;
   name: string;
   country: string;
+  phone: string;
   broker?: string | null;
   logins: string[];
   locale?: string;
@@ -44,6 +46,9 @@ export async function createOrderAction(input: {
   const name = cleanName(input.name);
   const country = input.country.trim().slice(0, 80);
   if (!EMAIL_RE.test(email) || !isValidFullName(name) || !country) return { ok: false, error: "fields" };
+  // 2026-12-01: telefone obrigatório, válido pro país (nem dígito a mais, nem a menos)
+  const phone = normalizePhone(input.phone);
+  if (!phone) return { ok: false, error: "phone" };
   const cleaned = cleanLogins(input.logins, PLAN_MAX_ACCOUNTS[plan]);
   // Sem ID MT4 não tem pedido: é a conta que o pagamento licencia (o robô confere a licença pela conta).
   if ("error" in cleaned || cleaned.logins!.length === 0) return { ok: false, error: "logins" };
@@ -64,6 +69,7 @@ export async function createOrderAction(input: {
       email,
       name,
       country,
+      phone,
       plan,
       broker: input.broker,
       logins: cleaned.logins!,
