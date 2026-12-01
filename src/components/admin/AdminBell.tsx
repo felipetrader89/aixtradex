@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ToBody } from "@/components/ui/ToBody";
 import Link from "next/link";
 import { ScreenFx } from "@/components/account/ScreenFx";
 import { playTradeSound } from "@/components/account/ClientBell";
@@ -120,6 +121,7 @@ export function AdminBell() {
   const modeRef = useRef<TradesMode>("all");
   const panelRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const dropRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 64, left: 12 });
 
@@ -238,7 +240,7 @@ export function AdminBell() {
     if (!open) return;
     const close = (e: MouseEvent) => {
       const n = e.target as Node;
-      if (panelRef.current?.contains(n) || drawerRef.current?.contains(n)) return;
+      if (panelRef.current?.contains(n) || drawerRef.current?.contains(n) || dropRef.current?.contains(n)) return;
       setOpen(false);
     };
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -490,12 +492,15 @@ export function AdminBell() {
       </button>
 
       {open && !side && (
+        <ToBody>
         <div
+          ref={dropRef}
           style={{ top: pos.top, left: pos.left }}
           className="animate-slide-down fixed z-[70] flex max-h-[80vh] w-[min(26rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-brand-hairline bg-brand-surface/95 shadow-2xl shadow-black/50 backdrop-blur"
         >
           {body}
         </div>
+        </ToBody>
       )}
       {open &&
         side &&
@@ -520,10 +525,11 @@ export function AdminBell() {
       {fx && <ScreenFx key={fx.key} win={fx.win} text={fx.text} label={fx.label} onDone={closeFx} />}
 
       {toast && !open && (
+        <ToBody>
         <button
           type="button"
           onClick={toggle}
-          className="animate-slide-down fixed bottom-5 right-5 z-[70] flex max-w-sm items-center gap-3 rounded-2xl border border-brand-accent/30 bg-brand-surface/95 px-4 py-3 text-left shadow-2xl shadow-black/50 backdrop-blur"
+          className="animate-slide-down fixed bottom-5 right-5 z-[70] flex max-w-[min(24rem,calc(100vw-2.5rem))] items-center gap-3 rounded-2xl border border-brand-accent/30 bg-brand-surface/95 px-4 py-3 text-left shadow-2xl shadow-black/50 backdrop-blur"
         >
           <span className="text-xl">{toast.icon}</span>
           <span className="min-w-0">
@@ -531,6 +537,7 @@ export function AdminBell() {
             <span className="block truncate text-xs text-brand-ink-dim">{toast.sub}</span>
           </span>
         </button>
+        </ToBody>
       )}
     </div>
   );

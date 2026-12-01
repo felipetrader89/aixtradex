@@ -214,7 +214,7 @@ export default async function AdminHome({ searchParams }: Props) {
           ) : (
             <div className="-mx-2 max-h-[26rem] overflow-auto">
               <table className="w-full min-w-[560px] text-sm">
-                <thead className="sticky top-0 bg-brand-surface text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+                <thead className="sticky top-0 z-10 bg-brand-surface text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
                   <tr>
                     <th className="px-2 pb-2 font-semibold">Conta</th>
                     <th className="px-2 pb-2 font-semibold">Robô</th>

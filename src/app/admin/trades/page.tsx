@@ -162,7 +162,7 @@ export default async function AdminTrades({ searchParams }: Props) {
         <Panel title="Por par">
           <div className="-mx-2 max-h-[24rem] overflow-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-brand-surface text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+              <thead className="sticky top-0 z-10 bg-brand-surface text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
                 <tr>
                   <th className="px-2 pb-2">Par</th>
                   <th className="px-2 pb-2 text-right">Op.</th>
@@ -190,7 +190,7 @@ export default async function AdminTrades({ searchParams }: Props) {
         <Panel title="Por conta">
           <div className="-mx-2 max-h-[24rem] overflow-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-brand-surface text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+              <thead className="sticky top-0 z-10 bg-brand-surface text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
                 <tr>
                   <th className="px-2 pb-2">Conta</th>
                   <th className="px-2 pb-2 text-right">Op.</th>

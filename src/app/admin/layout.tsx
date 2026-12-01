@@ -48,6 +48,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin/claims", label: "Pedidos de acesso", icon: "claims", count: claims.n },
     { href: "/admin/files", label: "Arquivos do robô", icon: "files" },
     { href: "/admin/settings", label: "Configurações", icon: "settings" },
+    // atalho pro painel de cliente (aparece em todo menu, inclusive na grade do celular)
+    { href: "/pt/account", label: "Área do cliente", icon: "swap" },
   ];
 
   const logout = (
@@ -70,6 +72,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           }
           items={nav}
           actions={<AdminBell />}
+          mobileExtra={logout}
           initialPosition={parseMenuPosition(jar.get(MENU_COOKIE)?.value)}
           menuStyle={parseMenuStyle(ui?.adminMenu)}
           initialMobileMenu={parseMobileMenu(jar.get(MOBILE_MENU_COOKIE)?.value)}
@@ -91,9 +94,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           topRight={
             <>
               <ReloadButton label="Recarregar a página" />
-              <Link href="/pt/account" className="hidden text-xs text-brand-ink-dim hover:text-brand-accent sm:inline">
-                Área do cliente
-              </Link>
               <Link href="/pt" className="flex items-center gap-1 text-xs text-brand-ink-dim hover:text-brand-accent" title="Ver o site">
                 <PanelIconSvg name="site" className="h-4 w-4" />
                 <span className="hidden sm:inline">Ver o site</span>
@@ -101,7 +101,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <span className="hidden max-w-48 truncate text-xs text-brand-ink-dim xl:inline" title={user.email}>
                 {user.email}
               </span>
-              {logout}
+              <span className="hidden lg:inline-flex">{logout}</span>
             </>
           }
         >

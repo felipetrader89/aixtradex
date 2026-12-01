@@ -46,6 +46,7 @@ const ICONS: Record<string, React.ReactNode> = {
   rows: <path d="M4 6h7M13 6h7M4 12h5M11 12h9M4 18h9M15 18h5" />,
   layoutTop: <path d="M4 5h16v14H4V5Zm0 4h16" />,
   layoutRight: <path d="M4 5h16v14H4V5Zm11 0v14" />,
+  swap: <path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3" />,
 };
 
 export type PanelIcon = keyof typeof ICONS;
@@ -256,6 +257,7 @@ export function PanelShell({
   menuStyle = "pills",
   initialMobileMenu = "drawer",
   mobileLabels = MOBILE_LABELS,
+  mobileExtra,
   children,
 }: {
   brand: React.ReactNode;
@@ -273,6 +275,8 @@ export function PanelShell({
   menuStyle?: MenuStyle;
   initialMobileMenu?: MobileMenu;
   mobileLabels?: MobileLabels;
+  // celular com menu compacto ou grade (sem gaveta): o que fica ao lado da escolha do menu (ex.: Sair)
+  mobileExtra?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const [position, setPosition] = useState<MenuPosition>(initialPosition);
@@ -347,14 +351,15 @@ export function PanelShell({
     </button>
   );
   return (
-    <div className="min-h-screen">
+    // overflow-x-clip: nada passa da largura da tela no celular (a página não "arrasta de lado"); clip não quebra o sticky
+    <div className="min-h-screen overflow-x-clip">
       <div className="panel-bg" aria-hidden />
       {/* Celular/tablet: todos os itens do menu à vista, numa grade de ícones (antes rolava de lado e escondia metade). */}
       <header className={`z-50 border-b border-brand-hairline bg-brand-bg/95 px-4 pt-3 backdrop-blur lg:hidden ${mobile === "drawer" ? "sticky top-0" : "relative"}`}>
         {/* 2026-11-30: a logo fica sozinha no canto esquerdo (tamanho normal); o ☰ vai pra direita, ao lado do cartão da conta */}
-        <div className="mb-2 flex items-center justify-between gap-3">
-          {brand}
-          <div className="flex items-center gap-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="min-w-0 shrink">{brand}</div>
+          <div className="flex shrink-0 items-center gap-2.5">
             {!wide && actions}
             {topRight}
             {mobile === "drawer" && !account && burger}
@@ -381,8 +386,9 @@ export function PanelShell({
           </nav>
         )}
         {mobile !== "drawer" && (
-          <div className="pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
             <MobileSwitch value={mobile} onChange={chooseMobile} labels={mobileLabels} />
+            {mobileExtra}
           </div>
         )}
       </header>

@@ -267,7 +267,7 @@ export function GrowthCalculator({ mode, initialPrincipal, initialRate }: { mode
           {showTable && (
             <div className="mt-3 max-h-[420px] overflow-auto rounded-xl border border-brand-hairline">
               <table className="w-full min-w-[560px] whitespace-nowrap text-right text-sm">
-                <thead className="sticky top-0 bg-brand-surface-2 text-[11px] uppercase tracking-wide text-brand-ink-dim">
+                <thead className="sticky top-0 z-10 bg-brand-surface-2 text-[11px] uppercase tracking-wide text-brand-ink-dim">
                   <tr>
                     <th scope="col" className="px-3 py-2 text-left font-semibold">
                       {t("colPeriod")}

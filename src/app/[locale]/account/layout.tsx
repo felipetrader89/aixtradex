@@ -101,6 +101,8 @@ export default async function AccountLayout({ children, params }: { children: Re
         ] as PanelNavItem[])
       : []),
     { href: siteConfig.telegramDmUrl, label: t("nav.support"), icon: "support", external: true },
+    // admin: atalho pro painel admin em todo menu (inclusive na grade do celular)
+    ...(user.isAdmin ? ([{ href: "/admin", label: t("admin"), icon: "swap" }] as PanelNavItem[]) : []),
   ];
 
   const logout = (
@@ -147,6 +149,7 @@ export default async function AccountLayout({ children, params }: { children: Re
       initialMobileMenu={parseMobileMenu(jar.get(MOBILE_MENU_COOKIE)?.value)}
       mobileLabels={{ title: t("mmenu.title"), drawer: t("mmenu.drawer"), compact: t("mmenu.compact"), grid: t("mmenu.grid"), open: t("mmenu.open"), close: t("mmenu.close") }}
       switchLabels={{ title: t("menu.title"), left: t("menu.left"), top: t("menu.top"), right: t("menu.right") }}
+      mobileExtra={logout}
       sideFooter={
         <>
           <div className="flex items-center justify-between gap-2">
@@ -177,16 +180,11 @@ export default async function AccountLayout({ children, params }: { children: Re
             <PanelIconSvg name="site" className="h-4 w-4" />
             <span className="hidden sm:inline">{t("viewSite")}</span>
           </NextLink>
-          {user.isAdmin && (
-            <NextLink href="/admin" className="hidden text-xs font-semibold text-brand-accent hover:underline sm:inline">
-              {t("admin")}
-            </NextLink>
-          )}
           <span className="hidden max-w-48 truncate text-xs text-brand-ink-dim xl:inline" title={user.email}>
             {user.email}
           </span>
           <LanguageSwitcher />
-          {logout}
+          <span className="hidden lg:inline-flex">{logout}</span>
         </>
       }
     >

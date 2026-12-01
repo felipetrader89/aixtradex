@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
+import { ToBody } from "@/components/ui/ToBody";
 import { TradeCelebration } from "@/components/account/TradeCelebration";
 import { ScreenFx } from "@/components/account/ScreenFx";
 import { disablePush, enablePush, pushFlag, pushSupported } from "@/lib/push-client";
@@ -143,6 +144,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
   const soundRef = useRef(true);
   const panelRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const dropRef = useRef<HTMLDivElement>(null);
   // computador: as notificações abrem num painel na lateral direita (2026-11-30); celular: a caixa embaixo do sino
   const [side, setSide] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -251,7 +253,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
     if (!open) return;
     const close = (e: MouseEvent) => {
       const n = e.target as Node;
-      if (panelRef.current?.contains(n) || drawerRef.current?.contains(n)) return;
+      if (panelRef.current?.contains(n) || drawerRef.current?.contains(n) || dropRef.current?.contains(n)) return;
       setOpen(false);
     };
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -435,12 +437,15 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
       </button>
 
       {open && !side && (
+        <ToBody>
         <div
+          ref={dropRef}
           style={{ top: pos.top, left: pos.left }}
           className="animate-slide-down fixed z-[70] flex max-h-[75vh] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-brand-hairline bg-brand-surface/95 shadow-2xl shadow-black/50 backdrop-blur"
         >
           {panelBody}
         </div>
+        </ToBody>
       )}
 
       {open &&
@@ -471,9 +476,10 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
       {fx && <ScreenFx key={fx.key} win={fx.win} text={fx.text} label={fx.label} onDone={closeFx} />}
 
       {alertToast && !open && (
+        <ToBody>
         <a
           href={`${toolsHref}#${alertToast.symbol}`}
-          className="animate-slide-down fixed bottom-5 left-5 z-[70] flex max-w-sm items-center gap-3 rounded-2xl border border-amber-300/50 bg-brand-surface/95 px-4 py-3 text-left shadow-2xl shadow-black/50 backdrop-blur"
+          className="animate-slide-down fixed bottom-5 left-5 z-[70] flex max-w-[min(24rem,calc(100vw-2.5rem))] items-center gap-3 rounded-2xl border border-amber-300/50 bg-brand-surface/95 px-4 py-3 text-left shadow-2xl shadow-black/50 backdrop-blur"
         >
           <span className="text-2xl">🎯</span>
           <span className="min-w-0">
@@ -481,15 +487,21 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
             <span className="block truncate text-xs text-brand-ink-dim">{t(alertToast.direction === "above" ? "alertUp" : "alertDown")}</span>
           </span>
         </a>
+        </ToBody>
       )}
 
-      {toast && !open && home && <TradeCelebration key={toast.id} item={toast} onOpen={() => (location.href = roomHref)} onClose={closeToast} />}
+      {toast && !open && home && (
+        <ToBody>
+          <TradeCelebration key={toast.id} item={toast} onOpen={() => (location.href = roomHref)} onClose={closeToast} />
+        </ToBody>
+      )}
 
       {toast && !open && !home && (
+        <ToBody>
         <button
           type="button"
           onClick={toggle}
-          className={`animate-slide-down fixed bottom-5 right-5 z-[70] flex max-w-sm items-center gap-3 rounded-2xl border bg-brand-surface/95 px-4 py-3 text-left shadow-2xl shadow-black/50 backdrop-blur ${
+          className={`animate-slide-down fixed bottom-5 right-5 z-[70] flex max-w-[min(24rem,calc(100vw-2.5rem))] items-center gap-3 rounded-2xl border bg-brand-surface/95 px-4 py-3 text-left shadow-2xl shadow-black/50 backdrop-blur ${
             toast.net >= 0 ? "border-brand-accent/50" : "border-red-400/50"
           }`}
         >
@@ -503,6 +515,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
             </span>
           </span>
         </button>
+        </ToBody>
       )}
     </div>
   );
