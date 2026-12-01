@@ -244,6 +244,25 @@ export function validateConfig(input: ConfigInput, isAdmin: boolean, allowedKeys
   )
     return "news";
   for (const s of new Set([...ROBOT_SYMBOLS, ...input.symbols])) if (!input.pairs[s]) return "strategy";
+  // 2026-12-01: estratégias 2 e 3 editadas na mesma tela (pares e ajustes de cada par; o resto da conta é o da estratégia 1)
+  for (const k of SLOT_KEYS) {
+    const sl = input.slots?.[k];
+    if (!sl) continue;
+    if (
+      !Array.isArray(sl.symbols) ||
+      !sl.symbols.length ||
+      sl.symbols.length > MAX_SYMBOLS ||
+      new Set(sl.symbols).size !== sl.symbols.length ||
+      sl.symbols.some((s) => typeof s !== "string" || !SYMBOL_KEY.test(s) || !(isStandardSymbol(s) || allowedKeys.has(s)))
+    )
+      return "symbols";
+    if (!sl.pairs || typeof sl.pairs !== "object") return "strategy";
+    for (const s of sl.symbols) {
+      if (!sl.pairs[s]) return "strategy";
+      const error = validatePair(sl.pairs[s], isAdmin);
+      if (error) return error;
+    }
+  }
   for (const [s, p] of Object.entries(input.pairs)) {
     if (!SYMBOL_KEY.test(s) || !p || typeof p !== "object") return "strategy";
     const error = validatePair(p, isAdmin);
@@ -252,7 +271,17 @@ export function validateConfig(input: ConfigInput, isAdmin: boolean, allowedKeys
   return null;
 }
 
-export async function saveRobotConfig(product: string, login: string, raw: ConfigInput, updatedBy: string, isAdmin: boolean, policy: RobotPolicy) {
+// editSlots = a tela "Configurar robô" manda as estratégias 2 e 3 junto (as que não vierem ficam desligadas).
+// Sem editSlots (aplicar estratégia salva, copiar do ranking) as estratégias 2 e 3 da conta ficam como estão.
+export async function saveRobotConfig(
+  product: string,
+  login: string,
+  raw: ConfigInput,
+  updatedBy: string,
+  isAdmin: boolean,
+  policy: RobotPolicy,
+  editSlots = false
+) {
   const input = isAdmin ? raw : enforcePolicy(raw, policy);
   const [prev] = await db()
     .select({ params: schema.robotSettings.params })
@@ -260,20 +289,28 @@ export async function saveRobotConfig(product: string, login: string, raw: Confi
     .where(and(eq(schema.robotSettings.product, product), eq(schema.robotSettings.login, login)));
   const keepSlots = (prev?.params as { slots?: StrategySlots } | null)?.slots;
   const symbols = [...ROBOT_SYMBOLS.filter((s) => input.symbols.includes(s)), ...input.symbols.filter((s) => !isStandardSymbol(s))];
-  const pairs = Object.fromEntries(
-    pairKeys(symbols, input.pairs).map((s) => {
-      const p = input.pairs[s];
-      return [
-        s,
-        {
-          ...p,
-          riskPct: p.riskProfile === "custom" ? Number(p.riskPct) : RISK_PROFILES[p.riskProfile],
-          zoneTfs: TIMEFRAMES.filter((t) => p.zoneTfs.includes(t)),
-          zoneLines: TIMEFRAMES.filter((t) => p.zoneLines.includes(t)),
-        },
-      ];
-    })
-  ) as Record<string, PairParams>;
+  const norm = (p: PairParams): PairParams => ({
+    ...p,
+    riskPct: p.riskProfile === "custom" ? Number(p.riskPct) : RISK_PROFILES[p.riskProfile],
+    zoneTfs: TIMEFRAMES.filter((t) => p.zoneTfs.includes(t)),
+    zoneLines: TIMEFRAMES.filter((t) => p.zoneLines.includes(t)),
+  });
+  const pairs = Object.fromEntries(pairKeys(symbols, input.pairs).map((s) => [s, norm(input.pairs[s])])) as Record<string, PairParams>;
+  let slots: StrategySlots | undefined = keepSlots;
+  if (editSlots) {
+    slots = {};
+    for (const k of SLOT_KEYS) {
+      const sl = input.slots?.[k];
+      if (!sl?.symbols?.length) continue;
+      const syms = [...ROBOT_SYMBOLS.filter((s) => sl.symbols.includes(s)), ...sl.symbols.filter((s) => !isStandardSymbol(s))];
+      slots[k] = {
+        name: String(sl.name ?? "").trim().slice(0, 40) || keepSlots?.[k]?.name || `Estratégia ${k}`,
+        strategyId: keepSlots?.[k]?.strategyId ?? null,
+        symbols: syms,
+        pairs: Object.fromEntries(syms.map((s) => [s, norm(sl.pairs[s])])),
+      };
+    }
+  }
   const params: StoredParams = {
     symbols,
     maxPositions: input.maxPositions,
@@ -289,7 +326,7 @@ export async function saveRobotConfig(product: string, login: string, raw: Confi
     newsAfter: input.newsAfter,
     newsClose: input.newsClose,
     pairs,
-    ...(keepSlots && Object.keys(keepSlots).length ? { slots: keepSlots } : {}),
+    ...(slots && Object.keys(slots).length ? { slots } : {}),
     admin: isAdmin,
   };
   const first = pairs[symbols[0]];

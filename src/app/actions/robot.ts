@@ -19,7 +19,7 @@ export async function saveRobotSettingsAction(
   const error = validateConfig(input, user.isAdmin, await allowedSymbolKeys(PRODUCT.slug, login));
   if (error) return { ok: false, error };
   if (version !== undefined && (await robotConfigVersion(PRODUCT.slug, login)) !== version) return { ok: false, error: "stale" };
-  const at = await saveRobotConfig(PRODUCT.slug, login, input, user.email, user.isAdmin, await getRobotPolicy());
+  const at = await saveRobotConfig(PRODUCT.slug, login, input, user.email, user.isAdmin, await getRobotPolicy(), true);
   if (user.isAdmin) {
     const risks = input.symbols.map((s) => `${s} ${input.pairs[s].riskProfile === "custom" ? `${input.pairs[s].riskPct}%` : input.pairs[s].riskProfile}`);
     await logEvent(user.email, "robot.settings", `${login}: ${risks.join(", ")} · DD ${input.ddPct}%`);

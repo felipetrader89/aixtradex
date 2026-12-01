@@ -9,7 +9,7 @@ import { PRODUCT } from "@/lib/plans";
 import { getRobotConfig, getRobotPolicy, saveRobotConfig, validateConfig, type ConfigError, type ConfigInput } from "@/lib/robot-settings";
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { recordConfigHistory } from "@/lib/intelligence";
-import { DEFAULT_PAIR, SLOT_KEYS, enforcePolicy, type SlotKey, type StrategySlots } from "@/lib/robot-options";
+import { DEFAULT_PAIR, SLOT_KEYS, enforcePolicy, type PairParams, type SlotKey, type StrategySlots } from "@/lib/robot-options";
 
 // Estratégias salvas do cliente (2026-11-30): a configuração inteira do robô guardada com nome ("Estratégia 1", "Estratégia 2"...),
 // pra aplicar de novo nesta conta ou em outra conta dele. Até 30 por cliente.
@@ -203,4 +203,26 @@ export async function setSlotAction(
   await recordConfigHistory(PRODUCT.slug, login, params);
   revalidatePath("/[locale]/account", "layout");
   return { ok: true, slots: await slotViews(login), skipped };
+}
+
+// 2026-12-01: "Configurar robô" → aba da Estratégia 2 ou 3 → "Usar uma estratégia salva": devolve os pares e ajustes dela
+// (só os pares que a corretora desta conta tem; cliente passa pelas permissões do admin). Não salva nada: o cliente revisa e salva.
+export async function loadStrategyPairsAction(
+  login: string,
+  id: number
+): Promise<{ ok: true; name: string; symbols: string[]; pairs: Record<string, PairParams> } | { ok: false; error: "denied" | "notFound" | "symbols" }> {
+  const user = await canConfigure(login);
+  if (!user) return { ok: false, error: "denied" };
+  const [st] = await db()
+    .select()
+    .from(schema.robotStrategies)
+    .where(and(eq(schema.robotStrategies.id, Number(id)), eq(schema.robotStrategies.userId, user.id)));
+  if (!st) return { ok: false, error: "notFound" };
+  const stored = st.config as ConfigInput;
+  const allowed = await allowedSymbolKeys(PRODUCT.slug, login);
+  const symbols = (stored.symbols ?? []).filter((s) => allowed.has(s));
+  if (!symbols.length) return { ok: false, error: "symbols" };
+  const pairs = Object.fromEntries(symbols.map((s) => [s, { ...DEFAULT_PAIR, ...(stored.pairs?.[s] ?? {}) }]));
+  const safe = user.isAdmin ? pairs : enforcePolicy({ ...(await getRobotConfig(PRODUCT.slug, login)), symbols, pairs, slots: undefined }, await getRobotPolicy()).pairs;
+  return { ok: true, name: st.name, symbols, pairs: safe };
 }

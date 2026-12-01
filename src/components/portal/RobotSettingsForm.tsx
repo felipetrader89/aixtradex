@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { refreshBrokerSymbolsAction, saveRobotSettingsAction } from "@/app/actions/robot";
+import { loadStrategyPairsAction } from "@/app/actions/strategies";
 import { StrategyPanel } from "@/components/portal/StrategyPanel";
 import type { StrategyItem } from "@/app/actions/strategies";
 import {
@@ -48,6 +49,8 @@ import {
   type RiskProfile,
   type RobotConfig,
   type RobotPolicy,
+  SLOT_KEYS,
+  type SlotKey,
 } from "@/lib/robot-options";
 
 export type RobotFormValues = Omit<RobotConfig, "updatedAt">;
@@ -440,6 +443,9 @@ export function RobotSettingsForm({
   strategies = [],
   v794 = false,
   version = null,
+  slotStats = {},
+  slotsEnabled = true,
+  currency = "USD",
 }: {
   login: string;
   initial: RobotFormValues;
@@ -451,6 +457,9 @@ export function RobotSettingsForm({
   strategies?: StrategyItem[];
   v794?: boolean; // robô da conta é v7.9.4+ (entende lote pelo saldo, RSI do tempo maior e valor por 0,01)
   version?: string | null; // hora da última gravação quando a página abriu (null = nunca salva)
+  slotStats?: Record<string, { n: number; w: number; net: number }>; // "0" = estratégia 1, "1" = 2, "2" = 3, "9" = notícias
+  slotsEnabled?: boolean; // robô da conta é v7.9.6+ (roda até 3 estratégias)
+  currency?: string;
 }) {
   const t = useTranslations("Portal.robot");
   const locale = useLocale();
@@ -462,6 +471,14 @@ export function RobotSettingsForm({
   const [ver, setVer] = useState<string | null>(version);
   const [stale, setStale] = useState(false);
   const dirty = JSON.stringify(v) !== saved;
+  // 2026-12-01: até 3 estratégias na conta, cada uma com os seus pares e ajustes. A aba escolhida é a que a tela mostra;
+  // o resto da conta (horário, dias, notícias, rebaixamento, metas do dia) é um só e fica na Estratégia 1.
+  const [active, setActive] = useState<"1" | SlotKey>("1");
+  const slotKey = active === "1" ? null : active;
+  const slot = slotKey ? v.slots?.[slotKey] : undefined;
+  const curSymbols = slotKey ? (slot?.symbols ?? []) : v.symbols;
+  const curPairs = slotKey ? (slot?.pairs ?? {}) : v.pairs;
+  const [savedPick, setSavedPick] = useState("");
 
   // Permissões do admin: o que aparece e quais opções o cliente pode escolher.
   const show = (k: ParamKey) => !policy || policy[k].show;
@@ -480,7 +497,7 @@ export function RobotSettingsForm({
     ...new Set([
       ...(show("symbols") ? allSymbols.filter((s) => allowed("symbols", allSymbols).includes(s) || initial.symbols.includes(s)) : initial.symbols),
       ...initial.symbols.filter((s) => !isStandardSymbol(s)),
-      ...v.symbols.filter((s) => !isStandardSymbol(s)),
+      ...curSymbols.filter((s) => !isStandardSymbol(s)),
     ]),
   ];
   const brokerItem = (k: string) => broker?.items.find((i) => i.k === k);
@@ -489,22 +506,78 @@ export function RobotSettingsForm({
     setV((old) => ({ ...old, [k]: value }));
     setStatus(null);
   };
-  const setPair = (sym: string, patch: Partial<PairParams>) => {
-    setV((old) => ({ ...old, pairs: { ...old.pairs, [sym]: { ...old.pairs[sym], ...patch } } }));
-    setStatus(null);
-  };
-  const toggleSymbol = (s: string, on: boolean) => {
-    if (on && !v.symbols.includes(s) && v.symbols.length >= MAX_SYMBOLS) {
-      setStatus({ ok: false, text: t("maxSymbols", { n: MAX_SYMBOLS }) });
-      return;
-    }
+  // muda os pares/ajustes da estratégia da aba (1 = a configuração de sempre; 2 e 3 = v.slots)
+  const updateCur = (fn: (cur: { symbols: string[]; pairs: Record<string, PairParams> }) => { symbols: string[]; pairs: Record<string, PairParams> }) => {
     setV((old) => {
-      const list = on ? [...new Set([...symbols, s])].filter((x) => x === s || old.symbols.includes(x)) : old.symbols.filter((x) => x !== s);
-      const pairs = old.pairs[s] ? old.pairs : { ...old.pairs, [s]: { ...defaultPair, zoneTfs: [...defaultPair.zoneTfs], zoneLines: [...defaultPair.zoneLines] } };
-      return { ...old, symbols: list, pairs };
+      if (!slotKey) {
+        const next = fn({ symbols: old.symbols, pairs: old.pairs });
+        return { ...old, symbols: next.symbols, pairs: next.pairs };
+      }
+      const sl = old.slots?.[slotKey];
+      if (!sl) return old;
+      const next = fn({ symbols: sl.symbols, pairs: sl.pairs });
+      return { ...old, slots: { ...old.slots, [slotKey]: { ...sl, symbols: next.symbols, pairs: next.pairs } } };
     });
     setStatus(null);
   };
+  const newPair = () => ({ ...defaultPair, zoneTfs: [...defaultPair.zoneTfs], zoneLines: [...defaultPair.zoneLines] });
+  const setPair = (sym: string, patch: Partial<PairParams>) =>
+    updateCur((c) => ({ symbols: c.symbols, pairs: { ...c.pairs, [sym]: { ...(c.pairs[sym] ?? newPair()), ...patch } } }));
+  const toggleSymbol = (s: string, on: boolean) => {
+    if (on && !curSymbols.includes(s) && curSymbols.length >= MAX_SYMBOLS) {
+      setStatus({ ok: false, text: t("maxSymbols", { n: MAX_SYMBOLS }) });
+      return;
+    }
+    updateCur((c) => {
+      const list = on ? [...new Set([...symbols, s])].filter((x) => x === s || c.symbols.includes(x)) : c.symbols.filter((x) => x !== s);
+      const pairs = c.pairs[s] ? c.pairs : { ...c.pairs, [s]: newPair() };
+      return { symbols: list, pairs };
+    });
+  };
+  // aba: liga/desliga a estratégia 2 ou 3
+  const startSlot = (k: SlotKey, from: "blank" | "copy") => {
+    setV((old) => ({
+      ...old,
+      slots: {
+        ...old.slots,
+        [k]: {
+          name: t("stratName", { n: k }),
+          strategyId: null,
+          symbols: [],
+          pairs: from === "copy" ? Object.fromEntries(old.symbols.map((s) => [s, { ...old.pairs[s] }])) : {},
+        },
+      },
+    }));
+    setStatus(null);
+  };
+  const loadSaved = (k: SlotKey, id: number) =>
+    start(async () => {
+      const r = await loadStrategyPairsAction(login, id);
+      if (!r.ok) {
+        setStatus({ ok: false, text: t("stratLoadError") });
+        return;
+      }
+      setV((old) => ({ ...old, slots: { ...old.slots, [k]: { name: r.name.slice(0, 40), strategyId: id, symbols: r.symbols, pairs: r.pairs } } }));
+      setEditing(r.symbols[0]);
+      setStatus({ ok: true, text: t("stratLoaded", { name: r.name }) });
+    });
+  const stopSlot = (k: SlotKey) => {
+    if (!window.confirm(t("stratTurnOffConfirm", { n: k }))) return;
+    setV((old) => {
+      const next = { ...old.slots };
+      delete next[k];
+      return { ...old, slots: next };
+    });
+    setStatus(null);
+  };
+  const pickTab = (tab: "1" | SlotKey) => {
+    setActive(tab);
+    const list = tab === "1" ? v.symbols : (v.slots?.[tab]?.symbols ?? []);
+    setEditing(list[0] ?? v.symbols[0] ?? allSymbols[0]);
+  };
+  // pares ligados em mais de uma estratégia (o robô v7.9.7 deixa só uma posição por par na conta)
+  const strategyLists: Record<string, string[]> = { "1": v.symbols, ...Object.fromEntries(SLOT_KEYS.map((k) => [k, v.slots?.[k]?.symbols ?? []])) };
+  const overlap = curSymbols.filter((s) => Object.entries(strategyLists).some(([k, list]) => k !== active && list.includes(s)));
 
   const pct = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 2 });
   const pctLabel = (o: number) => (o === 0 ? t("off") : `${pct(o)}%`);
@@ -530,8 +603,8 @@ export function RobotSettingsForm({
     return list.sort((a, b) => a - b);
   }, [policy, v.ddPct]);
 
-  const p = v.pairs[editing] ?? defaultPair;
-  const editingOn = v.symbols.includes(editing);
+  const p = curPairs[editing] ?? defaultPair;
+  const editingOn = curSymbols.includes(editing);
 
   // v7.8: unidade das saídas (pips, valor ou % do saldo)
   const unitOptions = (k: "exitUnit" | "mgmtUnit") =>
@@ -578,6 +651,12 @@ export function RobotSettingsForm({
     );
 
   function save() {
+    const empty = SLOT_KEYS.find((k) => v.slots?.[k] && !v.slots[k]!.symbols.length);
+    if (empty) {
+      setActive(empty);
+      setStatus({ ok: false, text: t("stratNeedPairs", { n: empty }) });
+      return;
+    }
     start(async () => {
       const result = await saveRobotSettingsAction(login, v, ver);
       if (result.ok) {
@@ -592,13 +671,113 @@ export function RobotSettingsForm({
   }
 
   function copyToAll() {
-    setV((old) => ({ ...old, pairs: Object.fromEntries(symbols.map((s) => [s, { ...old.pairs[editing] }])) }));
+    updateCur((c) => ({ symbols: c.symbols, pairs: { ...c.pairs, ...Object.fromEntries(symbols.map((s) => [s, { ...(c.pairs[editing] ?? newPair()) }])) } }));
     setStatus({ ok: true, text: t("copied", { pair: symbolLabel(editing) }) });
   }
 
+  const nfMoney = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "always" });
+  const statOf = (k: string) => {
+    const st = slotStats[k];
+    if (!st?.n) return t("stratNoTrades");
+    return t("stratStat", { n: st.n, pct: Math.round((st.w / st.n) * 100), net: `${nfMoney.format(st.net)} ${currency}` });
+  };
+  const tabs: ("1" | SlotKey)[] = ["1", ...SLOT_KEYS];
+
   return (
     <div className="flex flex-col gap-5">
-      {/* ===== ESTRATÉGIAS SALVAS (2026-11-30) ===== */}
+      {/* ===== ABAS DAS ESTRATÉGIAS (2026-12-01) ===== */}
+      <section className={card}>
+        <h2 className={h2}>🧩 {t("stratTabs")}</h2>
+        <p className="mt-1 text-xs text-brand-ink-dim">{t("stratTabsHint")}</p>
+        <div role="tablist" className="mt-3 grid grid-cols-3 gap-2">
+          {tabs.map((k) => {
+            const on = k === "1" || Boolean(v.slots?.[k]);
+            const count = k === "1" ? v.symbols.length : (v.slots?.[k]?.symbols.length ?? 0);
+            const sel = active === k;
+            const name = k === "1" ? t("stratName", { n: 1 }) : (v.slots?.[k]?.name ?? t("stratName", { n: k }));
+            return (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={sel}
+                onClick={() => pickTab(k)}
+                className={`min-w-0 rounded-xl border px-2.5 py-2.5 text-left transition sm:px-3 ${
+                  sel ? "border-brand-accent bg-brand-accent/15 shadow-[0_0_14px_rgba(51,214,160,0.25)]" : on ? "border-brand-accent/40 bg-brand-surface-2" : "border-dashed border-brand-hairline bg-brand-bg/40"
+                }`}
+              >
+                <span className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-1.5">
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-extrabold ${on ? "bg-brand-accent text-brand-bg" : "bg-brand-surface-2 text-brand-ink-dim"}`}>{k}</span>
+                  <span className={`line-clamp-2 break-words text-xs font-bold leading-tight sm:text-sm ${sel ? "text-brand-accent" : "text-brand-ink"}`}>{name}</span>
+                </span>
+                <span className={`mt-1 block truncate text-[11px] ${on ? "text-brand-accent" : "text-brand-ink-dim"}`}>
+                  {on ? t("stratOn", { n: count }) : t("stratOff")}
+                </span>
+                <span className="mt-0.5 hidden truncate text-[11px] text-brand-ink-dim sm:block">{statOf(String(Number(k) - 1))}</span>
+              </button>
+            );
+          })}
+        </div>
+        {slotKey && !slotsEnabled && <p className="mt-3 rounded-xl bg-amber-400/10 px-3 py-2 text-xs text-amber-200">{t("stratNeedRobot")}</p>}
+        {slotKey && slot && (
+          <div className="mt-3 flex flex-wrap items-end gap-3">
+            <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-brand-ink-dim">
+              {t("stratNameLabel")}
+              <input
+                value={slot.name}
+                maxLength={40}
+                onChange={(e) => setV((old) => ({ ...old, slots: { ...old.slots, [slotKey]: { ...old.slots![slotKey]!, name: e.target.value } } }))}
+                className={field}
+              />
+            </label>
+            <button type="button" onClick={() => stopSlot(slotKey)} className="rounded-full border border-red-400/40 px-4 py-2 text-xs font-semibold text-red-300 hover:bg-red-400/10">
+              {t("stratTurnOff")}
+            </button>
+          </div>
+        )}
+        {overlap.length > 0 && <p className="mt-3 rounded-xl bg-amber-400/10 px-3 py-2 text-xs text-amber-200">{t("stratOverlap", { pairs: overlap.map(symbolLabel).join(", ") })}</p>}
+      </section>
+
+      {slotKey && !slot ? (
+        <section className={`${card} flex flex-col gap-4`}>
+          <div>
+            <h2 className="text-lg font-bold text-brand-ink">{t("stratEmptyTitle", { n: slotKey })}</h2>
+            <p className="mt-1 text-sm text-brand-ink-dim">{t("stratEmptyHint")}</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={() => startSlot(slotKey, "copy")} className="rounded-xl border border-brand-accent/50 bg-brand-accent/10 px-4 py-3 text-left text-sm font-semibold text-brand-ink hover:border-brand-accent">
+              {t("stratStartCopy")}
+              <span className="mt-0.5 block text-xs font-normal text-brand-ink-dim">{t("stratStartCopyHint")}</span>
+            </button>
+            <button type="button" onClick={() => startSlot(slotKey, "blank")} className="rounded-xl border border-brand-hairline bg-brand-surface-2 px-4 py-3 text-left text-sm font-semibold text-brand-ink hover:border-brand-accent/50">
+              {t("stratStartBlank")}
+              <span className="mt-0.5 block text-xs font-normal text-brand-ink-dim">{t("stratStartBlankHint")}</span>
+            </button>
+          </div>
+          {strategies.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <select value={savedPick} onChange={(e) => setSavedPick(e.target.value)} className={`${field} max-w-xs`} aria-label={t("stratStartSaved")}>
+                <option value="">{t("stratStartSaved")}</option>
+                {strategies.map((st) => (
+                  <option key={st.id} value={st.id}>
+                    {st.name} ({st.symbols.join(", ")})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                disabled={!savedPick || pending}
+                onClick={() => loadSaved(slotKey, Number(savedPick))}
+                className="rounded-full bg-brand-accent px-4 py-2 text-xs font-bold text-brand-bg disabled:opacity-50"
+              >
+                {t("stratUse")}
+              </button>
+            </div>
+          )}
+        </section>
+      ) : (
+      <>
+      {!slotKey && (
       <StrategyPanel
         login={login}
         values={v}
@@ -612,15 +791,16 @@ export function RobotSettingsForm({
           if (!next.symbols.includes(editing)) setEditing(next.symbols[0] ?? editing);
         }}
       />
+      )}
       {/* ===== PARES ===== */}
       <section className={card}>
         <h2 className={h2}>{t("symbols")}</h2>
         <p className="mt-1 text-xs text-brand-ink-dim">{t("symbolsHint")}</p>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {symbols.map((s) => {
-            const on = v.symbols.includes(s);
+            const on = curSymbols.includes(s);
             const sel = s === editing;
-            const sp = v.pairs[s] ?? defaultPair;
+            const sp = curPairs[s] ?? defaultPair;
             return (
               <div
                 key={s}
@@ -657,7 +837,7 @@ export function RobotSettingsForm({
           <BrokerAssets
             login={login}
             broker={broker}
-            enabled={v.symbols}
+            enabled={curSymbols}
             onToggle={(k, on) => {
               toggleSymbol(k, on);
               if (on) setEditing(k);
@@ -1214,6 +1394,13 @@ export function RobotSettingsForm({
         </div>
       </section>
 
+      </>
+      )}
+
+      {slotKey ? (
+        <p className="rounded-2xl border border-brand-hairline bg-brand-surface/70 px-4 py-3 text-xs text-brand-ink-dim">ℹ️ {t("stratAccountNote")}</p>
+      ) : (
+      <>
       {/* ===== CONTA (TODOS OS PARES) ===== */}
       <section className={`${card} flex flex-col gap-5`}>
         <div>
@@ -1403,6 +1590,9 @@ export function RobotSettingsForm({
           {dirty && <span className="text-xs text-amber-300">{t("backtestSaveFirst")}</span>}
         </div>
       </section>
+
+      </>
+      )}
 
       <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-4 rounded-2xl border border-brand-hairline bg-brand-bg/85 p-3 backdrop-blur">
         <button

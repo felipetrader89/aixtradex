@@ -10,8 +10,8 @@ import { PRODUCT } from "@/lib/plans";
 import { ROBOT_SYMBOLS, getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { enforcePolicy, policyPair } from "@/lib/robot-options";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
-import { listStrategies, slotViews } from "@/app/actions/strategies";
-import { StrategySlotsPanel, type SlotStat } from "@/components/portal/StrategySlotsPanel";
+import { listStrategies } from "@/app/actions/strategies";
+import type { SlotStat } from "@/components/portal/StrategySlotsPanel";
 import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 
@@ -40,7 +40,7 @@ export default async function RobotSettingsPage({ params }: Props) {
   const user = await canConfigure(login);
   if (!user) notFound();
   const [t, ti] = await Promise.all([getTranslations("Portal.robot"), getTranslations("Portal.intel")]);
-  const [config, policy, broker, strategies, [stat], slots, slotRows] = await Promise.all([
+  const [config, policy, broker, strategies, [stat], slotRows] = await Promise.all([
     getRobotConfig(PRODUCT.slug, login),
     getRobotPolicy(),
     getBrokerSymbols(PRODUCT.slug, login),
@@ -49,7 +49,6 @@ export default async function RobotSettingsPage({ params }: Props) {
       .select({ eaVersion: schema.accountStats.eaVersion, currency: schema.accountStats.currency })
       .from(schema.accountStats)
       .where(and(eq(schema.accountStats.product, PRODUCT.slug), eq(schema.accountStats.login, login))),
-    slotViews(login),
     // v7.9.6: resultado de cada estratégia nos últimos 30 dias
     db().execute<{ slot: number; n: number; w: number; net: string }>(sql`
       select slot, count(*)::int n, count(*) filter (where net > 0)::int w, sum(net)::text net
@@ -71,14 +70,6 @@ export default async function RobotSettingsPage({ params }: Props) {
       <RobotTabs base={`/${locale}/account/accounts/${login}`} active="config" labels={{ config: ti("tabConfig"), intel: ti("tabIntel") }} />
       {updatedAt && <p className="-mt-2 text-xs text-brand-ink-dim">{t("updated", { date: date.format(updatedAt) })}</p>}
       {user.isAdmin && <p className="-mt-2 text-xs text-amber-300">{t("adminNote")}</p>}
-      <StrategySlotsPanel
-        login={login}
-        initial={slots}
-        strategies={strategies}
-        stats={slotStats}
-        enabled={user.isAdmin || robotAtLeast(stat?.eaVersion, [7, 9, 6])}
-        currency={stat?.currency || "USD"}
-      />
       <RobotSettingsForm
         login={login}
         initial={formValues}
@@ -89,6 +80,9 @@ export default async function RobotSettingsPage({ params }: Props) {
         strategies={strategies}
         v794={user.isAdmin || robotAtLeast(stat?.eaVersion, [7, 9, 4])}
         version={updatedAt ? updatedAt.toISOString() : null}
+        slotStats={slotStats}
+        slotsEnabled={user.isAdmin || robotAtLeast(stat?.eaVersion, [7, 9, 6])}
+        currency={stat?.currency || "USD"}
         broker={
           broker
             ? {
