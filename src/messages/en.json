@@ -2,7 +2,7 @@
   "Metadata": {
     "home": {
       "title": "Ai X TradeX - AI Trading for MT4",
-      "description": "Ai X PULSE RS: our AI trading system that connects to your MetaTrader 4 account. The AI builds the day's plan, you choose the risk profile and the system trades with a daily target and loss limit. Your money stays at your broker."
+      "description": "Ai X PULSE RS: an AI trading robot for MetaTrader 4, with a daily goal and a loss limit. Plus the Ai X Signals room, the ready-made Ai X Strategies and the Pro Desk. Your money stays with your broker."
     },
     "products": {
       "title": "Plans",
@@ -111,7 +111,7 @@
   "Home": {
     "hero": {
       "title": "AI trading on your MT4 account",
-      "subtitle": "Ai X PULSE RS connects to your MetaTrader 4. The AI builds the day's plan with you and the system trades on its own, with a daily target and loss limit, while your money stays at your broker.",
+      "subtitle": "Ai X PULSE RS trades on its own in your MetaTrader 4, with a daily goal, a loss limit and protection on every order. Your dashboard also gives you a signal room, ready-made strategies and AI tools. Your money stays with your broker.",
       "ctaPrimary": "Get started",
       "ctaSecondary": "Try 1 day for $10",
       "ctaTertiary": "Join the Telegram group",
@@ -125,6 +125,45 @@
     },
     "market": {
       "title": "Live market"
+    },
+    "ecosystem": {
+      "eyebrow": "Everything you get",
+      "title": "Much more than a robot",
+      "intro": "Your license unlocks the robot in your MT4 and a complete trading dashboard: a signal room, ready-made strategies, analysis tools and artificial intelligence following every trade.",
+      "items": [
+        {
+          "name": "Ai X PULSE RS",
+          "tag": "MT4 robot",
+          "body": "Trades on its own in your account, with up to 3 strategies at once and 9 entry engines: RSI, Fimathe, market opens, cycles, momentum, Turtle, moving averages, Bollinger and liquidity sweep. Gold, currencies, indices and crypto."
+        },
+        {
+          "name": "Ai X Strategies",
+          "tag": "Ai X Pro",
+          "body": "Ready-made strategies, each with how it enters, the weak spot it handles, the risk and the pairs. Apply one with a single tap and follow the live results of everyone using it."
+        },
+        {
+          "name": "Ai X Signals",
+          "tag": "Ai X Pro",
+          "body": "A signal room for currencies, gold, indices, crypto and stocks: entry, stop, TP1, TP2, TP3 and the analysis behind each signal. Daily, weekly and monthly report in pips, with the wins and the losses."
+        },
+        {
+          "name": "Ai X Connector",
+          "tag": "Ai X Pro",
+          "body": "Executes the room's signals in your MT4, on its own and within seconds, the way you set it up on the site: a single target, split across TP1, TP2 and TP3, stop to entry after TP1, risk in % or fixed lot."
+        },
+        {
+          "name": "Pro Desk",
+          "tag": "Ai X Pro",
+          "body": "Candlestick chart with the AI levels, technical panel, calculators using your balance, market sessions, economic calendar, news and price alerts on your phone."
+        },
+        {
+          "name": "Trading Room and Ranking",
+          "tag": "Ai X Pro",
+          "body": "An analyst on every pair watching the chart, the senior trader (AI) commenting on every trade and the ranking of the settings that perform best among clients."
+        }
+      ],
+      "proNote": "Ai X Pro is already included in the Monthly License and the Trial Pass. On the Lifetime License, 3 months are included, then it is optional at $49/month. The robot works with or without it.",
+      "cta": "See plans"
     },
     "benefits": {
       "eyebrow": "Why use it",
@@ -167,7 +206,7 @@
         },
         {
           "title": "Choose the profile",
-          "body": "In the AI Assistant, choose your risk profile and the mode: automatic (the AI picks the pairs) or manual."
+          "body": "In the AI Assistant, set your risk profile and mode, or apply one of the ready-made strategies with a single tap."
         },
         {
           "title": "The AI analyzes",
@@ -194,19 +233,39 @@
         },
         {
           "title": "Senior trader opinion",
-          "body": "With system v7.5 or newer, an AI acting as a seasoned trader reads the daily, 4-hour and 1-hour charts and shows each pair's bias for the day on your dashboard, refreshed throughout the day."
+          "body": "An AI acting as an experienced trader reads the daily, 4-hour and 1-hour charts and shows each pair's bias for the day on the dashboard, refreshed throughout the day."
+        },
+        {
+          "title": "Trade commentator",
+          "body": "After each trade closes, the senior trader (AI) writes what happened, what went well, what could be better and grades the decision."
         }
       ],
       "honest": "The AI builds the plan and analyzes the market. Orders on MT4 follow defined rules you can see in the portal. No AI predicts the market or guarantees results."
+    },
+    "safety": {
+      "eyebrow": "Account protection",
+      "title": "Safety on every trade",
+      "intro": "Nothing hidden: every protection is shown in the portal, with an explanation, and you can turn it on, off or adjust it whenever you want.",
+      "items": [
+        "Real stop loss at the broker on every order",
+        "Daily loss limit that also counts open trades",
+        "Per-pair circuit breaker: consecutive losses pause the pair for a while",
+        "Trading hours per pair and a pause around high-impact news",
+        "Optional trailing stop and break-even, with an example on screen",
+        "Maximum spread per asset: no entry when costs are high",
+        "One position per pair and a time-based exit",
+        "Pause the robot and close orders from the dashboard, from anywhere"
+      ]
     },
     "panel": {
       "eyebrow": "Client area",
       "title": "Everything in one dashboard",
       "items": [
-        "MT4 accounts: balance, results for today, this week and this month, and open trades",
-        "Today panel: daily target, loss limit and the status of each pair",
-        "Per-pair settings, applied by the system within 30 seconds",
-        "Licenses, renewal, downloads and installation guide"
+        "Live MT4 accounts: balance, results for today, this week and this month, and open trades",
+        "Robot settings: up to 3 strategies per account, each with its own pairs and settings, applied within 30 seconds",
+        "Pause, resume and close orders from the dashboard",
+        "A notice for every trade and price alerts on the bell and on your phone, with the app installed",
+        "New robot version notices, downloads, licenses, renewal and installation guide"
       ]
     },
     "results": {
@@ -228,7 +287,8 @@
       "passNote": "1, 3 or 7 days · 1 MT4 account",
       "popular": "Most complete",
       "ibNote": "Partner broker discount: $30/month on Monthly and $50 on Lifetime.",
-      "cta": "See plans and details"
+      "cta": "See plans and details",
+      "payNote": "Payment in USDT or USDC, via Binance Pay or a wallet, with your license released automatically."
     },
     "aboutTeaser": {
       "eyebrow": "Who is behind it",
@@ -391,7 +451,7 @@
     "faqCta": "Still unsure? See the FAQ",
     "pro": {
       "title": "Ai X Pro: the dashboard tools",
-      "body": "Pro Desk (chart with the AI levels, price alerts and calculators), Ranking of the best settings, AI Assistant, candle study and trade commentator. And what's next: Ai X Builder and Ai X Signals.",
+      "body": "Ai X Signals (signal room with TP1, TP2 and TP3) and the Ai X Connector, which executes the signals in your MT4, Ai X Strategies, Pro Desk (chart with the AI levels, price alerts and calculators), Ranking, AI Assistant, candle reading and the trade commentator. Coming next: Ai X Builder.",
       "monthly": {
         "label": "Monthly License",
         "value": "Included while active"

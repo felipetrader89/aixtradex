@@ -23,8 +23,12 @@ import {
   IconChat,
   IconClock,
   IconLock,
+  IconRocket,
+  IconServer,
   IconShield,
+  IconSliders,
   IconSpark,
+  IconTarget,
   IconTelegram,
   IconUser,
 } from "@/components/brand/icons";
@@ -44,7 +48,11 @@ const BENEFIT_ICONS = [
   IconLock,
   IconChat,
 ];
-const AI_ICONS = [IconSpark, IconCandles, IconChartUp];
+const AI_ICONS = [IconSpark, IconCandles, IconChartUp, IconChat];
+// Tudo o que a licença entrega (2026-12-01): robô, Ai X Estratégias, Ai X Signals, Connector, Mesa Pro, Sala/Ranking
+const ECO_ICONS = [IconRocket, IconSliders, IconTarget, IconServer, IconCandles, IconChartUp];
+
+type EcoItem = { name: string; tag: string; body: string };
 
 type Item = { title: string; body: string };
 
@@ -68,6 +76,8 @@ export default async function HomePage({ params }: Props) {
   const benefits = t.raw("benefits.items") as Item[];
   const steps = t.raw("how.items") as Step[];
   const aiItems = t.raw("ai.items") as Item[];
+  const ecoItems = t.raw("ecosystem.items") as EcoItem[];
+  const safetyItems = t.raw("safety.items") as string[];
   const panelItems = t.raw("panel.items") as string[];
   const trust = await withMembers(t.raw("hero.trust") as string[], locale);
   const homeResults = getHomeResultImages();
@@ -139,6 +149,51 @@ export default async function HomePage({ params }: Props) {
         <LiveWins />
       </section>
 
+      {/* Tudo o que você recebe: cada produto e o que é do Ai X Pro (2026-12-01) */}
+      <section className="band mt-10 px-4 py-10 sm:mt-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading
+            eyebrow={t("ecosystem.eyebrow")}
+            title={t("ecosystem.title")}
+            intro={t("ecosystem.intro")}
+          />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {ecoItems.map((item, i) => {
+              const Icon = ECO_ICONS[i % ECO_ICONS.length];
+              const pro = item.tag === "Ai X Pro";
+              return (
+                <GlowCard key={item.name} className="!p-4 sm:!p-6">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10 sm:h-11 sm:w-11">
+                      <Icon className="h-5 w-5 text-brand-accent sm:h-6 sm:w-6" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-display text-base font-bold text-chrome sm:text-lg">{item.name}</h3>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                            pro ? "border border-brand-accent/50 text-brand-accent" : "bg-brand-accent text-brand-bg"
+                          }`}
+                        >
+                          {item.tag}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-brand-ink-dim sm:text-sm">{item.body}</p>
+                    </div>
+                  </div>
+                </GlowCard>
+              );
+            })}
+          </div>
+          <div className="mx-auto mt-6 flex max-w-3xl flex-col items-center gap-4 text-center">
+            <p className="text-sm text-brand-ink-dim">{t("ecosystem.proNote")}</p>
+            <Button href="/products" variant="secondary">
+              {t("ecosystem.cta")}
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* Por que usar: vantagens */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
         <SectionHeading
@@ -187,7 +242,7 @@ export default async function HomePage({ params }: Props) {
       {/* Onde está a IA */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
         <SectionHeading eyebrow={t("ai.eyebrow")} title={t("ai.title")} />
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {aiItems.map((item, i) => {
             const Icon = AI_ICONS[i % AI_ICONS.length];
             return (
@@ -213,8 +268,27 @@ export default async function HomePage({ params }: Props) {
         </p>
       </section>
 
-      {/* Perfis de risco */}
+      {/* Proteção da conta (2026-12-01): tudo que o robô faz pra proteger o saldo, sem parâmetro escondido */}
       <section className="band px-4 py-10 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-5xl">
+          <SectionHeading
+            eyebrow={t("safety.eyebrow")}
+            title={t("safety.title")}
+            intro={t("safety.intro")}
+          />
+          <GlowCard className="sm:!p-8">
+            <div className="flex flex-col gap-5 md:flex-row md:items-start md:gap-8">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-accent/10">
+                <IconShield className="h-8 w-8 text-brand-accent" />
+              </span>
+              <CheckList items={safetyItems} className="flex-1 sm:grid-cols-2 sm:gap-x-8" />
+            </div>
+          </GlowCard>
+        </div>
+      </section>
+
+      {/* Perfis de risco */}
+      <section className="px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto hidden max-w-5xl sm:block">
           <ProfilesSection />
         </div>
@@ -344,6 +418,7 @@ export default async function HomePage({ params }: Props) {
           <p className="mt-5 text-center text-sm text-brand-ink-dim">
             {t("plans.ibNote")}
           </p>
+          <p className="mt-2 text-center text-sm text-brand-ink-dim">{t("plans.payNote")}</p>
           <div className="mt-8 text-center">
             <Button href="/products">{t("plans.cta")}</Button>
           </div>

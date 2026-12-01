@@ -2,7 +2,7 @@
   "Metadata": {
     "home": {
       "title": "Ai X TradeX - Inteligencia Artificial de Trading para MT4",
-      "description": "Ai X PULSE RS: nuestra inteligencia artificial de trading que se conecta a tu cuenta MetaTrader 4. La IA arma el plan del día, tú eliges el perfil de riesgo y el sistema opera con meta y límite de pérdida. Tu dinero queda en tu bróker."
+      "description": "Ai X PULSE RS: robot con inteligencia artificial para MetaTrader 4, con meta y límite de pérdida. Además la sala de señales Ai X Signals, las estrategias listas Ai X Estrategias y la Mesa Pro. Tu dinero queda en tu bróker."
     },
     "products": {
       "title": "Planes",
@@ -111,7 +111,7 @@
   "Home": {
     "hero": {
       "title": "Inteligencia artificial de trading en tu cuenta MT4",
-      "subtitle": "El Ai X PULSE RS se conecta a tu MetaTrader 4. La IA arma el plan del día contigo y el sistema opera solo, con meta y límite de pérdida, mientras el dinero sigue en tu bróker.",
+      "subtitle": "Ai X PULSE RS opera solo en tu MetaTrader 4, con meta, límite de pérdida y protección en cada orden. En el panel también tienes la sala de señales, estrategias listas y herramientas con IA. El dinero sigue en tu bróker.",
       "ctaPrimary": "Empezar ahora",
       "ctaSecondary": "Probar 1 día por $10",
       "ctaTertiary": "Entrar al grupo de Telegram",
@@ -125,6 +125,45 @@
     },
     "market": {
       "title": "Mercado en tiempo real"
+    },
+    "ecosystem": {
+      "eyebrow": "Todo lo que recibes",
+      "title": "Mucho más que un robot",
+      "intro": "La licencia abre el robot en tu MT4 y un panel completo de trading: sala de señales, estrategias listas, herramientas de análisis e inteligencia artificial acompañando cada operación.",
+      "items": [
+        {
+          "name": "Ai X PULSE RS",
+          "tag": "Robot MT4",
+          "body": "Opera solo en tu cuenta, con hasta 3 estrategias a la vez y 9 motores de entrada: RSI, Fimathe, apertura de las bolsas, ciclos, impulso, Tortuga, medias, Bollinger y barrido de liquidez. Oro, divisas, índices y cripto."
+        },
+        {
+          "name": "Ai X Estrategias",
+          "tag": "Ai X Pro",
+          "body": "Estrategias listas, cada una con cómo entra, el punto débil tratado, el riesgo y los pares. La aplicas con 1 toque y sigues en vivo el resultado de quienes ya la usan."
+        },
+        {
+          "name": "Ai X Signals",
+          "tag": "Ai X Pro",
+          "body": "Sala de señales en divisas, oro, índices, cripto y acciones: entrada, stop, TP1, TP2, TP3 y el análisis de cada señal. Informe en pips del día, la semana y el mes, con las ganancias y las pérdidas."
+        },
+        {
+          "name": "Ai X Connector",
+          "tag": "Ai X Pro",
+          "body": "Ejecuta las señales de la sala en tu MT4, solo y en segundos, como lo configures en el sitio: un único objetivo, fraccionado en TP1, TP2 y TP3, stop a la entrada después del TP1, riesgo en % o lote fijo."
+        },
+        {
+          "name": "Mesa Pro",
+          "tag": "Ai X Pro",
+          "body": "Gráfico de velas con los niveles de la IA, panel técnico, calculadoras con tu saldo, sesiones del mercado, calendario económico, noticias y alertas de precio en el móvil."
+        },
+        {
+          "name": "Sala de Operaciones y Ranking",
+          "tag": "Ai X Pro",
+          "body": "Un analista por par siguiendo el gráfico, el trader sénior (IA) comentando cada operación y el ranking de las configuraciones que mejor resultado dan entre los clientes."
+        }
+      ],
+      "proNote": "Ai X Pro ya viene incluido en la Licencia Mensual y en el Pase de prueba. En la Vitalicia, 3 meses incluidos y después opcional por $49/mes. El robot funciona con o sin él.",
+      "cta": "Ver planes"
     },
     "benefits": {
       "eyebrow": "Por qué usarlo",
@@ -167,7 +206,7 @@
         },
         {
           "title": "Elige el perfil",
-          "body": "En el Asistente IA, define el perfil de riesgo y el modo: automático (la IA elige los pares) o manual."
+          "body": "En el Asistente IA, define el perfil de riesgo y el modo, o aplica con 1 toque una de las estrategias listas."
         },
         {
           "title": "La IA analiza",
@@ -194,19 +233,39 @@
         },
         {
           "title": "Opinión del trader sénior",
-          "body": "Con el sistema v7.5 o más nuevo, una IA en el papel de trader experimentado lee los gráficos diario, de 4 horas y de 1 hora y muestra en el panel el sesgo del día de cada par, renovado a lo largo del día."
+          "body": "Una IA en el papel de trader experimentado lee los gráficos diario, de 4 horas y de 1 hora y muestra en el panel el sesgo del día de cada par, renovado a lo largo del día."
+        },
+        {
+          "title": "Comentarista de las operaciones",
+          "body": "Después de que cada operación cierra, el trader sénior (IA) escribe qué pasó, qué salió bien, qué podría ser mejor y le pone nota a la decisión."
         }
       ],
       "honest": "La IA arma el plan y analiza el mercado. Las órdenes en MT4 siguen reglas definidas que ves en el portal. Ninguna IA predice el mercado ni garantiza resultados."
+    },
+    "safety": {
+      "eyebrow": "Protección de la cuenta",
+      "title": "Seguridad en cada operación",
+      "intro": "Nada oculto: cada protección aparece en el portal, con explicación, y la activas, desactivas o ajustas cuando quieras.",
+      "items": [
+        "Stop real en el bróker en cada orden",
+        "Límite de pérdida del día, contando también las operaciones abiertas",
+        "Disyuntor por par: pérdidas seguidas pausan el par por un tiempo",
+        "Horario de cada par y pausa en las noticias fuertes",
+        "Stop móvil y break-even opcionales, con ejemplo en pantalla",
+        "Spread máximo por activo: no entra cuando el costo está alto",
+        "Una posición por par y salida por tiempo",
+        "Pausar el robot y cerrar órdenes desde el panel, desde cualquier lugar"
+      ]
     },
     "panel": {
       "eyebrow": "Área de cliente",
       "title": "Todo en un solo panel",
       "items": [
-        "Cuentas MT4: saldo, resultado de hoy, de la semana y del mes y operaciones abiertas",
-        "Panel Hoy: meta del día, límite de pérdida y situación de cada par",
-        "Configuración por par, aplicada por el sistema en hasta 30 segundos",
-        "Licencias, renovación, descargas y guía de instalación"
+        "Cuentas MT4 en vivo: saldo, resultado de hoy, de la semana y del mes y operaciones abiertas",
+        "Configurar robot: hasta 3 estrategias por cuenta, cada una con sus pares y ajustes, aplicada en hasta 30 segundos",
+        "Pausar, reanudar y cerrar órdenes desde el panel",
+        "Aviso de cada operación y alertas de precio en la campanita y en el móvil, con la app instalada",
+        "Aviso de nueva versión del robot, descargas, licencias, renovación y guía de instalación"
       ]
     },
     "results": {
@@ -228,7 +287,8 @@
       "passNote": "1, 3 o 7 días · 1 cuenta MT4",
       "popular": "La más completa",
       "ibNote": "Descuento de bróker asociado: $30/mes en la Mensual y $50 en la Vitalicia.",
-      "cta": "Ver planes y detalles"
+      "cta": "Ver planes y detalles",
+      "payNote": "Pago en USDT o USDC, por Binance Pay o por billetera, con la licencia liberada automáticamente."
     },
     "aboutTeaser": {
       "eyebrow": "Quién está detrás",
@@ -391,7 +451,7 @@
     "faqCta": "¿Todavía con dudas? Mira las preguntas frecuentes",
     "pro": {
       "title": "Ai X Pro: las herramientas del panel",
-      "body": "Mesa Pro (gráfico con los niveles de la IA, alertas de precio y calculadoras), Ranking de las mejores configuraciones, Asistente IA, lectura de velas y Comentarista de las operaciones. Y lo que viene: Ai X Constructor y Ai X Signals.",
+      "body": "Ai X Signals (sala de señales con TP1, TP2 y TP3) y el Ai X Connector, que ejecuta las señales en tu MT4, Ai X Estrategias, Mesa Pro (gráfico con los niveles de la IA, alertas de precio y calculadoras), Ranking, Asistente IA, lectura de velas y Comentarista de las operaciones. Y la próxima: Ai X Constructor.",
       "monthly": {
         "label": "Licencia Mensual",
         "value": "Incluido mientras esté activa"
