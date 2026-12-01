@@ -1147,7 +1147,8 @@
       "support": "Suporte",
       "room": "Sala de Operações",
       "ranking": "Ranking",
-      "tools": "Mesa Pro"
+      "tools": "Mesa Pro",
+      "bank": "Banco de estratégias"
     },
     "menu": {
       "title": "Posição do menu",
@@ -2302,6 +2303,40 @@
       "step4": "Suas configurações continuam as mesmas: o robô busca tudo no portal sozinho.",
       "footer": "Este aviso some sozinho quando sua conta aparecer rodando a versão nova (em até 5 minutos).",
       "downloadFirst": "Baixar o robô"
+    },
+    "bank": {
+      "title": "Banco de estratégias",
+      "intro": "Estratégias prontas pra ligar com 1 toque, cada uma com o ponto fraco já tratado. Conforme os clientes usam, as mais seguras e certeiras sobem com o selo de aprovada ao vivo.",
+      "buildTitle": "Monte a sua",
+      "buildText": "Prefere do seu jeito? Em Configurar robô você ajusta cada par (gatilho, filtros, zonas, saídas e stop móvel), escolhe a Estratégia 1, 2 ou 3 e salva com nome em Minhas estratégias.",
+      "buildBtn": "Montar minha estratégia",
+      "statusLive": "✅ Aprovada ao vivo",
+      "statusResearch": "🔬 Aprovada na pesquisa",
+      "statusDemo": "🧪 Em teste nas demos",
+      "statusNew": "🆕 Nova",
+      "risk": "Risco",
+      "risk_low": "baixo",
+      "risk_medium": "médio",
+      "risk_high": "alto",
+      "live": "Ao vivo (90 dias, todas as contas): {n} op. · {pct}% de acerto · fator {pf} · {accounts} conta(s)",
+      "liveNone": "Ainda sem operações ao vivo: as primeiras contas que usarem formam o histórico dela aqui.",
+      "apply": "Usar esta estratégia",
+      "account": "Conta MT4",
+      "slot": "Em qual estratégia da conta",
+      "slotN": "Estratégia {n}",
+      "pairsPick": "Pares",
+      "morePairs": "+ outros pares",
+      "applyNote": "Seu risco e lote continuam os da conta. A meta do dia de cada par fica em 1% e o limite em 2%. Os pares escolhidos saem das outras estratégias da conta (um par roda uma estratégia só).",
+      "applyBtn": "Aplicar e ativar",
+      "applying": "Aplicando…",
+      "cancel": "Cancelar",
+      "applied": "Pronto! {pairs} na Estratégia {n}. O robô pega em até 30 segundos.",
+      "appliedSkipped": "Pronto! {pairs} na Estratégia {n}. Sua corretora não tem: {skipped}.",
+      "openConfig": "Ver na configuração",
+      "errSymbols": "Sua corretora não tem esses pares. Escolha outros.",
+      "errGeneric": "Não deu pra aplicar. Recarregue a página e tente de novo.",
+      "noAccount": "Cadastre uma conta MT4 pra usar as estratégias.",
+      "footer": "Resultado passado não garante resultado futuro. Comece com risco baixo e acompanhe na Sala de Operações."
     }
   },
   "Claim": {

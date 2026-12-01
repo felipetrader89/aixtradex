@@ -1147,7 +1147,8 @@
       "support": "Support",
       "room": "Trading Room",
       "ranking": "Ranking",
-      "tools": "Pro Desk"
+      "tools": "Pro Desk",
+      "bank": "Strategy bank"
     },
     "menu": {
       "title": "Menu position",
@@ -2302,6 +2303,40 @@
       "step4": "Your settings stay the same: the robot loads everything from the portal by itself.",
       "footer": "This notice disappears by itself once your account shows the new version running (within 5 minutes).",
       "downloadFirst": "Download the robot"
+    },
+    "bank": {
+      "title": "Strategy bank",
+      "intro": "Ready-made strategies you turn on with one tap, each with its weak point already handled. As clients use them, the safest and most accurate rise with the live-approved badge.",
+      "buildTitle": "Build your own",
+      "buildText": "Prefer your own way? In Configure robot you set each pair (trigger, filters, zones, exits and trailing stop), pick Strategy 1, 2 or 3 and save it by name in My strategies.",
+      "buildBtn": "Build my strategy",
+      "statusLive": "✅ Live-approved",
+      "statusResearch": "🔬 Research-approved",
+      "statusDemo": "🧪 Testing on demos",
+      "statusNew": "🆕 New",
+      "risk": "Risk",
+      "risk_low": "low",
+      "risk_medium": "medium",
+      "risk_high": "high",
+      "live": "Live (90 days, all accounts): {n} trades · {pct}% win rate · factor {pf} · {accounts} account(s)",
+      "liveNone": "No live trades yet: the first accounts that use it will build its track record here.",
+      "apply": "Use this strategy",
+      "account": "MT4 account",
+      "slot": "Which strategy on the account",
+      "slotN": "Strategy {n}",
+      "pairsPick": "Pairs",
+      "morePairs": "+ other pairs",
+      "applyNote": "Your risk and lot stay as on the account. Each pair's daily goal becomes 1% and the limit 2%. The chosen pairs leave the account's other strategies (one pair runs one strategy).",
+      "applyBtn": "Apply and activate",
+      "applying": "Applying…",
+      "cancel": "Cancel",
+      "applied": "Done! {pairs} on Strategy {n}. The robot picks it up within 30 seconds.",
+      "appliedSkipped": "Done! {pairs} on Strategy {n}. Your broker doesn't have: {skipped}.",
+      "openConfig": "See it in the settings",
+      "errSymbols": "Your broker doesn't have these pairs. Pick others.",
+      "errGeneric": "Couldn't apply. Reload the page and try again.",
+      "noAccount": "Add an MT4 account to use the strategies.",
+      "footer": "Past results don't guarantee future results. Start with low risk and follow it in the Trading Room."
     }
   },
   "Claim": {

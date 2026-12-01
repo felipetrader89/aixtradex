@@ -226,3 +226,68 @@ export async function loadStrategyPairsAction(
   const safe = user.isAdmin ? pairs : enforcePolicy({ ...(await getRobotConfig(PRODUCT.slug, login)), symbols, pairs, slots: undefined }, await getRobotPolicy()).pairs;
   return { ok: true, name: st.name, symbols, pairs: safe };
 }
+
+// 2026-12-01 BANCO DE ESTRATÉGIAS: aplica uma estratégia do banco nos pares escolhidos, na Estratégia 1, 2 ou 3 da conta, e já salva
+// (o robô pega em até 30 s). O tamanho da posição (perfil/risco/lote) continua o do par na conta; a meta do dia do par vira 1% e o limite
+// 2% (filosofia da Ai X: 0,5-1% por par). Os pares escolhidos saem das OUTRAS estratégias da conta (um par roda uma estratégia só),
+// menos quando isso deixaria a Estratégia 1 sem nenhum par.
+export async function applyBankStrategyAction(
+  login: string,
+  bankId: string,
+  slot: "1" | SlotKey,
+  chosen: string[]
+): Promise<{ ok: true; applied: string[]; skipped: string[] } | { ok: false; error: ConfigError | "denied" | "notFound" | "symbols" }> {
+  const user = await canConfigure(login);
+  if (!user) return { ok: false, error: "denied" };
+  const { STRATEGY_BANK, bankParams, bankText, BANK_PAIR_GOAL, BANK_PAIR_LOSS } = await import("@/lib/strategy-bank");
+  const preset = STRATEGY_BANK.find((s) => s.id === bankId);
+  if (!preset || !(slot === "1" || (SLOT_KEYS as readonly string[]).includes(slot))) return { ok: false, error: "notFound" };
+  const allowed = await allowedSymbolKeys(PRODUCT.slug, login);
+  const list = [...new Set(chosen.map(String))].slice(0, 20);
+  const symbols = list.filter((s) => allowed.has(s));
+  const skipped = list.filter((s) => !allowed.has(s));
+  if (!symbols.length) return { ok: false, error: "symbols" };
+
+  const current = await getRobotConfig(PRODUCT.slug, login);
+  const { updatedAt: _u, admin: _a, ...cfg } = current;
+  void _u;
+  void _a;
+  const sizing = (p?: PairParams) => {
+    const src = p ?? cfg.pairs[cfg.symbols[0]] ?? DEFAULT_PAIR;
+    return { riskProfile: src.riskProfile, riskPct: src.riskPct, fixedLot: src.fixedLot, lotPer: src.lotPer, goalPct: BANK_PAIR_GOAL, lossPct: BANK_PAIR_LOSS };
+  };
+  const pairFor = (s: string, prev?: PairParams): PairParams => ({ ...bankParams(preset, s), ...sizing(prev ?? cfg.pairs[s]) });
+  const slots: StrategySlots = { ...(cfg.slots ?? {}) };
+  let main = { symbols: [...cfg.symbols], pairs: { ...cfg.pairs } };
+
+  // tira os pares escolhidos das outras estratégias
+  for (const k of SLOT_KEYS) {
+    if (k === slot || !slots[k]) continue;
+    const left = slots[k]!.symbols.filter((s) => !symbols.includes(s));
+    if (left.length) slots[k] = { ...slots[k]!, symbols: left };
+    else delete slots[k];
+  }
+  if (slot !== "1") {
+    const leftMain = main.symbols.filter((s) => !symbols.includes(s));
+    if (leftMain.length) main = { ...main, symbols: leftMain };
+    const sl = slots[slot as SlotKey];
+    const name = bankText(preset.name, "pt").slice(0, 40);
+    slots[slot as SlotKey] = {
+      name: sl?.name && sl.strategyId == null && sl.name !== name ? sl.name : name,
+      strategyId: null,
+      symbols: [...new Set([...(sl?.symbols ?? []), ...symbols])],
+      pairs: { ...(sl?.pairs ?? {}), ...Object.fromEntries(symbols.map((s) => [s, pairFor(s, sl?.pairs?.[s])])) },
+    };
+  } else {
+    main = {
+      symbols: [...new Set([...main.symbols, ...symbols])],
+      pairs: { ...main.pairs, ...Object.fromEntries(symbols.map((s) => [s, pairFor(s)])) },
+    };
+  }
+  const input: ConfigInput = { ...cfg, symbols: main.symbols, pairs: main.pairs, slots };
+  const error = validateConfig(input, user.isAdmin, allowed);
+  if (error) return { ok: false, error };
+  await saveRobotConfig(PRODUCT.slug, login, input, user.email, user.isAdmin, await getRobotPolicy(), true);
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true, applied: symbols, skipped };
+}

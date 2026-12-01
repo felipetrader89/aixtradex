@@ -1147,7 +1147,8 @@
       "support": "Soporte",
       "room": "Sala de Operaciones",
       "ranking": "Ranking",
-      "tools": "Mesa Pro"
+      "tools": "Mesa Pro",
+      "bank": "Banco de estrategias"
     },
     "menu": {
       "title": "Posición del menú",
@@ -2302,6 +2303,40 @@
       "step4": "Tu configuración sigue igual: el robot carga todo desde el portal por sí solo.",
       "footer": "Este aviso desaparece solo cuando tu cuenta muestre la nueva versión funcionando (en hasta 5 minutos).",
       "downloadFirst": "Descargar el robot"
+    },
+    "bank": {
+      "title": "Banco de estrategias",
+      "intro": "Estrategias listas para activar con un toque, cada una con su punto débil ya tratado. A medida que los clientes las usan, las más seguras y certeras suben con el sello de aprobada en vivo.",
+      "buildTitle": "Arma la tuya",
+      "buildText": "¿Prefieres a tu manera? En Configurar robot ajustas cada par (gatillo, filtros, zonas, salidas y stop móvil), eliges la Estrategia 1, 2 o 3 y la guardas con nombre en Mis estrategias.",
+      "buildBtn": "Armar mi estrategia",
+      "statusLive": "✅ Aprobada en vivo",
+      "statusResearch": "🔬 Aprobada en la investigación",
+      "statusDemo": "🧪 En prueba en las demos",
+      "statusNew": "🆕 Nueva",
+      "risk": "Riesgo",
+      "risk_low": "bajo",
+      "risk_medium": "medio",
+      "risk_high": "alto",
+      "live": "En vivo (90 días, todas las cuentas): {n} op. · {pct}% de acierto · factor {pf} · {accounts} cuenta(s)",
+      "liveNone": "Aún sin operaciones en vivo: las primeras cuentas que la usen formarán su historial aquí.",
+      "apply": "Usar esta estrategia",
+      "account": "Cuenta MT4",
+      "slot": "En qué estrategia de la cuenta",
+      "slotN": "Estrategia {n}",
+      "pairsPick": "Pares",
+      "morePairs": "+ otros pares",
+      "applyNote": "Tu riesgo y lote siguen los de la cuenta. La meta del día de cada par queda en 1% y el límite en 2%. Los pares elegidos salen de las otras estrategias de la cuenta (un par usa una sola estrategia).",
+      "applyBtn": "Aplicar y activar",
+      "applying": "Aplicando…",
+      "cancel": "Cancelar",
+      "applied": "¡Listo! {pairs} en la Estrategia {n}. El robot lo toma en hasta 30 segundos.",
+      "appliedSkipped": "¡Listo! {pairs} en la Estrategia {n}. Tu bróker no tiene: {skipped}.",
+      "openConfig": "Ver en la configuración",
+      "errSymbols": "Tu bróker no tiene esos pares. Elige otros.",
+      "errGeneric": "No se pudo aplicar. Recarga la página e inténtalo de nuevo.",
+      "noAccount": "Registra una cuenta MT4 para usar las estrategias.",
+      "footer": "Resultados pasados no garantizan resultados futuros. Empieza con riesgo bajo y acompáñalo en la Sala de Operaciones."
     }
   },
   "Claim": {
