@@ -76,7 +76,11 @@ export async function approveClaim(claimId: string, actor: string): Promise<Clai
     return { ok: false, reason: `Essa licença já está com o email ${oldOwner.email}. Recuse o pedido ou troque o email em Licenças.` };
   }
 
-  const owner = await findOrCreateUser(claim.email, { name: oldOwner.name ?? undefined, country: oldOwner.country ?? undefined });
+  const owner = await findOrCreateUser(claim.email, {
+    name: oldOwner.name ?? undefined,
+    country: oldOwner.country ?? undefined,
+    phone: oldOwner.phone ?? undefined, // telefone já anotado no cadastro provisório (ex.: do Telegram) vem junto
+  });
   const moved = await db().transaction(async (tx) => {
     const ids = (
       await tx.select({ id: schema.licenses.id }).from(schema.licenses).where(eq(schema.licenses.userId, oldOwner.id))
