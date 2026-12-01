@@ -54,7 +54,7 @@ export default async function AdminCustomers({ searchParams }: Props) {
 
   return (
     <div>
-      <PageHeader title="Clientes" description="Todo mundo que já comprou ou tem licença. Clique no email pra ver as licenças da pessoa." />
+      <PageHeader title="Clientes" description="Todo mundo que já comprou ou tem licença. Toque no nome pra abrir a ficha completa (cadastro, licenças, contas, resultado, pedidos e atividade)." />
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
@@ -95,7 +95,9 @@ export default async function AdminCustomers({ searchParams }: Props) {
               {rows.map(({ user, total, active, lifetime, nextExpiry, paid }) => (
                 <tr key={user.id} className="border-t border-brand-hairline">
                   <td className="py-2.5 pr-4">
-                    <p className="font-medium">{user.name ?? "-"}</p>
+                    <a href={`/admin/customers/${user.id}`} className="font-medium text-brand-ink hover:text-brand-accent hover:underline">
+                      {user.name ?? "-"} <span className="text-xs text-brand-accent">ver ficha →</span>
+                    </a>
                     {isPlaceholderEmail(user.email) ? (
                       <a href={`/admin/licenses?q=${encodeURIComponent(user.name ?? "")}`}>
                         <Badge tone="warn">sem email</Badge>

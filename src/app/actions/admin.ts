@@ -10,6 +10,8 @@ import { MONTHLY_DAYS, PLAN_MAX_ACCOUNTS, PRODUCT, type PlanType } from "@/lib/p
 import { notifyOrderPaid } from "@/lib/notify";
 import { approveClaim, rejectClaim } from "@/lib/claims";
 import { logEvent } from "@/lib/config";
+import { cleanName } from "@/lib/names";
+import { normalizePhone } from "@/lib/phone";
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 
@@ -328,4 +330,42 @@ export async function deleteVersionAction(form: FormData) {
     .where(eq(schema.productVersions.id, id))
     .returning({ version: schema.productVersions.version });
   await done(form, admin.email, "files.delete", removed?.version ?? `#${id}`, "Versão apagada.");
+}
+
+// 2026-12-01: Admin → Clientes → cliente: editar o cadastro (nome, email, telefone, país).
+export async function updateCustomerAction(form: FormData) {
+  const admin = await requireAdmin();
+  const id = field(form, "id");
+  const [user] = await db().select().from(schema.users).where(eq(schema.users.id, id));
+  if (!user) back(form, "Cliente não encontrado.");
+  const name = cleanName(field(form, "name")) || null;
+  const country = field(form, "country").slice(0, 60) || null;
+  const rawPhone = field(form, "phone");
+  const phone = rawPhone ? normalizePhone(rawPhone.startsWith("+") ? rawPhone : `+${rawPhone}`) : null;
+  if (rawPhone && !phone) back(form, "Telefone inválido: use o formato internacional, ex.: +55 11 96123-4567.");
+  let email = normalizeEmail(field(form, "email"));
+  if (!email) email = user.email;
+  if (email !== user.email) {
+    if (!EMAIL_RE.test(email) || isPlaceholderEmail(email)) back(form, "Email inválido.");
+    const [other] = await db().select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email));
+    if (other) back(form, `Já existe outro cadastro com ${email}. Pra juntar as licenças, use "Trocar email" em Licenças.`);
+  }
+  await db().update(schema.users).set({ name, country, phone, email }).where(eq(schema.users.id, id));
+  const changes = [
+    name !== user.name && `nome: ${user.name ?? "-"} → ${name ?? "-"}`,
+    email !== user.email && `email: ${user.email} → ${email}`,
+    phone !== user.phone && `telefone: ${user.phone ?? "-"} → ${phone ?? "-"}`,
+    country !== user.country && `país: ${user.country ?? "-"} → ${country ?? "-"}`,
+  ].filter(Boolean);
+  await done(form, admin.email, "customer.edit", `${email}: ${changes.join(" · ") || "sem mudança"}`, changes.length ? "Cadastro salvo." : "Nada mudou.");
+}
+
+// Desconecta o cliente de todos os aparelhos (ele entra de novo com o código no email).
+export async function logoutCustomerAction(form: FormData) {
+  const admin = await requireAdmin();
+  const id = field(form, "id");
+  const [user] = await db().select({ email: schema.users.email }).from(schema.users).where(eq(schema.users.id, id));
+  if (!user) back(form, "Cliente não encontrado.");
+  await db().delete(schema.sessions).where(eq(schema.sessions.userId, id));
+  await done(form, admin.email, "customer.logout", user.email, "Cliente desconectado de todos os aparelhos.");
 }
