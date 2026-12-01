@@ -68,3 +68,6 @@ export const planLabelPt = (plan: string, passDays?: number | null) =>
   plan === "lifetime" ? "Vitalícia" : plan === "trial" ? `Passe ${passDays ?? 1} dia${(passDays ?? 1) > 1 ? "s" : ""}` : "Mensal";
 
 export const MT4_LOGIN = /^\d{4,12}$/;
+
+// 2026-12-01 (Alesson): a Vitalícia é vendida com pelo menos 2 contas MT4.
+export const MIN_ACCOUNTS_LIFETIME = 2;

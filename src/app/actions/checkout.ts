@@ -7,13 +7,13 @@ import { isAutoPayActive } from "@/lib/config";
 import { db, schema } from "@/lib/db";
 import { cleanLogins, createOrder } from "@/lib/licensing";
 import { allow, clientIp } from "@/lib/rate-limit";
-import { founderConfig, founderState } from "@/lib/founder";
-import { PASS_DAYS, PLAN_MAX_ACCOUNTS, PLAN_TYPE, PRODUCT, isPassKey, isPlanKey } from "@/lib/plans";
+import { couponMatches, founderConfig, founderState } from "@/lib/founder";
+import { MIN_ACCOUNTS_LIFETIME, PASS_DAYS, PLAN_MAX_ACCOUNTS, PLAN_TYPE, PRODUCT, isPassKey, isPlanKey } from "@/lib/plans";
 
 // payAmount só vem quando a leitura automática da Binance está ligada; sem ela o checkout segue no fluxo manual (Telegram).
 export type CreateOrderResult =
   | { ok: true; code: string; amount: string; payAmount: string | null; credit: string | null; recharge: boolean; founder: boolean; coupon: string | null }
-  | { ok: false; error: "plan" | "fields" | "logins" | "inUse" | "legacy" | "limit" | "server"; logins?: string[] };
+  | { ok: false; error: "plan" | "fields" | "logins" | "loginsLifetime" | "inUse" | "legacy" | "limit" | "server"; logins?: string[] };
 
 // Contas MT4 que já estão na licença de OUTRO cliente (as do próprio cliente podem: recarga de passe ou passe → plano).
 async function loginsOfOthers(logins: string[], email: string) {
@@ -47,6 +47,8 @@ export async function createOrderAction(input: {
   const cleaned = cleanLogins(input.logins, PLAN_MAX_ACCOUNTS[plan]);
   // Sem ID MT4 não tem pedido: é a conta que o pagamento licencia (o robô confere a licença pela conta).
   if ("error" in cleaned || cleaned.logins!.length === 0) return { ok: false, error: "logins" };
+  // 2026-12-01 (Alesson): a Vitalícia exige pelo menos 2 contas MT4.
+  if (plan === "lifetime" && cleaned.logins!.length < MIN_ACCOUNTS_LIFETIME) return { ok: false, error: "loginsLifetime" };
   // Limite contra robô/spam: cada pedido reserva um valor exato pra Binance e cria cadastro.
   const ip = await clientIp();
   if (!allow(`order-ip:${ip}`, 8, 30 * 60_000) || !allow(`order-email:${email}`, 6, 24 * 3_600_000)) return { ok: false, error: "limit" };
@@ -100,6 +102,6 @@ export async function orderStatusAction(code: string): Promise<"pending" | "paid
 export async function checkCouponAction(code: string): Promise<{ ok: boolean; price: number | null }> {
   const me = await getCurrentUser();
   const [c, s] = await Promise.all([founderConfig(), founderState(Date.now(), me?.id)]);
-  const ok = s.active && s.couponLeft > 0 && code.trim().toUpperCase() === c.coupon.toUpperCase();
+  const ok = s.active && s.couponLeft > 0 && couponMatches(code, c);
   return { ok, price: ok ? Math.max(1, s.lifetime - c.couponOff) : null };
 }

@@ -859,8 +859,10 @@
           "legacy": "La cuenta MT4 {logins} ya tiene una licencia comprada antes del nuevo portal. No necesitas comprar de nuevo: pide el acceso y vinculo la licencia a tu email.",
           "legacyCta": "Pedir mi acceso",
           "reload": "El sitio se actualizó o se cayó la conexión, y el pedido no se registró. Recarga la página y toca continuar de nuevo.",
-          "reloadCta": "Recargar la página"
-        }
+          "reloadCta": "Recargar la página",
+          "loginsLifetime": "La Licencia Vitalicia necesita al menos 2 cuentas MT4. Ingresa las dos (solo números)."
+        },
+        "requiredLifetime": "Completa nombre, país, email y al menos 2 cuentas MT4 para continuar (la Vitalicia es para 2 a 5 cuentas)."
       },
       "payment": {
         "title": "Paga {price} con una de las opciones de abajo",
@@ -1094,7 +1096,8 @@
         "Para ver los resultados completos de la semana y del mes en Cuentas MT4, deja la pestaña Historial de la cuenta de MT4 en \"Todo el historial\" (clic derecho dentro de la pestaña)."
       ],
       "help": "¿Dudas? Escríbeme en Telegram"
-    }
+    },
+    "renewPromo": "Oferta de lanzamiento: renueva por {price} (antes {regular})."
   },
   "Emails": {
     "paid": {

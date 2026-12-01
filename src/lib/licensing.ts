@@ -153,7 +153,7 @@ export async function createOrder(input: {
     if (own) licenseId = own.id;
   }
   // Oferta de fundador (compra nova de Mensal/Vitalícia): vale o menor preço entre o de fundador e o normal com desconto de corretora.
-  const founder = await founderPrice(input.plan, price, input.coupon, Boolean(licenseId), user.id);
+  const founder = await founderPrice(input.plan, price, input.coupon, licenseId, user.id);
   if (founder) price = founder.price;
   if (!trial && !licenseId) {
     credit = Math.min(await passCredit(user.id), Math.floor(price * PASS_CREDIT_MAX_SHARE));
@@ -199,14 +199,14 @@ export async function createOrder(input: {
           licenseId,
           passDays,
           creditUsd: credit.toFixed(2),
-          promo: founder ? "founder" : null,
+          promo: founder ? founder.promo : null,
           coupon: founder?.coupon ?? null,
         })
         .returning();
       await recordActivity(
         "order",
         user,
-        `${order.code} · ${planLabelPt(input.plan, passDays)} $${order.amountUsd}${licenseId ? (trial ? " · recarga" : " · renovação") : ""}${credit ? ` · crédito de passe $${credit}` : ""}${founder ? ` · fundador${founder.coupon ? ` + cupom ${founder.coupon}` : ""}` : ""}`
+        `${order.code} · ${planLabelPt(input.plan, passDays)} $${order.amountUsd}${licenseId ? (trial ? " · recarga" : " · renovação") : ""}${credit ? ` · crédito de passe $${credit}` : ""}${founder ? ` · ${founder.promo === "founder-renew" ? "oferta de lançamento" : "fundador"}${founder.coupon ? ` + cupom ${founder.coupon}` : ""}` : ""}`
       );
       return order;
     } catch (error) {

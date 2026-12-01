@@ -8,7 +8,7 @@ import { GlowCard } from "@/components/brand/GlowCard";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Link } from "@/i18n/navigation";
 import { siteConfig, partnerBrokers } from "@/lib/site-config";
-import { PASS_KEYS, PLAN_ACCOUNTS, PLAN_PATH, isPassKey, type PlanKey } from "@/lib/plans";
+import { PASS_KEYS, PLAN_ACCOUNTS, PLAN_PATH, isPassKey, type PlanKey, MIN_ACCOUNTS_LIFETIME } from "@/lib/plans";
 import { AccountIdSlots } from "@/components/payment/AccountIdSlots";
 import { InlineField } from "@/components/payment/InlineField";
 import { CountryField } from "@/components/payment/CountryField";
@@ -89,7 +89,8 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
   // Ao trocar de vitalícia pra mensal, só as primeiras contas cabem no plano.
   const savedIds = accountIds.slice(0, maxAccounts).filter(Boolean);
   const accounts = savedIds.join(", ");
-  const accountStepDone = Boolean(customerName && customerCountry && customerEmail && savedIds.length > 0);
+  const minAccounts = isLifetime ? MIN_ACCOUNTS_LIFETIME : 1;
+  const accountStepDone = Boolean(customerName && customerCountry && customerEmail && savedIds.length >= minAccounts);
   const orderKey = JSON.stringify([plan, brokerSlug, customerEmail, customerName, customerCountry, savedIds, founderOn, couponOk?.code ?? ""]);
   const orderCode = order?.key === orderKey ? order.code : "";
   const payAmount = order?.key === orderKey ? order.payAmount : null;
@@ -463,7 +464,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
                 ⚠️ {tFlow("account.lockNote")}
               </p>
               {!accountStepDone && (
-                <p className="mt-3 text-center text-xs text-brand-ink-dim">{tFlow("account.required")}</p>
+                <p className="mt-3 text-center text-xs text-brand-ink-dim">{tFlow(isLifetime ? "account.requiredLifetime" : "account.required")}</p>
               )}
               {orderError && (
                 <div role="alert" className={`mx-auto mt-3 max-w-md rounded-xl border px-4 py-3 text-center text-sm ${orderError.claimHref ? "border-brand-accent/50 bg-brand-accent/10 text-brand-ink" : "border-red-400/40 bg-red-500/10 text-red-200"}`}>

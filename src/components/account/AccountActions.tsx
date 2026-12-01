@@ -10,13 +10,19 @@ import type { PublicPaymentMethod } from "@/lib/payment-methods";
 const secondaryBtn =
   "inline-flex items-center justify-center rounded-full border border-brand-accent/40 px-5 py-2.5 text-sm font-semibold text-brand-ink transition-colors hover:border-brand-accent hover:text-brand-accent disabled:pointer-events-none disabled:opacity-40";
 
-export function RenewButton({ licenseId, price }: { licenseId: string; price: string }) {
+export function RenewButton({ licenseId, price, regular }: { licenseId: string; price: string; regular?: string }) {
   const t = useTranslations("Account");
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
   if (done) return <p className="text-xs text-brand-accent">{t("renewPending")}</p>;
   return (
+    <div className="flex flex-col items-start gap-2">
+    {regular && (
+      <p className="text-xs font-semibold text-brand-accent">
+        🔥 {t("renewPromo", { price, regular })}
+      </p>
+    )}
     <button
       type="button"
       className={secondaryBtn}
@@ -30,6 +36,7 @@ export function RenewButton({ licenseId, price }: { licenseId: string; price: st
     >
       {t("renew", { price })}
     </button>
+    </div>
   );
 }
 

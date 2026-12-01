@@ -5,7 +5,9 @@ import { getSetting } from "@/lib/config";
 
 // Oferta de lançamento (no código: "founder"; decidida pelo Alesson em 2026-11-29, renomeada pra "Oferta de lançamento" em 2026-11-30):
 //  • 2026-11-30: pré-lançamento só pros clientes ativos (audience "clients") até o lançamento de quarta; depois "public";
-//  • Vitalícia $299 (de $997) e Mensal $69 no primeiro mês (renovação volta ao preço normal);
+//  • Vitalícia $299 (de $997) e Mensal $69 no primeiro mês;
+//  • 2026-12-01 (Alesson): cliente da Mensal também renova por $69 enquanto a oferta estiver no prazo - 1 renovação por licença,
+//    marcada "founder-renew", e NÃO gasta vaga (as vagas são das compras novas);
 //  • 50 vagas, de segunda 30/11 00:00 até quarta 02/12 23:59 (Brasília), o que acabar primeiro;
 //  • cupom FUNDADOR: mais $50 na Vitalícia (299 → 249), só os 20 primeiros;
 //  • não soma com o desconto de corretora parceira: vale o maior desconto.
@@ -50,6 +52,13 @@ export type FounderState = {
   couponLeft: number;
   clientsOnly: boolean;
 };
+
+// 2026-12-01: o cupom também vale em inglês (FOUNDER), pro público de fora. Os dois contam no mesmo limite de usos.
+export const COUPON_ALIASES = ["FOUNDER"];
+export function couponMatches(input: string | null | undefined, c: FounderConfig) {
+  const code = (input ?? "").trim().toUpperCase();
+  return Boolean(code) && (code === c.coupon.toUpperCase() || COUPON_ALIASES.includes(code));
+}
 
 export async function founderConfig(): Promise<FounderConfig> {
   return { ...FOUNDER_DEFAULT, ...((await getSetting("founder").catch(() => null)) ?? {}) };
@@ -109,13 +118,37 @@ export async function founderState(now = Date.now(), viewer?: string | null): Pr
   };
 }
 
-// Preço de fundador de uma compra nova (não vale pra renovação nem passe). null = sem oferta agora.
-export async function founderPrice(plan: "monthly" | "lifetime" | "trial", regular: number, coupon: string | null | undefined, renewal: boolean, userId: string) {
-  if (plan === "trial" || renewal) return null;
+// Renovação da Mensal no preço da oferta: oferta ligada e no prazo (não depende de vaga), 1 vez por licença.
+// Devolve o preço da renovação na oferta, ou null.
+export async function founderRenewalPrice(licenseId: string, regular: number, userId?: string | null) {
+  const c = await founderConfig();
+  const now = Date.now();
+  if (!c.enabled || now < new Date(c.startsAt).getTime() || now >= new Date(c.endsAt).getTime()) return null;
+  if (c.audience !== "public" && !(await isActiveClient(userId))) return null;
+  const used = await countOrders(and(eq(schema.orders.licenseId, licenseId), eq(schema.orders.promo, "founder-renew"), eq(schema.orders.status, "paid")));
+  if (used > 0) return null;
+  return Math.min(regular, c.monthly);
+}
+
+// Preço da oferta de lançamento. Compra nova de Mensal/Vitalícia gasta vaga ("founder"); renovação da Mensal não ("founder-renew").
+// Passe e recarga de passe não têm oferta. null = sem oferta agora.
+export async function founderPrice(
+  plan: "monthly" | "lifetime" | "trial",
+  regular: number,
+  coupon: string | null | undefined,
+  renewalLicenseId: string | null | undefined,
+  userId: string
+): Promise<{ price: number; coupon: string | null; promo: "founder" | "founder-renew" } | null> {
+  if (plan === "trial") return null;
+  if (renewalLicenseId) {
+    if (plan !== "monthly") return null;
+    const price = await founderRenewalPrice(renewalLicenseId, regular, userId);
+    return price == null ? null : { price, coupon: null, promo: "founder-renew" };
+  }
   const s = await founderState(Date.now(), userId);
   if (!s.active) return null;
   const c = await founderConfig();
   const promo = Math.min(regular, plan === "lifetime" ? s.lifetime : s.monthly);
-  const useCoupon = plan === "lifetime" && Boolean(coupon) && coupon!.trim().toUpperCase() === c.coupon.toUpperCase() && s.couponLeft > 0;
-  return { price: Math.max(1, promo - (useCoupon ? c.couponOff : 0)), coupon: useCoupon ? c.coupon : null };
+  const useCoupon = plan === "lifetime" && couponMatches(coupon, c) && s.couponLeft > 0;
+  return { price: Math.max(1, promo - (useCoupon ? c.couponOff : 0)), coupon: useCoupon ? c.coupon : null, promo: "founder" };
 }

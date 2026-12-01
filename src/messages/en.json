@@ -859,8 +859,10 @@
           "legacy": "MT4 account {logins} already has a license bought before the new portal. No need to buy again: request access and I'll link the license to your email.",
           "legacyCta": "Request my access",
           "reload": "The site was updated or the connection dropped, and your order was not registered. Reload the page and tap continue again.",
-          "reloadCta": "Reload the page"
-        }
+          "reloadCta": "Reload the page",
+          "loginsLifetime": "The Lifetime License needs at least 2 MT4 accounts. Enter both (numbers only)."
+        },
+        "requiredLifetime": "Fill in name, country, email and at least 2 MT4 accounts to continue (the Lifetime license covers 2 to 5 accounts)."
       },
       "payment": {
         "title": "Pay {price} with one of the options below",
@@ -1094,7 +1096,8 @@
         "To see full week and month results on MT4 Accounts, set the Account History tab in MT4 to \"All History\" (right-click inside the tab)."
       ],
       "help": "Questions? Message me on Telegram"
-    }
+    },
+    "renewPromo": "Launch offer: renew for {price} (was {regular})."
   },
   "Emails": {
     "paid": {
@@ -2864,7 +2867,7 @@
     "checkoutNote": "Launch price applied. It doesn't stack with the broker discount: the bigger one always applies.",
     "monthlyNote": "For the 1st month. Renewal goes back to $99/month.",
     "couponLabel": "Discount code",
-    "couponPlaceholder": "E.g. FUNDADOR",
+    "couponPlaceholder": "E.g. FOUNDER",
     "couponApply": "Apply",
     "couponOk": "Code applied: ${off} off.",
     "couponBad": "Invalid or sold-out code.",

@@ -7,6 +7,7 @@ import { licenseState, passCredit, priceFor, swapsLeft } from "@/lib/licensing";
 import { loadLicenses, requireCustomer } from "@/lib/portal";
 import { PASS_DAYS, PASS_KEYS, PASS_PRICE_USD, PRODUCT } from "@/lib/plans";
 import { siteConfig } from "@/lib/site-config";
+import { founderRenewalPrice } from "@/lib/founder";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -30,6 +31,16 @@ export default async function LicensesPage({ params }: Props) {
   const tp = await getTranslations("Portal");
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const [{ licenses, accounts }, credit] = await Promise.all([loadLicenses(user.id), passCredit(user.id)]);
+  // 2026-12-01: renovação da Mensal no preço da oferta de lançamento (1 vez por licença, enquanto a oferta estiver no prazo)
+  const renewPromo = new Map<string, number>();
+  await Promise.all(
+    licenses
+      .filter((l) => l.plan === "monthly")
+      .map(async (l) => {
+        const p = await founderRenewalPrice(l.id, priceFor("monthly", l.broker), user.id).catch(() => null);
+        if (p != null) renewPromo.set(l.id, p);
+      })
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -102,7 +113,11 @@ export default async function LicensesPage({ params }: Props) {
               )}
               {license.plan === "monthly" && license.status === "active" && (
                 <div className="mt-5 border-t border-brand-hairline pt-5">
-                  <RenewButton licenseId={license.id} price={`$${priceFor("monthly", license.broker)}`} />
+                  <RenewButton
+                    licenseId={license.id}
+                    price={`$${renewPromo.get(license.id) ?? priceFor("monthly", license.broker)}`}
+                    regular={renewPromo.has(license.id) ? `$${priceFor("monthly", license.broker)}` : undefined}
+                  />
                 </div>
               )}
             </Card>

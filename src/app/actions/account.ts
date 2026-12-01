@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
-import { createOrder, setLicenseAccounts, type SetAccountsResult } from "@/lib/licensing";
+import { createOrder, priceFor, setLicenseAccounts, type SetAccountsResult } from "@/lib/licensing";
+import { founderRenewalPrice } from "@/lib/founder";
 import { PASS_DAYS, isPassKey } from "@/lib/plans";
 
 async function ownLicense(licenseId: string) {
@@ -31,10 +32,15 @@ export async function renewMyLicenseAction(licenseId: string, locale?: string): 
   if (!owned || owned.license.plan !== "monthly") return { ok: false };
   const { user, license } = owned;
 
-  const [pending] = await db()
-    .select({ id: schema.orders.id })
+  let [pending] = await db()
+    .select({ id: schema.orders.id, promo: schema.orders.promo })
     .from(schema.orders)
     .where(and(eq(schema.orders.licenseId, license.id), eq(schema.orders.status, "pending")));
+  // 2026-12-01: renovação pendente no preço cheio, e agora a oferta vale → troca pelo pedido no preço da oferta.
+  if (pending && pending.promo !== "founder-renew" && (await founderRenewalPrice(license.id, priceFor("monthly", license.broker), user.id)) != null) {
+    await db().update(schema.orders).set({ status: "cancelled" }).where(eq(schema.orders.id, pending.id));
+    pending = undefined as unknown as typeof pending;
+  }
   if (!pending) {
     await createOrder({
       email: user.email,
