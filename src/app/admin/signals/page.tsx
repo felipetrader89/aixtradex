@@ -10,10 +10,15 @@ export const dynamic = "force-dynamic";
 // Ai X Signals (2026-12-01): quais estratégias das contas da Ai X viram sinal pros clientes copiarem com o Ai X Connector.
 export default async function AdminSignals({ searchParams }: Props) {
   const { msg } = await searchParams;
-  const [sources, accounts, connector] = await Promise.all([
+  const [sources, accounts, connector, subs] = await Promise.all([
     listSources(false),
     db().select({ login: schema.accountStats.login, company: schema.accountStats.company, ea: schema.accountStats.eaVersion }).from(schema.accountStats),
     db().select({ version: schema.productVersions.version }).from(schema.productVersions).where(eq(schema.productVersions.product, "pulse-connector")),
+    db()
+      .select({ login: schema.signalSubscriptions.login, sourceId: schema.signalSubscriptions.sourceId, mult: schema.signalSubscriptions.mult, seen: schema.signalSubscriptions.lastSeenAt, email: schema.users.email })
+      .from(schema.signalSubscriptions)
+      .innerJoin(schema.users, eq(schema.users.id, schema.signalSubscriptions.userId))
+      .where(eq(schema.signalSubscriptions.active, true)),
   ]);
 
   return (
@@ -45,6 +50,17 @@ export default async function AdminSignals({ searchParams }: Props) {
                 30 dias: {s.stats.n} op. · {s.stats.n ? Math.round((s.stats.w / s.stats.n) * 100) : 0}% · {s.stats.net >= 0 ? "+" : ""}
                 {s.stats.net.toFixed(2)} · abertas agora {s.open} · {s.followers} seguidor(es)
               </p>
+              {subs.filter((x) => x.sourceId === s.id).length > 0 && (
+                <ul className="mt-1 space-y-0.5 text-[11px] text-brand-ink-dim">
+                  {subs
+                    .filter((x) => x.sourceId === s.id)
+                    .map((x) => (
+                      <li key={x.login}>
+                        {x.seen && x.seen.getTime() > Date.now() - 120_000 ? "🟢" : "⚪"} {x.login} · {x.email} · {x.mult}x
+                      </li>
+                    ))}
+                </ul>
+              )}
               <form action={toggleSignalSourceAction} className="mt-2">
                 <input type="hidden" name="id" value={s.id} />
                 <button type="submit" className={adminBtnGhost}>

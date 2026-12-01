@@ -2388,7 +2388,9 @@
       "stopped": "Account {login} stopped following. Open copies close.",
       "error": "Something went wrong. Reload the page and try again.",
       "lotNote": "1x = same size relative to the Ai X account balance. 0.5x = half the risk; 2x = double.",
-      "footer": "Past results don't guarantee future results. A copied signal may get a slightly different price (spread and internet delay)."
+      "footer": "Past results don't guarantee future results. A copied signal may get a slightly different price (spread and internet delay).",
+      "online": "Connector connected now",
+      "offline": "Connector off: open MT4 with Ai X Connector on a chart to copy the signals you follow."
     }
   },
   "Claim": {

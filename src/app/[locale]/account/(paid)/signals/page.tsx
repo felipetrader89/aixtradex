@@ -54,6 +54,14 @@ export default async function SignalsPage({ params }: Props) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2 className="font-display text-base font-bold text-chrome">🔌 {t("connectorTitle")}</h2>
+            {(() => {
+              const seen = subs.map((x) => x.lastSeenAt?.getTime() ?? 0).reduce((a, b) => Math.max(a, b), 0);
+              return seen > Date.now() - 120_000 ? (
+                <p className="mt-1 text-xs font-semibold text-brand-accent">● {t("online")}</p>
+              ) : subs.length ? (
+                <p className="mt-1 text-xs font-semibold text-amber-200">○ {t("offline")}</p>
+              ) : null;
+            })()}
             <p className="mt-1 text-xs leading-relaxed text-brand-ink-dim">{t("connectorText")}</p>
           </div>
           {connector ? (

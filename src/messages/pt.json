@@ -2388,7 +2388,9 @@
       "stopped": "A conta {login} parou de seguir. As cópias abertas fecham.",
       "error": "Não deu certo. Recarregue a página e tente de novo.",
       "lotNote": "1x = mesmo tamanho proporcional ao saldo da conta da Ai X. 0,5x = metade do risco; 2x = o dobro.",
-      "footer": "Resultado passado não garante resultado futuro. Sinal copiado pode ter preço um pouco diferente (spread e atraso da internet)."
+      "footer": "Resultado passado não garante resultado futuro. Sinal copiado pode ter preço um pouco diferente (spread e atraso da internet).",
+      "online": "Connector conectado agora",
+      "offline": "Connector desligado: abra o MT4 com o Ai X Connector no gráfico pra copiar os sinais que você segue."
     }
   },
   "Claim": {

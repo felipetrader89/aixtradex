@@ -510,6 +510,7 @@ export const signalSubscriptions = pgTable(
       .references(() => signalSources.id, { onDelete: "cascade" }),
     mult: numeric("mult", { precision: 6, scale: 2 }).notNull().default("1"), // multiplicador do lote proporcional ao saldo
     active: boolean("active").notNull().default(true),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }), // última busca do Connector nesta conta
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("signal_subscriptions_login_source_uq").on(t.login, t.sourceId)]

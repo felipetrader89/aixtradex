@@ -91,6 +91,11 @@ export async function accountActive(login: string) {
 // Pacote do Connector: uma linha por ordem aberta agora nas fontes que a conta segue.
 //   P|fonte|ticket|ativo|lado(0 compra,1 venda)|lotes|segundos desde a abertura|preço de entrada|stop|alvo|saldo da conta fonte|multiplicador
 export async function connectorFeed(login: string): Promise<string[]> {
+  // Connector online: marca a última busca (no máximo 1 gravação a cada 30 s por conta)
+  await db()
+    .update(schema.signalSubscriptions)
+    .set({ lastSeenAt: new Date() })
+    .where(and(eq(schema.signalSubscriptions.login, login), sql`(${schema.signalSubscriptions.lastSeenAt} is null or ${schema.signalSubscriptions.lastSeenAt} < now() - interval '30 seconds')`));
   const subs = await db()
     .select({ sub: schema.signalSubscriptions, src: schema.signalSources })
     .from(schema.signalSubscriptions)
