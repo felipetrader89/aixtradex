@@ -53,6 +53,7 @@ export default async function OrdersPage({ params }: Props) {
                 email={user.email}
                 methods={methods}
                 exactAmount={autoPay && order.payAmount ? Number(order.payAmount).toFixed(2) : null}
+                createdAt={order.createdAt.toISOString()}
               />
             )}
           </Card>

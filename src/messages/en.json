@@ -875,7 +875,28 @@
     },
     "backToPlans": "← Back to Plans",
     "recommended": "Recommended",
-    "payHint": "Between Binance accounts: confirmed instantly, with no identification form."
+    "payHint": "Between Binance accounts: confirmed instantly, with no identification form.",
+    "box": {
+      "amountLabel": "Exact amount to pay",
+      "reserved": "Amount reserved for you for",
+      "expired": "The reservation time is over, but this amount still confirms automatically for up to 7 days. If you already paid, just wait.",
+      "choose": "How do you want to pay?",
+      "payShort": "Between Binance accounts",
+      "qrAlt": "QR code of the wallet address",
+      "pay1": "In the Binance app, tap Pay → Send → Pay ID.",
+      "pay2": "Paste the Pay ID:",
+      "pay3": "Send exactly {amount} {coin}.",
+      "payNoFee": "No fee and no form: confirmation comes within a few minutes.",
+      "chain1": "In your wallet or exchange, choose {coin} on the {network} network.",
+      "chain2": "Send to this address (or scan the QR code):",
+      "chain3": "The amount that ARRIVES must be exactly {amount} {coin}. If your exchange deducts the withdrawal fee, increase it until the \"amount received\" shows {amount}.",
+      "chainWarn": "Send only {coin} on the {network} network. Another coin or network won't arrive and can't be recovered.",
+      "waiting": "Waiting for payment",
+      "waitingHint": "We check the network every minute. This screen updates by itself when the payment is confirmed.",
+      "paidTitle": "Payment confirmed!",
+      "paidBody": "Your license is active. You'll also get the confirmation by email.",
+      "help": "Problem with the payment? Message me on Telegram"
+    }
   },
   "Auth": {
     "title": "Sign in to your account",

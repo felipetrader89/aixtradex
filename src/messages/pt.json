@@ -875,7 +875,28 @@
     },
     "backToPlans": "← Voltar pra Planos",
     "recommended": "Recomendado",
-    "payHint": "Entre contas Binance: confirma na hora e sem formulário de identificação."
+    "payHint": "Entre contas Binance: confirma na hora e sem formulário de identificação.",
+    "box": {
+      "amountLabel": "Valor exato a pagar",
+      "reserved": "Valor reservado pra você por",
+      "expired": "O tempo de reserva acabou, mas este valor ainda confirma sozinho por até 7 dias. Se você já pagou, é só aguardar.",
+      "choose": "Como você quer pagar?",
+      "payShort": "Entre contas Binance",
+      "qrAlt": "QR Code do endereço da carteira",
+      "pay1": "No app da Binance, toque em Pagar → Enviar → Pay ID.",
+      "pay2": "Cole o Pay ID:",
+      "pay3": "Envie exatamente {amount} {coin}.",
+      "payNoFee": "Sem taxa e sem formulário: a confirmação sai em poucos minutos.",
+      "chain1": "Na sua carteira ou corretora, escolha {coin} na rede {network}.",
+      "chain2": "Envie para este endereço (ou leia o QR Code):",
+      "chain3": "O valor que CHEGA precisa ser exatamente {amount} {coin}. Se a sua corretora desconta a taxa de saque, aumente até o \"valor a receber\" mostrar {amount}.",
+      "chainWarn": "Envie só {coin} pela rede {network}. Outra moeda ou outra rede não chega e não tem como recuperar.",
+      "waiting": "Aguardando o pagamento",
+      "waitingHint": "Conferimos a rede a cada minuto. Esta tela atualiza sozinha quando o pagamento for confirmado.",
+      "paidTitle": "Pagamento confirmado!",
+      "paidBody": "Sua licença foi liberada. Você também recebe a confirmação no email.",
+      "help": "Problema com o pagamento? Fale comigo no Telegram"
+    }
   },
   "Auth": {
     "title": "Entrar na sua conta",

@@ -875,7 +875,28 @@
     },
     "backToPlans": "← Volver a Planes",
     "recommended": "Recomendado",
-    "payHint": "Entre cuentas Binance: se confirma al instante y sin formulario de identificación."
+    "payHint": "Entre cuentas Binance: se confirma al instante y sin formulario de identificación.",
+    "box": {
+      "amountLabel": "Monto exacto a pagar",
+      "reserved": "Monto reservado para ti por",
+      "expired": "El tiempo de reserva terminó, pero este monto todavía se confirma solo por hasta 7 días. Si ya pagaste, solo espera.",
+      "choose": "¿Cómo quieres pagar?",
+      "payShort": "Entre cuentas Binance",
+      "qrAlt": "Código QR de la dirección de la billetera",
+      "pay1": "En la app de Binance, toca Pagar → Enviar → Pay ID.",
+      "pay2": "Pega el Pay ID:",
+      "pay3": "Envía exactamente {amount} {coin}.",
+      "payNoFee": "Sin comisión y sin formulario: la confirmación llega en pocos minutos.",
+      "chain1": "En tu billetera o exchange, elige {coin} en la red {network}.",
+      "chain2": "Envía a esta dirección (o escanea el código QR):",
+      "chain3": "El monto que LLEGA debe ser exactamente {amount} {coin}. Si tu exchange descuenta la comisión de retiro, auméntalo hasta que el \"monto a recibir\" muestre {amount}.",
+      "chainWarn": "Envía solo {coin} por la red {network}. Otra moneda u otra red no llega y no se puede recuperar.",
+      "waiting": "Esperando el pago",
+      "waitingHint": "Revisamos la red cada minuto. Esta pantalla se actualiza sola cuando el pago se confirma.",
+      "paidTitle": "¡Pago confirmado!",
+      "paidBody": "Tu licencia está activa. También recibirás la confirmación por email.",
+      "help": "¿Problema con el pago? Escríbeme por Telegram"
+    }
   },
   "Auth": {
     "title": "Entrar a tu cuenta",

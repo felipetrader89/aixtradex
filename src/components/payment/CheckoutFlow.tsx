@@ -55,6 +55,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
     amount: string;
     credit: string | null;
     recharge: boolean;
+    createdAt?: string;
   } | null>(null);
   const [paid, setPaid] = useState(false);
   const [orderError, setOrderError] = useState<{ text: string; claimHref?: string; reload?: boolean } | null>(null);
@@ -142,7 +143,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
       // Se o banco falhar, o cliente segue mesmo assim: os dados vão na mensagem do Telegram.
       setOrder(
         result?.ok
-          ? { key: orderKey, code: result.code, payAmount: result.payAmount, amount: result.amount, credit: result.credit, recharge: result.recharge }
+          ? { key: orderKey, code: result.code, payAmount: result.payAmount, amount: result.amount, credit: result.credit, recharge: result.recharge, createdAt: new Date().toISOString() }
           : null
       );
       goTo("payment");
@@ -541,7 +542,7 @@ export function CheckoutFlow({ initialPlan, methods }: { initialPlan?: PlanKey; 
                 </p>
               </GlowCard>
 
-              <PaymentMethods dmHref={dmHref} methods={methods} exactAmount={payAmount} />
+              <PaymentMethods dmHref={dmHref} methods={methods} exactAmount={payAmount} orderCode={orderCode} createdAt={order?.createdAt} />
 
               {payAmount && (
                 <p className="mb-6 mt-2 flex items-center justify-center gap-2 text-center text-xs text-brand-ink-dim">

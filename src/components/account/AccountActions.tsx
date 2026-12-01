@@ -40,15 +40,17 @@ export function PayOrder({
   email,
   methods,
   exactAmount,
+  createdAt,
 }: {
   code: string;
   amount: string;
   email: string;
   methods: PublicPaymentMethod[];
   exactAmount?: string | null;
+  createdAt?: string;
 }) {
   const t = useTranslations("Account");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(exactAmount));
   const dmHref = `${siteConfig.telegramDmUrl}?text=${encodeURIComponent(t("dmPay", { code, amount, email }))}`;
   return (
     <div className="w-full">
@@ -60,7 +62,7 @@ export function PayOrder({
           <p className="mb-4 text-sm text-brand-ink-dim">
             {exactAmount ? t("payIntroAuto", { amount: exactAmount, code }) : t("payIntro", { amount, code })}
           </p>
-          <PaymentMethods dmHref={dmHref} methods={methods} exactAmount={exactAmount} />
+          <PaymentMethods dmHref={dmHref} methods={methods} exactAmount={exactAmount} orderCode={code} createdAt={createdAt} poll />
         </div>
       )}
     </div>

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { GlowCard } from "@/components/brand/GlowCard";
 import { CopyButton } from "@/components/ui/CopyButton";
 import type { PublicPaymentMethod } from "@/lib/payment-methods";
+import { PaymentBox } from "@/components/payment/PaymentBox";
 
 // Carteiras cripto (as ligadas em Admin → Configurações → Carteiras) + botão do Telegram com a mensagem pronta.
 // Com `exactAmount` (leitura automática da Binance ligada), mostra no topo o valor exato que confirma o pedido sozinho.
@@ -11,12 +12,22 @@ export function PaymentMethods({
   dmHref,
   methods,
   exactAmount,
+  orderCode,
+  createdAt,
+  poll,
 }: {
   dmHref: string;
   methods: PublicPaymentMethod[];
   exactAmount?: string | null;
+  orderCode?: string;
+  createdAt?: string;
+  poll?: boolean;
 }) {
   const t = useTranslations("Payment");
+  // 2026-11-30: com valor exato (confirmação automática), a tela de pagamento completa: abas, QR Code, tempo e status ao vivo
+  if (exactAmount && methods.some((m) => m.auto)) {
+    return <PaymentBox methods={methods} amount={exactAmount} orderCode={orderCode} createdAt={createdAt} dmHref={dmHref} poll={poll} />;
+  }
   // Moedas sem confirmação automática (BTC/ETH/LTC, se ligadas no admin) precisam de comprovante no Telegram.
   const hasManual = methods.some((m) => !m.auto);
   const telegramLabel = !exactAmount ? t("ctaTelegram") : hasManual ? t("auto.ctaTelegram") : t("auto.ctaHelp");
