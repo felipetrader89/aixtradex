@@ -1740,7 +1740,21 @@
       "stratNeedPairs": "Turn on at least one pair in Strategy {n} or turn it off before saving.",
       "stratNeedRobot": "To run more than one strategy, the account needs robot v7.9.6 or newer (get it in Downloads).",
       "stratOverlap": "{pairs}: also on in another strategy. The robot opens only one position per pair on the account; while one strategy trades the pair, the other waits.",
-      "stratAccountNote": "Account hours, days, news, drawdown and daily goals apply to all 3 strategies. To change them, open Strategy 1. Save stores all 3."
+      "stratAccountNote": "Account hours, days, news, drawdown and daily goals apply to all 3 strategies. To change them, open Strategy 1. Save stores all 3.",
+      "safety": "Pair safety",
+      "safetyHint": "Robot v7.9.8 or newer. Open orders keep being managed normally.",
+      "circuit": "Circuit breaker",
+      "circuitHint": "After this many losses IN A ROW on the pair, the pair pauses. Each new loss after the pause pauses it again.",
+      "circuitN": "{n} losses in a row",
+      "circuitPause": "Pause after the last loss",
+      "pauseMin": "{n} minutes",
+      "pauseHours": "{n} h",
+      "pause24h": "24 h (rest of the day)",
+      "pairHours": "This pair's hours (UTC, world time)",
+      "pairFrom": "Opens orders from",
+      "pairTo": "Until",
+      "pairHoursAll": "All day (follows the account hours).",
+      "pairHoursBr": "In Brasília time: {a}h to {b}h. Same at any broker."
     },
     "downloads": {
       "title": "Downloads",

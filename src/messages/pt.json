@@ -1740,7 +1740,21 @@
       "stratNeedPairs": "Ligue pelo menos um par na Estratégia {n} ou desligue ela antes de salvar.",
       "stratNeedRobot": "Pra rodar mais de uma estratégia a conta precisa do robô v7.9.6 ou mais novo (baixe em Downloads).",
       "stratOverlap": "{pairs}: ligado também em outra estratégia. O robô abre só uma posição por par na conta; enquanto uma estratégia opera o par, a outra espera.",
-      "stratAccountNote": "Horário, dias, notícias, rebaixamento e metas do dia da conta valem pras 3 estratégias. Pra mudar, abra a Estratégia 1. O botão Salvar grava as 3."
+      "stratAccountNote": "Horário, dias, notícias, rebaixamento e metas do dia da conta valem pras 3 estratégias. Pra mudar, abra a Estratégia 1. O botão Salvar grava as 3.",
+      "safety": "Segurança do par",
+      "safetyHint": "Robô v7.9.8 ou mais novo. As ordens abertas continuam sendo administradas normalmente.",
+      "circuit": "Disjuntor",
+      "circuitHint": "Depois dessas perdas SEGUIDAS no par, o par pausa. Cada perda nova depois da pausa pausa de novo.",
+      "circuitN": "{n} perdas seguidas",
+      "circuitPause": "Pausa depois da última perda",
+      "pauseMin": "{n} minutos",
+      "pauseHours": "{n} h",
+      "pause24h": "24 h (resto do dia)",
+      "pairHours": "Horário deste par (UTC, hora mundial)",
+      "pairFrom": "Abre ordens a partir de",
+      "pairTo": "Até",
+      "pairHoursAll": "O dia todo (respeita o horário da conta).",
+      "pairHoursBr": "Em Brasília: das {a}h às {b}h. Igual em qualquer corretora."
     },
     "downloads": {
       "title": "Downloads",

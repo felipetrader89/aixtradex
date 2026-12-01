@@ -52,6 +52,9 @@ export type ExitUnit = (typeof EXIT_UNITS)[number];
 export const EXIT_UNIT_CODE: Record<ExitUnit, number> = { pips: 0, money: 1, pct: 2, per001: 3 };
 // v7.9.4: confluência do RSI 14 de tempo maior (nível; 0 = desligado) e lote pelo saldo ($por 0,01; 0 = desligado)
 export const HTF_RSI_LEVELS = [0, 60, 65, 70, 75, 80] as const;
+// v7.9.8: disjuntor (perdas SEGUIDAS no par que pausam o par; 0 = desligado) e minutos de pausa; horário do par em UTC
+export const CB_LOSSES = [0, 2, 3, 4, 5] as const;
+export const CB_MINUTES = [30, 60, 120, 240, 1440] as const;
 export const LOT_PER_OPTIONS = [0, 50, 100, 200, 250, 300, 500, 1000, 2000] as const;
 // unidades e ajustes que só o robô v7.9.4+ entende
 export const V794_UNITS: readonly ExitUnit[] = ["per001"];
@@ -116,6 +119,10 @@ export type PairParams = {
   fixedLot: number; // 0 = lote pelo risco
   lotPer: number; // v7.9.4: $de saldo por 0,01 lote (0 = desligado)
   htfRsi: number; // v7.9.4: RSI 14 do M15/M30/H1 também no extremo (nível; 0 = desligado)
+  circuitLosses: number; // v7.9.8: disjuntor - N perdas seguidas no par pausam o par (0 = desligado)
+  circuitMinutes: number; // v7.9.8: minutos de pausa depois da última perda
+  pairStartHour: number; // v7.9.8: o par só abre ordem nova entre essas horas (UTC); 0-24 = o dia todo
+  pairEndHour: number;
   exitUnit: ExitUnit; // alvo e perda de cada operação
   mgmtUnit: ExitUnit; // break-even e stop móvel
   profitValue: number; // valor (dinheiro da conta) ou % do saldo; 0 = automático
@@ -176,6 +183,10 @@ export const DEFAULT_PAIR: PairParams = {
   fixedLot: 0,
   lotPer: 0,
   htfRsi: 0,
+  circuitLosses: 0,
+  circuitMinutes: 60,
+  pairStartHour: 0,
+  pairEndHour: 24,
   exitUnit: "pips",
   mgmtUnit: "pips",
   profitValue: 0,
@@ -315,6 +326,11 @@ export const PARAM_DEFS = {
   // v7.9.4
   lotPer: { scope: "pair", options: LOT_PER_OPTIONS, ordered: true },
   htfRsi: { scope: "pair", options: HTF_RSI_LEVELS, ordered: true },
+  // v7.9.8
+  circuitLosses: { scope: "pair", options: CB_LOSSES, ordered: true },
+  circuitMinutes: { scope: "pair", options: CB_MINUTES, ordered: true },
+  pairStartHour: { scope: "pair", options: range(0, 23) },
+  pairEndHour: { scope: "pair", options: range(1, 24) },
   exitUnit: { scope: "pair", options: EXIT_UNITS },
   mgmtUnit: { scope: "pair", options: EXIT_UNITS },
 } satisfies Record<string, ParamDef>;

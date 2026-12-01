@@ -51,6 +51,8 @@ import {
   type RobotPolicy,
   SLOT_KEYS,
   type SlotKey,
+  CB_LOSSES,
+  CB_MINUTES,
 } from "@/lib/robot-options";
 
 export type RobotFormValues = Omit<RobotConfig, "updatedAt">;
@@ -1291,6 +1293,72 @@ export function RobotSettingsForm({
                   )}
                 </div>
               </>
+            )}
+          </div>
+        </div>
+        )}
+
+        {/* ===== SEGURANÇA DO PAR (v7.9.8): disjuntor e horário do par ===== */}
+        {anyShown("circuitLosses", "circuitMinutes", "pairStartHour", "pairEndHour") && (
+        <div>
+          <h3 className={h2}>🛡️ {t("safety")}</h3>
+          <p className="mt-1 text-xs text-brand-ink-dim">{t("safetyHint")}</p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {anyShown("circuitLosses", "circuitMinutes") && (
+              <div className="flex flex-col gap-3 rounded-xl bg-brand-surface-2/40 p-4">
+                {show("circuitLosses") && (
+                  <Field label={t("circuit")} hint={t("circuitHint")}>
+                    <select value={p.circuitLosses ?? 0} disabled={locked("circuitLosses")} onChange={(e) => setPair(editing, { circuitLosses: Number(e.target.value) })} className={field}>
+                      {allowed("circuitLosses", CB_LOSSES).map((n) => (
+                        <option key={n} value={n}>
+                          {n === 0 ? t("off") : t("circuitN", { n })}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
+                {show("circuitMinutes") && (p.circuitLosses ?? 0) > 0 && (
+                  <Field label={t("circuitPause")}>
+                    <select value={p.circuitMinutes ?? 60} disabled={locked("circuitMinutes")} onChange={(e) => setPair(editing, { circuitMinutes: Number(e.target.value) })} className={field}>
+                      {allowed("circuitMinutes", CB_MINUTES).map((n) => (
+                        <option key={n} value={n}>
+                          {n >= 1440 ? t("pause24h") : n >= 60 ? t("pauseHours", { n: n / 60 }) : t("pauseMin", { n })}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
+              </div>
+            )}
+            {anyShown("pairStartHour", "pairEndHour") && (
+              <div className="flex flex-col gap-3 rounded-xl bg-brand-surface-2/40 p-4">
+                <p className="text-sm font-semibold text-brand-ink">{t("pairHours")}</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={t("pairFrom")}>
+                    <select value={p.pairStartHour ?? 0} disabled={locked("pairStartHour")} onChange={(e) => setPair(editing, { pairStartHour: Number(e.target.value) })} className={field}>
+                      {Array.from({ length: 24 }, (_, h) => h).map((h) => (
+                        <option key={h} value={h}>
+                          {String(h).padStart(2, "0")}:00
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label={t("pairTo")}>
+                    <select value={p.pairEndHour ?? 24} disabled={locked("pairEndHour")} onChange={(e) => setPair(editing, { pairEndHour: Number(e.target.value) })} className={field}>
+                      {Array.from({ length: 24 }, (_, h) => h + 1).map((h) => (
+                        <option key={h} value={h}>
+                          {String(h).padStart(2, "0")}:00
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                <p className="text-[11px] leading-relaxed text-brand-ink-dim">
+                  {(p.pairStartHour ?? 0) === 0 && (p.pairEndHour ?? 24) === 24
+                    ? t("pairHoursAll")
+                    : t("pairHoursBr", { a: String(((p.pairStartHour ?? 0) + 21) % 24).padStart(2, "0"), b: String(((p.pairEndHour ?? 24) + 21) % 24).padStart(2, "0") })}
+                </p>
+              </div>
             )}
           </div>
         </div>

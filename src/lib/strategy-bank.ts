@@ -42,9 +42,9 @@ export const STRATEGY_BANK: BankStrategy[] = [
     id: "impulse-trend",
     name: { pt: "Impulso a favor da tendência", en: "Trend impulse", es: "Impulso a favor de la tendencia" },
     how: {
-      pt: "Só opera a favor da tendência forte (ADX do M15 acima de 25 e subindo) e entra quando o RSI do M5 mostra o empurrão de força. Volatilidade acima da média obrigatória. Sai pelo stop móvel: garante o custo e um pouco mais e vai seguindo o preço.",
-      en: "Trades only with a strong trend (M15 ADX above 25 and rising) and enters when the M5 RSI shows the push of strength. Above-average volatility required. Exits with the trailing stop: covers the cost plus a little and follows the price.",
-      es: "Opera solo a favor de la tendencia fuerte (ADX de M15 sobre 25 y subiendo) y entra cuando el RSI de M5 muestra el empujón de fuerza. Volatilidad sobre la media obligatoria. Sale con el stop móvil: cubre el costo y un poco más y va siguiendo el precio.",
+      pt: "Só opera a favor da tendência forte (ADX do M15 acima de 25 e subindo) e entra quando o RSI do M5 mostra o empurrão de força. Volatilidade acima da média obrigatória e só na sessão de Nova York (9h-15h de Brasília). Sai pelo stop móvel: garante o custo e um pouco mais e vai seguindo o preço.",
+      en: "Trades only with a strong trend (M15 ADX above 25 and rising) and enters when the M5 RSI shows the push of strength. Above-average volatility required and only in the New York session (12-18 UTC). Exits with the trailing stop: covers the cost plus a little and follows the price.",
+      es: "Opera solo a favor de la tendencia fuerte (ADX de M15 sobre 25 y subiendo) y entra cuando el RSI de M5 muestra el empujón de fuerza. Volatilidad sobre la media obligatoria y solo en la sesión de Nueva York (12-18 UTC). Sale con el stop móvil: cubre el costo y un poco más y va siguiendo el precio.",
     },
     weak: {
       pt: "Ponto fraco: entrar no fim do movimento. Tratado com: tendência maior obrigatória, força acima da média e stop móvel curto, sem zero a zero.",
@@ -60,7 +60,7 @@ export const STRATEGY_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "US30", "GBPUSD"],
     tf: "M5 + M15",
-    base: { rsiZone: 2, rsiPeriod: 7, rsiTf: 5, breakout: true, pending: false, adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrTf: 5, atrPeriod: 14, atrBars: 200, atrMin: 1, atrMax: 3, zones: false, mesa: 0, htfRsi: 0 },
+    base: { rsiZone: 2, rsiPeriod: 7, rsiTf: 5, breakout: true, pending: false, adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrTf: 5, atrPeriod: 14, atrBars: 200, atrMin: 1, atrMax: 3, zones: false, mesa: 0, htfRsi: 0, pairStartHour: 12, pairEndHour: 18 },
     gold: { ...trail(150, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 750 },
     other: AUTO_EXITS,
   },
@@ -278,7 +278,8 @@ export const STRATEGY_BANK: BankStrategy[] = [
 // Parâmetros completos da estratégia pra um par (sem o tamanho da posição, que continua o da conta).
 export function bankParams(s: BankStrategy, symbol: string): PairParams {
   const exits = symbol === "XAUUSD" ? (s.gold ?? s.other ?? {}) : (s.other ?? {});
-  return { ...DEFAULT_PAIR, zoneTfs: [...DEFAULT_PAIR.zoneTfs], zoneLines: [...DEFAULT_PAIR.zoneLines], ...s.base, ...exits };
+  // v7.9.8: todas com disjuntor (3 perdas seguidas = pausa de 2 h no par); a estratégia pode trocar
+  return { ...DEFAULT_PAIR, zoneTfs: [...DEFAULT_PAIR.zoneTfs], zoneLines: [...DEFAULT_PAIR.zoneLines], circuitLosses: 3, circuitMinutes: 120, ...s.base, ...exits };
 }
 
 export const bankText = (l: L, locale: string) => (locale === "en" || locale === "es" || locale === "pt" ? l[locale] : l.en);

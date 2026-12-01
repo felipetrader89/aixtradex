@@ -7,6 +7,8 @@ import { recordConfigHistory } from "@/lib/intelligence";
 import type { RobotSettings } from "@/lib/db/schema";
 import {
   ADX_LEVELS,
+  CB_LOSSES,
+  CB_MINUTES,
   SLOT_KEYS,
   type StrategySlot,
   type StrategySlots,
@@ -207,6 +209,9 @@ function validatePair(p: PairParams, isAdmin: boolean): ConfigError | null {
   // v7.8: lote fixo e saídas por valor/% (valores com até 2 casas; 0 = automático)
   if (!inList(p.fixedLot, FIXED_LOTS) || !EXIT_UNITS.includes(p.exitUnit) || !EXIT_UNITS.includes(p.mgmtUnit)) return "strategy";
   if (!inList(p.lotPer ?? 0, LOT_PER_OPTIONS) || !inList(p.htfRsi ?? 0, HTF_RSI_LEVELS)) return "strategy";
+  // v7.9.8: disjuntor e horário do par (UTC)
+  if (!inList(p.circuitLosses ?? 0, CB_LOSSES) || !inList(p.circuitMinutes ?? 60, CB_MINUTES)) return "strategy";
+  if (!isInt(p.pairStartHour ?? 0, 0, 23) || !isInt(p.pairEndHour ?? 24, 1, 24) || (p.pairStartHour ?? 0) === (p.pairEndHour ?? 24)) return "hours";
   const valueOk = (unit: ExitUnit, keys: readonly (keyof PairParams)[]) =>
     keys.every((k) => {
       const v = p[k] as unknown;
@@ -434,6 +439,11 @@ function pairPayload(p: PairParams, bias = 0) {
     // v7.9.4 (o v7.9.3 ignora): RSI 14 do tempo maior e lote pelo saldo
     `hr:${p.htfRsi ?? 0}`,
     `lb:${n(p.lotPer ?? 0)}`,
+    // v7.9.8 (o v7.9.7 ignora): disjuntor e horário do par em UTC
+    `cb:${p.circuitLosses ?? 0}`,
+    `cbm:${p.circuitMinutes ?? 60}`,
+    `ph1:${p.pairStartHour ?? 0}`,
+    `ph2:${p.pairEndHour ?? 24}`,
   ].join(",");
 }
 

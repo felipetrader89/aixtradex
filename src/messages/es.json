@@ -1740,7 +1740,21 @@
       "stratNeedPairs": "Activa al menos un par en la Estrategia {n} o apágala antes de guardar.",
       "stratNeedRobot": "Para usar más de una estrategia la cuenta necesita el robot v7.9.6 o más nuevo (descárgalo en Descargas).",
       "stratOverlap": "{pairs}: activo también en otra estrategia. El robot abre solo una posición por par en la cuenta; mientras una estrategia opera el par, la otra espera.",
-      "stratAccountNote": "Horario, días, noticias, drawdown y metas del día de la cuenta valen para las 3 estrategias. Para cambiarlos, abre la Estrategia 1. Guardar graba las 3."
+      "stratAccountNote": "Horario, días, noticias, drawdown y metas del día de la cuenta valen para las 3 estrategias. Para cambiarlos, abre la Estrategia 1. Guardar graba las 3.",
+      "safety": "Seguridad del par",
+      "safetyHint": "Robot v7.9.8 o más nuevo. Las órdenes abiertas siguen administrándose normalmente.",
+      "circuit": "Disyuntor",
+      "circuitHint": "Después de estas pérdidas SEGUIDAS en el par, el par se pausa. Cada pérdida nueva después de la pausa lo pausa de nuevo.",
+      "circuitN": "{n} pérdidas seguidas",
+      "circuitPause": "Pausa después de la última pérdida",
+      "pauseMin": "{n} minutos",
+      "pauseHours": "{n} h",
+      "pause24h": "24 h (resto del día)",
+      "pairHours": "Horario de este par (UTC, hora mundial)",
+      "pairFrom": "Abre órdenes desde",
+      "pairTo": "Hasta",
+      "pairHoursAll": "Todo el día (respeta el horario de la cuenta).",
+      "pairHoursBr": "En hora de Brasilia: de {a}h a {b}h. Igual en cualquier bróker."
     },
     "downloads": {
       "title": "Descargas",
