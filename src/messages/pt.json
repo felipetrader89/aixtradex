@@ -2272,7 +2272,8 @@
       "step2": "No MT4: Arquivo → Abrir pasta de dados → MQL4 → Experts. Cole o arquivo lá e, no Navegador, clique em Atualizar.",
       "step3": "No gráfico, remova o robô antigo e arraste o novo. Marque \"Permitir negociação real\" e confirme.",
       "step4": "Suas configurações continuam as mesmas: o robô busca tudo no portal sozinho.",
-      "footer": "Este aviso some sozinho quando sua conta aparecer rodando a versão nova (em até 5 minutos)."
+      "footer": "Este aviso some sozinho quando sua conta aparecer rodando a versão nova (em até 5 minutos).",
+      "downloadFirst": "Baixar o robô"
     }
   },
   "Claim": {

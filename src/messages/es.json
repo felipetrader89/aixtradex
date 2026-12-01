@@ -2272,7 +2272,8 @@
       "step2": "En MT4: Archivo → Abrir carpeta de datos → MQL4 → Experts. Pega el archivo ahí y haz clic en Actualizar en el Navegador.",
       "step3": "En el gráfico, quita el robot anterior y arrastra el nuevo. Marca \"Permitir trading en vivo\" y confirma.",
       "step4": "Tu configuración sigue igual: el robot carga todo desde el portal por sí solo.",
-      "footer": "Este aviso desaparece solo cuando tu cuenta muestre la nueva versión funcionando (en hasta 5 minutos)."
+      "footer": "Este aviso desaparece solo cuando tu cuenta muestre la nueva versión funcionando (en hasta 5 minutos).",
+      "downloadFirst": "Descargar el robot"
     }
   },
   "Claim": {

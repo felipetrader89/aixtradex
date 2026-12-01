@@ -39,7 +39,10 @@ export async function RobotUpdateBanner({ update, locale }: { update: RobotUpdat
             href={href}
             className="inline-flex items-center justify-center rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg transition hover:brightness-110"
           >
-            ⬇ {t(install ? "downloadAgain" : "download")}
+            <svg viewBox="0 0 24 24" className="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+            </svg>
+            {t(install ? "downloadAgain" : update.kind === "first" ? "downloadFirst" : "download")}
           </a>
           <NextLink
             href={`/${locale}/account/guide`}
