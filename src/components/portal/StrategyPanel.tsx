@@ -86,7 +86,7 @@ export function StrategyPanel({
       ) : (
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {items.map((s) => (
-            <li key={s.id} className="flex flex-col gap-2 rounded-xl bg-brand-surface-2 px-3 py-2.5">
+            <li key={s.id} className="flex min-w-0 flex-col gap-2 rounded-xl bg-brand-surface-2 px-3 py-2.5">
               <div className="flex items-start justify-between gap-2">
                 {editing?.id === s.id ? (
                   <form
@@ -108,7 +108,7 @@ export function StrategyPanel({
                     </button>
                   </form>
                 ) : (
-                  <button type="button" onClick={() => setEditing({ id: s.id, name: s.name })} className="min-w-0 text-left" title={t("rename")}>
+                  <button type="button" onClick={() => setEditing({ id: s.id, name: s.name })} className="w-full min-w-0 text-left" title={t("rename")}>
                     <span className="block truncate text-sm font-semibold text-brand-ink">{s.name} ✎</span>
                     <span className="block truncate text-[11px] text-brand-ink-dim">
                       {s.symbols.join(" · ")} · {t("from", { login: s.sourceLogin ?? "-", date: date.format(new Date(s.createdAt)) })}

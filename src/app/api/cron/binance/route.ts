@@ -1,6 +1,22 @@
 import { timingSafeEqual } from "node:crypto";
 import { syncBinance } from "@/lib/payments";
 import { syncChains } from "@/lib/chain-watch";
+import { and, eq, lt } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+import { logEvent } from "@/lib/config";
+
+// 2026-12-01 (pedido do Alesson): pedido aguardando pagamento há mais de 24 h = abandonado → cancelado sozinho, pra não
+// acumular avisos no admin. Roda depois da leitura dos pagamentos (um pagamento que chegou agora ainda casa com o pedido).
+// Se o cliente pagar depois disso, o recebimento aparece "sem pedido" e o admin cria o pedido a partir dele em Recebimentos.
+async function expireAbandonedOrders() {
+  const gone = await db()
+    .update(schema.orders)
+    .set({ status: "cancelled" })
+    .where(and(eq(schema.orders.status, "pending"), lt(schema.orders.createdAt, new Date(Date.now() - 24 * 3600_000))))
+    .returning({ code: schema.orders.code });
+  if (gone.length) await logEvent("sistema", "order.expire", `Cancelados por abandono (24 h sem pagamento): ${gone.map((o) => o.code).join(", ")}`);
+  return gone.length;
+}
 
 // Chamado a cada minuto pelo pulse-binance.timer da VPS:
 //   curl -H "x-cron-secret: $CRON_SECRET" http://127.0.0.1:3100/api/cron/binance
@@ -20,7 +36,8 @@ export async function POST(request: Request) {
       syncBinance().catch((error) => ({ ok: false, error: String(error) })),
       syncChains().catch((error) => ({ ok: false, error: String(error) })),
     ]);
-    return Response.json({ ...state, chains }, { headers: { "Cache-Control": "no-store" } });
+    const expired = await expireAbandonedOrders().catch((error) => (console.error("expire orders", error), 0));
+    return Response.json({ ...state, chains, expired }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("cron binance", error);
     return Response.json({ ok: false, error: "server" }, { status: 500 });
