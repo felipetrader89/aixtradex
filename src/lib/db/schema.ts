@@ -168,6 +168,24 @@ export const productFiles = pgTable(
   (t) => [primaryKey({ columns: [t.versionId, t.lang] })]
 );
 
+// 2026-12-01: quem baixou cada versão do robô (o aviso de atualização no painel do cliente some depois do download
+// e da conta aparecer rodando a versão nova).
+export const robotDownloads = pgTable(
+  "robot_downloads",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    versionId: integer("version_id")
+      .notNull()
+      .references(() => productVersions.id, { onDelete: "cascade" }),
+    lang: text("lang"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("robot_downloads_user_idx").on(t.userId, t.versionId)]
+);
+
 // Depósitos lidos da Binance (rede: USDT/USDC; Binance Pay). "matched" = pagou um pedido sozinho;
 // "unmatched" = valor não bateu com nenhum pedido (admin decide); "ignored" = admin marcou como não sendo de cliente.
 export const cryptoDeposits = pgTable(

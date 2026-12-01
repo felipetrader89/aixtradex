@@ -2255,6 +2255,24 @@
       },
       "pending": "Pedido {code} esperando pago ({amount}). El panel se abre en cuanto se confirma el pago.",
       "pendingCta": "Ver pedido y cómo pagar"
+    },
+    "update": {
+      "badge": "Actualización del robot",
+      "badgeInstall": "Falta instalar",
+      "badgeFirst": "Tu robot está listo",
+      "title": "Salió una nueva versión del robot. Descárgala y reemplázala en tu MT4.",
+      "titleInstall": "Archivo descargado. Ahora reemplaza el robot en tu MT4.",
+      "titleFirst": "Descarga el robot e instálalo en tu MT4.",
+      "outdated": "Cuentas todavía en la versión anterior: {accounts}",
+      "download": "Descargar actualización",
+      "downloadAgain": "Descargar de nuevo",
+      "guide": "Guía de instalación",
+      "howTitle": "Cómo actualizar (2 minutos)",
+      "step1": "Descarga el archivo con el botón de arriba.",
+      "step2": "En MT4: Archivo → Abrir carpeta de datos → MQL4 → Experts. Pega el archivo ahí y haz clic en Actualizar en el Navegador.",
+      "step3": "En el gráfico, quita el robot anterior y arrastra el nuevo. Marca \"Permitir trading en vivo\" y confirma.",
+      "step4": "Tu configuración sigue igual: el robot carga todo desde el portal por sí solo.",
+      "footer": "Este aviso desaparece solo cuando tu cuenta muestre la nueva versión funcionando (en hasta 5 minutos)."
     }
   },
   "Claim": {

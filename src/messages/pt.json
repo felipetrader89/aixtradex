@@ -2255,6 +2255,24 @@
       },
       "pending": "Pedido {code} aguardando pagamento ({amount}). Assim que o pagamento for confirmado, o painel abre.",
       "pendingCta": "Ver pedido e como pagar"
+    },
+    "update": {
+      "badge": "Atualização do robô",
+      "badgeInstall": "Falta instalar",
+      "badgeFirst": "Seu robô está pronto",
+      "title": "Saiu uma versão nova do robô. Baixe e troque no seu MT4.",
+      "titleInstall": "Arquivo baixado. Agora falta trocar o robô no MT4.",
+      "titleFirst": "Baixe o robô e instale no seu MT4.",
+      "outdated": "Contas ainda na versão antiga: {accounts}",
+      "download": "Baixar atualização",
+      "downloadAgain": "Baixar de novo",
+      "guide": "Guia de instalação",
+      "howTitle": "Como atualizar (2 minutos)",
+      "step1": "Baixe o arquivo no botão acima.",
+      "step2": "No MT4: Arquivo → Abrir pasta de dados → MQL4 → Experts. Cole o arquivo lá e, no Navegador, clique em Atualizar.",
+      "step3": "No gráfico, remova o robô antigo e arraste o novo. Marque \"Permitir negociação real\" e confirme.",
+      "step4": "Suas configurações continuam as mesmas: o robô busca tudo no portal sozinho.",
+      "footer": "Este aviso some sozinho quando sua conta aparecer rodando a versão nova (em até 5 minutos)."
     }
   },
   "Claim": {

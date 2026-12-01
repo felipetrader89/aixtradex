@@ -2255,6 +2255,24 @@
       },
       "pending": "Order {code} awaiting payment ({amount}). The dashboard opens as soon as the payment is confirmed.",
       "pendingCta": "See order and how to pay"
+    },
+    "update": {
+      "badge": "Robot update",
+      "badgeInstall": "Installation pending",
+      "badgeFirst": "Your robot is ready",
+      "title": "A new version of the robot is out. Download it and replace it in your MT4.",
+      "titleInstall": "File downloaded. Now replace the robot in your MT4.",
+      "titleFirst": "Download the robot and install it in your MT4.",
+      "outdated": "Accounts still on the old version: {accounts}",
+      "download": "Download update",
+      "downloadAgain": "Download again",
+      "guide": "Setup guide",
+      "howTitle": "How to update (2 minutes)",
+      "step1": "Download the file with the button above.",
+      "step2": "In MT4: File → Open Data Folder → MQL4 → Experts. Paste the file there and click Refresh in the Navigator.",
+      "step3": "On the chart, remove the old robot and drag the new one. Tick \"Allow live trading\" and confirm.",
+      "step4": "Your settings stay the same: the robot loads everything from the portal by itself.",
+      "footer": "This notice disappears by itself once your account shows the new version running (within 5 minutes)."
     }
   },
   "Claim": {

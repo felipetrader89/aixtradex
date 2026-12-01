@@ -21,6 +21,8 @@ import { siteConfig } from "@/lib/site-config";
 import { ClientBell } from "@/components/account/ClientBell";
 import { InstallApp, InstallButton } from "@/components/pwa/InstallApp";
 import { FounderBanner } from "@/components/founder/FounderBanner";
+import { RobotUpdateBanner } from "@/components/account/RobotUpdateBanner";
+import { robotUpdateFor } from "@/lib/robot-update";
 
 // Área do cliente: painel com menu (esquerda, direita ou topo - o cliente escolhe).
 export default async function AccountLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
@@ -60,6 +62,8 @@ export default async function AccountLayout({ children, params }: { children: Re
   ]);
   // Sem licença ativa: o menu mostra só o caminho da compra (Visão geral, Licenças, Pedidos, Suporte). Ver (paid)/layout.tsx.
   const paid = access.paid;
+  // 2026-12-01: versão nova do robô → aviso no topo até o cliente baixar e a conta rodar a versão nova
+  const update = paid ? await robotUpdateFor(user.id, locale, rows).catch(() => null) : null;
 
   // Contas MT4 do cliente pro seletor do topo (a escolhida fica num cookie; sem cookie = a primeira da lista).
   const switchAccounts: SwitchAccount[] = rows.map((r) => ({
@@ -185,6 +189,7 @@ export default async function AccountLayout({ children, params }: { children: Re
         </>
       }
     >
+      {update && <RobotUpdateBanner update={update} locale={locale} />}
       {children}
     </PanelShell>
     <InstallApp />

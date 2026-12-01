@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { licenseState } from "@/lib/licensing";
+import { logRobotDownload } from "@/lib/robot-update";
 
 // Download do robô: só pra quem tem licença ativa do produto (ou admin).
 // ?lang=pt|en|es escolhe o arquivo do idioma; se a versão não tiver esse idioma, vai o arquivo único, depois inglês.
@@ -28,6 +29,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const file = [wanted, ...FALLBACK].map((lang) => files.find((f) => f.lang === lang)).find(Boolean) ?? files[0];
   if (!file) return new Response("Not found", { status: 404 });
 
+  // 2026-12-01: registra quem baixou qual versão (o aviso de atualização do painel usa isso)
+  await logRobotDownload(user.id, version.id, file.lang || wanted || null);
   const bytes = Buffer.from(file.dataBase64, "base64");
   // Arquivo por idioma sai com o idioma no nome (ex.: "Ai X PULSE RS v6.6 VIP PT.ex4") - dá pra guardar os 3 lado a lado.
   const name = file.lang ? version.fileName.replace(/(\.\w+)$/, ` ${file.lang.toUpperCase()}$1`) : version.fileName;

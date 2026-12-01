@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, count, desc, eq, gt, ilike, lte } from "drizzle-orm";
+import { and, count, desc, eq, gt, ilike, lte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PLACEHOLDER_EMAIL_DOMAIN } from "@/lib/auth";
 import { getBinanceCreds, getBinanceSettings, getSmtpConfig } from "@/lib/config";
@@ -73,6 +73,14 @@ export default async function AdminHome({ searchParams }: Props) {
   ]);
 
   const [aiB, aiToday] = await Promise.all([aiBudget(), spentToday(true)]);
+  // 2026-12-01: quantos clientes já baixaram a versão atual do robô (o aviso no painel deles some depois de atualizar)
+  const [dlCurrent] = await db()
+    .select({ version: schema.productVersions.version, n: sql<number>`count(distinct ${schema.robotDownloads.userId})::int` })
+    .from(schema.productVersions)
+    .leftJoin(schema.robotDownloads, eq(schema.robotDownloads.versionId, schema.productVersions.id))
+    .where(eq(schema.productVersions.isCurrent, true))
+    .groupBy(schema.productVersions.version)
+    .limit(1);
   const aiPct = aiB.daily > 0 ? (aiToday / aiB.daily) * 100 : 0;
   const walletChecks = Object.values(binance.walletCheck?.results ?? {});
   const binanceStale = !state || now.getTime() - new Date(state.lastRunAt).getTime() > 5 * 60_000;
@@ -314,6 +322,11 @@ export default async function AdminHome({ searchParams }: Props) {
               );
             })}
           </ul>
+          {dlCurrent && (
+            <p className="mt-3 text-xs text-brand-ink-dim">
+              Atual: <span className="font-mono text-brand-ink">{dlCurrent.version}</span> · {dlCurrent.n} cliente(s) já baixaram
+            </p>
+          )}
           <Link href="/admin/files" className="mt-3 inline-block text-xs font-semibold text-brand-accent hover:underline">
             Arquivos do robô →
           </Link>
