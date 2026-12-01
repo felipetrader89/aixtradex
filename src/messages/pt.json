@@ -6,7 +6,7 @@
     },
     "products": {
       "title": "Planos",
-      "description": "Licença do Ai X PULSE RS: Mensal ($99, até 2 contas MT4), Vitalícia ($499, até 5 contas MT4) ou passe de teste a partir de $10. Sem gestão de conta."
+      "description": "Licença do Ai X PULSE RS: Mensal ($99, até 2 contas MT4), Vitalícia ($499, de 2 a 5 contas MT4) ou passe de teste a partir de $10. Sem gestão de conta."
     },
     "about": {
       "title": "Sobre",
@@ -360,7 +360,7 @@
       "creditNote": "Gostou? O valor pago em passes nos últimos 7 dias vira desconto na Licença Mensal ou Vitalícia (até metade do preço)."
     },
     "license": {
-      "tag": "Licença - até 2 contas (mensal) ou até 5 contas (vitalícia)",
+      "tag": "Licença - até 2 contas (mensal) ou de 2 a 5 contas (vitalícia)",
       "description": "Você recebe o Ai X PULSE RS e instala direto nas suas contas MT4, sem que eu faça a gestão. A licença mensal libera até 2 contas MT4 e a vitalícia até 5. Você informa o número de cada conta na compra e, se precisar, pode corrigir 1 vez em Minha Conta.",
       "requirementsNote": "Use uma conta de spread baixo (Raw, Zero ou ECN), com spread de até 16 pts no ouro. Nos testes de 2024 a 2026, com custo maior o resultado cai muito. Por isso o sistema não abre operação quando o spread passa do limite. Esse limite é pro ouro, pra um melhor desempenho nele; não vale pros outros pares, que têm o limite próprio de cada um.",
       "oneMonth": {
@@ -378,7 +378,7 @@
         "period": "",
         "originalPrice": "$997",
         "badge": "50% OFF",
-        "note": "Pagamento único: robô e licença para sempre - até 5 contas MT4 · Ai X Pro incluído por 3 meses",
+        "note": "Pagamento único: robô e licença para sempre - de 2 a 5 contas MT4 · Ai X Pro incluído por 3 meses",
         "discount": "$50",
         "discountPrice": "$449",
         "discountNote": "ou $449 com desconto de corretora parceira"
@@ -554,7 +554,7 @@
       },
       {
         "q": "Como funciona a cobrança?",
-        "a": "Licença Mensal: $99/mês, até 2 contas MT4. Licença Vitalícia: $499 (de $997), pagamento único, até 5 contas MT4. O pagamento é em USDT ou USDC (Binance Pay ou carteira)."
+        "a": "Licença Mensal: $99/mês, até 2 contas MT4. Licença Vitalícia: $499 (de $997), pagamento único, de 2 a 5 contas MT4. O pagamento é em USDT ou USDC (Binance Pay ou carteira)."
       },
       {
         "q": "Quantas contas posso usar com a licença?",

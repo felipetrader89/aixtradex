@@ -6,7 +6,7 @@
     },
     "products": {
       "title": "Planes",
-      "description": "Licencia del Ai X PULSE RS: Mensual ($99, hasta 2 cuentas MT4), Vitalicia ($499, hasta 5 cuentas MT4) o pase de prueba desde $10. Sin gestión de cuenta."
+      "description": "Licencia del Ai X PULSE RS: Mensual ($99, hasta 2 cuentas MT4), Vitalicia ($499, de 2 a 5 cuentas MT4) o pase de prueba desde $10. Sin gestión de cuenta."
     },
     "about": {
       "title": "Sobre mí",
@@ -360,7 +360,7 @@
       "creditNote": "¿Te gustó? Lo que pagaste en pases en los últimos 7 días se convierte en descuento en la Licencia Mensual o Vitalicia (hasta la mitad del precio)."
     },
     "license": {
-      "tag": "Licencia - hasta 2 cuentas (mensual) o hasta 5 cuentas (vitalicia)",
+      "tag": "Licencia - hasta 2 cuentas (mensual) o de 2 a 5 cuentas (vitalicia)",
       "description": "Recibes el Ai X PULSE RS y lo instalas directo en tus cuentas MT4, sin que yo haga la gestión. La licencia mensual habilita hasta 2 cuentas MT4 y la vitalicia hasta 5. Indicas el número de cada cuenta en la compra y, si lo necesitas, puedes corregirlo 1 vez en Mi Cuenta.",
       "requirementsNote": "Usa una cuenta de spread bajo (Raw, Zero o ECN), con spread de hasta 16 pts en el oro. En las pruebas de 2024 a 2026, con un costo mayor el resultado cae mucho, por eso el sistema no abre operaciones cuando el spread supera el límite. Este límite es para el oro, para un mejor rendimiento en él; no se aplica a los demás pares, que tienen su propio límite.",
       "oneMonth": {
@@ -378,7 +378,7 @@
         "period": "",
         "originalPrice": "$997",
         "badge": "50% OFF",
-        "note": "Pago único: robot y licencia para siempre - hasta 5 cuentas MT4 · Ai X Pro incluido por 3 meses",
+        "note": "Pago único: robot y licencia para siempre - de 2 a 5 cuentas MT4 · Ai X Pro incluido por 3 meses",
         "discount": "$50",
         "discountPrice": "$449",
         "discountNote": "o $449 con descuento de bróker asociado"
@@ -554,7 +554,7 @@
       },
       {
         "q": "¿Cómo funciona el cobro?",
-        "a": "Licencia Mensual: $99/mes, hasta 2 cuentas MT4. Licencia Vitalicia: $499 (antes $997), pago único, hasta 5 cuentas MT4. El pago es en USDT o USDC (Binance Pay o billetera)."
+        "a": "Licencia Mensual: $99/mes, hasta 2 cuentas MT4. Licencia Vitalicia: $499 (antes $997), pago único, de 2 a 5 cuentas MT4. El pago es en USDT o USDC (Binance Pay o billetera)."
       },
       {
         "q": "¿Cuántas cuentas puedo usar con la licencia?",

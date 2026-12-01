@@ -6,7 +6,7 @@
     },
     "products": {
       "title": "Plans",
-      "description": "Ai X PULSE RS license: Monthly ($99, up to 2 MT4 accounts), Lifetime ($499, up to 5 MT4 accounts) or a trial pass from $10. No account management."
+      "description": "Ai X PULSE RS license: Monthly ($99, up to 2 MT4 accounts), Lifetime ($499, 2 to 5 MT4 accounts) or a trial pass from $10. No account management."
     },
     "about": {
       "title": "About",
@@ -360,7 +360,7 @@
       "creditNote": "Liked it? What you paid in passes over the last 7 days becomes a discount on the Monthly or Lifetime License (up to half the price)."
     },
     "license": {
-      "tag": "License - up to 2 accounts (monthly) or up to 5 accounts (lifetime)",
+      "tag": "License - up to 2 accounts (monthly) or 2 to 5 accounts (lifetime)",
       "description": "You get Ai X PULSE RS and install it directly on your MT4 accounts, with no account management by me. The monthly license covers up to 2 MT4 accounts and the lifetime license up to 5. You enter each account number at purchase and, if needed, can correct it once in My Account.",
       "requirementsNote": "Use a low-spread account (Raw, Zero or ECN) with a gold spread of up to 16 pts. In the 2024-2026 tests, higher costs cut the results sharply, so the system does not open trades when the spread is above the limit. This limit is for gold, for better performance on it; it does not apply to the other pairs, which each have their own limit.",
       "oneMonth": {
@@ -378,7 +378,7 @@
         "period": "",
         "originalPrice": "$997",
         "badge": "50% OFF",
-        "note": "One-time payment: robot and license forever - up to 5 MT4 accounts · Ai X Pro included for 3 months",
+        "note": "One-time payment: robot and license forever - 2 to 5 MT4 accounts · Ai X Pro included for 3 months",
         "discount": "$50",
         "discountPrice": "$449",
         "discountNote": "or $449 with a partner broker discount"
@@ -554,7 +554,7 @@
       },
       {
         "q": "How does billing work?",
-        "a": "Monthly License: $99/month, up to 2 MT4 accounts. Lifetime License: $499 (from $997), one-time payment, up to 5 MT4 accounts. Payment is in USDT or USDC (Binance Pay or wallet)."
+        "a": "Monthly License: $99/month, up to 2 MT4 accounts. Lifetime License: $499 (from $997), one-time payment, 2 to 5 MT4 accounts. Payment is in USDT or USDC (Binance Pay or wallet)."
       },
       {
         "q": "How many accounts can I use with the license?",
