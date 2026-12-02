@@ -120,7 +120,8 @@ export async function engineCommand(login: string, body: string): Promise<string
 
 // Muda o estado de um sinal e calcula o resultado (usado pelo motor e pelo admin).
 // tpN = bateu o alvo N (os anteriores contam junto). O último alvo que o sinal tem encerra no lucro daquele alvo.
-// Stop da sala: depois do TP1 vai pra entrada, depois do TP2 pro TP1, depois do TP3 pro TP2... (stop depois de alvo = "be", conta o maior alvo).
+// Stop da sala (motor 1.3, 2026-12-02): "meio canal" - no TP1 vai pro meio entre a entrada e o TP1, no TPn pro meio entre TPn-1 e TPn
+// (stop depois de alvo = "be", conta o maior alvo atingido).
 export async function updateSignal(id: number, status: string, price: number) {
   const [s] = await db().select().from(schema.signals).where(eq(schema.signals.id, id));
   if (!s || isFinalStatus(s) || !Number.isFinite(price)) return;

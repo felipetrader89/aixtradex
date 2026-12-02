@@ -38,9 +38,10 @@ export function StrategyWall({
   const desks = pairs.filter((p) => p.active).map((p) => ({ p, state: deskState(p, online, dayStart, marketClosed) as DeskState }));
   const working = desks.filter((d) => d.state === "analyzing").length;
   const board = (label: string, v: number) => (
-    <div className="rounded-xl border border-brand-accent/30 bg-[#06111d]/80 px-3 py-2.5 text-center shadow-[inset_0_0_20px_rgba(51,214,160,0.08)]">
+    // celular: um embaixo do outro (nome à esquerda, valor à direita); computador: 3 lado a lado
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-brand-accent/30 bg-[#06111d]/80 px-3 py-2.5 shadow-[inset_0_0_20px_rgba(51,214,160,0.08)] sm:block sm:text-center">
       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-accent">{label}</p>
-      <p className={`font-mono text-base font-extrabold sm:text-xl ${tone(v)}`}>{money(v)}</p>
+      <p className={`shrink-0 font-mono text-lg font-extrabold sm:text-xl ${tone(v)}`}>{money(v)}</p>
     </div>
   );
   return (
@@ -66,7 +67,7 @@ export function StrategyWall({
           </div>
         )}
       </div>
-      <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
         {board(t("today"), today)}
         {board(t("week"), week)}
         {board(t("month"), month)}

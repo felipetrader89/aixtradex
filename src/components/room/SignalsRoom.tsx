@@ -41,10 +41,14 @@ export function SignalsRoom({
   const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-400" : "text-brand-ink");
   const pips = (v: number) => `${v > 0 ? "+" : ""}${Math.round(v)} pips`;
   const board = (label: string, b: PipBoard) => (
-    <div className="rounded-xl border border-sky-400/30 bg-[#06111d]/80 px-3 py-2.5 text-center shadow-[inset_0_0_20px_rgba(56,189,248,0.08)]">
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300">{label}</p>
-      <p className={`font-mono text-xl font-extrabold sm:text-2xl ${tone(b.net)}`}>{pips(b.net)}</p>
-      <p className="text-[10px] text-brand-ink-dim">{t("boardLine", { n: b.closed, w: b.wins })}</p>
+    // celular: um embaixo do outro (nome à esquerda, valor à direita); computador: 3 lado a lado
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-400/30 bg-[#06111d]/80 px-3 py-2.5 shadow-[inset_0_0_20px_rgba(56,189,248,0.08)] sm:block sm:text-center">
+      <div className="min-w-0">
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300">{label}</p>
+        <p className="text-[10px] text-brand-ink-dim sm:hidden">{t("boardLine", { n: b.closed, w: b.wins })}</p>
+      </div>
+      <p className={`shrink-0 font-mono text-lg font-extrabold sm:text-2xl ${tone(b.net)}`}>{pips(b.net)}</p>
+      <p className="hidden text-[10px] text-brand-ink-dim sm:block">{t("boardLine", { n: b.closed, w: b.wins })}</p>
     </div>
   );
   return (
@@ -63,7 +67,7 @@ export function SignalsRoom({
             {t("open")} →
           </NextLink>
         </div>
-        <div className="relative mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="relative mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
           {board(t("today"), day)}
           {board(t("week"), week)}
           {board(t("month"), month)}
