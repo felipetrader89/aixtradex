@@ -272,6 +272,10 @@ export async function saveConnectorTrades(login: string, body: string): Promise<
       currency: (cur || "").slice(0, 6) || null,
     });
   }
+  // operação de sinal que não existe mais (teste apagado) não entra no resultado
+  const ids = [...new Set(rows.map((r) => r.signalId).filter((x): x is number => !!x))];
+  const known = ids.length ? new Set((await db().select({ id: schema.signals.id }).from(schema.signals).where(inArray(schema.signals.id, ids))).map((r) => r.id)) : new Set<number>();
+  rows.splice(0, rows.length, ...rows.filter((r) => !r.signalId || known.has(r.signalId)));
   if (!rows.length) return 0;
   const added = await db().insert(schema.connectorTrades).values(rows).onConflictDoNothing().returning({ t: schema.connectorTrades.ticket });
   return added.length;
