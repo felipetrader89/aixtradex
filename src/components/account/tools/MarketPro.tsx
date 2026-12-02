@@ -31,7 +31,7 @@ export type RobotOnAsset = {
   todayWins: number;
   week: number;
   weekOps: number;
-  positions: { side: number; lots: number; profit: number; openPrice: number }[];
+  positions: { side: number; lots: number; profit: number; openPrice: number; sl: number; tp: number }[];
 };
 export type ProAccount = { login: string; currency: string; href: string; robot: Record<string, RobotOnAsset> } | null;
 
@@ -72,11 +72,34 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
     return () => document.removeEventListener("pointerdown", close);
   }, [picker]);
   const [alerts, setAlerts] = useState<PriceAlertView[]>(initialAlerts);
+  // tela cheia do gráfico (Esc fecha; a página por trás não rola)
+  const [full, setFull] = useState(false);
+  const [fullH, setFullH] = useState(600);
+  useEffect(() => {
+    if (!full) return;
+    const fit = () => setFullH(Math.max(320, window.innerHeight - 150));
+    fit();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
+    window.addEventListener("resize", fit);
+    window.addEventListener("keydown", esc);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("resize", fit);
+      window.removeEventListener("keydown", esc);
+      document.body.style.overflow = prev;
+    };
+  }, [full]);
 
   // #XAUUSD no endereço abre direto o ativo (links da Sala de Operações e das Cotações).
   useEffect(() => {
-    const h = window.location.hash.slice(1).toUpperCase();
-    if (h && assets.some((a) => a.symbol === h)) setTimeout(() => setSel(h), 0);
+    const pick = () => {
+      const h = window.location.hash.slice(1).toUpperCase();
+      if (h && assets.some((a) => a.symbol === h)) setTimeout(() => setSel(h), 0);
+    };
+    pick();
+    window.addEventListener("hashchange", pick); // link da faixa de análises com a Mesa Pro já aberta
+    return () => window.removeEventListener("hashchange", pick);
   }, [assets]);
   useEffect(() => {
     const id = setInterval(() => !document.hidden && router.refresh(), 120_000);
@@ -108,6 +131,12 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
     ...(b && b.invalidation > 0 && (b.kind === "buy" || b.kind === "sell") ? [{ v: b.invalidation, kind: "inv" as const, label: t("lvInv") }] : []),
     ...(a.ind.pdh != null ? [{ v: a.ind.pdh, kind: "pdh" as const, label: t("lvPdh") }] : []),
     ...(a.ind.pdl != null ? [{ v: a.ind.pdl, kind: "pdl" as const, label: t("lvPdl") }] : []),
+    // ordens abertas da conta neste ativo: entrada, stop e alvo
+    ...(robot[a.symbol]?.positions ?? []).flatMap((p) => [
+      { v: p.openPrice, kind: "entry" as const, label: `${p.side === 0 ? t("posBuy") : t("posSell")} ${p.lots}` },
+      ...(p.sl > 0 ? [{ v: p.sl, kind: "sl" as const, label: "SL" }] : []),
+      ...(p.tp > 0 ? [{ v: p.tp, kind: "tp" as const, label: "TP" }] : []),
+    ]),
   ];
 
   const trends: { tf: string; trend: Trend; rsi: number | null }[] = [
@@ -151,11 +180,14 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
   const h2 = "mb-4 text-xs font-semibold uppercase tracking-wide text-brand-accent";
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="flex flex-col gap-5">
+    {/* 2026-12-02 (versão PRO): computador = cartões do ativo à esquerda e a lista de ativos à DIREITA na mesma altura
+        (a lista rola por dentro); embaixo o gráfico de ponta a ponta, com tela cheia e as ordens abertas desenhadas. */}
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
       {/* ===== LISTA DE ATIVOS =====
-          Computador: lista na lateral. Celular (2026-11-30): um seletor com o ativo atual; tocando, abre a lista completa
+          Computador: lista na lateral direita. Celular (2026-11-30): um seletor com o ativo atual; tocando, abre a lista completa
           (pares do robô primeiro) - rolar de lado escondia ativos. */}
-      <aside className="relative min-w-0">
+      <aside className="relative min-w-0 lg:order-2">
         <div ref={pickerRef} className="lg:hidden">
           <button
             type="button"
@@ -197,7 +229,7 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
             </>
           )}
         </div>
-        <div className="hidden flex-col gap-2 lg:flex" role="tablist" aria-label={t("watchlist")}>
+        <div className="hidden flex-col gap-2 overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:flex" role="tablist" aria-label={t("watchlist")}>
           {list.map((x) => {
             const on = x.symbol === a.symbol;
             return (
@@ -219,7 +251,7 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
       </aside>
 
       {/* ===== ATIVO ESCOLHIDO ===== */}
-      <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-5 lg:order-1">
         <section className={`${card} flex flex-wrap items-center justify-between gap-4`}>
           <div className="min-w-0">
             <h2 className="font-display text-2xl font-extrabold text-chrome">{assetName(a.symbol, locale)}</h2>
@@ -245,37 +277,6 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
           </div>
         </section>
 
-        {/* gráfico */}
-        <section className={card}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-accent">{t("chart")}</h3>
-            <div role="tablist" className="flex gap-1 rounded-full border border-brand-hairline p-1">
-              {TFS.map((x) => (
-                <button
-                  key={x}
-                  type="button"
-                  role="tab"
-                  aria-selected={tf === x}
-                  onClick={() => setTf(x)}
-                  className={`rounded-full px-3 py-1 font-mono text-xs font-bold ${tf === x ? "bg-brand-accent text-brand-bg" : "text-brand-ink-dim hover:text-brand-ink"}`}
-                >
-                  {x}
-                </button>
-              ))}
-            </div>
-          </div>
-          <CandleChart
-            key={`${a.symbol}-${tf}`}
-            bars={a.bars[tf]}
-            digits={a.digits}
-            price={a.price}
-            levels={levels}
-            emaLabel={t("ema20")}
-            ohlcLabels={[t("o"), t("h"), t("l"), t("c")]}
-          />
-          <p className="mt-2 text-[11px] text-brand-ink-dim">{t("chartNote", { n: a.bars[tf].length, tf })}</p>
-        </section>
-
         <PriceAlerts
           key={a.symbol}
           symbol={a.symbol}
@@ -290,6 +291,57 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
           items={alerts}
           onChange={setAlerts}
         />
+      </div>
+    </div>
+
+        {/* gráfico de ponta a ponta (tela cheia no botão) */}
+        <section className={full ? "fixed inset-0 z-[80] overflow-auto bg-brand-bg p-3 sm:p-6" : `${card} !p-3 sm:!p-5`}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-accent">
+              {t("chart")}
+              {full && <span className="font-display text-base normal-case tracking-normal text-chrome">{assetName(a.symbol, locale)} · {fmt.format(a.price)}</span>}
+              {!!r?.positions.length && <span className="rounded-full bg-sky-400/15 px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-sky-300">{t("ordersOnChart", { n: r.positions.length })}</span>}
+            </h3>
+            <div className="flex items-center gap-2">
+            <div role="tablist" className="flex gap-1 rounded-full border border-brand-hairline p-1">
+              {TFS.map((x) => (
+                <button
+                  key={x}
+                  type="button"
+                  role="tab"
+                  aria-selected={tf === x}
+                  onClick={() => setTf(x)}
+                  className={`rounded-full px-3 py-1 font-mono text-xs font-bold ${tf === x ? "bg-brand-accent text-brand-bg" : "text-brand-ink-dim hover:text-brand-ink"}`}
+                >
+                  {x}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setFull((v) => !v)}
+              className="flex items-center gap-1.5 rounded-full border border-brand-accent/50 px-3 py-1.5 text-xs font-bold text-brand-accent hover:bg-brand-accent/10"
+              aria-label={full ? t("exitFull") : t("fullScreen")}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-3.5 w-3.5" aria-hidden>
+                {full ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}
+              </svg>
+              <span className="hidden sm:inline">{full ? t("exitFull") : t("fullScreen")}</span>
+            </button>
+            </div>
+          </div>
+          <CandleChart
+            key={`${a.symbol}-${tf}-${full ? "f" : "n"}`}
+            bars={a.bars[tf]}
+            digits={a.digits}
+            price={a.price}
+            levels={levels}
+            emaLabel={t("ema20")}
+            ohlcLabels={[t("o"), t("h"), t("l"), t("c")]}
+            height={full ? fullH : undefined}
+          />
+          <p className="mt-2 text-[11px] text-brand-ink-dim">{t("chartNote", { n: a.bars[tf].length, tf })}</p>
+        </section>
 
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {/* painel técnico */}
@@ -460,7 +512,6 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
             )}
           </section>
         </div>
-      </div>
     </div>
   );
 }

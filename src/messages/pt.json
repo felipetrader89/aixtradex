@@ -2341,7 +2341,12 @@
       "pickHint": "Toque pra trocar de ativo ({n} na lista)",
       "pickClose": "Fechar a lista",
       "pickRobot": "No seu robô",
-      "pickOthers": "Outros ativos"
+      "pickOthers": "Outros ativos",
+      "posBuy": "COMPRA",
+      "posSell": "VENDA",
+      "ordersOnChart": "{n} ordem(ns) no gráfico",
+      "fullScreen": "Tela cheia",
+      "exitFull": "Sair da tela cheia"
     },
     "mmenu": {
       "title": "Menu:",
@@ -2596,6 +2601,39 @@
       "resTitle": "Resultado real do Connector nesta conta",
       "resNone": "Ainda sem operação fechada pelo Connector nesta conta.",
       "resLine": "{n} operações · {w} no lucro"
+    },
+    "dash": {
+      "balance": "Saldo",
+      "p_24h": "24h",
+      "p_7d": "7d",
+      "p_30d": "30d",
+      "p_90d": "90d",
+      "p_365d": "1 ano",
+      "noCurve": "Ainda sem operação fechada nesse período.",
+      "from": "Começo do período:",
+      "note": "Só resultado de operação; depósito e saque não entram.",
+      "news": "Notícias",
+      "strategyN": "Estratégia {n}",
+      "wholeAccount": "Conta toda",
+      "strategy": "Estratégia",
+      "today": "Hoje",
+      "week": "7 dias",
+      "month": "30 dias",
+      "trades30": "operações (30 dias)",
+      "winRate": "acerto",
+      "openNow": "abertas agora"
+    },
+    "feed": {
+      "news": "Notícias de impacto",
+      "analysis": "Análise por par",
+      "mixed": "Notícias e análises",
+      "more": "ler mais",
+      "allNews": "todas",
+      "allAnalysis": "Mesa Pro",
+      "k_buy": "COMPRA",
+      "k_sell": "VENDA",
+      "k_both": "2 LADOS",
+      "k_none": "AGUARDAR"
     }
   },
   "Claim": {

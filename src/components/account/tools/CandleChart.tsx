@@ -9,7 +9,7 @@ import { emaSeries } from "@/lib/market-tech";
 // (resistências, suportes, ponto de invalidação) + máxima e mínima de ontem. Nível muito longe do preço fica de fora
 // (senão as velas viram um risco). Passar o dedo/mouse mostra abertura, máxima, mínima e fechamento da vela.
 
-export type LevelKind = "res" | "sup" | "inv" | "pdh" | "pdl";
+export type LevelKind = "res" | "sup" | "inv" | "pdh" | "pdl" | "entry" | "sl" | "tp"; // entry/sl/tp = ordem aberta da conta (2026-12-02)
 export type Level = { v: number; kind: LevelKind; label: string };
 
 // O gráfico mede a largura da tela (1 unidade = 1 px): a letra fica do mesmo tamanho no celular e no computador.
@@ -18,15 +18,17 @@ const PAD_T = 12;
 const PAD_B = 14;
 const UP = "var(--color-brand-accent)";
 const DOWN = "#f87171";
-const LEVEL_COLOR: Record<LevelKind, string> = { res: "#f87171", sup: "var(--color-brand-accent)", inv: "#fbbf24", pdh: "#94a3b8", pdl: "#94a3b8" };
+const LEVEL_COLOR: Record<LevelKind, string> = { res: "#f87171", sup: "var(--color-brand-accent)", inv: "#fbbf24", pdh: "#94a3b8", pdl: "#94a3b8", entry: "#38bdf8", sl: "#ef4444", tp: "#22c55e" };
+const ORDER_KINDS: LevelKind[] = ["entry", "sl", "tp"];
 
-export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels }: {
+export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels, height }: {
   bars: Bar[];
   digits: number;
   price: number;
   levels: Level[];
   emaLabel: string;
   ohlcLabels: [string, string, string, string];
+  height?: number; // tela cheia
 }) {
   const locale = useLocale();
   const fmt = priceFmt(locale, digits);
@@ -42,7 +44,7 @@ export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels 
     return () => ro.disconnect();
   }, []);
   const small = W < 560;
-  const H = small ? 300 : 380;
+  const H = height ?? (small ? 300 : 380);
   const PAD_R = small ? 118 : 168; // coluna dos preços e dos níveis
   const FS = small ? 10 : 11;
 
@@ -53,7 +55,8 @@ export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels 
     const hi0 = Math.max(...list.map((b) => b.h));
     const span0 = hi0 - lo0 || price * 0.001;
     // nível só entra se estiver a até 35% da altura do gráfico além das velas
-    const shown = levels.filter((l) => l.v > lo0 - span0 * 0.35 && l.v < hi0 + span0 * 0.35);
+    // linhas das ordens abertas (entrada, stop, alvo) sempre aparecem
+    const shown = levels.filter((l) => ORDER_KINDS.includes(l.kind) || (l.v > lo0 - span0 * 0.35 && l.v < hi0 + span0 * 0.35));
     const lo = Math.min(lo0, ...shown.map((l) => l.v)) - span0 * 0.04;
     const hi = Math.max(hi0, ...shown.map((l) => l.v)) + span0 * 0.04;
     const plotW = W - PAD_R;
@@ -132,9 +135,9 @@ export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels 
             y1={l.y}
             y2={l.y}
             stroke={LEVEL_COLOR[l.kind]}
-            strokeWidth={1.2}
-            strokeDasharray={l.kind === "inv" ? "2 4" : l.kind === "pdh" || l.kind === "pdl" ? "6 5" : "8 4"}
-            opacity={0.85}
+            strokeDasharray={l.kind === "entry" ? undefined : l.kind === "inv" ? "2 4" : l.kind === "pdh" || l.kind === "pdl" ? "6 5" : l.kind === "sl" || l.kind === "tp" ? "3 3" : "8 4"}
+            strokeWidth={ORDER_KINDS.includes(l.kind) ? 1.6 : 1.2}
+            opacity={0.9}
           />
         ))}
         {/* velas */}

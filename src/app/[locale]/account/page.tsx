@@ -10,7 +10,7 @@ import { TodayCard } from "@/components/plan/TodayCard";
 import { currentBias } from "@/lib/market-bias";
 import { cookies } from "next/headers";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
-import { accountSummary, liveData } from "@/lib/dashboard";
+import { accountSummary, dashboardExtra, liveData } from "@/lib/dashboard";
 import { remoteState } from "@/lib/remote";
 import { DashboardHero } from "@/components/portal/DashboardHero";
 
@@ -66,13 +66,14 @@ export default async function AccountOverview({ params }: Props) {
   // destaque do topo: a conta escolhida no seletor
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
   const heroRow = rows.find((r) => r.account.login === chosen) ?? rows[0];
-  const [heroSummary, heroLive, heroRemote] = heroRow
+  const [heroSummary, heroLive, heroRemote, heroExtra] = heroRow
     ? await Promise.all([
         accountSummary(PRODUCT.slug, heroRow.account.login, heroRow.stats),
         liveData(PRODUCT.slug, heroRow.account.login),
         remoteState(PRODUCT.slug, heroRow.account.login),
+        dashboardExtra(PRODUCT.slug, heroRow.account.login, heroRow.stats),
       ])
-    : [null, null, null];
+    : [null, null, null, null];
   const now = new Date().getTime();
   const active = licenses.filter((l) => !l.expiresAt || l.expiresAt.getTime() > now).filter((l) => l.status === "active");
   const nextExpiry = active
@@ -139,7 +140,7 @@ export default async function AccountOverview({ params }: Props) {
     <div className="flex flex-col gap-6">
       <PortalHeader icon="dashboard" title={t("overview.titleNoName")} intro={user.name ? `${t("overview.title", { name: user.name.split(" ")[0] })} ${t("overview.intro", { product: PRODUCT.name })}` : t("overview.intro", { product: PRODUCT.name })} />
 
-      {heroRow && heroSummary && heroLive && heroRemote && (
+      {heroRow && heroSummary && heroLive && heroRemote && heroExtra && (
         <DashboardHero
           login={heroRow.account.login}
           state={heroRow.state}
@@ -151,6 +152,7 @@ export default async function AccountOverview({ params }: Props) {
           lastResult={heroLive.lastResult}
           roomHref={`${base}/room`}
           remote={heroRemote}
+          extra={heroExtra}
         />
       )}
 

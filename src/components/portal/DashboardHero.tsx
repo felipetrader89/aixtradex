@@ -1,11 +1,12 @@
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type { AccountSummary } from "@/lib/dashboard";
+import type { AccountSummary, BalancePoint, PeriodKey, SlotSummary } from "@/lib/dashboard";
+import { BalancePeriods, StrategyTabs } from "@/components/portal/DashboardPanels";
 import type { AccountStats } from "@/lib/db/schema";
 import type { AccountLiveState } from "@/lib/account-stats";
 import { symbolLabel } from "@/lib/robot-options";
 import { Card, StateBadge } from "@/components/portal/ui";
-import { EquityCurve, GoalBar, LivePositionCard, ReviewCard, type LivePosition, type ReviewItem } from "@/components/portal/insights";
+import { GoalBar, LivePositionCard, ReviewCard, type LivePosition, type ReviewItem } from "@/components/portal/insights";
 import { RobotControls } from "@/components/portal/RobotControls";
 import type { RemoteState } from "@/lib/remote";
 
@@ -22,6 +23,7 @@ export function DashboardHero({
   lastResult,
   roomHref,
   remote,
+  extra,
 }: {
   login: string;
   state: AccountLiveState;
@@ -33,6 +35,7 @@ export function DashboardHero({
   lastResult: number | null;
   roomHref: string;
   remote: RemoteState;
+  extra: { curves: Record<PeriodKey, BalancePoint[]>; slots: SlotSummary[] };
 }) {
   const t = useTranslations("Portal.insights");
   const locale = useLocale();
@@ -68,6 +71,8 @@ export function DashboardHero({
               </p>
               <StateBadge state={state} />
             </div>
+            <StrategyTabs slots={extra.slots} currency={cur}>
+            <div className="flex flex-col gap-4">
             <div>
               <p className="text-[11px] uppercase tracking-wide text-brand-ink-dim">{t("hero.balance")}</p>
               <p className="font-display text-4xl font-extrabold text-chrome sm:text-5xl">{stats ? money(Number(stats.balance)) : "-"}</p>
@@ -85,18 +90,15 @@ export function DashboardHero({
               </div>
               {summary.goal ? <GoalBar goal={summary.goal} /> : <p className="text-xs text-brand-ink-dim">{t("hero.noData")}</p>}
             </div>
+            </div>
+            </StrategyTabs>
             <RobotControls login={login} state={remote} openOrders={stats?.openOrders ?? 0} />
             <NextLink href={roomHref} className="self-start text-sm font-semibold text-brand-accent hover:underline">
               {t("hero.room")} →
             </NextLink>
           </div>
-          <div className="flex flex-col justify-between gap-3 border-t border-brand-hairline bg-brand-surface-2/30 p-5 sm:p-6 lg:border-l lg:border-t-0">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{t("curve.title")}</p>
-              {summary.trades > 0 && <p className={`font-mono text-sm font-bold ${tone(summary.net)}`}>{money(summary.net, true)}</p>}
-            </div>
-            <EquityCurve points={summary.curve} currency={cur} />
-            <p className="text-[11px] text-brand-ink-dim">{t("curve.note")}</p>
+          <div className="border-t border-brand-hairline bg-brand-surface-2/30 p-5 sm:p-6 lg:border-l lg:border-t-0">
+            <BalancePeriods curves={extra.curves} currency={cur} />
           </div>
         </div>
       </Card>

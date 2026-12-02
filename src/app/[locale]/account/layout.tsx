@@ -23,6 +23,7 @@ import { InstallApp, InstallButton } from "@/components/pwa/InstallApp";
 import { FounderBanner } from "@/components/founder/FounderBanner";
 import { RobotUpdateBanner } from "@/components/account/RobotUpdateBanner";
 import { robotUpdateFor } from "@/lib/robot-update";
+import { PanelFeed } from "@/components/account/PanelFeed";
 
 // Área do cliente: painel com menu (esquerda, direita ou topo - o cliente escolhe).
 export default async function AccountLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
@@ -185,6 +186,8 @@ export default async function AccountLayout({ children, params }: { children: Re
         </>
       }
     >
+      {/* faixa de notícias de impacto e análises por par (2026-12-02) - só pra cliente pagante */}
+      {paid && <PanelFeed newsHref={`${base}/tools/news`} marketHref={`${base}/tools`} />}
       {update && <RobotUpdateBanner update={update} locale={locale} />}
       {children}
     </PanelShell>

@@ -135,3 +135,90 @@ export async function liveData(product: string, login: string) {
   }
   return { positions, liveComments, reviews, lastReview, lastResult };
 }
+
+// ---------------------------------------------------------------- Dashboard PRO (2026-12-02)
+// Curva do saldo em vários períodos (24 h = operação a operação; 7/30/90/365 dias = fim de cada dia) e o resultado de cada
+// estratégia da conta (Estratégia 1/2/3 pela coluna slot das operações; 9 = notícias). Depósito e saque não entram.
+export type PeriodKey = "24h" | "7d" | "30d" | "90d" | "365d";
+export type BalancePoint = { t: number; balance: number };
+export type SlotSummary = {
+  slot: number; // 0 = Estratégia 1, 1 = 2, 2 = 3, 9 = notícias
+  name: string;
+  symbols: string[];
+  today: number;
+  week: number;
+  month: number;
+  trades: number;
+  winRate: number;
+  open: number;
+};
+
+export async function dashboardExtra(product: string, login: string, stats: AccountStats | undefined) {
+  const curves: Record<PeriodKey, BalancePoint[]> = { "24h": [], "7d": [], "30d": [], "90d": [], "365d": [] };
+  const now = Date.now();
+  const [daily, last24, trades30, open, cfg] = await Promise.all([
+    dailyResultsFor(product, [login]),
+    db()
+      .select({ net: schema.robotTrades.net, closeAt: schema.robotTrades.closeAt })
+      .from(schema.robotTrades)
+      .where(and(eq(schema.robotTrades.product, product), eq(schema.robotTrades.login, login), gte(schema.robotTrades.closeAt, new Date(now - 86_400_000))))
+      .orderBy(asc(schema.robotTrades.closeAt)),
+    db()
+      .select({ net: schema.robotTrades.net, closeAt: schema.robotTrades.closeAt, slot: schema.robotTrades.slot })
+      .from(schema.robotTrades)
+      .where(and(eq(schema.robotTrades.product, product), eq(schema.robotTrades.login, login), gte(schema.robotTrades.closeAt, new Date(now - 30 * 86_400_000)))),
+    db()
+      .select({ slot: schema.openPositions.slot })
+      .from(schema.openPositions)
+      .where(and(eq(schema.openPositions.product, product), eq(schema.openPositions.login, login), gte(schema.openPositions.updatedAt, new Date(now - 3 * 60_000)))),
+    getRobotConfig(product, login),
+  ]);
+  if (stats) {
+    const bal = Number(stats.balance);
+    // 24 h: do saldo de agora pra trás, operação por operação
+    const sum24 = last24.reduce((a, x) => a + Number(x.net), 0);
+    let b = bal - sum24;
+    curves["24h"].push({ t: now - 86_400_000, balance: b });
+    for (const x of last24) {
+      b += Number(x.net);
+      curves["24h"].push({ t: x.closeAt.getTime(), balance: b });
+    }
+    curves["24h"].push({ t: now, balance: bal });
+    // dias: fim de cada dia (horário da corretora)
+    const today = brokerToday(stats.brokerGmt);
+    const byDay = new Map((daily.get(login) ?? []).map((d) => [d.d, d.net]));
+    for (const [key, n] of [["7d", 7], ["30d", 30], ["90d", 90], ["365d", 365]] as const) {
+      let v = bal;
+      const pts: BalancePoint[] = [];
+      for (let d = today; d > today - n; d--) {
+        pts.unshift({ t: d * 86_400_000, balance: v });
+        v -= byDay.get(d) ?? 0;
+      }
+      pts.unshift({ t: (today - n) * 86_400_000, balance: v });
+      curves[key] = pts;
+    }
+  }
+  // estratégias da conta
+  const dayStart = now - 86_400_000;
+  const weekStart = now - 7 * 86_400_000;
+  const slotDefs: { slot: number; name: string; symbols: string[] }[] = [{ slot: 0, name: "", symbols: cfg.symbols ?? [] }];
+  for (const [i, k] of (["2", "3"] as const).entries()) {
+    const sl = cfg.slots?.[k];
+    if (sl?.symbols?.length) slotDefs.push({ slot: i + 1, name: sl.name ?? "", symbols: sl.symbols });
+  }
+  if (trades30.some((x) => x.slot === 9)) slotDefs.push({ slot: 9, name: "", symbols: [] });
+  const slots: SlotSummary[] = slotDefs.map((d) => {
+    const mine = trades30.filter((x) => (x.slot ?? 0) === d.slot);
+    const sum = (since: number) => mine.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.net), 0);
+    return {
+      ...d,
+      today: sum(dayStart),
+      week: sum(weekStart),
+      month: sum(0),
+      trades: mine.length,
+      winRate: mine.length ? mine.filter((x) => Number(x.net) > 0).length / mine.length : 0,
+      open: open.filter((o) => (o.slot ?? 0) === d.slot).length,
+    };
+  });
+  return { curves, slots };
+}

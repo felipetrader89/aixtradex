@@ -61,7 +61,7 @@ export async function robotOnAssets(login: string, gmt: number | null | undefine
     roomPairs(PRODUCT.slug, login, gmt),
     robotConfig(login),
     db()
-      .select({ symbol: schema.openPositions.symbol, side: schema.openPositions.side, lots: schema.openPositions.lots, profit: schema.openPositions.profit, openPrice: schema.openPositions.openPrice })
+      .select({ symbol: schema.openPositions.symbol, side: schema.openPositions.side, lots: schema.openPositions.lots, profit: schema.openPositions.profit, openPrice: schema.openPositions.openPrice, sl: schema.openPositions.sl, tp: schema.openPositions.tp })
       .from(schema.openPositions)
       .where(and(eq(schema.openPositions.product, PRODUCT.slug), eq(schema.openPositions.login, login), gte(schema.openPositions.updatedAt, new Date(Date.now() - 10 * 60_000)))),
   ]);
@@ -86,7 +86,7 @@ export async function robotOnAssets(login: string, gmt: number | null | undefine
       x.setup = [z ? `RSI ${50 - 5 * z}/${50 + 5 * z}` : "RSI", periodLabel(Number(c.rsiPeriod) || 14), tfName(Number(c.rsiTf) || 1)].join(" · ");
     }
   }
-  for (const o of open) get(o.symbol).positions.push({ side: o.side, lots: Number(o.lots), profit: Number(o.profit), openPrice: Number(o.openPrice) });
+  for (const o of open) get(o.symbol).positions.push({ side: o.side, lots: Number(o.lots), profit: Number(o.profit), openPrice: Number(o.openPrice), sl: Number(o.sl ?? 0), tp: Number(o.tp ?? 0) });
   return out;
 }
 
