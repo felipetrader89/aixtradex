@@ -13,6 +13,7 @@ import { PRODUCT } from "@/lib/plans";
 
 export type RobotUpdate = {
   kind: "update" | "install" | "first";
+  deadline: string | null; // prazo das versões antigas (null = sem prazo)
   versionId: number;
   version: string;
   notes: string | null;
@@ -72,7 +73,8 @@ export async function robotUpdateFor(
   if (!kind) return null;
 
   const lang = (["pt", "en", "es"].includes(locale) ? locale : "en") as "pt" | "en" | "es";
-  return { kind, versionId: current.id, version: current.version, notes: current.notesI18n?.[lang] ?? current.notes, outdated };
+  const sunset = await getRobotSunset();
+  return { kind, deadline: sunset?.deadline ?? null, versionId: current.id, version: current.version, notes: current.notesI18n?.[lang] ?? current.notes, outdated };
 }
 
 // Registro do download (rota /api/download/[id]). Falha aqui nunca impede o download.
@@ -81,4 +83,58 @@ export async function logRobotDownload(userId: string, versionId: number, lang: 
     .insert(schema.robotDownloads)
     .values({ userId, versionId, lang: lang?.slice(0, 5) || null })
     .catch(() => {});
+}
+
+// ---------------------------------------------------------------- PRAZO DAS VERSÕES ANTIGAS (2026-12-02, ideia do Alesson)
+// O admin define até quando a versão antiga funciona. O aviso do painel mostra "deixa de funcionar em X dias" e, se a trava
+// estiver ligada, depois do prazo a checagem de licença responde SUSPENDED pra robô abaixo da versão atual (o robô para e
+// mostra a mensagem; o cliente baixa a versão nova e volta na hora). settings.robot_sunset = { deadline, enforce, version }.
+export type RobotSunset = { deadline: string; enforce: boolean; version: string };
+
+export async function getRobotSunset(): Promise<RobotSunset | null> {
+  const [row] = await db().select().from(schema.settings).where(eq(schema.settings.key, "robot_sunset"));
+  const v = row?.value as RobotSunset | undefined;
+  return v?.deadline ? v : null;
+}
+
+export async function setRobotSunset(value: RobotSunset | null) {
+  if (!value) {
+    await db().delete(schema.settings).where(eq(schema.settings.key, "robot_sunset"));
+    return;
+  }
+  await db()
+    .insert(schema.settings)
+    .values({ key: "robot_sunset", value })
+    .onConflictDoUpdate({ target: schema.settings.key, set: { value, updatedAt: new Date() } });
+}
+
+// Versão atual publicada (a que o cliente baixa).
+export async function currentRobotVersion() {
+  const [current] = await db()
+    .select()
+    .from(schema.productVersions)
+    .where(and(eq(schema.productVersions.product, PRODUCT.slug), eq(schema.productVersions.isCurrent, true)))
+    .orderBy(desc(schema.productVersions.createdAt))
+    .limit(1);
+  return current ?? null;
+}
+
+// true = a versão informada pelo robô é mais velha que a atual (versão que não dá pra ler = não trava)
+export function isOutdated(raw: string | null | undefined, current: string | null | undefined) {
+  const a = parts(raw);
+  const b = parts(current);
+  return Boolean(a && b && older(a, b));
+}
+
+// Trava na checagem de licença: prazo vencido + trava ligada + robô abaixo da versão atual. Memória de 60 s.
+let sunsetMemo: { at: number; sunset: RobotSunset | null; current: string | null } | null = null;
+export async function blockedBySunset(product: string, eaVersion: string | null | undefined): Promise<boolean> {
+  if (product !== PRODUCT.slug || !eaVersion) return false;
+  if (!sunsetMemo || Date.now() - sunsetMemo.at > 60_000) {
+    const [sunset, current] = await Promise.all([getRobotSunset(), currentRobotVersion()]);
+    sunsetMemo = { at: Date.now(), sunset, current: current?.version ?? null };
+  }
+  const s = sunsetMemo.sunset;
+  if (!s?.enforce || Date.now() < new Date(s.deadline).getTime()) return false;
+  return isOutdated(eaVersion, sunsetMemo.current);
 }

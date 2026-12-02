@@ -11,7 +11,8 @@ import { maybeReviewPending, reviewClosedTrades } from "@/lib/trade-review";
 import { pushClosedTrades } from "@/lib/push";
 import { savePositions } from "@/lib/live";
 import { nextCommand, noteRemote } from "@/lib/remote";
-import { accountActive, connectorFeed, engineCommand } from "@/lib/signals";
+import { accountActive, connectorFeed, engineCommand, saveConnectorTrades } from "@/lib/signals";
+import { blockedBySunset } from "@/lib/robot-update";
 
 // Consulta feita pelo robô (MQL4 WebRequest):
 //   GET /api/license/check?account=12345678&product=pulse-rs&nonce=abc123&v=1.00&server=Broker-Live
@@ -69,6 +70,8 @@ export async function POST(request: Request) {
     if (params.get("pos") === "1") return reply(`OK|${await savePositions(product, account, body)}`);
     // 2026-12-01 Ai X Signal Engine (MT4 da Ai X): publica e atualiza sinais (src/lib/signals.ts engineCommand)
     if (params.get("sigeng") === "1") return reply(await engineCommand(account, body));
+    // 2026-12-02 Ai X Connector 3.1: operações que ele fechou nesta conta (resultado real do cliente)
+    if (params.get("connres") === "1") return reply(`OK|${await saveConnectorTrades(account, body)}`);
     if (params.get("symbols") === "1") return reply(`OK|${await saveBrokerSymbols(product, account, body)}`);
     if (params.get("snap") === "1") return reply(`OK|${await handleSnapshot(account, body)}`);
     const scanId = Number(params.get("scan"));
@@ -158,6 +161,8 @@ CMD|${cmd.id}|${cmd.action}|${cmd.ticket}|${sign(`${account}|${nonce}|${cmd.id}|
       eaVersion: params.get("v"),
       server: params.get("server"),
     });
+    // 2026-12-02: prazo das versões antigas vencido (Admin → Atualização do robô) → robô velho recebe SUSPENDED e para
+    if (result.status === "ACTIVE" && (await blockedBySunset(product, params.get("v")))) result.status = "SUSPENDED";
     const d = params.get("d");
     const ds = params.get("ds");
     if (d && ds && d.length <= 600 && validReportSignature(secret, account, nonce, d, ds)) {

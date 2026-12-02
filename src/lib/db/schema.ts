@@ -539,6 +539,18 @@ export const signalSettings = pgTable("signal_settings", {
   newsAfter: integer("news_after").notNull().default(30),
   trail: boolean("trail").notNull().default(true),
   trailMode: text("trail_mode").notNull().default("half"),
+  // 2026-12-02 proteções extras do Connector (todas ligadas por padrão, 0 = desligado):
+  maxRiskPct: numeric("max_risk_pct", { precision: 5, scale: 2 }).notNull().default("3"), // risco somado dos sinais abertos
+  currencyGuard: boolean("currency_guard").notNull().default(true), // mesma moeda no mesmo sentido só uma vez (ex.: dólar dobrado)
+  dailyLossPct: numeric("daily_loss_pct", { precision: 5, scale: 2 }).notNull().default("3"), // bateu: fecha e para até amanhã
+  dailyGoalPct: numeric("daily_goal_pct", { precision: 5, scale: 2 }).notNull().default("0"), // bateu: não abre mais hoje
+  cbLosses: integer("cb_losses").notNull().default(3), // N sinais seguidos no prejuízo...
+  cbMinutes: integer("cb_minutes").notNull().default(120), // ...pausam por M minutos
+  maxSpreadPct: integer("max_spread_pct").notNull().default(15), // spread no máximo X% da distância do stop
+  weekendClose: boolean("weekend_close").notNull().default(true), // sexta 20h UTC fecha e não abre até segunda (menos cripto)
+  avoidRollover: boolean("avoid_rollover").notNull().default(true), // sem entrada nova entre 21h e 23h UTC (spread da virada)
+  maxHoldHours: integer("max_hold_hours").notNull().default(12), // fecha o que ficou aberto mais que isso
+  partialPct: integer("partial_pct").notNull().default(50), // modos "parcial": % do lote no TP1, o resto segue a escada
   riskPct: numeric("risk_pct", { precision: 5, scale: 2 }).notNull().default("1"), // % do saldo arriscado por sinal (0 = lote fixo)
   fixedLot: numeric("fixed_lot", { precision: 8, scale: 2 }).notNull().default("0"),
   markets: text("markets").array().notNull().default(sql`ARRAY['forex','metals','indices','crypto','stocks','energy']::text[]`),
@@ -547,6 +559,27 @@ export const signalSettings = pgTable("signal_settings", {
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }), // última busca do Connector
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// 2026-12-02: operações que o Ai X Connector fechou em cada conta (o resultado REAL do cliente, não só o placar da sala).
+export const connectorTrades = pgTable(
+  "connector_trades",
+  {
+    login: text("login").notNull(),
+    ticket: bigint("ticket", { mode: "number" }).notNull(),
+    signalId: integer("signal_id"),
+    symbol: text("symbol").notNull(),
+    side: integer("side").notNull(),
+    lots: numeric("lots", { precision: 12, scale: 2 }).notNull(),
+    openPrice: numeric("open_price", { precision: 18, scale: 6 }).notNull(),
+    closePrice: numeric("close_price", { precision: 18, scale: 6 }).notNull(),
+    openAt: timestamp("open_at", { withTimezone: true }).notNull(),
+    closeAt: timestamp("close_at", { withTimezone: true }).notNull(),
+    profit: numeric("profit", { precision: 14, scale: 2 }).notNull(), // dinheiro da conta, com swap e comissão
+    currency: text("currency"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("connector_trades_uq").on(t.login, t.ticket), index("connector_trades_login_idx").on(t.login, t.closeAt)]
+);
 
 export type User = typeof users.$inferSelect;
 export type Activity = typeof activity.$inferSelect;

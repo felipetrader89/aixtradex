@@ -21,9 +21,27 @@ type S = {
   newsAfter: number;
   trail: boolean;
   trailMode: string;
+  maxRiskPct: number;
+  currencyGuard: boolean;
+  dailyLossPct: number;
+  dailyGoalPct: number;
+  cbLosses: number;
+  cbMinutes: number;
+  maxSpreadPct: number;
+  weekendClose: boolean;
+  avoidRollover: boolean;
+  maxHoldHours: number;
+  partialPct: number;
   online?: boolean;
 };
-const MODES = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345"] as const;
+const MODES = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345", "partial3", "partial5"] as const;
+// proteções extras (0 = desligado) - mesmas listas que o servidor aceita
+const PCT = [0, 1, 2, 3, 5, 8, 10];
+const CB_N = [0, 2, 3, 4, 5];
+const CB_M = [30, 60, 120, 240, 1440];
+const SPREAD = [0, 10, 15, 20, 30];
+const HOLD = [0, 4, 8, 12, 24, 48];
+const PARTIAL = [25, 50, 75];
 const NEWS_MIN = [15, 30, 60];
 const MARKETS = ["forex", "metals", "indices", "crypto", "stocks", "energy"] as const;
 const RISKS = [0.25, 0.5, 1, 1.5, 2, 3];
@@ -43,6 +61,17 @@ const DEF: Omit<S, "login"> = {
   newsAfter: 30,
   trail: true,
   trailMode: "half",
+  maxRiskPct: 3,
+  currencyGuard: true,
+  dailyLossPct: 3,
+  dailyGoalPct: 0,
+  cbLosses: 3,
+  cbMinutes: 120,
+  maxSpreadPct: 15,
+  weekendClose: true,
+  avoidRollover: true,
+  maxHoldHours: 12,
+  partialPct: 50,
 };
 const field = "w-full rounded-xl border border-brand-hairline bg-brand-surface-2 px-3 py-2 text-sm text-brand-ink";
 
@@ -115,6 +144,18 @@ export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts
             </button>
           ))}
         </div>
+        {v.mode.startsWith("partial") && (
+          <label className="mt-2 flex flex-wrap items-center gap-2 text-xs text-brand-ink">
+            {t("partialLabel")}
+            <select value={v.partialPct} onChange={(e) => set({ partialPct: Number(e.target.value) })} className={`${field} !w-auto`}>
+              {PARTIAL.map((x) => (
+                <option key={x} value={x}>
+                  {x}%
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="mt-2 flex items-center gap-2 text-xs text-brand-ink">
           <input type="checkbox" checked={v.breakEven} onChange={(e) => set({ breakEven: e.target.checked })} className="h-4 w-4" />
           {t("beLabel")}
@@ -180,6 +221,44 @@ export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts
               </label>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Mais proteções (2026-12-02): todas ligadas por padrão; 0 / desligado é escolha do cliente */}
+      <div className="rounded-xl border border-brand-hairline p-3">
+        <p className="text-xs font-semibold text-brand-ink">{t("protTitle")}</p>
+        <p className="mt-0.5 text-[11px] text-brand-ink-dim">{t("protHint")}</p>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {(
+            [
+              ["maxRiskPct", PCT, "%"],
+              ["dailyLossPct", PCT, "%"],
+              ["dailyGoalPct", PCT, "%"],
+              ["cbLosses", CB_N, ""],
+              ["cbMinutes", CB_M, " min"],
+              ["maxSpreadPct", SPREAD, "%"],
+              ["maxHoldHours", HOLD, " h"],
+            ] as const
+          ).map(([k, list, unit]) => (
+            <label key={k} className="flex flex-col gap-1 text-[11px] text-brand-ink-dim">
+              {t(`p_${k}`)}
+              <select value={v[k]} onChange={(e) => set({ [k]: Number(e.target.value) } as Partial<S>)} className={field}>
+                {list.map((x) => (
+                  <option key={x} value={x}>
+                    {x === 0 ? t("off") : `${String(x).replace(".", ",")}${unit}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+        <div className="mt-2 grid gap-1.5">
+          {(["currencyGuard", "weekendClose", "avoidRollover"] as const).map((k) => (
+            <label key={k} className="flex items-start gap-2 text-[11px] text-brand-ink">
+              <input type="checkbox" checked={v[k]} onChange={(e) => set({ [k]: e.target.checked } as Partial<S>)} className="mt-0.5 h-4 w-4" />
+              <span>{t(`p_${k}`)}</span>
+            </label>
+          ))}
         </div>
       </div>
 

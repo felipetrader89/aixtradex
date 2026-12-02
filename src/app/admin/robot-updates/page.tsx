@@ -1,0 +1,154 @@
+import Link from "next/link";
+import { and, eq, inArray } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+import { PRODUCT } from "@/lib/plans";
+import { licenseState } from "@/lib/licensing";
+import { currentRobotVersion, getRobotSunset, isOutdated, versionLabel } from "@/lib/robot-update";
+import { setRobotSunsetAction } from "@/app/actions/robot-sunset";
+import { Badge, Flash, PageHeader, Panel, adminBtn, adminInput, fmtDateTime } from "@/components/admin/ui";
+
+type Props = { searchParams: Promise<{ msg?: string }> };
+export const dynamic = "force-dynamic";
+
+const RECENT_MS = 7 * 86_400_000;
+type Status = "ok" | "install" | "old" | "silent";
+const LABEL: Record<Status, string> = { ok: "Atualizado", install: "Baixou, falta instalar", old: "Desatualizado", silent: "Robô sem dar notícia (7 dias)" };
+const TONE: Record<Status, "ok" | "warn" | "bad" | "muted"> = { ok: "ok", install: "warn", old: "bad", silent: "muted" };
+
+// ATUALIZAÇÃO DO ROBÔ (2026-12-02): quem já baixou e está rodando a versão atual, quem baixou e não instalou, quem segue
+// na antiga; e o prazo das versões antigas (aviso no painel do cliente + trava na licença depois do prazo).
+export default async function AdminRobotUpdates({ searchParams }: Props) {
+  const { msg } = await searchParams;
+  const [current, sunset] = await Promise.all([currentRobotVersion(), getRobotSunset()]);
+  const rows = await db()
+    .select({
+      login: schema.licenseAccounts.login,
+      lastVersion: schema.licenseAccounts.lastEaVersion,
+      lastCheck: schema.licenseAccounts.lastCheckAt,
+      license: schema.licenses,
+      userId: schema.users.id,
+      name: schema.users.name,
+      email: schema.users.email,
+    })
+    .from(schema.licenseAccounts)
+    .innerJoin(schema.licenses, eq(schema.licenses.id, schema.licenseAccounts.licenseId))
+    .innerJoin(schema.users, eq(schema.users.id, schema.licenses.userId))
+    .where(eq(schema.licenseAccounts.product, PRODUCT.slug));
+  const userIds = [...new Set(rows.map((r) => r.userId))];
+  const downloads =
+    current && userIds.length
+      ? await db()
+          .select({ userId: schema.robotDownloads.userId, at: schema.robotDownloads.createdAt })
+          .from(schema.robotDownloads)
+          .where(and(eq(schema.robotDownloads.versionId, current.id), inArray(schema.robotDownloads.userId, userIds)))
+      : [];
+  const dlAt = new Map<string, Date>();
+  for (const d of downloads) if (d.userId && (!dlAt.has(d.userId) || d.at > dlAt.get(d.userId)!)) dlAt.set(d.userId, d.at);
+  const nowMs = new Date().getTime();
+
+  const list = rows
+    .map((r) => {
+      const seen = Boolean(r.lastCheck && nowMs - r.lastCheck.getTime() < RECENT_MS && r.lastVersion);
+      const outdated = isOutdated(r.lastVersion, current?.version);
+      const downloaded = dlAt.has(r.userId);
+      const status: Status = !seen ? "silent" : !outdated ? "ok" : downloaded ? "install" : "old";
+      return { ...r, seen, downloaded, status, state: licenseState(r.license) };
+    })
+    .sort((a, b) => ["old", "install", "silent", "ok"].indexOf(a.status) - ["old", "install", "silent", "ok"].indexOf(b.status));
+  const count = (s: Status) => list.filter((x) => x.status === s && x.state === "active").length;
+  const deadline = sunset ? new Date(sunset.deadline) : null;
+  const daysLeft = deadline ? Math.ceil((deadline.getTime() - nowMs) / 86_400_000) : null;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Atualização do robô"
+        description={`Versão atual que o cliente baixa: ${current?.version ?? "nenhuma"}. Aqui você vê, conta por conta, quem já está rodando a versão atual, quem baixou e não instalou e quem segue na antiga.`}
+      />
+      <Flash msg={msg} />
+      <div className="grid gap-3 sm:grid-cols-4">
+        {(["ok", "install", "old", "silent"] as Status[]).map((s) => (
+          <div key={s} className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
+            <p className="text-[11px] uppercase tracking-wide text-brand-accent">{LABEL[s]}</p>
+            <p className="font-display text-2xl font-bold text-brand-ink">{count(s)}</p>
+            <p className="text-[11px] text-brand-ink-dim">contas com licença ativa</p>
+          </div>
+        ))}
+      </div>
+
+      <Panel title="Prazo das versões antigas">
+        <p className="text-sm text-brand-ink">
+          {deadline ? (
+            <>
+              Versões abaixo da <b>{sunset!.version}</b> {sunset!.enforce ? "deixam de funcionar" : "recebem o aviso"} em <b>{fmtDateTime(deadline)}</b>
+              {daysLeft !== null && daysLeft > 0 ? ` (faltam ${daysLeft} dia(s))` : " (prazo vencido)"}. Trava: <b>{sunset!.enforce ? "ligada" : "desligada"}</b>.
+            </>
+          ) : (
+            "Sem prazo: o aviso de atualização aparece no painel, mas sem data e sem trava."
+          )}
+        </p>
+        <p className="mt-1 text-xs text-brand-ink-dim">
+          Com a trava ligada, depois do prazo o robô abaixo da versão atual recebe &quot;licença bloqueada&quot; e para de abrir ordem (as ordens abertas
+          ficam com o stop e o alvo na corretora). O cliente baixa a versão nova no painel e volta a operar na hora. O aviso no painel do cliente mostra a
+          contagem dos dias.
+        </p>
+        <form action={setRobotSunsetAction} className="mt-3 flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-xs text-brand-ink-dim">
+            Prazo a partir de hoje
+            <select name="days" defaultValue={daysLeft && daysLeft > 0 ? String([1, 3, 5, 7, 10, 14, 30].find((d) => d >= daysLeft) ?? 7) : "7"} className={adminInput}>
+              {[1, 3, 5, 7, 10, 14, 30].map((d) => (
+                <option key={d} value={d}>
+                  {d} dia(s)
+                </option>
+              ))}
+              <option value="off">Sem prazo</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm text-brand-ink">
+            <input type="checkbox" name="enforce" defaultChecked={sunset ? sunset.enforce : true} className="h-4 w-4" />
+            Travar versões antigas depois do prazo
+          </label>
+          <button type="submit" className={adminBtn}>
+            Salvar prazo
+          </button>
+        </form>
+      </Panel>
+
+      <Panel title={`Contas (${list.length})`}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="sticky top-0 z-10 bg-brand-surface text-xs text-brand-ink-dim">
+              <tr>
+                <th className="py-2 pr-3 font-medium">Cliente</th>
+                <th className="py-2 pr-3 font-medium">Conta</th>
+                <th className="py-2 pr-3 font-medium">Versão rodando</th>
+                <th className="py-2 pr-3 font-medium">Última notícia</th>
+                <th className="py-2 pr-3 font-medium">Baixou a {current?.version ?? "atual"}</th>
+                <th className="py-2 font-medium">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((r) => (
+                <tr key={r.login} className="border-t border-brand-hairline">
+                  <td className="py-2 pr-3">
+                    <Link href={`/admin/customers/${r.userId}`} className="text-brand-ink hover:text-brand-accent">
+                      {r.name || r.email}
+                    </Link>
+                    <p className="text-[11px] text-brand-ink-dim">licença {r.state === "active" ? "ativa" : r.state}</p>
+                  </td>
+                  <td className="py-2 pr-3 font-mono text-xs">{r.login}</td>
+                  <td className="py-2 pr-3 font-mono text-xs">{r.lastVersion ? versionLabel(r.lastVersion) : "-"}</td>
+                  <td className="py-2 pr-3 text-xs text-brand-ink-dim">{r.lastCheck ? fmtDateTime(r.lastCheck) : "nunca"}</td>
+                  <td className="py-2 pr-3 text-xs">{r.downloaded ? `sim · ${fmtDateTime(dlAt.get(r.userId))}` : "não"}</td>
+                  <td className="py-2">
+                    <Badge tone={TONE[r.status]}>{LABEL[r.status]}</Badge>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+    </div>
+  );
+}

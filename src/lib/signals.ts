@@ -13,7 +13,7 @@ import { newsHit } from "@/lib/market-news";
 export const SIGNAL_ENGINE_LOGINS = ["4962145", "74033338", "74034980"]; // contas da Ai X que podem publicar sinais
 export const MARKETS = ["forex", "metals", "indices", "crypto", "stocks", "energy"] as const;
 export type Market = (typeof MARKETS)[number];
-export const SIGNAL_MODES = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345"] as const;
+export const SIGNAL_MODES = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345", "partial3", "partial5"] as const;
 export const TRAIL_MODES = ["half", "full"] as const;
 // 2026-12-02: até 5 alvos (TP4/TP5 opcionais). O sinal só termina no ÚLTIMO alvo que ele tem; tp1..tp4 = bateu e segue.
 export const FINAL = ["tp5", "sl", "be", "closed", "cancelled"];
@@ -199,6 +199,8 @@ export async function accountActive(login: string) {
 }
 
 //   SET|ligado(0/1)|modo|stop na entrada depois do TP1(0/1)|risco %|lote fixo|mercados,...|máx abertos|atraso máx (min)|escada(0/1)|half/full
+//       |risco aberto máx %|moeda 1x (0/1)|perda do dia %|meta do dia %|disjuntor N|disjuntor min|spread máx % do stop|fim de semana (0/1)
+//       |virada 21-23h (0/1)|tempo máx (h)|parcial % no TP1     (0 = desligado)
 //   S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos desde a publicação|mercado|tp4|tp5|bloqueado(0/1)
 //   bloqueado = filtro de notícia da conta: sinal publicado perto de notícia (antes/depois) ou notícia chegando agora -> não abre.
 // Vão os sinais em andamento e os que fecharam nos últimos 15 min (o Connector fecha as sobras deles).
@@ -211,8 +213,12 @@ export async function connectorFeed(login: string): Promise<string[]> {
       .where(and(eq(schema.signalSettings.login, login), or(isNull(schema.signalSettings.lastSeenAt), sql`${schema.signalSettings.lastSeenAt} < now() - interval '30 seconds'`)));
   }
   const set = st
-    ? ["SET", st.active ? 1 : 0, st.mode, st.breakEven ? 1 : 0, Number(st.riskPct).toFixed(2), Number(st.fixedLot).toFixed(2), st.markets.join(","), st.maxOpen, st.maxDelayMin, st.trail ? 1 : 0, st.trailMode].join("|")
-    : "SET|0|split123|1|1.00|0.00|forex|5|10|1|half";
+    ? [
+        "SET", st.active ? 1 : 0, st.mode, st.breakEven ? 1 : 0, Number(st.riskPct).toFixed(2), Number(st.fixedLot).toFixed(2), st.markets.join(","), st.maxOpen, st.maxDelayMin,
+        st.trail ? 1 : 0, st.trailMode, Number(st.maxRiskPct).toFixed(2), st.currencyGuard ? 1 : 0, Number(st.dailyLossPct).toFixed(2), Number(st.dailyGoalPct).toFixed(2),
+        st.cbLosses, st.cbMinutes, st.maxSpreadPct, st.weekendClose ? 1 : 0, st.avoidRollover ? 1 : 0, st.maxHoldHours, st.partialPct,
+      ].join("|")
+    : "SET|0|split123|1|1.00|0.00|forex|5|10|1|half|3.00|1|3.00|0.00|3|120|15|1|1|12|50";
   const rows = await db()
     .select()
     .from(schema.signals)
@@ -237,4 +243,50 @@ export type EngineHeartbeat = { login: string; at: string; read: number; noData:
 export async function engineHeartbeat(): Promise<EngineHeartbeat | null> {
   const [row] = await db().select().from(schema.settings).where(eq(schema.settings.key, "signal_engine_hb"));
   return (row?.value as EngineHeartbeat) ?? null;
+}
+
+// ---------------------------------------------------------------- resultado real do Connector em cada conta (POST assinado ?connres=1)
+//   T|ticket|sinal|ativo|lado|lotes|abertura|fechamento|abriu (unix, hora do servidor da corretora)|fechou|lucro (com swap e comissão)|moeda|fuso (s)
+export async function saveConnectorTrades(login: string, body: string): Promise<number> {
+  if (!(await accountActive(login))) return 0;
+  const rows: (typeof schema.connectorTrades.$inferInsert)[] = [];
+  for (const raw of body.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 300)) {
+    const p = raw.split("|");
+    if (p[0] !== "T" || p.length < 13) continue;
+    const [, ticket, sid, symbol, side, lots, op, cp, ot, ct, profit, cur, off] = p;
+    const tz = Number(off) || 0;
+    const t1 = Number(ot) - tz, t2 = Number(ct) - tz;
+    if (!/^\d{1,15}$/.test(ticket) || !/^[A-Z0-9._#-]{2,24}$/i.test(symbol) || ![lots, op, cp, profit].every((x) => Number.isFinite(Number(x))) || !(t1 > 0 && t2 >= t1)) continue;
+    rows.push({
+      login,
+      ticket: Number(ticket),
+      signalId: Number(sid) || null,
+      symbol: symbol.toUpperCase(),
+      side: side === "1" ? 1 : 0,
+      lots: String(Number(lots)),
+      openPrice: String(Number(op)),
+      closePrice: String(Number(cp)),
+      openAt: new Date(t1 * 1000),
+      closeAt: new Date(t2 * 1000),
+      profit: Number(profit).toFixed(2),
+      currency: (cur || "").slice(0, 6) || null,
+    });
+  }
+  if (!rows.length) return 0;
+  const added = await db().insert(schema.connectorTrades).values(rows).onConflictDoNothing().returning({ t: schema.connectorTrades.ticket });
+  return added.length;
+}
+
+export type ConnectorResult = { trades: number; wins: number; profit: number; currency: string | null };
+export async function connectorResults(login: string): Promise<{ day: ConnectorResult; week: ConnectorResult; month: ConnectorResult }> {
+  const per = periodStarts();
+  const rows = await db()
+    .select({ profit: schema.connectorTrades.profit, closeAt: schema.connectorTrades.closeAt, cur: schema.connectorTrades.currency })
+    .from(schema.connectorTrades)
+    .where(and(eq(schema.connectorTrades.login, login), gte(schema.connectorTrades.closeAt, per.month < per.week ? per.month : per.week)));
+  const sum = (since: Date): ConnectorResult => {
+    const r = rows.filter((x) => x.closeAt >= since);
+    return { trades: r.length, wins: r.filter((x) => Number(x.profit) > 0).length, profit: r.reduce((a, x) => a + Number(x.profit), 0), currency: r[0]?.cur ?? null };
+  };
+  return { day: sum(per.day), week: sum(per.week), month: sum(per.month) };
 }

@@ -48,6 +48,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin/customers", label: "Clientes", icon: "customers" },
     { href: "/admin/claims", label: "Pedidos de acesso", icon: "claims", count: claims.n },
     { href: "/admin/files", label: "Arquivos do robô", icon: "files" },
+    { href: "/admin/robot-updates", label: "Atualização do robô", icon: "files" },
     { href: "/admin/settings", label: "Configurações", icon: "settings" },
     // atalho pro painel de cliente (aparece em todo menu, inclusive na grade do celular)
     { href: "/pt/account", label: "Área do cliente", icon: "swap" },

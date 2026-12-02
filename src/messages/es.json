@@ -2438,7 +2438,10 @@
       "step3": "En el gráfico, quita el robot anterior y arrastra el nuevo. Marca \"Permitir trading en vivo\" y confirma.",
       "step4": "Tu configuración sigue igual: el robot carga todo desde el portal por sí solo.",
       "footer": "Este aviso desaparece solo cuando tu cuenta muestre la nueva versión funcionando (en hasta 5 minutos).",
-      "downloadFirst": "Descargar el robot"
+      "downloadFirst": "Descargar el robot",
+      "deadline": "La versión antigua deja de funcionar en {days} día(s), el {date}. Descarga la {version} ahora para evitar pérdidas o mal funcionamiento.",
+      "deadlineToday": "La versión antigua deja de funcionar hoy. Descarga la {version} ahora para evitar pérdidas o mal funcionamiento.",
+      "why": "La {version} trae todas las funciones y filtros nuevos del sistema (motores de entrada, disyuntor, horario del par, cierre antes del fin de semana y más)."
     },
     "bank": {
       "title": "Ai X Estrategias",
@@ -2571,7 +2574,28 @@
       "newsHint": "No abre una señal publicada cerca de una noticia fuerte de las monedas del activo, ni cuando la noticia está por salir. Pasado el tiempo elegido, las señales nuevas vuelven a aceptarse.",
       "newsBefore": "Antes de la noticia",
       "newsAfter": "Después de la noticia",
-      "newsMedium": "Incluir noticias de impacto medio"
+      "newsMedium": "Incluir noticias de impacto medio",
+      "mode_partial3": "Parcial en TP1 + resto hasta TP3",
+      "modeHint_partial3": "una parte toma ganancia en TP1; el resto sigue la escalera hasta TP3",
+      "mode_partial5": "Parcial en TP1 + resto hasta TP5",
+      "modeHint_partial5": "una parte toma ganancia en TP1; el resto sigue la escalera hasta TP5",
+      "partialLabel": "Cuánto tomar en TP1:",
+      "protTitle": "Más protecciones (recomendado dejarlas activas)",
+      "protHint": "Cada una corrige un punto débil. Vienen activas; puedes ajustarlas o apagarlas.",
+      "off": "apagado",
+      "p_maxRiskPct": "Riesgo máximo abierto al mismo tiempo (suma de señales)",
+      "p_dailyLossPct": "Límite de pérdida del día (alcanzado: cierra y para hasta mañana)",
+      "p_dailyGoalPct": "Meta del día (alcanzada: no abre más hoy)",
+      "p_cbLosses": "Disyuntor: señales seguidas en pérdida",
+      "p_cbMinutes": "Disyuntor: pausa de",
+      "p_maxSpreadPct": "Spread máximo en la entrada (% de la distancia del stop)",
+      "p_maxHoldHours": "Cerrar señal abierta hace más de",
+      "p_currencyGuard": "Misma moneda solo una vez en el mismo sentido (ej.: no comprar EURUSD y GBPUSD juntos, que es dólar doble)",
+      "p_weekendClose": "Cerrar antes del fin de semana (viernes 20:00 UTC) y no abrir hasta el lunes (cripto excluida)",
+      "p_avoidRollover": "No abrir en el cambio de día (21:00 a 23:00 UTC), cuando el spread se abre",
+      "resTitle": "Resultado real del Connector en esta cuenta",
+      "resNone": "Todavía no hay operación cerrada por el Connector en esta cuenta.",
+      "resLine": "{n} operaciones · {w} en ganancia"
     }
   },
   "Claim": {

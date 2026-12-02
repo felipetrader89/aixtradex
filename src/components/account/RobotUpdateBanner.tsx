@@ -10,6 +10,10 @@ export async function RobotUpdateBanner({ update, locale }: { update: RobotUpdat
   const href = `/api/download/${update.versionId}?lang=${lang}`;
   const install = update.kind === "install";
   const accounts = update.outdated.map((o) => `${o.login} (${o.version})`).join(", ");
+  // prazo das versões antigas (Admin → Atualização do robô): só pra quem ainda roda versão velha
+  const deadline = update.deadline && update.kind !== "first" ? new Date(update.deadline) : null;
+  const daysLeft = deadline ? Math.max(0, Math.ceil((deadline.getTime() - new Date().getTime()) / 86_400_000)) : 0;
+  const when = deadline ? new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit" }).format(deadline) : "";
 
   return (
     <section
@@ -31,6 +35,12 @@ export async function RobotUpdateBanner({ update, locale }: { update: RobotUpdat
             {update.outdated.length > 0 && (
               <p className="mt-1 text-xs text-amber-200">{t("outdated", { accounts })}</p>
             )}
+            {deadline && (
+              <p className="mt-1.5 rounded-lg border border-amber-300/40 bg-amber-300/10 px-2.5 py-1.5 text-xs font-semibold text-amber-100">
+                ⚠️ {daysLeft > 0 ? t("deadline", { days: daysLeft, date: when, version: update.version }) : t("deadlineToday", { version: update.version })}
+              </p>
+            )}
+            <p className="mt-1 text-xs text-brand-ink-dim">{t("why", { version: update.version })}</p>
             {!install && update.notes && <p className="mt-1 text-xs text-brand-ink-dim">{update.notes}</p>}
           </div>
         </div>

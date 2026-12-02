@@ -278,6 +278,9 @@ export const STRATEGY_BANK: BankStrategy[] = [
 
 const V799: [number, number, number] = [7, 9, 9];
 const ENGINE_BASE: Partial<PairParams> = { adx: false, zones: false, mesa: 0, htfRsi: 0, pending: false, atr: true, atrMin: 0.1, atrMax: 3, breakout: false, rsiZone: 0 };
+// 2026-12-02 (Alesson: estratégias usam os nossos filtros): motores de TENDÊNCIA só entram com força de tendência (ADX 14 do M15 >= 20).
+// Reversão e compressão (Bollinger, ciclos, varredura) ficam sem ADX - o ADX baixo é justamente o momento delas - e com o ATR.
+const TREND_ADX: Partial<PairParams> = { adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 20, adxRising: false };
 
 export const ENGINE_BANK: BankStrategy[] = [
   {
@@ -297,7 +300,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "US30", "EURUSD", "GBPUSD"],
     tf: "M15 + H1",
-    base: { ...ENGINE_BASE, engine: 3, engineP1: 20, engineP2: 15, engineP3: 50 },
+    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 3, engineP1: 20, engineP2: 15, engineP3: 50 },
     gold: { ...trail(200, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 600 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -319,7 +322,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["GBPUSD", "EURUSD", "XAUUSD", "EURJPY"],
     tf: "M5",
-    base: { ...ENGINE_BASE, engine: 2, engineP1: 7, engineP2: 30, engineP3: 1 },
+    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 2, engineP1: 7, engineP2: 30, engineP3: 1 },
     gold: { ...trail(150, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 500 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -341,7 +344,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["US30", "US500", "USTEC", "XAUUSD"],
     tf: "M5",
-    base: { ...ENGINE_BASE, engine: 2, engineP1: 13, engineP2: 30, engineP3: 1 },
+    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 2, engineP1: 13, engineP2: 30, engineP3: 1 },
     gold: { ...trail(200, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 600 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -385,7 +388,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "US30", "BTCUSD", "USDJPY"],
     tf: "H1",
-    base: { ...ENGINE_BASE, engine: 6, engineP1: 20, engineP2: 60 },
+    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 6, engineP1: 20, engineP2: 60 },
     gold: { ...trail(400, 250, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 900 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -407,7 +410,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "low",
     symbols: ["EURUSD", "GBPUSD", "XAUUSD", "AUDUSD"],
     tf: "M15",
-    base: { ...ENGINE_BASE, engine: 7, engineP1: 9, engineP2: 21, engineP3: 15, atrMin: 0.5 },
+    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 7, engineP1: 9, engineP2: 21, engineP3: 15, atrMin: 0.5 },
     gold: { ...trail(200, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 500 },
     other: AUTO_EXITS,
     minRobot: V799,

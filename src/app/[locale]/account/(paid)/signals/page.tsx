@@ -7,7 +7,7 @@ import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
 import { db, schema } from "@/lib/db";
-import { MARKETS, listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
+import { MARKETS, connectorResults, listSignals, periodStarts, signalReport, type ConnectorResult, type Report } from "@/lib/signals";
 import { SignalSettingsForm } from "@/components/portal/SignalSettingsForm";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ m?: string }> };
@@ -43,6 +43,10 @@ export default async function SignalsPage({ params, searchParams }: Props) {
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
   const login = (rows.find((r) => r.account.login === chosen) ?? rows[0])?.account.login ?? null;
   const settings = logins.length ? await db().select().from(schema.signalSettings).where(inArray(schema.signalSettings.login, logins)) : [];
+  // resultado REAL do Connector em cada conta que tem ele configurado (2026-12-02)
+  const results = await Promise.all(settings.map(async (x) => ({ login: x.login, r: await connectorResults(x.login) })));
+  const money = (c: ConnectorResult) =>
+    `${c.profit >= 0 ? "+" : ""}${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(c.profit)}${c.currency ? ` ${c.currency}` : ""}`;
   const [connector] = await db()
     .select({ id: schema.productVersions.id, version: schema.productVersions.version })
     .from(schema.productVersions)
@@ -188,6 +192,33 @@ export default async function SignalsPage({ params, searchParams }: Props) {
             <li>{t("step4")}</li>
           </ol>
         </details>
+        {results.length > 0 && (
+          <div className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
+            <p className="text-xs font-semibold text-brand-ink">{t("resTitle")}</p>
+            <div className="mt-2 grid gap-2">
+              {results.map(({ login: lg, r }) => (
+                <div key={lg} className="grid grid-cols-1 gap-2 sm:grid-cols-[auto_1fr_1fr_1fr] sm:items-center">
+                  <span className="font-mono text-xs text-brand-ink-dim">{lg}</span>
+                  {r.month.trades === 0 ? (
+                    <span className="text-xs text-brand-ink-dim sm:col-span-3">{t("resNone")}</span>
+                  ) : (
+                    ([
+                      [t("today"), r.day],
+                      [t("week"), r.week],
+                      [t("month"), r.month],
+                    ] as const).map(([label, c]) => (
+                      <div key={label} className="rounded-lg bg-brand-surface-2 px-3 py-1.5">
+                        <p className="text-[10px] uppercase text-brand-ink-dim">{label}</p>
+                        <p className={`font-mono text-sm font-bold ${c.profit >= 0 ? "text-brand-accent" : "text-red-300"}`}>{money(c)}</p>
+                        <p className="text-[10px] text-brand-ink-dim">{t("resLine", { n: c.trades, w: c.wins })}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {login ? (
           <SignalSettingsForm
             accounts={logins}
@@ -208,6 +239,17 @@ export default async function SignalsPage({ params, searchParams }: Props) {
               newsAfter: x.newsAfter,
               trail: x.trail,
               trailMode: x.trailMode,
+              maxRiskPct: Number(x.maxRiskPct),
+              currencyGuard: x.currencyGuard,
+              dailyLossPct: Number(x.dailyLossPct),
+              dailyGoalPct: Number(x.dailyGoalPct),
+              cbLosses: x.cbLosses,
+              cbMinutes: x.cbMinutes,
+              maxSpreadPct: x.maxSpreadPct,
+              weekendClose: x.weekendClose,
+              avoidRollover: x.avoidRollover,
+              maxHoldHours: x.maxHoldHours,
+              partialPct: x.partialPct,
               online: Boolean(x.lastSeenAt && x.lastSeenAt.getTime() > nowMs - 120_000),
             }))}
           />

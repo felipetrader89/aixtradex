@@ -2438,7 +2438,10 @@
       "step3": "On the chart, remove the old robot and drag the new one. Tick \"Allow live trading\" and confirm.",
       "step4": "Your settings stay the same: the robot loads everything from the portal by itself.",
       "footer": "This notice disappears by itself once your account shows the new version running (within 5 minutes).",
-      "downloadFirst": "Download the robot"
+      "downloadFirst": "Download the robot",
+      "deadline": "The old version stops working in {days} day(s), on {date}. Download {version} now to avoid losses or malfunction.",
+      "deadlineToday": "The old version stops working today. Download {version} now to avoid losses or malfunction.",
+      "why": "{version} brings all the new functions and filters of the system (entry engines, circuit breaker, pair hours, closing before the weekend and more)."
     },
     "bank": {
       "title": "Ai X Strategies",
@@ -2571,7 +2574,28 @@
       "newsHint": "Does not open a signal published close to high-impact news for the asset's currencies, nor when the news is about to come out. After the chosen time, new signals are accepted again.",
       "newsBefore": "Before the news",
       "newsAfter": "After the news",
-      "newsMedium": "Include medium-impact news"
+      "newsMedium": "Include medium-impact news",
+      "mode_partial3": "Partial at TP1 + rest up to TP3",
+      "modeHint_partial3": "one part takes profit at TP1; the rest follows the ladder up to TP3",
+      "mode_partial5": "Partial at TP1 + rest up to TP5",
+      "modeHint_partial5": "one part takes profit at TP1; the rest follows the ladder up to TP5",
+      "partialLabel": "How much to take at TP1:",
+      "protTitle": "More protections (recommended: keep on)",
+      "protHint": "Each one fixes a weak spot. They come on; you can adjust or turn them off.",
+      "off": "off",
+      "p_maxRiskPct": "Maximum open risk at the same time (sum of signals)",
+      "p_dailyLossPct": "Daily loss limit (hit: closes and stops until tomorrow)",
+      "p_dailyGoalPct": "Daily goal (hit: no new trades today)",
+      "p_cbLosses": "Circuit breaker: losing signals in a row",
+      "p_cbMinutes": "Circuit breaker: pause for",
+      "p_maxSpreadPct": "Maximum spread at entry (% of the stop distance)",
+      "p_maxHoldHours": "Close a signal open for more than",
+      "p_currencyGuard": "Same currency only once in the same direction (e.g. not buying EURUSD and GBPUSD together, which doubles the dollar)",
+      "p_weekendClose": "Close before the weekend (Friday 20:00 UTC) and don't open until Monday (crypto excluded)",
+      "p_avoidRollover": "Don't open at the daily rollover (21:00 to 23:00 UTC), when spreads widen",
+      "resTitle": "Real Connector result on this account",
+      "resNone": "No trade closed by the Connector on this account yet.",
+      "resLine": "{n} trades · {w} in profit"
     }
   },
   "Claim": {

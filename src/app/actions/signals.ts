@@ -37,6 +37,28 @@ export type SignalSettingsInput = {
   newsAfter: number;
   trail: boolean;
   trailMode: string;
+  maxRiskPct: number;
+  currencyGuard: boolean;
+  dailyLossPct: number;
+  dailyGoalPct: number;
+  cbLosses: number;
+  cbMinutes: number;
+  maxSpreadPct: number;
+  weekendClose: boolean;
+  avoidRollover: boolean;
+  maxHoldHours: number;
+  partialPct: number;
+};
+// listas das proteções extras (0 = desligado)
+const PROTECT = {
+  maxRiskPct: [0, 1, 2, 3, 5, 8, 10],
+  dailyLossPct: [0, 1, 2, 3, 5, 8, 10],
+  dailyGoalPct: [0, 1, 2, 3, 5, 8, 10],
+  cbLosses: [0, 2, 3, 4, 5],
+  cbMinutes: [30, 60, 120, 240, 1440],
+  maxSpreadPct: [0, 10, 15, 20, 30],
+  maxHoldHours: [0, 4, 8, 12, 24, 48],
+  partialPct: [25, 50, 75],
 };
 const NEWS_MIN = [15, 30, 60];
 const RISKS = [0, 0.25, 0.5, 1, 1.5, 2, 3];
@@ -56,7 +78,8 @@ export async function saveSignalSettingsAction(login: string, v: SignalSettingsI
     ![5, 10, 15, 30].includes(Number(v.maxDelayMin)) ||
     !NEWS_MIN.includes(Number(v.newsBefore)) ||
     !NEWS_MIN.includes(Number(v.newsAfter)) ||
-    !(TRAIL_MODES as readonly string[]).includes(v.trailMode)
+    !(TRAIL_MODES as readonly string[]).includes(v.trailMode) ||
+    (Object.keys(PROTECT) as (keyof typeof PROTECT)[]).some((k) => !PROTECT[k].includes(Number(v[k])))
   )
     return { ok: false, error: "invalid" };
   const values = {
@@ -76,6 +99,17 @@ export async function saveSignalSettingsAction(login: string, v: SignalSettingsI
     newsAfter: Number(v.newsAfter),
     trail: Boolean(v.trail),
     trailMode: v.trailMode,
+    maxRiskPct: String(Number(v.maxRiskPct)),
+    currencyGuard: Boolean(v.currencyGuard),
+    dailyLossPct: String(Number(v.dailyLossPct)),
+    dailyGoalPct: String(Number(v.dailyGoalPct)),
+    cbLosses: Number(v.cbLosses),
+    cbMinutes: Number(v.cbMinutes),
+    maxSpreadPct: Number(v.maxSpreadPct),
+    weekendClose: Boolean(v.weekendClose),
+    avoidRollover: Boolean(v.avoidRollover),
+    maxHoldHours: Number(v.maxHoldHours),
+    partialPct: Number(v.partialPct),
     updatedAt: new Date(),
   };
   await db().insert(schema.signalSettings).values(values).onConflictDoUpdate({ target: schema.signalSettings.login, set: values });
