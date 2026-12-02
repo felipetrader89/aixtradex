@@ -89,6 +89,11 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
               </li>
             ))}
           </ul>
+        ) : data !== undefined ? (
+          <div className="mt-4 flex min-h-[12rem] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-brand-hairline px-4 text-center">
+            <span className="live-dot" aria-hidden="true" />
+            <p className="text-sm text-brand-ink-dim">{labels.empty}</p>
+          </div>
         ) : (
           <div className="mt-4 grid gap-2" aria-hidden="true">
             {[0, 1, 2, 3].map((i) => (

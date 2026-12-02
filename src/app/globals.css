@@ -757,12 +757,19 @@ html.panel-scroll.near-bar {
 
 /* ---------- Home: efeitos e movimento (2026-12-02) ---------- */
 .hero-canvas {
-  opacity: 0.75;
+  opacity: 0.4;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%);
 }
-@media (max-width: 639px) {
-  .hero-canvas { opacity: 0.5; }
+/* computador: o texto fica à esquerda, então o movimento quase some ali e aparece forte à direita */
+@media (min-width: 1024px) {
+  .hero-canvas {
+    opacity: 0.85;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%), linear-gradient(to right, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.12) 42%, #000 62%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%), linear-gradient(to right, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.12) 42%, #000 62%);
+    mask-composite: intersect;
+  }
 }
 
 [data-reveal].reveal-armed {
