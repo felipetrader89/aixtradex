@@ -6,10 +6,11 @@ import { requireAdmin } from "@/lib/auth";
 import { logEvent } from "@/lib/config";
 import { currentRobotVersion, setRobotSunset } from "@/lib/robot-update";
 
-// Admin → Atualização do robô: prazo das versões antigas (dias a partir de hoje) e a trava depois do prazo.
+// Admin → Atualização do robô: prazo das versões antigas (horas a partir de agora: 24 h, 48 h, 72 h ou 7 dias no máximo)
+// e a trava depois do prazo (2026-12-02, Alesson).
 export async function setRobotSunsetAction(form: FormData) {
   const admin = await requireAdmin();
-  const days = String(form.get("days") ?? "");
+  const days = String(form.get("hours") ?? "");
   const enforce = form.get("enforce") === "on";
   const current = await currentRobotVersion();
   let msg: string;
@@ -18,13 +19,10 @@ export async function setRobotSunsetAction(form: FormData) {
     msg = "Prazo removido: o aviso continua, mas sem data e sem trava.";
   } else {
     const n = Number(days);
-    if (![1, 3, 5, 7, 10, 14, 30].includes(n)) redirect("/admin/robot-updates?msg=" + encodeURIComponent("Escolha um prazo da lista."));
-    // fim do dia (UTC) do último dia do prazo
-    const d = new Date();
-    d.setUTCDate(d.getUTCDate() + n);
-    d.setUTCHours(23, 59, 0, 0);
+    if (![24, 48, 72, 168].includes(n)) redirect("/admin/robot-updates?msg=" + encodeURIComponent("Escolha um prazo da lista."));
+    const d = new Date(Date.now() + n * 3600_000);
     await setRobotSunset({ deadline: d.toISOString(), enforce, version: current.version });
-    msg = `Prazo salvo: versões abaixo da ${current.version} ${enforce ? "deixam de funcionar" : "recebem o aviso"} em ${n} dia(s).`;
+    msg = `Prazo salvo: versões abaixo da ${current.version} ${enforce ? "deixam de funcionar" : "recebem o aviso"} em ${n === 168 ? "7 dias" : `${n} h`}.`;
   }
   await logEvent(admin.email, "robot.sunset", `${days} ${enforce ? "trava" : "sem trava"}`);
   revalidatePath("/admin", "layout");

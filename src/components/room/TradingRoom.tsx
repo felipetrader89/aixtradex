@@ -8,7 +8,7 @@ import type { RoomPair } from "@/lib/room";
 export type DeskState = "analyzing" | "goal" | "standby" | "closed" | "off" | "offline";
 
 const SHIRTS = ["#3b82f6", "#a855f7", "#f59e0b", "#ec4899", "#14b8a6", "#6366f1", "#ef4444", "#84cc16", "#06b6d4", "#f97316", "#8b5cf6", "#22c55e"];
-const shirtOf = (s: string) => SHIRTS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % SHIRTS.length];
+export const shirtOf = (s: string) => SHIRTS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % SHIRTS.length];
 
 export function deskState(p: RoomPair, online: boolean, dayStart: number, marketClosed = false): DeskState {
   if (!online) return "offline";
@@ -20,7 +20,7 @@ export function deskState(p: RoomPair, online: boolean, dayStart: number, market
 }
 
 // Analista sentado na mesa, de lado, olhando o monitor. viewBox 0 0 200 120.
-function DeskScene({ state, shirt }: { state: DeskState; shirt: string }) {
+export function DeskScene({ state, shirt }: { state: DeskState; shirt: string }) {
   const working = state === "analyzing";
   const screen = state === "offline" || state === "off" || state === "closed" ? "#0b1929" : state === "goal" ? "#0e6b52" : "#0f2a3d";
   const candles = [

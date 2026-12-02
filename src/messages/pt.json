@@ -2016,7 +2016,11 @@
         "day": "{count, plural, one {1 operação} other {# operações}} em 24 h · {wins} no lucro",
         "older": "{count, plural, one {1 período anterior} other {# períodos anteriores}}"
       },
-      "idleCount": "{count, plural, one {# par} other {# pares}}"
+      "idleCount": "{count, plural, one {# par} other {# pares}}",
+      "tabAll": "Todas as estratégias",
+      "tabStrategy": "Estratégia {n}",
+      "tabNews": "Notícias",
+      "tabsLabel": "Escolha a sala"
     },
     "insights": {
       "goalBar": {
@@ -2659,7 +2663,11 @@
       "month": "30 dias",
       "trades30": "operações (30 dias)",
       "winRate": "acerto",
-      "openNow": "abertas agora"
+      "openNow": "abertas agora",
+      "signalsKind": "Sala de sinais",
+      "signalsHint": "Operações que o Ai X Connector executou nesta conta a partir dos sinais da sala.",
+      "resultOf": "Resultado · {name}",
+      "noteCum": "Resultado acumulado das operações fechadas no período."
     },
     "feed": {
       "news": "Notícias de impacto",
@@ -2713,6 +2721,28 @@
       "err_phone": "Telefone inválido: use o código do país, ex. +55 11 91234-5678.",
       "err_denied": "Não foi possível salvar. Entre de novo.",
       "emailNote": "O email é o seu login. Pra trocar, fale com o suporte."
+    },
+    "roomSig": {
+      "wall": "Telão da Sala de Sinais",
+      "title": "Ai X Signals ao vivo",
+      "intro": "Cada sinal em andamento tem um analista na mesa. Os alvos acendem conforme o preço chega.",
+      "open": "Abrir a sala completa",
+      "today": "Hoje",
+      "week": "Semana",
+      "month": "Mês",
+      "boardLine": "{n} encerrados · {w} no lucro",
+      "buy": "COMPRA",
+      "sell": "VENDA",
+      "waiting": "aguardando",
+      "entry": "Entrada",
+      "empty": "Nenhum sinal em andamento agora. O motor analisa os ativos a cada 15 minutos.",
+      "closedTitle": "Últimos sinais encerrados",
+      "me_fimathe": "Fimathe",
+      "me_open": "Abertura",
+      "me_sweep": "Varredura",
+      "me_impulse": "Impulso",
+      "me_turtle": "Tartaruga",
+      "me_manual": "Manual"
     }
   },
   "Claim": {

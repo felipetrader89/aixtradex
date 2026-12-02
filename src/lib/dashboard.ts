@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { brokerToday, dailyResultsFor } from "@/lib/consistency";
 import { getPlan } from "@/lib/plan";
@@ -153,16 +153,24 @@ export type SlotSummary = {
   open: number;
 };
 
+export const SIGNALS_SLOT = 100; // "estratégia" Ai X Signals (operações do Connector)
+export type CurveMap = Record<string, Record<PeriodKey, BalancePoint[]>>; // "all" = saldo da conta; "s0".."s9", "s100" = resultado acumulado
+
 export async function dashboardExtra(product: string, login: string, stats: AccountStats | undefined) {
-  const curves: Record<PeriodKey, BalancePoint[]> = { "24h": [], "7d": [], "30d": [], "90d": [], "365d": [] };
   const now = Date.now();
-  const [daily, last24, trades30, open, cfg] = await Promise.all([
+  const gmt = Number(stats?.brokerGmt ?? 0);
+  const dayOf = (ms: number) => Math.floor((ms / 1000 + gmt) / 86400);
+  const [daily, last24, bySlot, trades30, open, cfg, conn, sigCfg] = await Promise.all([
     dailyResultsFor(product, [login]),
     db()
-      .select({ net: schema.robotTrades.net, closeAt: schema.robotTrades.closeAt })
+      .select({ net: schema.robotTrades.net, closeAt: schema.robotTrades.closeAt, slot: schema.robotTrades.slot })
       .from(schema.robotTrades)
       .where(and(eq(schema.robotTrades.product, product), eq(schema.robotTrades.login, login), gte(schema.robotTrades.closeAt, new Date(now - 86_400_000))))
       .orderBy(asc(schema.robotTrades.closeAt)),
+    db().execute<{ slot: number; d: number; net: number }>(sql`
+      select coalesce(slot, 0)::int slot, floor((extract(epoch from close_at) + ${gmt}) / 86400)::int d, sum(net)::float8 net
+      from robot_trades where product = ${product} and login = ${login} and close_at > now() - interval '366 days'
+      group by 1, 2`),
     db()
       .select({ net: schema.robotTrades.net, closeAt: schema.robotTrades.closeAt, slot: schema.robotTrades.slot })
       .from(schema.robotTrades)
@@ -172,22 +180,29 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
       .from(schema.openPositions)
       .where(and(eq(schema.openPositions.product, product), eq(schema.openPositions.login, login), gte(schema.openPositions.updatedAt, new Date(now - 3 * 60_000)))),
     getRobotConfig(product, login),
+    db()
+      .select({ profit: schema.connectorTrades.profit, closeAt: schema.connectorTrades.closeAt })
+      .from(schema.connectorTrades)
+      .where(and(eq(schema.connectorTrades.login, login), gte(schema.connectorTrades.closeAt, new Date(now - 366 * 86_400_000))))
+      .orderBy(asc(schema.connectorTrades.closeAt)),
+    db().select({ active: schema.signalSettings.active }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login)),
   ]);
+  const periods: [PeriodKey, number][] = [["7d", 7], ["30d", 30], ["90d", 90], ["365d", 365]];
+  const today = stats ? brokerToday(stats.brokerGmt) : dayOf(now);
+  const curves: CurveMap = {};
+  // conta toda: saldo
+  const all: Record<PeriodKey, BalancePoint[]> = { "24h": [], "7d": [], "30d": [], "90d": [], "365d": [] };
   if (stats) {
     const bal = Number(stats.balance);
-    // 24 h: do saldo de agora pra trás, operação por operação
-    const sum24 = last24.reduce((a, x) => a + Number(x.net), 0);
-    let b = bal - sum24;
-    curves["24h"].push({ t: now - 86_400_000, balance: b });
+    let b = bal - last24.reduce((a, x) => a + Number(x.net), 0);
+    all["24h"].push({ t: now - 86_400_000, balance: b });
     for (const x of last24) {
       b += Number(x.net);
-      curves["24h"].push({ t: x.closeAt.getTime(), balance: b });
+      all["24h"].push({ t: x.closeAt.getTime(), balance: b });
     }
-    curves["24h"].push({ t: now, balance: bal });
-    // dias: fim de cada dia (horário da corretora)
-    const today = brokerToday(stats.brokerGmt);
+    all["24h"].push({ t: now, balance: bal });
     const byDay = new Map((daily.get(login) ?? []).map((d) => [d.d, d.net]));
-    for (const [key, n] of [["7d", 7], ["30d", 30], ["90d", 90], ["365d", 365]] as const) {
+    for (const [key, n] of periods) {
       let v = bal;
       const pts: BalancePoint[] = [];
       for (let d = today; d > today - n; d--) {
@@ -195,10 +210,31 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
         v -= byDay.get(d) ?? 0;
       }
       pts.unshift({ t: (today - n) * 86_400_000, balance: v });
-      curves[key] = pts;
+      all[key] = pts;
     }
   }
-  // estratégias da conta
+  curves.all = all;
+  // estratégia: resultado acumulado a partir de 0 no começo do período
+  const cumulative = (dayNet: Map<number, number>, trades24: { t: number; net: number }[]) => {
+    const out: Record<PeriodKey, BalancePoint[]> = { "24h": [], "7d": [], "30d": [], "90d": [], "365d": [] };
+    let c = 0;
+    out["24h"].push({ t: now - 86_400_000, balance: 0 });
+    for (const x of trades24) {
+      c += x.net;
+      out["24h"].push({ t: x.t, balance: c });
+    }
+    out["24h"].push({ t: now, balance: c });
+    for (const [key, n] of periods) {
+      let v = 0;
+      const pts: BalancePoint[] = [{ t: (today - n) * 86_400_000, balance: 0 }];
+      for (let d = today - n + 1; d <= today; d++) {
+        v += dayNet.get(d) ?? 0;
+        pts.push({ t: d * 86_400_000, balance: v });
+      }
+      out[key] = pts;
+    }
+    return out;
+  };
   const dayStart = now - 86_400_000;
   const weekStart = now - 7 * 86_400_000;
   const slotDefs: { slot: number; name: string; symbols: string[] }[] = [{ slot: 0, name: "", symbols: cfg.symbols ?? [] }];
@@ -206,10 +242,14 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     const sl = cfg.slots?.[k];
     if (sl?.symbols?.length) slotDefs.push({ slot: i + 1, name: sl.name ?? "", symbols: sl.symbols });
   }
-  if (trades30.some((x) => x.slot === 9)) slotDefs.push({ slot: 9, name: "", symbols: [] });
+  if (trades30.some((x) => x.slot === 9) || bySlot.some((r) => r.slot === 9)) slotDefs.push({ slot: 9, name: "", symbols: [] });
   const slots: SlotSummary[] = slotDefs.map((d) => {
     const mine = trades30.filter((x) => (x.slot ?? 0) === d.slot);
     const sum = (since: number) => mine.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.net), 0);
+    curves[`s${d.slot}`] = cumulative(
+      new Map(bySlot.filter((r) => r.slot === d.slot).map((r) => [r.d, Number(r.net)])),
+      last24.filter((x) => (x.slot ?? 0) === d.slot).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.net) }))
+    );
     return {
       ...d,
       today: sum(dayStart),
@@ -220,5 +260,24 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
       open: open.filter((o) => (o.slot ?? 0) === d.slot).length,
     };
   });
+  // Ai X Signals (Connector) como estratégia da conta
+  if (conn.length || sigCfg[0]?.active) {
+    const dn = new Map<number, number>();
+    for (const x of conn) dn.set(dayOf(x.closeAt.getTime()), (dn.get(dayOf(x.closeAt.getTime())) ?? 0) + Number(x.profit));
+    curves[`s${SIGNALS_SLOT}`] = cumulative(dn, conn.filter((x) => x.closeAt.getTime() >= dayStart).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.profit) })));
+    const m30 = conn.filter((x) => x.closeAt.getTime() >= now - 30 * 86_400_000);
+    const sum = (since: number) => m30.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.profit), 0);
+    slots.push({
+      slot: SIGNALS_SLOT,
+      name: "Ai X Signals",
+      symbols: [],
+      today: sum(dayStart),
+      week: sum(weekStart),
+      month: sum(0),
+      trades: m30.length,
+      winRate: m30.length ? m30.filter((x) => Number(x.profit) > 0).length / m30.length : 0,
+      open: -1, // o Connector não informa as abertas por aqui
+    });
+  }
   return { curves, slots };
 }

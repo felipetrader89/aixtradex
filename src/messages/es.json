@@ -2016,7 +2016,11 @@
         "day": "{count, plural, one {1 operación} other {# operaciones}} en 24 h · {wins} en ganancia",
         "older": "{count, plural, one {1 período anterior} other {# períodos anteriores}}"
       },
-      "idleCount": "{count, plural, one {# par} other {# pares}}"
+      "idleCount": "{count, plural, one {# par} other {# pares}}",
+      "tabAll": "Todas las estrategias",
+      "tabStrategy": "Estrategia {n}",
+      "tabNews": "Noticias",
+      "tabsLabel": "Elige la sala"
     },
     "insights": {
       "goalBar": {
@@ -2659,7 +2663,11 @@
       "month": "30 días",
       "trades30": "operaciones (30 días)",
       "winRate": "acierto",
-      "openNow": "abiertas ahora"
+      "openNow": "abiertas ahora",
+      "signalsKind": "Sala de señales",
+      "signalsHint": "Operaciones que el Ai X Connector ejecutó en esta cuenta a partir de las señales de la sala.",
+      "resultOf": "Resultado · {name}",
+      "noteCum": "Resultado acumulado de las operaciones cerradas en el período."
     },
     "feed": {
       "news": "Noticias de impacto",
@@ -2713,6 +2721,28 @@
       "err_phone": "Teléfono inválido: usa el código del país, ej. +34 612 345 678.",
       "err_denied": "No se pudo guardar. Entra de nuevo.",
       "emailNote": "El email es tu acceso. Para cambiarlo, habla con soporte."
+    },
+    "roomSig": {
+      "wall": "Pantalla de la Sala de Señales",
+      "title": "Ai X Signals en vivo",
+      "intro": "Cada señal en curso tiene un analista en la mesa. Los objetivos se encienden cuando el precio llega.",
+      "open": "Abrir la sala completa",
+      "today": "Hoy",
+      "week": "Semana",
+      "month": "Mes",
+      "boardLine": "{n} cerradas · {w} en ganancia",
+      "buy": "COMPRA",
+      "sell": "VENTA",
+      "waiting": "esperando",
+      "entry": "Entrada",
+      "empty": "Ninguna señal en curso ahora. El motor analiza los activos cada 15 minutos.",
+      "closedTitle": "Últimas señales cerradas",
+      "me_fimathe": "Fimathe",
+      "me_open": "Apertura",
+      "me_sweep": "Barrido",
+      "me_impulse": "Impulso",
+      "me_turtle": "Tortuga",
+      "me_manual": "Manual"
     }
   },
   "Claim": {

@@ -21,6 +21,7 @@ import {
 import { CandleChart, type Level } from "@/components/account/tools/CandleChart";
 import { NewsText } from "@/components/account/tools/NewsFeed";
 import { PriceAlerts } from "@/components/account/tools/PriceAlerts";
+import { ToBody } from "@/components/ui/ToBody";
 import type { PriceAlertView } from "@/lib/price-alerts";
 
 export type RobotOnAsset = {
@@ -294,7 +295,62 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
       </div>
     </div>
 
-        {/* gráfico de ponta a ponta (tela cheia no botão) */}
+        {/* gráfico de ponta a ponta (tela cheia no botão). Tela cheia vai direto pro <body> (ToBody): dentro do painel, a animação
+            de entrada prende o "fixed" no bloco e a tela cheia não abria (computador) ou ficava preta (celular). */}
+        {full ? (
+          <>
+            <div className={`${card} text-center text-xs text-brand-ink-dim`}>{t("fullScreen")}…</div>
+            <ToBody>
+        <section className={full ? "fixed inset-0 z-[80] overflow-auto bg-brand-bg p-3 sm:p-6" : `${card} !p-3 sm:!p-5`}>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-accent">
+                {t("chart")}
+                {full && <span className="font-display text-base normal-case tracking-normal text-chrome">{assetName(a.symbol, locale)} · {fmt.format(a.price)}</span>}
+                {!!r?.positions.length && <span className="rounded-full bg-sky-400/15 px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-sky-300">{t("ordersOnChart", { n: r.positions.length })}</span>}
+              </h3>
+              <div className="flex items-center gap-2">
+              <div role="tablist" className="flex gap-1 rounded-full border border-brand-hairline p-1">
+                {TFS.map((x) => (
+                  <button
+                    key={x}
+                    type="button"
+                    role="tab"
+                    aria-selected={tf === x}
+                    onClick={() => setTf(x)}
+                    className={`rounded-full px-3 py-1 font-mono text-xs font-bold ${tf === x ? "bg-brand-accent text-brand-bg" : "text-brand-ink-dim hover:text-brand-ink"}`}
+                  >
+                    {x}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setFull((v) => !v)}
+                className="flex items-center gap-1.5 rounded-full border border-brand-accent/50 px-3 py-1.5 text-xs font-bold text-brand-accent hover:bg-brand-accent/10"
+                aria-label={full ? t("exitFull") : t("fullScreen")}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-3.5 w-3.5" aria-hidden>
+                  {full ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}
+                </svg>
+                <span className="hidden sm:inline">{full ? t("exitFull") : t("fullScreen")}</span>
+              </button>
+              </div>
+            </div>
+            <CandleChart
+              key={`${a.symbol}-${tf}-${full ? "f" : "n"}`}
+              bars={a.bars[tf]}
+              digits={a.digits}
+              price={a.price}
+              levels={levels}
+              emaLabel={t("ema20")}
+              ohlcLabels={[t("o"), t("h"), t("l"), t("c")]}
+              height={full ? fullH : undefined}
+            />
+            <p className="mt-2 text-[11px] text-brand-ink-dim">{t("chartNote", { n: a.bars[tf].length, tf })}</p>
+          </section>
+            </ToBody>
+          </>
+        ) : (
         <section className={full ? "fixed inset-0 z-[80] overflow-auto bg-brand-bg p-3 sm:p-6" : `${card} !p-3 sm:!p-5`}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-accent">
@@ -342,6 +398,7 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
           />
           <p className="mt-2 text-[11px] text-brand-ink-dim">{t("chartNote", { n: a.bars[tf].length, tf })}</p>
         </section>
+        )}
 
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {/* painel técnico */}

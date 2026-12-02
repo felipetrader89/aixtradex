@@ -2016,7 +2016,11 @@
         "day": "{count, plural, one {1 trade} other {# trades}} in 24 h · {wins} in profit",
         "older": "{count, plural, one {1 earlier period} other {# earlier periods}}"
       },
-      "idleCount": "{count, plural, one {# pair} other {# pairs}}"
+      "idleCount": "{count, plural, one {# pair} other {# pairs}}",
+      "tabAll": "All strategies",
+      "tabStrategy": "Strategy {n}",
+      "tabNews": "News",
+      "tabsLabel": "Choose the room"
     },
     "insights": {
       "goalBar": {
@@ -2659,7 +2663,11 @@
       "month": "30 days",
       "trades30": "trades (30 days)",
       "winRate": "win rate",
-      "openNow": "open now"
+      "openNow": "open now",
+      "signalsKind": "Signal room",
+      "signalsHint": "Trades the Ai X Connector executed on this account from the room signals.",
+      "resultOf": "Result · {name}",
+      "noteCum": "Accumulated result of trades closed in the period."
     },
     "feed": {
       "news": "High-impact news",
@@ -2713,6 +2721,28 @@
       "err_phone": "Invalid phone: use the country code, e.g. +1 555 123 4567.",
       "err_denied": "Could not save. Please sign in again.",
       "emailNote": "Your email is your login. To change it, contact support."
+    },
+    "roomSig": {
+      "wall": "Signal Room wall",
+      "title": "Ai X Signals live",
+      "intro": "Every running signal has an analyst at the desk. Targets light up as price reaches them.",
+      "open": "Open the full room",
+      "today": "Today",
+      "week": "Week",
+      "month": "Month",
+      "boardLine": "{n} closed · {w} in profit",
+      "buy": "BUY",
+      "sell": "SELL",
+      "waiting": "waiting",
+      "entry": "Entry",
+      "empty": "No signal running right now. The engine scans the assets every 15 minutes.",
+      "closedTitle": "Latest closed signals",
+      "me_fimathe": "Fimathe",
+      "me_open": "Open",
+      "me_sweep": "Sweep",
+      "me_impulse": "Momentum",
+      "me_turtle": "Turtle",
+      "me_manual": "Manual"
     }
   },
   "Claim": {

@@ -890,3 +890,53 @@ html.panel-scroll.near-bar {
 .feed-box:hover .feed-track { animation-play-state: paused; }
 @keyframes feed-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @media (prefers-reduced-motion: reduce) { .feed-track { animation: none; } .feed-viewport { overflow-y: auto; } }
+
+/* Sala de Operações como ambiente (2026-12-02): chão em grade com perspectiva, faixa de luz no teto e brilho */
+.room-stage {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(51, 214, 160, 0.18);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(51, 214, 160, 0.16), transparent 55%),
+    linear-gradient(180deg, #0a1726 0%, #07111d 100%);
+  overflow: hidden;
+}
+.room-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 6% auto 6%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(51, 214, 160, 0.9), transparent);
+  box-shadow: 0 0 24px 4px rgba(51, 214, 160, 0.35);
+  z-index: -1;
+}
+.room-stage::after {
+  content: "";
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -2px;
+  height: 46%;
+  background-image:
+    linear-gradient(rgba(51, 214, 160, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(51, 214, 160, 0.12) 1px, transparent 1px);
+  background-size: 44px 44px;
+  transform: perspective(420px) rotateX(58deg);
+  transform-origin: bottom;
+  -webkit-mask-image: linear-gradient(to top, #000, transparent);
+  mask-image: linear-gradient(to top, #000, transparent);
+  animation: floor-move 6s linear infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+.room-stage-sig { border-color: rgba(56, 189, 248, 0.25); background: radial-gradient(ellipse at 50% -10%, rgba(56, 189, 248, 0.16), transparent 55%), linear-gradient(180deg, #0a1726 0%, #07111d 100%); }
+.room-stage-sig::before { background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.9), transparent); box-shadow: 0 0 24px 4px rgba(56, 189, 248, 0.35); }
+@keyframes floor-move { to { background-position: 0 44px; } }
+.room-wall {
+  background:
+    repeating-linear-gradient(0deg, rgba(56, 189, 248, 0.04) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #0c1f33, #08131f);
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.12), inset 0 0 30px rgba(56, 189, 248, 0.06);
+}
+@media (prefers-reduced-motion: reduce) { .room-stage::after { animation: none; } }

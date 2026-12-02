@@ -1,7 +1,7 @@
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type { AccountSummary, BalancePoint, PeriodKey, SlotSummary } from "@/lib/dashboard";
-import { BalancePeriods, StrategyTabs } from "@/components/portal/DashboardPanels";
+import type { AccountSummary, CurveMap, SlotSummary } from "@/lib/dashboard";
+import { AccountPanels } from "@/components/portal/DashboardPanels";
 import type { AccountStats } from "@/lib/db/schema";
 import type { AccountLiveState } from "@/lib/account-stats";
 import { symbolLabel } from "@/lib/robot-options";
@@ -35,7 +35,7 @@ export function DashboardHero({
   lastResult: number | null;
   roomHref: string;
   remote: RemoteState;
-  extra: { curves: Record<PeriodKey, BalancePoint[]>; slots: SlotSummary[] };
+  extra: { curves: CurveMap; slots: SlotSummary[] };
 }) {
   const t = useTranslations("Portal.insights");
   const locale = useLocale();
@@ -62,8 +62,11 @@ export function DashboardHero({
   return (
     <div className="flex flex-col gap-4">
       <Card className="glow-border overflow-hidden !p-0">
-        <div className="grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-4 p-5 sm:p-6">
+        <AccountPanels
+          slots={extra.slots}
+          curves={extra.curves}
+          currency={cur}
+          header={
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-brand-ink-dim">
                 {t("hero.account")} <span className="font-mono font-semibold text-brand-ink">{login}</span>
@@ -71,36 +74,37 @@ export function DashboardHero({
               </p>
               <StateBadge state={state} />
             </div>
-            <StrategyTabs slots={extra.slots} currency={cur}>
+          }
+          whole={
             <div className="flex flex-col gap-4">
-            <div>
-              <p className="text-[11px] uppercase tracking-wide text-brand-ink-dim">{t("hero.balance")}</p>
-              <p className="font-display text-4xl font-extrabold text-chrome sm:text-5xl">{stats ? money(Number(stats.balance)) : "-"}</p>
-              {stats && (
-                <p className="mt-1 text-xs text-brand-ink-dim">
-                  {t("hero.equity")} <span className="font-mono text-brand-ink">{money(Number(stats.equity))}</span> · {t("hero.floating")}{" "}
-                  <span className={`font-mono ${tone(Number(stats.floating))}`}>{money(Number(stats.floating), true)}</span>
-                </p>
-              )}
-            </div>
-            <div className="rounded-xl bg-brand-surface-2/70 p-3.5">
-              <div className="mb-2 flex items-baseline justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{t("hero.today")}</p>
-                <p className={`font-mono text-xl font-extrabold ${tone(today)}`}>{stats ? money(today, true) : "-"}</p>
+              <div>
+                <p className="text-[11px] uppercase tracking-wide text-brand-ink-dim">{t("hero.balance")}</p>
+                <p className="font-display text-4xl font-extrabold text-chrome sm:text-5xl">{stats ? money(Number(stats.balance)) : "-"}</p>
+                {stats && (
+                  <p className="mt-1 text-xs text-brand-ink-dim">
+                    {t("hero.equity")} <span className="font-mono text-brand-ink">{money(Number(stats.equity))}</span> · {t("hero.floating")}{" "}
+                    <span className={`font-mono ${tone(Number(stats.floating))}`}>{money(Number(stats.floating), true)}</span>
+                  </p>
+                )}
               </div>
-              {summary.goal ? <GoalBar goal={summary.goal} /> : <p className="text-xs text-brand-ink-dim">{t("hero.noData")}</p>}
+              <div className="rounded-xl bg-brand-surface-2/70 p-3.5">
+                <div className="mb-2 flex items-baseline justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{t("hero.today")}</p>
+                  <p className={`font-mono text-xl font-extrabold ${tone(today)}`}>{stats ? money(today, true) : "-"}</p>
+                </div>
+                {summary.goal ? <GoalBar goal={summary.goal} /> : <p className="text-xs text-brand-ink-dim">{t("hero.noData")}</p>}
+              </div>
             </div>
-            </div>
-            </StrategyTabs>
-            <RobotControls login={login} state={remote} openOrders={stats?.openOrders ?? 0} />
-            <NextLink href={roomHref} className="self-start text-sm font-semibold text-brand-accent hover:underline">
-              {t("hero.room")} →
-            </NextLink>
-          </div>
-          <div className="border-t border-brand-hairline bg-brand-surface-2/30 p-5 sm:p-6 lg:border-l lg:border-t-0">
-            <BalancePeriods curves={extra.curves} currency={cur} />
-          </div>
-        </div>
+          }
+          footer={
+            <>
+              <RobotControls login={login} state={remote} openOrders={stats?.openOrders ?? 0} />
+              <NextLink href={roomHref} className="self-start text-sm font-semibold text-brand-accent hover:underline">
+                {t("hero.room")} →
+              </NextLink>
+            </>
+          }
+        />
       </Card>
 
       <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">

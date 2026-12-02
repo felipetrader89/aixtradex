@@ -13,13 +13,15 @@ import { forexClosed, serverNow } from "@/lib/market-hours";
 import { closedSince, dashboardExtra, dayGoal, liveData } from "@/lib/dashboard";
 import { RUNNING, listSignals, periodStarts, signalReport } from "@/lib/signals";
 import { RoomCommand } from "@/components/room/RoomCommand";
+import { SignalsRoom } from "@/components/room/SignalsRoom";
+import { SIGNALS_SLOT } from "@/lib/dashboard";
 import { remoteState } from "@/lib/remote";
 import { RobotControls } from "@/components/portal/RobotControls";
 import { GoalBar, LivePositionCard } from "@/components/portal/insights";
 import { RoomJournal } from "@/components/room/RoomJournal";
 import { reviewEvery, reviewsFor } from "@/lib/trade-review";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ sala?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -28,8 +30,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Sala de Operações da conta escolhida no topo do painel.
-export default async function RoomPage({ params }: Props) {
+export default async function RoomPage({ params, searchParams }: Props) {
   const { locale } = await params;
+  const { sala = "all" } = await searchParams;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.room");
@@ -65,6 +68,19 @@ export default async function RoomPage({ params }: Props) {
     listSignals(40),
     signalReport(periodStarts().day),
   ]);
+  // 2026-12-02: sala por estratégia (só os pares dela) ou a Sala de Sinais (Ai X Signals)
+  const per = periodStarts();
+  const sigRoom = sala === "sig";
+  const [sigWeek, sigMonth] = sigRoom ? await Promise.all([signalReport(per.week), signalReport(per.month)]) : [null, null];
+  const strategySlots = extra.slots.filter((x) => x.slot !== SIGNALS_SLOT);
+  const slotSel = strategySlots.find((x) => `s${x.slot}` === sala);
+  const roomPairsShown = slotSel ? pairs.filter((p) => slotSel.symbols.includes(p.symbol)).map((p) => ({ ...p, active: true })) : pairs;
+  const slotName = (x: (typeof strategySlots)[number]) => (x.slot === 9 ? t("tabNews") : x.name || t("tabStrategy", { n: x.slot + 1 }));
+  const tabs = [
+    { key: "all", label: t("tabAll"), icon: "🏢" },
+    ...strategySlots.filter((x) => x.slot !== 9).map((x) => ({ key: `s${x.slot}`, label: slotName(x), icon: "🤖" })),
+    { key: "sig", label: "Ai X Signals", icon: "📡" },
+  ];
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const cur = s?.currency ?? null;
   const money = (v: string | number | undefined, signed = true) => {
@@ -96,7 +112,7 @@ export default async function RoomPage({ params }: Props) {
         </div>
       )}
       <RoomCommand
-        slots={extra.slots}
+        slots={strategySlots}
         signals={sigList.filter((x) => RUNNING.includes(x.status)).map((x) => ({ id: x.id, symbol: x.symbol, side: x.side, status: x.status, method: x.method, entry: String(x.entry), digits: x.digits }))}
         dayPips={{ net: sigDay.net, closed: sigDay.closed, wins: sigDay.wins }}
         currency={cur}
@@ -127,7 +143,56 @@ export default async function RoomPage({ params }: Props) {
           ))}
         </div>
       )}
-      <TradingRoom pairs={pairs} online={row.state === "running"} dayStart={Number(s?.balanceDayStart ?? 0)} currency={cur} marketClosed={forexClosed()} />
+      {/* escolha da sala: todas, cada estratégia ou a Sala de Sinais */}
+      <nav className="mb-4 flex gap-2 overflow-x-auto pb-1" aria-label={t("tabsLabel")}>
+        {tabs.map((x) => (
+          <NextLink
+            key={x.key}
+            href={`/${locale}/account/room${x.key === "all" ? "" : `?sala=${x.key}`}`}
+            scroll={false}
+            className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition ${
+              sala === x.key || (x.key === "all" && !tabs.some((y) => y.key === sala))
+                ? x.key === "sig"
+                  ? "border-sky-400 bg-sky-400/15 text-brand-ink shadow-[0_0_20px_rgba(56,189,248,0.2)]"
+                  : "border-brand-accent bg-brand-accent/15 text-brand-ink shadow-[0_0_20px_rgba(51,214,160,0.2)]"
+                : "border-brand-hairline bg-brand-surface text-brand-ink-dim hover:text-brand-ink"
+            }`}
+          >
+            <span aria-hidden>{x.icon}</span>
+            <span className="max-w-[12rem] truncate">{x.label}</span>
+          </NextLink>
+        ))}
+      </nav>
+      <div className={`room-stage ${sigRoom ? "room-stage-sig" : ""} rounded-3xl p-3 sm:p-5`}>
+        {sigRoom ? (
+          <SignalsRoom
+            running={sigList
+              .filter((x) => RUNNING.includes(x.status))
+              .map((x) => ({
+                id: x.id,
+                symbol: x.symbol,
+                side: x.side,
+                status: x.status,
+                method: x.method,
+                entry: String(x.entry),
+                sl: String(x.sl),
+                tps: [x.tp1, x.tp2, x.tp3, x.tp4, x.tp5].map((v) => Number(v ?? 0)).filter((v) => v > 0),
+                digits: x.digits,
+                createdAt: x.createdAt.toISOString(),
+              }))}
+            day={{ net: sigDay.net, closed: sigDay.closed, wins: sigDay.wins }}
+            week={{ net: sigWeek!.net, closed: sigWeek!.closed, wins: sigWeek!.wins }}
+            month={{ net: sigMonth!.net, closed: sigMonth!.closed, wins: sigMonth!.wins }}
+            closed={sigList
+              .filter((x) => x.resultPips != null && x.status !== "cancelled")
+              .slice(0, 8)
+              .map((x) => ({ id: x.id, symbol: x.symbol, side: x.side, status: x.status, pips: Number(x.resultPips) }))}
+            signalsHref={`/${locale}/account/signals`}
+          />
+        ) : (
+          <TradingRoom pairs={roomPairsShown} online={row.state === "running"} dayStart={Number(s?.balanceDayStart ?? 0)} currency={cur} marketClosed={forexClosed()} />
+        )}
+      </div>
       <RoomJournal closed={closed} reviews={reviews} every={every} currency={cur} />
     </>
   );

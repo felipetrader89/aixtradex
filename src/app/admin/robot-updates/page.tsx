@@ -94,13 +94,12 @@ export default async function AdminRobotUpdates({ searchParams }: Props) {
         </p>
         <form action={setRobotSunsetAction} className="mt-3 flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs text-brand-ink-dim">
-            Prazo a partir de hoje
-            <select name="days" defaultValue={daysLeft && daysLeft > 0 ? String([1, 3, 5, 7, 10, 14, 30].find((d) => d >= daysLeft) ?? 7) : "7"} className={adminInput}>
-              {[1, 3, 5, 7, 10, 14, 30].map((d) => (
-                <option key={d} value={d}>
-                  {d} dia(s)
-                </option>
-              ))}
+            Prazo a partir de agora
+            <select name="hours" defaultValue="48" className={adminInput}>
+              <option value="24">24 horas</option>
+              <option value="48">48 horas</option>
+              <option value="72">72 horas</option>
+              <option value="168">7 dias (máximo)</option>
               <option value="off">Sem prazo</option>
             </select>
           </label>
