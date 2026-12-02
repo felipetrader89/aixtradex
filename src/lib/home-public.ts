@@ -63,7 +63,7 @@ export async function homePublic(): Promise<HomePublic> {
       .select({
         c: schema.users.country,
         phone: schema.users.phone,
-        seen: sql<string | null>`(select v.country from ${schema.siteVisitors} v where v.user_id = ${schema.users.id} and v.country is not null order by v.last_seen desc limit 1)`,
+        seen: sql<string | null>`(select v.country from ${schema.siteVisitors} v where v.user_id = "users"."id" and v.country is not null order by v.last_seen desc limit 1)`,
       })
       .from(schema.users)
       .where(sql`exists (select 1 from ${schema.licenses} l where l.user_id = ${schema.users.id})`),
