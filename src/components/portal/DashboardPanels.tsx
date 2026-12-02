@@ -50,11 +50,13 @@ export function AccountPanels({
     <div className="grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-4 p-5 sm:p-6">
         {header}
+        {/* 2026-12-02: grade de quadrados (ícone + nome), igual ao menu em grade - nada fica escondido no celular */}
         {slots.length > 0 && (
-          <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5" role="tablist">
+          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 xl:grid-cols-6" role="tablist">
             {[-1, ...slots.map((s) => s.slot)].map((k) => {
               const s = slots.find((x) => x.slot === k);
               const on = tab === k;
+              const icon = k === -1 ? "🏦" : k === SIGNALS ? "📡" : k === 9 ? "📰" : "🤖";
               return (
                 <button
                   key={k}
@@ -62,17 +64,19 @@ export function AccountPanels({
                   role="tab"
                   aria-selected={on}
                   onClick={() => setTab(k)}
-                  className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`relative flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center transition ${
                     on
                       ? k === SIGNALS
-                        ? "border-sky-400 bg-sky-400/15 text-brand-ink"
-                        : "border-brand-accent bg-brand-accent/15 text-brand-ink"
-                      : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"
+                        ? "border-sky-400 bg-sky-400/15 text-brand-ink shadow-[0_0_16px_rgba(56,189,248,0.25)]"
+                        : "border-brand-accent bg-brand-accent/15 text-brand-ink shadow-[0_0_16px_rgba(51,214,160,0.25)]"
+                      : "border-brand-hairline bg-brand-bg/40 text-brand-ink-dim hover:text-brand-ink"
                   }`}
                 >
-                  {k === SIGNALS && <span aria-hidden>📡 </span>}
-                  <span className="inline-block max-w-[11rem] truncate align-middle">{k === -1 ? t("wholeAccount") : nameOf(s!)}</span>
-                  {s && s.open > 0 && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-brand-accent align-middle" />}
+                  <span className="text-lg leading-none" aria-hidden>
+                    {icon}
+                  </span>
+                  <span className="line-clamp-2 break-words text-[11px] font-semibold leading-tight">{k === -1 ? t("wholeAccount") : nameOf(s!)}</span>
+                  {s && s.open > 0 && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand-accent" aria-hidden />}
                 </button>
               );
             })}
