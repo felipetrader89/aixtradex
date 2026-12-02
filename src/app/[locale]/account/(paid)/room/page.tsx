@@ -10,7 +10,9 @@ import { PortalHeader } from "@/components/portal/ui";
 import { TradingRoom } from "@/components/room/TradingRoom";
 import { AutoRefresh } from "@/components/room/AutoRefresh";
 import { forexClosed, serverNow } from "@/lib/market-hours";
-import { closedSince, dayGoal, liveData } from "@/lib/dashboard";
+import { closedSince, dashboardExtra, dayGoal, liveData } from "@/lib/dashboard";
+import { RUNNING, listSignals, periodStarts, signalReport } from "@/lib/signals";
+import { RoomCommand } from "@/components/room/RoomCommand";
 import { remoteState } from "@/lib/remote";
 import { RobotControls } from "@/components/portal/RobotControls";
 import { GoalBar, LivePositionCard } from "@/components/portal/insights";
@@ -51,7 +53,7 @@ export default async function RoomPage({ params }: Props) {
 
   const s = row.stats;
   const login = row.account.login;
-  const [pairs, goal, live, closed, remote, every, reviews] = await Promise.all([
+  const [pairs, goal, live, closed, remote, every, reviews, extra, sigList, sigDay] = await Promise.all([
     roomPairs(PRODUCT.slug, login, s?.brokerGmt),
     dayGoal(PRODUCT.slug, login, s),
     liveData(PRODUCT.slug, login),
@@ -59,6 +61,9 @@ export default async function RoomPage({ params }: Props) {
     remoteState(PRODUCT.slug, login),
     reviewEvery(),
     reviewsFor(PRODUCT.slug, login, new Date(serverNow() - 25 * 3600_000), 800),
+    dashboardExtra(PRODUCT.slug, login, s),
+    listSignals(40),
+    signalReport(periodStarts().day),
   ]);
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const cur = s?.currency ?? null;
@@ -90,6 +95,14 @@ export default async function RoomPage({ params }: Props) {
           ))}
         </div>
       )}
+      <RoomCommand
+        slots={extra.slots}
+        signals={sigList.filter((x) => RUNNING.includes(x.status)).map((x) => ({ id: x.id, symbol: x.symbol, side: x.side, status: x.status, method: x.method, entry: String(x.entry), digits: x.digits }))}
+        dayPips={{ net: sigDay.net, closed: sigDay.closed, wins: sigDay.wins }}
+        currency={cur}
+        signalsHref={`/${locale}/account/signals`}
+        strategiesHref={`/${locale}/account/strategies`}
+      />
       {(
         <section className="panel-card mb-5 rounded-2xl border border-brand-hairline bg-brand-surface p-4">
           <div className="mb-3 flex flex-wrap items-start justify-between gap-3">

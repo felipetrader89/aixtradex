@@ -1268,7 +1268,8 @@
       "ranking": "Ranking",
       "tools": "Pro Desk",
       "bank": "Ai X Strategies",
-      "signals": "Ai X Signals"
+      "signals": "Ai X Signals",
+      "profile": "Profile"
     },
     "menu": {
       "title": "Menu position",
@@ -1386,7 +1387,15 @@
       "title": "MT4 Accounts",
       "intro": "Balance, results and open orders for each account, straight from the robot.",
       "manage": "Change or add accounts",
-      "empty": "No MT4 account registered yet. Add one on the Licenses page."
+      "empty": "No MT4 account registered yet. Add one on the Licenses page.",
+      "portfolio": "Your portfolio",
+      "totalBalance": "Total balance",
+      "totalFloating": "Floating",
+      "totalToday": "Today",
+      "totalWeek": "Week",
+      "running": "Accounts trading",
+      "today": "Today",
+      "open": "{n} open"
     },
     "licenses": {
       "title": "Licenses",
@@ -2214,7 +2223,34 @@
       "exitPips": "target {tp} pips · stop {sl} pips",
       "exitAuto": "automatic exits",
       "recovery": "recovery on",
-      "note": "Profit factor = how much came back for every 1 lost (above 1 = in profit). Past results don't guarantee future results: keep an eye on the account after copying."
+      "note": "Profit factor = how much came back for every 1 lost (above 1 = in profit). Past results don't guarantee future results: keep an eye on the account after copying.",
+      "periodLabel": "Period",
+      "marketLabel": "Market",
+      "mk_all": "All",
+      "mk_forex": "Currencies",
+      "mk_metals": "Metals",
+      "mk_indices": "Indices",
+      "mk_crypto": "Crypto",
+      "kTrades": "trades in the period",
+      "kAccounts": "accounts in the ranking",
+      "kApproved": "approved settings",
+      "kBest": "best pair (factor)",
+      "watchTitle": "Under watch",
+      "watchIntro": "Settings off to a good start that have not reached {n} trades yet (or have a factor between 1 and 1.2). When they do, they move to the podium.",
+      "watchProgress": "{n} of {of} trades",
+      "bankTitle": "Ai X Strategies live",
+      "bankOpen": "see all",
+      "bankEmpty": "No trade from the ready-made strategies in this period yet.",
+      "signalsTitle": "Ai X Signals by method",
+      "signalsOpen": "open the room",
+      "signalsEmpty": "No closed signal in this period yet.",
+      "engine": "Engine {n}",
+      "me_fimathe": "Fimathe",
+      "me_open": "Market opens",
+      "me_sweep": "Liquidity sweep",
+      "me_impulse": "Momentum",
+      "me_turtle": "Turtle",
+      "me_manual": "Manual"
     },
     "tools": {
       "title": "Pro Desk",
@@ -2467,7 +2503,7 @@
       "apply": "Use this strategy",
       "account": "MT4 account",
       "slot": "Which strategy on the account",
-      "slotN": "Strategy {n}",
+      "slotN": "Active on Strategy {n}",
       "pairsPick": "Pairs",
       "morePairs": "+ other pairs",
       "applyNote": "Your risk and lot stay as on the account. Each pair's daily goal becomes 1% and the limit 2%. The chosen pairs leave the account's other strategies (one pair runs one strategy).",
@@ -2482,7 +2518,9 @@
       "noAccount": "Add an MT4 account to use the strategies.",
       "footer": "Past results don't guarantee future results. Start with low risk and follow it in the Trading Room.",
       "errRobot": "This strategy needs robot v7.9.9 or newer on this account. The version arrives in Downloads as soon as it is released.",
-      "needRobot": "Robot v7.9.9+"
+      "needRobot": "Robot v7.9.9+",
+      "activeTitle": "Active now on account {login}",
+      "activeNone": "No ready-made strategy active on this account (or its settings were changed by hand). Pick one below and apply it with one tap."
     },
     "signals": {
       "title": "Ai X Signals",
@@ -2634,6 +2672,47 @@
       "k_sell": "SELL",
       "k_both": "BOTH",
       "k_none": "WAIT"
+    },
+    "roomCmd": {
+      "strategies": "Active strategies on this account",
+      "bank": "Ai X Strategies",
+      "news": "News",
+      "strategyN": "Strategy {n}",
+      "open": "{n} open",
+      "watching": "watching",
+      "today": "Today",
+      "month": "30 days {v}",
+      "hit": "win rate",
+      "room": "open the room",
+      "dayScore": "Today's score",
+      "closed": "{n} closed · {w} in profit",
+      "noSignals": "No signal running right now.",
+      "buy": "BUY",
+      "sell": "SELL",
+      "waiting": "waiting"
+    },
+    "me": {
+      "title": "My profile",
+      "intro": "Your details, your avatar and a summary of your Ai X account.",
+      "since": "Client since {date}",
+      "licenses": "Active licenses",
+      "accounts": "MT4 accounts",
+      "running": "Trading now",
+      "orders": "Paid orders",
+      "avatarTitle": "Choose your avatar",
+      "avatarHint": "Tap a robot: it shows in the menu and at the top of the dashboard.",
+      "saving": "Saving...",
+      "dataTitle": "Your details",
+      "name": "Full name",
+      "country": "Country",
+      "phone": "Phone (with country code)",
+      "save": "Save details",
+      "saved": "Details saved.",
+      "err_name": "Type your first and last name.",
+      "err_country": "Enter your country.",
+      "err_phone": "Invalid phone: use the country code, e.g. +1 555 123 4567.",
+      "err_denied": "Could not save. Please sign in again.",
+      "emailNote": "Your email is your login. To change it, contact support."
     }
   },
   "Claim": {
@@ -2845,7 +2924,9 @@
         "sell": "Senior trader: sell",
         "both": "Senior trader: both sides",
         "none": "Senior trader: stay out"
-      }
+      },
+      "morePairs": "See the other {n} pairs",
+      "lessPairs": "Show less"
     },
     "pairs": {
       "title": "Which pairs should the AI analyze?",

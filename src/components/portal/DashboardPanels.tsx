@@ -153,7 +153,7 @@ export function StrategyTabs({ slots, currency, children }: { slots: SlotSummary
                 tab === s.slot ? "border-brand-accent bg-brand-accent/15 text-brand-ink" : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"
               }`}
             >
-              {s.slot === -1 ? t("wholeAccount") : nameOf(s as SlotSummary)}
+              <span className="inline-block max-w-[11rem] truncate align-middle">{s.slot === -1 ? t("wholeAccount") : nameOf(s as SlotSummary)}</span>
               {s.slot >= 0 && (s as SlotSummary).open > 0 && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-brand-accent align-middle" />}
             </button>
           ))}

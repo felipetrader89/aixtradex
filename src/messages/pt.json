@@ -1268,7 +1268,8 @@
       "ranking": "Ranking",
       "tools": "Mesa Pro",
       "bank": "Ai X Estratégias",
-      "signals": "Ai X Signals"
+      "signals": "Ai X Signals",
+      "profile": "Perfil"
     },
     "menu": {
       "title": "Posição do menu",
@@ -1386,7 +1387,15 @@
       "title": "Contas MT4",
       "intro": "Saldo, resultados e ordens abertas de cada conta, direto do robô.",
       "manage": "Trocar ou cadastrar contas",
-      "empty": "Nenhuma conta MT4 cadastrada ainda. Cadastre na página Licenças."
+      "empty": "Nenhuma conta MT4 cadastrada ainda. Cadastre na página Licenças.",
+      "portfolio": "Sua carteira",
+      "totalBalance": "Saldo total",
+      "totalFloating": "Flutuante",
+      "totalToday": "Hoje",
+      "totalWeek": "Semana",
+      "running": "Contas operando",
+      "today": "Hoje",
+      "open": "{n} aberta(s)"
     },
     "licenses": {
       "title": "Licenças",
@@ -2214,7 +2223,34 @@
       "exitPips": "alvo {tp} pips · perda {sl} pips",
       "exitAuto": "saídas automáticas",
       "recovery": "recuperação ligada",
-      "note": "Fator de lucro = quanto voltou pra cada 1 perdido (acima de 1 = no lucro). Resultado passado não garante resultado futuro: acompanhe a conta depois de copiar."
+      "note": "Fator de lucro = quanto voltou pra cada 1 perdido (acima de 1 = no lucro). Resultado passado não garante resultado futuro: acompanhe a conta depois de copiar.",
+      "periodLabel": "Período",
+      "marketLabel": "Mercado",
+      "mk_all": "Todos",
+      "mk_forex": "Moedas",
+      "mk_metals": "Metais",
+      "mk_indices": "Índices",
+      "mk_crypto": "Cripto",
+      "kTrades": "operações no período",
+      "kAccounts": "contas no ranking",
+      "kApproved": "configurações aprovadas",
+      "kBest": "melhor par (fator)",
+      "watchTitle": "Em observação",
+      "watchIntro": "Configurações com bom começo que ainda não chegaram a {n} operações (ou estão com fator entre 1 e 1,2). Quando chegarem, sobem pro pódio.",
+      "watchProgress": "{n} de {of} operações",
+      "bankTitle": "Ai X Estratégias ao vivo",
+      "bankOpen": "ver todas",
+      "bankEmpty": "Ainda sem operação das estratégias prontas neste período.",
+      "signalsTitle": "Ai X Signals por método",
+      "signalsOpen": "abrir a sala",
+      "signalsEmpty": "Ainda sem sinal encerrado neste período.",
+      "engine": "Motor {n}",
+      "me_fimathe": "Fimathe",
+      "me_open": "Abertura das bolsas",
+      "me_sweep": "Varredura de liquidez",
+      "me_impulse": "Impulso",
+      "me_turtle": "Tartaruga",
+      "me_manual": "Manual"
     },
     "tools": {
       "title": "Mesa Pro",
@@ -2467,7 +2503,7 @@
       "apply": "Usar esta estratégia",
       "account": "Conta MT4",
       "slot": "Em qual estratégia da conta",
-      "slotN": "Estratégia {n}",
+      "slotN": "Ativa na Estratégia {n}",
       "pairsPick": "Pares",
       "morePairs": "+ outros pares",
       "applyNote": "Seu risco e lote continuam os da conta. A meta do dia de cada par fica em 1% e o limite em 2%. Os pares escolhidos saem das outras estratégias da conta (um par roda uma estratégia só).",
@@ -2482,7 +2518,9 @@
       "noAccount": "Cadastre uma conta MT4 pra usar as estratégias.",
       "footer": "Resultado passado não garante resultado futuro. Comece com risco baixo e acompanhe na Sala de Operações.",
       "errRobot": "Esta estratégia precisa do robô v7.9.9 ou mais novo nessa conta. A versão chega em Downloads assim que for liberada.",
-      "needRobot": "Robô v7.9.9+"
+      "needRobot": "Robô v7.9.9+",
+      "activeTitle": "Ativas agora na conta {login}",
+      "activeNone": "Nenhuma estratégia pronta ativa nesta conta (ou os ajustes foram mudados à mão). Escolha uma abaixo e aplique com 1 toque."
     },
     "signals": {
       "title": "Ai X Signals",
@@ -2634,6 +2672,47 @@
       "k_sell": "VENDA",
       "k_both": "2 LADOS",
       "k_none": "AGUARDAR"
+    },
+    "roomCmd": {
+      "strategies": "Estratégias ativas nesta conta",
+      "bank": "Ai X Estratégias",
+      "news": "Notícias",
+      "strategyN": "Estratégia {n}",
+      "open": "{n} aberta(s)",
+      "watching": "vigiando",
+      "today": "Hoje",
+      "month": "30 dias {v}",
+      "hit": "acerto",
+      "room": "abrir a sala",
+      "dayScore": "Placar de hoje",
+      "closed": "{n} encerrados · {w} no lucro",
+      "noSignals": "Nenhum sinal em andamento agora.",
+      "buy": "COMPRA",
+      "sell": "VENDA",
+      "waiting": "aguardando"
+    },
+    "me": {
+      "title": "Meu perfil",
+      "intro": "Seus dados, seu avatar e um resumo da sua conta na Ai X.",
+      "since": "Cliente desde {date}",
+      "licenses": "Licenças ativas",
+      "accounts": "Contas MT4",
+      "running": "Operando agora",
+      "orders": "Pedidos pagos",
+      "avatarTitle": "Escolha seu avatar",
+      "avatarHint": "Toque num robozinho: ele aparece no menu e no topo do painel.",
+      "saving": "Salvando...",
+      "dataTitle": "Seus dados",
+      "name": "Nome e sobrenome",
+      "country": "País",
+      "phone": "Telefone (com código do país)",
+      "save": "Salvar dados",
+      "saved": "Dados salvos.",
+      "err_name": "Digite nome e sobrenome.",
+      "err_country": "Informe o país.",
+      "err_phone": "Telefone inválido: use o código do país, ex. +55 11 91234-5678.",
+      "err_denied": "Não foi possível salvar. Entre de novo.",
+      "emailNote": "O email é o seu login. Pra trocar, fale com o suporte."
     }
   },
   "Claim": {
@@ -2845,7 +2924,9 @@
         "sell": "Trader sênior: venda",
         "both": "Trader sênior: os dois lados",
         "none": "Trader sênior: não operar"
-      }
+      },
+      "morePairs": "Ver os outros {n} pares",
+      "lessPairs": "Mostrar menos"
     },
     "pairs": {
       "title": "Quais pares a IA vai analisar?",

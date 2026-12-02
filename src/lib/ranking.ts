@@ -85,3 +85,32 @@ export async function rankedParams(symbol: string, fp: string) {
   const r = rows[0];
   return r ? { params: r.params, sourceBalance: Number(r.balance ?? 0) } : null;
 }
+
+// 2026-12-02 (Ranking PRO): configurações promissoras que ainda não somam 30 operações (ou fator entre 1 e 1,2) - "em observação".
+export async function rankWatch(days: number): Promise<ConfigRank[]> {
+  const rows = await db().execute<Row & { fp: string; params: PairParams }>(sql`
+    select symbol, md5((params - ${keysSql})::text) fp, (array_agg(params order by close_at desc))[1] params,
+           count(*)::int n, count(*) filter (where net > 0)::int wins,
+           sum(net) filter (where net > 0)::text gw, sum(net) filter (where net < 0)::text gl,
+           sum(lots)::text lots, sum(net)::text net, count(distinct login)::int accounts
+    from robot_trades
+    where product = ${PRODUCT.slug} and params is not null and close_at > now() - make_interval(days => ${days})
+    group by symbol, md5((params - ${keysSql})::text)
+    having count(*) >= 8`);
+  return rows
+    .map((r) => ({ symbol: r.symbol, fp: r.fp, params: r.params, ...stats(r) }))
+    .filter((s) => !qualifies(s) && (s.pf === null || s.pf >= 1))
+    .sort(pfSort)
+    .slice(0, 8);
+}
+
+// Ai X Signals por método (sinais encerrados no período): quantos, acerto e saldo em pips.
+export type MethodRank = { method: string; n: number; wins: number; pips: number };
+export async function rankSignalMethods(days: number): Promise<MethodRank[]> {
+  const rows = await db().execute<{ method: string | null; n: number; wins: number; pips: string | null }>(sql`
+    select coalesce(method, 'manual') method, count(*)::int n, count(*) filter (where result_pips > 0)::int wins, sum(result_pips)::text pips
+    from signals
+    where status <> 'cancelled' and result_pips is not null and created_at > now() - make_interval(days => ${days})
+    group by 1`);
+  return rows.map((r) => ({ method: r.method ?? "manual", n: r.n, wins: r.wins, pips: Number(r.pips ?? 0) })).sort((a, b) => b.pips - a.pips);
+}

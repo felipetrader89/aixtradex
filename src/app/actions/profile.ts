@@ -27,3 +27,13 @@ export async function saveProfileAction(rawName: string, rawCountry: string, raw
   revalidatePath("/[locale]/account", "layout");
   return { ok: true };
 }
+
+// Perfil (2026-12-02): avatar escolhido pelo cliente (lista fixa de robozinhos).
+export async function saveAvatarAction(avatar: string): Promise<{ ok: boolean }> {
+  const user = await getCurrentUser();
+  const { AVATARS } = await import("@/components/brand/RobotAvatar");
+  if (!user || !AVATARS.includes(avatar)) return { ok: false };
+  await db().update(schema.users).set({ avatar }).where(eq(schema.users.id, user.id));
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}

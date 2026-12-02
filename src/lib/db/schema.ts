@@ -25,6 +25,8 @@ export const users = pgTable("users", {
   country: text("country"),
     // 2026-12-01: telefone no formato internacional (+5511961234567), obrigatório no cadastro
     phone: text("phone"),
+    // 2026-12-02: avatar escolhido no Perfil (robozinho m1..m6 / f1..f6 - ver components/brand/RobotAvatar.tsx)
+    avatar: text("avatar"),
   // Última vez que o cliente abriu o portal (atualizado no máximo 1x por minuto) - mostra quem está online no admin.
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   // Admin: até qual item do feed de atividade ele já viu (o sininho conta o que vier depois).

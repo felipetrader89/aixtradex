@@ -20,6 +20,7 @@ const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedi
 
 const ICONS: Record<string, React.ReactNode> = {
   dashboard: <path d="M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4Zm10-16v4h6V4h-6Z" />,
+  profile: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />,
   accounts: <path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-6" />,
   orders: <path d="M7 4h10l1 4H6l1-4Zm-1 4h12v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V8Zm4 4h4" />,
   receipts: <path d="M12 3v12m0 0-4-4m4 4 4-4M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2" />,

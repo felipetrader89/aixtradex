@@ -24,6 +24,7 @@ import { FounderBanner } from "@/components/founder/FounderBanner";
 import { RobotUpdateBanner } from "@/components/account/RobotUpdateBanner";
 import { robotUpdateFor } from "@/lib/robot-update";
 import { PanelFeed } from "@/components/account/PanelFeed";
+import { RobotAvatar } from "@/components/brand/RobotAvatar";
 
 // Área do cliente: painel com menu (esquerda, direita ou topo - o cliente escolhe).
 export default async function AccountLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
@@ -84,6 +85,7 @@ export default async function AccountLayout({ children, params }: { children: Re
   const base = `/${locale}/account`;
   const nav: PanelNavItem[] = [
     { href: base, label: t("nav.overview"), icon: "dashboard", exact: true },
+    { href: `${base}/profile`, label: t("nav.profile"), icon: "profile" },
     ...(paid
       ? ([
           { href: `${base}/room`, label: t("nav.room"), icon: "room" },
@@ -161,12 +163,15 @@ export default async function AccountLayout({ children, params }: { children: Re
             </NextLink>
             <LanguageSwitcher up />
           </div>
-          <div>
-            <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t("signedInAs")}</p>
-            <p className="truncate text-xs text-brand-ink" title={user.email}>
-              {user.email}
-            </p>
-          </div>
+          <NextLink href={`${base}/profile`} className="flex min-w-0 items-center gap-2.5 rounded-xl p-1 hover:bg-brand-surface-2">
+            <RobotAvatar id={user.avatar} size={36} />
+            <span className="min-w-0">
+              <span className="block text-[10px] uppercase tracking-wide text-brand-ink-dim">{t("signedInAs")}</span>
+              <span className="block truncate text-xs text-brand-ink" title={user.email}>
+                {user.name?.split(" ")[0] ?? user.email}
+              </span>
+            </span>
+          </NextLink>
           {logout}
         </>
       }
@@ -182,6 +187,9 @@ export default async function AccountLayout({ children, params }: { children: Re
             {user.email}
           </span>
           <LanguageSwitcher />
+          <NextLink href={`${base}/profile`} title={t("nav.profile")} className="rounded-full ring-1 ring-brand-accent/40 transition hover:ring-brand-accent">
+            <RobotAvatar id={user.avatar} size={30} />
+          </NextLink>
           <span className="hidden lg:inline-flex">{logout}</span>
         </>
       }

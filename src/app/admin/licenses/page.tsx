@@ -32,7 +32,16 @@ const FILTERS = [
   { value: "expired", label: "Vencidas" },
   { value: "suspended", label: "Bloqueadas" },
   { value: "noemail", label: "Sem email" },
+  { value: "lifetime", label: "Vitalícias" },
+  { value: "monthly", label: "Mensais" },
+  { value: "trial", label: "Passes" },
 ] as const;
+const PLAN_LABEL: Record<string, string> = { monthly: "Mensal", lifetime: "Vitalícia", trial: "Passe de teste" };
+const PLAN_CLS: Record<string, string> = {
+  lifetime: "bg-amber-300/15 text-amber-200",
+  monthly: "bg-sky-400/15 text-sky-300",
+  trial: "bg-violet-400/15 text-violet-300",
+};
 
 const STATE = {
   active: { tone: "ok", label: "Ativa" },
@@ -73,7 +82,9 @@ export default async function AdminLicenses({ searchParams }: Props) {
           ? eq(schema.licenses.status, "suspended")
           : filter === "noemail"
             ? ilike(schema.users.email, `%@${PLACEHOLDER_EMAIL_DOMAIN}`)
-            : undefined;
+            : filter === "lifetime" || filter === "monthly" || filter === "trial"
+              ? eq(schema.licenses.plan, filter)
+              : undefined;
 
   const rows = await db()
     .select({ license: schema.licenses, user: schema.users })
@@ -96,11 +107,51 @@ export default async function AdminLicenses({ searchParams }: Props) {
     : [];
 
   const back = `/admin/licenses?filter=${filter}${term ? `&q=${encodeURIComponent(term)}` : ""}`;
+  // 2026-12-02: números de todas as licenças (sem filtro) pro topo da página
+  const [allLic, allAcc] = await Promise.all([
+    db().select({ status: schema.licenses.status, plan: schema.licenses.plan, expiresAt: schema.licenses.expiresAt, maxAccounts: schema.licenses.maxAccounts }).from(schema.licenses),
+    db().select({ lastCheckAt: schema.licenseAccounts.lastCheckAt }).from(schema.licenseAccounts),
+  ]);
+  const st = (l: (typeof allLic)[number]) => licenseState(l, now);
+  const week = now.getTime() + 7 * 86_400_000;
+  const kpis: { label: string; value: string; tone?: string; href?: string }[] = [
+    { label: "Licenças", value: String(allLic.length), href: "/admin/licenses?filter=all" },
+    { label: "Ativas", value: String(allLic.filter((l) => st(l) === "active").length), tone: "text-brand-accent" },
+    { label: "Vitalícias", value: String(allLic.filter((l) => l.plan === "lifetime" && st(l) === "active").length), tone: "text-amber-200", href: "/admin/licenses?filter=lifetime" },
+    { label: "Mensais", value: String(allLic.filter((l) => l.plan === "monthly" && st(l) === "active").length), tone: "text-sky-300", href: "/admin/licenses?filter=monthly" },
+    { label: "Passes", value: String(allLic.filter((l) => l.plan === "trial" && st(l) === "active").length), tone: "text-violet-300", href: "/admin/licenses?filter=trial" },
+    { label: "Vencem em 7 dias", value: String(allLic.filter((l) => st(l) === "active" && l.expiresAt && l.expiresAt.getTime() <= week).length), tone: "text-amber-300", href: "/admin/licenses?filter=expiring" },
+    { label: "Bloqueadas", value: String(allLic.filter((l) => l.status === "suspended").length), tone: "text-red-300", href: "/admin/licenses?filter=suspended" },
+    {
+      label: "Contas MT4 (usadas / vagas)",
+      value: `${allAcc.length} / ${allLic.filter((l) => st(l) === "active").reduce((a, l) => a + l.maxAccounts, 0)}`,
+    },
+    { label: "Robôs dando notícia (24 h)", value: String(allAcc.filter((a) => a.lastCheckAt && now.getTime() - a.lastCheckAt.getTime() < 86_400_000).length), tone: "text-brand-accent" },
+  ];
 
   return (
     <div>
       <PageHeader title="Licenças" description="Licenças do Ai X PULSE RS: contas MT4 liberadas, vencimento e último contato do robô. Bloqueie, estenda ou troque contas." />
       <Flash msg={msg} />
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
+        {kpis.map((k) => {
+          const body = (
+            <>
+              <p className="text-[10px] uppercase leading-tight tracking-wide text-brand-ink-dim">{k.label}</p>
+              <p className={`mt-1 font-display text-xl font-extrabold ${k.tone ?? "text-brand-ink"}`}>{k.value}</p>
+            </>
+          );
+          return k.href ? (
+            <a key={k.label} href={k.href} className="rounded-xl border border-brand-hairline bg-brand-surface px-3 py-2.5 transition hover:border-brand-accent/50">
+              {body}
+            </a>
+          ) : (
+            <div key={k.label} className="rounded-xl border border-brand-hairline bg-brand-surface px-3 py-2.5">
+              {body}
+            </div>
+          );
+        })}
+      </div>
 
       <details className="mb-6 rounded-2xl border border-brand-hairline bg-brand-surface p-5">
         <summary className="cursor-pointer text-sm font-semibold text-brand-accent">+ Criar licença manual</summary>
@@ -143,7 +194,7 @@ export default async function AdminLicenses({ searchParams }: Props) {
         </div>
         <form className="flex gap-2">
           <input type="hidden" name="filter" value={filter} />
-          <input name="q" defaultValue={term} placeholder="Email, nome, chave ou conta MT4" className={`${adminInput} w-64`} />
+          <input name="q" defaultValue={term} placeholder="Email, nome, chave ou conta MT4" className={`${adminInput} w-full min-w-0 sm:w-64`} />
           <button type="submit" className={adminBtn}>
             Buscar
           </button>
@@ -152,142 +203,142 @@ export default async function AdminLicenses({ searchParams }: Props) {
 
       <Panel title={`Licenças (${rows.length})`}>
         {rows.length === 0 && <p className="text-sm text-brand-ink-dim">Nenhuma licença encontrada.</p>}
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col divide-y divide-brand-hairline">
           {rows.map(({ license, user }) => {
             const state = STATE[licenseState(license, now)];
             const own = accounts.filter((a) => a.licenseId === license.id);
             return (
-              <li key={license.id} className="rounded-xl bg-brand-surface-2 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
+              <li key={license.id} className="py-3">
+                <div className="grid gap-2 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-center">
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-brand-accent">{license.key}</span>
-                      <Badge tone={state.tone}>{state.label}</Badge>
-                      <span className="text-xs text-brand-ink-dim">
-                        {license.plan === "monthly" ? "Mensal" : "Vitalícia"} · desde {fmtDate(license.createdAt)}
-                        {license.expiresAt ? ` · vence ${fmtDate(license.expiresAt)}` : ""}
+                      <span className="truncate text-sm font-semibold text-brand-ink">{user.name ?? "-"}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${PLAN_CLS[license.plan] ?? "bg-brand-surface-2 text-brand-ink-dim"}`}>
+                        {PLAN_LABEL[license.plan] ?? license.plan}
                       </span>
+                      <Badge tone={state.tone}>{state.label}</Badge>
                     </p>
-                    <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-brand-ink">
-                      {user.name ?? "-"} · {user.country ?? "-"} ·{" "}
-                      {isPlaceholderEmail(user.email) ? <Badge tone="warn">sem email</Badge> : user.email}
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-brand-ink-dim">
+                      <span className="font-mono text-brand-accent">{license.key}</span>
+                      <span>· {user.country ?? "-"}</span>
+                      <span className="truncate">· {isPlaceholderEmail(user.email) ? <Badge tone="warn">sem email</Badge> : user.email}</span>
                     </p>
-                    <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-brand-ink-dim">
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {own.length === 0 && <span className="text-[11px] text-brand-ink-dim">sem conta MT4</span>}
+                    {own.map((a) => {
+                      const on = a.lastCheckAt && now.getTime() - a.lastCheckAt.getTime() < 86_400_000;
+                      return (
+                        <span
+                          key={a.id}
+                          title={`${a.lastEaVersion ?? "sem versão"} · ${a.lastServer ?? "-"} · ${a.lastCheckAt ? fmtDateTime(a.lastCheckAt) : "nunca"}`}
+                          className="inline-flex items-center gap-1 rounded-md border border-brand-hairline bg-brand-bg/40 px-1.5 py-0.5 font-mono text-[11px] text-brand-ink"
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${on ? "bg-brand-accent" : "bg-brand-ink-dim/40"}`} />
+                          {a.login}
+                        </span>
+                      );
+                    })}
+                    <span className="text-[10px] text-brand-ink-dim">
+                      {own.length}/{license.maxAccounts}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-brand-ink-dim md:text-right">
+                    {license.expiresAt ? <>vence <b className="text-brand-ink">{fmtDate(license.expiresAt)}</b></> : <b className="text-amber-200">sem vencimento</b>}
+                    <br className="hidden md:block" /> <span className="md:hidden">· </span>desde {fmtDate(license.createdAt)}
+                  </p>
+                </div>
+
+                <details className="group mt-2">
+                  <summary className="cursor-pointer list-none text-[11px] font-semibold text-brand-accent">
+                    <span className="group-open:hidden">▸ Gerenciar</span>
+                    <span className="hidden group-open:inline">▾ Fechar</span>
+                  </summary>
+                  <div className="mt-3 flex flex-col gap-3 rounded-xl bg-brand-surface-2 p-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {license.plan !== "lifetime" && (
+                        <form action={extendLicenseAction} className="flex gap-1">
+                          <input type="hidden" name="licenseId" value={license.id} />
+                          <input type="hidden" name="back" value={back} />
+                          <input name="days" type="number" min={1} defaultValue={30} className={`${adminInput} w-16`} />
+                          <button type="submit" className={adminBtnGhost}>
+                            + dias
+                          </button>
+                        </form>
+                      )}
+                      <form action={setLicenseStatusAction}>
+                        <input type="hidden" name="licenseId" value={license.id} />
+                        <input type="hidden" name="back" value={back} />
+                        <input type="hidden" name="status" value={license.status === "suspended" ? "active" : "suspended"} />
+                        <button type="submit" className={license.status === "suspended" ? adminBtnGhost : adminBtnDanger}>
+                          {license.status === "suspended" ? "Reativar" : "Bloquear"}
+                        </button>
+                      </form>
                       {swapsLeft(license) > 0 ? (
                         <Badge tone="muted">troca de conta disponível</Badge>
                       ) : (
-                        <>
+                        <form action={resetAccountSwapsAction} className="flex items-center gap-2">
                           <Badge tone="warn">troca de conta já usada</Badge>
-                          <form action={resetAccountSwapsAction}>
-                            <input type="hidden" name="licenseId" value={license.id} />
-                            <input type="hidden" name="back" value={back} />
-                            <button type="submit" className="underline hover:text-brand-accent">
-                              liberar nova troca
-                            </button>
-                          </form>
-                        </>
+                          <input type="hidden" name="licenseId" value={license.id} />
+                          <input type="hidden" name="back" value={back} />
+                          <button type="submit" className="text-[11px] underline hover:text-brand-accent">
+                            liberar nova troca
+                          </button>
+                        </form>
                       )}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {license.plan === "monthly" && (
-                      <form action={extendLicenseAction} className="flex gap-1">
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[480px] text-left text-xs">
+                        <thead className="text-brand-ink-dim">
+                          <tr>
+                            <th className="py-1 pr-3 font-medium">Conta MT4</th>
+                            <th className="py-1 pr-3 font-medium">Última checagem</th>
+                            <th className="py-1 pr-3 font-medium">Versão</th>
+                            <th className="py-1 pr-3 font-medium">Servidor</th>
+                            <th className="py-1 font-medium">IP</th>
+                          </tr>
+                        </thead>
+                        <tbody className="text-brand-ink">
+                          {own.map((a) => (
+                            <tr key={a.id} className="border-t border-brand-hairline">
+                              <td className="py-1.5 pr-3 font-mono">{a.login}</td>
+                              <td className="py-1.5 pr-3">{fmtDateTime(a.lastCheckAt)}</td>
+                              <td className="py-1.5 pr-3">{a.lastEaVersion ?? "-"}</td>
+                              <td className="py-1.5 pr-3">{a.lastServer ?? "-"}</td>
+                              <td className="py-1.5">{a.lastIp ?? "-"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="grid gap-2 md:grid-cols-3">
+                      <form action={setLicenseAccountsAction} className="flex gap-2">
                         <input type="hidden" name="licenseId" value={license.id} />
                         <input type="hidden" name="back" value={back} />
-                        <input name="days" type="number" min={1} defaultValue={30} className={`${adminInput} w-16`} />
+                        <input name="logins" defaultValue={own.map((a) => a.login).join(", ")} placeholder={`Até ${license.maxAccounts} contas`} className={`${adminInput} min-w-0 flex-1 font-mono`} />
                         <button type="submit" className={adminBtnGhost}>
-                          + dias
+                          Contas
                         </button>
                       </form>
-                    )}
-                    <form action={setLicenseStatusAction}>
-                      <input type="hidden" name="licenseId" value={license.id} />
-                      <input type="hidden" name="back" value={back} />
-                      <input
-                        type="hidden"
-                        name="status"
-                        value={license.status === "suspended" ? "active" : "suspended"}
-                      />
-                      <button type="submit" className={license.status === "suspended" ? adminBtnGhost : adminBtnDanger}>
-                        {license.status === "suspended" ? "Reativar" : "Bloquear"}
-                      </button>
-                    </form>
+                      <form action={setLicenseOwnerAction} className="flex gap-2">
+                        <input type="hidden" name="licenseId" value={license.id} />
+                        <input type="hidden" name="back" value={back} />
+                        <input name="email" type="email" required defaultValue={isPlaceholderEmail(user.email) ? "" : user.email} placeholder="Email do cliente" className={`${adminInput} min-w-0 flex-1`} />
+                        <button type="submit" className={adminBtnGhost}>
+                          Email
+                        </button>
+                      </form>
+                      <form action={saveLicenseNotesAction} className="flex gap-2">
+                        <input type="hidden" name="licenseId" value={license.id} />
+                        <input type="hidden" name="back" value={back} />
+                        <input name="notes" defaultValue={license.notes ?? ""} placeholder="Anotação interna" className={`${adminInput} min-w-0 flex-1`} />
+                        <button type="submit" className={adminBtnGhost}>
+                          Nota
+                        </button>
+                      </form>
+                    </div>
                   </div>
-                </div>
-
-                <table className="mt-4 w-full text-left text-xs">
-                  <thead className="text-brand-ink-dim">
-                    <tr>
-                      <th className="py-1 pr-3 font-medium">Conta MT4</th>
-                      <th className="py-1 pr-3 font-medium">Última checagem</th>
-                      <th className="py-1 pr-3 font-medium">Versão</th>
-                      <th className="hidden py-1 pr-3 font-medium sm:table-cell">Servidor</th>
-                      <th className="hidden py-1 font-medium md:table-cell">IP</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-brand-ink">
-                    {own.length === 0 && (
-                      <tr>
-                        <td colSpan={5} className="py-1 text-brand-ink-dim">
-                          Nenhuma conta cadastrada.
-                        </td>
-                      </tr>
-                    )}
-                    {own.map((a) => (
-                      <tr key={a.id} className="border-t border-brand-hairline">
-                        <td className="py-1.5 pr-3 font-mono">{a.login}</td>
-                        <td className="py-1.5 pr-3">{fmtDateTime(a.lastCheckAt)}</td>
-                        <td className="py-1.5 pr-3">{a.lastEaVersion ?? "-"}</td>
-                        <td className="hidden py-1.5 pr-3 sm:table-cell">{a.lastServer ?? "-"}</td>
-                        <td className="hidden py-1.5 md:table-cell">{a.lastIp ?? "-"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-
-                <div className="mt-4 grid gap-2 md:grid-cols-2">
-                  <form action={setLicenseAccountsAction} className="flex gap-2">
-                    <input type="hidden" name="licenseId" value={license.id} />
-                    <input type="hidden" name="back" value={back} />
-                    <input
-                      name="logins"
-                      defaultValue={own.map((a) => a.login).join(", ")}
-                      placeholder={`Até ${license.maxAccounts} contas, separadas por vírgula`}
-                      className={`${adminInput} min-w-0 flex-1 font-mono`}
-                    />
-                    <button type="submit" className={adminBtnGhost}>
-                      Salvar contas
-                    </button>
-                  </form>
-                  <form action={setLicenseOwnerAction} className="flex gap-2">
-                    <input type="hidden" name="licenseId" value={license.id} />
-                    <input type="hidden" name="back" value={back} />
-                    <input
-                      name="email"
-                      type="email"
-                      required
-                      defaultValue={isPlaceholderEmail(user.email) ? "" : user.email}
-                      placeholder="Email do cliente"
-                      className={`${adminInput} min-w-0 flex-1`}
-                    />
-                    <button type="submit" className={adminBtnGhost}>
-                      Trocar email
-                    </button>
-                  </form>
-                  <form action={saveLicenseNotesAction} className="flex gap-2">
-                    <input type="hidden" name="licenseId" value={license.id} />
-                    <input type="hidden" name="back" value={back} />
-                    <input
-                      name="notes"
-                      defaultValue={license.notes ?? ""}
-                      placeholder="Anotação interna"
-                      className={`${adminInput} min-w-0 flex-1`}
-                    />
-                    <button type="submit" className={adminBtnGhost}>
-                      Salvar nota
-                    </button>
-                  </form>
-                </div>
+                </details>
               </li>
             );
           })}

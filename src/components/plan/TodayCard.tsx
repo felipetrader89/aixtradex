@@ -65,8 +65,10 @@ export function TodayCard({
               {t(`status.${today.status}`)}
             </p>
           </div>
-          <ul className="mt-4 flex flex-col gap-2">
-            {today.pairs.map((p) => {
+          {/* 2026-12-02: só os 4 pares que mais andaram hoje; o resto abre no "ver todos" (o Dashboard ficava enorme) */}
+          {(() => {
+            const sorted = [...today.pairs].sort((x, y) => Math.abs(y.pct) - Math.abs(x.pct));
+            const item = (p: (typeof today.pairs)[number]) => {
               const b = bar(p.pct, p.goal, today.loss);
               return (
                 <li key={p.symbol} className="rounded-xl bg-brand-surface-2 px-3 py-2">
@@ -87,8 +89,22 @@ export function TodayCard({
                   </p>
                 </li>
               );
-            })}
-          </ul>
+            };
+            return (
+              <>
+                <ul className="mt-4 flex flex-col gap-2">{sorted.slice(0, 4).map(item)}</ul>
+                {sorted.length > 4 && (
+                  <details className="group mt-2">
+                    <summary className="cursor-pointer list-none text-xs font-semibold text-brand-accent">
+                      <span className="group-open:hidden">▸ {t("morePairs", { n: sorted.length - 4 })}</span>
+                      <span className="hidden group-open:inline">▾ {t("lessPairs")}</span>
+                    </summary>
+                    <ul className="mt-2 flex flex-col gap-2">{sorted.slice(4).map(item)}</ul>
+                  </details>
+                )}
+              </>
+            );
+          })()}
           <p className="mt-3 text-[11px] text-brand-ink-dim">{t("note")}</p>
         </>
       )}

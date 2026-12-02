@@ -6,11 +6,14 @@ import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
 import { CopyRankedButton } from "@/components/portal/CopyRankedButton";
-import { RANK_MIN_PF, RANK_MIN_TRADES, rankConfigs, rankPairs, type RankStats } from "@/lib/ranking";
+import { RANK_MIN_PF, RANK_MIN_TRADES, rankConfigs, rankPairs, rankSignalMethods, rankWatch, type ConfigRank, type RankStats } from "@/lib/ranking";
 import type { PairParams } from "@/lib/robot-options";
 import { assetName } from "@/lib/market-assets";
+import { marketOf } from "@/lib/signals";
+import { STRATEGY_BANK, bankText } from "@/lib/strategy-bank";
+import { bankLiveStats } from "@/lib/strategy-bank-stats";
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ d?: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ d?: string; m?: string }> };
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -19,29 +22,45 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t("title"), robots: { index: false, follow: false } };
 }
 
-const PERIODS = [7, 30, 90] as const;
+const PERIODS = [7, 30, 90, 180] as const;
+const MARKETS = ["all", "forex", "metals", "indices", "crypto"] as const;
 const tfName = (m: number) => (m >= 1440 ? `D${m / 1440}` : m >= 60 ? `H${m / 60}` : `M${m}`);
+const MEDAL = ["🥇", "🥈", "🥉"];
 
-// Ranking: pares e configurações que mais estão dando resultado em todas as contas que rodam o robô, com "copiar e ativar".
+// Ranking (2026-12-02, versão PRO): pódio das configurações aprovadas, filtro de período e de mercado, configurações em
+// observação, ranking das Ai X Estratégias (resultado ao vivo) e dos métodos do Ai X Signals, e a tabela de pares com barras.
 export default async function RankingPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { d } = await searchParams;
+  const { d, m } = await searchParams;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.ranking");
   const days = PERIODS.includes(Number(d) as (typeof PERIODS)[number]) ? Number(d) : 30;
-  const [{ rows }, jar, pairs, configs] = await Promise.all([loadAccountsWithStats(user.id), cookies(), rankPairs(days), rankConfigs(days)]);
+  const mk = (MARKETS as readonly string[]).includes(m ?? "") ? (m as (typeof MARKETS)[number]) : "all";
+  const [{ rows }, jar, pairs0, configs0, watch0, bank, methods] = await Promise.all([
+    loadAccountsWithStats(user.id),
+    cookies(),
+    rankPairs(days),
+    rankConfigs(days),
+    rankWatch(days),
+    bankLiveStats(days),
+    rankSignalMethods(days),
+  ]);
+  const inMk = (sym: string) => mk === "all" || marketOf(sym) === mk;
+  const pairs = pairs0.filter((p) => inMk(p.symbol));
+  const configs = configs0.filter((c) => inMk(c.symbol));
+  const watch = watch0.filter((c) => inMk(c.symbol));
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
   const login = (rows.find((r) => r.account.login === chosen) ?? rows[0])?.account.login ?? null;
   const nf = (n: number, dg = 2) => new Intl.NumberFormat(locale, { minimumFractionDigits: dg, maximumFractionDigits: dg }).format(n);
   const pfText = (s: RankStats) => (s.pf === null ? "∞" : nf(s.pf));
   const money = (n: number) => `${n >= 0 ? "+" : "-"}$${nf(Math.abs(n))}`;
-
+  const href = (dd: number, mm: string) => `/${locale}/account/ranking?d=${dd}${mm !== "all" ? `&m=${mm}` : ""}`;
   // Resumo legível da configuração (o que o cliente reconhece do robô).
   const chips = (p: PairParams) => {
     const z = Number(p.rsiZone) || 0;
     const out = [
-      `RSI ${50 - 5 * z}/${50 + 5 * z}`,
+      Number(p.engine) >= 2 ? t("engine", { n: p.engine }) : `RSI ${50 - 5 * z}/${50 + 5 * z}`,
       t("period", { n: p.rsiPeriod }),
       tfName(Number(p.rsiTf) || 1),
       t(p.breakout ? "breakout" : "reversal"),
@@ -57,81 +76,198 @@ export default async function RankingPage({ params, searchParams }: Props) {
     if (p.recovery) out.push(t("recovery"));
     return out;
   };
+  const totalTrades = pairs.reduce((a, p) => a + p.n, 0);
+  const totalAccounts = Math.max(0, ...pairs.map((p) => p.accounts));
+  const best = pairs.find((p) => p.ok) ?? pairs[0];
+  const bankList = STRATEGY_BANK.map((s) => ({ s, lv: bank[s.id] })).filter((x) => x.lv?.n).sort((a, b) => (b.lv!.pf ?? 99) - (a.lv!.pf ?? 99));
+  const chip = (on: boolean) => `rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${on ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"}`;
+
+  const configCard = (c: ConfigRank, i: number, podium: boolean) => (
+    <li
+      key={`${c.symbol}-${c.fp}`}
+      className={`spot flex flex-col gap-3 rounded-2xl p-4 sm:p-5 ${podium ? "pro-ring border border-brand-accent/50 bg-gradient-to-b from-brand-accent/10 to-brand-surface shadow-[0_0_30px_rgba(51,214,160,0.12)]" : "glow-border bg-brand-surface"}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p className="font-display text-base font-bold text-brand-ink">
+          <span className="mr-2 text-lg">{podium ? MEDAL[i] : <span className="text-brand-accent">#{i + 1}</span>}</span>
+          {assetName(c.symbol, locale)} <span className="font-mono text-xs text-brand-ink-dim">{c.symbol}</span>
+        </p>
+        <span className="shrink-0 rounded-full bg-brand-accent/10 px-2.5 py-0.5 text-xs font-bold text-brand-accent">{t("pf", { v: pfText(c) })}</span>
+      </div>
+      <dl className="grid grid-cols-4 gap-2 text-center text-xs">
+        {[
+          [t("trades"), String(c.n)],
+          [t("winRate"), `${nf(c.winRate, 0)}%`],
+          [t("per001"), money(c.per001)],
+          [t("accounts"), String(c.accounts)],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-xl bg-brand-surface-2 px-1 py-2">
+            <dd className="font-mono font-bold text-brand-ink">{v}</dd>
+            <dt className="mt-0.5 text-[10px] uppercase tracking-wide text-brand-ink-dim">{k}</dt>
+          </div>
+        ))}
+      </dl>
+      <div className="h-1.5 overflow-hidden rounded-full bg-brand-hairline">
+        <div className="h-full rounded-full bg-gradient-to-r from-brand-accent-dark to-brand-accent" style={{ width: `${Math.min(100, c.winRate)}%` }} />
+      </div>
+      <ul className="flex flex-wrap gap-1.5">
+        {chips(c.params).map((x) => (
+          <li key={x} className="rounded-full border border-brand-hairline px-2 py-0.5 text-[11px] text-brand-ink-dim">
+            {x}
+          </li>
+        ))}
+      </ul>
+      <CopyRankedButton login={login} symbol={c.symbol} fp={c.fp} />
+    </li>
+  );
 
   return (
     <div className="flex flex-col gap-6">
       <PortalHeader icon="ranking" title={t("title")} intro={t("intro", { n: RANK_MIN_TRADES, pf: nf(RANK_MIN_PF, 1) })} />
 
-      <nav className="flex flex-wrap gap-2">
-        {PERIODS.map((p) => (
-          <NextLink
-            key={p}
-            href={`/${locale}/account/ranking?d=${p}`}
-            className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${p === days ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"}`}
-          >
-            {t("days", { n: p })}
-          </NextLink>
-        ))}
-      </nav>
+      {/* filtros */}
+      <div className="flex flex-col gap-2 rounded-2xl border border-brand-hairline bg-brand-surface/70 p-3 sm:flex-row sm:items-center sm:justify-between">
+        <nav className="flex flex-wrap gap-2" aria-label={t("periodLabel")}>
+          {PERIODS.map((p) => (
+            <NextLink key={p} href={href(p, mk)} className={chip(p === days)}>
+              {t("days", { n: p })}
+            </NextLink>
+          ))}
+        </nav>
+        <nav className="flex flex-wrap gap-2" aria-label={t("marketLabel")}>
+          {MARKETS.map((x) => (
+            <NextLink key={x} href={href(days, x)} className={chip(x === mk)}>
+              {t(`mk_${x}`)}
+            </NextLink>
+          ))}
+        </nav>
+      </div>
 
-      {/* Configurações aprovadas */}
+      {/* números gerais */}
+      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          [t("kTrades"), String(totalTrades)],
+          [t("kAccounts"), String(totalAccounts)],
+          [t("kApproved"), String(configs.length)],
+          [t("kBest"), best ? `${assetName(best.symbol, locale)} · ${pfText(best)}` : "-"],
+        ].map(([k, v]) => (
+          <div key={k} className="stat-tile rounded-2xl border border-brand-hairline bg-gradient-to-b from-brand-surface-2 to-brand-surface px-4 py-3.5">
+            <p className="text-[11px] uppercase tracking-wide text-brand-ink-dim">{k}</p>
+            <p className="mt-1 truncate font-display text-xl font-extrabold text-chrome">{v}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* pódio + configurações aprovadas */}
       <section>
-        <h2 className="font-display text-lg font-bold text-chrome">{t("configsTitle")}</h2>
+        <h2 className="font-display text-lg font-bold text-chrome">🏆 {t("configsTitle")}</h2>
         <p className="mt-1 text-xs text-brand-ink-dim">{t("configsIntro")}</p>
         {configs.length === 0 ? (
           <p className="mt-4 rounded-2xl border border-dashed border-brand-hairline p-5 text-sm text-brand-ink-dim">{t("configsEmpty", { n: RANK_MIN_TRADES, pf: nf(RANK_MIN_PF, 1) })}</p>
         ) : (
-          <ol className="mt-4 grid gap-3 lg:grid-cols-2">
-            {configs.map((c, i) => (
-              <li key={`${c.symbol}-${c.fp}`} className="glow-border flex flex-col gap-3 rounded-2xl bg-brand-surface p-4 sm:p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="font-display text-base font-bold text-brand-ink">
-                    <span className="mr-2 text-brand-accent">#{i + 1}</span>
-                    {assetName(c.symbol, locale)} <span className="font-mono text-xs text-brand-ink-dim">{c.symbol}</span>
-                  </p>
-                  <span className="rounded-full bg-brand-accent/10 px-2.5 py-0.5 text-xs font-bold text-brand-accent">{t("pf", { v: pfText(c) })}</span>
-                </div>
-                <dl className="grid grid-cols-4 gap-2 text-center text-xs">
-                  {[
-                    [t("trades"), String(c.n)],
-                    [t("winRate"), `${nf(c.winRate, 0)}%`],
-                    [t("per001"), money(c.per001)],
-                    [t("accounts"), String(c.accounts)],
-                  ].map(([k, v]) => (
-                    <div key={k} className="rounded-xl bg-brand-surface-2 px-1 py-2">
-                      <dd className="font-mono font-bold text-brand-ink">{v}</dd>
-                      <dt className="mt-0.5 text-[10px] uppercase tracking-wide text-brand-ink-dim">{k}</dt>
-                    </div>
-                  ))}
-                </dl>
-                <ul className="flex flex-wrap gap-1.5">
-                  {chips(c.params).map((x) => (
-                    <li key={x} className="rounded-full border border-brand-hairline px-2 py-0.5 text-[11px] text-brand-ink-dim">
-                      {x}
-                    </li>
-                  ))}
-                </ul>
-                <CopyRankedButton login={login} symbol={c.symbol} fp={c.fp} />
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol className="mt-4 grid gap-3 lg:grid-cols-3">{configs.slice(0, 3).map((c, i) => configCard(c, i, true))}</ol>
+            {configs.length > 3 && <ol className="mt-3 grid gap-3 lg:grid-cols-2">{configs.slice(3).map((c, i) => configCard(c, i + 3, false))}</ol>}
+          </>
         )}
       </section>
 
-      {/* Pares */}
+      {/* em observação */}
+      {watch.length > 0 && (
+        <section>
+          <h2 className="font-display text-lg font-bold text-chrome">🔭 {t("watchTitle")}</h2>
+          <p className="mt-1 text-xs text-brand-ink-dim">{t("watchIntro", { n: RANK_MIN_TRADES })}</p>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {watch.map((c) => (
+              <li key={`${c.symbol}-${c.fp}`} className="spot rounded-xl border border-brand-hairline bg-brand-surface p-3">
+                <p className="font-display text-sm font-bold text-brand-ink">{assetName(c.symbol, locale)}</p>
+                <p className="mt-0.5 text-[11px] text-brand-ink-dim">
+                  {t("pf", { v: pfText(c) })} · {nf(c.winRate, 0)}% · {money(c.per001)}
+                </p>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-hairline">
+                  <div className="h-full rounded-full bg-sky-400" style={{ width: `${Math.min(100, (c.n / RANK_MIN_TRADES) * 100)}%` }} />
+                </div>
+                <p className="mt-1 text-[10px] text-brand-ink-dim">{t("watchProgress", { n: Math.min(c.n, RANK_MIN_TRADES), of: RANK_MIN_TRADES })}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* Ai X Estratégias */}
+        <section className="rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-base font-bold text-chrome">🧠 {t("bankTitle")}</h2>
+            <NextLink href={`/${locale}/account/strategies`} className="text-xs font-semibold text-brand-accent hover:underline">
+              {t("bankOpen")} →
+            </NextLink>
+          </div>
+          {bankList.length ? (
+            <ol className="mt-3 grid gap-2">
+              {bankList.map(({ s, lv }, i) => (
+                <li key={s.id} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2 px-3 py-2">
+                  <span className="min-w-0 truncate text-sm font-semibold text-brand-ink">
+                    <span className="mr-1.5 text-brand-accent">#{i + 1}</span>
+                    {bankText(s.name, locale)}
+                  </span>
+                  <span className="shrink-0 font-mono text-xs text-brand-ink-dim">
+                    {lv!.n} op · {nf(lv!.winRate, 0)}% · <b className={lv!.pf === null || lv!.pf >= 1 ? "text-brand-accent" : "text-red-300"}>{lv!.pf === null ? "∞" : nf(lv!.pf)}</b>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-3 text-sm text-brand-ink-dim">{t("bankEmpty")}</p>
+          )}
+        </section>
+
+        {/* Ai X Signals por método */}
+        <section className="rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-base font-bold text-chrome">📡 {t("signalsTitle")}</h2>
+            <NextLink href={`/${locale}/account/signals`} className="text-xs font-semibold text-brand-accent hover:underline">
+              {t("signalsOpen")} →
+            </NextLink>
+          </div>
+          {methods.length ? (
+            <ol className="mt-3 grid gap-2">
+              {methods.map((x, i) => (
+                <li key={x.method} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2 px-3 py-2">
+                  <span className="text-sm font-semibold capitalize text-brand-ink">
+                    <span className="mr-1.5 text-brand-accent">#{i + 1}</span>
+                    {t.has(`me_${x.method}`) ? t(`me_${x.method}`) : x.method}
+                  </span>
+                  <span className="shrink-0 font-mono text-xs text-brand-ink-dim">
+                    {x.n} · {x.n ? Math.round((x.wins / x.n) * 100) : 0}% ·{" "}
+                    <b className={x.pips >= 0 ? "text-brand-accent" : "text-red-300"}>
+                      {x.pips >= 0 ? "+" : ""}
+                      {Math.round(x.pips)} pips
+                    </b>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-3 text-sm text-brand-ink-dim">{t("signalsEmpty")}</p>
+          )}
+        </section>
+      </div>
+
+      {/* pares */}
       <section>
-        <h2 className="font-display text-lg font-bold text-chrome">{t("pairsTitle")}</h2>
+        <h2 className="font-display text-lg font-bold text-chrome">📊 {t("pairsTitle")}</h2>
         <p className="mt-1 text-xs text-brand-ink-dim">{t("pairsIntro")}</p>
         {pairs.length === 0 ? (
           <p className="mt-4 rounded-2xl border border-dashed border-brand-hairline p-5 text-sm text-brand-ink-dim">{t("pairsEmpty")}</p>
         ) : (
           <div className="mt-4 overflow-x-auto rounded-2xl border border-brand-hairline">
-            <table className="w-full min-w-[560px] text-sm">
+            <table className="w-full min-w-[620px] text-sm">
               <thead className="bg-brand-surface-2 text-[11px] uppercase tracking-wide text-brand-ink-dim">
                 <tr>
                   <th className="px-3 py-2 text-left">{t("pair")}</th>
                   <th className="px-3 py-2 text-right">{t("trades")}</th>
-                  <th className="px-3 py-2 text-right">{t("winRate")}</th>
+                  <th className="px-3 py-2 text-left">{t("winRate")}</th>
                   <th className="px-3 py-2 text-right">{t("pfShort")}</th>
                   <th className="px-3 py-2 text-right">{t("per001")}</th>
                   <th className="px-3 py-2 text-right">{t("accounts")}</th>
@@ -139,7 +275,7 @@ export default async function RankingPage({ params, searchParams }: Props) {
               </thead>
               <tbody>
                 {pairs.map((p) => (
-                  <tr key={p.symbol} className="border-t border-brand-hairline">
+                  <tr key={p.symbol} className="border-t border-brand-hairline hover:bg-brand-surface-2/50">
                     <td className="px-3 py-2">
                       <span className="font-semibold text-brand-ink">{assetName(p.symbol, locale)}</span>{" "}
                       {p.ok ? (
@@ -149,7 +285,14 @@ export default async function RankingPage({ params, searchParams }: Props) {
                       ) : null}
                     </td>
                     <td className="px-3 py-2 text-right font-mono">{p.n}</td>
-                    <td className="px-3 py-2 text-right font-mono">{nf(p.winRate, 0)}%</td>
+                    <td className="px-3 py-2">
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-brand-hairline">
+                          <div className={`h-full rounded-full ${p.winRate >= 50 ? "bg-brand-accent" : "bg-amber-300"}`} style={{ width: `${Math.min(100, p.winRate)}%` }} />
+                        </div>
+                        <span className="font-mono text-xs">{nf(p.winRate, 0)}%</span>
+                      </div>
+                    </td>
                     <td className={`px-3 py-2 text-right font-mono font-bold ${p.pf === null || p.pf >= 1 ? "text-brand-accent" : "text-red-300"}`}>{pfText(p)}</td>
                     <td className={`px-3 py-2 text-right font-mono ${p.per001 >= 0 ? "text-brand-accent" : "text-red-300"}`}>{money(p.per001)}</td>
                     <td className="px-3 py-2 text-right font-mono">{p.accounts}</td>
