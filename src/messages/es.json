@@ -2668,7 +2668,9 @@
       "signalsHint": "Operaciones que el Ai X Connector ejecutó en esta cuenta a partir de las señales de la sala.",
       "resultOf": "Resultado · {name}",
       "noteCum": "Resultado acumulado de las operaciones cerradas en el período.",
-      "signalsSetup": "Configurar Ai X Signals"
+      "signalsSetup": "Configurar Ai X Signals",
+      "p_48h": "48h",
+      "p_72h": "72h"
     },
     "feed": {
       "news": "Noticias de impacto",
@@ -2744,6 +2746,15 @@
       "me_impulse": "Impulso",
       "me_turtle": "Tortuga",
       "me_manual": "Manual"
+    },
+    "roomWall": {
+      "wall": "Pantalla de la sala",
+      "intro": "{n} mesa(s) en esta sala · {w} analizando ahora",
+      "trades": "operaciones (30 días)",
+      "hit": "acierto",
+      "today": "Hoy",
+      "week": "7 días",
+      "month": "30 días"
     }
   },
   "Claim": {

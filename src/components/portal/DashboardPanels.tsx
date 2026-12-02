@@ -6,7 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import type { BalancePoint, CurveMap, PeriodKey, SlotSummary } from "@/lib/dashboard";
 import { symbolLabel } from "@/lib/robot-options";
 
-const PERIODS: PeriodKey[] = ["24h", "7d", "30d", "90d", "365d"];
+const PERIODS: PeriodKey[] = ["24h", "48h", "72h", "7d", "30d", "90d", "365d"];
+export const DASH_PERIOD_COOKIE = "aix_dash_p";
 const SIGNALS = 100;
 const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-400" : "text-brand-ink");
 
@@ -20,6 +21,7 @@ export function AccountPanels({
   header,
   whole,
   footer,
+  initialPeriod = "24h",
 }: {
   slots: SlotSummary[];
   curves: CurveMap;
@@ -27,10 +29,17 @@ export function AccountPanels({
   header: ReactNode;
   whole: ReactNode;
   footer: ReactNode;
+  initialPeriod?: PeriodKey;
 }) {
   const t = useTranslations("Portal.dash");
   const locale = useLocale();
   const [tab, setTab] = useState<number>(-1);
+  // período escolhido fica guardado (cookie lido no servidor: abre igual da próxima vez) e vale pra todas as estratégias
+  const [period, setPeriodState] = useState<PeriodKey>(initialPeriod);
+  const setPeriod = (k: PeriodKey) => {
+    setPeriodState(k);
+    document.cookie = `${DASH_PERIOD_COOKIE}=${k}; path=/; max-age=31536000; samesite=lax`;
+  };
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money = (v: number) => `${v < 0 ? "-" : v > 0 ? "+" : ""}${nf.format(Math.abs(v))}${currency ? ` ${currency}` : ""}`;
   const nameOf = (s: SlotSummary) => (s.slot === 9 ? t("news") : s.slot === SIGNALS ? "Ai X Signals" : s.name || t("strategyN", { n: s.slot + 1 }));
@@ -124,6 +133,8 @@ export function AccountPanels({
         {curve ? (
           <CurvePeriods
             key={tab}
+            p={period}
+            setP={setPeriod}
             curves={curve}
             currency={currency}
             title={tab === -1 || !cur ? t("balance") : t("resultOf", { name: nameOf(cur) })}
@@ -138,14 +149,27 @@ export function AccountPanels({
 }
 
 // Curva com escolha do período. cumulative = resultado acumulado (começa em 0; sem %).
-function CurvePeriods({ curves, currency, title, cumulative }: { curves: Record<PeriodKey, BalancePoint[]>; currency: string | null; title: string; cumulative: boolean }) {
+function CurvePeriods({
+  curves,
+  currency,
+  title,
+  cumulative,
+  p,
+  setP,
+}: {
+  curves: Record<PeriodKey, BalancePoint[]>;
+  currency: string | null;
+  title: string;
+  cumulative: boolean;
+  p: PeriodKey;
+  setP: (k: PeriodKey) => void;
+}) {
   const t = useTranslations("Portal.dash");
   const locale = useLocale();
-  const [p, setP] = useState<PeriodKey>("30d");
   const [hover, setHover] = useState<number | null>(null);
   const pts = useMemo(() => curves[p] ?? [], [curves, p]);
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const when = new Intl.DateTimeFormat(locale, p === "24h" ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "short" });
+  const when = new Intl.DateTimeFormat(locale, p.endsWith("h") ? { day: "2-digit", hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "short" });
   const chart = useMemo(() => {
     if (pts.length < 2) return null;
     const vals = pts.map((x) => x.balance);
@@ -168,7 +192,7 @@ function CurvePeriods({ curves, currency, title, cumulative }: { curves: Record<
     <div className="flex h-full flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 truncate text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{title}</p>
-        <div className="flex rounded-full border border-brand-hairline bg-brand-bg/50 p-0.5" role="tablist">
+        <div className="flex max-w-full overflow-x-auto rounded-full border border-brand-hairline bg-brand-bg/50 p-0.5" role="tablist">
           {PERIODS.map((k) => (
             <button
               key={k}
@@ -179,7 +203,7 @@ function CurvePeriods({ curves, currency, title, cumulative }: { curves: Record<
                 setP(k);
                 setHover(null);
               }}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${p === k ? "bg-brand-accent text-brand-bg" : "text-brand-ink-dim hover:text-brand-ink"}`}
+              className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-bold transition sm:px-2.5 ${p === k ? "bg-brand-accent text-brand-bg" : "text-brand-ink-dim hover:text-brand-ink"}`}
             >
               {t(`p_${k}`)}
             </button>

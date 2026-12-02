@@ -1,6 +1,6 @@
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type { AccountSummary, CurveMap, SlotSummary } from "@/lib/dashboard";
+import type { AccountSummary, CurveMap, PeriodKey, SlotSummary } from "@/lib/dashboard";
 import { AccountPanels } from "@/components/portal/DashboardPanels";
 import type { AccountStats } from "@/lib/db/schema";
 import type { AccountLiveState } from "@/lib/account-stats";
@@ -24,6 +24,7 @@ export function DashboardHero({
   roomHref,
   remote,
   extra,
+  period,
 }: {
   login: string;
   state: AccountLiveState;
@@ -36,6 +37,7 @@ export function DashboardHero({
   roomHref: string;
   remote: RemoteState;
   extra: { curves: CurveMap; slots: SlotSummary[] };
+  period: PeriodKey;
 }) {
   const t = useTranslations("Portal.insights");
   const locale = useLocale();
@@ -66,6 +68,7 @@ export function DashboardHero({
           slots={extra.slots}
           curves={extra.curves}
           currency={cur}
+          initialPeriod={period}
           header={
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-brand-ink-dim">

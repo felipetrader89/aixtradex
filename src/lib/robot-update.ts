@@ -138,3 +138,20 @@ export async function blockedBySunset(product: string, eaVersion: string | null 
   if (!s?.enforce || Date.now() < new Date(s.deadline).getTime()) return false;
   return isOutdated(eaVersion, sunsetMemo.current);
 }
+
+// Fim do prazo (2026-12-02, Alesson): os arquivos das versões abaixo da atual são APAGADOS (somem de Admin → Arquivos do robô e
+// dos Downloads do cliente; o histórico de download delas vai junto). Fica só a versão atual pra baixar. Roda na rotina de
+// cada minuto (/api/cron/binance); depois do prazo não acha mais nada pra apagar.
+export async function purgeOldRobotFiles(): Promise<string[]> {
+  const sunset = await getRobotSunset();
+  if (!sunset || Date.now() < new Date(sunset.deadline).getTime()) return [];
+  const current = await currentRobotVersion();
+  if (!current) return [];
+  const old = await db()
+    .select({ id: schema.productVersions.id, version: schema.productVersions.version })
+    .from(schema.productVersions)
+    .where(and(eq(schema.productVersions.product, PRODUCT.slug), eq(schema.productVersions.isCurrent, false)));
+  const gone = old.filter((v) => isOutdated(v.version, current.version));
+  for (const v of gone) await db().delete(schema.productVersions).where(eq(schema.productVersions.id, v.id));
+  return gone.map((v) => v.version);
+}

@@ -4,6 +4,7 @@ import { syncChains } from "@/lib/chain-watch";
 import { and, eq, lt } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logEvent } from "@/lib/config";
+import { purgeOldRobotFiles } from "@/lib/robot-update";
 
 // 2026-12-01 (pedido do Alesson): pedido aguardando pagamento há mais de 24 h = abandonado → cancelado sozinho, pra não
 // acumular avisos no admin. Roda depois da leitura dos pagamentos (um pagamento que chegou agora ainda casa com o pedido).
@@ -37,7 +38,10 @@ export async function POST(request: Request) {
       syncChains().catch((error) => ({ ok: false, error: String(error) })),
     ]);
     const expired = await expireAbandonedOrders().catch((error) => (console.error("expire orders", error), 0));
-    return Response.json({ ...state, chains, expired }, { headers: { "Cache-Control": "no-store" } });
+    // prazo do robô vencido → apaga os arquivos das versões antigas (fica só a atual)
+    const purged = await purgeOldRobotFiles().catch((error) => (console.error("purge robot files", error), [] as string[]));
+    if (purged.length) await logEvent("sistema", "robot.purge", `Prazo do robô vencido: arquivos apagados (${purged.join(", ")}). Fica só a versão atual pra baixar.`);
+    return Response.json({ ...state, chains, expired, purged }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("cron binance", error);
     return Response.json({ ok: false, error: "server" }, { status: 500 });

@@ -139,7 +139,10 @@ export async function liveData(product: string, login: string) {
 // ---------------------------------------------------------------- Dashboard PRO (2026-12-02)
 // Curva do saldo em vários períodos (24 h = operação a operação; 7/30/90/365 dias = fim de cada dia) e o resultado de cada
 // estratégia da conta (Estratégia 1/2/3 pela coluna slot das operações; 9 = notícias). Depósito e saque não entram.
-export type PeriodKey = "24h" | "7d" | "30d" | "90d" | "365d";
+export type PeriodKey = "24h" | "48h" | "72h" | "7d" | "30d" | "90d" | "365d";
+export const PERIOD_KEYS: PeriodKey[] = ["24h", "48h", "72h", "7d", "30d", "90d", "365d"];
+const HOURS: [PeriodKey, number][] = [["24h", 24], ["48h", 48], ["72h", 72]];
+const emptyCurves = (): Record<PeriodKey, BalancePoint[]> => ({ "24h": [], "48h": [], "72h": [], "7d": [], "30d": [], "90d": [], "365d": [] });
 export type BalancePoint = { t: number; balance: number };
 export type SlotSummary = {
   slot: number; // 0 = Estratégia 1, 1 = 2, 2 = 3, 9 = notícias
@@ -165,7 +168,7 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     db()
       .select({ net: schema.robotTrades.net, closeAt: schema.robotTrades.closeAt, slot: schema.robotTrades.slot })
       .from(schema.robotTrades)
-      .where(and(eq(schema.robotTrades.product, product), eq(schema.robotTrades.login, login), gte(schema.robotTrades.closeAt, new Date(now - 86_400_000))))
+      .where(and(eq(schema.robotTrades.product, product), eq(schema.robotTrades.login, login), gte(schema.robotTrades.closeAt, new Date(now - 72 * 3600_000))))
       .orderBy(asc(schema.robotTrades.closeAt)),
     db().execute<{ slot: number; d: number; net: number }>(sql`
       select coalesce(slot, 0)::int slot, floor((extract(epoch from close_at) + ${gmt}) / 86400)::int d, sum(net)::float8 net
@@ -191,16 +194,21 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
   const today = stats ? brokerToday(stats.brokerGmt) : dayOf(now);
   const curves: CurveMap = {};
   // conta toda: saldo
-  const all: Record<PeriodKey, BalancePoint[]> = { "24h": [], "7d": [], "30d": [], "90d": [], "365d": [] };
+  const all = emptyCurves();
   if (stats) {
     const bal = Number(stats.balance);
-    let b = bal - last24.reduce((a, x) => a + Number(x.net), 0);
-    all["24h"].push({ t: now - 86_400_000, balance: b });
-    for (const x of last24) {
-      b += Number(x.net);
-      all["24h"].push({ t: x.closeAt.getTime(), balance: b });
+    // 24/48/72 h: do saldo de agora pra trás, operação por operação
+    for (const [key, h] of HOURS) {
+      const from = now - h * 3600_000;
+      const win = last24.filter((x) => x.closeAt.getTime() >= from);
+      let b = bal - win.reduce((a, x) => a + Number(x.net), 0);
+      all[key].push({ t: from, balance: b });
+      for (const x of win) {
+        b += Number(x.net);
+        all[key].push({ t: x.closeAt.getTime(), balance: b });
+      }
+      all[key].push({ t: now, balance: bal });
     }
-    all["24h"].push({ t: now, balance: bal });
     const byDay = new Map((daily.get(login) ?? []).map((d) => [d.d, d.net]));
     for (const [key, n] of periods) {
       let v = bal;
@@ -216,14 +224,17 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
   curves.all = all;
   // estratégia: resultado acumulado a partir de 0 no começo do período
   const cumulative = (dayNet: Map<number, number>, trades24: { t: number; net: number }[]) => {
-    const out: Record<PeriodKey, BalancePoint[]> = { "24h": [], "7d": [], "30d": [], "90d": [], "365d": [] };
-    let c = 0;
-    out["24h"].push({ t: now - 86_400_000, balance: 0 });
-    for (const x of trades24) {
-      c += x.net;
-      out["24h"].push({ t: x.t, balance: c });
+    const out = emptyCurves();
+    for (const [key, h] of HOURS) {
+      const from = now - h * 3600_000;
+      let c = 0;
+      out[key].push({ t: from, balance: 0 });
+      for (const x of trades24.filter((y) => y.t >= from)) {
+        c += x.net;
+        out[key].push({ t: x.t, balance: c });
+      }
+      out[key].push({ t: now, balance: c });
     }
-    out["24h"].push({ t: now, balance: c });
     for (const [key, n] of periods) {
       let v = 0;
       const pts: BalancePoint[] = [{ t: (today - n) * 86_400_000, balance: 0 }];
@@ -266,7 +277,7 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     void sigCfg;
     const dn = new Map<number, number>();
     for (const x of conn) dn.set(dayOf(x.closeAt.getTime()), (dn.get(dayOf(x.closeAt.getTime())) ?? 0) + Number(x.profit));
-    curves[`s${SIGNALS_SLOT}`] = cumulative(dn, conn.filter((x) => x.closeAt.getTime() >= dayStart).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.profit) })));
+    curves[`s${SIGNALS_SLOT}`] = cumulative(dn, conn.filter((x) => x.closeAt.getTime() >= now - 72 * 3600_000).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.profit) })));
     const m30 = conn.filter((x) => x.closeAt.getTime() >= now - 30 * 86_400_000);
     const sum = (since: number) => m30.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.profit), 0);
     slots.push({

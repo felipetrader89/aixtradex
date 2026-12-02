@@ -2668,7 +2668,9 @@
       "signalsHint": "Trades the Ai X Connector executed on this account from the room signals.",
       "resultOf": "Result · {name}",
       "noteCum": "Accumulated result of trades closed in the period.",
-      "signalsSetup": "Set up Ai X Signals"
+      "signalsSetup": "Set up Ai X Signals",
+      "p_48h": "48h",
+      "p_72h": "72h"
     },
     "feed": {
       "news": "High-impact news",
@@ -2744,6 +2746,15 @@
       "me_impulse": "Momentum",
       "me_turtle": "Turtle",
       "me_manual": "Manual"
+    },
+    "roomWall": {
+      "wall": "Room wall",
+      "intro": "{n} desk(s) in this room · {w} analyzing now",
+      "trades": "trades (30 days)",
+      "hit": "win rate",
+      "today": "Today",
+      "week": "7 days",
+      "month": "30 days"
     }
   },
   "Claim": {

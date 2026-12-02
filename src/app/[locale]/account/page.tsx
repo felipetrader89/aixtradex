@@ -10,7 +10,7 @@ import { TodayCard } from "@/components/plan/TodayCard";
 import { currentBias } from "@/lib/market-bias";
 import { cookies } from "next/headers";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
-import { accountSummary, dashboardExtra, liveData } from "@/lib/dashboard";
+import { PERIOD_KEYS, accountSummary, dashboardExtra, liveData, type PeriodKey } from "@/lib/dashboard";
 import { remoteState } from "@/lib/remote";
 import { DashboardHero } from "@/components/portal/DashboardHero";
 
@@ -153,6 +153,7 @@ export default async function AccountOverview({ params }: Props) {
           roomHref={`${base}/room`}
           remote={heroRemote}
           extra={heroExtra}
+          period={(PERIOD_KEYS as string[]).includes(jar.get("aix_dash_p")?.value ?? "") ? (jar.get("aix_dash_p")!.value as PeriodKey) : "24h"}
         />
       )}
 

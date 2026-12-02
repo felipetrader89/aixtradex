@@ -1,13 +1,16 @@
+import Link from "next/link";
 import { desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { deleteVersionAction, setCurrentVersionAction } from "@/app/actions/admin";
-import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnDanger, adminBtnGhost, adminInput, fmtDate } from "@/components/admin/ui";
+import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnDanger, adminBtnGhost, adminInput, fmtDate, fmtDateTime } from "@/components/admin/ui";
+import { getRobotSunset } from "@/lib/robot-update";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 
 export default async function AdminFiles({ searchParams }: Props) {
   const { msg } = await searchParams;
+  const sunset = await getRobotSunset();
   const versions = await db()
     .select({
       id: schema.productVersions.id,
@@ -37,6 +40,12 @@ export default async function AdminFiles({ searchParams }: Props) {
     <div>
       <PageHeader title="Arquivos do robô" description="Versões do robô que o cliente baixa na Minha Conta. Só quem tem licença ativa consegue baixar." />
       <Flash msg={msg} />
+      {sunset && (
+        <p className="mb-4 rounded-xl border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">
+          ⏳ Prazo do robô: em <b>{fmtDateTime(new Date(sunset.deadline))}</b> as versões abaixo da <b>{sunset.version}</b> são apagadas daqui e dos Downloads do
+          cliente; fica só a atual. <Link href="/admin/robot-updates" className="font-semibold underline">Mudar o prazo</Link>
+        </p>
+      )}
       <Panel title={`Enviar versão nova - ${PRODUCT.name}`} className="mb-6">
         <form action="/api/admin/upload" method="post" encType="multipart/form-data" className="grid gap-3 sm:grid-cols-2">
           <input name="version" required placeholder="Versão (ex.: 1.02)" className={`${adminInput} sm:col-span-2`} />

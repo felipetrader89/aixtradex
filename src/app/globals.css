@@ -940,3 +940,10 @@ html.panel-scroll.near-bar {
   box-shadow: 0 0 40px rgba(56, 189, 248, 0.12), inset 0 0 30px rgba(56, 189, 248, 0.06);
 }
 @media (prefers-reduced-motion: reduce) { .room-stage::after { animation: none; } }
+
+.room-wall-green {
+  background:
+    repeating-linear-gradient(0deg, rgba(51, 214, 160, 0.04) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #0c2230, #08131f);
+  box-shadow: 0 0 40px rgba(51, 214, 160, 0.12), inset 0 0 30px rgba(51, 214, 160, 0.06);
+}

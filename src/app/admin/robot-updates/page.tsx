@@ -88,7 +88,8 @@ export default async function AdminRobotUpdates({ searchParams }: Props) {
           )}
         </p>
         <p className="mt-1 text-xs text-brand-ink-dim">
-          Com a trava ligada, depois do prazo o robô abaixo da versão atual recebe &quot;licença bloqueada&quot; e para de abrir ordem (as ordens abertas
+          No fim do prazo, os arquivos das versões antigas são apagados de Arquivos do robô e dos Downloads do cliente: fica só a versão atual pra
+          baixar. Com a trava ligada, o robô abaixo da versão atual recebe &quot;licença bloqueada&quot; e para de abrir ordem (as ordens abertas
           ficam com o stop e o alvo na corretora). O cliente baixa a versão nova no painel e volta a operar na hora. O aviso no painel do cliente mostra a
           contagem dos dias.
         </p>

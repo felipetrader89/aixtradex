@@ -14,6 +14,7 @@ import { closedSince, dashboardExtra, dayGoal, liveData } from "@/lib/dashboard"
 import { RUNNING, listSignals, periodStarts, signalReport } from "@/lib/signals";
 import { RoomCommand } from "@/components/room/RoomCommand";
 import { SignalsRoom } from "@/components/room/SignalsRoom";
+import { StrategyWall } from "@/components/room/StrategyWall";
 import { SIGNALS_SLOT } from "@/lib/dashboard";
 import { remoteState } from "@/lib/remote";
 import { RobotControls } from "@/components/portal/RobotControls";
@@ -190,7 +191,22 @@ export default async function RoomPage({ params, searchParams }: Props) {
             signalsHref={`/${locale}/account/signals`}
           />
         ) : (
+          <>
+          <StrategyWall
+            title={slotSel ? slotName(slotSel) : t("tabAll")}
+            today={slotSel ? slotSel.today : Number(s?.resultToday ?? 0)}
+            week={slotSel ? slotSel.week : Number(s?.resultWeek ?? 0)}
+            month={slotSel ? slotSel.month : Number(s?.resultMonth ?? 0)}
+            trades={slotSel ? slotSel.trades : null}
+            winRate={slotSel ? slotSel.winRate : null}
+            pairs={roomPairsShown}
+            online={row.state === "running"}
+            dayStart={Number(s?.balanceDayStart ?? 0)}
+            marketClosed={forexClosed()}
+            currency={cur}
+          />
           <TradingRoom pairs={roomPairsShown} online={row.state === "running"} dayStart={Number(s?.balanceDayStart ?? 0)} currency={cur} marketClosed={forexClosed()} />
+          </>
         )}
       </div>
       <RoomJournal closed={closed} reviews={reviews} every={every} currency={cur} />
