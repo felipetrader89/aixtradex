@@ -261,7 +261,9 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     };
   });
   // Ai X Signals (Connector) como estratégia da conta
-  if (conn.length || sigCfg[0]?.active) {
+  // sempre aparece como opção (2026-12-02, Alesson): sem Connector ligado, mostra zero e o caminho pra ligar
+  {
+    void sigCfg;
     const dn = new Map<number, number>();
     for (const x of conn) dn.set(dayOf(x.closeAt.getTime()), (dn.get(dayOf(x.closeAt.getTime())) ?? 0) + Number(x.profit));
     curves[`s${SIGNALS_SLOT}`] = cumulative(dn, conn.filter((x) => x.closeAt.getTime() >= dayStart).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.profit) })));

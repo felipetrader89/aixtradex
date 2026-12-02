@@ -2667,7 +2667,8 @@
       "signalsKind": "Signal room",
       "signalsHint": "Trades the Ai X Connector executed on this account from the room signals.",
       "resultOf": "Result · {name}",
-      "noteCum": "Accumulated result of trades closed in the period."
+      "noteCum": "Accumulated result of trades closed in the period.",
+      "signalsSetup": "Set up Ai X Signals"
     },
     "feed": {
       "news": "High-impact news",

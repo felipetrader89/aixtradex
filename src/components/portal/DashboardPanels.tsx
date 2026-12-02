@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { BalancePoint, CurveMap, PeriodKey, SlotSummary } from "@/lib/dashboard";
 import { symbolLabel } from "@/lib/robot-options";
@@ -73,7 +74,14 @@ export function AccountPanels({
             <div>
               <p className="text-[11px] uppercase tracking-wide text-brand-ink-dim">{cur.slot === SIGNALS ? t("signalsKind") : t("strategy")}</p>
               <p className="font-display text-2xl font-extrabold text-chrome">{nameOf(cur)}</p>
-              {cur.slot === SIGNALS && <p className="mt-1 text-xs text-brand-ink-dim">{t("signalsHint")}</p>}
+              {cur.slot === SIGNALS && (
+                <p className="mt-1 text-xs text-brand-ink-dim">
+                  {t("signalsHint")}{" "}
+                  <NextLink href={`/${locale}/account/signals`} className="font-semibold text-sky-300 hover:underline">
+                    {t("signalsSetup")} →
+                  </NextLink>
+                </p>
+              )}
               {cur.symbols.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {cur.symbols.map((s) => (

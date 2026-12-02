@@ -111,6 +111,26 @@ export default async function RoomPage({ params, searchParams }: Props) {
           ))}
         </div>
       )}
+      {/* escolha da sala: todas, cada estratégia ou a Sala de Sinais */}
+      <nav className="mb-4 flex gap-2 overflow-x-auto pb-1" aria-label={t("tabsLabel")}>
+        {tabs.map((x) => (
+          <NextLink
+            key={x.key}
+            href={`/${locale}/account/room${x.key === "all" ? "" : `?sala=${x.key}`}`}
+            scroll={false}
+            className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition ${
+              sala === x.key || (x.key === "all" && !tabs.some((y) => y.key === sala))
+                ? x.key === "sig"
+                  ? "border-sky-400 bg-sky-400/15 text-brand-ink shadow-[0_0_20px_rgba(56,189,248,0.2)]"
+                  : "border-brand-accent bg-brand-accent/15 text-brand-ink shadow-[0_0_20px_rgba(51,214,160,0.2)]"
+                : "border-brand-hairline bg-brand-surface text-brand-ink-dim hover:text-brand-ink"
+            }`}
+          >
+            <span aria-hidden>{x.icon}</span>
+            <span className="max-w-[12rem] truncate">{x.label}</span>
+          </NextLink>
+        ))}
+      </nav>
       <RoomCommand
         slots={strategySlots}
         signals={sigList.filter((x) => RUNNING.includes(x.status)).map((x) => ({ id: x.id, symbol: x.symbol, side: x.side, status: x.status, method: x.method, entry: String(x.entry), digits: x.digits }))}
@@ -143,26 +163,6 @@ export default async function RoomPage({ params, searchParams }: Props) {
           ))}
         </div>
       )}
-      {/* escolha da sala: todas, cada estratégia ou a Sala de Sinais */}
-      <nav className="mb-4 flex gap-2 overflow-x-auto pb-1" aria-label={t("tabsLabel")}>
-        {tabs.map((x) => (
-          <NextLink
-            key={x.key}
-            href={`/${locale}/account/room${x.key === "all" ? "" : `?sala=${x.key}`}`}
-            scroll={false}
-            className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition ${
-              sala === x.key || (x.key === "all" && !tabs.some((y) => y.key === sala))
-                ? x.key === "sig"
-                  ? "border-sky-400 bg-sky-400/15 text-brand-ink shadow-[0_0_20px_rgba(56,189,248,0.2)]"
-                  : "border-brand-accent bg-brand-accent/15 text-brand-ink shadow-[0_0_20px_rgba(51,214,160,0.2)]"
-                : "border-brand-hairline bg-brand-surface text-brand-ink-dim hover:text-brand-ink"
-            }`}
-          >
-            <span aria-hidden>{x.icon}</span>
-            <span className="max-w-[12rem] truncate">{x.label}</span>
-          </NextLink>
-        ))}
-      </nav>
       <div className={`room-stage ${sigRoom ? "room-stage-sig" : ""} rounded-3xl p-3 sm:p-5`}>
         {sigRoom ? (
           <SignalsRoom

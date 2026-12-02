@@ -2667,7 +2667,8 @@
       "signalsKind": "Sala de señales",
       "signalsHint": "Operaciones que el Ai X Connector ejecutó en esta cuenta a partir de las señales de la sala.",
       "resultOf": "Resultado · {name}",
-      "noteCum": "Resultado acumulado de las operaciones cerradas en el período."
+      "noteCum": "Resultado acumulado de las operaciones cerradas en el período.",
+      "signalsSetup": "Configurar Ai X Signals"
     },
     "feed": {
       "news": "Noticias de impacto",
