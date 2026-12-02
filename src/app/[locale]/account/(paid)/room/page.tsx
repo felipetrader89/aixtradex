@@ -75,7 +75,11 @@ export default async function RoomPage({ params, searchParams }: Props) {
   const [sigWeek, sigMonth] = sigRoom ? await Promise.all([signalReport(per.week), signalReport(per.month)]) : [null, null];
   const strategySlots = extra.slots.filter((x) => x.slot !== SIGNALS_SLOT);
   const slotSel = strategySlots.find((x) => `s${x.slot}` === sala);
-  const roomPairsShown = slotSel ? pairs.filter((p) => slotSel.symbols.includes(p.symbol)).map((p) => ({ ...p, active: true })) : pairs;
+  // "Todas" = os pares de TODAS as estratégias da conta (antes só os da Estratégia 1 - parecia igual à aba dela)
+  const allSlotSymbols = new Set(strategySlots.flatMap((x) => x.symbols));
+  const roomPairsShown = slotSel
+    ? pairs.filter((p) => slotSel.symbols.includes(p.symbol)).map((p) => ({ ...p, active: true }))
+    : pairs.map((p) => ({ ...p, active: p.active || allSlotSymbols.has(p.symbol) }));
   const slotName = (x: (typeof strategySlots)[number]) => (x.slot === 9 ? t("tabNews") : x.name || t("tabStrategy", { n: x.slot + 1 }));
   const tabs = [
     { key: "all", label: t("tabAll"), icon: "🏢" },
@@ -113,24 +117,31 @@ export default async function RoomPage({ params, searchParams }: Props) {
         </div>
       )}
       {/* escolha da sala: todas, cada estratégia ou a Sala de Sinais */}
-      <nav className="mb-4 flex gap-2 overflow-x-auto pb-1" aria-label={t("tabsLabel")}>
-        {tabs.map((x) => (
-          <NextLink
-            key={x.key}
-            href={`/${locale}/account/room${x.key === "all" ? "" : `?sala=${x.key}`}`}
-            scroll={false}
-            className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition ${
-              sala === x.key || (x.key === "all" && !tabs.some((y) => y.key === sala))
-                ? x.key === "sig"
-                  ? "border-sky-400 bg-sky-400/15 text-brand-ink shadow-[0_0_20px_rgba(56,189,248,0.2)]"
-                  : "border-brand-accent bg-brand-accent/15 text-brand-ink shadow-[0_0_20px_rgba(51,214,160,0.2)]"
-                : "border-brand-hairline bg-brand-surface text-brand-ink-dim hover:text-brand-ink"
-            }`}
-          >
-            <span aria-hidden>{x.icon}</span>
-            <span className="max-w-[12rem] truncate">{x.label}</span>
-          </NextLink>
-        ))}
+      {/* grade de quadrados (ícone + nome), igual ao menu em grade: nada fica escondido no celular */}
+      <nav className="mb-4 grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6" aria-label={t("tabsLabel")}>
+        {tabs.map((x) => {
+          const on = sala === x.key || (x.key === "all" && !tabs.some((y) => y.key === sala));
+          return (
+            <NextLink
+              key={x.key}
+              href={`/${locale}/account/room${x.key === "all" ? "" : `?sala=${x.key}`}`}
+              scroll={false}
+              aria-current={on ? "page" : undefined}
+              className={`flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center transition ${
+                on
+                  ? x.key === "sig"
+                    ? "border-sky-400 bg-sky-400/15 text-brand-ink shadow-[0_0_16px_rgba(56,189,248,0.25)]"
+                    : "border-brand-accent bg-brand-accent/15 text-brand-ink shadow-[0_0_16px_rgba(51,214,160,0.25)]"
+                  : "border-brand-hairline bg-brand-surface text-brand-ink-dim hover:text-brand-ink"
+              }`}
+            >
+              <span className="text-lg leading-none" aria-hidden>
+                {x.icon}
+              </span>
+              <span className="line-clamp-2 break-words text-[11px] font-semibold leading-tight">{x.label}</span>
+            </NextLink>
+          );
+        })}
       </nav>
       <RoomCommand
         slots={strategySlots}
