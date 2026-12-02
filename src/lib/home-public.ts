@@ -1,7 +1,29 @@
 import "server-only";
 import { and, desc, gte, inArray, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
+import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 import { signalReport, type Report } from "@/lib/signals";
+import { COUNTRY_POS } from "@/lib/world-dots";
+
+// País do cliente: o cadastro guarda o NOME ("Brasil", "Poland") ou o código; clientes antigos nem têm. Junta as três fontes:
+// nome/código do cadastro, código do telefone e o país de onde a pessoa abre o site (logada).
+let nameToIso: Map<string, string> | null = null;
+function isoOf(v: string | null | undefined): string | null {
+  if (!v) return null;
+  const t = v.trim();
+  if (/^[A-Za-z]{2}$/.test(t)) return t.toUpperCase();
+  if (!nameToIso) {
+    nameToIso = new Map();
+    for (const lang of ["pt", "en", "es"]) {
+      const dn = new Intl.DisplayNames([lang], { type: "region" });
+      for (const code of Object.keys(COUNTRY_POS)) {
+        const n = dn.of(code);
+        if (n) nameToIso.set(n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), code);
+      }
+    }
+  }
+  return nameToIso.get(t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")) ?? null;
+}
 
 // Dados públicos da Home (2026-12-02): placar do Ai X Signals (só sinais JÁ ENCERRADOS - sinal aberto não aparece de graça),
 // países com clientes e países das visitas (mapa-múndi). Nada que identifique pessoa ou conta. 60 s em memória.
@@ -38,9 +60,13 @@ export async function homePublic(): Promise<HomePublic> {
       .orderBy(desc(schema.signals.closedAt))
       .limit(8),
     db()
-      .selectDistinct({ c: schema.users.country })
+      .select({
+        c: schema.users.country,
+        phone: schema.users.phone,
+        seen: sql<string | null>`(select v.country from ${schema.siteVisitors} v where v.user_id = ${schema.users.id} and v.country is not null order by v.last_seen desc limit 1)`,
+      })
       .from(schema.users)
-      .where(and(isNotNull(schema.users.country), sql`exists (select 1 from ${schema.licenses} l where l.user_id = ${schema.users.id})`)),
+      .where(sql`exists (select 1 from ${schema.licenses} l where l.user_id = ${schema.users.id})`),
     db()
       .selectDistinct({ c: schema.siteVisitors.country })
       .from(schema.siteVisitors)
@@ -59,7 +85,13 @@ export async function homePublic(): Promise<HomePublic> {
         closedAt: (r.closedAt ?? new Date()).toISOString(),
       })),
     },
-    clientCountries: [...new Set(clients.map((r) => iso(r.c)).filter((x): x is string => !!x))],
+    clientCountries: [
+      ...new Set(
+        clients
+          .map((r) => isoOf(r.c) ?? (r.phone ? (parsePhoneNumberFromString(r.phone)?.country ?? null) : null) ?? isoOf(r.seen))
+          .filter((x): x is string => !!x && !!COUNTRY_POS[x]),
+      ),
+    ],
     visitCountries: [...new Set(visits.map((r) => iso(r.c)).filter((x): x is string => !!x))],
   };
   memo = { at: Date.now(), value };
