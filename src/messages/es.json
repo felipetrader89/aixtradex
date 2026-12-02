@@ -187,9 +187,11 @@
       "sell": "Venta",
       "status": {
         "tp3": "TP3 alcanzado",
-        "be": "TP + stop en la entrada",
+        "be": "TP + stop subió",
         "sl": "stop",
-        "closed": "cerrada a mercado"
+        "closed": "cerrada a mercado",
+        "tp4": "TP4 alcanzado",
+        "tp5": "TP5 alcanzado"
       },
       "proofTitle": "Cómo se cuenta el marcador",
       "proof": [
@@ -2548,7 +2550,28 @@
       "mk_indices": "Índices",
       "mk_crypto": "Cripto",
       "mk_stocks": "Acciones",
-      "mk_energy": "Petróleo y energía"
+      "mk_energy": "Petróleo y energía",
+      "st_tp4": "TP4 alcanzado",
+      "st_tp5": "TP5 alcanzado",
+      "mode_tp4": "Solo TP4",
+      "modeHint_tp4": "toda la posición busca el TP4 (si la señal tiene solo 3 objetivos, el último)",
+      "mode_tp5": "Solo TP5",
+      "modeHint_tp5": "toda la posición busca el TP5 (o el último objetivo de la señal)",
+      "mode_split1234": "Fraccionar en 4 (TP1+2+3+4)",
+      "modeHint_split1234": "4 partes iguales, una en cada objetivo",
+      "mode_split12345": "Fraccionar en 5 (TP1 a TP5)",
+      "modeHint_split12345": "5 partes iguales, una en cada objetivo",
+      "trailLabel": "Seguir el precio por objetivos (escalera del stop)",
+      "trailHint": "En el TP1 nada cambia (o el stop va a la entrada, si está marcado arriba). Desde el TP2 el stop sube con el precio, objetivo por objetivo, y nunca vuelve.",
+      "trail_half": "Medio canal (recomendado)",
+      "trailEx_half": "TP2 → stop a mitad entre TP1 y TP2 · TP3 → mitad TP2–TP3 · TP4 → mitad TP3–TP4",
+      "trail_full": "Un objetivo atrás",
+      "trailEx_full": "TP2 → stop en TP1 · TP3 → stop en TP2 · TP4 → stop en TP3 (da más espacio al precio)",
+      "newsLabel": "Filtro de noticias (recomendado)",
+      "newsHint": "No abre una señal publicada cerca de una noticia fuerte de las monedas del activo, ni cuando la noticia está por salir. Pasado el tiempo elegido, las señales nuevas vuelven a aceptarse.",
+      "newsBefore": "Antes de la noticia",
+      "newsAfter": "Después de la noticia",
+      "newsMedium": "Incluir noticias de impacto medio"
     }
   },
   "Claim": {

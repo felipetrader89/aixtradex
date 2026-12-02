@@ -499,6 +499,8 @@ export const signals = pgTable(
     tp1: numeric("tp1", { precision: 18, scale: 6 }).notNull(),
     tp2: numeric("tp2", { precision: 18, scale: 6 }).notNull(),
     tp3: numeric("tp3", { precision: 18, scale: 6 }).notNull(),
+    tp4: numeric("tp4", { precision: 18, scale: 6 }), // 2026-12-02: alvos extras (opcionais) pra escada do stop
+    tp5: numeric("tp5", { precision: 18, scale: 6 }),
     digits: integer("digits").notNull().default(5),
     pip: numeric("pip", { precision: 18, scale: 8 }).notNull(), // tamanho de 1 pip em preço (relatório em pips)
     method: text("method"), // fimathe, open, sweep, impulse, turtle, manual
@@ -510,6 +512,8 @@ export const signals = pgTable(
     tp1At: timestamp("tp1_at", { withTimezone: true }),
     tp2At: timestamp("tp2_at", { withTimezone: true }),
     tp3At: timestamp("tp3_at", { withTimezone: true }),
+    tp4At: timestamp("tp4_at", { withTimezone: true }),
+    tp5At: timestamp("tp5_at", { withTimezone: true }),
     closedAt: timestamp("closed_at", { withTimezone: true }),
     closePrice: numeric("close_price", { precision: 18, scale: 6 }),
     resultPips: numeric("result_pips", { precision: 12, scale: 1 }), // +pips do maior alvo atingido; -pips do stop
@@ -525,8 +529,16 @@ export const signalSettings = pgTable("signal_settings", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   active: boolean("active").notNull().default(true),
-  mode: text("mode").notNull().default("split123"), // tp1 | tp2 | tp3 | split12 | split123
+  mode: text("mode").notNull().default("split123"), // tp1..tp5 | split12 | split123 | split1234 | split12345
   breakEven: boolean("break_even").notNull().default(true), // stop pra entrada depois do TP1
+  // 2026-12-02: filtro de notícia (padrão ligado: não abre sinal publicado perto de notícia forte, nem perto de uma) e
+  // escada do stop por alvos ("seguir o preço"): no TP2 o stop vai pro meio entre TP1 e TP2 (half) ou pro TP1 (full), e assim por diante
+  newsFilter: boolean("news_filter").notNull().default(true),
+  newsMedium: boolean("news_medium").notNull().default(false),
+  newsBefore: integer("news_before").notNull().default(30),
+  newsAfter: integer("news_after").notNull().default(30),
+  trail: boolean("trail").notNull().default(true),
+  trailMode: text("trail_mode").notNull().default("half"),
   riskPct: numeric("risk_pct", { precision: 5, scale: 2 }).notNull().default("1"), // % do saldo arriscado por sinal (0 = lote fixo)
   fixedLot: numeric("fixed_lot", { precision: 8, scale: 2 }).notNull().default("0"),
   markets: text("markets").array().notNull().default(sql`ARRAY['forex','metals','indices','crypto','stocks','energy']::text[]`),

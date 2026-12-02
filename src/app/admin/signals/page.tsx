@@ -1,13 +1,13 @@
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { engineHeartbeat, listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
+import { RUNNING, engineHeartbeat, listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
 import { adminCloseSignalAction, publishSignalAction } from "@/app/actions/signals";
 import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 export const dynamic = "force-dynamic";
 
-const ST: Record<string, string> = { open: "aguardando", tp1: "TP1 ✓", tp2: "TP2 ✓", tp3: "TP3 ✓", be: "TP + entrada", sl: "stop", closed: "fechado", cancelled: "cancelado" };
+const ST: Record<string, string> = { open: "aguardando", tp1: "TP1 ✓", tp2: "TP2 ✓", tp3: "TP3 ✓", tp4: "TP4 ✓", tp5: "TP5 ✓", be: "TP + stop subiu", sl: "stop", closed: "fechado", cancelled: "cancelado" };
 
 // Ai X Signals (2026-12-01): sala de sinais. O motor (Ai X Signal Engine, MT4 da demo FP) publica e acompanha; aqui o admin publica
 // sinais próprios, fecha/cancela e vê o relatório em pips.
@@ -38,7 +38,7 @@ export default async function AdminSignals({ searchParams }: Props) {
         {r.net.toFixed(1)} pips
       </p>
       <p className="text-xs text-brand-ink-dim">
-        +{r.won.toFixed(1)} / -{r.lost.toFixed(1)} · {r.signals} sinais · {r.closed ? Math.round((r.wins / r.closed) * 100) : 0}% · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3}
+        +{r.won.toFixed(1)} / -{r.lost.toFixed(1)} · {r.signals} sinais · {r.closed ? Math.round((r.wins / r.closed) * 100) : 0}% · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3} · TP4 {r.tp4} · TP5 {r.tp5}
       </p>
     </div>
   );
@@ -79,7 +79,7 @@ export default async function AdminSignals({ searchParams }: Props) {
               <tr>
                 <th className="py-2 pr-3 font-medium">#</th>
                 <th className="py-2 pr-3 font-medium">Sinal</th>
-                <th className="py-2 pr-3 font-medium">Entrada / SL / TP1-2-3</th>
+                <th className="py-2 pr-3 font-medium">Entrada / SL / TP1 a TP5</th>
                 <th className="py-2 pr-3 font-medium">Estado</th>
                 <th className="py-2 pr-3 font-medium">Pips</th>
                 <th className="py-2 font-medium">Ação</th>
@@ -99,13 +99,15 @@ export default async function AdminSignals({ searchParams }: Props) {
                   </td>
                   <td className="py-2 pr-3 font-mono text-xs">
                     {Number(s.entry).toFixed(s.digits)} / {Number(s.sl).toFixed(s.digits)} / {Number(s.tp1).toFixed(s.digits)} · {Number(s.tp2).toFixed(s.digits)} · {Number(s.tp3).toFixed(s.digits)}
+                    {s.tp4 ? ` · ${Number(s.tp4).toFixed(s.digits)}` : ""}
+                    {s.tp5 ? ` · ${Number(s.tp5).toFixed(s.digits)}` : ""}
                   </td>
                   <td className="py-2 pr-3">
-                    <Badge tone={s.status === "sl" ? "bad" : ["tp3", "tp1", "tp2", "be"].includes(s.status) ? "ok" : "muted"}>{ST[s.status] ?? s.status}</Badge>
+                    <Badge tone={s.status === "sl" ? "bad" : ["tp1", "tp2", "tp3", "tp4", "tp5", "be"].includes(s.status) ? "ok" : "muted"}>{ST[s.status] ?? s.status}</Badge>
                   </td>
                   <td className="py-2 pr-3 font-mono text-xs">{s.resultPips == null ? "-" : `${Number(s.resultPips) > 0 ? "+" : ""}${s.resultPips}`}</td>
                   <td className="py-2">
-                    {["open", "tp1", "tp2"].includes(s.status) && (
+                    {RUNNING.includes(s.status) && !(s.status === "tp3" && !s.tp4) && !(s.status === "tp4" && !s.tp5) && (
                       <form action={adminCloseSignalAction} className="flex flex-wrap items-center gap-1.5">
                         <input type="hidden" name="id" value={s.id} />
                         <input name="price" placeholder="preço" className={`${adminInput} w-24`} />
@@ -162,6 +164,14 @@ export default async function AdminSignals({ searchParams }: Props) {
           <label>
             <span className={adminLabel}>TP3</span>
             <input name="tp3" inputMode="decimal" className={`${adminInput} w-full`} required />
+          </label>
+          <label>
+            <span className={adminLabel}>TP4 (opcional)</span>
+            <input name="tp4" inputMode="decimal" className={`${adminInput} w-full`} />
+          </label>
+          <label>
+            <span className={adminLabel}>TP5 (opcional)</span>
+            <input name="tp5" inputMode="decimal" className={`${adminInput} w-full`} />
           </label>
           <label className="sm:col-span-4">
             <span className={adminLabel}>Análise (PT)</span>

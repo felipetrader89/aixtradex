@@ -187,9 +187,11 @@
       "sell": "Sell",
       "status": {
         "tp3": "TP3 hit",
-        "be": "TP + stop at entry",
+        "be": "TP + stop moved up",
         "sl": "stop",
-        "closed": "closed at market"
+        "closed": "closed at market",
+        "tp4": "TP4 hit",
+        "tp5": "TP5 hit"
       },
       "proofTitle": "How the scoreboard is counted",
       "proof": [
@@ -2548,7 +2550,28 @@
       "mk_indices": "Indices",
       "mk_crypto": "Crypto",
       "mk_stocks": "Stocks",
-      "mk_energy": "Oil & energy"
+      "mk_energy": "Oil & energy",
+      "st_tp4": "TP4 hit",
+      "st_tp5": "TP5 hit",
+      "mode_tp4": "TP4 only",
+      "modeHint_tp4": "the whole position aims for TP4 (if the signal has only 3 targets, the last one)",
+      "mode_tp5": "TP5 only",
+      "modeHint_tp5": "the whole position aims for TP5 (or the signal's last target)",
+      "mode_split1234": "Split in 4 (TP1+2+3+4)",
+      "modeHint_split1234": "4 equal parts, one at each target",
+      "mode_split12345": "Split in 5 (TP1 to TP5)",
+      "modeHint_split12345": "5 equal parts, one at each target",
+      "trailLabel": "Follow the price by targets (stop ladder)",
+      "trailHint": "At TP1 nothing changes (or the stop goes to entry, if checked above). From TP2 on, the stop climbs with the price, target by target, and never goes back.",
+      "trail_half": "Half channel (recommended)",
+      "trailEx_half": "TP2 → stop halfway between TP1 and TP2 · TP3 → halfway TP2–TP3 · TP4 → halfway TP3–TP4",
+      "trail_full": "One target behind",
+      "trailEx_full": "TP2 → stop at TP1 · TP3 → stop at TP2 · TP4 → stop at TP3 (gives the price more room)",
+      "newsLabel": "News filter (recommended)",
+      "newsHint": "Does not open a signal published close to high-impact news for the asset's currencies, nor when the news is about to come out. After the chosen time, new signals are accepted again.",
+      "newsBefore": "Before the news",
+      "newsAfter": "After the news",
+      "newsMedium": "Include medium-impact news"
     }
   },
   "Claim": {

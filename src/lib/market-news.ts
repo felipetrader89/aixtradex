@@ -46,6 +46,20 @@ function currenciesOf(symbol: string) {
   return set;
 }
 
+// Filtro de notícia do Ai X Signals (2026-12-02): existe notícia de impacto alto (e médio, se pedido) das moedas do ativo
+// entre "antes" minutos antes e "depois" minutos depois do instante "at"? Ações, petróleo e o que não tiver moeda = dólar.
+// Devolve o título da notícia (ou null). Usa o mesmo calendário em memória (1 h) da leitura do trader sênior.
+export async function newsHit(symbol: string, at: number, beforeMin: number, afterMin: number, medium: boolean): Promise<string | null> {
+  const cur = currenciesOf(symbol);
+  if (!cur.size) cur.add("USD");
+  for (const e of await calendar()) {
+    if (!cur.has(e.country) || !(e.impact === "High" || (medium && e.impact === "Medium"))) continue;
+    const t = new Date(e.date).getTime();
+    if (Number.isFinite(t) && at >= t - beforeMin * 60_000 && at <= t + afterMin * 60_000) return `${e.country} ${e.title}`;
+  }
+  return null;
+}
+
 // Eventos de impacto alto ou médio das moedas do ativo, de 6 h atrás até 12 h à frente.
 export async function calendarFor(symbol: string) {
   const cur = currenciesOf(symbol);

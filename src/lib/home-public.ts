@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, gte, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, desc, gte, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { parsePhoneNumberFromString } from "libphonenumber-js/max";
 import { signalReport, type Report } from "@/lib/signals";
@@ -38,7 +38,7 @@ export type HomePublic = {
   visitCountries: string[];
 };
 
-const DONE = ["tp3", "be", "sl", "closed"];
+// encerrado = tem data de fechamento e não foi cancelado (o último alvo de cada sinal fecha ele: TP3, TP4 ou TP5)
 
 export async function homePublic(): Promise<HomePublic> {
   if (memo && Date.now() - memo.at < TTL) return memo.value;
@@ -56,7 +56,7 @@ export async function homePublic(): Promise<HomePublic> {
         closedAt: schema.signals.closedAt,
       })
       .from(schema.signals)
-      .where(and(inArray(schema.signals.status, DONE), isNotNull(schema.signals.closedAt)))
+      .where(and(sql`${schema.signals.status} <> 'cancelled'`, isNotNull(schema.signals.closedAt)))
       .orderBy(desc(schema.signals.closedAt))
       .limit(8),
     db()

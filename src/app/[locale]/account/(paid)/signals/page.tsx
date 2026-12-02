@@ -68,6 +68,8 @@ export default async function SignalsPage({ params, searchParams }: Props) {
       </p>
       <p className="text-[11px] text-brand-ink-dim">
         {r.closed ? t("repWin", { pct: Math.round((r.wins / r.closed) * 100) }) : t("repNone")} · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3}
+        {r.tp4 ? ` · TP4 ${r.tp4}` : ""}
+        {r.tp5 ? ` · TP5 ${r.tp5}` : ""}
       </p>
     </div>
   );
@@ -77,7 +79,9 @@ export default async function SignalsPage({ params, searchParams }: Props) {
       open: "bg-sky-400/15 text-sky-300",
       tp1: "bg-brand-accent/20 text-brand-accent",
       tp2: "bg-brand-accent/25 text-brand-accent",
-      tp3: "bg-brand-accent text-brand-bg",
+      tp3: "bg-brand-accent/35 text-brand-accent",
+      tp4: "bg-brand-accent/45 text-brand-ink",
+      tp5: "bg-brand-accent text-brand-bg",
       be: "bg-brand-accent/15 text-brand-accent",
       sl: "bg-red-500/20 text-red-300",
       closed: "bg-brand-surface-2 text-brand-ink",
@@ -126,13 +130,15 @@ export default async function SignalsPage({ params, searchParams }: Props) {
                 <p className="text-[11px] text-brand-ink-dim">
                   #{s.id} · {when.format(s.createdAt)} · {s.method ? t(`me_${s.method}`) : ""} {s.timeframe ? `· ${s.timeframe}` : ""}
                 </p>
-                <dl className="grid grid-cols-5 gap-1.5 text-center text-[11px]">
+                <dl className={`grid gap-1.5 text-center text-[11px] ${s.tp5 ? "grid-cols-4 sm:grid-cols-7" : s.tp4 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-5"}`}>
                   {[
                     [t("entry"), px(s.entry, s.digits), ""],
                     ["SL", px(s.sl, s.digits), s.status === "sl" ? "text-red-300" : ""],
                     ["TP1", px(s.tp1, s.digits), s.tp1At ? "text-brand-accent" : ""],
                     ["TP2", px(s.tp2, s.digits), s.tp2At ? "text-brand-accent" : ""],
                     ["TP3", px(s.tp3, s.digits), s.tp3At ? "text-brand-accent" : ""],
+                    ...(s.tp4 ? [["TP4", px(s.tp4, s.digits), s.tp4At ? "text-brand-accent" : ""]] : []),
+                    ...(s.tp5 ? [["TP5", px(s.tp5, s.digits), s.tp5At ? "text-brand-accent" : ""]] : []),
                   ].map(([k, v, c]) => (
                     <div key={k} className="min-w-0 rounded-lg bg-brand-surface-2 px-0.5 py-1.5">
                       <dt className="text-[10px] uppercase text-brand-ink-dim">
@@ -196,6 +202,12 @@ export default async function SignalsPage({ params, searchParams }: Props) {
               markets: x.markets,
               maxOpen: x.maxOpen,
               maxDelayMin: x.maxDelayMin,
+              newsFilter: x.newsFilter,
+              newsMedium: x.newsMedium,
+              newsBefore: x.newsBefore,
+              newsAfter: x.newsAfter,
+              trail: x.trail,
+              trailMode: x.trailMode,
               online: Boolean(x.lastSeenAt && x.lastSeenAt.getTime() > nowMs - 120_000),
             }))}
           />

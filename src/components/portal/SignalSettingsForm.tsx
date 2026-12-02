@@ -5,12 +5,45 @@ import { useTranslations } from "next-intl";
 import { saveSignalSettingsAction } from "@/app/actions/signals";
 
 // Gerenciamento do Ai X Connector por conta MT4: quais alvos pegar, stop na entrada depois do TP1, risco, mercados e limites.
-type S = { login: string; active: boolean; mode: string; breakEven: boolean; riskPct: number; fixedLot: number; markets: string[]; maxOpen: number; maxDelayMin: number; online?: boolean };
-const MODES = ["tp1", "tp2", "tp3", "split12", "split123"] as const;
+type S = {
+  login: string;
+  active: boolean;
+  mode: string;
+  breakEven: boolean;
+  riskPct: number;
+  fixedLot: number;
+  markets: string[];
+  maxOpen: number;
+  maxDelayMin: number;
+  newsFilter: boolean;
+  newsMedium: boolean;
+  newsBefore: number;
+  newsAfter: number;
+  trail: boolean;
+  trailMode: string;
+  online?: boolean;
+};
+const MODES = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345"] as const;
+const NEWS_MIN = [15, 30, 60];
 const MARKETS = ["forex", "metals", "indices", "crypto", "stocks", "energy"] as const;
 const RISKS = [0.25, 0.5, 1, 1.5, 2, 3];
 const LOTS = [0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1];
-const DEF: Omit<S, "login"> = { active: true, mode: "split123", breakEven: true, riskPct: 1, fixedLot: 0, markets: [...MARKETS], maxOpen: 5, maxDelayMin: 10 };
+const DEF: Omit<S, "login"> = {
+  active: true,
+  mode: "split123",
+  breakEven: true,
+  riskPct: 1,
+  fixedLot: 0,
+  markets: [...MARKETS],
+  maxOpen: 5,
+  maxDelayMin: 10,
+  newsFilter: true,
+  newsMedium: false,
+  newsBefore: 30,
+  newsAfter: 30,
+  trail: true,
+  trailMode: "half",
+};
 const field = "w-full rounded-xl border border-brand-hairline bg-brand-surface-2 px-3 py-2 text-sm text-brand-ink";
 
 export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts: string[]; initialLogin: string; saved: S[] }) {
@@ -86,6 +119,68 @@ export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts
           <input type="checkbox" checked={v.breakEven} onChange={(e) => set({ breakEven: e.target.checked })} className="h-4 w-4" />
           {t("beLabel")}
         </label>
+      </div>
+
+      {/* Proteções (2026-12-02): escada do stop pelos alvos e filtro de notícia */}
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div className="rounded-xl border border-brand-hairline p-3">
+          <label className="flex items-center gap-2 text-xs font-semibold text-brand-ink">
+            <input type="checkbox" checked={v.trail} onChange={(e) => set({ trail: e.target.checked })} className="h-4 w-4" />
+            {t("trailLabel")}
+          </label>
+          <p className="mt-1 text-[11px] leading-relaxed text-brand-ink-dim">{t("trailHint")}</p>
+          {v.trail && (
+            <div className="mt-2 grid gap-1.5">
+              {(["half", "full"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => set({ trailMode: m })}
+                  aria-pressed={v.trailMode === m}
+                  className={`rounded-xl border px-3 py-2 text-left text-xs ${v.trailMode === m ? "border-brand-accent bg-brand-accent/15 text-brand-ink" : "border-brand-hairline text-brand-ink-dim"}`}
+                >
+                  <span className="block font-semibold">{t(`trail_${m}`)}</span>
+                  <span className="block text-[11px] text-brand-ink-dim">{t(`trailEx_${m}`)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="rounded-xl border border-brand-hairline p-3">
+          <label className="flex items-center gap-2 text-xs font-semibold text-brand-ink">
+            <input type="checkbox" checked={v.newsFilter} onChange={(e) => set({ newsFilter: e.target.checked })} className="h-4 w-4" />
+            {t("newsLabel")}
+          </label>
+          <p className="mt-1 text-[11px] leading-relaxed text-brand-ink-dim">{t("newsHint")}</p>
+          {v.newsFilter && (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <label className="flex flex-col gap-1 text-[11px] text-brand-ink-dim">
+                {t("newsBefore")}
+                <select value={v.newsBefore} onChange={(e) => set({ newsBefore: Number(e.target.value) })} className={field}>
+                  {NEWS_MIN.map((x) => (
+                    <option key={x} value={x}>
+                      {x} min
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] text-brand-ink-dim">
+                {t("newsAfter")}
+                <select value={v.newsAfter} onChange={(e) => set({ newsAfter: Number(e.target.value) })} className={field}>
+                  {NEWS_MIN.map((x) => (
+                    <option key={x} value={x}>
+                      {x} min
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="col-span-2 flex items-center gap-2 text-[11px] text-brand-ink">
+                <input type="checkbox" checked={v.newsMedium} onChange={(e) => set({ newsMedium: e.target.checked })} className="h-4 w-4" />
+                {t("newsMedium")}
+              </label>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">

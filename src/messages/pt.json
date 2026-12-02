@@ -187,9 +187,11 @@
       "sell": "Venda",
       "status": {
         "tp3": "TP3 atingido",
-        "be": "TP + stop na entrada",
+        "be": "TP + stop subiu",
         "sl": "stop",
-        "closed": "encerrado no preço"
+        "closed": "encerrado no preço",
+        "tp4": "TP4 atingido",
+        "tp5": "TP5 atingido"
       },
       "proofTitle": "Como o placar é contado",
       "proof": [
@@ -2548,7 +2550,28 @@
       "mk_indices": "Índices",
       "mk_crypto": "Cripto",
       "mk_stocks": "Ações",
-      "mk_energy": "Petróleo e energia"
+      "mk_energy": "Petróleo e energia",
+      "st_tp4": "TP4 atingido",
+      "st_tp5": "TP5 atingido",
+      "mode_tp4": "Só TP4",
+      "modeHint_tp4": "a posição inteira busca o TP4 (se o sinal tiver só 3 alvos, vai no último)",
+      "mode_tp5": "Só TP5",
+      "modeHint_tp5": "a posição inteira busca o TP5 (ou o último alvo do sinal)",
+      "mode_split1234": "Fracionar em 4 (TP1+2+3+4)",
+      "modeHint_split1234": "4 partes iguais, uma em cada alvo",
+      "mode_split12345": "Fracionar em 5 (TP1 a TP5)",
+      "modeHint_split12345": "5 partes iguais, uma em cada alvo",
+      "trailLabel": "Seguir o preço pelos alvos (escada do stop)",
+      "trailHint": "No TP1 nada muda (ou o stop vai pra entrada, se marcado acima). A partir do TP2 o stop sobe junto com o preço, alvo por alvo, e nunca volta.",
+      "trail_half": "Meio canal (recomendado)",
+      "trailEx_half": "TP2 → stop no meio entre TP1 e TP2 · TP3 → meio entre TP2 e TP3 · TP4 → meio entre TP3 e TP4",
+      "trail_full": "Um alvo atrás",
+      "trailEx_full": "TP2 → stop no TP1 · TP3 → stop no TP2 · TP4 → stop no TP3 (dá mais espaço pro preço respirar)",
+      "newsLabel": "Filtro de notícia (recomendado)",
+      "newsHint": "Não abre sinal publicado perto de notícia forte das moedas do ativo, nem quando a notícia está chegando. Depois do tempo escolhido, os sinais novos voltam a ser aceitos.",
+      "newsBefore": "Antes da notícia",
+      "newsAfter": "Depois da notícia",
+      "newsMedium": "Incluir notícias de impacto médio"
     }
   },
   "Claim": {

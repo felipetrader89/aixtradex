@@ -3,6 +3,7 @@ import { and, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { licenseState } from "@/lib/licensing";
+import { newsHit } from "@/lib/market-news";
 
 // Ai X SIGNALS (2026-12-01, definido pelo Alesson): sala de sinais. Cada sinal = ativo, compra/venda, entrada, stop, TP1/TP2/TP3
 // e a análise. Vêm do Ai X Signal Engine (MT4 da Ai X, ea/make_signal_engine.py) ou do admin. O motor acompanha o preço e avisa
@@ -12,9 +13,15 @@ import { licenseState } from "@/lib/licensing";
 export const SIGNAL_ENGINE_LOGINS = ["4962145", "74033338", "74034980"]; // contas da Ai X que podem publicar sinais
 export const MARKETS = ["forex", "metals", "indices", "crypto", "stocks", "energy"] as const;
 export type Market = (typeof MARKETS)[number];
-export const SIGNAL_MODES = ["tp1", "tp2", "tp3", "split12", "split123"] as const;
-export const FINAL = ["tp3", "sl", "be", "closed", "cancelled"];
+export const SIGNAL_MODES = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345"] as const;
+export const TRAIL_MODES = ["half", "full"] as const;
+// 2026-12-02: até 5 alvos (TP4/TP5 opcionais). O sinal só termina no ÚLTIMO alvo que ele tem; tp1..tp4 = bateu e segue.
+export const FINAL = ["tp5", "sl", "be", "closed", "cancelled"];
+export const RUNNING = ["open", "tp1", "tp2", "tp3", "tp4"];
 type Signal = typeof schema.signals.$inferSelect;
+export const targetsOf = (s: Pick<Signal, "tp1" | "tp2" | "tp3" | "tp4" | "tp5">) =>
+  [s.tp1, s.tp2, s.tp3, s.tp4, s.tp5].map((v) => (v == null ? 0 : Number(v))).filter((v) => v > 0);
+export const isFinalStatus = (sig: Signal) => FINAL.includes(sig.status) || sig.status === `tp${targetsOf(sig).length}`;
 
 const CCY = /^(EUR|USD|GBP|JPY|AUD|NZD|CAD|CHF|SEK|NOK|DKK|SGD|HKD|MXN|ZAR|TRY|PLN|CZK|HUF|CNH)/;
 export function marketOf(symbol: string): Market {
@@ -31,21 +38,23 @@ const n = (v: unknown) => Number(v ?? 0);
 export const pipsOf = (sig: Signal, price: number) => ((sig.side === 0 ? price - n(sig.entry) : n(sig.entry) - price) / n(sig.pip));
 
 // ---------------------------------------------------------------- motor de sinais (POST assinado do MT4 da Ai X)
-//   LIST                                   → "S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos"
-//   NEW|ativo|lado|entrada|stop|tp1|tp2|tp3|dígitos|pip|método|tempo|análise pt|en|es → "OK|id" (ou "SKIP|motivo")
-//   UPD|id|tp1|preço  (tp1, tp2, tp3, sl, be, closed, cancelled)   → "OK"
+//   LIST                                   → "S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos|tp4|tp5"
+//   NEW|ativo|lado|entrada|stop|tp1|tp2|tp3|dígitos|pip|método|tempo|análise pt|en|es[|tp4|tp5] → "OK|id" (ou "SKIP|motivo")
+//      SKIP|news = notícia de impacto alto das moedas do ativo de 30 min antes até 30 min depois (a sala não publica nessa hora)
+//   UPD|id|tp1|preço  (tp1..tp5, sl, be, closed, cancelled)   → "OK"
 export async function engineCommand(login: string, body: string): Promise<string> {
   if (!SIGNAL_ENGINE_LOGINS.includes(login)) return "ERR|not_engine";
   const out: string[] = [];
   for (const raw of body.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 200)) {
     const p = raw.split("|");
     if (p[0] === "LIST") {
-      const open = await db().select().from(schema.signals).where(inArray(schema.signals.status, ["open", "tp1", "tp2"])).orderBy(schema.signals.id);
+      const open = await db().select().from(schema.signals).where(inArray(schema.signals.status, RUNNING)).orderBy(schema.signals.id);
       for (const s of open)
-        out.push(["S", s.id, s.symbol, s.side, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.status, Math.round((Date.now() - s.createdAt.getTime()) / 1000)].join("|"));
+        out.push(["S", s.id, s.symbol, s.side, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.status, Math.round((Date.now() - s.createdAt.getTime()) / 1000), s.tp4 ?? 0, s.tp5 ?? 0].join("|"));
       out.push("END");
     } else if (p[0] === "NEW" && p.length >= 15) {
-      const [, symbol, side, entry, sl, tp1, tp2, tp3, digits, pip, method, tf, pt, en, es] = p;
+      const [, symbol, side, entry, sl, tp1, tp2, tp3, digits, pip, method, tf, pt, en, es, tp4, tp5] = p;
+      const okTp = (v: string | undefined) => (v && Number.isFinite(Number(v)) && Number(v) > 0 ? v : null);
       if (!/^[A-Z0-9._#-]{2,20}$/i.test(symbol) || !["0", "1"].includes(side) || ![entry, sl, tp1, tp2, tp3, pip].every((x) => Number.isFinite(Number(x)) && Number(x) > 0)) {
         out.push("SKIP|bad");
         continue;
@@ -53,9 +62,13 @@ export async function engineCommand(login: string, body: string): Promise<string
       const [busy] = await db()
         .select({ id: schema.signals.id })
         .from(schema.signals)
-        .where(and(eq(schema.signals.symbol, symbol.toUpperCase()), inArray(schema.signals.status, ["open", "tp1", "tp2"])));
+        .where(and(eq(schema.signals.symbol, symbol.toUpperCase()), inArray(schema.signals.status, RUNNING)));
       if (busy) {
         out.push("SKIP|busy");
+        continue;
+      }
+      if (await newsHit(symbol, Date.now(), 30, 30, false)) {
+        out.push("SKIP|news");
         continue;
       }
       const [row] = await db()
@@ -69,6 +82,8 @@ export async function engineCommand(login: string, body: string): Promise<string
           tp1,
           tp2,
           tp3,
+          tp4: okTp(tp4),
+          tp5: okTp(tp4) ? okTp(tp5) : null,
           digits: Math.min(8, Math.max(0, Number.parseInt(digits, 10) || 5)),
           pip,
           method: method.slice(0, 20),
@@ -104,17 +119,27 @@ export async function engineCommand(login: string, body: string): Promise<string
 }
 
 // Muda o estado de um sinal e calcula o resultado (usado pelo motor e pelo admin).
+// tpN = bateu o alvo N (os anteriores contam junto). O último alvo que o sinal tem encerra no lucro daquele alvo.
+// Stop da sala: depois do TP1 vai pra entrada, depois do TP2 pro TP1, depois do TP3 pro TP2... (stop depois de alvo = "be", conta o maior alvo).
 export async function updateSignal(id: number, status: string, price: number) {
   const [s] = await db().select().from(schema.signals).where(eq(schema.signals.id, id));
-  if (!s || FINAL.includes(s.status) || !Number.isFinite(price)) return;
+  if (!s || isFinalStatus(s) || !Number.isFinite(price)) return;
   const now = new Date();
-  const best = s.status === "tp2" ? n(s.tp2) : s.status === "tp1" ? n(s.tp1) : null;
+  const tps = targetsOf(s);
+  const level = s.status.startsWith("tp") ? Number(s.status.slice(2)) : 0;
+  const best = level > 0 ? tps[level - 1] : null;
   const set: Partial<Signal> = {};
-  if (status === "tp1" && s.status === "open") Object.assign(set, { status: "tp1", tp1At: now });
-  else if (status === "tp2" && (s.status === "open" || s.status === "tp1")) Object.assign(set, { status: "tp2", tp2At: now, tp1At: s.tp1At ?? now });
-  else if (status === "tp3") Object.assign(set, { status: "tp3", tp3At: now, tp2At: s.tp2At ?? now, tp1At: s.tp1At ?? now, closedAt: now, closePrice: String(price), resultPips: pipsOf(s, n(s.tp3)).toFixed(1) });
-  else if (status === "sl" || status === "be") {
-    // depois do TP1 o stop do sinal está na entrada: conta o maior alvo atingido
+  const hit = /^tp([1-5])$/.exec(status);
+  if (hit) {
+    const k = Math.min(Number(hit[1]), tps.length);
+    if (k > level) {
+      const stamps: Partial<Signal> = {};
+      const keys = ["tp1At", "tp2At", "tp3At", "tp4At", "tp5At"] as const;
+      for (let i = 0; i < k; i++) if (!s[keys[i]]) Object.assign(stamps, { [keys[i]]: now });
+      Object.assign(set, stamps, { status: `tp${k}` });
+      if (k === tps.length) Object.assign(set, { closedAt: now, closePrice: String(price), resultPips: pipsOf(s, tps[k - 1]).toFixed(1) });
+    }
+  } else if (status === "sl" || status === "be") {
     if (best !== null) Object.assign(set, { status: "be", closedAt: now, closePrice: String(price), resultPips: pipsOf(s, best).toFixed(1) });
     else Object.assign(set, { status: "sl", closedAt: now, closePrice: String(price), resultPips: pipsOf(s, n(s.sl)).toFixed(1) });
   } else if (status === "closed") Object.assign(set, { status: "closed", closedAt: now, closePrice: String(price), resultPips: (best !== null ? Math.max(pipsOf(s, best), pipsOf(s, price)) : pipsOf(s, price)).toFixed(1) });
@@ -123,17 +148,19 @@ export async function updateSignal(id: number, status: string, price: number) {
 }
 
 // ---------------------------------------------------------------- relatórios (pips) e lista
-export type Report = { signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number };
+export type Report = { signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number; tp4: number; tp5: number };
 export async function signalReport(since: Date): Promise<Report> {
   const rows = await db()
-    .select({ status: schema.signals.status, r: schema.signals.resultPips, t1: schema.signals.tp1At, t2: schema.signals.tp2At, t3: schema.signals.tp3At })
+    .select({ status: schema.signals.status, r: schema.signals.resultPips, t1: schema.signals.tp1At, t2: schema.signals.tp2At, t3: schema.signals.tp3At, t4: schema.signals.tp4At, t5: schema.signals.tp5At })
     .from(schema.signals)
     .where(and(gte(schema.signals.createdAt, since), sql`${schema.signals.status} <> 'cancelled'`));
-  const rep: Report = { signals: rows.length, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0 };
+  const rep: Report = { signals: rows.length, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0 };
   for (const x of rows) {
     if (x.t1) rep.tp1++;
     if (x.t2) rep.tp2++;
     if (x.t3) rep.tp3++;
+    if (x.t4) rep.tp4++;
+    if (x.t5) rep.tp5++;
     if (x.r == null) continue;
     const r = Number(x.r);
     rep.closed++;
@@ -171,8 +198,9 @@ export async function accountActive(login: string) {
   return row ? licenseState(row.license) === "active" : false;
 }
 
-//   SET|ligado(0/1)|modo|stop na entrada depois do TP1(0/1)|risco %|lote fixo|mercados,...|máx abertos|atraso máx (min)
-//   S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos desde a publicação|mercado
+//   SET|ligado(0/1)|modo|stop na entrada depois do TP1(0/1)|risco %|lote fixo|mercados,...|máx abertos|atraso máx (min)|escada(0/1)|half/full
+//   S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos desde a publicação|mercado|tp4|tp5|bloqueado(0/1)
+//   bloqueado = filtro de notícia da conta: sinal publicado perto de notícia (antes/depois) ou notícia chegando agora -> não abre.
 // Vão os sinais em andamento e os que fecharam nos últimos 15 min (o Connector fecha as sobras deles).
 export async function connectorFeed(login: string): Promise<string[]> {
   const [st] = await db().select().from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
@@ -183,18 +211,26 @@ export async function connectorFeed(login: string): Promise<string[]> {
       .where(and(eq(schema.signalSettings.login, login), or(isNull(schema.signalSettings.lastSeenAt), sql`${schema.signalSettings.lastSeenAt} < now() - interval '30 seconds'`)));
   }
   const set = st
-    ? ["SET", st.active ? 1 : 0, st.mode, st.breakEven ? 1 : 0, Number(st.riskPct).toFixed(2), Number(st.fixedLot).toFixed(2), st.markets.join(","), st.maxOpen, st.maxDelayMin].join("|")
-    : "SET|0|split123|1|1.00|0.00|forex|5|10";
+    ? ["SET", st.active ? 1 : 0, st.mode, st.breakEven ? 1 : 0, Number(st.riskPct).toFixed(2), Number(st.fixedLot).toFixed(2), st.markets.join(","), st.maxOpen, st.maxDelayMin, st.trail ? 1 : 0, st.trailMode].join("|")
+    : "SET|0|split123|1|1.00|0.00|forex|5|10|1|half";
   const rows = await db()
     .select()
     .from(schema.signals)
-    .where(or(inArray(schema.signals.status, ["open", "tp1", "tp2"]), gte(schema.signals.closedAt, new Date(Date.now() - 15 * 60_000))))
+    .where(or(inArray(schema.signals.status, RUNNING), gte(schema.signals.closedAt, new Date(Date.now() - 15 * 60_000))))
     .orderBy(schema.signals.id);
   const now = Date.now();
-  return [
-    set,
-    ...rows.map((s) => ["S", s.id, s.symbol, s.side, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.status, Math.round((now - s.createdAt.getTime()) / 1000), s.market].join("|")),
-  ];
+  const lines: string[] = [set];
+  for (const s of rows) {
+    let blocked = 0;
+    // só importa pra sinal que ainda não abriu (open): publicado perto de notícia, ou notícia chegando/acabando agora
+    if (st?.newsFilter && s.status === "open") {
+      const near = await newsHit(s.symbol, s.createdAt.getTime(), st.newsBefore, st.newsAfter, st.newsMedium);
+      const nowNear = near || (await newsHit(s.symbol, now, st.newsBefore, st.newsAfter, st.newsMedium));
+      blocked = nowNear ? 1 : 0;
+    }
+    lines.push(["S", s.id, s.symbol, s.side, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.status, Math.round((now - s.createdAt.getTime()) / 1000), s.market, s.tp4 ?? 0, s.tp5 ?? 0, blocked].join("|"));
+  }
+  return lines;
 }
 
 export type EngineHeartbeat = { login: string; at: string; read: number; noData: number; missing: string; session: boolean; version: string; stale?: string };

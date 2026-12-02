@@ -7,7 +7,7 @@ import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { logEvent } from "@/lib/config";
-import { MARKETS, SIGNAL_MODES, marketOf, updateSignal } from "@/lib/signals";
+import { MARKETS, SIGNAL_MODES, TRAIL_MODES, marketOf, updateSignal } from "@/lib/signals";
 
 // Ai X Signals (2026-12-01): gerenciamento do Ai X Connector por conta MT4 do cliente e publicação/fechamento de sinais pelo admin.
 
@@ -31,7 +31,14 @@ export type SignalSettingsInput = {
   markets: string[];
   maxOpen: number;
   maxDelayMin: number;
+  newsFilter: boolean;
+  newsMedium: boolean;
+  newsBefore: number;
+  newsAfter: number;
+  trail: boolean;
+  trailMode: string;
 };
+const NEWS_MIN = [15, 30, 60];
 const RISKS = [0, 0.25, 0.5, 1, 1.5, 2, 3];
 const LOTS = [0, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1];
 
@@ -46,7 +53,10 @@ export async function saveSignalSettingsAction(login: string, v: SignalSettingsI
     (Number(v.riskPct) === 0 && Number(v.fixedLot) === 0) ||
     !markets.length ||
     !Number.isInteger(v.maxOpen) || v.maxOpen < 1 || v.maxOpen > 20 ||
-    ![5, 10, 15, 30].includes(Number(v.maxDelayMin))
+    ![5, 10, 15, 30].includes(Number(v.maxDelayMin)) ||
+    !NEWS_MIN.includes(Number(v.newsBefore)) ||
+    !NEWS_MIN.includes(Number(v.newsAfter)) ||
+    !(TRAIL_MODES as readonly string[]).includes(v.trailMode)
   )
     return { ok: false, error: "invalid" };
   const values = {
@@ -60,6 +70,12 @@ export async function saveSignalSettingsAction(login: string, v: SignalSettingsI
     markets,
     maxOpen: v.maxOpen,
     maxDelayMin: Number(v.maxDelayMin),
+    newsFilter: Boolean(v.newsFilter),
+    newsMedium: Boolean(v.newsMedium),
+    newsBefore: Number(v.newsBefore),
+    newsAfter: Number(v.newsAfter),
+    trail: Boolean(v.trail),
+    trailMode: v.trailMode,
     updatedAt: new Date(),
   };
   await db().insert(schema.signalSettings).values(values).onConflictDoUpdate({ target: schema.signalSettings.login, set: values });
@@ -81,8 +97,14 @@ export async function publishSignalAction(form: FormData) {
   const symbol = f(form, "symbol").toUpperCase().replace(/[^A-Z0-9]/g, "");
   const side = f(form, "side") === "1" ? 1 : 0;
   const [entry, sl, tp1, tp2, tp3] = ["entry", "sl", "tp1", "tp2", "tp3"].map((k) => num(f(form, k)));
+  // TP4 e TP5 são opcionais (escada do stop); TP5 só vale com TP4
+  const tp4 = f(form, "tp4") ? num(f(form, "tp4")) : null;
+  const tp5 = tp4 && f(form, "tp5") ? num(f(form, "tp5")) : null;
+  if ((tp4 !== null && !(Number.isFinite(tp4) && tp4 > 0)) || (tp5 !== null && !(Number.isFinite(tp5) && tp5 > 0))) back("TP4/TP5 inválido.");
+  const far = [tp3, ...(tp4 ? [tp4] : []), ...(tp5 ? [tp5] : [])];
+  const okFar = far.every((x, i) => i === 0 || (side === 0 ? x >= far[i - 1] : x <= far[i - 1]));
   if (!symbol || ![entry, sl, tp1, tp2, tp3].every((x) => Number.isFinite(x) && x > 0)) back("Preencha ativo, entrada, stop e os 3 alvos.");
-  const okDir = side === 0 ? sl < entry && entry < tp1 && tp1 <= tp2 && tp2 <= tp3 : sl > entry && entry > tp1 && tp1 >= tp2 && tp2 >= tp3;
+  const okDir = okFar && (side === 0 ? sl < entry && entry < tp1 && tp1 <= tp2 && tp2 <= tp3 : sl > entry && entry > tp1 && tp1 >= tp2 && tp2 >= tp3);
   if (!okDir) back(side === 0 ? "Compra: stop abaixo da entrada e alvos acima, em ordem." : "Venda: stop acima da entrada e alvos abaixo, em ordem.");
   const decimals = Math.max(...[entry, sl, tp1, tp2, tp3].map((x) => (String(x).split(".")[1] ?? "").length));
   const market = marketOf(symbol);
@@ -97,6 +119,8 @@ export async function publishSignalAction(form: FormData) {
     tp1: String(tp1),
     tp2: String(tp2),
     tp3: String(tp3),
+    tp4: tp4 ? String(tp4) : null,
+    tp5: tp5 ? String(tp5) : null,
     digits: Math.min(8, decimals),
     pip: String(pip),
     method: "manual",
@@ -113,7 +137,7 @@ export async function adminCloseSignalAction(form: FormData) {
   const id = Number(f(form, "id"));
   const status = f(form, "status");
   const price = num(f(form, "price"));
-  if (!["closed", "cancelled", "tp1", "tp2", "tp3", "sl"].includes(status) || (status !== "cancelled" && !(price > 0))) back("Informe o preço.");
+  if (!["closed", "cancelled", "tp1", "tp2", "tp3", "tp4", "tp5", "sl"].includes(status) || (status !== "cancelled" && !(price > 0))) back("Informe o preço.");
   await updateSignal(id, status, status === "cancelled" ? 0 : price);
   await logEvent(admin.email, "signals.update", `#${id} → ${status}${price > 0 ? ` @ ${price}` : ""}`);
   back(`Sinal #${id} atualizado.`);
