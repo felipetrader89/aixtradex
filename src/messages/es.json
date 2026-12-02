@@ -198,7 +198,8 @@
         "Una orden que no llegó a abrir no cuenta como ganancia",
         "Nada se borra ni se publica después de los hechos"
       ],
-      "cta": "Conocer Ai X Signals"
+      "cta": "Conocer Ai X Signals",
+      "waiting": "Esperando la primera señal cerrada"
     },
     "benefits": {
       "eyebrow": "Por qué usarlo",

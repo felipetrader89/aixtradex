@@ -198,7 +198,8 @@
         "Ordem que não chegou a abrir não conta como ganho",
         "Nada é apagado nem postado depois do fato"
       ],
-      "cta": "Conhecer o Ai X Signals"
+      "cta": "Conhecer o Ai X Signals",
+      "waiting": "Aguardando o primeiro sinal encerrado"
     },
     "benefits": {
       "eyebrow": "Por que usar",

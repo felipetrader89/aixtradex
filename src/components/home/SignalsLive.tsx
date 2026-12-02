@@ -6,7 +6,7 @@ import { CountUp } from "./CountUp";
 import { loadHomeData, type HomeData } from "./homeData";
 
 export type SignalsLiveLabels = {
-  period: string; net: string; won: string; lost: string; closed: string; hit: string; recent: string; empty: string;
+  period: string; waiting: string; net: string; won: string; lost: string; closed: string; hit: string; recent: string; empty: string;
   buy: string; sell: string; status: Record<string, string>; proof: string[]; proofTitle: string;
 };
 
@@ -92,7 +92,7 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
         ) : data !== undefined ? (
           <div className="mt-4 flex min-h-[12rem] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-brand-hairline px-4 text-center">
             <span className="live-dot" aria-hidden="true" />
-            <p className="text-sm text-brand-ink-dim">{labels.empty}</p>
+            <p className="text-sm text-brand-ink-dim">{labels.waiting}</p>
           </div>
         ) : (
           <div className="mt-4 grid gap-2" aria-hidden="true">

@@ -198,7 +198,8 @@
         "An order that never opened does not count as a win",
         "Nothing is deleted or posted after the fact"
       ],
-      "cta": "Discover Ai X Signals"
+      "cta": "Discover Ai X Signals",
+      "waiting": "Waiting for the first closed signal"
     },
     "benefits": {
       "eyebrow": "Why use it",
