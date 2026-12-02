@@ -2754,7 +2754,9 @@
       "hit": "acerto",
       "today": "Hoje",
       "week": "7 dias",
-      "month": "30 dias"
+      "month": "30 dias",
+      "weekCal": "Semana",
+      "monthCal": "Mês"
     }
   },
   "Claim": {

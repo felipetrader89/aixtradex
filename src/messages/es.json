@@ -2754,7 +2754,9 @@
       "hit": "acierto",
       "today": "Hoy",
       "week": "7 días",
-      "month": "30 días"
+      "month": "30 días",
+      "weekCal": "Semana",
+      "monthCal": "Mes"
     }
   },
   "Claim": {

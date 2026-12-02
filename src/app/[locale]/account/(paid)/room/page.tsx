@@ -215,6 +215,7 @@ export default async function RoomPage({ params, searchParams }: Props) {
             dayStart={Number(s?.balanceDayStart ?? 0)}
             marketClosed={forexClosed()}
             currency={cur}
+            calendar={!slotSel}
           />
           <TradingRoom pairs={roomPairsShown} online={row.state === "running"} dayStart={Number(s?.balanceDayStart ?? 0)} currency={cur} marketClosed={forexClosed()} />
           </>

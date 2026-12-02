@@ -16,7 +16,9 @@ export function StrategyWall({
   dayStart,
   marketClosed,
   currency,
+  calendar = false,
 }: {
+  calendar?: boolean; // conta toda: semana e mês do calendário (estratégia: 7 e 30 dias corridos)
   title: string;
   today: number;
   week: number;
@@ -69,8 +71,8 @@ export function StrategyWall({
       </div>
       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
         {board(t("today"), today)}
-        {board(t("week"), week)}
-        {board(t("month"), month)}
+        {board(t(calendar ? "weekCal" : "week"), week)}
+        {board(t(calendar ? "monthCal" : "month"), month)}
       </div>
       {desks.length > 0 && (
         <div className="mt-3 overflow-hidden rounded-lg border border-brand-accent/20 bg-[#06111d] py-1.5">

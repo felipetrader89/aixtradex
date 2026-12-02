@@ -2754,7 +2754,9 @@
       "hit": "win rate",
       "today": "Today",
       "week": "7 days",
-      "month": "30 days"
+      "month": "30 days",
+      "weekCal": "Week",
+      "monthCal": "Month"
     }
   },
   "Claim": {
