@@ -66,7 +66,21 @@ export async function remoteState(product: string, login: string) {
     paused: lastToggle?.action === "pause",
     pausePending: lastToggle?.status === "pending",
     pending: pending.map((r) => ({ id: r.id, action: r.action, ticket: r.ticket })),
-    capable: remoteCapable(product, login),
+    capable: remoteCapable(product, login) || (await capableByVersion(product, login)),
   };
+}
+
+// A memória acima zera a cada publicação do site (até o robô pedir de novo, ~30 s). Enquanto isso, vale a versão que o robô
+// informou na checagem de licença dos últimos 10 min: v7.9.3 ou mais nova aceita pausar/fechar pelo painel (2026-12-02).
+async function capableByVersion(product: string, login: string) {
+  const [acc] = await db()
+    .select({ v: schema.licenseAccounts.lastEaVersion, at: schema.licenseAccounts.lastCheckAt })
+    .from(schema.licenseAccounts)
+    .where(and(eq(schema.licenseAccounts.product, product), eq(schema.licenseAccounts.login, login)))
+    .limit(1);
+  const m = acc?.v?.match(/v(\d+)\.(\d+)(?:\.(\d+))?/i);
+  if (!m || !acc?.at || Date.now() - acc.at.getTime() > 10 * 60_000) return false;
+  const [a, b, c] = [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)];
+  return a > 7 || (a === 7 && (b > 9 || (b === 9 && c >= 3)));
 }
 export type RemoteState = Awaited<ReturnType<typeof remoteState>>;
