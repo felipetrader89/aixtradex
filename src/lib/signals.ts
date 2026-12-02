@@ -78,6 +78,23 @@ export async function engineCommand(login: string, body: string): Promise<string
         })
         .returning({ id: schema.signals.id });
       out.push(`OK|${row.id}`);
+    } else if (p[0] === "HB" && p.length >= 5) {
+      // sinal de vida do motor (2026-12-01): ativos lidos, sem dados e os que a corretora não tem
+      const value = {
+        login,
+        at: new Date().toISOString(),
+        read: Number(p[1]) || 0,
+        noData: Number(p[2]) || 0,
+        missing: (p[3] || "").slice(0, 300),
+        session: p[4] === "1",
+        version: (p[5] || "").slice(0, 10),
+        stale: (p[6] || "").slice(0, 300),
+      };
+      await db()
+        .insert(schema.settings)
+        .values({ key: "signal_engine_hb", value })
+        .onConflictDoUpdate({ target: schema.settings.key, set: { value, updatedAt: new Date() } });
+      out.push("OK|hb");
     } else if (p[0] === "UPD" && p.length >= 4) {
       await updateSignal(Number(p[1]), p[2], Number(p[3]));
       out.push("OK");
@@ -178,4 +195,10 @@ export async function connectorFeed(login: string): Promise<string[]> {
     set,
     ...rows.map((s) => ["S", s.id, s.symbol, s.side, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.status, Math.round((now - s.createdAt.getTime()) / 1000), s.market].join("|")),
   ];
+}
+
+export type EngineHeartbeat = { login: string; at: string; read: number; noData: number; missing: string; session: boolean; version: string; stale?: string };
+export async function engineHeartbeat(): Promise<EngineHeartbeat | null> {
+  const [row] = await db().select().from(schema.settings).where(eq(schema.settings.key, "signal_engine_hb"));
+  return (row?.value as EngineHeartbeat) ?? null;
 }

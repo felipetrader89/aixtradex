@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
+import { engineHeartbeat, listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
 import { adminCloseSignalAction, publishSignalAction } from "@/app/actions/signals";
 import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 
@@ -15,7 +15,7 @@ export default async function AdminSignals({ searchParams }: Props) {
   const { msg } = await searchParams;
   const per = periodStarts();
   const nowMs = new Date().getTime();
-  const [list, day, week, month, settings, connector] = await Promise.all([
+  const [list, day, week, month, settings, connector, hb] = await Promise.all([
     listSignals(60),
     signalReport(per.day),
     signalReport(per.week),
@@ -26,7 +26,10 @@ export default async function AdminSignals({ searchParams }: Props) {
       .innerJoin(schema.users, eq(schema.users.id, schema.signalSettings.userId))
       .orderBy(desc(schema.signalSettings.updatedAt)),
     db().select({ version: schema.productVersions.version }).from(schema.productVersions).where(eq(schema.productVersions.product, "pulse-connector")),
+    engineHeartbeat(),
   ]);
+  const hbAgeMin = hb ? Math.round((nowMs - new Date(hb.at).getTime()) / 60000) : null;
+  const hbOk = hbAgeMin != null && hbAgeMin <= 20;
   const rep = (label: string, r: Report) => (
     <div className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3 text-sm">
       <p className="text-[11px] uppercase tracking-wide text-brand-accent">{label}</p>
@@ -47,6 +50,22 @@ export default async function AdminSignals({ searchParams }: Props) {
         description="Sala de sinais: entrada, stop, TP1/TP2/TP3 e a análise. O Ai X Signal Engine (MT4 da demo FP) publica e acompanha o preço; aqui você publica sinais seus e fecha/cancela. O Connector dos clientes executa com o gerenciamento de cada um."
       />
       <Flash msg={msg} />
+      {/* sinal de vida do motor: manda a cada varredura de 15 min; mais de 20 min sem notícia = parado */}
+      <div className={`rounded-xl border p-3 text-sm ${hbOk ? "border-brand-accent/40 bg-brand-accent/5" : "border-red-500/40 bg-red-500/5"}`}>
+        <p className="font-semibold text-brand-ink">
+          {hbOk ? "🟢 Motor de sinais analisando" : "🔴 Motor de sinais sem dar notícia"}
+          {hb && <span className="font-normal text-brand-ink-dim"> · última varredura há {hbAgeMin} min ({fmtDateTime(new Date(hb.at))}) · conta {hb.login} · v{hb.version}</span>}
+        </p>
+        {hb ? (
+          <p className="mt-1 text-xs text-brand-ink-dim">
+            {hb.read} ativos lidos · {hb.noData} sem histórico ainda · {hb.session ? "dentro do horário (moedas, metais, índices, ações e cripto)" : "fora do horário: só cripto"}
+            {hb.missing ? ` · a corretora não tem: ${hb.missing}` : ""}
+            {hb.stale ? ` · ⚠️ sem vela nova há mais de 1 h: ${hb.stale}` : ""}
+          </p>
+        ) : (
+          <p className="mt-1 text-xs text-brand-ink-dim">O motor ainda não mandou o primeiro sinal de vida (precisa da versão 1.1 no MT4 da demo FP).</p>
+        )}
+      </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {rep("Hoje (UTC)", day)}
         {rep("Semana", week)}
