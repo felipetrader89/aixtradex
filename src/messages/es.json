@@ -126,6 +126,12 @@
     "market": {
       "title": "Mercado en tiempo real"
     },
+    "stats": {
+      "members": "miembros en el grupo de Telegram",
+      "wins": "victorias del robot en las últimas 24 h",
+      "countries": "países con clientes",
+      "years": "años en forex"
+    },
     "ecosystem": {
       "eyebrow": "Todo lo que recibes",
       "title": "Mucho más que un robot",
@@ -164,6 +170,35 @@
       ],
       "proNote": "Ai X Pro ya viene incluido en la Licencia Mensual y en el Pase de prueba. En la Vitalicia, 3 meses incluidos y después opcional por $49/mes. El robot funciona con o sin él.",
       "cta": "Ver planes"
+    },
+    "signalsLive": {
+      "eyebrow": "Ai X Signals en vivo",
+      "title": "Marcador verificado, con ganancias y pérdidas",
+      "intro": "La sala de señales publica entrada, stop y TP1, TP2 y TP3. El propio sistema verifica cada señal en el precio real del bróker y suma los pips, sin borrar nada.",
+      "period": "Últimos 30 días",
+      "net": "saldo en pips de las señales cerradas",
+      "won": "pips ganados",
+      "lost": "pips perdidos",
+      "closed": "señales cerradas",
+      "hit": "acierto",
+      "recent": "Últimas señales cerradas",
+      "empty": "La sala acaba de empezar: el marcador aparece aquí en cuanto cierren las primeras señales, con las ganancias y las pérdidas.",
+      "buy": "Compra",
+      "sell": "Venta",
+      "status": {
+        "tp3": "TP3 alcanzado",
+        "be": "TP + stop en la entrada",
+        "sl": "stop",
+        "closed": "cerrada a mercado"
+      },
+      "proofTitle": "Cómo se cuenta el marcador",
+      "proof": [
+        "Cada señal tiene hora de publicación y el sistema la verifica en el precio real del bróker",
+        "El stop siempre cuenta como pérdida",
+        "Una orden que no llegó a abrir no cuenta como ganancia",
+        "Nada se borra ni se publica después de los hechos"
+      ],
+      "cta": "Conocer Ai X Signals"
     },
     "benefits": {
       "eyebrow": "Por qué usarlo",
@@ -242,6 +277,20 @@
       ],
       "honest": "La IA arma el plan y analiza el mercado. Las órdenes en MT4 siguen reglas definidas que ves en el portal. Ninguna IA predice el mercado ni garantiza resultados."
     },
+    "terminal": {
+      "title": "trader sénior (IA) · análisis en vivo",
+      "analyzing": "analizando",
+      "bias": "sesgo del día",
+      "confidence": "confianza",
+      "kinds": {
+        "buy": "COMPRADOR",
+        "sell": "VENDEDOR",
+        "both": "AMBOS LADOS",
+        "none": "SIN ENTRADA AHORA"
+      },
+      "note": "Análisis real del panel, el mismo que ve el cliente, renovado a lo largo del día. No es recomendación de inversión.",
+      "waiting": "conectando con el análisis del día..."
+    },
     "safety": {
       "eyebrow": "Protección de la cuenta",
       "title": "Seguridad en cada operación",
@@ -276,6 +325,13 @@
       "verifiedBadge": "Muy pronto",
       "verifiedTitle": "Cuenta real verificada en Myfxbook",
       "verifiedBody": "En el lanzamiento de la v8 VIP, una cuenta real quedará verificada en Myfxbook, con historial completo y abierto para que cualquiera lo revise."
+    },
+    "world": {
+      "eyebrow": "Comunidad global",
+      "title": "Traders de varios países usando Ai X",
+      "intro": "Cada punto encendido es un país con clientes o con visitas en los últimos 90 días. Atención en portugués, inglés y español.",
+      "clients": "Países con clientes",
+      "visits": "Países con visitas (90 días)"
     },
     "plans": {
       "eyebrow": "Licencias",

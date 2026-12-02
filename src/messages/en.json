@@ -126,6 +126,12 @@
     "market": {
       "title": "Live market"
     },
+    "stats": {
+      "members": "members in the Telegram group",
+      "wins": "robot wins in the last 24 h",
+      "countries": "countries with clients",
+      "years": "years in forex"
+    },
     "ecosystem": {
       "eyebrow": "Everything you get",
       "title": "Much more than a robot",
@@ -164,6 +170,35 @@
       ],
       "proNote": "Ai X Pro is already included in the Monthly License and the Trial Pass. On the Lifetime License, 3 months are included, then it is optional at $49/month. The robot works with or without it.",
       "cta": "See plans"
+    },
+    "signalsLive": {
+      "eyebrow": "Ai X Signals live",
+      "title": "A verified scoreboard, wins and losses",
+      "intro": "The signal room publishes entry, stop and TP1, TP2 and TP3. The system itself checks every signal against the broker's real price and adds up the pips, deleting nothing.",
+      "period": "Last 30 days",
+      "net": "net pips from closed signals",
+      "won": "pips won",
+      "lost": "pips lost",
+      "closed": "closed signals",
+      "hit": "win rate",
+      "recent": "Latest closed signals",
+      "empty": "The room just opened: the scoreboard shows up here as soon as the first signals close, with the wins and the losses.",
+      "buy": "Buy",
+      "sell": "Sell",
+      "status": {
+        "tp3": "TP3 hit",
+        "be": "TP + stop at entry",
+        "sl": "stop",
+        "closed": "closed at market"
+      },
+      "proofTitle": "How the scoreboard is counted",
+      "proof": [
+        "Every signal is time-stamped and checked by the system against the broker's real price",
+        "A stop always counts as a loss",
+        "An order that never opened does not count as a win",
+        "Nothing is deleted or posted after the fact"
+      ],
+      "cta": "Discover Ai X Signals"
     },
     "benefits": {
       "eyebrow": "Why use it",
@@ -242,6 +277,20 @@
       ],
       "honest": "The AI builds the plan and analyzes the market. Orders on MT4 follow defined rules you can see in the portal. No AI predicts the market or guarantees results."
     },
+    "terminal": {
+      "title": "senior trader (AI) · live analysis",
+      "analyzing": "analyzing",
+      "bias": "bias of the day",
+      "confidence": "confidence",
+      "kinds": {
+        "buy": "BUYERS",
+        "sell": "SELLERS",
+        "both": "BOTH SIDES",
+        "none": "NO ENTRY RIGHT NOW"
+      },
+      "note": "Real analysis from the dashboard, the same clients see, refreshed throughout the day. Not investment advice.",
+      "waiting": "connecting to today's analysis..."
+    },
     "safety": {
       "eyebrow": "Account protection",
       "title": "Safety on every trade",
@@ -276,6 +325,13 @@
       "verifiedBadge": "Coming soon",
       "verifiedTitle": "Real account verified on Myfxbook",
       "verifiedBody": "At the v8 VIP launch, a real account will be verified on Myfxbook, with full history open for anyone to check."
+    },
+    "world": {
+      "eyebrow": "Global community",
+      "title": "Traders from many countries using Ai X",
+      "intro": "Each lit dot is a country with clients or with visits in the last 90 days. Support in Portuguese, English and Spanish.",
+      "clients": "Countries with clients",
+      "visits": "Countries with visits (90 days)"
     },
     "plans": {
       "eyebrow": "Licenses",

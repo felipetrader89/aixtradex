@@ -37,6 +37,16 @@ import { Link } from "@/i18n/navigation";
 import { siteConfig } from "@/lib/site-config";
 import { PARTNER_LOGOS, hasPartnerLogo } from "@/lib/partnerLogos";
 import { getHomeResultImages } from "@/lib/results";
+import { telegramMembers } from "@/lib/telegram";
+import { HomeStats } from "@/components/home/HomeStats";
+import { SignalsLive, type SignalsLiveLabels } from "@/components/home/SignalsLive";
+import { AiTerminal, type AiTerminalLabels } from "@/components/home/AiTerminal";
+import { WorldMap } from "@/components/home/WorldMap";
+import { RevealOnScroll } from "@/components/home/RevealOnScroll";
+import type { CSSProperties } from "react";
+
+// atraso da cascata de cada cartão (efeito ao rolar, 2026-12-02)
+const delay = (i: number) => ({ ["--d" as string]: `${(i % 6) * 80}ms` }) as CSSProperties;
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -81,6 +91,9 @@ export default async function HomePage({ params }: Props) {
   const panelItems = t.raw("panel.items") as string[];
   const trust = await withMembers(t.raw("hero.trust") as string[], locale);
   const homeResults = getHomeResultImages();
+  const members = await telegramMembers();
+  const sl = t.raw("signalsLive") as SignalsLiveLabels & { eyebrow: string; title: string; intro: string; cta: string };
+  const term = t.raw("terminal") as AiTerminalLabels;
 
   // Resumo das licenças: preços vêm das mesmas chaves que o checkout usa (Products.license.*).
   const plans: {
@@ -138,10 +151,21 @@ export default async function HomePage({ params }: Props) {
         trust={trust}
         visual={<HeroLive fallback={<PanelMockup />} />}
         brand
+        canvas
       />
 
       <section aria-label={t("market.title")}>
         <MarketTicker />
+      </section>
+
+      {/* Números reais que sobem quando aparecem na tela (2026-12-02) */}
+      <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12" data-reveal>
+        <HomeStats
+          members={members}
+          years={new Date().getFullYear() - 2015}
+          locale={locale}
+          labels={t.raw("stats") as { members: string; wins: string; countries: string; years: string }}
+        />
       </section>
 
       {/* Vitórias ao vivo: cada operação fechada no lucro, na hora (2026-11-29) */}
@@ -162,7 +186,8 @@ export default async function HomePage({ params }: Props) {
               const Icon = ECO_ICONS[i % ECO_ICONS.length];
               const pro = item.tag === "Ai X Pro";
               return (
-                <GlowCard key={item.name} className="!p-4 sm:!p-6">
+                <div key={item.name} data-reveal style={delay(i)}>
+                <GlowCard className={`spot h-full !p-4 sm:!p-6 ${pro ? "pro-ring" : ""}`}>
                   <div className="flex items-start gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10 sm:h-11 sm:w-11">
                       <Icon className="h-5 w-5 text-brand-accent sm:h-6 sm:w-6" />
@@ -182,6 +207,7 @@ export default async function HomePage({ params }: Props) {
                     </div>
                   </div>
                 </GlowCard>
+                </div>
               );
             })}
           </div>
@@ -194,8 +220,22 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* Por que usar: vantagens */}
+      {/* Ai X Signals ao vivo: placar dos últimos 30 dias e últimos sinais encerrados (2026-12-02) */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
+        <SectionHeading eyebrow={sl.eyebrow} title={sl.title} intro={sl.intro} />
+        <div data-reveal>
+          <SignalsLive locale={locale} labels={sl} />
+        </div>
+        <div className="mt-8 text-center">
+          <Button href="/products" variant="secondary">
+            {sl.cta}
+          </Button>
+        </div>
+      </section>
+
+      {/* Por que usar: vantagens */}
+      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow={t("benefits.eyebrow")}
           title={t("benefits.title")}
@@ -205,7 +245,8 @@ export default async function HomePage({ params }: Props) {
           {benefits.map((item, i) => {
             const Icon = BENEFIT_ICONS[i % BENEFIT_ICONS.length];
             return (
-              <GlowCard key={item.title} className="!p-4 sm:!p-6">
+              <div key={item.title} data-reveal style={delay(i)}>
+              <GlowCard className="spot h-full !p-4 sm:!p-6">
                 {/* celular: ícone ao lado do texto (Home mais curta, 2026-11-30); computador: ícone em cima */}
                 <div className="flex items-start gap-3 sm:block">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10 sm:h-11 sm:w-11">
@@ -221,13 +262,15 @@ export default async function HomePage({ params }: Props) {
                   </div>
                 </div>
               </GlowCard>
+              </div>
             );
           })}
+        </div>
         </div>
       </section>
 
       {/* Como funciona em 4 passos */}
-      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+      <section className="px-4 py-10 sm:px-6 sm:py-20" data-reveal>
         <div className="mx-auto max-w-6xl">
           <SectionHeading eyebrow={t("how.eyebrow")} title={t("how.title")} />
           <StepList steps={steps} columns={4} />
@@ -240,7 +283,8 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Onde está a IA */}
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
+      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl">
         <SectionHeading eyebrow={t("ai.eyebrow")} title={t("ai.title")} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {aiItems.map((item, i) => {
@@ -248,7 +292,9 @@ export default async function HomePage({ params }: Props) {
             return (
               <div
                 key={item.title}
-                className="glow-border hover-card flex items-start gap-3 rounded-2xl bg-gradient-to-b from-brand-surface-2 to-brand-surface p-4 sm:block sm:p-6"
+                data-reveal
+                style={delay(i)}
+                className="spot glow-border hover-card flex items-start gap-3 rounded-2xl bg-gradient-to-b from-brand-surface-2 to-brand-surface p-4 sm:block sm:p-6"
               >
                 <Icon className="h-7 w-7 shrink-0 text-brand-accent sm:h-8 sm:w-8" />
                 <div>
@@ -263,21 +309,26 @@ export default async function HomePage({ params }: Props) {
             );
           })}
         </div>
+        {/* Terminal: a análise real do trader sênior sendo digitada (2026-12-02) */}
+        <div className="mx-auto mt-8 max-w-3xl" data-reveal>
+          <AiTerminal locale={locale} labels={term} />
+        </div>
         <p className="mx-auto mt-6 max-w-3xl text-center text-sm text-brand-ink-dim">
           {t("ai.honest")}
         </p>
+        </div>
       </section>
 
       {/* Proteção da conta (2026-12-01): tudo que o robô faz pra proteger o saldo, sem parâmetro escondido */}
-      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+      <section className="px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-5xl">
           <SectionHeading
             eyebrow={t("safety.eyebrow")}
             title={t("safety.title")}
             intro={t("safety.intro")}
           />
-          <GlowCard className="sm:!p-8">
-            <div className="flex flex-col gap-5 md:flex-row md:items-start md:gap-8">
+          <GlowCard className="spot sm:!p-8">
+            <div className="flex flex-col gap-5 md:flex-row md:items-start md:gap-8" data-reveal>
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-accent/10">
                 <IconShield className="h-8 w-8 text-brand-accent" />
               </span>
@@ -288,7 +339,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Perfis de risco */}
-      <section className="px-4 py-10 sm:px-6 sm:py-20">
+      <section className="band px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto hidden max-w-5xl sm:block">
           <ProfilesSection />
         </div>
@@ -304,7 +355,7 @@ export default async function HomePage({ params }: Props) {
 
       {/* Área do cliente */}
       <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-20">
-        <GlowCard className="grid grid-cols-1 gap-6 sm:!p-8 md:grid-cols-[1fr_1.3fr] md:items-center">
+        <GlowCard className="spot grid grid-cols-1 gap-6 sm:!p-8 md:grid-cols-[1fr_1.3fr] md:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">
               {t("panel.eyebrow")}
@@ -455,8 +506,18 @@ export default async function HomePage({ params }: Props) {
         </GlowCard>
       </section>
 
+      {/* Comunidade global: países com clientes e com visitas (2026-12-02) */}
+      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-5xl">
+          <SectionHeading eyebrow={t("world.eyebrow")} title={t("world.title")} intro={t("world.intro")} />
+          <div data-reveal>
+            <WorldMap labels={{ clients: t("world.clients"), visits: t("world.visits") }} />
+          </div>
+        </div>
+      </section>
+
       {/* Corretoras parceiras */}
-      <section className="mx-auto max-w-5xl px-4 pb-10 text-center sm:px-6 sm:pb-16">
+      <section className="mx-auto max-w-5xl px-4 py-10 text-center sm:px-6 sm:py-16">
         <h2 className="font-display text-xl font-bold uppercase text-chrome sm:text-2xl">
           {t("partners.title")}
         </h2>
@@ -513,6 +574,7 @@ export default async function HomePage({ params }: Props) {
       <section className="mx-auto max-w-5xl px-4 pb-10 sm:px-6 sm:pb-16">
         <RiskNotice title={tRisk("noticeTitle")} body={tRisk("noticeBody")} />
       </section>
+      <RevealOnScroll />
     </>
   );
 }

@@ -1,0 +1,67 @@
+import "server-only";
+import { and, desc, gte, inArray, isNotNull, sql } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+import { signalReport, type Report } from "@/lib/signals";
+
+// Dados públicos da Home (2026-12-02): placar do Ai X Signals (só sinais JÁ ENCERRADOS - sinal aberto não aparece de graça),
+// países com clientes e países das visitas (mapa-múndi). Nada que identifique pessoa ou conta. 60 s em memória.
+
+const TTL = 60_000;
+let memo: { at: number; value: HomePublic } | null = null;
+
+export type ClosedSignal = { id: number; symbol: string; side: number; status: string; pips: number; closedAt: string };
+export type HomePublic = {
+  signals: { report: Report; recent: ClosedSignal[] };
+  clientCountries: string[];
+  visitCountries: string[];
+};
+
+const DONE = ["tp3", "be", "sl", "closed"];
+
+export async function homePublic(): Promise<HomePublic> {
+  if (memo && Date.now() - memo.at < TTL) return memo.value;
+  const since30 = new Date(Date.now() - 30 * 86_400_000);
+  const since90 = new Date(Date.now() - 90 * 86_400_000);
+  const [report, recent, clients, visits] = await Promise.all([
+    signalReport(since30),
+    db()
+      .select({
+        id: schema.signals.id,
+        symbol: schema.signals.symbol,
+        side: schema.signals.side,
+        status: schema.signals.status,
+        pips: schema.signals.resultPips,
+        closedAt: schema.signals.closedAt,
+      })
+      .from(schema.signals)
+      .where(and(inArray(schema.signals.status, DONE), isNotNull(schema.signals.closedAt)))
+      .orderBy(desc(schema.signals.closedAt))
+      .limit(8),
+    db()
+      .selectDistinct({ c: schema.users.country })
+      .from(schema.users)
+      .where(and(isNotNull(schema.users.country), sql`exists (select 1 from ${schema.licenses} l where l.user_id = ${schema.users.id})`)),
+    db()
+      .selectDistinct({ c: schema.siteVisitors.country })
+      .from(schema.siteVisitors)
+      .where(and(isNotNull(schema.siteVisitors.country), gte(schema.siteVisitors.lastSeen, since90))),
+  ]);
+  const iso = (v: string | null) => (v && /^[A-Z]{2}$/.test(v.toUpperCase()) ? v.toUpperCase() : null);
+  const value: HomePublic = {
+    signals: {
+      report,
+      recent: recent.map((r) => ({
+        id: r.id,
+        symbol: r.symbol,
+        side: r.side,
+        status: r.status,
+        pips: Number(r.pips ?? 0),
+        closedAt: (r.closedAt ?? new Date()).toISOString(),
+      })),
+    },
+    clientCountries: [...new Set(clients.map((r) => iso(r.c)).filter((x): x is string => !!x))],
+    visitCountries: [...new Set(visits.map((r) => iso(r.c)).filter((x): x is string => !!x))],
+  };
+  memo = { at: Date.now(), value };
+  return value;
+}

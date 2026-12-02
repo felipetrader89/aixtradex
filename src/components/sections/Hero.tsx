@@ -5,6 +5,7 @@ import { Eyebrow } from "@/components/brand/Eyebrow";
 import { IconChartUp, IconCheck, IconTelegram } from "@/components/brand/icons";
 import { Button } from "@/components/ui/Button";
 import { AssembleIcon, AssembleName } from "@/components/pwa/AppSplash";
+import { HeroCanvas } from "@/components/home/HeroCanvas";
 
 // Topo da Home: texto à esquerda e um visual (ilustração do painel) à direita; no celular o visual vem depois do texto.
 export function Hero({
@@ -20,6 +21,7 @@ export function Hero({
   trust = [],
   visual,
   brand = false,
+  canvas = false,
 }: {
   eyebrow?: string;
   title: string;
@@ -33,6 +35,7 @@ export function Hero({
   trust?: string[];
   visual?: ReactNode;
   brand?: boolean; // logo se montando no topo (Home)
+  canvas?: boolean; // fundo animado de velas e rede de pontos (Home, 2026-12-02)
 }) {
   const sectionRef = useRef<HTMLElement | null>(null);
 
@@ -54,6 +57,7 @@ export function Hero({
     >
       <div className="hero-glow-layer pointer-events-none absolute inset-0" />
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
+      {canvas && <HeroCanvas />}
 
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
         <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
