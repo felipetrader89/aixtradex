@@ -16,7 +16,7 @@ export function HomeStats({ members, years, locale, labels }: { members: number;
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { count24h?: number } | null) => { if (alive && d) setWins(d.count24h ?? 0); })
       .catch(() => {});
-    loadHomeData().then((d) => { if (alive && d) setCountries(new Set([...d.clientCountries]).size); });
+    loadHomeData().then((d) => { if (alive && d) setCountries(new Set([...d.clientCountries, ...d.visitCountries]).size); });
     return () => { alive = false; };
   }, []);
 

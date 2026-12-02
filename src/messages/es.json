@@ -129,7 +129,7 @@
     "stats": {
       "members": "miembros en el grupo de Telegram",
       "wins": "victorias del robot en las últimas 24 h",
-      "countries": "países con clientes",
+      "countries": "países con clientes y visitas (90 días)",
       "years": "años en forex"
     },
     "ecosystem": {
