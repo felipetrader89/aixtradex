@@ -470,7 +470,8 @@ function PlanInUse({ plan }: { plan: WizardPlan }) {
   const pairs = (plan.summary?.pairs ?? []).map((p) => `${symbolLabel(p.symbol)} ${nf.format(p.goal)}%`).join(" · ");
   return (
     <div className="rounded-2xl border border-brand-accent/40 bg-brand-accent/10 p-3.5 text-sm">
-      <p className="font-semibold text-brand-accent">✓ {t("inUse.title", { when })}</p>
+      {/* hora no fuso de quem vê: o servidor (UTC) e o navegador escrevem diferente - sem aviso de diferença */}
+      <p className="font-semibold text-brand-accent" suppressHydrationWarning>✓ {t("inUse.title", { when })}</p>
       <p className="mt-0.5 text-brand-ink">{pairs || t("inUse.noPairs")}</p>
       <p className="mt-1 text-xs text-brand-ink-dim">{t("inUse.text")}</p>
     </div>
@@ -1038,7 +1039,7 @@ function ActivePanel({
         <p className="mx-auto mt-2 max-w-xl text-sm text-brand-ink-dim">
           {t("done.text", { login: account.company ? `${login} · ${account.company}` : login })}
         </p>
-        {when && <p className="mt-2 text-[11px] text-brand-ink-dim">{t("done.when", { when })}</p>}
+        {when && <p className="mt-2 text-[11px] text-brand-ink-dim" suppressHydrationWarning>{t("done.when", { when })}</p>}
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

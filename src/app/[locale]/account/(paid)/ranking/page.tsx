@@ -234,7 +234,7 @@ export default async function RankingPage({ params, searchParams }: Props) {
             <ol className="mt-3 grid gap-2">
               {methods.map((x, i) => (
                 <li key={x.method} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2 px-3 py-2">
-                  <span className="text-sm font-semibold capitalize text-brand-ink">
+                  <span className="text-sm font-semibold text-brand-ink">
                     <span className="mr-1.5 text-brand-accent">#{i + 1}</span>
                     {t.has(`me_${x.method}`) ? t(`me_${x.method}`) : x.method}
                   </span>
