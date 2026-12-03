@@ -2670,7 +2670,8 @@
       "noteCum": "Accumulated result of trades closed in the period.",
       "signalsSetup": "Set up Ai X Signals",
       "p_48h": "48h",
-      "p_72h": "72h"
+      "p_72h": "72h",
+      "manage": "Manage strategies"
     },
     "feed": {
       "news": "High-impact news",
@@ -2757,6 +2758,33 @@
       "month": "30 days",
       "weekCal": "Week",
       "monthCal": "Month"
+    },
+    "slotsMgr": {
+      "title": "Strategies on this account ({login})",
+      "intro": "Each account has 3 robot strategy slots plus Ai X Signals. Swap, remove or turn on only the signals, with no need to open the settings.",
+      "slot": "Strategy {n}",
+      "empty": "empty",
+      "on": "on",
+      "off": "off",
+      "emptyText": "No strategy here. Pick a ready-made one in the list below.",
+      "custom": "Custom strategy",
+      "choose": "Choose strategy",
+      "swap": "Swap",
+      "adjust": "Adjust",
+      "remove": "Remove",
+      "removing": "Removing...",
+      "confirmRemove": "Remove Strategy {n} from this account? The robot stops opening orders in it (open orders keep their stop and target).",
+      "removed": "Strategy {n} removed. The robot gets the change within 30 seconds.",
+      "error": "Could not save right now. Try again.",
+      "sigTextOn": "The Connector executes the room signals on this account, with your management.",
+      "sigTextOff": "Off on this account. Turn it on to get the room signals in MT4 (needs the Ai X Connector installed).",
+      "sigTurnOn": "Turn signals on",
+      "sigTurnOff": "Turn signals off",
+      "sigSetup": "Set up",
+      "sigOn": "Ai X Signals on for this account.",
+      "sigOff": "Ai X Signals off for this account.",
+      "saving": "Saving...",
+      "note": "Only want the signals? Remove the robot strategies and turn on Ai X Signals. Want to swap? Pick another one in the list below and apply it to the slot you want."
     }
   },
   "Claim": {

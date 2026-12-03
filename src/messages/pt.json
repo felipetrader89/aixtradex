@@ -2670,7 +2670,8 @@
       "noteCum": "Resultado acumulado das operações fechadas no período.",
       "signalsSetup": "Configurar o Ai X Signals",
       "p_48h": "48h",
-      "p_72h": "72h"
+      "p_72h": "72h",
+      "manage": "Gerenciar estratégias"
     },
     "feed": {
       "news": "Notícias de impacto",
@@ -2757,6 +2758,33 @@
       "month": "30 dias",
       "weekCal": "Semana",
       "monthCal": "Mês"
+    },
+    "slotsMgr": {
+      "title": "Estratégias desta conta ({login})",
+      "intro": "Cada conta tem 3 lugares pra estratégias do robô e o Ai X Signals. Troque, remova ou ligue só os sinais, sem precisar entrar nos ajustes.",
+      "slot": "Estratégia {n}",
+      "empty": "vazia",
+      "on": "ligada",
+      "off": "desligado",
+      "emptyText": "Nenhuma estratégia aqui. Escolha uma pronta na lista abaixo.",
+      "custom": "Estratégia personalizada",
+      "choose": "Escolher estratégia",
+      "swap": "Trocar",
+      "adjust": "Ajustar",
+      "remove": "Remover",
+      "removing": "Removendo...",
+      "confirmRemove": "Remover a Estratégia {n} desta conta? O robô para de abrir ordens nela (as ordens abertas continuam com stop e alvo).",
+      "removed": "Estratégia {n} removida. O robô recebe a mudança em até 30 segundos.",
+      "error": "Não deu pra salvar agora. Tente de novo.",
+      "sigTextOn": "O Connector executa os sinais da sala nesta conta, com o seu gerenciamento.",
+      "sigTextOff": "Desligado nesta conta. Ligue pra receber os sinais da sala no MT4 (precisa do Ai X Connector instalado).",
+      "sigTurnOn": "Ligar sinais",
+      "sigTurnOff": "Desligar sinais",
+      "sigSetup": "Configurar",
+      "sigOn": "Ai X Signals ligado nesta conta.",
+      "sigOff": "Ai X Signals desligado nesta conta.",
+      "saving": "Salvando...",
+      "note": "Quer só os sinais? Remova as estratégias do robô e ligue o Ai X Signals. Quer trocar? Escolha outra na lista abaixo e aplique no lugar que quiser."
     }
   },
   "Claim": {

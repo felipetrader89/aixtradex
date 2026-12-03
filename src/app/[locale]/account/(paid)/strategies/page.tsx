@@ -11,6 +11,9 @@ import { PRODUCT } from "@/lib/plans";
 import { symbolLabel, type PairParams } from "@/lib/robot-options";
 import { bankLiveStats } from "@/lib/strategy-bank-stats";
 import { BankApply } from "@/components/portal/BankApply";
+import { StrategySlotsManager } from "@/components/portal/StrategySlotsManager";
+import { db, schema } from "@/lib/db";
+import { eq } from "drizzle-orm";
 import { ROBOT_SYMBOLS } from "@/lib/robot-options";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -57,6 +60,8 @@ export default async function StrategyBankPage({ params }: Props) {
       if (hit.length) (activeOn[st.id] ??= []).push({ slot: g.slot, symbols: hit });
     }
   }
+  const [sig] = login ? await db().select({ active: schema.signalSettings.active }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login)) : [];
+  const signalsOn = Boolean(sig?.active);
   const nf = (n: number, d = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
   const approved = (id: string) => (live[id]?.n ?? 0) >= 30 && (live[id]?.pf === null || (live[id]?.pf ?? 0) >= 1.2);
   const list = [...STRATEGY_BANK].sort(
@@ -92,30 +97,21 @@ export default async function StrategyBankPage({ params }: Props) {
       </section>
 
       {login && (
-        <section className="overflow-hidden rounded-2xl border border-brand-accent/40 bg-gradient-to-r from-brand-accent/10 via-brand-surface-2 to-brand-surface p-4 sm:p-5">
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-accent">
-            <span className="live-dot" aria-hidden /> {t("activeTitle", { login })}
-          </p>
-          {Object.keys(activeOn).length ? (
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {STRATEGY_BANK.filter((st) => activeOn[st.id]).flatMap((st) =>
-                activeOn[st.id].map((on) => (
-                  <li key={`${st.id}-${on.slot}`} className="rounded-xl border border-brand-hairline bg-brand-bg/50 px-3 py-2.5">
-                    <p className="font-display text-sm font-bold text-brand-ink">{bankText(st.name, locale)}</p>
-                    <p className="mt-0.5 text-[11px] text-brand-ink-dim">
-                      {t("slotN", { n: on.slot })} · <span className="font-mono text-brand-accent">{on.symbols.map(symbolLabel).join(" · ")}</span>
-                    </p>
-                  </li>
-                ))
-              )}
-            </ul>
-          ) : (
-            <p className="mt-2 text-xs text-brand-ink-dim">{t("activeNone")}</p>
-          )}
-        </section>
+        <StrategySlotsManager
+          login={login}
+          slots={(["1", "2", "3"] as const).map((k) => {
+            const g = groups.find((x) => x.slot === k);
+            // nome: a estratégia pronta reconhecida nesse lugar, senão o nome salvo (2/3) ou "personalizada"
+            const bank = STRATEGY_BANK.find((st) => activeOn[st.id]?.some((on) => on.slot === k));
+            return { slot: k, name: bank ? bankText(bank.name, locale) : g?.name || null, symbols: g?.symbols ?? [] };
+          })}
+          signalsOn={signalsOn}
+          adjustHref={`/${locale}/account/accounts/${login}`}
+          signalsHref={`/${locale}/account/signals#connector`}
+        />
       )}
 
-      <ul className="grid gap-4 lg:grid-cols-2">
+      <ul id="banco" className="grid scroll-mt-24 gap-4 lg:grid-cols-2">
         {list.map((s) => {
           const b = statusBadge(s.id, s.status);
           const lv = live[s.id];

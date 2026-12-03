@@ -2670,7 +2670,8 @@
       "noteCum": "Resultado acumulado de las operaciones cerradas en el período.",
       "signalsSetup": "Configurar Ai X Signals",
       "p_48h": "48h",
-      "p_72h": "72h"
+      "p_72h": "72h",
+      "manage": "Gestionar estrategias"
     },
     "feed": {
       "news": "Noticias de impacto",
@@ -2757,6 +2758,33 @@
       "month": "30 días",
       "weekCal": "Semana",
       "monthCal": "Mes"
+    },
+    "slotsMgr": {
+      "title": "Estrategias de esta cuenta ({login})",
+      "intro": "Cada cuenta tiene 3 lugares para estrategias del robot y el Ai X Signals. Cambia, quita o activa solo las señales, sin entrar en los ajustes.",
+      "slot": "Estrategia {n}",
+      "empty": "vacía",
+      "on": "activa",
+      "off": "apagado",
+      "emptyText": "Ninguna estrategia aquí. Elige una lista abajo.",
+      "custom": "Estrategia personalizada",
+      "choose": "Elegir estrategia",
+      "swap": "Cambiar",
+      "adjust": "Ajustar",
+      "remove": "Quitar",
+      "removing": "Quitando...",
+      "confirmRemove": "Quitar la Estrategia {n} de esta cuenta? El robot deja de abrir órdenes en ella (las órdenes abiertas siguen con stop y objetivo).",
+      "removed": "Estrategia {n} quitada. El robot recibe el cambio en hasta 30 segundos.",
+      "error": "No se pudo guardar ahora. Intenta de nuevo.",
+      "sigTextOn": "El Connector ejecuta las señales de la sala en esta cuenta, con tu gestión.",
+      "sigTextOff": "Apagado en esta cuenta. Actívalo para recibir las señales de la sala en MT4 (requiere el Ai X Connector instalado).",
+      "sigTurnOn": "Activar señales",
+      "sigTurnOff": "Apagar señales",
+      "sigSetup": "Configurar",
+      "sigOn": "Ai X Signals activado en esta cuenta.",
+      "sigOff": "Ai X Signals apagado en esta cuenta.",
+      "saving": "Guardando...",
+      "note": "Solo quieres las señales? Quita las estrategias del robot y activa Ai X Signals. Quieres cambiar? Elige otra en la lista abajo y aplícala en el lugar que quieras."
     }
   },
   "Claim": {

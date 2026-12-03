@@ -142,7 +142,9 @@ function toConfig(row: RobotSettings | undefined, policy: RobotPolicy): RobotCon
     };
   }
   delete (config as Partial<StoredParams>).admin;
-  if (!config.symbols.length) config.symbols = base.symbols;
+  // 2026-12-02: Estratégia 1 removida pelo cliente = lista vazia salva (o robô não abre nada nela). Só volta pro padrão
+  // quando a conta nunca foi configurada.
+  if (!config.symbols.length && !stored) config.symbols = base.symbols;
   config.slots = cleanSlots(stored?.slots, basePair);
   const admin = stored?.admin === true;
   return { ...(admin ? config : enforcePolicy(config, policy)), updatedAt: row.updatedAt, admin };
@@ -230,7 +232,6 @@ function validatePair(p: PairParams, isAdmin: boolean): ConfigError | null {
 export function validateConfig(input: ConfigInput, isAdmin: boolean, allowedKeys: Set<string>): ConfigError | null {
   if (
     !Array.isArray(input.symbols) ||
-    !input.symbols.length ||
     input.symbols.length > MAX_SYMBOLS ||
     new Set(input.symbols).size !== input.symbols.length ||
     input.symbols.some((s) => typeof s !== "string" || !SYMBOL_KEY.test(s) || !(isStandardSymbol(s) || allowedKeys.has(s)))
@@ -337,7 +338,7 @@ export async function saveRobotConfig(
     ...(slots && Object.keys(slots).length ? { slots } : {}),
     admin: isAdmin,
   };
-  const first = pairs[symbols[0]];
+  const first = pairs[symbols[0]] ?? DEFAULT_PAIR; // Estratégia 1 vazia (removida): campos antigos com o padrão
   const at = new Date();
   // Colunas antigas continuam preenchidas (resumo; o robô v6.7 lê só esses campos).
   const values = {

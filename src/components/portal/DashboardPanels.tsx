@@ -82,6 +82,9 @@ export function AccountPanels({
             })}
           </div>
         )}
+        <NextLink href={`/${locale}/account/strategies`} className="-mt-2 self-end text-[11px] font-semibold text-brand-accent hover:underline">
+          ⚙ {t("manage")} →
+        </NextLink>
         {cur ? (
           <div className="flex flex-col gap-3">
             <div>
@@ -105,11 +108,12 @@ export function AccountPanels({
                 </div>
               )}
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            {/* celular: um embaixo do outro (nome à esquerda, valor à direita); a partir do tablet: lado a lado */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {([["today", cur.today], ["week", cur.week], ["month", cur.month]] as const).map(([k, v]) => (
-                <div key={k} className="rounded-xl bg-brand-surface-2/70 px-3 py-2.5">
+                <div key={k} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2/70 px-3 py-2.5 sm:block">
                   <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t(k)}</p>
-                  <p className={`font-mono text-sm font-extrabold sm:text-base ${tone(v)}`}>{money(v)}</p>
+                  <p className={`shrink-0 font-mono text-base font-extrabold ${tone(v)}`}>{money(v)}</p>
                 </div>
               ))}
             </div>

@@ -1,0 +1,124 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import NextLink from "next/link";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { removeStrategySlotAction, toggleSignalsAction } from "@/app/actions/strategies";
+import { symbolLabel } from "@/lib/robot-options";
+
+export type SlotView = { slot: "1" | "2" | "3"; name: string | null; symbols: string[] };
+
+// "Estratégias desta conta" (2026-12-02, Alesson: "como removo uma estratégia? quero só ativar os sinais"):
+// um cartão pra cada lugar da conta - Estratégia 1, 2, 3 e o Ai X Signals - com o que está rodando e botões simples:
+// remover, trocar/escolher (lista abaixo), ajustar à mão, e ligar/desligar os sinais.
+export function StrategySlotsManager({
+  login,
+  slots,
+  signalsOn,
+  adjustHref,
+  signalsHref,
+}: {
+  login: string;
+  slots: SlotView[];
+  signalsOn: boolean;
+  adjustHref: string;
+  signalsHref: string;
+}) {
+  const t = useTranslations("Portal.slotsMgr");
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const remove = (s: SlotView) => {
+    if (!window.confirm(t("confirmRemove", { n: s.slot }))) return;
+    setBusy(s.slot);
+    start(async () => {
+      const r = await removeStrategySlotAction(login, s.slot === "1" ? "1" : s.slot);
+      setMsg(r.ok ? t("removed", { n: s.slot }) : t("error"));
+      setBusy(null);
+      router.refresh();
+    });
+  };
+  const toggle = (on: boolean) => {
+    setBusy("sig");
+    start(async () => {
+      const r = await toggleSignalsAction(login, on);
+      setMsg(r.ok ? t(on ? "sigOn" : "sigOff") : t("error"));
+      setBusy(null);
+      router.refresh();
+    });
+  };
+  const card = "flex flex-col gap-2 rounded-2xl border p-4";
+  const btn = "rounded-full px-3 py-1.5 text-xs font-bold transition disabled:opacity-50";
+  return (
+    <section className="overflow-hidden rounded-2xl border border-brand-accent/40 bg-gradient-to-r from-brand-accent/10 via-brand-surface-2 to-brand-surface p-4 sm:p-5">
+      <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-accent">
+        <span className="live-dot" aria-hidden /> {t("title", { login })}
+      </p>
+      <p className="mt-1 text-xs text-brand-ink-dim">{t("intro")}</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {slots.map((s) => {
+          const empty = s.symbols.length === 0;
+          return (
+            <div key={s.slot} className={`${card} ${empty ? "border-dashed border-brand-hairline bg-brand-bg/30" : "border-brand-accent/40 bg-brand-bg/50"}`}>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-brand-ink-dim">🤖 {t("slot", { n: s.slot })}</p>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${empty ? "bg-brand-surface-2 text-brand-ink-dim" : "bg-brand-accent/20 text-brand-accent"}`}>
+                  {empty ? t("empty") : t("on")}
+                </span>
+              </div>
+              {empty ? (
+                <p className="text-sm text-brand-ink-dim">{t("emptyText")}</p>
+              ) : (
+                <>
+                  <p className="font-display text-base font-bold text-brand-ink">{s.name || t("custom")}</p>
+                  <p className="font-mono text-[11px] text-brand-accent">{s.symbols.map(symbolLabel).join(" · ")}</p>
+                </>
+              )}
+              <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+                <a href="#banco" className={`${btn} bg-brand-accent text-brand-bg hover:brightness-110`}>
+                  {empty ? t("choose") : t("swap")}
+                </a>
+                {!empty && (
+                  <>
+                    <NextLink href={adjustHref} className={`${btn} border border-brand-hairline text-brand-ink hover:border-brand-accent/50`}>
+                      {t("adjust")}
+                    </NextLink>
+                    <button type="button" disabled={pending} onClick={() => remove(s)} className={`${btn} border border-red-400/40 text-red-300 hover:bg-red-500/10`}>
+                      {busy === s.slot ? t("removing") : t("remove")}
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        <div className={`${card} ${signalsOn ? "border-sky-400/50 bg-sky-400/5" : "border-dashed border-brand-hairline bg-brand-bg/30"}`}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-sky-300">📡 Ai X Signals</p>
+            <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${signalsOn ? "bg-sky-400/20 text-sky-300" : "bg-brand-surface-2 text-brand-ink-dim"}`}>
+              {signalsOn ? t("on") : t("off")}
+            </span>
+          </div>
+          <p className="text-sm text-brand-ink-dim">{t(signalsOn ? "sigTextOn" : "sigTextOff")}</p>
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => toggle(!signalsOn)}
+              className={`${btn} ${signalsOn ? "border border-red-400/40 text-red-300 hover:bg-red-500/10" : "bg-sky-400 text-brand-bg hover:brightness-110"}`}
+            >
+              {busy === "sig" ? t("saving") : signalsOn ? t("sigTurnOff") : t("sigTurnOn")}
+            </button>
+            <NextLink href={signalsHref} className={`${btn} border border-brand-hairline text-brand-ink hover:border-sky-400/50`}>
+              {t("sigSetup")}
+            </NextLink>
+          </div>
+        </div>
+      </div>
+      {msg && <p className="mt-3 text-xs font-semibold text-brand-accent">{msg}</p>}
+      <p className="mt-3 text-[11px] leading-relaxed text-brand-ink-dim">{t("note")}</p>
+    </section>
+  );
+}

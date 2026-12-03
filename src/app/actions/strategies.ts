@@ -300,3 +300,33 @@ export async function applyBankStrategyAction(
   revalidatePath("/[locale]/account", "layout");
   return { ok: true, applied: symbols, skipped };
 }
+
+// 2026-12-02 (Alesson: "como removo uma estratégia? quero só os sinais"): remover a Estratégia 1, 2 ou 3 da conta.
+// Estratégia 1 removida = lista de pares vazia (o robô não abre nada nela; ordens abertas seguem com stop/alvo e a gestão dele).
+// Estratégia 2/3 removida = sai da conta. As outras estratégias e os sinais não mudam.
+export async function removeStrategySlotAction(login: string, slot: "1" | SlotKey): Promise<{ ok: boolean; error?: string }> {
+  const user = await canConfigure(login);
+  if (!user) return { ok: false, error: "denied" };
+  if (!(slot === "1" || (SLOT_KEYS as readonly string[]).includes(slot))) return { ok: false, error: "notFound" };
+  const policy = await getRobotPolicy();
+  const cfg = await getRobotConfig(PRODUCT.slug, login);
+  const slots: StrategySlots = { ...(cfg.slots ?? {}) };
+  let symbols = cfg.symbols;
+  if (slot === "1") symbols = [];
+  else delete slots[slot as SlotKey];
+  const input: ConfigInput = { ...cfg, symbols, pairs: cfg.pairs, slots };
+  await saveRobotConfig(PRODUCT.slug, login, input, user.email, user.isAdmin, policy, true);
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}
+
+// Ligar/desligar o Ai X Signals (Connector) nesta conta. Sem configuração ainda = cria com os padrões (proteções ligadas).
+export async function toggleSignalsAction(login: string, on: boolean): Promise<{ ok: boolean }> {
+  const user = await canConfigure(login);
+  if (!user) return { ok: false };
+  const [row] = await db().select({ login: schema.signalSettings.login }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
+  if (row) await db().update(schema.signalSettings).set({ active: on, updatedAt: new Date() }).where(eq(schema.signalSettings.login, login));
+  else await db().insert(schema.signalSettings).values({ login, userId: user.id, active: on });
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}
