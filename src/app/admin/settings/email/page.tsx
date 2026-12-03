@@ -21,11 +21,12 @@ async function domainChecks(domain: string): Promise<Check[]> {
     txt(domain),
     txt(`_dmarc.${domain}`),
     resolveMx(domain).catch(() => []),
-    ...["hostingermail1", "hostingermail2", "hostingermail3", "default", "mail"].map((s) => txt(`${s}._domainkey.${domain}`)),
+    // seletores da Hostinger: hostingermail-a/-b/-c (só o -a tem chave; b e c ficam com "p=" vazio, reservados pra troca de chave)
+    ...["hostingermail-a", "hostingermail-b", "hostingermail-c", "hostingermail1", "default", "mail"].map((s) => txt(`${s}._domainkey.${domain}`)),
   ]);
   const spf = root.find((r) => r.startsWith("v=spf1"));
   const dm = dmarc.find((r) => r.toUpperCase().startsWith("V=DMARC1"));
-  const dkim = dkims.find((list) => list.some((r) => r.includes("p=")));
+  const dkim = dkims.find((list) => list.some((r) => /p=[A-Za-z0-9+/]{20}/.test(r)));
   return [
     {
       label: "SPF (quem pode enviar pelo domínio)",
