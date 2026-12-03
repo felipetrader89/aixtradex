@@ -1,4 +1,8 @@
 import { desc, eq, sql } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { PRODUCT } from "@/lib/plans";
+import { statsFor } from "@/lib/account-stats";
+import { SCOPE_COOKIE, parseScope } from "@/lib/admin-kpis";
 import { db, schema } from "@/lib/db";
 import { RUNNING, engineHeartbeat, listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
 import { adminCloseSignalAction, publishSignalAction } from "@/app/actions/signals";
@@ -41,6 +45,11 @@ export default async function AdminSignals({ searchParams }: Props) {
   ]);
   const openOf = new Map(openBy.map((r) => [r.login, r]));
   const resOf = new Map(resBy.map((r) => [r.login, r]));
+  // 2026-12-03: filtro Contas reais / demo / tudo do topo, valendo na tabela das contas com o Connector
+  const [jar, accStats] = await Promise.all([cookies(), statsFor(PRODUCT.slug, settings.map((x) => x.login))]);
+  const scope = parseScope(jar.get(SCOPE_COOKIE)?.value);
+  const isDemo = (login: string) => /demo|trial|contest/i.test(accStats.get(login)?.server ?? "");
+  const shown = settings.filter((x) => scope === "all" || (scope === "demo" ? isDemo(x.login) : !isDemo(x.login)));
   const hbAgeMin = hb ? Math.round((nowMs - new Date(hb.at).getTime()) / 60000) : null;
   const hbOk = hbAgeMin != null && hbAgeMin <= 20;
   const rep = (label: string, r: Report) => (
@@ -58,7 +67,7 @@ export default async function AdminSignals({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <AdminTop icon="signal" eyebrow="Ai X Signals"
+      <AdminTop icon="signal" eyebrow="Ai X Signals" scope
         title="Ai X Signals"
         description="Sala de sinais: entrada, stop, até 5 alvos (TP1 a TP5) e a análise. O Ai X Signal Engine (MT4 da demo FP) publica e acompanha o preço; aqui você publica sinais seus e fecha/cancela. O Connector dos clientes executa com o gerenciamento de cada um."
       />
@@ -206,7 +215,7 @@ export default async function AdminSignals({ searchParams }: Props) {
         </form>
       </Panel>
 
-      <Panel title={`Clientes com o Connector configurado (${settings.length})`}>
+      <Panel title={`Clientes com o Connector configurado (${shown.length}${shown.length !== settings.length ? ` de ${settings.length}` : ""})`}>
         <p className="mb-2 text-xs text-brand-ink-dim">Connector publicado: {connector.map((c) => c.version).join(", ") || "nenhum"}</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
@@ -222,7 +231,7 @@ export default async function AdminSignals({ searchParams }: Props) {
               </tr>
             </thead>
             <tbody>
-              {settings.map((x) => {
+              {shown.map((x) => {
                 const on = x.seen && x.seen.getTime() > nowMs - 120_000;
                 const o = openOf.get(x.login);
                 const r = resOf.get(x.login);
@@ -230,7 +239,12 @@ export default async function AdminSignals({ searchParams }: Props) {
                 const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-300" : "text-brand-ink-dim");
                 return (
                   <tr key={x.login} className="border-t border-brand-hairline">
-                    <td className="py-1.5 pr-3 font-mono">{x.login}</td>
+                    <td className="py-1.5 pr-3 font-mono">
+                      {x.login}
+                      <span className={`ml-1 rounded px-1 text-[9px] font-bold uppercase ${isDemo(x.login) ? "bg-amber-400/15 text-amber-300" : "bg-brand-accent/15 text-brand-accent"}`}>
+                        {isDemo(x.login) ? "demo" : "real"}
+                      </span>
+                    </td>
                     <td className="py-1.5 pr-3 text-xs">{x.email}</td>
                     <td className="py-1.5 pr-3 text-xs">
                       {on ? "🟢 conectado" : `⚪ ${x.seen ? fmtDateTime(x.seen) : "nunca conectou"}`} · {x.active ? "ligado" : "desligado no site"}
@@ -242,9 +256,9 @@ export default async function AdminSignals({ searchParams }: Props) {
                   </tr>
                 );
               })}
-              {!settings.length && (
+              {!shown.length && (
                 <tr>
-                  <td colSpan={7} className="py-2 text-brand-ink-dim">Ninguém ainda.</td>
+                  <td colSpan={7} className="py-2 text-brand-ink-dim">{settings.length ? "Nenhuma conta neste filtro (troque em Contas reais / demo / tudo, no topo)." : "Ninguém ainda."}</td>
                 </tr>
               )}
             </tbody>

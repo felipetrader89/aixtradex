@@ -6,6 +6,8 @@ import { compareAccounts, liveState, statsFor, type AccountLiveState } from "@/l
 import { PRODUCT } from "@/lib/plans";
 import { Badge, Panel, adminBtn, adminInput, fmtDateTime } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
+import { cookies } from "next/headers";
+import { SCOPE_COOKIE, parseScope } from "@/lib/admin-kpis";
 
 type Props = { searchParams: Promise<{ q?: string; filter?: string }> };
 
@@ -37,12 +39,22 @@ export default async function AdminAccounts({ searchParams }: Props) {
     .innerJoin(schema.licenses, eq(schema.licenses.id, schema.licenseAccounts.licenseId))
     .innerJoin(schema.users, eq(schema.users.id, schema.licenses.userId))
     .where(eq(schema.licenseAccounts.product, PRODUCT.slug));
-  const stats = await statsFor(
-    PRODUCT.slug,
-    rows.map((r) => r.account.login)
-  );
+  const [stats, jar] = await Promise.all([
+    statsFor(
+      PRODUCT.slug,
+      rows.map((r) => r.account.login)
+    ),
+    cookies(),
+  ]);
+  // 2026-12-03: filtro Contas reais / demo / tudo do topo (o mesmo de todo o admin). Demo = servidor com demo/trial/contest.
+  const scope = parseScope(jar.get(SCOPE_COOKIE)?.value);
+  const inScope = (server: string | null | undefined) => {
+    const demo = /demo|trial|contest/i.test(server ?? "");
+    return scope === "all" || (scope === "demo" ? demo : !demo);
+  };
   const now = new Date();
   const list = rows
+    .filter((r) => inScope(stats.get(r.account.login)?.server))
     .map((r) => {
       const s = stats.get(r.account.login);
       return { ...r, stats: s, state: liveState(s, now) };
@@ -67,7 +79,7 @@ export default async function AdminAccounts({ searchParams }: Props) {
     .sort(compareAccounts);
 
   const counts = { running: 0, autotradingOff: 0, inactive: 0, waiting: 0 };
-  for (const r of rows) counts[liveState(stats.get(r.account.login), now)]++;
+  for (const r of rows) if (inScope(stats.get(r.account.login)?.server)) counts[liveState(stats.get(r.account.login), now)]++;
 
   return (
     <div className="flex flex-col gap-6">

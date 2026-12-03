@@ -4,6 +4,9 @@ import { Panel } from "@/components/admin/ui";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { DayBars } from "@/components/admin/DayBars";
 import { AdminTop } from "@/components/admin/AdminTop";
+import { cookies } from "next/headers";
+import { CookieChoice } from "@/components/admin/CookieChoice";
+import { VISITS_PERIODS, VISITS_PERIOD_COOKIE, parseVisitsPeriod, visitsInsights } from "@/lib/visits-insights";
 
 // VISITAS AO VIVO (admin, 2026-11-30): quem está no site agora (país, página, tempo, aparelho, de onde veio),
 // números do dia, gráficos, páginas, países e origens. Atualiza sozinho a cada 10 s.
@@ -42,9 +45,16 @@ const PAGES: [RegExp, string][] = [
   [/^\/tools\/ai-analysis/, "Ferramentas · Análise do dia IA"],
   [/^\/tools\/market-news/, "Ferramentas · Notícias"],
   [/^\/tools/, "Ferramentas"],
+  [/^\/signals/, "Ai X Signals (página pública)"],
+  [/^\/blog/, "Blog"],
   [/^\/account\/tools/, "Painel · Mesa Pro"],
   [/^\/account\/room/, "Painel · Sala de Operações"],
   [/^\/account\/ranking/, "Painel · Ranking"],
+  [/^\/account\/strategies/, "Painel · Ai X Estratégias"],
+  [/^\/account\/signals/, "Painel · Ai X Signals"],
+  [/^\/account\/profile/, "Painel · Perfil"],
+  [/^\/account\/accounts\/\d+\/intelligence/, "Painel · Ai X Intelligence da conta"],
+  [/^\/account\/accounts\/\d+/, "Painel · Configurar conta"],
   [/^\/account\/accounts/, "Painel · Contas MT4"],
   [/^\/account\/start/, "Painel · Assistente IA"],
   [/^\/account\/licenses/, "Painel · Licenças"],
@@ -72,7 +82,9 @@ const serverNow = () => Date.now();
 const DEVICE: Record<string, string> = { mobile: "📱 Celular", tablet: "📱 Tablet", desktop: "💻 Computador" };
 
 export default async function AdminVisitors() {
-  const d = await visitsDashboard();
+  const jar = await cookies();
+  const period = parseVisitsPeriod(jar.get(VISITS_PERIOD_COOKIE)?.value);
+  const [d, ins] = await Promise.all([visitsDashboard(), visitsInsights(period)]);
   const now = serverNow();
   const live = d.live;
   const byCountryNow = Object.entries(
@@ -88,29 +100,38 @@ export default async function AdminVisitors() {
   const hourMap = new Map(d.hours.map((x) => [x.h, x.v]));
   const nowHour = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" })) % 24;
   const hourMax = Math.max(1, ...d.hours.map((x) => x.v));
-  const countryMax = Math.max(1, ...d.topCountries.map((x) => x.v));
-  const pageMax = Math.max(1, ...d.topPages.map((x) => x.n));
+  const countryMax = Math.max(1, ...ins.countries.map((x) => x.v));
+  const pageMax = Math.max(1, ...ins.pages.map((x) => x.n));
+  const pName = VISITS_PERIODS[period];
+  const funnelTop = Math.max(1, ins.funnel[0].v);
+  const devTotal = Math.max(1, ins.devices.reduce((s, x) => s + x.v, 0));
+  const langTotal = Math.max(1, ins.langs.reduce((s, x) => s + x.v, 0));
+  const LANG: Record<string, string> = { pt: "🇧🇷 Português", en: "🇺🇸 Inglês", es: "🇪🇸 Espanhol", outro: "Sem idioma no endereço" };
 
   const cards = [
-    { label: "Online agora", value: live.length, sub: byCountryNow.length ? `${byCountryNow.length} país(es)` : "ninguém no momento", live: true },
-    { label: "Visitantes hoje", value: d.today?.visitors ?? 0, sub: `${d.today?.new_visitors ?? 0} novo(s) hoje` },
-    { label: "Páginas vistas hoje", value: d.today?.views ?? 0, sub: d.today?.visitors ? `${((d.today.views ?? 0) / d.today.visitors).toFixed(1)} por visitante` : "-" },
-    { label: "Países hoje", value: d.today?.countries ?? 0, sub: "pelo IP, sem guardar o IP" },
+    { label: "Online agora", value: String(live.length), sub: byCountryNow.length ? `${byCountryNow.length} país(es)` : "ninguém no momento", live: true },
+    { label: `Visitantes · ${pName}`, value: String(ins.visitors), sub: `${ins.fresh} novo(s) · ${ins.returning} voltaram` },
+    { label: `Páginas vistas · ${pName}`, value: String(ins.views), sub: `${ins.avgPages.toFixed(1)} por visitante` },
+    { label: "Tempo médio no site", value: ins.avgMin >= 1 ? `${ins.avgMin.toFixed(1)} min` : "-", sub: "de quem viu 2+ páginas" },
+    { label: `Países · ${pName}`, value: String(ins.countryCount), sub: "pelo IP, sem guardar o IP" },
+    { label: `Vendas · ${pName}`, value: String(ins.funnel[4].v), sub: `$${ins.revenue.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} recebidos` },
   ];
 
   return (
     <div>
       <AutoRefresh seconds={10} />
-      <AdminTop icon="globe" eyebrow="Ao vivo" title="Visitas ao vivo" description="Quem está no site agora, de que país, em qual página e de onde veio. Atualiza sozinho a cada 10 segundos." />
+      <AdminTop icon="globe" eyebrow="Ao vivo" title="Visitas ao vivo" description="Quem está no site agora, de que país, em qual página e de onde veio - e quantos viram os planos, abriram o pagamento e compraram. Atualiza sozinho a cada 10 segundos.">
+        <CookieChoice name={VISITS_PERIOD_COOKIE} value={period} size="md" options={(Object.keys(VISITS_PERIODS) as (keyof typeof VISITS_PERIODS)[]).map((v) => ({ v, label: VISITS_PERIODS[v] }))} />
+      </AdminTop>
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="stagger mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {cards.map((c) => (
           <div
             key={c.label}
             className={`panel-card rounded-2xl border p-4 ${c.live ? "border-brand-accent/50 bg-gradient-to-br from-brand-accent/15 to-brand-surface/90" : "border-brand-hairline bg-brand-surface/90"}`}
           >
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">
-              {c.live && <span className={`h-2 w-2 rounded-full ${c.value ? "animate-pulse bg-brand-accent" : "bg-brand-ink-dim"}`} />}
+              {c.live && <span className={`h-2 w-2 rounded-full ${live.length ? "animate-pulse bg-brand-accent" : "bg-brand-ink-dim"}`} />}
               {c.label}
             </p>
             <p className="mt-1.5 font-display text-3xl font-extrabold tabular-nums text-chrome">{c.value}</p>
@@ -170,6 +191,76 @@ export default async function AdminVisitors() {
         )}
       </Panel>
 
+      {/* Funil de vendas + aparelhos e idiomas (período escolhido no topo) */}
+      <div className="mb-6 grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <Panel title={`Funil de vendas · ${pName}`}>
+          <ol className="flex flex-col gap-2.5">
+            {ins.funnel.map((f, i) => {
+              const prev = i > 0 ? ins.funnel[i - 1].v : null;
+              const step = prev ? Math.round((f.v / prev) * 100) : null;
+              return (
+                <li key={f.label}>
+                  <div className="flex items-baseline justify-between gap-2 text-sm">
+                    <span className="text-brand-ink">
+                      <span className="mr-2 font-mono text-xs text-brand-ink-dim">{i + 1}</span>
+                      {f.label}
+                    </span>
+                    <span className="font-mono text-brand-ink">
+                      <b>{f.v}</b>
+                      {step != null && <span className="ml-2 text-[11px] text-brand-ink-dim">{prev ? `${step}% do passo anterior` : ""}</span>}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-brand-surface-2">
+                    <div
+                      className={`h-full rounded-full ${i === ins.funnel.length - 1 ? "bg-amber-300" : "bg-brand-accent"}`}
+                      style={{ width: `${Math.max(f.v ? 2 : 0, (f.v / funnelTop) * 100)}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-3 text-[11px] text-brand-ink-dim">
+            Passos 1 a 3 contam visitantes diferentes; 4 e 5 contam pedidos do período. {ins.panelVisitors} visitante(s) entraram no painel do cliente.
+          </p>
+        </Panel>
+        <Panel title={`Aparelhos e idiomas · ${pName}`}>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+            <ul className="space-y-2 text-sm">
+              {ins.devices.map((x) => (
+                <li key={x.device ?? "?"}>
+                  <div className="flex justify-between gap-2 text-xs">
+                    <span className="text-brand-ink">{DEVICE[x.device ?? ""] ?? x.device ?? "Desconhecido"}</span>
+                    <span className="font-mono text-brand-ink-dim">
+                      {x.v} · {Math.round((x.v / devTotal) * 100)}%
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-surface-2">
+                    <div className="h-full rounded-full bg-brand-accent" style={{ width: `${(x.v / devTotal) * 100}%` }} />
+                  </div>
+                </li>
+              ))}
+              {!ins.devices.length && <li className="text-brand-ink-dim">Sem visitas no período.</li>}
+            </ul>
+            <ul className="space-y-2 text-sm">
+              {ins.langs.map((x) => (
+                <li key={x.lang}>
+                  <div className="flex justify-between gap-2 text-xs">
+                    <span className="text-brand-ink">{LANG[x.lang] ?? x.lang}</span>
+                    <span className="font-mono text-brand-ink-dim">
+                      {x.v} · {Math.round((x.v / langTotal) * 100)}%
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-surface-2">
+                    <div className="h-full rounded-full bg-sky-400" style={{ width: `${(x.v / langTotal) * 100}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Panel>
+      </div>
+
       <div className="mb-6 grid gap-4 xl:grid-cols-2">
         <Panel title="Visitantes por dia - 15 dias">
           <DayBars bars={days} mode="count" />
@@ -200,9 +291,9 @@ export default async function AdminVisitors() {
       </div>
 
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        <Panel title="Páginas mais vistas - 24 h">
+        <Panel title={`Páginas mais vistas · ${pName}`}>
           <ul className="space-y-2 text-sm">
-            {d.topPages.map((p) => {
+            {ins.pages.map((p) => {
               const pg = pageName(p.path);
               return (
                 <li key={p.path}>
@@ -220,12 +311,12 @@ export default async function AdminVisitors() {
                 </li>
               );
             })}
-            {!d.topPages.length && <li className="text-brand-ink-dim">Sem visitas ainda.</li>}
+            {!ins.pages.length && <li className="text-brand-ink-dim">Sem visitas no período.</li>}
           </ul>
         </Panel>
-        <Panel title="Países - 7 dias">
+        <Panel title={`Países · ${pName}`}>
           <ul className="space-y-2 text-sm">
-            {d.topCountries.map((c) => (
+            {ins.countries.map((c) => (
               <li key={c.country ?? "?"}>
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="flex items-center gap-2 text-brand-ink">
@@ -238,18 +329,18 @@ export default async function AdminVisitors() {
                 </div>
               </li>
             ))}
-            {!d.topCountries.length && <li className="text-brand-ink-dim">Sem visitas ainda.</li>}
+            {!ins.countries.length && <li className="text-brand-ink-dim">Sem visitas no período.</li>}
           </ul>
         </Panel>
-        <Panel title="De onde vieram - 7 dias">
+        <Panel title={`De onde vieram · ${pName}`}>
           <ul className="space-y-1.5 text-sm">
-            {d.topRefs.map((r) => (
+            {ins.refs.map((r) => (
               <li key={r.referrer ?? ""} className="flex justify-between gap-2">
                 <span className="truncate text-brand-ink">{r.referrer || "Acesso direto / app"}</span>
                 <span className="font-mono text-xs text-brand-ink-dim">{r.v}</span>
               </li>
             ))}
-            {!d.topRefs.length && <li className="text-brand-ink-dim">Sem visitas ainda.</li>}
+            {!ins.refs.length && <li className="text-brand-ink-dim">Sem visitas no período.</li>}
           </ul>
         </Panel>
       </div>
