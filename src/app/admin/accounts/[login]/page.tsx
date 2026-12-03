@@ -9,7 +9,8 @@ import { getRobotConfig } from "@/lib/robot-settings";
 import { SYMBOL_LABEL } from "@/lib/robot-options";
 import { IntelPanel } from "@/components/intel/IntelPanel";
 import { pairSummary } from "@/components/intel/strategy-text";
-import { Badge, InfoRow, PageHeader, Panel, adminBtn, adminBtnGhost, fmtDateTime } from "@/components/admin/ui";
+import { Badge, InfoRow, Panel, adminBtn, adminBtnGhost, fmtDateTime } from "@/components/admin/ui";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 type Props = { params: Promise<{ login: string }> };
 
@@ -34,7 +35,7 @@ export default async function AdminAccountDetail({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title={`Conta ${login}`} description={`${row.user.name ?? row.user.email} · licença ${row.license.key}`}>
+      <AdminTop icon="accounts" eyebrow="Robô e contas" title={`Conta ${login}`} description={`${row.user.name ?? row.user.email} · licença ${row.license.key}`}>
         <div className="flex flex-wrap gap-2">
           <Link href={`/pt/account/accounts/${login}`} className={adminBtn}>
             Editar configuração do robô
@@ -43,7 +44,7 @@ export default async function AdminAccountDetail({ params }: Props) {
             ← Contas MT4
           </Link>
         </div>
-      </PageHeader>
+      </AdminTop>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Conta">

@@ -5,7 +5,8 @@ import { communityScans, communityTrades, tradeCountsByLogin } from "@/lib/intel
 import { learn, mergeScans, rankScan, type ScanResult } from "@/lib/intel-stats";
 import { SYMBOL_LABEL, tfLabel } from "@/lib/robot-options";
 import { KEY_PT, valuePt } from "@/components/intel/strategy-text";
-import { PageHeader, Panel } from "@/components/admin/ui";
+import { Panel } from "@/components/admin/ui";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 const th = "py-2 pr-3 text-left text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim";
 const td = "py-2 pr-3 align-top";
@@ -26,7 +27,7 @@ export default async function AdminIntelligence() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
+      <AdminTop icon="intel" eyebrow="Robô e contas"
         title="Ai X Intelligence"
         description="Aprende com as operações reais de todas as contas (robô v7) e com as leituras de velas feitas nos terminais dos clientes. Resultado por operação normalizado a cada 0,01 lote, pra comparar contas de tamanhos diferentes."
       />

@@ -3,7 +3,8 @@ import { db, schema } from "@/lib/db";
 import { PLACEHOLDER_EMAIL_DOMAIN, isPlaceholderEmail } from "@/lib/auth";
 import { licenseState } from "@/lib/licensing";
 import { displayPhone } from "@/lib/phone";
-import { Badge, PageHeader, Panel, adminBtn, adminInput, fmtDate, usd } from "@/components/admin/ui";
+import { Badge, Panel, adminBtn, adminInput, fmtDate, usd } from "@/components/admin/ui";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 type Props = { searchParams: Promise<{ q?: string; filter?: string }> };
 
@@ -54,7 +55,7 @@ export default async function AdminCustomers({ searchParams }: Props) {
 
   return (
     <div>
-      <PageHeader title="Clientes" description="Todo mundo que já comprou ou tem licença. Toque no nome pra abrir a ficha completa (cadastro, licenças, contas, resultado, pedidos e atividade)." />
+      <AdminTop icon="customers" eyebrow="Clientes" title="Clientes" description="Todo mundo que já comprou ou tem licença. Toque no nome pra abrir a ficha completa (cadastro, licenças, contas, resultado, pedidos e atividade)." />
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">

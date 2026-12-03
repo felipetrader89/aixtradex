@@ -5,7 +5,8 @@ import { PRODUCT } from "@/lib/plans";
 import { licenseState } from "@/lib/licensing";
 import { connLabel, connOlder, currentConnector, currentRobotVersion, getConnectorSunset, getRobotSunset, isOutdated, versionLabel } from "@/lib/robot-update";
 import { setConnectorSunsetAction, setRobotSunsetAction } from "@/app/actions/robot-sunset";
-import { Badge, Flash, PageHeader, Panel, adminBtn, adminInput, fmtDateTime } from "@/components/admin/ui";
+import { Badge, Flash, Panel, adminBtn, adminInput, fmtDateTime } from "@/components/admin/ui";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 export const dynamic = "force-dynamic";
@@ -70,7 +71,7 @@ export default async function AdminRobotUpdates({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
+      <AdminTop icon="update" eyebrow="Robô e contas"
         title="Atualização do robô"
         description={`Versão atual que o cliente baixa: ${current?.version ?? "nenhuma"}. Aqui você vê, conta por conta, quem já está rodando a versão atual, quem baixou e não instalou e quem segue na antiga.`}
       />

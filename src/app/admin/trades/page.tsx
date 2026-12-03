@@ -1,20 +1,29 @@
 import Link from "next/link";
-import { sql } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
-import { PageHeader, Panel } from "@/components/admin/ui";
+import { Panel } from "@/components/admin/ui";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
+import { AdminTop } from "@/components/admin/AdminTop";
+import { CookieChoice } from "@/components/admin/CookieChoice";
+import { DayBars } from "@/components/admin/DayBars";
+import { SCOPE_COOKIE, parseScope } from "@/lib/admin-kpis";
 
-// OPERAÇÕES AO VIVO (admin, 2026-11-30): todas as operações de todas as contas que rodam o robô, com filtros,
-// ordens abertas agora, resultado por par e por conta. Atualiza sozinho a cada 30 s.
+// OPERAÇÕES AO VIVO (admin) - v2 de 2026-12-03 (Alesson: "está completamente desatualizada").
+// Junta o robô (robot_trades / open_positions, com a estratégia E1/E2/E3/Notícias da conta) e o Ai X Signals
+// (connector_trades / connector_open, com o nº do sinal). Filtros: contas reais/demo/tudo (o mesmo do admin inteiro),
+// origem e período - todos salvos; par e conta pelo endereço (toque num par/conta pra filtrar). Atualiza a cada 30 s.
 
-type Props = { searchParams: Promise<{ p?: string; k?: string; s?: string; l?: string }> };
+type Props = { searchParams: Promise<{ s?: string; l?: string }> };
 export const dynamic = "force-dynamic";
 
-const PERIODS = { today: "Hoje (UTC)", "24h": "24 horas", "7d": "7 dias", "30d": "30 dias" } as const;
+const PERIOD_COOKIE = "aix_adm_trp";
+const SRC_COOKIE = "aix_adm_trs";
+const PERIODS = { "24h": "24h", "48h": "48h", "72h": "72h", "7d": "Semana", "30d": "Mês" } as const;
 type Period = keyof typeof PERIODS;
-const KINDS = { all: "Todas", real: "Só reais", demo: "Só demo" } as const;
-type Kind = keyof typeof KINDS;
+const SOURCES = { all: "Robô + sinais", robot: "Só robô", sig: "Só Ai X Signals" } as const;
+type Source = keyof typeof SOURCES;
 
 const usd = (v: number, signed = true) =>
   `${v < 0 ? "-" : signed && v > 0 ? "+" : ""}$${Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -22,65 +31,141 @@ const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-300
 const n = (v: unknown) => Number(v ?? 0) || 0;
 const hm = (iso: string) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 const dur = (a: string, b: string) => {
-  const m = Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60000);
+  const m = Math.max(0, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60000));
   return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${Math.round(m / 1440)} d`;
 };
+const stratName = (src: string, slot: number | null, sig: number | null) =>
+  src === "sig" ? (sig ? `Sinal #${sig}` : "Ai X Signals") : slot === 9 ? "Notícias" : `Estratégia ${(slot ?? 0) + 1}`;
+const stratBadge = (src: string, slot: number | null) =>
+  src === "sig" ? { t: "SINAIS", c: "bg-sky-400/15 text-sky-300" } : slot === 9 ? { t: "NOTÍCIAS", c: "bg-violet-400/15 text-violet-300" } : { t: `E${(slot ?? 0) + 1}`, c: "bg-brand-accent/15 text-brand-accent" };
 
 export default async function AdminTrades({ searchParams }: Props) {
   const sp = await searchParams;
-  const period: Period = sp.p && sp.p in PERIODS ? (sp.p as Period) : "24h";
-  const kind: Kind = sp.k && sp.k in KINDS ? (sp.k as Kind) : "all";
-  const sym = sp.s && /^[A-Z0-9.]{3,12}$/.test(sp.s) ? sp.s : null;
+  const jar = await cookies();
+  const scope = parseScope(jar.get(SCOPE_COOKIE)?.value);
+  const pRaw = jar.get(PERIOD_COOKIE)?.value ?? "";
+  const period: Period = pRaw in PERIODS ? (pRaw as Period) : "24h";
+  const sRaw = jar.get(SRC_COOKIE)?.value ?? "";
+  const source: Source = sRaw in SOURCES ? (sRaw as Source) : "all";
+  const sym = sp.s && /^[A-Z0-9.]{2,16}$/.test(sp.s) ? sp.s : null;
   const login = sp.l && /^\d{3,12}$/.test(sp.l) ? sp.l : null;
   const P = PRODUCT.slug;
+  const hours = period === "24h" ? 24 : period === "48h" ? 48 : period === "72h" ? 72 : period === "7d" ? 168 : 720;
+  const hourly = hours <= 72;
   const DEMO = sql`(coalesce(s.server, '') ~* '(demo|trial|contest)')`;
-  const since =
-    period === "today" ? sql`date_trunc('day', now() at time zone 'UTC') at time zone 'UTC'` : period === "24h" ? sql`now() - interval '24 hours'` : period === "7d" ? sql`now() - interval '7 days'` : sql`now() - interval '30 days'`;
-  const where = sql`t.product = ${P} and t.close_at >= ${since}
-    ${kind === "real" ? sql`and not ${DEMO}` : kind === "demo" ? sql`and ${DEMO}` : sql``}
-    ${sym ? sql`and t.symbol = ${sym}` : sql``}
-    ${login ? sql`and t.login = ${login}` : sql``}`;
-  const base = sql`from robot_trades t left join account_stats s on s.product = t.product and s.login = t.login where ${where}`;
 
-  const [[sum], bySym, byAcc, last, open] = await Promise.all([
-    db().execute<{ n: number; w: number; net: string; gw: string; gl: string; best: string; worst: string; acc: number; lots: string }>(sql`
-      select count(*)::int n, count(*) filter (where t.net > 0)::int w, coalesce(sum(t.net),0)::text net,
-             coalesce(sum(t.net) filter (where t.net > 0),0)::text gw, coalesce(-sum(t.net) filter (where t.net < 0),0)::text gl,
-             coalesce(max(t.net),0)::text best, coalesce(min(t.net),0)::text worst, count(distinct t.login)::int acc, coalesce(sum(t.lots),0)::text lots ${base}`),
-    db().execute<{ symbol: string; n: number; w: number; net: string; gw: string; gl: string }>(sql`
-      select t.symbol, count(*)::int n, count(*) filter (where t.net > 0)::int w, sum(t.net)::text net,
-             coalesce(sum(t.net) filter (where t.net > 0),0)::text gw, coalesce(-sum(t.net) filter (where t.net < 0),0)::text gl
-      ${base} group by 1 order by sum(t.net) desc`),
-    db().execute<{ login: string; demo: boolean; company: string | null; n: number; w: number; net: string; balance: string | null; currency: string | null }>(sql`
-      select t.login, bool_or(${DEMO}) demo, max(s.company) company, count(*)::int n, count(*) filter (where t.net > 0)::int w, sum(t.net)::text net,
-             max(s.balance)::text balance, max(s.currency) currency
-      ${base} group by 1 order by sum(t.net) desc limit 50`),
-    db().execute<{ id: number; login: string; symbol: string; side: number; lots: string; net: string; open_at: string; close_at: string; demo: boolean; mfe: string | null; mae: string | null; slot: number }>(sql`
-      select t.slot, t.id, t.login, t.symbol, t.side, t.lots::text, t.net::text, t.open_at::text, t.close_at::text, ${DEMO} demo, t.mfe::text, t.mae::text
-      ${base} order by t.close_at desc limit 150`),
-    db().execute<{ login: string; symbol: string; side: number; lots: string; profit: string; open_at: string; open_price: string; demo: boolean }>(sql`
-      select o.login, o.symbol, o.side, o.lots::text, o.profit::text, o.open_at::text, o.open_price::text, ${DEMO} demo
-      from open_positions o left join account_stats s on s.product = o.product and s.login = o.login
-      where o.product = ${P} and o.updated_at > now() - interval '10 minutes'
-      ${kind === "real" ? sql`and not ${DEMO}` : kind === "demo" ? sql`and ${DEMO}` : sql``}
-      ${sym ? sql`and o.symbol like ${sym + "%"}` : sql``} ${login ? sql`and o.login = ${login}` : sql``}
-      order by o.open_at desc limit 100`),
+  // todas as operações fechadas no período (robô + sinais), com a marca demo/real pelo servidor da conta
+  const trades = sql`
+    with t as (
+      select 'robot'::text src, r.login, r.symbol, r.side, r.lots::float8 lots, r.net::float8 net, r.open_at, r.close_at, r.slot, null::int sig,
+             r.mfe::float8 mfe, r.mae::float8 mae, ('r' || r.id)::text uid
+      from robot_trades r where r.product = ${P} and r.close_at > now() - make_interval(hours => ${hours})
+      union all
+      select 'sig', c.login, c.symbol, c.side, c.lots::float8, c.profit::float8, c.open_at, c.close_at, null, c.signal_id, null, null, ('c' || c.login || '-' || c.ticket)
+      from connector_trades c where c.close_at > now() - make_interval(hours => ${hours})
+    ),
+    x as (
+      select t.*, ${DEMO} demo from t left join account_stats s on s.product = ${P} and s.login = t.login
+    )`;
+  const filters: SQL[] = [];
+  if (scope === "real") filters.push(sql`not demo`);
+  if (scope === "demo") filters.push(sql`demo`);
+  if (source !== "all") filters.push(sql`src = ${source}`);
+  if (sym) filters.push(sql`symbol = ${sym}`);
+  if (login) filters.push(sql`login = ${login}`);
+  const where = filters.length ? sql`where ${sql.join(filters, sql` and `)}` : sql``;
+  const bucket = hourly ? sql`to_char(date_trunc('hour', close_at at time zone 'UTC'), 'YYYY-MM-DD"T"HH24')` : sql`to_char(date_trunc('day', close_at at time zone 'UTC'), 'YYYY-MM-DD')`;
+
+  // abertas agora (robô + sinais)
+  const openFilters: SQL[] = [];
+  if (scope === "real") openFilters.push(sql`not demo`);
+  if (scope === "demo") openFilters.push(sql`demo`);
+  if (source !== "all") openFilters.push(sql`src = ${source}`);
+  if (sym) openFilters.push(sql`symbol like ${sym + "%"}`);
+  if (login) openFilters.push(sql`login = ${login}`);
+  const openWhere = openFilters.length ? sql`where ${sql.join(openFilters, sql` and `)}` : sql``;
+
+  const [[sum], byStrat, bySym, byAcc, last, bars, open] = await Promise.all([
+    db().execute<{ n: number; w: number; net: number; gw: number; gl: number; best: number; worst: number; acc: number; lots: number }>(sql`${trades}
+      select count(*)::int n, count(*) filter (where net > 0)::int w, coalesce(sum(net),0)::float8 net,
+             coalesce(sum(net) filter (where net > 0),0)::float8 gw, coalesce(-sum(net) filter (where net < 0),0)::float8 gl,
+             coalesce(max(net),0)::float8 best, coalesce(min(net),0)::float8 worst, count(distinct login)::int acc, coalesce(sum(lots),0)::float8 lots
+      from x ${where}`),
+    db().execute<{ src: string; slot: number | null; n: number; w: number; net: number; gw: number; gl: number; acc: number }>(sql`${trades}
+      select src, case when src = 'sig' then null else coalesce(slot, 0) end slot, count(*)::int n, count(*) filter (where net > 0)::int w,
+             sum(net)::float8 net, coalesce(sum(net) filter (where net > 0),0)::float8 gw, coalesce(-sum(net) filter (where net < 0),0)::float8 gl,
+             count(distinct login)::int acc
+      from x ${where} group by 1, 2 order by 1, 2`),
+    db().execute<{ symbol: string; n: number; w: number; net: number; gw: number; gl: number }>(sql`${trades}
+      select symbol, count(*)::int n, count(*) filter (where net > 0)::int w, sum(net)::float8 net,
+             coalesce(sum(net) filter (where net > 0),0)::float8 gw, coalesce(-sum(net) filter (where net < 0),0)::float8 gl
+      from x ${where} group by 1 order by sum(net) desc`),
+    db().execute<{ login: string; demo: boolean; n: number; w: number; net: number; robot: number; sig: number }>(sql`${trades}
+      select login, bool_or(demo) demo, count(*)::int n, count(*) filter (where net > 0)::int w, sum(net)::float8 net,
+             count(*) filter (where src = 'robot')::int robot, count(*) filter (where src = 'sig')::int sig
+      from x ${where} group by 1 order by sum(net) desc limit 60`),
+    db().execute<{ uid: string; src: string; login: string; symbol: string; side: number; lots: number; net: number; open_at: string; close_at: string; demo: boolean; mfe: number | null; mae: number | null; slot: number | null; sig: number | null }>(sql`${trades}
+      select uid, src, login, symbol, side, lots, net, open_at::text, close_at::text, demo, mfe, mae, slot, sig
+      from x ${where} order by close_at desc limit 150`),
+    db().execute<{ d: string; v: number; n: number; w: number }>(sql`${trades}
+      select ${bucket} d, sum(net)::float8 v, count(*)::int n, count(*) filter (where net > 0)::int w from x ${where} group by 1 order by 1`),
+    db().execute<{ src: string; login: string; symbol: string; side: number; lots: number; profit: number; open_at: string; sl: number | null; tp: number | null; slot: number | null; sig: number | null; demo: boolean }>(sql`
+      with o as (
+        select 'robot'::text src, p.login, p.symbol, p.side, p.lots::float8 lots, p.profit::float8 profit, p.open_at, p.sl::float8 sl, p.tp::float8 tp, p.slot, null::int sig
+        from open_positions p where p.product = ${P} and p.updated_at > now() - interval '10 minutes'
+        union all
+        select 'sig', c.login, c.symbol, c.side, c.lots::float8, c.profit::float8, c.open_at, c.sl::float8, c.tp::float8, null, c.signal_id
+        from connector_open c where c.updated_at > now() - interval '3 minutes'
+      ),
+      y as (select o.*, ${DEMO} demo from o left join account_stats s on s.product = ${P} and s.login = o.login)
+      select src, login, symbol, side, lots, profit, open_at::text, sl, tp, slot, sig, demo from y ${openWhere} order by open_at desc limit 150`),
   ]);
+
+  // email do dono de cada conta (pra saber de quem é)
+  const logins = [...new Set([...byAcc.map((r) => r.login), ...open.map((o) => o.login)])];
+  const owners = logins.length
+    ? await db().execute<{ login: string; email: string }>(sql`
+        select distinct on (la.login) la.login, u.email from license_accounts la
+        join licenses l on l.id = la.license_id join users u on u.id = l.user_id
+        where la.product = ${P} and la.login in (${sql.join(logins.map((x) => sql`${x}`), sql`, `)})`)
+    : [];
+  const ownerOf = new Map(owners.map((o) => [o.login, o.email]));
+
+  // barras com os buracos preenchidos (hora a hora ou dia a dia)
+  const filled: { d: string; v: number; n: number; w: number }[] = [];
+  {
+    const byKey = new Map(bars.map((b) => [b.d, b]));
+    const step = hourly ? 3_600_000 : 86_400_000;
+    const end = new Date().getTime();
+    const count = hourly ? hours : Math.round(hours / 24);
+    for (let i = count - 1; i >= 0; i--) {
+      const d = new Date(end - i * step).toISOString();
+      const key = hourly ? d.slice(0, 13) : d.slice(0, 10);
+      const b = byKey.get(key);
+      filled.push({ d: key, v: b ? n(b.v) : 0, n: b ? n(b.n) : 0, w: b ? n(b.w) : 0 });
+    }
+  }
 
   const pf = n(sum?.gl) > 0 ? n(sum?.gw) / n(sum?.gl) : null;
   const openFloat = open.reduce((s, o) => s + n(o.profit), 0);
-  const href = (patch: Partial<Record<"p" | "k" | "s" | "l", string | null>>) => {
+  const scopeName = scope === "real" ? "contas reais" : scope === "demo" ? "contas demo" : "todas as contas";
+  const href = (patch: Partial<Record<"s" | "l", string | null>>) => {
     const q = new URLSearchParams();
-    const v = { p: period, k: kind, s: sym, l: login, ...patch };
-    if (v.p && v.p !== "24h") q.set("p", v.p);
-    if (v.k && v.k !== "all") q.set("k", v.k);
+    const v = { s: sym, l: login, ...patch };
     if (v.s) q.set("s", v.s);
     if (v.l) q.set("l", v.l);
     const qs = q.toString();
     return `/admin/trades${qs ? `?${qs}` : ""}`;
   };
-  const chip = (on: boolean) =>
-    `rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${on ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"}`;
+  const acct = (l: string, demo: boolean) => (
+    <span className="whitespace-nowrap">
+      <Link href={href({ l })} className="font-mono font-semibold hover:text-brand-accent">
+        {l}
+      </Link>
+      <span className={`ml-1 rounded px-1 text-[9px] font-bold uppercase ${demo ? "bg-amber-400/15 text-amber-300" : "bg-brand-accent/15 text-brand-accent"}`}>{demo ? "demo" : "real"}</span>
+      {ownerOf.get(l) && <span className="block max-w-[13rem] truncate text-[11px] text-brand-ink-dim">{ownerOf.get(l)}</span>}
+    </span>
+  );
 
   const cards = [
     { label: "Operações", value: String(n(sum?.n)), sub: `${n(sum?.acc)} conta(s) · ${n(sum?.lots).toFixed(2)} lotes` },
@@ -93,28 +178,28 @@ export default async function AdminTrades({ searchParams }: Props) {
   return (
     <div>
       <AutoRefresh seconds={30} />
-      <PageHeader title="Operações ao vivo" description="Todas as operações dos robôs dos clientes, de todas as contas. Atualiza sozinho a cada 30 segundos." />
+      <AdminTop
+        icon="live"
+        eyebrow="Ao vivo"
+        scope
+        title="Operações ao vivo"
+        description="Todas as operações das contas dos clientes - robô Ai X PULSE RS (por estratégia) e Ai X Signals (Connector). Atualiza sozinho a cada 30 segundos."
+      />
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        {(Object.keys(PERIODS) as Period[]).map((p) => (
-          <Link key={p} href={href({ p })} className={chip(p === period)}>
-            {PERIODS[p]}
-          </Link>
-        ))}
-        <span className="mx-1 h-6 w-px bg-brand-hairline" />
-        {(Object.keys(KINDS) as Kind[]).map((k) => (
-          <Link key={k} href={href({ k })} className={chip(k === kind)}>
-            {KINDS[k]}
-          </Link>
-        ))}
+        <CookieChoice name={PERIOD_COOKIE} value={period} options={(Object.keys(PERIODS) as Period[]).map((v) => ({ v, label: PERIODS[v] }))} />
+        <CookieChoice name={SRC_COOKIE} value={source} options={(Object.keys(SOURCES) as Source[]).map((v) => ({ v, label: SOURCES[v] }))} />
         {(sym || login) && (
-          <Link href={href({ s: null, l: null })} className="rounded-full bg-amber-400/15 px-3.5 py-1.5 text-sm font-semibold text-amber-200">
-            {sym && `Par ${sym}`} {login && `Conta ${login}`} ✕
+          <Link href={href({ s: null, l: null })} className="rounded-full bg-amber-400/15 px-3.5 py-1.5 text-xs font-semibold text-amber-200">
+            {sym && `Par ${sym}`} {login && `Conta ${login}`} ✕ limpar
           </Link>
         )}
+        <span className="text-xs text-brand-ink-dim">
+          {scopeName} · {SOURCES[source].toLowerCase()} · últimas {PERIODS[period] === "Semana" ? "7 dias" : PERIODS[period] === "Mês" ? "30 dias" : PERIODS[period]}
+        </span>
       </div>
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="stagger mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {cards.map((c) => (
           <div key={c.label} className="panel-card rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{c.label}</p>
@@ -124,43 +209,90 @@ export default async function AdminTrades({ searchParams }: Props) {
         ))}
       </div>
 
-      {open.length > 0 && (
-        <Panel title={`Abertas agora · ${open.length}`} className="mb-6">
+      <div className="mb-6 grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Panel title={`Resultado ${hourly ? "hora a hora" : "dia a dia"} · ${usd(n(sum?.net))}`}>
+          <DayBars bars={filled} mode="net" height={170} />
+        </Panel>
+        <Panel title="Por estratégia">
+          {byStrat.length === 0 ? (
+            <p className="text-sm text-brand-ink-dim">Nenhuma operação fechada no período.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {byStrat.map((r) => {
+                const b = stratBadge(r.src, r.slot);
+                const pf2 = n(r.gl) > 0 ? n(r.gw) / n(r.gl) : null;
+                return (
+                  <li key={`${r.src}-${r.slot}`} className="rounded-xl border border-brand-hairline bg-brand-bg/40 px-3 py-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 text-sm font-semibold text-brand-ink">
+                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${b.c}`}>{b.t}</span>
+                        {stratName(r.src, r.slot, null)}
+                      </span>
+                      <span className={`font-mono text-sm font-bold ${tone(n(r.net))}`}>{usd(n(r.net))}</span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-brand-ink-dim">
+                      {r.n} op. · {Math.round((r.w / r.n) * 100)}% no lucro · fator {pf2 == null ? "∞" : pf2.toFixed(2)} · {r.acc} conta(s)
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
+      </div>
+
+      <Panel title={`Abertas agora · ${open.length} · flutuante ${usd(openFloat)}`} className="mb-6">
+        {open.length === 0 ? (
+          <p className="text-sm text-brand-ink-dim">Nenhuma ordem aberta agora{scope !== "all" ? ` nas ${scopeName}` : ""}.</p>
+        ) : (
           <div className="-mx-2 overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
+            <table className="w-full min-w-[760px] text-sm">
               <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
                 <tr>
                   <th className="px-2 pb-2">Conta</th>
                   <th className="px-2 pb-2">Par</th>
+                  <th className="px-2 pb-2">Origem</th>
                   <th className="px-2 pb-2">Lado</th>
                   <th className="px-2 pb-2 text-right">Lote</th>
-                  <th className="px-2 pb-2 text-right">Aberta</th>
+                  <th className="px-2 pb-2 text-right">Stop / alvo</th>
+                  <th className="px-2 pb-2 text-right">Aberta há</th>
                   <th className="px-2 pb-2 text-right">Flutuante</th>
                 </tr>
               </thead>
               <tbody>
-                {open.map((o, i) => (
-                  <tr key={i} className="border-t border-brand-hairline/60">
-                    <td className="px-2 py-1.5 font-mono">
-                      <Link href={href({ l: o.login })} className="hover:text-brand-accent">{o.login}</Link>
-                      <span className={`ml-1 text-[9px] font-bold uppercase ${o.demo ? "text-amber-300" : "text-brand-accent"}`}>{o.demo ? "demo" : "real"}</span>
-                    </td>
-                    <td className="px-2 py-1.5 font-mono font-semibold">{o.symbol}</td>
-                    <td className={`px-2 py-1.5 font-semibold ${o.side === 0 ? "text-brand-accent" : "text-red-300"}`}>{o.side === 0 ? "Compra" : "Venda"}</td>
-                    <td className="px-2 py-1.5 text-right font-mono">{n(o.lots).toFixed(2)}</td>
-                    <td className="px-2 py-1.5 text-right text-xs text-brand-ink-dim">{dur(o.open_at, new Date().toISOString())}</td>
-                    <td className={`px-2 py-1.5 text-right font-mono font-semibold ${tone(n(o.profit))}`}>{usd(n(o.profit))}</td>
-                  </tr>
-                ))}
+                {open.map((o, i) => {
+                  const b = stratBadge(o.src, o.slot);
+                  return (
+                    <tr key={i} className="border-t border-brand-hairline/60 align-top">
+                      <td className="px-2 py-1.5">{acct(o.login, o.demo)}</td>
+                      <td className="px-2 py-1.5">
+                        <Link href={href({ s: o.symbol })} className="font-mono font-semibold hover:text-brand-accent">
+                          {o.symbol}
+                        </Link>
+                      </td>
+                      <td className="px-2 py-1.5">
+                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${b.c}`}>{b.t}</span>
+                        {o.sig ? <span className="ml-1 text-[11px] text-brand-ink-dim">#{o.sig}</span> : null}
+                      </td>
+                      <td className={`px-2 py-1.5 font-semibold ${o.side === 0 ? "text-brand-accent" : "text-red-300"}`}>{o.side === 0 ? "Compra" : "Venda"}</td>
+                      <td className="px-2 py-1.5 text-right font-mono">{n(o.lots).toFixed(2)}</td>
+                      <td className="px-2 py-1.5 text-right font-mono text-[11px] text-brand-ink-dim">
+                        {n(o.sl) > 0 ? n(o.sl) : "-"} / {n(o.tp) > 0 ? n(o.tp) : "-"}
+                      </td>
+                      <td className="px-2 py-1.5 text-right text-xs text-brand-ink-dim">{dur(o.open_at, new Date().toISOString())}</td>
+                      <td className={`px-2 py-1.5 text-right font-mono font-semibold ${tone(n(o.profit))}`}>{usd(n(o.profit))}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </Panel>
-      )}
+        )}
+      </Panel>
 
       <div className="mb-6 grid gap-4 xl:grid-cols-2">
-        <Panel title="Por par">
-          <div className="-mx-2 max-h-[24rem] overflow-auto">
+        <Panel title={`Por par · ${bySym.length}`}>
+          <div className="-mx-2 max-h-[26rem] overflow-auto">
             <table className="w-full text-sm">
               <thead className="sticky top-0 z-10 bg-brand-surface text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
                 <tr>
@@ -175,7 +307,9 @@ export default async function AdminTrades({ searchParams }: Props) {
                 {bySym.map((r) => (
                   <tr key={r.symbol} className="border-t border-brand-hairline/60">
                     <td className="px-2 py-1.5">
-                      <Link href={href({ s: r.symbol })} className="font-mono font-semibold hover:text-brand-accent">{r.symbol}</Link>
+                      <Link href={href({ s: r.symbol })} className="font-mono font-semibold hover:text-brand-accent">
+                        {r.symbol}
+                      </Link>
                     </td>
                     <td className="px-2 py-1.5 text-right font-mono">{r.n}</td>
                     <td className="px-2 py-1.5 text-right font-mono">{Math.round((r.w / r.n) * 100)}%</td>
@@ -187,32 +321,31 @@ export default async function AdminTrades({ searchParams }: Props) {
             </table>
           </div>
         </Panel>
-        <Panel title="Por conta">
-          <div className="-mx-2 max-h-[24rem] overflow-auto">
+        <Panel title={`Por conta · ${byAcc.length}`}>
+          <div className="-mx-2 max-h-[26rem] overflow-auto">
             <table className="w-full text-sm">
               <thead className="sticky top-0 z-10 bg-brand-surface text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
                 <tr>
                   <th className="px-2 pb-2">Conta</th>
-                  <th className="px-2 pb-2 text-right">Op.</th>
+                  <th className="px-2 pb-2 text-right">Robô / sinais</th>
                   <th className="px-2 pb-2 text-right">Lucro</th>
                   <th className="px-2 pb-2 text-right">Resultado</th>
-                  <th className="px-2 pb-2 text-right">% saldo</th>
                 </tr>
               </thead>
               <tbody>
                 {byAcc.map((r) => (
-                  <tr key={r.login} className="border-t border-brand-hairline/60">
+                  <tr key={r.login} className="border-t border-brand-hairline/60 align-top">
                     <td className="px-2 py-1.5">
-                      <Link href={href({ l: r.login })} className="font-mono font-semibold hover:text-brand-accent">{r.login}</Link>
-                      <span className={`ml-1 text-[9px] font-bold uppercase ${r.demo ? "text-amber-300" : "text-brand-accent"}`}>{r.demo ? "demo" : "real"}</span>
-                      <Link href={`/admin/accounts/${r.login}`} className="ml-2 text-[11px] text-brand-ink-dim hover:text-brand-accent">abrir ↗</Link>
+                      {acct(r.login, r.demo)}
+                      <Link href={`/admin/accounts/${r.login}`} className="text-[11px] text-brand-ink-dim hover:text-brand-accent">
+                        abrir a conta ↗
+                      </Link>
                     </td>
-                    <td className="px-2 py-1.5 text-right font-mono">{r.n}</td>
+                    <td className="px-2 py-1.5 text-right font-mono text-xs">
+                      {r.robot} / {r.sig}
+                    </td>
                     <td className="px-2 py-1.5 text-right font-mono">{Math.round((r.w / r.n) * 100)}%</td>
                     <td className={`px-2 py-1.5 text-right font-mono font-semibold ${tone(n(r.net))}`}>{usd(n(r.net))}</td>
-                    <td className={`px-2 py-1.5 text-right font-mono text-xs ${tone(n(r.net))}`}>
-                      {n(r.balance) > 0 ? `${((n(r.net) / (n(r.balance) - n(r.net))) * 100).toFixed(2)}%` : "-"}
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -222,48 +355,52 @@ export default async function AdminTrades({ searchParams }: Props) {
       </div>
 
       <Panel title={`Últimas operações fechadas · ${last.length}`}>
-        <div className="-mx-2 overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
-              <tr>
-                <th className="px-2 pb-2">Fechou</th>
-                <th className="px-2 pb-2">Conta</th>
-                <th className="px-2 pb-2">Par</th>
-                <th className="px-2 pb-2">Lado</th>
-                <th className="px-2 pb-2 text-right">Lote</th>
-                <th className="px-2 pb-2 text-right">Duração</th>
-                <th className="px-2 pb-2 text-right">Melhor/pior</th>
-                <th className="px-2 pb-2 text-right">Resultado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {last.map((t) => (
-                <tr key={t.id} className="border-t border-brand-hairline/60">
-                  <td className="px-2 py-1.5 text-xs text-brand-ink-dim">{hm(t.close_at)}</td>
-                  <td className="px-2 py-1.5 font-mono">
-                    <Link href={href({ l: t.login })} className="hover:text-brand-accent">{t.login}</Link>
-                    <span className={`ml-1 text-[9px] font-bold uppercase ${t.demo ? "text-amber-300" : "text-brand-accent"}`}>{t.demo ? "demo" : "real"}</span>
-                  </td>
-                  <td className="px-2 py-1.5">
-                    <Link href={href({ s: t.symbol })} className="font-mono font-semibold hover:text-brand-accent">{t.symbol}</Link>
-                    {t.slot > 0 && (
-                      <span className="ml-1 rounded bg-sky-400/15 px-1 text-[9px] font-bold text-sky-300" title="Estratégia da conta (v7.9.6)">
-                        {t.slot === 9 ? "NOTÍCIAS" : `E${t.slot + 1}`}
-                      </span>
-                    )}
-                  </td>
-                  <td className={`px-2 py-1.5 font-semibold ${t.side === 0 ? "text-brand-accent" : "text-red-300"}`}>{t.side === 0 ? "Compra" : "Venda"}</td>
-                  <td className="px-2 py-1.5 text-right font-mono">{n(t.lots).toFixed(2)}</td>
-                  <td className="px-2 py-1.5 text-right text-xs text-brand-ink-dim">{dur(t.open_at, t.close_at)}</td>
-                  <td className="px-2 py-1.5 text-right font-mono text-[11px] text-brand-ink-dim">
-                    {t.mfe != null ? `${usd(n(t.mfe))} / ${usd(n(t.mae))}` : "-"}
-                  </td>
-                  <td className={`px-2 py-1.5 text-right font-mono font-semibold ${tone(n(t.net))}`}>{usd(n(t.net))}</td>
+        {last.length === 0 ? (
+          <p className="text-sm text-brand-ink-dim">Nenhuma operação fechada no período.</p>
+        ) : (
+          <div className="-mx-2 overflow-x-auto">
+            <table className="w-full min-w-[820px] text-sm">
+              <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+                <tr>
+                  <th className="px-2 pb-2">Fechou</th>
+                  <th className="px-2 pb-2">Conta</th>
+                  <th className="px-2 pb-2">Par</th>
+                  <th className="px-2 pb-2">Origem</th>
+                  <th className="px-2 pb-2">Lado</th>
+                  <th className="px-2 pb-2 text-right">Lote</th>
+                  <th className="px-2 pb-2 text-right">Duração</th>
+                  <th className="px-2 pb-2 text-right">Melhor/pior</th>
+                  <th className="px-2 pb-2 text-right">Resultado</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {last.map((t) => {
+                  const b = stratBadge(t.src, t.slot);
+                  return (
+                    <tr key={t.uid} className="border-t border-brand-hairline/60 align-top">
+                      <td className="px-2 py-1.5 text-xs text-brand-ink-dim">{hm(t.close_at)}</td>
+                      <td className="px-2 py-1.5">{acct(t.login, t.demo)}</td>
+                      <td className="px-2 py-1.5">
+                        <Link href={href({ s: t.symbol })} className="font-mono font-semibold hover:text-brand-accent">
+                          {t.symbol}
+                        </Link>
+                      </td>
+                      <td className="px-2 py-1.5">
+                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${b.c}`}>{b.t}</span>
+                        {t.sig ? <span className="ml-1 text-[11px] text-brand-ink-dim">#{t.sig}</span> : null}
+                      </td>
+                      <td className={`px-2 py-1.5 font-semibold ${t.side === 0 ? "text-brand-accent" : "text-red-300"}`}>{t.side === 0 ? "Compra" : "Venda"}</td>
+                      <td className="px-2 py-1.5 text-right font-mono">{n(t.lots).toFixed(2)}</td>
+                      <td className="px-2 py-1.5 text-right text-xs text-brand-ink-dim">{dur(t.open_at, t.close_at)}</td>
+                      <td className="px-2 py-1.5 text-right font-mono text-[11px] text-brand-ink-dim">{t.mfe != null ? `${usd(n(t.mfe))} / ${usd(n(t.mae))}` : "-"}</td>
+                      <td className={`px-2 py-1.5 text-right font-mono font-semibold ${tone(n(t.net))}`}>{usd(n(t.net))}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Panel>
     </div>
   );

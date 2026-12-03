@@ -37,18 +37,18 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const nav: PanelNavItem[] = [
     { href: "/admin", label: "Centro de Comando", icon: "dashboard", exact: true },
-    { href: "/admin/trades", label: "Operações ao vivo", icon: "tools" },
+    { href: "/admin/trades", label: "Operações ao vivo", icon: "live" },
     { href: "/admin/visitors", label: "Visitas ao vivo", icon: "globe" },
     { href: "/admin/orders", label: "Pedidos", icon: "orders", count: pending.n },
     { href: "/admin/binance", label: "Recebimentos", icon: "receipts", count: unmatched.n },
     { href: "/admin/licenses", label: "Licenças", icon: "licenses" },
     { href: "/admin/accounts", label: "Contas MT4", icon: "accounts" },
     { href: "/admin/intelligence", label: "Ai X Intelligence", icon: "intel" },
-    { href: "/admin/signals", label: "Ai X Signals", icon: "room" },
+    { href: "/admin/signals", label: "Ai X Signals", icon: "signal" },
     { href: "/admin/customers", label: "Clientes", icon: "customers" },
     { href: "/admin/claims", label: "Pedidos de acesso", icon: "claims", count: claims.n },
     { href: "/admin/files", label: "Arquivos do robô", icon: "files" },
-    { href: "/admin/robot-updates", label: "Atualização do robô", icon: "files" },
+    { href: "/admin/robot-updates", label: "Atualização do robô", icon: "update" },
     { href: "/admin/settings", label: "Configurações", icon: "settings" },
     // atalho pro painel de cliente (aparece em todo menu, inclusive na grade do celular)
     { href: "/pt/account", label: "Área do cliente", icon: "swap" },

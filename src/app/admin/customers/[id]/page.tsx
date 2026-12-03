@@ -8,7 +8,8 @@ import { planLabelPt, PRODUCT } from "@/lib/plans";
 import { displayPhone } from "@/lib/phone";
 import { getCountries } from "@/lib/countries";
 import { logoutCustomerAction, updateCustomerAction } from "@/app/actions/admin";
-import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDate, fmtDateTime, usd } from "@/components/admin/ui";
+import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDate, fmtDateTime, usd } from "@/components/admin/ui";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 // 2026-12-01: ficha completa de um cliente no admin - cadastro (editável), licenças e contas MT4, resultado de cada conta,
 // pedidos/pagamentos, downloads do robô e o que ele fez no portal.
@@ -81,11 +82,11 @@ export default async function AdminCustomer({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title={user.name || user.email} description={noEmail ? "Cliente antigo ainda sem email (cadastro provisório)." : user.email}>
+      <AdminTop icon="customers" eyebrow="Clientes" title={user.name || user.email} description={noEmail ? "Cliente antigo ainda sem email (cadastro provisório)." : user.email}>
         <Link href="/admin/customers" className="text-sm font-semibold text-brand-accent hover:underline">
           ← Clientes
         </Link>
-      </PageHeader>
+      </AdminTop>
       <Flash msg={msg} />
 
       {/* resumo */}

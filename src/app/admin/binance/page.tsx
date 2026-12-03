@@ -4,7 +4,8 @@ import { db, schema } from "@/lib/db";
 import { getBinanceCreds, getBinanceSettings } from "@/lib/config";
 import { getBinanceState } from "@/lib/payments";
 import { approveDepositAction, createOrderFromDepositAction, ignoreDepositAction } from "@/app/actions/admin";
-import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnGhost, adminInput, fmtDateTime } from "@/components/admin/ui";
+import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, fmtDateTime } from "@/components/admin/ui";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 type Props = { searchParams: Promise<{ msg?: string; filter?: string }> };
 
@@ -51,14 +52,14 @@ export default async function AdminBinance({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
+      <AdminTop icon="receipts" eyebrow="Vendas"
         title="Recebimentos"
         description="Tudo que entrou na sua Binance (depósitos e Binance Pay). O que bateu com um pedido foi pago sozinho; o resto você vincula ou ignora."
       >
         <Link href="/admin/settings/binance" className={adminBtnGhost}>
           Configurar Binance
         </Link>
-      </PageHeader>
+      </AdminTop>
       <Flash msg={msg} tight />
 
       <Panel title="Leitura automática da Binance">

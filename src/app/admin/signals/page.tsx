@@ -2,7 +2,8 @@ import { desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { RUNNING, engineHeartbeat, listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
 import { adminCloseSignalAction, publishSignalAction } from "@/app/actions/signals";
-import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
+import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 export const dynamic = "force-dynamic";
@@ -57,7 +58,7 @@ export default async function AdminSignals({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
+      <AdminTop icon="signal" eyebrow="Ai X Signals"
         title="Ai X Signals"
         description="Sala de sinais: entrada, stop, até 5 alvos (TP1 a TP5) e a análise. O Ai X Signal Engine (MT4 da demo FP) publica e acompanha o preço; aqui você publica sinais seus e fecha/cancela. O Connector dos clientes executa com o gerenciamento de cada um."
       />

@@ -3,8 +3,9 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { deleteVersionAction, setCurrentVersionAction } from "@/app/actions/admin";
-import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnDanger, adminBtnGhost, adminInput, fmtDate, fmtDateTime } from "@/components/admin/ui";
+import { Badge, Flash, Panel, adminBtn, adminBtnDanger, adminBtnGhost, adminInput, fmtDate, fmtDateTime } from "@/components/admin/ui";
 import { getRobotSunset } from "@/lib/robot-update";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 
@@ -38,7 +39,7 @@ export default async function AdminFiles({ searchParams }: Props) {
 
   return (
     <div>
-      <PageHeader title="Arquivos do robô" description="Versões do robô que o cliente baixa na Minha Conta. Só quem tem licença ativa consegue baixar." />
+      <AdminTop icon="files" eyebrow="Robô e contas" title="Arquivos do robô" description="Versões do robô que o cliente baixa na Minha Conta. Só quem tem licença ativa consegue baixar." />
       <Flash msg={msg} />
       {sunset && (
         <p className="mb-4 rounded-xl border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">

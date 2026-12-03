@@ -4,7 +4,8 @@ import { db, schema } from "@/lib/db";
 import { isPlaceholderEmail } from "@/lib/auth";
 import { compareAccounts, liveState, statsFor, type AccountLiveState } from "@/lib/account-stats";
 import { PRODUCT } from "@/lib/plans";
-import { Badge, PageHeader, Panel, adminBtn, adminInput, fmtDateTime } from "@/components/admin/ui";
+import { Badge, Panel, adminBtn, adminInput, fmtDateTime } from "@/components/admin/ui";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 type Props = { searchParams: Promise<{ q?: string; filter?: string }> };
 
@@ -70,7 +71,7 @@ export default async function AdminAccounts({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
+      <AdminTop icon="accounts" eyebrow="Robô e contas" scope
         title="Contas MT4"
         description="Todas as contas cadastradas nas licenças, com os dados que o robô envia a cada 5 min (versão do robô de 2026-11-24 em diante). Sem sinal = mais de 15 min sem enviar."
       />

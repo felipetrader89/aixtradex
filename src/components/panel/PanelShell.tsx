@@ -50,6 +50,20 @@ const ICONS: Record<string, React.ReactNode> = {
   widthFull: <path d="M3 5h18v14H3zM7 12H3m18 0h-4M5 10l-2 2 2 2m14-4 2 2-2 2" />,
   layoutRight: <path d="M4 5h16v14H4V5Zm11 0v14" />,
   swap: <path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3" />,
+  // 2026-12-03: ícones das páginas e das Configurações do admin
+  live: <path d="M3 12h4l2.5-6 4 12 2.5-6H21" />,
+  signal: <path d="M12 13v8M8.5 9.5a5 5 0 0 1 7 0M5.6 6.6a9 9 0 0 1 12.8 0M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" />,
+  update: <path d="M20 11a8 8 0 0 0-14.6-4.5L4 8m0-5v5h5M4 13a8 8 0 0 0 14.6 4.5L20 16m0 5v-5h-5" />,
+  robot: <path d="M6 9h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Zm6-5v5M9 14h.01M15 14h.01M2 13v2m20-2v2" />,
+  strategy: <path d="M12 3 3 8l9 5 9-5-9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" />,
+  mail: <path d="M4 6h16v12H4V6Zm0 0 8 7 8-7" />,
+  wallet: <path d="M4 7a2 2 0 0 1 2-2h12v4M4 7v10a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2Zm12 7h.01" />,
+  coin: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-3-9 3-3 3 3-3 3-3-3Z" />,
+  shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Zm-3.5 9 2.5 2.5 4.5-5" />,
+  gift: <path d="M4 11h16v9H4v-9Zm-1-4h18v4H3V7Zm9 0v13M12 7S10.5 3 8 4s.5 3 4 3Zm0 0s1.5-4 4-3-.5 3-4 3Z" />,
+  palette: <path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.8-9-7.8ZM7.5 11h.01M10 7.5h.01M14 7.5h.01M16.5 11h.01" />,
+  server: <path d="M4 4h16v6H4V4Zm0 10h16v6H4v-6Zm3-7h.01M7 17h.01" />,
+  news: <path d="M5 5h11v14H6a1 1 0 0 1-1-1V5Zm11 4h3v9a1 1 0 0 1-1 1h-2M8 9h5M8 12h5M8 15h3" />,
 };
 
 export type PanelIcon = keyof typeof ICONS;

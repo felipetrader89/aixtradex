@@ -1,6 +1,7 @@
 import { getAiKey, getBinanceCreds, getBinanceSettings, getSmtpConfig } from "@/lib/config";
 import { SettingsTabs } from "@/components/admin/AdminNav";
-import { PageHeader } from "@/components/admin/ui";
+import { AdminTop } from "@/components/admin/AdminTop";
+
 
 // Configurações do portal: tudo que antes precisava mexer no servidor agora fica aqui.
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
@@ -12,7 +13,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
 
   return (
     <div>
-      <PageHeader
+      <AdminTop icon="settings" eyebrow="Configurações"
         title="Configurações"
         description="Conexão com a Binance, carteiras do checkout, email de envio, limites do robô, IA e administradores. Tudo salvo aqui vale na hora, sem mexer no servidor."
       />

@@ -4,7 +4,8 @@ import { isPlaceholderEmail } from "@/lib/auth";
 import { licenseState } from "@/lib/licensing";
 import { planLabelPt } from "@/lib/plans";
 import { approveClaimAction, rejectClaimAction } from "@/app/actions/admin";
-import { Badge, Flash, PageHeader, Panel, adminBtn, adminBtnDanger, fmtDateTime } from "@/components/admin/ui";
+import { Badge, Flash, Panel, adminBtn, adminBtnDanger, fmtDateTime } from "@/components/admin/ui";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 type Props = { searchParams: Promise<{ msg?: string; err?: string }> };
 
@@ -47,7 +48,7 @@ export default async function AdminClaims({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
+      <AdminTop icon="claims" eyebrow="Clientes"
         title="Pedidos de acesso"
         description="Clientes antigos (importados do robô, sem email) pedindo acesso ao portal pela página 'Já sou cliente'. Confira se é a pessoa mesmo (ex.: pelo Telegram) antes de aprovar: ao aprovar, todas as licenças do cadastro passam pro email informado e o cliente recebe o passo a passo."
       />

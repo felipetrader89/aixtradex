@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, count, desc, eq, gt, ilike, lte, sql } from "drizzle-orm";
+import { count, eq, gt, ilike, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PLACEHOLDER_EMAIL_DOMAIN } from "@/lib/auth";
 import { getBinanceCreds, getBinanceSettings, getSmtpConfig } from "@/lib/config";
@@ -9,14 +9,13 @@ import { founderState } from "@/lib/founder";
 import { commandCenter } from "@/lib/admin-dash";
 import { getCurrentUser } from "@/lib/auth";
 import { Flash, Panel } from "@/components/admin/ui";
-import { OrdersTable } from "@/components/admin/OrdersTable";
+import { AdminTop } from "@/components/admin/AdminTop";
 import { DayBars } from "@/components/admin/DayBars";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { aiBudget, spentToday } from "@/lib/ai-usage";
 import { engineHeartbeat, periodStarts, signalReport } from "@/lib/signals";
 import { cookies } from "next/headers";
 import { CookieChoice } from "@/components/admin/CookieChoice";
-import { PanelIconSvg } from "@/components/panel/PanelShell";
 import { REV_COOKIE, RES_COOKIE, SCOPE_COOKIE, adminKpis, parseChartPeriod, parseScope } from "@/lib/admin-kpis";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
@@ -51,31 +50,17 @@ export default async function AdminHome({ searchParams }: Props) {
   const { msg } = await searchParams;
   const me = await getCurrentUser();
   const now = new Date();
-  const weekAhead = new Date(now.getTime() + 7 * 86_400_000);
 
-  const [cc, offer, feed, [expiring], pendingRows, creds, binance, smtp, state, [noEmail], [unmatched], [robot], [claims]] = await Promise.all([
+  const [cc, offer, feed, creds, binance, smtp, state, [noEmail], [robot]] = await Promise.all([
     commandCenter(),
     founderState(now.getTime()),
     me ? activityFeed(me.id, 12) : Promise.resolve({ items: [], unread: 0, seen: 0 }),
-    db()
-      .select({ n: count() })
-      .from(schema.licenses)
-      .where(and(eq(schema.licenses.status, "active"), gt(schema.licenses.expiresAt, now), lte(schema.licenses.expiresAt, weekAhead))),
-    db()
-      .select({ order: schema.orders, user: schema.users })
-      .from(schema.orders)
-      .innerJoin(schema.users, eq(schema.users.id, schema.orders.userId))
-      .where(eq(schema.orders.status, "pending"))
-      .orderBy(desc(schema.orders.createdAt))
-      .limit(10),
     getBinanceCreds(),
     getBinanceSettings(),
     getSmtpConfig(),
     getBinanceState(),
     db().select({ n: count() }).from(schema.users).where(ilike(schema.users.email, `%@${PLACEHOLDER_EMAIL_DOMAIN}`)),
-    db().select({ n: count() }).from(schema.cryptoDeposits).where(eq(schema.cryptoDeposits.status, "unmatched")),
     db().select({ n: count() }).from(schema.productVersions).where(eq(schema.productVersions.isCurrent, true)),
-    db().select({ n: count() }).from(schema.licenseClaims).where(eq(schema.licenseClaims.status, "pending")),
   ]);
 
   const [aiB, aiToday] = await Promise.all([aiBudget(), spentToday(true)]);
@@ -119,20 +104,6 @@ export default async function AdminHome({ searchParams }: Props) {
     { done: noEmail.n === 0, label: `Email de todos os clientes importados (${noEmail.n} sem email)`, href: "/admin/licenses?filter=noemail" },
   ];
   const doneCount = checklist.filter((c) => c.done).length;
-
-  const alerts = [
-    creds && state && !state.ok ? { text: `Leitura da Binance com erro: ${state.error}`, href: "/admin/settings/binance" } : null,
-    creds && binanceStale ? { text: "A leitura da Binance não roda há mais de 5 minutos.", href: "/admin/settings/system" } : null,
-    unmatched.n > 0 ? { text: `${unmatched.n} recebimento(s) na Binance sem pedido - vincule ou ignore.`, href: "/admin/binance" } : null,
-    pendingRows.length > 0 ? { text: `${pendingRows.length} pedido(s) aguardando pagamento/confirmação.`, href: "/admin/orders" } : null,
-    claims.n > 0 ? { text: `${claims.n} pedido(s) de acesso de clientes antigos esperando você.`, href: "/admin/claims" } : null,
-    expiring.n > 0 ? { text: `${expiring.n} licença(s) vencem nos próximos 7 dias.`, href: "/admin/licenses?filter=expiring" } : null,
-    aiPct >= aiB.alertPct
-      ? { text: aiPct >= 100 ? `IA no limite do dia ($${aiToday.toFixed(2)} de $${aiB.daily.toFixed(2)}): trader sênior, notícias e Comentarista pausados até amanhã.` : `IA já gastou $${aiToday.toFixed(2)} hoje (${Math.round(aiPct)}% do limite de $${aiB.daily.toFixed(2)}).`, href: "/admin/settings/ai" }
-      : null,
-    hbAge > 15 * 60_000 ? { text: "O motor de sinais (MT4 da demo FP) não dá sinal de vida há mais de 15 min - a sala está sem sinais novos.", href: "/admin/signals" } : null,
-    snapAge > 45 * 60_000 ? { text: "Nenhum robô mandou o resumo de mercado nos últimos 45 min (Cotações e Mesa Pro paradas).", href: "/admin/accounts" } : null,
-  ].filter((a): a is { text: string; href: string } => Boolean(a));
 
   const scopeName = scope === "real" ? "contas reais" : scope === "demo" ? "contas demo" : "todas as contas";
   const pct = (w: number, n0: number) => (n0 ? `${Math.round((w / n0) * 100)}% no lucro` : "nenhuma ainda");
@@ -257,52 +228,10 @@ export default async function AdminHome({ searchParams }: Props) {
   return (
     <div>
       <AutoRefresh seconds={60} />
-      {/* Cabeçalho */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">Centro de Comando</p>
-          <h1 className="mt-1 flex items-center gap-2.5 font-display text-3xl font-extrabold text-chrome sm:text-4xl">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-accent/15 text-brand-accent" aria-hidden>
-              <PanelIconSvg name="dashboard" className="h-6 w-6" />
-            </span>
-            Dashboard
-          </h1>
-        </div>
-        <CookieChoice
-          name={SCOPE_COOKIE}
-          value={scope}
-          size="md"
-          options={[
-            { v: "real", label: "Contas reais" },
-            { v: "demo", label: "Contas demo" },
-            { v: "all", label: "Mostrar tudo" },
-          ]}
-        />
-        <span
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ${
-            alerts.length ? "bg-amber-400/15 text-amber-200" : "bg-brand-accent/15 text-brand-accent"
-          }`}
-        >
-          <span className={`h-2.5 w-2.5 rounded-full ${alerts.length ? "bg-amber-300" : "animate-pulse bg-brand-accent"}`} />
-          {alerts.length ? `${alerts.length} ponto(s) pedindo atenção` : "Tudo funcionando"}
-        </span>
-      </div>
+      {/* Cabeçalho padrão do admin: ícone, título, filtro real/demo/tudo e o status com as pendências abertas embaixo
+          (os pedidos aguardando confirmação aparecem aqui - antes ficavam num painel no fim da página) */}
+      <AdminTop icon="dashboard" title="Dashboard" eyebrow="Centro de Comando" scope expandAlerts />
       <Flash msg={msg} />
-
-      {alerts.length > 0 && (
-        <div className="mb-6 grid gap-2 lg:grid-cols-2">
-          {alerts.map((a) => (
-            <Link
-              key={a.text}
-              href={a.href}
-              className="flex items-center justify-between gap-3 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100 transition-colors hover:border-amber-400/60"
-            >
-              <span>⚠️ {a.text}</span>
-              <span className="shrink-0 text-xs text-amber-300">Resolver →</span>
-            </Link>
-          ))}
-        </div>
-      )}
 
       {/* Números principais: linhas de 4 cartões */}
       <div className="mb-6 flex flex-col gap-4">
@@ -522,10 +451,6 @@ export default async function AdminHome({ searchParams }: Props) {
           </ul>
         </Panel>
       )}
-
-      <Panel title="Pedidos aguardando confirmação">
-        <OrdersTable rows={pendingRows} back="/admin" />
-      </Panel>
     </div>
   );
 }

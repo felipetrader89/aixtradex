@@ -1,8 +1,9 @@
 import "flag-icons/css/flag-icons.min.css";
 import { visitsDashboard } from "@/lib/visits";
-import { PageHeader, Panel } from "@/components/admin/ui";
+import { Panel } from "@/components/admin/ui";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { DayBars } from "@/components/admin/DayBars";
+import { AdminTop } from "@/components/admin/AdminTop";
 
 // VISITAS AO VIVO (admin, 2026-11-30): quem está no site agora (país, página, tempo, aparelho, de onde veio),
 // números do dia, gráficos, páginas, países e origens. Atualiza sozinho a cada 10 s.
@@ -100,7 +101,7 @@ export default async function AdminVisitors() {
   return (
     <div>
       <AutoRefresh seconds={10} />
-      <PageHeader title="Visitas ao vivo" description="Quem está no site agora, de que país, em qual página e de onde veio. Atualiza sozinho a cada 10 segundos." />
+      <AdminTop icon="globe" eyebrow="Ao vivo" title="Visitas ao vivo" description="Quem está no site agora, de que país, em qual página e de onde veio. Atualiza sozinho a cada 10 segundos." />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
