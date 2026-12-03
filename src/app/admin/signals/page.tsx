@@ -47,7 +47,7 @@ export default async function AdminSignals({ searchParams }: Props) {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Ai X Signals"
-        description="Sala de sinais: entrada, stop, TP1/TP2/TP3 e a análise. O Ai X Signal Engine (MT4 da demo FP) publica e acompanha o preço; aqui você publica sinais seus e fecha/cancela. O Connector dos clientes executa com o gerenciamento de cada um."
+        description="Sala de sinais: entrada, stop, até 5 alvos (TP1 a TP5) e a análise. O Ai X Signal Engine (MT4 da demo FP) publica e acompanha o preço; aqui você publica sinais seus e fecha/cancela. O Connector dos clientes executa com o gerenciamento de cada um."
       />
       <Flash msg={msg} />
       {/* sinal de vida do motor: manda a cada varredura de 15 min; mais de 20 min sem notícia = parado */}

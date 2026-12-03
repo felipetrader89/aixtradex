@@ -51,9 +51,7 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
               <Stat label={labels.hit} value={`${Math.round((rep!.wins / rep!.closed) * 100)}%`} />
             </div>
             <p className="mt-3 text-xs text-brand-ink-dim">
-              TP1 {rep!.tp1} · TP2 {rep!.tp2} · TP3 {rep!.tp3}
-              {rep!.tp4 ? ` · TP4 ${rep!.tp4}` : ""}
-              {rep!.tp5 ? ` · TP5 ${rep!.tp5}` : ""}
+              TP1 {rep!.tp1} · TP2 {rep!.tp2} · TP3 {rep!.tp3} · TP4 {rep!.tp4} · TP5 {rep!.tp5}
             </p>
           </>
         ) : (

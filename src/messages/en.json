@@ -150,12 +150,12 @@
         {
           "name": "Ai X Signals",
           "tag": "Ai X Pro",
-          "body": "A signal room for currencies, gold, indices, crypto and stocks: entry, stop, TP1, TP2, TP3 and the analysis behind each signal. Daily, weekly and monthly report in pips, with the wins and the losses."
+          "body": "A signal room for currencies, gold, indices, crypto and stocks: entry, stop, up to 5 targets (TP1 to TP5) and the analysis behind each signal. The stop moves up by itself at every target hit. Daily, weekly and monthly report in pips, with the wins and the losses."
         },
         {
           "name": "Ai X Connector",
           "tag": "Ai X Pro",
-          "body": "Executes the room's signals in your MT4, on its own and within seconds, the way you set it up on the site: a single target, split across TP1, TP2 and TP3, stop to entry after TP1, risk in % or fixed lot."
+          "body": "Executes the room's signals in your MT4, on its own and within seconds, the way you set it up on the site: a single target or split from TP1 to TP5, a stop ladder at every target, news filter, risk in % or fixed lot and 9 account protections."
         },
         {
           "name": "Pro Desk",
@@ -174,7 +174,7 @@
     "signalsLive": {
       "eyebrow": "Ai X Signals live",
       "title": "A verified scoreboard, wins and losses",
-      "intro": "The signal room publishes entry, stop and TP1, TP2 and TP3. The system itself checks every signal against the broker's real price and adds up the pips, deleting nothing.",
+      "intro": "The signal room publishes entry, stop and up to 5 targets (TP1 to TP5). The system itself checks every signal against the broker's real price and adds up the pips, deleting nothing.",
       "period": "Last 30 days",
       "net": "net pips from closed signals",
       "won": "pips won",
@@ -197,6 +197,7 @@
       "proof": [
         "Every signal is time-stamped and checked by the system against the broker's real price",
         "A stop always counts as a loss",
+        "At every target hit the stop moves up by itself, from TP1 to TP5, and the scoreboard follows the same rule",
         "An order that never opened does not count as a win",
         "Nothing is deleted or posted after the fact"
       ],
@@ -510,7 +511,7 @@
     "faqCta": "Still unsure? See the FAQ",
     "pro": {
       "title": "Ai X Pro: the dashboard tools",
-      "body": "Ai X Signals (signal room with TP1, TP2 and TP3) and the Ai X Connector, which executes the signals in your MT4, Ai X Strategies, Pro Desk (chart with the AI levels, price alerts and calculators), Ranking, AI Assistant, candle reading and the trade commentator. Coming next: Ai X Builder.",
+      "body": "Ai X Signals (signal room with up to 5 targets, TP1 to TP5) and the Ai X Connector, which executes the signals in your MT4, Ai X Strategies, Pro Desk (chart with the AI levels, price alerts and calculators), Ranking, AI Assistant, candle reading and the trade commentator. Coming next: Ai X Builder.",
       "monthly": {
         "label": "Monthly License",
         "value": "Included while active"
@@ -2528,7 +2529,7 @@
     },
     "signals": {
       "title": "Ai X Signals",
-      "intro": "Ai X signal room for forex, gold, indices, crypto and stocks: entry, stop, TP1, TP2 and TP3 with the analysis of each. Follow by hand or automate on your MT4 with Ai X Connector.",
+      "intro": "Ai X signal room for forex, gold, indices, crypto and stocks: entry, stop and up to 5 targets (TP1 to TP5), with the analysis of each. Follow by hand or automate on your MT4 with Ai X Connector.",
       "today": "Today",
       "week": "Week",
       "month": "Month",
@@ -2614,9 +2615,9 @@
       "trailLabel": "Follow the price by targets (stop ladder)",
       "trailHint": "Between entry and TP1 there is also a channel: at TP1 the stop already moves up. Then, target by target, it follows the price and never goes back.",
       "trail_half": "Half channel (recommended)",
-      "trailEx_half": "TP1 → stop halfway between entry and TP1 · TP2 → halfway TP1–TP2 · TP3 → halfway TP2–TP3",
+      "trailEx_half": "TP1 → stop halfway between entry and TP1 · TP2 → halfway TP1–TP2 · and so on up to TP5",
       "trail_full": "One target behind",
-      "trailEx_full": "TP1 → stop at entry · TP2 → stop at TP1 · TP3 → stop at TP2 (gives the price more room)",
+      "trailEx_full": "TP1 → stop at entry · TP2 → stop at TP1 · and so on up to TP5 (gives the price more room)",
       "newsLabel": "News filter (recommended)",
       "newsHint": "Does not open a signal published close to high-impact news for the asset's currencies, nor when the news is about to come out. After the chosen time, new signals are accepted again.",
       "newsBefore": "Before the news",

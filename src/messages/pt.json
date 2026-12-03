@@ -150,12 +150,12 @@
         {
           "name": "Ai X Signals",
           "tag": "Ai X Pro",
-          "body": "Sala de sinais em moedas, ouro, índices, cripto e ações: entrada, stop, TP1, TP2, TP3 e a análise de cada sinal. Relatório em pips do dia, da semana e do mês, com os ganhos e as perdas."
+          "body": "Sala de sinais em moedas, ouro, índices, cripto e ações: entrada, stop, até 5 alvos (TP1 a TP5) e a análise de cada sinal. A cada alvo atingido o stop sobe sozinho. Relatório em pips do dia, da semana e do mês, com os ganhos e as perdas."
         },
         {
           "name": "Ai X Connector",
           "tag": "Ai X Pro",
-          "body": "Executa os sinais da sala no seu MT4, sozinho e em segundos, do jeito que você configurar no site: um alvo só, fracionado em TP1, TP2 e TP3, stop na entrada depois do TP1, risco em % ou lote fixo."
+          "body": "Executa os sinais da sala no seu MT4, sozinho e em segundos, do jeito que você configurar no site: um alvo só ou fracionado do TP1 ao TP5, escada do stop a cada alvo, filtro de notícia, risco em % ou lote fixo e 9 proteções da conta."
         },
         {
           "name": "Mesa Pro",
@@ -174,7 +174,7 @@
     "signalsLive": {
       "eyebrow": "Ai X Signals ao vivo",
       "title": "Placar conferido, com ganhos e perdas",
-      "intro": "A sala de sinais publica entrada, stop e TP1, TP2 e TP3. O próprio sistema confere cada sinal no preço real da corretora e soma os pips, sem apagar nada.",
+      "intro": "A sala de sinais publica entrada, stop e até 5 alvos (TP1 a TP5). O próprio sistema confere cada sinal no preço real da corretora e soma os pips, sem apagar nada.",
       "period": "Últimos 30 dias",
       "net": "saldo em pips dos sinais encerrados",
       "won": "pips ganhos",
@@ -197,6 +197,7 @@
       "proof": [
         "Cada sinal tem hora de publicação e é conferido pelo sistema no preço real da corretora",
         "Stop entra no placar como perda, sempre",
+        "A cada alvo atingido o stop sobe sozinho, do TP1 ao TP5, e o placar segue a mesma regra",
         "Ordem que não chegou a abrir não conta como ganho",
         "Nada é apagado nem postado depois do fato"
       ],
@@ -510,7 +511,7 @@
     "faqCta": "Ainda com dúvida? Veja as perguntas frequentes",
     "pro": {
       "title": "Ai X Pro: as ferramentas do painel",
-      "body": "Ai X Signals (sala de sinais com TP1, TP2 e TP3) e o Ai X Connector, que executa os sinais no seu MT4, Ai X Estratégias, Mesa Pro (gráfico com os níveis da IA, alertas de preço e calculadoras), Ranking, Assistente IA, leitura de velas e Comentarista das operações. E a próxima: Ai X Construtor.",
+      "body": "Ai X Signals (sala de sinais com até 5 alvos, do TP1 ao TP5) e o Ai X Connector, que executa os sinais no seu MT4, Ai X Estratégias, Mesa Pro (gráfico com os níveis da IA, alertas de preço e calculadoras), Ranking, Assistente IA, leitura de velas e Comentarista das operações. E a próxima: Ai X Construtor.",
       "monthly": {
         "label": "Licença Mensal",
         "value": "Incluído enquanto estiver ativa"
@@ -2528,7 +2529,7 @@
     },
     "signals": {
       "title": "Ai X Signals",
-      "intro": "Sala de sinais da Ai X em moedas, ouro, índices, cripto e ações: entrada, stop, TP1, TP2 e TP3 com a análise de cada um. Siga na mão ou automatize no seu MT4 com o Ai X Connector.",
+      "intro": "Sala de sinais da Ai X em moedas, ouro, índices, cripto e ações: entrada, stop e até 5 alvos (TP1 a TP5), com a análise de cada um. Siga na mão ou automatize no seu MT4 com o Ai X Connector.",
       "today": "Hoje",
       "week": "Semana",
       "month": "Mês",
@@ -2614,9 +2615,9 @@
       "trailLabel": "Seguir o preço pelos alvos (escada do stop)",
       "trailHint": "Entre a entrada e o TP1 também existe um canal: no TP1 o stop já sobe. Depois, alvo por alvo, ele acompanha o preço e nunca volta.",
       "trail_half": "Meio canal (recomendado)",
-      "trailEx_half": "TP1 → stop no meio entre a entrada e o TP1 · TP2 → meio entre TP1 e TP2 · TP3 → meio entre TP2 e TP3",
+      "trailEx_half": "TP1 → stop no meio entre a entrada e o TP1 · TP2 → meio entre TP1 e TP2 · e assim até o TP5",
       "trail_full": "Um alvo atrás",
-      "trailEx_full": "TP1 → stop na entrada · TP2 → stop no TP1 · TP3 → stop no TP2 (dá mais espaço pro preço respirar)",
+      "trailEx_full": "TP1 → stop na entrada · TP2 → stop no TP1 · e assim até o TP5 (dá mais espaço pro preço respirar)",
       "newsLabel": "Filtro de notícia (recomendado)",
       "newsHint": "Não abre sinal publicado perto de notícia forte das moedas do ativo, nem quando a notícia está chegando. Depois do tempo escolhido, os sinais novos voltam a ser aceitos.",
       "newsBefore": "Antes da notícia",

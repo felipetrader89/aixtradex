@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const pick = (l: { pt: string; en: string; es: string } | null | undefined, locale: string) =>
   l ? (locale === "pt" || locale === "en" || locale === "es" ? l[locale] : l.en) || l.pt : "";
 
-// Ai X Signals (2026-12-01): sala de sinais (entrada, stop, TP1/TP2/TP3 + análise, relatório em pips) e o Ai X Connector.
+// Ai X Signals (2026-12-01): sala de sinais (entrada, stop, TP1 a TP5 + análise, relatório em pips) e o Ai X Connector.
 export default async function SignalsPage({ params, searchParams }: Props) {
   const { locale } = await params;
   const { m } = await searchParams;
@@ -71,9 +71,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
         <span className="text-brand-accent">+{nf(r.won)}</span> · <span className="text-red-300">-{nf(r.lost)}</span> · {t("repSignals", { n: r.signals })}
       </p>
       <p className="text-[11px] text-brand-ink-dim">
-        {r.closed ? t("repWin", { pct: Math.round((r.wins / r.closed) * 100) }) : t("repNone")} · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3}
-        {r.tp4 ? ` · TP4 ${r.tp4}` : ""}
-        {r.tp5 ? ` · TP5 ${r.tp5}` : ""}
+        {r.closed ? t("repWin", { pct: Math.round((r.wins / r.closed) * 100) }) : t("repNone")} · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3} · TP4 {r.tp4} · TP5 {r.tp5}
       </p>
     </div>
   );

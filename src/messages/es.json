@@ -150,12 +150,12 @@
         {
           "name": "Ai X Signals",
           "tag": "Ai X Pro",
-          "body": "Sala de señales en divisas, oro, índices, cripto y acciones: entrada, stop, TP1, TP2, TP3 y el análisis de cada señal. Informe en pips del día, la semana y el mes, con las ganancias y las pérdidas."
+          "body": "Sala de señales en divisas, oro, índices, cripto y acciones: entrada, stop, hasta 5 objetivos (TP1 a TP5) y el análisis de cada señal. En cada objetivo alcanzado el stop sube solo. Informe en pips del día, la semana y el mes, con las ganancias y las pérdidas."
         },
         {
           "name": "Ai X Connector",
           "tag": "Ai X Pro",
-          "body": "Ejecuta las señales de la sala en tu MT4, solo y en segundos, como lo configures en el sitio: un único objetivo, fraccionado en TP1, TP2 y TP3, stop a la entrada después del TP1, riesgo en % o lote fijo."
+          "body": "Ejecuta las señales de la sala en tu MT4, solo y en segundos, como lo configures en el sitio: un único objetivo o fraccionado del TP1 al TP5, escalera del stop en cada objetivo, filtro de noticias, riesgo en % o lote fijo y 9 protecciones de la cuenta."
         },
         {
           "name": "Mesa Pro",
@@ -174,7 +174,7 @@
     "signalsLive": {
       "eyebrow": "Ai X Signals en vivo",
       "title": "Marcador verificado, con ganancias y pérdidas",
-      "intro": "La sala de señales publica entrada, stop y TP1, TP2 y TP3. El propio sistema verifica cada señal en el precio real del bróker y suma los pips, sin borrar nada.",
+      "intro": "La sala de señales publica entrada, stop y hasta 5 objetivos (TP1 a TP5). El propio sistema verifica cada señal en el precio real del bróker y suma los pips, sin borrar nada.",
       "period": "Últimos 30 días",
       "net": "saldo en pips de las señales cerradas",
       "won": "pips ganados",
@@ -197,6 +197,7 @@
       "proof": [
         "Cada señal tiene hora de publicación y el sistema la verifica en el precio real del bróker",
         "El stop siempre cuenta como pérdida",
+        "En cada objetivo alcanzado el stop sube solo, del TP1 al TP5, y el marcador sigue la misma regla",
         "Una orden que no llegó a abrir no cuenta como ganancia",
         "Nada se borra ni se publica después de los hechos"
       ],
@@ -510,7 +511,7 @@
     "faqCta": "¿Todavía con dudas? Mira las preguntas frecuentes",
     "pro": {
       "title": "Ai X Pro: las herramientas del panel",
-      "body": "Ai X Signals (sala de señales con TP1, TP2 y TP3) y el Ai X Connector, que ejecuta las señales en tu MT4, Ai X Estrategias, Mesa Pro (gráfico con los niveles de la IA, alertas de precio y calculadoras), Ranking, Asistente IA, lectura de velas y Comentarista de las operaciones. Y la próxima: Ai X Constructor.",
+      "body": "Ai X Signals (sala de señales con hasta 5 objetivos, del TP1 al TP5) y el Ai X Connector, que ejecuta las señales en tu MT4, Ai X Estrategias, Mesa Pro (gráfico con los niveles de la IA, alertas de precio y calculadoras), Ranking, Asistente IA, lectura de velas y Comentarista de las operaciones. Y la próxima: Ai X Constructor.",
       "monthly": {
         "label": "Licencia Mensual",
         "value": "Incluido mientras esté activa"
@@ -2528,7 +2529,7 @@
     },
     "signals": {
       "title": "Ai X Signals",
-      "intro": "Sala de señales de Ai X en divisas, oro, índices, cripto y acciones: entrada, stop, TP1, TP2 y TP3 con el análisis de cada una. Síguelas a mano o automatízalas en tu MT4 con Ai X Connector.",
+      "intro": "Sala de señales de Ai X en divisas, oro, índices, cripto y acciones: entrada, stop y hasta 5 objetivos (TP1 a TP5), con el análisis de cada una. Síguelas a mano o automatízalas en tu MT4 con Ai X Connector.",
       "today": "Hoy",
       "week": "Semana",
       "month": "Mes",
@@ -2614,9 +2615,9 @@
       "trailLabel": "Seguir el precio por objetivos (escalera del stop)",
       "trailHint": "Entre la entrada y el TP1 también hay un canal: en el TP1 el stop ya sube. Después, objetivo por objetivo, sigue el precio y nunca vuelve.",
       "trail_half": "Medio canal (recomendado)",
-      "trailEx_half": "TP1 → stop a mitad entre la entrada y el TP1 · TP2 → mitad TP1–TP2 · TP3 → mitad TP2–TP3",
+      "trailEx_half": "TP1 → stop a mitad entre la entrada y el TP1 · TP2 → mitad TP1–TP2 · y así hasta el TP5",
       "trail_full": "Un objetivo atrás",
-      "trailEx_full": "TP1 → stop en la entrada · TP2 → stop en el TP1 · TP3 → stop en el TP2 (da más espacio al precio)",
+      "trailEx_full": "TP1 → stop en la entrada · TP2 → stop en el TP1 · y así hasta el TP5 (da más espacio al precio)",
       "newsLabel": "Filtro de noticias (recomendado)",
       "newsHint": "No abre una señal publicada cerca de una noticia fuerte de las monedas del activo, ni cuando la noticia está por salir. Pasado el tiempo elegido, las señales nuevas vuelven a aceptarse.",
       "newsBefore": "Antes de la noticia",
