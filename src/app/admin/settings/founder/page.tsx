@@ -1,6 +1,11 @@
+import Link from "next/link";
+import { desc, eq, isNotNull, or } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
 import { founderConfig, founderState } from "@/lib/founder";
-import { saveFounderAction } from "@/app/actions/settings";
-import { Badge, Flash, InfoRow, Panel, adminBtn, adminInput, adminLabel } from "@/components/admin/ui";
+import { founderQuickAction, saveFounderAction } from "@/app/actions/settings";
+import { Badge, Flash, InfoRow, Panel, adminBtn, adminBtnDanger, adminBtnGhost, adminInput, adminLabel } from "@/components/admin/ui";
+
+export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ msg?: string; err?: string }> };
 
@@ -12,11 +17,60 @@ const showBr = (iso: string) =>
 // Oferta de lançamento: preço promocional com contagem regressiva, vagas limitadas e cupom (pré-lançamento só pra clientes ativos).
 export default async function FounderSettings({ searchParams }: Props) {
   const { msg, err } = await searchParams;
-  const [c, s] = await Promise.all([founderConfig(), founderState()]);
+  const [c, s, used] = await Promise.all([
+    founderConfig(),
+    founderState(),
+    // 2026-12-03: quem usou a oferta (vaga, renovação a $69 e cupom)
+    db()
+      .select({ order: schema.orders, user: schema.users })
+      .from(schema.orders)
+      .innerJoin(schema.users, eq(schema.users.id, schema.orders.userId))
+      .where(or(isNotNull(schema.orders.promo), isNotNull(schema.orders.coupon)))
+      .orderBy(desc(schema.orders.createdAt))
+      .limit(60),
+  ]);
+  const leftMs = new Date(c.endsAt).getTime() - new Date().getTime();
+  const left = leftMs <= 0 ? "acabou" : leftMs < 86_400_000 ? `${Math.floor(leftMs / 3_600_000)} h ${Math.floor((leftMs % 3_600_000) / 60_000)} min` : `${Math.floor(leftMs / 86_400_000)} dia(s) e ${Math.floor((leftMs % 86_400_000) / 3_600_000)} h`;
+  const paid = used.filter((u) => u.order.status === "paid");
+  const revenue = paid.reduce((t, u) => t + Number(u.order.amountUsd), 0);
+  const PROMO: Record<string, string> = { founder: "Vaga da oferta", "founder-renew": "Renovação a preço de oferta" };
+  const STATUS: Record<string, { t: string; tone: "ok" | "warn" | "muted" }> = { paid: { t: "Pago", tone: "ok" }, pending: { t: "Pendente", tone: "warn" }, cancelled: { t: "Cancelado", tone: "muted" } };
 
   return (
     <div className="flex flex-col gap-6">
       <Flash msg={msg} err={err} tight />
+
+      {/* números e atalhos */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { label: "Tempo restante", value: left, sub: `até ${showBr(c.endsAt)}` },
+          { label: "Vagas livres", value: `${s.seatsLeft}/${s.seats}`, sub: "pedido pendente segura por 2 h" },
+          { label: `Cupom ${c.coupon}`, value: `${s.couponLeft}/${c.couponUses}`, sub: `-$${c.couponOff} na Vitalícia` },
+          { label: "Vendido na oferta", value: `$${revenue.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`, sub: `${paid.length} pedido(s) pago(s)` },
+        ].map((x) => (
+          <div key={x.label} className="panel-card rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{x.label}</p>
+            <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums text-chrome">{x.value}</p>
+            <p className="mt-1 text-[11px] text-brand-ink-dim">{x.sub}</p>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">Atalhos</span>
+        {[
+          { op: "plus1", label: "Prorrogar +1 dia", cls: adminBtnGhost },
+          { op: "plus3", label: "Prorrogar +3 dias", cls: adminBtnGhost },
+          { op: "end", label: "Encerrar agora", cls: adminBtnDanger },
+        ].map((b) => (
+          <form key={b.op} action={founderQuickAction}>
+            <input type="hidden" name="op" value={b.op} />
+            <button type="submit" className={b.cls}>
+              {b.label}
+            </button>
+          </form>
+        ))}
+        <span className="text-[11px] text-brand-ink-dim">Prorrogar conta a partir do fim atual (ou de agora, se já acabou) e liga a oferta.</span>
+      </div>
       <div className="grid gap-6 lg:grid-cols-5">
         <Panel title="Situação agora" className="lg:col-span-2">
           <InfoRow label="Oferta">
@@ -109,6 +163,48 @@ export default async function FounderSettings({ searchParams }: Props) {
           </form>
         </Panel>
       </div>
+
+      <Panel title={`Quem usou a oferta · ${used.length}`}>
+        {used.length === 0 ? (
+          <p className="text-sm text-brand-ink-dim">Ninguém ainda.</p>
+        ) : (
+          <div className="-mx-2 overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+                <tr>
+                  <th className="px-2 pb-2">Quando</th>
+                  <th className="px-2 pb-2">Pedido</th>
+                  <th className="px-2 pb-2">Cliente</th>
+                  <th className="px-2 pb-2">Uso</th>
+                  <th className="px-2 pb-2 text-right">Valor</th>
+                  <th className="px-2 pb-2 text-right">Situação</th>
+                </tr>
+              </thead>
+              <tbody>
+                {used.map(({ order: o, user: u }) => (
+                  <tr key={o.id} className="border-t border-brand-hairline/60">
+                    <td className="px-2 py-1.5 text-xs text-brand-ink-dim">{showBr(o.createdAt.toISOString())}</td>
+                    <td className="px-2 py-1.5 font-mono text-xs">
+                      <Link href={`/admin/orders?status=all&q=${encodeURIComponent(o.code)}`} className="hover:text-brand-accent">
+                        {o.code}
+                      </Link>
+                    </td>
+                    <td className="px-2 py-1.5 text-xs">{u.name ? `${u.name} · ${u.email}` : u.email}</td>
+                    <td className="px-2 py-1.5 text-xs">
+                      {o.promo ? PROMO[o.promo] ?? o.promo : ""}
+                      {o.coupon ? `${o.promo ? " + " : ""}cupom ${o.coupon}` : ""} · {o.plan === "lifetime" ? "Vitalícia" : o.plan === "monthly" ? "Mensal" : o.plan}
+                    </td>
+                    <td className="px-2 py-1.5 text-right font-mono">${Number(o.amountUsd).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}</td>
+                    <td className="px-2 py-1.5 text-right">
+                      <Badge tone={STATUS[o.status]?.tone ?? "muted"}>{STATUS[o.status]?.t ?? o.status}</Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
     </div>
   );
 }

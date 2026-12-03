@@ -417,6 +417,25 @@ export async function saveFounderAction(form: FormData) {
   back("founder", "Oferta de lançamento salva.");
 }
 
+// 2026-12-03: atalhos da oferta - prorrogar 1 ou 3 dias (a partir do fim atual, ou de agora se já acabou) ou encerrar agora.
+export async function founderQuickAction(form: FormData) {
+  const admin = await requireAdmin();
+  const op = field(form, "op");
+  const { founderConfig } = await import("@/lib/founder");
+  const c = await founderConfig();
+  const now = Date.now();
+  let endsAt: Date;
+  if (op === "plus1" || op === "plus3") {
+    const from = Math.max(now, new Date(c.endsAt).getTime());
+    endsAt = new Date(from + (op === "plus1" ? 1 : 3) * 86_400_000);
+  } else if (op === "end") endsAt = new Date(now);
+  else back("founder", "Ação desconhecida.", true);
+  await setSetting("founder", { ...c, endsAt: endsAt.toISOString(), ...(op !== "end" ? { enabled: true } : {}) });
+  const br = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }).format(endsAt);
+  await logEvent(admin.email, "founder.quick", op === "end" ? `Oferta encerrada agora (${br})` : `Oferta prorrogada até ${br}`);
+  back("founder", op === "end" ? "Oferta encerrada agora." : `Oferta prorrogada até ${br} (horário de Brasília).`);
+}
+
 // 2026-11-30: limite diário de gasto da IA (US$) e o aviso no sininho ao chegar em X% dele.
 export async function saveAiBudgetAction(form: FormData) {
   const admin = await requireAdmin();

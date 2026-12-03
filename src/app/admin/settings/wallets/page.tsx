@@ -1,4 +1,8 @@
+import { sql } from "drizzle-orm";
+import { db } from "@/lib/db";
 import { getBinanceCreds, getBinanceSettings, getSetting, getWallets, isAutoPayActive } from "@/lib/config";
+
+export const dynamic = "force-dynamic";
 import { SELF_CUSTODY_KEYS, getChainState } from "@/lib/chain-watch";
 import { METHOD_LABELS } from "@/lib/payment-methods";
 import { saveTronKeyAction, saveWalletsAction, verifyWalletsAction } from "@/app/actions/settings";
@@ -8,13 +12,47 @@ type Props = { searchParams: Promise<{ msg?: string; err?: string }> };
 
 export default async function WalletsSettings({ searchParams }: Props) {
   const { msg, err } = await searchParams;
-  const [wallets, saved, creds, auto, chainState, chainCfg] = await Promise.all([getWallets(), getBinanceSettings(), getBinanceCreds(), isAutoPayActive(), getChainState(), getSetting("chain")]);
+  const [wallets, saved, creds, auto, chainState, chainCfg, byMethod] = await Promise.all([
+    getWallets(),
+    getBinanceSettings(),
+    getBinanceCreds(),
+    isAutoPayActive(),
+    getChainState(),
+    getSetting("chain"),
+    // 2026-12-03: quanto entrou por forma de pagamento (pedidos pagos nos últimos 30 dias)
+    db().execute<{ method: string | null; n: number; usd: number }>(sql`
+      select payment_method method, count(*)::int n, coalesce(sum(amount_usd), 0)::float8 usd
+      from orders where status = 'paid' and paid_at > now() - interval '30 days' group by 1 order by 3 desc`),
+  ]);
+  const methodTotal = Math.max(1, byMethod.reduce((t, m) => t + Number(m.usd), 0));
   const selfWallets = wallets.filter((w) => w.self && w.enabled && w.value);
   const check = saved.walletCheck;
 
   return (
     <div className="flex flex-col gap-6">
       <Flash msg={msg} err={err} tight />
+
+      <Panel title="Quanto entrou por forma de pagamento · 30 dias">
+        {byMethod.length === 0 ? (
+          <p className="text-sm text-brand-ink-dim">Nenhum pedido pago nos últimos 30 dias.</p>
+        ) : (
+          <ul className="flex flex-col gap-2.5">
+            {byMethod.map((m) => (
+              <li key={m.method ?? "?"}>
+                <div className="flex justify-between gap-2 text-sm">
+                  <span className="text-brand-ink">{(m.method && METHOD_LABELS[m.method as keyof typeof METHOD_LABELS]) || m.method || "Sem forma registrada (aprovado à mão)"}</span>
+                  <span className="font-mono text-brand-ink-dim">
+                    {m.n} pedido(s) · ${Number(m.usd).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-surface-2">
+                  <div className="h-full rounded-full bg-brand-accent" style={{ width: `${(Number(m.usd) / methodTotal) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
 
       <Panel title="Formas de pagamento do checkout">
         <p className="mb-5 text-sm text-brand-ink-dim">

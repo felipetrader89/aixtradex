@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { desc, sql } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
 import { getBinanceCreds, getBinanceSettings } from "@/lib/config";
 import { getBinanceState } from "@/lib/payments";
 import { maskTail } from "@/lib/secret-box";
@@ -38,9 +41,27 @@ function Perm({ ok, good, label, hint }: { ok: boolean; good: boolean; label: st
   );
 }
 
+export const dynamic = "force-dynamic";
+
 export default async function BinanceSettings({ searchParams }: Props) {
   const { msg, err } = await searchParams;
-  const [creds, saved, state] = await Promise.all([getBinanceCreds(), getBinanceSettings(), getBinanceState()]);
+  const [creds, saved, state, recent, [tot]] = await Promise.all([
+    getBinanceCreds(),
+    getBinanceSettings(),
+    getBinanceState(),
+    // 2026-12-03: o que a leitura trouxe - últimos recebimentos e os totais de 30 dias
+    db().select().from(schema.cryptoDeposits).orderBy(desc(schema.cryptoDeposits.receivedAt)).limit(8),
+    db().execute<{ n: number; matched: number; unmatched: number; ignored: number; usd: number }>(sql`
+      select count(*)::int n, count(*) filter (where status = 'matched')::int matched, count(*) filter (where status = 'unmatched')::int unmatched,
+             count(*) filter (where status = 'ignored')::int ignored,
+             coalesce(sum(amount) filter (where status = 'matched' and coin in ('USDT', 'USDC')), 0)::float8 usd
+      from crypto_deposits where received_at > now() - interval '30 days'`),
+  ]);
+  const DEP: Record<string, { t: string; tone: "ok" | "warn" | "muted" }> = {
+    matched: { t: "pagou pedido", tone: "ok" },
+    unmatched: { t: "sem pedido", tone: "warn" },
+    ignored: { t: "ignorado", tone: "muted" },
+  };
   const SERVER_IP = binanceEgressIp();
   const autoPay = saved.autoPay !== false;
   const test = saved.lastTest;
@@ -193,6 +214,42 @@ export default async function BinanceSettings({ searchParams }: Props) {
           )}
         </Panel>
       </div>
+
+      <Panel title="Recebimentos lidos · 30 dias">
+        <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: "Recebimentos", value: String(tot?.n ?? 0) },
+            { label: "Pagaram pedido", value: String(tot?.matched ?? 0) },
+            { label: "Sem pedido", value: String(tot?.unmatched ?? 0) },
+            { label: "Confirmado (USDT/USDC)", value: `$${(tot?.usd ?? 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}` },
+          ].map((x) => (
+            <div key={x.label} className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
+              <p className="text-[11px] uppercase tracking-wide text-brand-ink-dim">{x.label}</p>
+              <p className="mt-1 font-display text-xl font-extrabold tabular-nums text-chrome">{x.value}</p>
+            </div>
+          ))}
+        </div>
+        {recent.length === 0 ? (
+          <p className="text-sm text-brand-ink-dim">Nenhum recebimento lido ainda.</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-brand-hairline text-sm">
+            {recent.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span className="font-mono text-brand-ink">
+                  {Number(d.amount).toLocaleString("pt-BR", { maximumFractionDigits: 8 })} {d.coin}
+                  <span className="ml-2 text-[11px] text-brand-ink-dim">
+                    {d.source === "pay" ? "Binance Pay" : (d.network ?? "depósito")} · {fmtDateTime(d.receivedAt)}
+                  </span>
+                </span>
+                <Badge tone={DEP[d.status]?.tone ?? "muted"}>{DEP[d.status]?.t ?? d.status}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link href="/admin/binance" className="mt-3 inline-block text-xs font-semibold text-brand-accent hover:underline">
+          Ver todos em Recebimentos →
+        </Link>
+      </Panel>
 
       <Panel title="Como criar a chave na Binance">
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-brand-ink">
