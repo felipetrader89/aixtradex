@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
-import { STRATEGY_BANK, bankParams, bankText, type BankStatus } from "@/lib/strategy-bank";
+import { STRATEGY_BANK, bankMatchesPair, bankText, type BankStatus } from "@/lib/strategy-bank";
 import { getRobotConfig } from "@/lib/robot-settings";
 import { PRODUCT } from "@/lib/plans";
 import { symbolLabel, type PairParams } from "@/lib/robot-options";
@@ -46,17 +46,10 @@ export default async function StrategyBankPage({ params }: Props) {
         ...(["2", "3"] as const).flatMap((k) => (cfg.slots?.[k]?.symbols?.length ? [{ slot: k, name: cfg.slots[k]!.name, symbols: cfg.slots[k]!.symbols, pairs: cfg.slots[k]!.pairs }] : [])),
       ]
     : [];
-  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const activeOn: Record<string, { slot: string; symbols: string[] }[]> = {};
   for (const st of STRATEGY_BANK) {
     for (const g of groups) {
-      const hit = g.symbols.filter((sym) => {
-        const mine = g.pairs[sym];
-        if (!mine) return false;
-        const want = bankParams(st, sym) as unknown as Record<string, unknown>;
-        const keys = Object.keys({ ...st.base, ...(sym === "XAUUSD" ? (st.gold ?? st.other ?? {}) : (st.other ?? {})) });
-        return keys.length > 0 && keys.every((k) => same((mine as unknown as Record<string, unknown>)[k], want[k]));
-      });
+      const hit = g.symbols.filter((sym) => bankMatchesPair(st, sym, g.pairs[sym]));
       if (hit.length) (activeOn[st.id] ??= []).push({ slot: g.slot, symbols: hit });
     }
   }

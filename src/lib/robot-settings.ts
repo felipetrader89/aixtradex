@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSetting } from "@/lib/config";
 import { recordConfigHistory } from "@/lib/intelligence";
+import { slotBankMatch } from "@/lib/strategy-bank";
 import type { RobotSettings } from "@/lib/db/schema";
 import {
   ADX_LEVELS,
@@ -463,6 +464,23 @@ const tfMask = (list: number[]) => TIMEFRAMES.reduce((m, t, i) => (list.includes
 // p.XAUUSD=r:2,g:0,...;p.EURUSD=...;ver=3f9a1c2b7d10
 // risk/rec/lv = do 1º par (o robô v6.7 só entende esses); v6.8+ usa os "p.PAR". ver = muda sempre que algo muda.
 // v6.9: manda os ajustes de TODOS os pares (os desligados também) - o backtest usa os do par testado.
+// "sn1=Impulso a favor da tendência^Trend impulse^Impulso a favor de la tendencia" - a estratégia pronta reconhecida no lugar,
+// senão o nome dado pelo cliente (2 e 3). Sem os separadores da configuração.
+function slotNames(c: ConfigValues) {
+  const clean = (t: string) => t.replace(/[;|=,~^\s]+/g, " ").trim().slice(0, 40);
+  const groups: [string, string[], Record<string, PairParams>, string][] = [
+    ["1", c.symbols, c.pairs, ""],
+    ...SLOT_KEYS.map((k) => [k, c.slots?.[k]?.symbols ?? [], c.slots?.[k]?.pairs ?? {}, c.slots?.[k]?.name ?? ""] as [string, string[], Record<string, PairParams>, string]),
+  ];
+  return groups.flatMap(([k, symbols, pairs, custom]) => {
+    if (!symbols.length) return [];
+    const st = slotBankMatch(symbols, pairs);
+    if (st) return [`sn${k}=${clean(st.name.pt)}^${clean(st.name.en)}^${clean(st.name.es)}`];
+    const own = clean(custom);
+    return own && !/^Estrat[ée]gia \d$/i.test(own) ? [`sn${k}=${own}`] : [];
+  });
+}
+
 export function configPayload(c: ConfigValues, bias: Record<string, number> = {}) {
   const first = c.pairs[c.symbols[0]] ?? DEFAULT_PAIR;
   const body = [
@@ -485,6 +503,8 @@ export function configPayload(c: ConfigValues, bias: Record<string, number> = {}
     ...[...new Set([...ROBOT_SYMBOLS, ...c.symbols])].map((s) => `p.${s}=${pairPayload(c.pairs[s] ?? DEFAULT_PAIR, bias[s] ?? 0)}`),
     // v7.9.6: pares das estratégias 2 e 3 ("XAUUSD~2"); robô antigo não acha esse nome na corretora e ignora
     ...SLOT_KEYS.flatMap((k) => (c.slots?.[k]?.symbols ?? []).map((s) => `p.${s}~${k}=${pairPayload(c.slots![k]!.pairs[s] ?? DEFAULT_PAIR, bias[s] ?? 0)}`)),
+    // v7.9.10: nome de cada estratégia pro painel do robô (pt^en^es); robô antigo ignora a chave
+    ...slotNames(c),
   ].join(";");
   return `${body};ver=${createHash("sha256").update(body).digest("hex").slice(0, 12)}`;
 }

@@ -469,6 +469,19 @@ export function bankParams(s: BankStrategy, symbol: string): PairParams {
   return { ...DEFAULT_PAIR, zoneTfs: [...DEFAULT_PAIR.zoneTfs], zoneLines: [...DEFAULT_PAIR.zoneLines], circuitLosses: 3, circuitMinutes: 120, ...s.base, ...exits };
 }
 
+// 2026-12-03: o par roda a estratégia pronta quando os ajustes dele são os dela (o tamanho da posição e a meta/limite do par
+// não entram na comparação). Usado no Ai X Estratégias ("ativa agora") e no nome da estratégia que vai pro painel do robô.
+export function bankMatchesPair(s: BankStrategy, symbol: string, mine: PairParams | undefined) {
+  if (!mine) return false;
+  const want = bankParams(s, symbol) as unknown as Record<string, unknown>;
+  const keys = Object.keys({ ...s.base, ...(symbol === "XAUUSD" ? (s.gold ?? s.other ?? {}) : (s.other ?? {})) });
+  const m = mine as unknown as Record<string, unknown>;
+  return keys.length > 0 && keys.every((k) => JSON.stringify(m[k]) === JSON.stringify(want[k]));
+}
+export function slotBankMatch(symbols: string[], pairs: Record<string, PairParams>) {
+  return STRATEGY_BANK.find((s) => symbols.some((sym) => bankMatchesPair(s, sym, pairs[sym]))) ?? null;
+}
+
 export const bankText = (l: L, locale: string) => (locale === "en" || locale === "es" || locale === "pt" ? l[locale] : l.en);
 // Meta do dia de cada par pela filosofia da Ai X (0,5% a 1% por par, poucas operações mais certeiras).
 export const BANK_PAIR_GOAL = 1;
