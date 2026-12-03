@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { deleteVersionAction, setCurrentVersionAction } from "@/app/actions/admin";
@@ -9,28 +9,101 @@ import { AdminTop } from "@/components/admin/AdminTop";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 
+export const dynamic = "force-dynamic";
+const CONNECTOR = "pulse-connector";
+
 export default async function AdminFiles({ searchParams }: Props) {
   const { msg } = await searchParams;
   const sunset = await getRobotSunset();
-  const versions = await db()
-    .select({
-      id: schema.productVersions.id,
-      version: schema.productVersions.version,
-      notes: schema.productVersions.notes,
-      fileName: schema.productVersions.fileName,
-      size: schema.productVersions.size,
-      isCurrent: schema.productVersions.isCurrent,
-      createdAt: schema.productVersions.createdAt,
-    })
-    .from(schema.productVersions)
-    .where(eq(schema.productVersions.product, PRODUCT.slug))
-    .orderBy(desc(schema.productVersions.createdAt));
-  const files = versions.length
+  // 2026-12-03: robô E Ai X Connector (antes o Connector não aparecia em lugar nenhum do admin), com downloads e contas rodando
+  const [allVersions, dls, robotsRunning, connRunning] = await Promise.all([
+    db()
+      .select({
+        id: schema.productVersions.id,
+        product: schema.productVersions.product,
+        version: schema.productVersions.version,
+        notes: schema.productVersions.notes,
+        fileName: schema.productVersions.fileName,
+        size: schema.productVersions.size,
+        isCurrent: schema.productVersions.isCurrent,
+        createdAt: schema.productVersions.createdAt,
+      })
+      .from(schema.productVersions)
+      .where(inArray(schema.productVersions.product, [PRODUCT.slug, CONNECTOR]))
+      .orderBy(desc(schema.productVersions.createdAt)),
+    db().execute<{ version_id: number; n: number }>(sql`select version_id, count(distinct user_id)::int n from robot_downloads group by 1`),
+    db().execute<{ v: string | null }>(sql`select ea_version v from account_stats where product = ${PRODUCT.slug} and reported_at > now() - interval '7 days'`),
+    db().execute<{ v: string | null }>(sql`select conn_version v from signal_settings where last_seen_at > now() - interval '7 days'`),
+  ]);
+  const dlOf = new Map(dls.map((d) => [d.version_id, d.n]));
+  const runningOf = (product: string, version: string) => {
+    const want = version.replace(/^v/i, "").trim();
+    if (product === CONNECTOR) return connRunning.filter((r) => (r.v ?? "").replace(/^Connector/i, "").trim() === want).length;
+    // robô: "PULSE RS v7.9.10 " -> 7.9.10
+    return robotsRunning.filter((r) => (/v(\d+(?:\.\d+)+)/i.exec(r.v ?? "")?.[1] ?? "") === want.replace(/\s.*$/, "")).length;
+  };
+  const versions = allVersions.filter((v) => v.product === PRODUCT.slug);
+  const connVersions = allVersions.filter((v) => v.product === CONNECTOR);
+  const files = allVersions.length
     ? await db()
         .select({ versionId: schema.productFiles.versionId, lang: schema.productFiles.lang, size: schema.productFiles.size })
         .from(schema.productFiles)
-        .where(inArray(schema.productFiles.versionId, versions.map((v) => v.id)))
+        .where(inArray(schema.productFiles.versionId, allVersions.map((v) => v.id)))
     : [];
+  const versionList = (list: typeof allVersions, product: string) => (
+    <ul className="flex flex-col gap-3">
+      {list.map((v) => {
+        const running = runningOf(product, v.version);
+        return (
+          <li key={v.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl bg-brand-surface-2 p-4">
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-brand-ink">
+                {v.version} {v.isCurrent && <Badge tone="ok">Atual</Badge>}
+                <span className="text-xs font-normal text-brand-ink-dim">
+                  {dlOf.get(v.id) ?? 0} cliente(s) baixaram · rodando em {running} conta(s) (7 dias)
+                </span>
+              </p>
+              <p className="text-xs text-brand-ink-dim">
+                {v.fileName} · {(v.size / 1024).toFixed(0)} KB · {langsOf(v.id)} · {fmtDate(v.createdAt)}
+              </p>
+              {v.notes && <p className="mt-1 whitespace-pre-line text-xs text-brand-ink-dim">{v.notes}</p>}
+            </div>
+            <div className="flex flex-wrap items-start gap-2">
+              <a href={`/api/download/${v.id}`} className={adminBtnGhost}>
+                Baixar
+              </a>
+              {!v.isCurrent && (
+                <form action={setCurrentVersionAction}>
+                  <input type="hidden" name="versionId" value={v.id} />
+                  <input type="hidden" name="back" value="/admin/files" />
+                  <button type="submit" className={adminBtnGhost}>
+                    Marcar como atual
+                  </button>
+                </form>
+              )}
+              {/* 2026-12-03: apagar pede confirmação (antes era um toque só, até na versão atual) */}
+              <details className="relative">
+                <summary className={`${adminBtnDanger} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>Apagar</summary>
+                <div className="absolute right-0 z-20 mt-2 w-64 rounded-xl border border-red-500/40 bg-brand-surface p-3 text-xs text-brand-ink shadow-2xl">
+                  <p>
+                    Apagar a {v.version}? {v.isCurrent ? "É a versão ATUAL: os clientes ficam sem arquivo pra baixar até você marcar outra." : "Some dos Downloads dos clientes."}
+                    {running > 0 ? ` Ainda roda em ${running} conta(s).` : ""}
+                  </p>
+                  <form action={deleteVersionAction} className="mt-2">
+                    <input type="hidden" name="versionId" value={v.id} />
+                    <input type="hidden" name="back" value="/admin/files" />
+                    <button type="submit" className={adminBtnDanger}>
+                      Sim, apagar
+                    </button>
+                  </form>
+                </div>
+              </details>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
   const langsOf = (id: number) =>
     files
       .filter((f) => f.versionId === id)
@@ -84,44 +157,18 @@ export default async function AdminFiles({ searchParams }: Props) {
         </p>
       </Panel>
 
-      <Panel title={`Versões (${versions.length})`}>
+      <Panel title={`Robô ${PRODUCT.name} · versões (${versions.length})`} className="mb-6">
         {versions.length === 0 && <p className="text-sm text-brand-ink-dim">Nenhum arquivo enviado ainda.</p>}
-        <ul className="flex flex-col gap-3">
-          {versions.map((v) => (
-            <li key={v.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl bg-brand-surface-2 p-4">
-              <div className="min-w-0">
-                <p className="flex items-center gap-2 text-sm font-semibold text-brand-ink">
-                  {v.version} {v.isCurrent && <Badge tone="ok">Atual</Badge>}
-                </p>
-                <p className="text-xs text-brand-ink-dim">
-                  {v.fileName} · {(v.size / 1024).toFixed(0)} KB · {langsOf(v.id)} · {fmtDate(v.createdAt)}
-                </p>
-                {v.notes && <p className="mt-1 whitespace-pre-line text-xs text-brand-ink-dim">{v.notes}</p>}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <a href={`/api/download/${v.id}`} className={adminBtnGhost}>
-                  Baixar
-                </a>
-                {!v.isCurrent && (
-                  <form action={setCurrentVersionAction}>
-                    <input type="hidden" name="versionId" value={v.id} />
-                    <input type="hidden" name="back" value="/admin/files" />
-                    <button type="submit" className={adminBtnGhost}>
-                      Marcar como atual
-                    </button>
-                  </form>
-                )}
-                <form action={deleteVersionAction}>
-                  <input type="hidden" name="versionId" value={v.id} />
-                  <input type="hidden" name="back" value="/admin/files" />
-                  <button type="submit" className={adminBtnDanger}>
-                    Apagar
-                  </button>
-                </form>
-              </div>
-            </li>
-          ))}
-        </ul>
+        {versionList(versions, PRODUCT.slug)}
+      </Panel>
+
+      <Panel title={`Ai X Connector (Ai X Signals) · versões (${connVersions.length})`}>
+        <p className="mb-3 text-xs text-brand-ink-dim">
+          O Connector é publicado direto pelo sistema quando sai versão nova (o cliente baixa em Downloads). Aqui você vê quem baixou, em quantas contas cada
+          versão roda, e pode marcar outra como atual ou apagar.
+        </p>
+        {connVersions.length === 0 && <p className="text-sm text-brand-ink-dim">Nenhuma versão publicada.</p>}
+        {versionList(connVersions, CONNECTOR)}
       </Panel>
     </div>
   );

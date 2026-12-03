@@ -7,8 +7,10 @@ import { connLabel, connOlder, currentConnector, currentRobotVersion, getConnect
 import { setConnectorSunsetAction, setRobotSunsetAction } from "@/app/actions/robot-sunset";
 import { Badge, Flash, Panel, adminBtn, adminInput, fmtDateTime } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
+import { cookies } from "next/headers";
+import { SCOPE_COOKIE, parseScope } from "@/lib/admin-kpis";
 
-type Props = { searchParams: Promise<{ msg?: string }> };
+type Props = { searchParams: Promise<{ msg?: string; s?: string }> };
 export const dynamic = "force-dynamic";
 
 const RECENT_MS = 7 * 86_400_000;
@@ -19,17 +21,25 @@ const TONE: Record<Status, "ok" | "warn" | "bad" | "muted"> = { ok: "ok", instal
 // ATUALIZAÇÃO DO ROBÔ (2026-12-02): quem já baixou e está rodando a versão atual, quem baixou e não instalou, quem segue
 // na antiga; e o prazo das versões antigas (aviso no painel do cliente + trava na licença depois do prazo).
 export default async function AdminRobotUpdates({ searchParams }: Props) {
-  const { msg } = await searchParams;
-  const [current, sunset] = await Promise.all([currentRobotVersion(), getRobotSunset()]);
+  const { msg, s: only } = await searchParams;
+  const [current, sunset, jar] = await Promise.all([currentRobotVersion(), getRobotSunset(), cookies()]);
+  // 2026-12-03: filtro Contas reais / demo / tudo do topo (o mesmo do admin inteiro)
+  const scope = parseScope(jar.get(SCOPE_COOKIE)?.value);
+  const inScope = (server: string | null | undefined) => {
+    const demo = /demo|trial|contest/i.test(server ?? "");
+    return scope === "all" || (scope === "demo" ? demo : !demo);
+  };
   // 2026-12-03: Ai X Signals (Connector) - mesmo prazo e trava
   const [conn, connSunset, connRows] = await Promise.all([
     currentConnector(),
     getConnectorSunset(),
     db()
-      .select({ login: schema.signalSettings.login, v: schema.signalSettings.connVersion, seen: schema.signalSettings.lastSeenAt, active: schema.signalSettings.active, email: schema.users.email })
+      .select({ login: schema.signalSettings.login, v: schema.signalSettings.connVersion, seen: schema.signalSettings.lastSeenAt, active: schema.signalSettings.active, email: schema.users.email, server: schema.accountStats.server })
       .from(schema.signalSettings)
-      .innerJoin(schema.users, eq(schema.users.id, schema.signalSettings.userId)),
+      .innerJoin(schema.users, eq(schema.users.id, schema.signalSettings.userId))
+      .leftJoin(schema.accountStats, and(eq(schema.accountStats.product, PRODUCT.slug), eq(schema.accountStats.login, schema.signalSettings.login))),
   ]);
+  const connShown = connRows.filter((r) => inScope(r.server));
   const rows = await db()
     .select({
       login: schema.licenseAccounts.login,
@@ -39,10 +49,12 @@ export default async function AdminRobotUpdates({ searchParams }: Props) {
       userId: schema.users.id,
       name: schema.users.name,
       email: schema.users.email,
+      server: schema.accountStats.server,
     })
     .from(schema.licenseAccounts)
     .innerJoin(schema.licenses, eq(schema.licenses.id, schema.licenseAccounts.licenseId))
     .innerJoin(schema.users, eq(schema.users.id, schema.licenses.userId))
+    .leftJoin(schema.accountStats, and(eq(schema.accountStats.product, PRODUCT.slug), eq(schema.accountStats.login, schema.licenseAccounts.login)))
     .where(eq(schema.licenseAccounts.product, PRODUCT.slug));
   const userIds = [...new Set(rows.map((r) => r.userId))];
   const downloads =
@@ -56,7 +68,8 @@ export default async function AdminRobotUpdates({ searchParams }: Props) {
   for (const d of downloads) if (d.userId && (!dlAt.has(d.userId) || d.at > dlAt.get(d.userId)!)) dlAt.set(d.userId, d.at);
   const nowMs = new Date().getTime();
 
-  const list = rows
+  const all = rows
+    .filter((r) => inScope(r.server))
     .map((r) => {
       const seen = Boolean(r.lastCheck && nowMs - r.lastCheck.getTime() < RECENT_MS && r.lastVersion);
       const outdated = isOutdated(r.lastVersion, current?.version);
@@ -65,24 +78,31 @@ export default async function AdminRobotUpdates({ searchParams }: Props) {
       return { ...r, seen, downloaded, status, state: licenseState(r.license) };
     })
     .sort((a, b) => ["old", "install", "silent", "ok"].indexOf(a.status) - ["old", "install", "silent", "ok"].indexOf(b.status));
-  const count = (s: Status) => list.filter((x) => x.status === s && x.state === "active").length;
+  const count = (s: Status) => all.filter((x) => x.status === s && x.state === "active").length;
+  const filterS = (["ok", "install", "old", "silent"] as string[]).includes(only ?? "") ? (only as Status) : null;
+  const list = filterS ? all.filter((x) => x.status === filterS) : all;
   const deadline = sunset ? new Date(sunset.deadline) : null;
   const daysLeft = deadline ? Math.ceil((deadline.getTime() - nowMs) / 86_400_000) : null;
 
   return (
     <div className="flex flex-col gap-5">
-      <AdminTop icon="update" eyebrow="Robô e contas"
+      <AdminTop icon="update" eyebrow="Robô e contas" scope
         title="Atualização do robô"
         description={`Versão atual que o cliente baixa: ${current?.version ?? "nenhuma"}. Aqui você vê, conta por conta, quem já está rodando a versão atual, quem baixou e não instalou e quem segue na antiga.`}
       />
       <Flash msg={msg} />
       <div className="grid gap-3 sm:grid-cols-4">
         {(["ok", "install", "old", "silent"] as Status[]).map((s) => (
-          <div key={s} className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
+          <Link
+            key={s}
+            href={filterS === s ? "/admin/robot-updates" : `/admin/robot-updates?s=${s}`}
+            scroll={false}
+            className={`rounded-xl border p-3 transition-colors ${filterS === s ? "border-brand-accent bg-brand-accent/10" : "border-brand-hairline bg-brand-bg/40 hover:border-brand-accent/50"}`}
+          >
             <p className="text-[11px] uppercase tracking-wide text-brand-accent">{LABEL[s]}</p>
             <p className="font-display text-2xl font-bold text-brand-ink">{count(s)}</p>
-            <p className="text-[11px] text-brand-ink-dim">contas com licença ativa</p>
-          </div>
+            <p className="text-[11px] text-brand-ink-dim">{filterS === s ? "filtrando a tabela · toque pra tirar" : "contas com licença ativa · toque pra filtrar"}</p>
+          </Link>
         ))}
       </div>
 
@@ -159,7 +179,7 @@ export default async function AdminRobotUpdates({ searchParams }: Props) {
           </button>
         </form>
         <ul className="mt-3 grid gap-1 text-sm">
-          {connRows.map((r) => (
+          {connShown.map((r) => (
             <li key={r.login} className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs">{r.login}</span>
               <span className="text-xs text-brand-ink-dim">{r.email}</span>
@@ -171,7 +191,7 @@ export default async function AdminRobotUpdates({ searchParams }: Props) {
         </ul>
       </Panel>
 
-      <Panel title={`Contas (${list.length})`}>
+      <Panel title={`Contas (${list.length}${filterS ? ` · ${LABEL[filterS]}` : ""})`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="sticky top-0 z-10 bg-brand-surface text-xs text-brand-ink-dim">

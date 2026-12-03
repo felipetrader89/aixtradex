@@ -26,16 +26,23 @@ export function OrdersTable({ rows, back }: { rows: { order: Order; user: User }
                   <span className="text-xs text-brand-ink-dim">{fmtDateTime(order.createdAt)}</span>
                 </p>
                 <p className="mt-1 text-sm text-brand-ink">
-                  {user.name ?? "-"} · {user.country ?? "-"} ·{" "}
-                  <a href={`/admin/licenses?q=${encodeURIComponent(user.email)}`} className="text-brand-accent hover:underline">
+                  <a href={`/admin/customers/${user.id}`} className="font-semibold hover:text-brand-accent">
+                    {user.name ?? "-"}
+                  </a>{" "}
+                  · {user.country ?? "-"} ·{" "}
+                  <a href={`/admin/customers/${user.id}`} className="text-brand-accent hover:underline">
                     {user.email}
                   </a>
                 </p>
                 <p className="mt-1 text-xs text-brand-ink-dim">
-                  {order.plan === "monthly" ? "Mensal" : "Vitalícia"}
+                  {/* 2026-12-03: o passe de teste aparecia como "Vitalícia" */}
+                  {order.plan === "monthly" ? "Mensal" : order.plan === "trial" ? `Passe de teste${order.passDays ? ` (${order.passDays} dia${order.passDays > 1 ? "s" : ""})` : ""}` : "Vitalícia"}
                   {order.licenseId && order.mt4Logins.length === 0 ? " (renovação)" : ""} ·{" "}
                   <strong className="text-brand-ink">{usd(order.amountUsd)}</strong>
                   {order.payAmount ? ` (exato: ${Number(order.payAmount).toFixed(2)} USDT/USDC)` : ""}
+                  {Number(order.creditUsd) > 0 ? ` · crédito de passe ${usd(order.creditUsd)}` : ""}
+                  {order.promo === "founder" ? " · oferta de lançamento" : order.promo === "founder-renew" ? " · renovação a preço de oferta" : ""}
+                  {order.coupon ? ` · cupom ${order.coupon}` : ""}
                   {broker ? ` · desconto IB ${broker}` : ""}
                   {order.mt4Logins.length ? ` · MT4: ${order.mt4Logins.join(", ")}` : ""}
                 </p>

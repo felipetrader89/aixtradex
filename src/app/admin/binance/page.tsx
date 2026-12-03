@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getBinanceCreds, getBinanceSettings } from "@/lib/config";
 import { getBinanceState } from "@/lib/payments";
@@ -45,6 +45,28 @@ export default async function AdminBinance({ searchParams }: Props) {
         .from(schema.orders)
         .where(inArray(schema.orders.id, orderIds))
     : [];
+  // 2026-12-03: contagem em cada filtro, totais de 30 dias e pedido pendente com valor parecido (sugestão pra vincular)
+  const [counts, [tot], pendingOrders] = await Promise.all([
+    db().execute<{ status: string; n: number }>(sql`select status, count(*)::int n from crypto_deposits group by 1`),
+    db().execute<{ n: number; usd: number; unmatched: number }>(sql`
+      select count(*)::int n, coalesce(sum(amount) filter (where status = 'matched' and coin in ('USDT', 'USDC')), 0)::float8 usd,
+             count(*) filter (where status = 'unmatched')::int unmatched
+      from crypto_deposits where received_at > now() - interval '30 days'`),
+    db()
+      .select({ code: schema.orders.code, payAmount: schema.orders.payAmount, amountUsd: schema.orders.amountUsd, plan: schema.orders.plan, email: schema.users.email })
+      .from(schema.orders)
+      .innerJoin(schema.users, eq(schema.users.id, schema.orders.userId))
+      .where(eq(schema.orders.status, "pending")),
+  ]);
+  const countOf = (s: string) => (s === "all" ? counts.reduce((t, c) => t + c.n, 0) : (counts.find((c) => c.status === s)?.n ?? 0));
+  const suggest = (amount: number, coin: string) =>
+    ["USDT", "USDC"].includes(coin.toUpperCase())
+      ? pendingOrders
+          .map((o) => ({ ...o, target: Number(o.payAmount ?? o.amountUsd) }))
+          .filter((o) => Math.abs(o.target - amount) <= Math.max(2, o.target * 0.03))
+          .sort((a, b) => Math.abs(a.target - amount) - Math.abs(b.target - amount))
+          .slice(0, 3)
+      : [];
   const back = `/admin/binance?filter=${filter}`;
   const lastRun = state ? new Date(state.lastRunAt) : null;
   const now = new Date();
@@ -88,6 +110,19 @@ export default async function AdminBinance({ searchParams }: Props) {
         </p>
       </Panel>
 
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          { label: "Recebimentos · 30 dias", value: String(tot?.n ?? 0) },
+          { label: "Confirmado (USDT/USDC) · 30 dias", value: `$${(tot?.usd ?? 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}` },
+          { label: "Sem pedido · 30 dias", value: String(tot?.unmatched ?? 0), tone: tot?.unmatched ? "text-amber-200" : undefined },
+        ].map((c) => (
+          <div key={c.label} className="panel-card rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{c.label}</p>
+            <p className={`mt-1.5 font-display text-2xl font-extrabold tabular-nums ${c.tone ?? "text-chrome"}`}>{c.value}</p>
+          </div>
+        ))}
+      </div>
+
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <a
@@ -99,7 +134,7 @@ export default async function AdminBinance({ searchParams }: Props) {
                 : "border border-brand-hairline text-brand-ink-dim hover:text-brand-accent"
             }`}
           >
-            {f.label}
+            {f.label} <span className="ml-1 opacity-70">{countOf(f.value)}</span>
           </a>
         ))}
       </div>
@@ -154,6 +189,21 @@ export default async function AdminBinance({ searchParams }: Props) {
                     </div>
                   )}
                 </div>
+                {d.status === "unmatched" &&
+                  suggest(Number(d.amount), d.coin).map((o) => (
+                    <form key={o.code} action={approveDepositAction} className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-brand-accent/30 bg-brand-accent/5 p-3 text-xs">
+                      <input type="hidden" name="depositId" value={d.id} />
+                      <input type="hidden" name="back" value={back} />
+                      <input type="hidden" name="orderCode" value={o.code} />
+                      <span className="text-brand-ink">
+                        Pedido parecido: <strong className="font-mono">{o.code}</strong> · {o.plan === "lifetime" ? "Vitalícia" : o.plan === "trial" ? "Passe" : "Mensal"} · esperado{" "}
+                        <strong className="font-mono">{o.target.toFixed(2)}</strong> · {o.email}
+                      </span>
+                      <button type="submit" className={adminBtn}>
+                        Pagar este pedido
+                      </button>
+                    </form>
+                  ))}
                 {d.status === "unmatched" && (
                   <details className="mt-3 rounded-lg border border-brand-hairline bg-brand-bg/40 p-3">
                     <summary className="cursor-pointer text-xs font-semibold text-brand-accent">Cliente pagou sem pedido? Criar pedido e aprovar</summary>
