@@ -106,13 +106,18 @@ export default async function AdminVisitors() {
   const funnelTop = Math.max(1, ins.funnel[0].v);
   const devTotal = Math.max(1, ins.devices.reduce((s, x) => s + x.v, 0));
   const langTotal = Math.max(1, ins.langs.reduce((s, x) => s + x.v, 0));
-  const LANG: Record<string, string> = { pt: "🇧🇷 Português", en: "🇺🇸 Inglês", es: "🇪🇸 Espanhol", outro: "Sem idioma no endereço" };
+  const LANG: Record<string, { label: string; flag: string | null }> = {
+    pt: { label: "Português", flag: "BR" },
+    en: { label: "Inglês", flag: "US" },
+    es: { label: "Espanhol", flag: "ES" },
+    outro: { label: "Sem idioma no endereço", flag: null },
+  };
 
   const cards = [
     { label: "Online agora", value: String(live.length), sub: byCountryNow.length ? `${byCountryNow.length} país(es)` : "ninguém no momento", live: true },
     { label: `Visitantes · ${pName}`, value: String(ins.visitors), sub: `${ins.fresh} novo(s) · ${ins.returning} voltaram` },
     { label: `Páginas vistas · ${pName}`, value: String(ins.views), sub: `${ins.avgPages.toFixed(1)} por visitante` },
-    { label: "Tempo médio no site", value: ins.avgMin >= 1 ? `${ins.avgMin.toFixed(1)} min` : "-", sub: "de quem viu 2+ páginas" },
+    { label: "Tempo médio por visita", value: ins.avgMin > 0 ? (ins.avgMin >= 1 ? `${ins.avgMin.toFixed(1)} min` : `${Math.round(ins.avgMin * 60)} s`) : "-", sub: "visitas com 2+ páginas" },
     { label: `Países · ${pName}`, value: String(ins.countryCount), sub: "pelo IP, sem guardar o IP" },
     { label: `Vendas · ${pName}`, value: String(ins.funnel[4].v), sub: `$${ins.revenue.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} recebidos` },
   ];
@@ -246,7 +251,10 @@ export default async function AdminVisitors() {
               {ins.langs.map((x) => (
                 <li key={x.lang}>
                   <div className="flex justify-between gap-2 text-xs">
-                    <span className="text-brand-ink">{LANG[x.lang] ?? x.lang}</span>
+                    <span className="flex items-center gap-2 text-brand-ink">
+                      {LANG[x.lang]?.flag && <Flag c={LANG[x.lang]!.flag} />}
+                      {LANG[x.lang]?.label ?? x.lang}
+                    </span>
                     <span className="font-mono text-brand-ink-dim">
                       {x.v} · {Math.round((x.v / langTotal) * 100)}%
                     </span>

@@ -24,8 +24,15 @@ export async function visitsInsights(period: VisitsPeriod) {
              (select count(*) from site_pageviews where created_at > ${since})::int views,
              (select count(distinct country) from site_pageviews where created_at > ${since} and country is not null)::int countries,
              coalesce((select avg(c)::float8 from (select count(*) c from site_pageviews where created_at > ${since} group by visitor_id) x), 0) avg_pages,
+             -- tempo médio por VISITA (30 min sem abrir página = visita nova), só das visitas com 2+ páginas
              coalesce((select avg(extract(epoch from (mx - mn)) / 60)::float8 from (
-               select visitor_id, min(created_at) mn, max(created_at) mx from site_pageviews where created_at > ${since} group by visitor_id having count(*) > 1) y), 0) avg_min`),
+               select visitor_id, sid, min(created_at) mn, max(created_at) mx from (
+                 select visitor_id, created_at, sum(nb) over (partition by visitor_id order by created_at) sid from (
+                   select visitor_id, created_at,
+                          case when lag(created_at) over (partition by visitor_id order by created_at) is null
+                                 or created_at - lag(created_at) over (partition by visitor_id order by created_at) > interval '30 minutes' then 1 else 0 end nb
+                   from site_pageviews where created_at > ${since}) a) b
+               group by visitor_id, sid having count(*) > 1) y), 0) avg_min`),
     q<{ device: string | null; v: number }>(sql`
       select s.device, count(*)::int v from site_visitors s
       where s.id in (select distinct visitor_id from site_pageviews where created_at > ${since}) group by 1 order by 2 desc`),
