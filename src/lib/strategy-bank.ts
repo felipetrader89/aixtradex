@@ -43,9 +43,9 @@ export const STRATEGY_BANK: BankStrategy[] = [
     id: "impulse-trend",
     name: { pt: "Impulso a favor da tendência", en: "Trend impulse", es: "Impulso a favor de la tendencia" },
     how: {
-      pt: "Só opera a favor da tendência forte (ADX do M15 acima de 25 e subindo) e entra quando o RSI do M5 mostra o empurrão de força. Volatilidade acima da média obrigatória e só na sessão de Nova York (9h-15h de Brasília). Sai pelo stop móvel: garante o custo e um pouco mais e vai seguindo o preço.",
-      en: "Trades only with a strong trend (M15 ADX above 25 and rising) and enters when the M5 RSI shows the push of strength. Above-average volatility required and only in the New York session (12-18 UTC). Exits with the trailing stop: covers the cost plus a little and follows the price.",
-      es: "Opera solo a favor de la tendencia fuerte (ADX de M15 sobre 25 y subiendo) y entra cuando el RSI de M5 muestra el empujón de fuerza. Volatilidad sobre la media obligatoria y solo en la sesión de Nueva York (12-18 UTC). Sale con el stop móvil: cubre el costo y un poco más y va siguiendo el precio.",
+      pt: "Só opera a favor da tendência forte (médias 50/200 e ADX do M15 acima de 25 e subindo) e entra quando uma vela forte do M5 (corpo de pelo menos 1 ATR, fechando na ponta) rompe as últimas 6 velas. Volatilidade acima da média obrigatória e só na sessão de Nova York (9h-15h de Brasília). Sai pelo stop móvel: garante o custo e um pouco mais e vai seguindo o preço.",
+      en: "Trades only with a strong trend (M15 50/200 averages and ADX above 25 and rising) and enters when a strong M5 candle (body of at least 1 ATR, closing at the extreme) breaks the last 6 candles. Above-average volatility required and only in the New York session (12-18 UTC). Exits with the trailing stop: covers the cost plus a little and follows the price.",
+      es: "Opera solo a favor de la tendencia fuerte (medias 50/200 y ADX de M15 sobre 25 y subiendo) y entra cuando una vela fuerte de M5 (cuerpo de al menos 1 ATR, cerrando en el extremo) rompe las últimas 6 velas. Volatilidad sobre la media obligatoria y solo en la sesión de Nueva York (12-18 UTC). Sale con el stop móvil: cubre el costo y un poco más y va siguiendo el precio.",
     },
     weak: {
       pt: "Ponto fraco: entrar no fim do movimento. Tratado com: tendência maior obrigatória, força acima da média e stop móvel curto, sem zero a zero.",
