@@ -14,6 +14,9 @@ import { DayBars } from "@/components/admin/DayBars";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { aiBudget, spentToday } from "@/lib/ai-usage";
 import { engineHeartbeat, periodStarts, signalReport } from "@/lib/signals";
+import { cookies } from "next/headers";
+import { CookieChoice } from "@/components/admin/CookieChoice";
+import { REV_COOKIE, RES_COOKIE, SCOPE_COOKIE, adminKpis, parseChartPeriod, parseScope } from "@/lib/admin-kpis";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 export const dynamic = "force-dynamic";
@@ -77,7 +80,7 @@ export default async function AdminHome({ searchParams }: Props) {
   const [aiB, aiToday] = await Promise.all([aiBudget(), spentToday(true)]);
   // 2026-12-03 (Alesson: "falta trabalhar os sinais no admin"): placar do dia, motor e Connector das contas
   const dayUtc = periodStarts().day;
-  const [sigDay, hb, [connNow], [connDay]] = await Promise.all([
+  const [, hb, [connNow], [connDay]] = await Promise.all([
     signalReport(dayUtc),
     engineHeartbeat(),
     db().select({ n: sql<number>`count(*)::int` }).from(schema.signalSettings).where(gt(schema.signalSettings.lastSeenAt, new Date(now.getTime() - 2 * 60_000))),
@@ -87,6 +90,13 @@ export default async function AdminHome({ searchParams }: Props) {
       .where(gt(schema.connectorTrades.closeAt, dayUtc)),
   ]);
   const hbAge = hb ? now.getTime() - new Date(hb.at).getTime() : Infinity;
+  // 2026-12-03: filtro Contas reais / demo / tudo e os períodos dos gráficos - escolhas que ficam salvas
+  const jar = await cookies();
+  const scope = parseScope(jar.get(SCOPE_COOKIE)?.value);
+  const revP = parseChartPeriod(jar.get(REV_COOKIE)?.value);
+  const resP = parseChartPeriod(jar.get(RES_COOKIE)?.value);
+  const k = await adminKpis(scope, revP, resP);
+  const robotsShown = cc.robots.filter((r) => scope === "all" || (scope === "demo" ? r.demo : !r.demo));
   // 2026-12-01: quantos clientes já baixaram a versão atual do robô (o aviso no painel deles some depois de atualizar)
   const [dlCurrent] = await db()
     .select({ version: schema.productVersions.version, n: sql<number>`count(distinct ${schema.robotDownloads.userId})::int` })
@@ -123,60 +133,125 @@ export default async function AdminHome({ searchParams }: Props) {
     snapAge > 45 * 60_000 ? { text: "Nenhum robô mandou o resumo de mercado nos últimos 45 min (Cotações e Mesa Pro paradas).", href: "/admin/accounts" } : null,
   ].filter((a): a is { text: string; href: string } => Boolean(a));
 
-  const t = cc.trades.today;
-  const monthDelta = cc.revenue.prev > 0 ? ((cc.revenue.month - cc.revenue.prev) / cc.revenue.prev) * 100 : null;
-  const licTotal = cc.licenses.monthly + cc.licenses.lifetime + cc.licenses.trial;
-  const robotsOn = cc.robots.filter((r) => r.tradeAllowed).length;
-  const kpis = [
-    { label: "Recebido hoje", value: usd(cc.revenue.today), sub: `${cc.revenue.monthOrders} venda(s) no mês`, href: "/admin/orders?status=paid", accent: true },
+  const scopeName = scope === "real" ? "contas reais" : scope === "demo" ? "contas demo" : "todas as contas";
+  const pct = (w: number, n0: number) => (n0 ? `${Math.round((w / n0) * 100)}% no lucro` : "nenhuma ainda");
+  const pips = (v: number) => `${v > 0 ? "+" : ""}${Math.round(v)} pips`;
+  const robotsOn = robotsShown.filter((r) => r.tradeAllowed).length;
+  type Card = { label: string; value: string; sub: string; href: string; tone?: string; accent?: boolean };
+  const rows: { title: string; cards: Card[] }[] = [
     {
-      label: "Recebido no mês",
-      value: usd0(cc.revenue.month),
-      sub: monthDelta == null ? "sem base no mês passado" : `${monthDelta >= 0 ? "▲" : "▼"} ${Math.abs(monthDelta).toFixed(0)}% vs mesmo período do mês passado`,
-      subTone: monthDelta == null ? "" : monthDelta >= 0 ? "text-brand-accent" : "text-red-300",
-      href: "/admin/orders?status=paid",
-    },
-    { label: "Licenças ativas", value: String(licTotal), sub: `${cc.licenses.monthly} mensal · ${cc.licenses.lifetime} vitalícia · ${cc.licenses.trial} passe`, href: "/admin/licenses" },
-    { label: "Clientes", value: String(cc.users.total), sub: `+${cc.users.week} nos últimos 7 dias · ${cc.users.online} online agora`, href: "/admin/customers" },
-    { label: "Visitas no site agora", value: String(cc.system.visitorsOnline), sub: `${cc.system.visitorsToday} visitante(s) hoje · ver países e páginas`, href: "/admin/visitors", accent: cc.system.visitorsOnline > 0 },
-    { label: "Robôs ao vivo", value: `${cc.robots.length}`, sub: `${robotsOn} com AutoTrading ligado · ${cc.system.accountsTotal} contas cadastradas`, href: "/admin/accounts?filter=running" },
-    {
-      label: "Operações hoje (UTC)",
-      value: String(t.n),
-      sub: t.n ? `${Math.round((t.w / t.n) * 100)}% no lucro · fator ${t.pf == null ? "∞" : t.pf.toFixed(2)} · ${t.accounts} contas` : "nenhuma ainda",
-      href: "/admin/trades",
-    },
-    { label: "Resultado hoje (todas)", value: usd(t.net, true), valueTone: tone(t.net), sub: `contas reais: ${usd(t.realNet, true)} em ${t.realN} op.`, href: "/admin/trades" },
-    {
-      label: "Ai X Signals hoje (UTC)",
-      value: `${sigDay.net > 0 ? "+" : ""}${Math.round(sigDay.net)} pips`,
-      valueTone: tone(sigDay.net),
-      sub: `${sigDay.signals} sinais · ${sigDay.closed} encerrados · ${sigDay.closed ? Math.round((sigDay.wins / sigDay.closed) * 100) : 0}% no lucro`,
-      href: "/admin/signals",
+      title: "Vendas",
+      cards: [
+        { label: "Vendas ontem", value: usd(k.sales.y.v), sub: `${k.sales.y.n} venda(s)`, href: "/admin/orders?status=paid" },
+        { label: "Vendas hoje", value: usd(k.sales.d.v), sub: `${k.sales.d.n} venda(s)`, href: "/admin/orders?status=paid", accent: k.sales.d.n > 0 },
+        { label: "Vendas esta semana", value: usd(k.sales.w.v), sub: `${k.sales.w.n} venda(s)`, href: "/admin/orders?status=paid" },
+        { label: "Vendas este mês", value: usd(k.sales.m.v), sub: `${k.sales.m.n} venda(s)`, href: "/admin/orders?status=paid" },
+      ],
     },
     {
-      label: "Motor de sinais",
-      value: hbAge < 15 * 60_000 ? "ligado" : "parado",
-      valueTone: hbAge < 15 * 60_000 ? "text-brand-accent" : "text-red-300",
-      sub: hb ? `última batida ${ago(hb.at)} · lendo ${hb.read} ativos · v${hb.version}` : "nunca deu sinal de vida",
-      href: "/admin/signals",
+      title: "Pedidos",
+      cards: [
+        { label: "Pedidos", value: String(k.orders.total), sub: `${k.orders.today} hoje`, href: "/admin/orders" },
+        { label: "Pedidos pendentes", value: String(k.orders.pending), sub: "aguardando pagamento", href: "/admin/orders?status=pending", tone: k.orders.pending ? "text-amber-200" : undefined, accent: k.orders.pending > 0 },
+        { label: "Pedidos confirmados", value: String(k.orders.paid), sub: "pagos", href: "/admin/orders?status=paid", tone: "text-brand-accent" },
+        { label: "Pedidos cancelados", value: String(k.orders.cancelled), sub: "inclui os vencidos em 24 h", href: "/admin/orders?status=cancelled" },
+      ],
     },
     {
-      label: "Connector nas contas",
-      value: String(connNow.n),
-      sub: `conectadas agora · hoje ${connDay.n} op. · ${usd(connDay.net, true)} (${connDay.n ? Math.round((connDay.w / connDay.n) * 100) : 0}% no lucro)`,
-      href: "/admin/signals",
+      title: "Licenças",
+      cards: [
+        { label: "Licenças total", value: String(k.licenses.total), sub: "todas já criadas", href: "/admin/licenses" },
+        { label: "Licenças ativas", value: String(k.licenses.active), sub: `${k.licenses.monthly} mensal · ${k.licenses.lifetime} vitalícia · ${k.licenses.trial} passe`, href: "/admin/licenses", tone: "text-brand-accent" },
+        { label: "Licenças pendentes", value: String(k.licenses.pending), sub: "vencidas, esperando renovação", href: "/admin/licenses", tone: k.licenses.pending ? "text-amber-200" : undefined },
+        { label: "Licenças banidas", value: String(k.licenses.banned), sub: "bloqueadas", href: "/admin/licenses", tone: k.licenses.banned ? "text-red-300" : undefined },
+      ],
     },
     {
-      label: "Oferta de lançamento",
-      value: offer.active || offer.upcoming ? `${offer.seatsLeft}/${offer.seats}` : "encerrada",
-      sub:
-        offer.active || offer.upcoming
-          ? `vagas livres · cupom ${offer.couponLeft} usos · ${offer.active ? `no ar até ${new Date(offer.endsAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}` : "ainda não começou"}`
-          : "desligada ou fora do período · Configurações → Oferta",
-      href: "/admin/settings/founder",
+      title: "Clientes",
+      cards: [
+        { label: "Clientes total", value: String(k.clients.total), sub: `+${k.clients.week} nos últimos 7 dias`, href: "/admin/customers" },
+        { label: "Clientes ativos", value: String(k.clients.active), sub: "com licença valendo", href: "/admin/customers", tone: "text-brand-accent" },
+        { label: "Clientes pendentes", value: String(k.clients.pending), sub: "cadastrados sem licença ativa", href: "/admin/customers", tone: k.clients.pending ? "text-amber-200" : undefined },
+        { label: "Clientes banidos", value: String(k.clients.banned), sub: "só com licença bloqueada", href: "/admin/customers", tone: k.clients.banned ? "text-red-300" : undefined },
+      ],
+    },
+    {
+      title: "Visitas",
+      cards: [
+        { label: "Visitas total", value: String(k.visits.total), sub: "visitantes diferentes desde o início", href: "/admin/visitors" },
+        { label: "Visitas ontem", value: String(k.visits.y), sub: "visitantes", href: "/admin/visitors" },
+        { label: "Visitas hoje", value: String(k.visits.d), sub: "visitantes", href: "/admin/visitors" },
+        { label: "Visitas esta semana", value: String(k.visits.w), sub: "visitantes", href: "/admin/visitors" },
+      ],
+    },
+    {
+      title: "Agora",
+      cards: [
+        { label: "Visitas este mês", value: String(k.visits.m), sub: "visitantes", href: "/admin/visitors" },
+        { label: "Visitas online agora", value: String(k.visits.online), sub: "no site agora", href: "/admin/visitors", accent: k.visits.online > 0 },
+        { label: "Clientes online agora", value: String(k.clients.online), sub: "no painel agora", href: "/admin/customers", accent: k.clients.online > 0 },
+        { label: "Total online", value: String(k.visits.online + k.clients.online), sub: "site + painel", href: "/admin/visitors" },
+      ],
+    },
+    {
+      title: `Operações (${scopeName}, robô + sinais, dia UTC)`,
+      cards: [
+        { label: "Operações ontem", value: String(k.ops.y.n), sub: pct(k.ops.y.w, k.ops.y.n), href: "/admin/trades" },
+        { label: "Operações hoje", value: String(k.ops.d.n), sub: `${pct(k.ops.d.w, k.ops.d.n)} · ${k.ops.accountsToday} conta(s)`, href: "/admin/trades" },
+        { label: "Operações esta semana", value: String(k.ops.w.n), sub: pct(k.ops.w.w, k.ops.w.n), href: "/admin/trades" },
+        { label: "Operações este mês", value: String(k.ops.m.n), sub: pct(k.ops.m.w, k.ops.m.n), href: "/admin/trades" },
+      ],
+    },
+    {
+      title: `Resultados (${scopeName})`,
+      cards: [
+        { label: "Resultado ontem", value: usd(k.ops.y.v, true), tone: tone(k.ops.y.v), sub: `${k.ops.y.n} operações`, href: "/admin/trades" },
+        { label: "Resultado hoje", value: usd(k.ops.d.v, true), tone: tone(k.ops.d.v), sub: `${k.ops.d.n} operações`, href: "/admin/trades" },
+        { label: "Resultado esta semana", value: usd(k.ops.w.v, true), tone: tone(k.ops.w.v), sub: `${k.ops.w.n} operações`, href: "/admin/trades" },
+        { label: "Resultado este mês", value: usd(k.ops.m.v, true), tone: tone(k.ops.m.v), sub: `${k.ops.m.n} operações`, href: "/admin/trades" },
+      ],
+    },
+    {
+      title: "Ai X Signals (sala, sinais encerrados)",
+      cards: [
+        { label: "Ai X Signals ontem", value: pips(k.signals.y.v), tone: tone(k.signals.y.v), sub: `${k.signals.y.n} encerrados · ${pct(k.signals.y.w, k.signals.y.n)}`, href: "/admin/signals" },
+        { label: "Ai X Signals hoje", value: pips(k.signals.d.v), tone: tone(k.signals.d.v), sub: `${k.signals.d.n} encerrados · ${k.signals.running} em andamento`, href: "/admin/signals" },
+        { label: "Ai X Signals esta semana", value: pips(k.signals.w.v), tone: tone(k.signals.w.v), sub: `${k.signals.w.n} encerrados · ${pct(k.signals.w.w, k.signals.w.n)}`, href: "/admin/signals" },
+        { label: "Ai X Signals este mês", value: pips(k.signals.m.v), tone: tone(k.signals.m.v), sub: `${k.signals.m.n} encerrados · ${pct(k.signals.m.w, k.signals.m.n)}`, href: "/admin/signals" },
+      ],
+    },
+    {
+      title: "Sistema",
+      cards: [
+        {
+          label: "Motor de sinais",
+          value: hbAge < 15 * 60_000 ? "ligado" : "parado",
+          tone: hbAge < 15 * 60_000 ? "text-brand-accent" : "text-red-300",
+          sub: hb ? `última batida ${ago(hb.at)} · lendo ${hb.read} ativos · v${hb.version}` : "nunca deu sinal de vida",
+          href: "/admin/signals",
+        },
+        { label: "Connector nas contas", value: String(connNow.n), sub: `conectadas agora · hoje ${connDay.n} op. · ${usd(connDay.net, true)}`, href: "/admin/signals" },
+        { label: "Ai X PULSE RS nas contas", value: String(robotsShown.length), sub: `online agora (${scopeName}) · ${robotsOn} com AutoTrading · ${cc.system.accountsTotal} cadastradas`, href: "/admin/accounts?filter=running" },
+        {
+          label: "Oferta de lançamento",
+          value: offer.active || offer.upcoming ? `${offer.seatsLeft}/${offer.seats}` : "encerrada",
+          sub:
+            offer.active || offer.upcoming
+              ? `vagas livres · cupom ${offer.couponLeft} usos · ${offer.active ? `até ${new Date(offer.endsAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}` : "ainda não começou"}`
+              : "desligada ou fora do período",
+          href: "/admin/settings/founder",
+        },
+      ],
     },
   ];
+  const periodOpts = [
+    { v: "24h", label: "24h" },
+    { v: "48h", label: "48h" },
+    { v: "72h", label: "72h" },
+    { v: "7d", label: "Semana" },
+    { v: "30d", label: "Mês" },
+  ];
+  const periodName = (p: string) => periodOpts.find((o) => o.v === p)?.label ?? p;
 
   return (
     <div>
@@ -185,9 +260,23 @@ export default async function AdminHome({ searchParams }: Props) {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">Centro de Comando</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold text-chrome sm:text-4xl">Tudo do Ai X TradeX num lugar só</h1>
-          <p className="mt-1 text-sm text-brand-ink-dim">Vendas, clientes, robôs e operações ao vivo. Atualiza sozinho a cada minuto.</p>
+          <h1 className="mt-1 flex items-center gap-2.5 font-display text-3xl font-extrabold text-chrome sm:text-4xl">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-accent/15 text-xl" aria-hidden>
+              📊
+            </span>
+            Dashboard
+          </h1>
         </div>
+        <CookieChoice
+          name={SCOPE_COOKIE}
+          value={scope}
+          size="md"
+          options={[
+            { v: "real", label: "Contas reais" },
+            { v: "demo", label: "Contas demo" },
+            { v: "all", label: "Mostrar tudo" },
+          ]}
+        />
         <span
           className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ${
             alerts.length ? "bg-amber-400/15 text-amber-200" : "bg-brand-accent/15 text-brand-accent"
@@ -214,37 +303,50 @@ export default async function AdminHome({ searchParams }: Props) {
         </div>
       )}
 
-      {/* Números principais */}
-      <div className="stagger mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {kpis.map((k) => (
-          <Link
-            key={k.label}
-            href={k.href}
-            className={`panel-card group rounded-2xl border p-4 transition-colors hover:border-brand-accent/50 ${
-              k.accent ? "border-brand-accent/40 bg-gradient-to-br from-brand-accent/15 to-brand-surface/90" : "border-brand-hairline bg-brand-surface/90"
-            }`}
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{k.label}</p>
-            <p className={`mt-1.5 font-display text-2xl font-extrabold tabular-nums sm:text-3xl ${k.valueTone ?? "text-chrome"}`}>{k.value}</p>
-            <p className={`mt-1 text-[11px] leading-snug ${k.subTone || "text-brand-ink-dim"}`}>{k.sub}</p>
-          </Link>
+      {/* Números principais: linhas de 4 cartões */}
+      <div className="mb-6 flex flex-col gap-4">
+        {rows.map((row) => (
+          <section key={row.title}>
+            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-ink-dim">{row.title}</p>
+            <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {row.cards.map((c) => (
+                <Link
+                  key={c.label}
+                  href={c.href}
+                  className={`panel-card group rounded-2xl border p-4 transition-colors hover:border-brand-accent/50 ${
+                    c.accent ? "border-brand-accent/40 bg-gradient-to-br from-brand-accent/15 to-brand-surface/90" : "border-brand-hairline bg-brand-surface/90"
+                  }`}
+                >
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{c.label}</p>
+                  <p className={`mt-1.5 font-display text-2xl font-extrabold tabular-nums sm:text-3xl ${c.tone ?? "text-chrome"}`}>{c.value}</p>
+                  <p className="mt-1 text-[11px] leading-snug text-brand-ink-dim">{c.sub}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
         ))}
       </div>
 
       {/* Gráficos */}
       <div className="mb-6 grid gap-4 xl:grid-cols-2">
-        <Panel title={`Receita - últimos 30 dias · ${usd0(cc.revenue.days.reduce((s, d) => s + d.v, 0))}`}>
-          <DayBars bars={cc.revenue.days} mode="revenue" />
+        <Panel title={`Receita - ${periodName(revP)} · ${usd0(k.revenue.reduce((s, d) => s + d.v, 0))}`}>
+          <div className="mb-3">
+            <CookieChoice name={REV_COOKIE} value={revP} options={periodOpts} />
+          </div>
+          <DayBars bars={k.revenue} mode="revenue" />
         </Panel>
-        <Panel title={`Resultado das operações - 14 dias · todas as contas`}>
-          <DayBars bars={cc.trades.days} mode="net" />
+        <Panel title={`Resultado das operações - ${periodName(resP)} · ${scopeName} · ${usd(k.results.reduce((s, d) => s + d.v, 0), true)}`}>
+          <div className="mb-3">
+            <CookieChoice name={RES_COOKIE} value={resP} options={periodOpts} />
+          </div>
+          <DayBars bars={k.results} mode="net" />
         </Panel>
       </div>
 
       {/* Robôs ao vivo + atividade */}
       <div className="mb-6 grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Panel title={`Robôs ao vivo agora · ${cc.robots.length} conta(s)`}>
-          {cc.robots.length === 0 ? (
+        <Panel title={`Robô online agora · ${robotsShown.length} conta(s) · ${scopeName}`}>
+          {robotsShown.length === 0 ? (
             <p className="text-sm text-brand-ink-dim">Nenhum robô mandou dados nos últimos 15 minutos.</p>
           ) : (
             <div className="-mx-2 max-h-[26rem] overflow-auto">
@@ -259,7 +361,7 @@ export default async function AdminHome({ searchParams }: Props) {
                   </tr>
                 </thead>
                 <tbody>
-                  {cc.robots.map((r) => {
+                  {robotsShown.map((r) => {
                     const pct = r.dayStart > 0 ? (r.today / r.dayStart) * 100 : 0;
                     return (
                       <tr key={r.login} className="border-t border-brand-hairline/60">
@@ -319,12 +421,12 @@ export default async function AdminHome({ searchParams }: Props) {
 
       {/* Pares, versões e saúde */}
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        <Panel title="Pares nas últimas 24 h">
-          {cc.pairs.length === 0 ? (
+        <Panel title={`Pares nas últimas 24 h · robô + sinais · ${scopeName}`}>
+          {k.pairs.length === 0 ? (
             <p className="text-sm text-brand-ink-dim">Nenhuma operação fechada.</p>
           ) : (
             <ul className="space-y-1.5 text-sm">
-              {cc.pairs.slice(0, 10).map((p) => (
+              {k.pairs.slice(0, 12).map((p) => (
                 <li key={p.symbol} className="flex items-center justify-between gap-2">
                   <span className="font-mono font-semibold text-brand-ink">{p.symbol}</span>
                   <span className="text-[11px] text-brand-ink-dim">

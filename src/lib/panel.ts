@@ -7,6 +7,10 @@ export const MOBILE_MENUS = ["drawer", "compact", "grid"] as const;
 export type MobileMenu = (typeof MOBILE_MENUS)[number];
 export const parseMobileMenu = (value: string | undefined): MobileMenu => ((MOBILE_MENUS as readonly string[]).includes(value ?? "") ? (value as MobileMenu) : "drawer");
 export type MenuPosition = "left" | "right" | "top";
+// 2026-12-03 (Alesson): largura da área de trabalho - centralizada ou a tela toda (o admin usa no computador). Fica num cookie.
+export const WIDTH_COOKIE = "aix_width";
+export type PanelWidth = "center" | "full";
+export const parsePanelWidth = (value: string | undefined): PanelWidth => (value === "full" ? "full" : "center");
 export const parseMenuPosition = (value: string | undefined): MenuPosition =>
   value === "right" || value === "top" ? value : "left";
 

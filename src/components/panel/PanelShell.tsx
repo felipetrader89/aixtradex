@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore, Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MENU_COOKIE, MOBILE_MENU_COOKIE, type MenuPosition, type MenuStyle, type MobileMenu } from "@/lib/panel";
+import { MENU_COOKIE, MOBILE_MENU_COOKIE, WIDTH_COOKIE, type MenuPosition, type MenuStyle, type MobileMenu, type PanelWidth } from "@/lib/panel";
 
 // Estrutura comum dos painéis (cliente e admin): menu na esquerda, na direita ou no topo - cada pessoa escolhe,
 // e a escolha fica num cookie (o servidor já desenha certo, sem piscar). No celular o menu fica sempre no topo.
@@ -46,6 +46,8 @@ const ICONS: Record<string, React.ReactNode> = {
   grid: <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />,
   rows: <path d="M4 6h7M13 6h7M4 12h5M11 12h9M4 18h9M15 18h5" />,
   layoutTop: <path d="M4 5h16v14H4V5Zm0 4h16" />,
+  widthCenter: <path d="M7 5h10v14H7zM3 9v6M21 9v6" />,
+  widthFull: <path d="M3 5h18v14H3zM7 12H3m18 0h-4M5 10l-2 2 2 2m14-4 2 2-2 2" />,
   layoutRight: <path d="M4 5h16v14H4V5Zm11 0v14" />,
   swap: <path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3" />,
 };
@@ -199,6 +201,30 @@ function NavTile({ item, active }: { item: PanelNavItem; active: boolean }) {
   );
 }
 
+function WidthSwitch({ width, onChange, labels }: { width: PanelWidth; onChange: (w: PanelWidth) => void; labels: { center: string; full: string } }) {
+  const options: { value: PanelWidth; icon: PanelIcon; label: string }[] = [
+    { value: "center", icon: "widthCenter", label: labels.center },
+    { value: "full", icon: "widthFull", label: labels.full },
+  ];
+  return (
+    <div className="flex items-center gap-1 border-l border-brand-hairline pl-1" role="group">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          onClick={() => onChange(o.value)}
+          aria-pressed={width === o.value}
+          title={o.label}
+          className={`rounded-lg p-1.5 transition-colors ${width === o.value ? "bg-brand-accent/15 text-brand-accent" : "text-brand-ink-dim hover:text-brand-ink"}`}
+        >
+          <PanelIconSvg name={o.icon} className="h-4 w-4" />
+          <span className="sr-only">{o.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function PositionSwitch({
   position,
   onChange,
@@ -276,8 +302,13 @@ export function PanelShell({
   initialMobileMenu = "drawer",
   mobileLabels = MOBILE_LABELS,
   mobileExtra,
+  initialWidth,
+  widthLabels,
   children,
 }: {
+  // largura da área de trabalho (só aparece a escolha quando vier widthLabels)
+  initialWidth?: PanelWidth;
+  widthLabels?: { center: string; full: string };
   brand: React.ReactNode;
   items: PanelNavItem[];
   initialPosition: MenuPosition;
@@ -349,6 +380,13 @@ export function PanelShell({
     };
   }, []);
 
+  const [width, setWidth] = useState<PanelWidth>(initialWidth ?? "center");
+  function chooseWidth(w: PanelWidth) {
+    setWidth(w);
+    document.cookie = `${WIDTH_COOKIE}=${w}; path=/; max-age=31536000; samesite=lax`;
+  }
+  const full = width === "full";
+  const widthSwitch = widthLabels ? <WidthSwitch width={width} onChange={chooseWidth} labels={widthLabels} /> : null;
   function choose(p: MenuPosition) {
     setPosition(p);
     document.cookie = `${MENU_COOKIE}=${p}; path=/; max-age=31536000; samesite=lax`;
@@ -468,29 +506,30 @@ export function PanelShell({
       {!side && (
         <header className="sticky top-0 z-50 hidden border-b border-brand-hairline bg-brand-bg/95 backdrop-blur lg:block">
           {/* Linha 1: marca + usuário; linha 2: menu com a largura toda (cabe tudo em telas de notebook). */}
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-8 pt-3">
+          <div className={`mx-auto flex items-center justify-between gap-6 px-8 pt-3 ${full ? "" : "max-w-7xl"}`}>
             {brand}
             <div className="flex shrink-0 items-center gap-4">
               {account}
               {wide && actions}
               {topRight}
               <PositionSwitch position={position} onChange={choose} labels={switchLabels} />
+              {widthSwitch}
             </div>
           </div>
           {menuStyle === "tiles" ? (
-            <nav className="mx-auto grid max-w-7xl gap-1.5 px-8 pb-3 pt-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+            <nav className={`mx-auto grid gap-1.5 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
               {items.map((item) => (
                 <NavTile key={item.href} item={item} active={isActive(item)} />
               ))}
             </nav>
           ) : menuStyle === "icons" ? (
-            <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-1 px-8 pb-3 pt-2">
+            <nav className={`mx-auto flex flex-wrap items-center gap-1 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`}>
               {items.map((item) => (
                 <NavIcon key={item.href} item={item} active={isActive(item)} />
               ))}
             </nav>
           ) : (
-            <nav className={`mx-auto flex max-w-7xl flex-wrap px-8 pb-3 pt-2 ${menuStyle === "compact" ? "gap-0.5" : "gap-1"}`}>
+            <nav className={`mx-auto flex flex-wrap px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"} ${menuStyle === "compact" ? "gap-0.5" : "gap-1"}`}>
               {items.map((item) => (
                 <NavLink key={item.href} item={item} active={isActive(item)} compact={menuStyle !== "compact"} mini={menuStyle === "compact"} />
               ))}
@@ -522,14 +561,17 @@ export function PanelShell({
             )}
             <div className="mt-auto flex flex-col gap-3 border-t border-brand-hairline px-3 pt-4">
               {sideFooter}
-              <PositionSwitch position={position} onChange={choose} labels={switchLabels} />
+              <div className="flex items-center gap-1">
+                <PositionSwitch position={position} onChange={choose} labels={switchLabels} />
+                {widthSwitch}
+              </div>
             </div>
           </aside>
         )}
-        <main className={`min-w-0 flex-1 px-4 py-8 lg:px-8 ${side ? "" : "mx-auto max-w-7xl"}`}>
+        <main className={`min-w-0 flex-1 px-4 py-8 lg:px-8 ${side || full ? "" : "mx-auto max-w-7xl"}`}>
           {/* Menu do lado: o seletor de conta fica numa faixa no topo, à direita (como nas corretoras). */}
-          {side && account && <div className="mx-auto mb-6 hidden max-w-6xl justify-end lg:flex">{account}</div>}
-          <div key={pathname} className={`panel-enter ${side ? "mx-auto max-w-6xl" : ""}`}>
+          {side && account && <div className={`mx-auto mb-6 hidden justify-end lg:flex ${full ? "" : "max-w-6xl"}`}>{account}</div>}
+          <div key={pathname} className={`panel-enter ${side && !full ? "mx-auto max-w-6xl" : ""}`}>
             {children}
           </div>
         </main>

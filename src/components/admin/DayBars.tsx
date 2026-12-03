@@ -7,7 +7,8 @@ import { useState } from "react";
 type Bar = { d: string; v: number; n?: number; w?: number };
 
 const money = (v: number) => `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const day = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+// "2026-12-03" = dia; "2026-12-03T14" = hora (gráficos de 24/48/72 h, 2026-12-03)
+const day = (d: string) => (d.length > 10 ? `${d.slice(11, 13)}h ${d.slice(8, 10)}/${d.slice(5, 7)}` : `${d.slice(8, 10)}/${d.slice(5, 7)}`);
 
 export function DayBars({ bars, mode, height = 150 }: { bars: Bar[]; mode: "revenue" | "net" | "count"; height?: number }) {
   const [hover, setHover] = useState<number | null>(null);

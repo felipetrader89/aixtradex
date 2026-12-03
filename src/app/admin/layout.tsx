@@ -9,7 +9,7 @@ import { db, schema } from "@/lib/db";
 import { logoutAction } from "@/app/actions/auth";
 import { PanelIconSvg, PanelShell, type PanelNavItem } from "@/components/panel/PanelShell";
 import { AdminBell } from "@/components/admin/AdminBell";
-import { MENU_COOKIE, parseMenuPosition, parseMenuStyle, MOBILE_MENU_COOKIE, parseMobileMenu } from "@/lib/panel";
+import { MENU_COOKIE, parseMenuPosition, parseMenuStyle, MOBILE_MENU_COOKIE, parseMobileMenu, WIDTH_COOKIE, parsePanelWidth } from "@/lib/panel";
 import { ReloadButton } from "@/components/pwa/ReloadButton";
 import { getSetting } from "@/lib/config";
 import "../globals.css";
@@ -79,6 +79,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           menuStyle={parseMenuStyle(ui?.adminMenu)}
           initialMobileMenu={parseMobileMenu(jar.get(MOBILE_MENU_COOKIE)?.value)}
           switchLabels={{ title: "Posição do menu", left: "Menu à esquerda", top: "Menu no topo", right: "Menu à direita" }}
+          initialWidth={parsePanelWidth(jar.get(WIDTH_COOKIE)?.value)}
+          widthLabels={{ center: "Área de trabalho centralizada", full: "Área de trabalho na tela toda" }}
           sideFooter={
             <>
               <Link href="/pt" className="text-xs text-brand-ink-dim hover:text-brand-accent">
