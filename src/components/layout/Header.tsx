@@ -36,8 +36,9 @@ export function Header({ logoExists }: { logoExists: boolean }) {
           <LogoMark variant="header" hasLogo={logoExists} />
         </Link>
 
+        {/* 2026-12-03: no computador o logo já leva pro início - "Início" sai daqui pra caber o "Sinais" (no celular continua) */}
         <nav className="hidden items-stretch gap-1 xl:flex">
-          {links.map((link) => (
+          {links.filter((link) => link.href !== "/").map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -50,7 +51,7 @@ export function Header({ logoExists }: { logoExists: boolean }) {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-4 py-4 xl:flex">
+        <div className="hidden items-center gap-3 py-4 xl:flex">
           <Suspense fallback={<div className="h-6 w-14" />}>
             <LanguageSwitcher />
           </Suspense>

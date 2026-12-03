@@ -13,6 +13,7 @@ import { OrdersTable } from "@/components/admin/OrdersTable";
 import { DayBars } from "@/components/admin/DayBars";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { aiBudget, spentToday } from "@/lib/ai-usage";
+import { engineHeartbeat, periodStarts, signalReport } from "@/lib/signals";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ const KIND: Record<string, { icon: string; label: string }> = {
   claim: { icon: "🔑", label: "Pedido de acesso" },
   online: { icon: "🟢", label: "Entrou no portal" },
   ai: { icon: "🤖", label: "Gasto da IA" },
+  signal: { icon: "📡", label: "Sinal encerrado" },
 };
 
 // CENTRO DE COMANDO (2026-11-30): vendas, licenças, clientes, robôs ao vivo, operações, oferta e saúde do sistema.
@@ -73,6 +75,18 @@ export default async function AdminHome({ searchParams }: Props) {
   ]);
 
   const [aiB, aiToday] = await Promise.all([aiBudget(), spentToday(true)]);
+  // 2026-12-03 (Alesson: "falta trabalhar os sinais no admin"): placar do dia, motor e Connector das contas
+  const dayUtc = periodStarts().day;
+  const [sigDay, hb, [connNow], [connDay]] = await Promise.all([
+    signalReport(dayUtc),
+    engineHeartbeat(),
+    db().select({ n: sql<number>`count(*)::int` }).from(schema.signalSettings).where(gt(schema.signalSettings.lastSeenAt, new Date(now.getTime() - 2 * 60_000))),
+    db()
+      .select({ n: sql<number>`count(*)::int`, net: sql<number>`coalesce(sum(${schema.connectorTrades.profit}), 0)::float8`, w: sql<number>`count(*) filter (where ${schema.connectorTrades.profit} > 0)::int` })
+      .from(schema.connectorTrades)
+      .where(gt(schema.connectorTrades.closeAt, dayUtc)),
+  ]);
+  const hbAge = hb ? now.getTime() - new Date(hb.at).getTime() : Infinity;
   // 2026-12-01: quantos clientes já baixaram a versão atual do robô (o aviso no painel deles some depois de atualizar)
   const [dlCurrent] = await db()
     .select({ version: schema.productVersions.version, n: sql<number>`count(distinct ${schema.robotDownloads.userId})::int` })
@@ -105,6 +119,7 @@ export default async function AdminHome({ searchParams }: Props) {
     aiPct >= aiB.alertPct
       ? { text: aiPct >= 100 ? `IA no limite do dia ($${aiToday.toFixed(2)} de $${aiB.daily.toFixed(2)}): trader sênior, notícias e Comentarista pausados até amanhã.` : `IA já gastou $${aiToday.toFixed(2)} hoje (${Math.round(aiPct)}% do limite de $${aiB.daily.toFixed(2)}).`, href: "/admin/settings/ai" }
       : null,
+    hbAge > 15 * 60_000 ? { text: "O motor de sinais (MT4 da demo FP) não dá sinal de vida há mais de 15 min - a sala está sem sinais novos.", href: "/admin/signals" } : null,
     snapAge > 45 * 60_000 ? { text: "Nenhum robô mandou o resumo de mercado nos últimos 45 min (Cotações e Mesa Pro paradas).", href: "/admin/accounts" } : null,
   ].filter((a): a is { text: string; href: string } => Boolean(a));
 
@@ -132,6 +147,26 @@ export default async function AdminHome({ searchParams }: Props) {
       href: "/admin/trades",
     },
     { label: "Resultado hoje (todas)", value: usd(t.net, true), valueTone: tone(t.net), sub: `contas reais: ${usd(t.realNet, true)} em ${t.realN} op.`, href: "/admin/trades" },
+    {
+      label: "Ai X Signals hoje (UTC)",
+      value: `${sigDay.net > 0 ? "+" : ""}${Math.round(sigDay.net)} pips`,
+      valueTone: tone(sigDay.net),
+      sub: `${sigDay.signals} sinais · ${sigDay.closed} encerrados · ${sigDay.closed ? Math.round((sigDay.wins / sigDay.closed) * 100) : 0}% no lucro`,
+      href: "/admin/signals",
+    },
+    {
+      label: "Motor de sinais",
+      value: hbAge < 15 * 60_000 ? "ligado" : "parado",
+      valueTone: hbAge < 15 * 60_000 ? "text-brand-accent" : "text-red-300",
+      sub: hb ? `última batida ${ago(hb.at)} · lendo ${hb.read} ativos · v${hb.version}` : "nunca deu sinal de vida",
+      href: "/admin/signals",
+    },
+    {
+      label: "Connector nas contas",
+      value: String(connNow.n),
+      sub: `conectadas agora · hoje ${connDay.n} op. · ${usd(connDay.net, true)} (${connDay.n ? Math.round((connDay.w / connDay.n) * 100) : 0}% no lucro)`,
+      href: "/admin/signals",
+    },
     {
       label: "Oferta de lançamento",
       value: offer.active || offer.upcoming ? `${offer.seatsLeft}/${offer.seats}` : "encerrada",

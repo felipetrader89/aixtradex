@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { RUNNING, engineHeartbeat, listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
 import { adminCloseSignalAction, publishSignalAction } from "@/app/actions/signals";
@@ -28,6 +28,16 @@ export default async function AdminSignals({ searchParams }: Props) {
     db().select({ version: schema.productVersions.version }).from(schema.productVersions).where(eq(schema.productVersions.product, "pulse-connector")),
     engineHeartbeat(),
   ]);
+  // 2026-12-03: cada conta com o Connector - abertas agora (ordens que ele mandou nos últimos 3 min) e resultado real de hoje/7 dias
+  const [openBy, resBy] = await Promise.all([
+    db().execute<{ login: string; n: number; pl: number }>(sql`select login, count(*)::int n, coalesce(sum(profit), 0)::float8 pl from connector_open where updated_at > now() - interval '3 minutes' group by 1`),
+    db().execute<{ login: string; d: number; dn: number; w: number; wn: number; cur: string | null }>(sql`
+      select login, coalesce(sum(profit) filter (where close_at >= ${per.day}), 0)::float8 d, (count(*) filter (where close_at >= ${per.day}))::int dn,
+             coalesce(sum(profit), 0)::float8 w, count(*)::int wn, max(currency) cur
+      from connector_trades where close_at > now() - interval '7 days' group by 1`),
+  ]);
+  const openOf = new Map(openBy.map((r) => [r.login, r]));
+  const resOf = new Map(resBy.map((r) => [r.login, r]));
   const hbAgeMin = hb ? Math.round((nowMs - new Date(hb.at).getTime()) / 60000) : null;
   const hbOk = hbAgeMin != null && hbAgeMin <= 20;
   const rep = (label: string, r: Report) => (
@@ -195,14 +205,48 @@ export default async function AdminSignals({ searchParams }: Props) {
 
       <Panel title={`Clientes com o Connector configurado (${settings.length})`}>
         <p className="mb-2 text-xs text-brand-ink-dim">Connector publicado: {connector.map((c) => c.version).join(", ") || "nenhum"}</p>
-        <ul className="space-y-1 text-sm">
-          {settings.map((x) => (
-            <li key={x.login} className="text-brand-ink">
-              {x.seen && x.seen.getTime() > nowMs - 120_000 ? "🟢" : "⚪"} <span className="font-mono">{x.login}</span> · {x.email} · {x.mode} · {x.active ? "ligado" : "desligado"}
-            </li>
-          ))}
-          {!settings.length && <li className="text-brand-ink-dim">Ninguém ainda.</li>}
-        </ul>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+              <tr>
+                <th className="py-1.5 pr-3">Conta</th>
+                <th className="py-1.5 pr-3">Cliente</th>
+                <th className="py-1.5 pr-3">Situação</th>
+                <th className="py-1.5 pr-3">Modo</th>
+                <th className="py-1.5 pr-3 text-right">Abertas agora</th>
+                <th className="py-1.5 pr-3 text-right">Hoje</th>
+                <th className="py-1.5 text-right">7 dias</th>
+              </tr>
+            </thead>
+            <tbody>
+              {settings.map((x) => {
+                const on = x.seen && x.seen.getTime() > nowMs - 120_000;
+                const o = openOf.get(x.login);
+                const r = resOf.get(x.login);
+                const m = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)}${r?.cur ? ` ${r.cur}` : ""}`;
+                const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-300" : "text-brand-ink-dim");
+                return (
+                  <tr key={x.login} className="border-t border-brand-hairline">
+                    <td className="py-1.5 pr-3 font-mono">{x.login}</td>
+                    <td className="py-1.5 pr-3 text-xs">{x.email}</td>
+                    <td className="py-1.5 pr-3 text-xs">
+                      {on ? "🟢 conectado" : `⚪ ${x.seen ? fmtDateTime(x.seen) : "nunca conectou"}`} · {x.active ? "ligado" : "desligado no site"}
+                    </td>
+                    <td className="py-1.5 pr-3 font-mono text-xs">{x.mode}</td>
+                    <td className={`py-1.5 pr-3 text-right font-mono text-xs ${tone(o?.pl ?? 0)}`}>{o ? `${o.n} · ${m(o.pl)}` : "-"}</td>
+                    <td className={`py-1.5 pr-3 text-right font-mono text-xs ${tone(r?.d ?? 0)}`}>{r?.dn ? `${m(r.d)} (${r.dn})` : "-"}</td>
+                    <td className={`py-1.5 text-right font-mono text-xs ${tone(r?.w ?? 0)}`}>{r?.wn ? `${m(r.w)} (${r.wn})` : "-"}</td>
+                  </tr>
+                );
+              })}
+              {!settings.length && (
+                <tr>
+                  <td colSpan={7} className="py-2 text-brand-ink-dim">Ninguém ainda.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </Panel>
     </div>
   );
