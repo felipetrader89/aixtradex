@@ -16,6 +16,7 @@ import { aiBudget, spentToday } from "@/lib/ai-usage";
 import { engineHeartbeat, periodStarts, signalReport } from "@/lib/signals";
 import { cookies } from "next/headers";
 import { CookieChoice } from "@/components/admin/CookieChoice";
+import { PanelIconSvg } from "@/components/panel/PanelShell";
 import { REV_COOKIE, RES_COOKIE, SCOPE_COOKIE, adminKpis, parseChartPeriod, parseScope } from "@/lib/admin-kpis";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
@@ -261,8 +262,8 @@ export default async function AdminHome({ searchParams }: Props) {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">Centro de Comando</p>
           <h1 className="mt-1 flex items-center gap-2.5 font-display text-3xl font-extrabold text-chrome sm:text-4xl">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-accent/15 text-xl" aria-hidden>
-              📊
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-accent/15 text-brand-accent" aria-hidden>
+              <PanelIconSvg name="dashboard" className="h-6 w-6" />
             </span>
             Dashboard
           </h1>
