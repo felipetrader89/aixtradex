@@ -70,7 +70,7 @@ export async function loadOrders(userId: string) {
   return db().select().from(schema.orders).where(eq(schema.orders.userId, userId)).orderBy(desc(schema.orders.createdAt));
 }
 
-export async function loadVersions() {
+export async function loadVersions(product: string = PRODUCT.slug) {
   const versions = await db()
     .select({
       id: schema.productVersions.id,
@@ -82,7 +82,7 @@ export async function loadVersions() {
       createdAt: schema.productVersions.createdAt,
     })
     .from(schema.productVersions)
-    .where(eq(schema.productVersions.product, PRODUCT.slug))
+    .where(eq(schema.productVersions.product, product))
     .orderBy(desc(schema.productVersions.isCurrent), desc(schema.productVersions.createdAt));
   // Idiomas de cada versão (sem carregar os arquivos).
   const files = versions.length

@@ -47,6 +47,10 @@
     "risk": {
       "title": "Aviso de Riesgo",
       "description": "Los riesgos de operar forex y oro con el Ai X PULSE RS: pérdida de capital, límites de las simulaciones, de la IA, de la meta y del límite de pérdida, y riesgos técnicos."
+    },
+    "signals": {
+      "title": "Ai X Signals RS - sala de señales con marcador verificado",
+      "description": "Señales de divisas, oro, índices, cripto y acciones con entrada, stop y hasta 5 objetivos. Marcador en pips verificado por el sistema, con los stops. Síguelas a mano o automatízalas en MT4 con el Ai X Connector."
     }
   },
   "Nav": {
@@ -60,7 +64,8 @@
     "howItWorks": "Cómo Funciona",
     "contact": "Contacto",
     "cta": "Telegram",
-    "tools": "Herramientas"
+    "tools": "Herramientas",
+    "signals": "Señales"
   },
   "Common": {
     "marketTicker": "Mercado en tiempo real",
@@ -1892,7 +1897,10 @@
       "title": "Descargas",
       "intro": "Descarga siempre la versión marcada como Actual. El botón principal ya trae el robot en tu idioma: panel, parámetros y avisos.",
       "otherLangs": "También en:",
-      "next": "¿Ya la descargaste? Ahora sigue la"
+      "next": "¿Ya la descargaste? Ahora sigue la",
+      "connTitle": "Ai X Signals RS (Ai X Connector)",
+      "connIntro": "Recibe las señales de la sala directo en tu MT4, con tu propia gestión. Funciona solo: si solo quieres las señales, instala solo este, sin el robot. Ponlo en un gráfico aparte y permite WebRequest para https://license.aixtradex.com.",
+      "connSetup": "Configurar las señales de esta cuenta"
     },
     "mesa": {
       "biasTitle": "Opinión del trader sénior (IA)",
@@ -3419,5 +3427,137 @@
     "none": "Ningún país encontrado",
     "hint": "Número con código de área, en el formato de {country}.",
     "invalid": "Número inválido para el país elegido. Ejemplo: {example}"
+  },
+  "SignalsPage": {
+    "eyebrow": "Ai X Signals RS",
+    "title": "Sala de señales con el marcador completo",
+    "intro": "Entrada, stop y hasta 5 objetivos (TP1 a TP5) con el análisis de cada señal. El propio sistema verifica todo en el precio real y suma los pips, con las ganancias y las pérdidas. Síguelas a mano o deja que el Ai X Connector las ejecute en tu MT4.",
+    "live": {
+      "eyebrow": "En vivo",
+      "title": "Marcador de los últimos 30 días",
+      "intro": "Aquí solo aparecen las señales ya cerradas. Las señales en curso quedan en la sala, para quien tiene acceso."
+    },
+    "how": {
+      "eyebrow": "Cómo funciona",
+      "title": "De la señal a tu MT4",
+      "steps": [
+        {
+          "title": "Se publica la señal",
+          "body": "Activo, compra o venta, entrada, stop y hasta 5 objetivos, con el análisis detrás. Nada se publica cerca de noticias fuertes."
+        },
+        {
+          "title": "El sistema verifica en el precio real",
+          "body": "Cada objetivo y cada stop se marca en el momento en que ocurre. El stop cuenta como pérdida, la orden que no abrió no cuenta como ganancia y nada se borra."
+        },
+        {
+          "title": "Síguelas a mano o en automático",
+          "body": "En la sala del panel ves todo. Con el Ai X Connector en MT4, la señal se ejecuta sola, en segundos, como la configuraste."
+        },
+        {
+          "title": "El stop sube en cada objetivo",
+          "body": "Se alcanza un objetivo y el stop sube solo para proteger lo ya ganado. Tú eliges cerrar todo en un objetivo o fraccionar entre ellos."
+        }
+      ]
+    },
+    "ladder": {
+      "eyebrow": "Escalera del stop",
+      "title": "Del TP1 al TP5",
+      "intro": "En el modo medio canal (por defecto), en cada objetivo alcanzado el stop va a la mitad del camino hasta él. Nunca vuelve.",
+      "items": [
+        "stop a mitad entre la entrada y el TP1",
+        "stop a mitad entre el TP1 y el TP2",
+        "stop a mitad entre el TP2 y el TP3",
+        "stop a mitad entre el TP3 y el TP4",
+        "último objetivo: la señal cierra en ganancia"
+      ]
+    },
+    "not": {
+      "eyebrow": "Transparencia",
+      "title": "Lo que no vas a ver aquí",
+      "items": [
+        "Marcador solo con aciertos: los stops cuentan siempre",
+        "Orden que no llegó a abrir contada como ganancia",
+        "Resultado publicado después del hecho: cada señal tiene hora de publicación",
+        "Señal borrada cuando sale mal",
+        "Promesa de ganancia garantizada"
+      ]
+    },
+    "guards": {
+      "eyebrow": "Ai X Connector",
+      "title": "Protecciones de tu cuenta",
+      "intro": "Todas vienen activadas y las ajustas en el panel, cuenta por cuenta.",
+      "items": [
+        {
+          "title": "Solo señales nuevas",
+          "body": "Entra solo en señales publicadas después de encender el Connector. No persigue una señal en curso."
+        },
+        {
+          "title": "Filtro de noticias",
+          "body": "No abre una señal publicada cerca de noticias de alto impacto ni con noticias por llegar."
+        },
+        {
+          "title": "Riesgo máximo abierto",
+          "body": "Suma el riesgo de todas las órdenes abiertas y no pasa del límite que elegiste."
+        },
+        {
+          "title": "Límite de pérdida del día",
+          "body": "Alcanzado el límite, cierra y solo vuelve al día siguiente."
+        },
+        {
+          "title": "Disyuntor",
+          "body": "Algunas señales seguidas en pérdida pausan las entradas un tiempo."
+        },
+        {
+          "title": "Misma moneda una sola vez",
+          "body": "No acumula la misma moneda en la misma dirección en varios pares."
+        },
+        {
+          "title": "Spread máximo",
+          "body": "Spread demasiado alto en la entrada: espera."
+        },
+        {
+          "title": "Fin de semana y cambio de día",
+          "body": "Cierra antes del fin de semana y no entra en el cambio de día (cripto queda fuera)."
+        },
+        {
+          "title": "Tiempo máximo abierta",
+          "body": "Una orden parada demasiado tiempo se cierra."
+        }
+      ]
+    },
+    "start": {
+      "eyebrow": "Cómo empezar",
+      "title": "Con o sin el robot",
+      "intro": "Ai X Signals es parte de la licencia de Ai X TradeX. Si solo quieres las señales, instala solo el Ai X Connector en la cuenta MT4 registrada en la licencia. Incluido en la Licencia Mensual y en el Pase de prueba; en la Vitalicia, los 3 primeros meses vienen incluidos.",
+      "buy": "Comprar la licencia",
+      "plans": "Ver los planes",
+      "note": "Empieza con el Pase de prueba de 1 día si quieres ver la sala funcionando antes."
+    },
+    "faq": {
+      "eyebrow": "Preguntas",
+      "title": "Preguntas frecuentes",
+      "items": [
+        {
+          "q": "¿Necesito el robot Ai X PULSE RS para recibir las señales?",
+          "a": "No. El Ai X Connector funciona solo. Puedes usar solo las señales, solo el robot o los dos en la misma cuenta."
+        },
+        {
+          "q": "¿Funciona en cualquier bróker?",
+          "a": "Funciona en cualquier cuenta MT4. El Connector encuentra el nombre del activo en tu bróker, incluso con sufijo u otro nombre (por ejemplo USOIL, WTI o XTIUSD)."
+        },
+        {
+          "q": "¿Puedo elegir los mercados?",
+          "a": "Sí. En el panel eliges divisas, oro, índices, cripto y acciones, el tamaño de la posición (riesgo en % o lote fijo) y cómo salir: un objetivo o fraccionado."
+        },
+        {
+          "q": "¿Qué pasa si la licencia vence?",
+          "a": "El Connector deja de abrir señales nuevas al instante. Las órdenes ya abiertas siguen con su stop y su objetivo."
+        },
+        {
+          "q": "¿Las señales pueden dar pérdida?",
+          "a": "Sí. Toda señal tiene stop y el stop entra en el marcador. Por eso las protecciones de la cuenta vienen activadas."
+        }
+      ]
+    }
   }
 }

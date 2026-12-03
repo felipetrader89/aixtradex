@@ -227,7 +227,7 @@ export default async function HomePage({ params }: Props) {
           <SignalsLive locale={locale} labels={sl} />
         </div>
         <div className="mt-8 text-center">
-          <Button href="/products" variant="secondary">
+          <Button href="/signals" variant="secondary">
             {sl.cta}
           </Button>
         </div>

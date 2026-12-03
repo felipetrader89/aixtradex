@@ -47,6 +47,10 @@
     "risk": {
       "title": "Risk Warning",
       "description": "The risks of trading forex and gold with Ai X PULSE RS: loss of capital, the limits of simulations, AI, daily goal and loss limit, and technical risks."
+    },
+    "signals": {
+      "title": "Ai X Signals RS - signal room with a verified scoreboard",
+      "description": "Forex, gold, indices, crypto and stock signals with entry, stop and up to 5 targets. Pip scoreboard verified by the system, stops included. Follow by hand or automate on MT4 with the Ai X Connector."
     }
   },
   "Nav": {
@@ -60,7 +64,8 @@
     "howItWorks": "How It Works",
     "contact": "Contact",
     "cta": "Telegram",
-    "tools": "Tools"
+    "tools": "Tools",
+    "signals": "Signals"
   },
   "Common": {
     "marketTicker": "Live market",
@@ -1892,7 +1897,10 @@
       "title": "Downloads",
       "intro": "Always download the version marked as Current. The main button already gives you the robot in your language: panel, settings and alerts.",
       "otherLangs": "Also in:",
-      "next": "Downloaded it? Now follow the"
+      "next": "Downloaded it? Now follow the",
+      "connTitle": "Ai X Signals RS (Ai X Connector)",
+      "connIntro": "Receives the room signals straight in your MT4, with your own management. Works on its own: if you only want the signals, install just this one, without the robot. Put it on a separate chart and allow WebRequest for https://license.aixtradex.com.",
+      "connSetup": "Set up the signals for this account"
     },
     "mesa": {
       "biasTitle": "Senior trader view (AI)",
@@ -3419,5 +3427,137 @@
     "none": "No country found",
     "hint": "Number with area code, in the {country} format.",
     "invalid": "Invalid number for the selected country. Example: {example}"
+  },
+  "SignalsPage": {
+    "eyebrow": "Ai X Signals RS",
+    "title": "A signal room with the full scoreboard",
+    "intro": "Entry, stop and up to 5 targets (TP1 to TP5) with the analysis behind each signal. The system itself checks everything against the real price and adds up the pips, wins and losses. Follow by hand or let the Ai X Connector execute in your MT4.",
+    "live": {
+      "eyebrow": "Live",
+      "title": "Last 30 days scoreboard",
+      "intro": "Only closed signals show here. Running signals stay in the room, for members."
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "From the signal to your MT4",
+      "steps": [
+        {
+          "title": "The signal is published",
+          "body": "Asset, buy or sell, entry, stop and up to 5 targets, with the analysis behind it. Nothing is published near high-impact news."
+        },
+        {
+          "title": "The system checks the real price",
+          "body": "Every target and every stop is marked the moment it happens. Stops count as losses, unfilled orders do not count as wins and nothing is deleted."
+        },
+        {
+          "title": "Follow by hand or automatically",
+          "body": "The room in your panel shows everything. With the Ai X Connector on MT4, the signal is executed on its own, within seconds, the way you set it up."
+        },
+        {
+          "title": "The stop moves up at every target",
+          "body": "A target is hit and the stop moves up by itself to protect what was already won. You choose to take everything at one target or split between them."
+        }
+      ]
+    },
+    "ladder": {
+      "eyebrow": "Stop ladder",
+      "title": "From TP1 to TP5",
+      "intro": "In half-channel mode (default), at every target hit the stop moves halfway to it. It never goes back.",
+      "items": [
+        "stop halfway between entry and TP1",
+        "stop halfway between TP1 and TP2",
+        "stop halfway between TP2 and TP3",
+        "stop halfway between TP3 and TP4",
+        "last target: the signal closes in profit"
+      ]
+    },
+    "not": {
+      "eyebrow": "Transparency",
+      "title": "What you will not see here",
+      "items": [
+        "A scoreboard with only the wins: stops always count",
+        "Unfilled orders counted as wins",
+        "Results posted after the fact: every signal has its publish time",
+        "Signals deleted when they go wrong",
+        "Guaranteed profit promises"
+      ]
+    },
+    "guards": {
+      "eyebrow": "Ai X Connector",
+      "title": "Your account protections",
+      "intro": "All of them come on and you adjust them in the panel, account by account.",
+      "items": [
+        {
+          "title": "New signals only",
+          "body": "Enters only signals published after the Connector was started. It never chases a running signal."
+        },
+        {
+          "title": "News filter",
+          "body": "Does not open a signal published near high-impact news or with news coming."
+        },
+        {
+          "title": "Maximum open risk",
+          "body": "Adds up the risk of every open order and stays under the limit you chose."
+        },
+        {
+          "title": "Daily loss limit",
+          "body": "Limit hit: it closes and only comes back the next day."
+        },
+        {
+          "title": "Circuit breaker",
+          "body": "A few losing signals in a row pause new entries for a while."
+        },
+        {
+          "title": "Same currency only once",
+          "body": "Does not stack the same currency in the same direction across pairs."
+        },
+        {
+          "title": "Maximum spread",
+          "body": "Spread too high at entry time: it waits."
+        },
+        {
+          "title": "Weekend and daily rollover",
+          "body": "Closes before the weekend and does not enter at the daily rollover (crypto excluded)."
+        },
+        {
+          "title": "Maximum time open",
+          "body": "An order stuck for too long is closed."
+        }
+      ]
+    },
+    "start": {
+      "eyebrow": "Getting started",
+      "title": "With or without the robot",
+      "intro": "Ai X Signals is part of the Ai X TradeX license. If you only want the signals, install just the Ai X Connector on the MT4 account registered in your license. Included in the Monthly License and the Trial Pass; the Lifetime license includes the first 3 months.",
+      "buy": "Buy the license",
+      "plans": "See the plans",
+      "note": "Start with the 1-day Trial Pass if you want to see the room working first."
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "q": "Do I need the Ai X PULSE RS robot to get the signals?",
+          "a": "No. The Ai X Connector works on its own. You can use only the signals, only the robot or both on the same account."
+        },
+        {
+          "q": "Does it work with any broker?",
+          "a": "It works on any MT4 account. The Connector finds the asset name at your broker, even with a suffix or another name (for example USOIL, WTI or XTIUSD)."
+        },
+        {
+          "q": "Can I choose the markets?",
+          "a": "Yes. In the panel you choose forex, gold, indices, crypto and stocks, the position size (risk in % or fixed lot) and how to exit: one target or split."
+        },
+        {
+          "q": "What happens if the license expires?",
+          "a": "The Connector stops opening new signals right away. Orders already open keep their stop and target."
+        },
+        {
+          "q": "Can signals lose money?",
+          "a": "Yes. Every signal has a stop and the stop counts in the scoreboard. That is why the account protections come on."
+        }
+      ]
+    }
   }
 }
