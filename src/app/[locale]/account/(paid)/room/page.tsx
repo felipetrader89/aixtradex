@@ -20,6 +20,8 @@ import { remoteState } from "@/lib/remote";
 import { RobotControls } from "@/components/portal/RobotControls";
 import { GoalBar, LivePositionCard } from "@/components/portal/insights";
 import { RoomJournal } from "@/components/room/RoomJournal";
+import { RoomTabs } from "@/components/room/RoomTabs";
+import { PANEL_SLOT_COOKIE, roomKeyFromSlot, slotFromCookie } from "@/lib/ui-prefs";
 import { reviewEvery, reviewsFor } from "@/lib/trade-review";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ sala?: string }> };
@@ -33,11 +35,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // Sala de Operações da conta escolhida no topo do painel.
 export default async function RoomPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { sala = "all" } = await searchParams;
+  const { sala: salaParam } = await searchParams;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.room");
   const [{ rows }, jar] = await Promise.all([loadAccountsWithStats(user.id), cookies()]);
+  // 2026-12-03: sem ?sala no endereço, abre na escolha salva (a mesma do cartão do Dashboard). Notícias (s9) não tem aba aqui.
+  const savedKey = roomKeyFromSlot(slotFromCookie(jar.get(PANEL_SLOT_COOKIE)?.value));
+  const sala = salaParam ?? (savedKey === "s9" ? "all" : savedKey);
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
   const row = rows.find((r) => r.account.login === chosen) ?? rows[0];
 
@@ -116,33 +121,8 @@ export default async function RoomPage({ params, searchParams }: Props) {
           ))}
         </div>
       )}
-      {/* escolha da sala: todas, cada estratégia ou a Sala de Sinais */}
-      {/* grade de quadrados (ícone + nome), igual ao menu em grade: nada fica escondido no celular */}
-      <nav className="mb-4 grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6" aria-label={t("tabsLabel")}>
-        {tabs.map((x) => {
-          const on = sala === x.key || (x.key === "all" && !tabs.some((y) => y.key === sala));
-          return (
-            <NextLink
-              key={x.key}
-              href={`/${locale}/account/room${x.key === "all" ? "" : `?sala=${x.key}`}`}
-              scroll={false}
-              aria-current={on ? "page" : undefined}
-              className={`flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center transition ${
-                on
-                  ? x.key === "sig"
-                    ? "border-sky-400 bg-sky-400/15 text-brand-ink shadow-[0_0_16px_rgba(56,189,248,0.25)]"
-                    : "border-brand-accent bg-brand-accent/15 text-brand-ink shadow-[0_0_16px_rgba(51,214,160,0.25)]"
-                  : "border-brand-hairline bg-brand-surface text-brand-ink-dim hover:text-brand-ink"
-              }`}
-            >
-              <span className="text-lg leading-none" aria-hidden>
-                {x.icon}
-              </span>
-              <span className="line-clamp-2 break-words text-[11px] font-semibold leading-tight">{x.label}</span>
-            </NextLink>
-          );
-        })}
-      </nav>
+      {/* escolha da sala: todas, cada estratégia ou a Sala de Sinais (grade de quadrados; a escolha fica salva) */}
+      <RoomTabs tabs={tabs} active={tabs.some((y) => y.key === sala) ? sala : "all"} base={`/${locale}/account/room`} label={t("tabsLabel")} />
       <RoomCommand
         slots={strategySlots}
         signals={sigList.filter((x) => RUNNING.includes(x.status)).map((x) => ({ id: x.id, symbol: x.symbol, side: x.side, status: x.status, method: x.method, entry: String(x.entry), digits: x.digits }))}

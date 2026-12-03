@@ -28,11 +28,13 @@ export default async function AdminSignals({ searchParams }: Props) {
     db().select({ version: schema.productVersions.version }).from(schema.productVersions).where(eq(schema.productVersions.product, "pulse-connector")),
     engineHeartbeat(),
   ]);
-  // 2026-12-03: cada conta com o Connector - abertas agora (ordens que ele mandou nos últimos 3 min) e resultado real de hoje/7 dias
+  // 2026-12-03: cada conta com o Connector - abertas agora (ordens que ele mandou nos últimos 3 min) e resultado real de hoje/7 dias.
+  // Data vai como texto ISO: o driver do sql`` cru não aceita objeto Date (quebrava a página inteira).
+  const dayIso = per.day.toISOString();
   const [openBy, resBy] = await Promise.all([
     db().execute<{ login: string; n: number; pl: number }>(sql`select login, count(*)::int n, coalesce(sum(profit), 0)::float8 pl from connector_open where updated_at > now() - interval '3 minutes' group by 1`),
     db().execute<{ login: string; d: number; dn: number; w: number; wn: number; cur: string | null }>(sql`
-      select login, coalesce(sum(profit) filter (where close_at >= ${per.day}), 0)::float8 d, (count(*) filter (where close_at >= ${per.day}))::int dn,
+      select login, coalesce(sum(profit) filter (where close_at >= ${dayIso}::timestamptz), 0)::float8 d, (count(*) filter (where close_at >= ${dayIso}::timestamptz))::int dn,
              coalesce(sum(profit), 0)::float8 w, count(*)::int wn, max(currency) cur
       from connector_trades where close_at > now() - interval '7 days' group by 1`),
   ]);

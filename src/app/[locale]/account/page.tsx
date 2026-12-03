@@ -11,7 +11,7 @@ import { inArray } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PERIOD_KEYS, accountSummary, dashboardExtra, liveData, type PeriodKey } from "@/lib/dashboard";
-import { DASH_TAB_COOKIE } from "@/components/portal/DashboardPanels";
+import { DASH_PERIOD_COOKIE, PANEL_SLOT_COOKIE, slotFromCookie } from "@/lib/ui-prefs";
 import { symbolLabel } from "@/lib/robot-options";
 import { remoteState } from "@/lib/remote";
 import { DashboardHero } from "@/components/portal/DashboardHero";
@@ -175,8 +175,8 @@ export default async function AccountOverview({ params }: Props) {
           roomHref={`${base}/room`}
           remote={heroRemote}
           extra={heroExtra}
-          period={(PERIOD_KEYS as string[]).includes(jar.get("aix_dash_p")?.value ?? "") ? (jar.get("aix_dash_p")!.value as PeriodKey) : "24h"}
-          tab={Number(jar.get(DASH_TAB_COOKIE)?.value ?? -1)}
+          period={(PERIOD_KEYS as string[]).includes(jar.get(DASH_PERIOD_COOKIE)?.value ?? "") ? (jar.get(DASH_PERIOD_COOKIE)!.value as PeriodKey) : "24h"}
+          tab={slotFromCookie(jar.get(PANEL_SLOT_COOKIE)?.value)}
         />
       )}
 
