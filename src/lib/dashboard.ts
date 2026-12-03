@@ -248,18 +248,25 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
   };
   const dayStart = now - 86_400_000;
   const weekStart = now - 7 * 86_400_000;
-  const slotDefs: { slot: number; name: string; symbols: string[] }[] = [{ slot: 0, name: "", symbols: cfg.symbols ?? [] }];
+  // 2026-12-03 (Alesson): só as estratégias ATIVAS na conta (lugar sem pares = removida, some do painel) e, em cada uma, só as
+  // operações fechadas depois que ela começou (slotSince) - removeu e pôs outra no mesmo lugar = começa do zero.
+  const sinceOf = (slot: number) => {
+    const iso = slot >= 0 && slot <= 2 ? cfg.slotSince?.[String(slot + 1) as "1" | "2" | "3"] : undefined;
+    return iso ? Date.parse(iso) : 0;
+  };
+  const slotDefs: { slot: number; name: string; symbols: string[] }[] = cfg.symbols?.length ? [{ slot: 0, name: "", symbols: cfg.symbols }] : [];
   for (const [i, k] of (["2", "3"] as const).entries()) {
     const sl = cfg.slots?.[k];
     if (sl?.symbols?.length) slotDefs.push({ slot: i + 1, name: sl.name ?? "", symbols: sl.symbols });
   }
   if (trades30.some((x) => x.slot === 9) || bySlot.some((r) => r.slot === 9)) slotDefs.push({ slot: 9, name: "", symbols: [] });
   const slots: SlotSummary[] = slotDefs.map((d) => {
-    const mine = trades30.filter((x) => (x.slot ?? 0) === d.slot);
+    const from = sinceOf(d.slot);
+    const mine = trades30.filter((x) => (x.slot ?? 0) === d.slot && x.closeAt.getTime() >= from);
     const sum = (since: number) => mine.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.net), 0);
     curves[`s${d.slot}`] = cumulative(
-      new Map(bySlot.filter((r) => r.slot === d.slot).map((r) => [r.d, Number(r.net)])),
-      last24.filter((x) => (x.slot ?? 0) === d.slot).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.net) }))
+      new Map(bySlot.filter((r) => r.slot === d.slot && r.d >= (from ? dayOf(from) : -Infinity)).map((r) => [r.d, Number(r.net)])),
+      last24.filter((x) => (x.slot ?? 0) === d.slot && x.closeAt.getTime() >= from).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.net) }))
     );
     return {
       ...d,
@@ -271,10 +278,12 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
       open: open.filter((o) => (o.slot ?? 0) === d.slot).length,
     };
   });
-  // Ai X Signals (Connector) como estratégia da conta
-  // sempre aparece como opção (2026-12-02, Alesson): sem Connector ligado, mostra zero e o caminho pra ligar
-  {
-    void sigCfg;
+  // Ai X Signals (Connector) como estratégia da conta - 2026-12-03 (Alesson): só aparece quando está LIGADO nesta conta
+  if (sigCfg[0]?.active) {
+    const [openSig] = await db()
+      .select({ n: sql<number>`count(*)::int` })
+      .from(schema.connectorOpen)
+      .where(and(eq(schema.connectorOpen.login, login), gte(schema.connectorOpen.updatedAt, new Date(now - 3 * 60_000))));
     const dn = new Map<number, number>();
     for (const x of conn) dn.set(dayOf(x.closeAt.getTime()), (dn.get(dayOf(x.closeAt.getTime())) ?? 0) + Number(x.profit));
     curves[`s${SIGNALS_SLOT}`] = cumulative(dn, conn.filter((x) => x.closeAt.getTime() >= now - 72 * 3600_000).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.profit) })));
@@ -289,8 +298,18 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
       month: sum(0),
       trades: m30.length,
       winRate: m30.length ? m30.filter((x) => Number(x.profit) > 0).length / m30.length : 0,
-      open: -1, // o Connector não informa as abertas por aqui
+      open: openSig?.n ?? 0, // Connector 3.4 manda as abertas a cada 30 s
     });
   }
-  return { curves, slots };
+  // "Conta toda" = soma só do que está ativo (as estratégias acima + sinais, se ligados)
+  const active = slots.reduce(
+    (a, s) => {
+      const wins = Math.round(s.winRate * s.trades);
+      const trades = a.trades + s.trades;
+      return { ...a, today: a.today + s.today, week: a.week + s.week, month: a.month + s.month, trades, wins: a.wins + wins, open: a.open + Math.max(0, s.open) };
+    },
+    { today: 0, week: 0, month: 0, trades: 0, wins: 0, open: 0 }
+  );
+  return { curves, slots, active };
 }
+export type ActiveSummary = { today: number; week: number; month: number; trades: number; wins: number; open: number };

@@ -2060,7 +2060,11 @@
         "noData": "Today's numbers show up when the robot sends the account data.",
         "room": "Follow it in the Trading Room",
         "lastReview": "Latest comment from the senior trader",
-        "allReviews": "See all in the Trading Room"
+        "allReviews": "See all in the Trading Room",
+        "activeTitle": "Active strategies on this account",
+        "active_d": "Today",
+        "active_w": "7 days",
+        "active_m": "30 days"
       },
       "grade": "score",
       "gradeHint": "0 to 10 score of the decision (entry and management), not just the result",
@@ -2747,7 +2751,9 @@
       "me_sweep": "Sweep",
       "me_impulse": "Momentum",
       "me_turtle": "Turtle",
-      "me_manual": "Manual"
+      "me_manual": "Manual",
+      "mineTitle": "Your signal orders open now (account {login})",
+      "mineEmpty": "No signal order open on this account right now. What the Ai X Connector opens shows up here (updates every 30 seconds, Connector 3.4 or newer)."
     },
     "roomWall": {
       "wall": "Room wall",

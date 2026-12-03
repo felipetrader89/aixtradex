@@ -196,6 +196,11 @@ export async function setSlotAction(
     slots[key] = { name: st.name, strategyId: st.id, symbols, pairs: safePairs };
   }
   params.slots = slots;
+  // 2026-12-03: outra estratégia nesse lugar = começa do zero no painel
+  const since = { ...((params.slotSince as Record<string, string> | undefined) ?? {}) };
+  if (strategyId == null) delete since[key];
+  else since[key] = new Date().toISOString();
+  params.slotSince = since;
   await db()
     .update(schema.robotSettings)
     .set({ params })

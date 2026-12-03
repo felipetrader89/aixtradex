@@ -4,6 +4,7 @@ import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { licenseState } from "@/lib/licensing";
 import { newsHit } from "@/lib/market-news";
+import { recordActivity } from "@/lib/activity";
 
 // Ai X SIGNALS (2026-12-01, definido pelo Alesson): sala de sinais. Cada sinal = ativo, compra/venda, entrada, stop, TP1/TP2/TP3
 // e a análise. Vêm do Ai X Signal Engine (MT4 da Ai X, ea/make_signal_engine.py) ou do admin. O motor acompanha o preço e avisa
@@ -146,6 +147,12 @@ export async function updateSignal(id: number, status: string, price: number) {
   } else if (status === "closed") Object.assign(set, { status: "closed", closedAt: now, closePrice: String(price), resultPips: (best !== null ? Math.max(pipsOf(s, best), pipsOf(s, price)) : pipsOf(s, price)).toFixed(1) });
   else if (status === "cancelled") Object.assign(set, { status: "cancelled", closedAt: now });
   if (Object.keys(set).length) await db().update(schema.signals).set(set).where(eq(schema.signals.id, id));
+  // 2026-12-03: sinal encerrado vira aviso no sininho do admin (vitória ou perda da sala)
+  if (set.closedAt && set.status !== "cancelled") {
+    const r = Number(set.resultPips ?? 0);
+    const st = String(set.status ?? "").toUpperCase();
+    await recordActivity("signal", null, `#${id} ${s.symbol} ${s.side ? "venda" : "compra"} · ${st} · ${r > 0 ? "+" : ""}${Math.round(r)} pips`);
+  }
 }
 
 // ---------------------------------------------------------------- relatórios (pips) e lista
@@ -190,13 +197,18 @@ export async function listSignals(limit = 60) {
 
 // ---------------------------------------------------------------- Ai X Connector (GET assinado: &feed=1)
 export async function accountActive(login: string) {
+  const lic = await accountLicense(login);
+  return lic ? licenseState(lic) === "active" : false;
+}
+// 2026-12-03: licença da conta (o Connector 3.4 mostra o plano e o vencimento no painel dele)
+export async function accountLicense(login: string) {
   const [row] = await db()
     .select({ license: schema.licenses })
     .from(schema.licenseAccounts)
     .innerJoin(schema.licenses, eq(schema.licenses.id, schema.licenseAccounts.licenseId))
     .where(and(eq(schema.licenseAccounts.product, PRODUCT.slug), eq(schema.licenseAccounts.login, login)))
     .limit(1);
-  return row ? licenseState(row.license) === "active" : false;
+  return row?.license ?? null;
 }
 
 //   SET|ligado(0/1)|modo|stop na entrada depois do TP1(0/1)|risco %|lote fixo|mercados,...|máx abertos|atraso máx (min)|escada(0/1)|half/full
@@ -226,7 +238,9 @@ export async function connectorFeed(login: string): Promise<string[]> {
     .where(or(inArray(schema.signals.status, RUNNING), gte(schema.signals.closedAt, new Date(Date.now() - 15 * 60_000))))
     .orderBy(schema.signals.id);
   const now = Date.now();
-  const lines: string[] = [set];
+  // 3.4: licença da conta (plano e vencimento, unix; 0 = vitalícia) pro painel do Connector
+  const lic = await accountLicense(login);
+  const lines: string[] = [set, `LIC|${lic?.plan ?? ""}|${lic?.expiresAt ? Math.floor(lic.expiresAt.getTime() / 1000) : 0}`];
   for (const s of rows) {
     let blocked = 0;
     // só importa pra sinal que ainda não abriu (open): publicado perto de notícia, ou notícia chegando/acabando agora
@@ -280,6 +294,48 @@ export async function saveConnectorTrades(login: string, body: string): Promise<
   if (!rows.length) return 0;
   const added = await db().insert(schema.connectorTrades).values(rows).onConflictDoNothing().returning({ t: schema.connectorTrades.ticket });
   return added.length;
+}
+
+// ---------------------------------------------------------------- ordens de sinal ABERTAS em cada conta (POST assinado ?connlive=1)
+//   P|ticket|sinal|ativo|lado|lotes|abertura|stop|alvo|lucro agora|moeda|abriu (unix, hora da corretora)|fuso (s)
+// A lista inteira substitui a anterior (corpo vazio = nada aberto).
+export async function saveConnectorLive(login: string, body: string): Promise<number> {
+  if (!(await accountActive(login))) return 0;
+  const rows: (typeof schema.connectorOpen.$inferInsert)[] = [];
+  for (const raw of body.split(String.fromCharCode(10)).map((l) => l.trim()).filter(Boolean).slice(0, 100)) {
+    const p = raw.split("|");
+    if (p[0] !== "P" || p.length < 13) continue;
+    const [, ticket, sid, symbol, side, lots, op, sl, tp, profit, cur, ot, off] = p;
+    const t1 = Number(ot) - (Number(off) || 0);
+    if (!/^\d{1,15}$/.test(ticket) || !/^[A-Z0-9._#-]{2,24}$/i.test(symbol) || ![lots, op, profit].every((x) => Number.isFinite(Number(x))) || !(t1 > 0)) continue;
+    rows.push({
+      login,
+      ticket: Number(ticket),
+      signalId: Number(sid) || null,
+      symbol: symbol.toUpperCase(),
+      side: side === "1" ? 1 : 0,
+      lots: String(Number(lots)),
+      openPrice: String(Number(op)),
+      sl: Number(sl) > 0 ? String(Number(sl)) : null,
+      tp: Number(tp) > 0 ? String(Number(tp)) : null,
+      profit: Number(profit).toFixed(2),
+      currency: (cur || "").slice(0, 6) || null,
+      openAt: new Date(t1 * 1000),
+      updatedAt: new Date(),
+    });
+  }
+  await db().transaction(async (tx) => {
+    await tx.delete(schema.connectorOpen).where(eq(schema.connectorOpen.login, login));
+    if (rows.length) await tx.insert(schema.connectorOpen).values(rows).onConflictDoNothing();
+  });
+  return rows.length;
+}
+export async function connectorOpenFor(login: string) {
+  return db()
+    .select()
+    .from(schema.connectorOpen)
+    .where(and(eq(schema.connectorOpen.login, login), gte(schema.connectorOpen.updatedAt, new Date(Date.now() - 3 * 60_000))))
+    .orderBy(schema.connectorOpen.openAt);
 }
 
 export type ConnectorResult = { trades: number; wins: number; profit: number; currency: string | null };

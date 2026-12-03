@@ -17,6 +17,7 @@ export type RoomSignalFull = {
 };
 export type PipBoard = { net: number; closed: number; wins: number };
 export type ClosedSig = { id: number; symbol: string; side: number; status: string; pips: number };
+export type MineOpen = { ticket: number; signalId: number | null; symbol: string; side: number; lots: number; profit: number; currency: string | null };
 
 // Sala de Sinais (2026-12-02): telão com o placar em pips, uma mesa (analista animado) pra cada sinal em andamento com a escada
 // TP1..TP5 acendendo e os últimos sinais encerrados. Mesmo visual da Sala de Operações, num cenário de sala tecnológica.
@@ -27,7 +28,11 @@ export function SignalsRoom({
   month,
   closed,
   signalsHref,
+  mine = [],
+  login,
 }: {
+  mine?: MineOpen[]; // 2026-12-03: ordens de sinal abertas AGORA nesta conta (Connector 3.4)
+  login?: string;
   running: RoomSignalFull[];
   day: PipBoard;
   week: PipBoard;
@@ -83,6 +88,30 @@ export function SignalsRoom({
               ))}
             </div>
           </div>
+        )}
+      </section>
+
+      {/* 2026-12-03: o que o Connector abriu nesta conta agora */}
+      <section className="rounded-2xl border border-sky-400/30 bg-brand-surface p-4">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-sky-300">{t("mineTitle", { login: login ?? "" })}</p>
+        {mine.length ? (
+          <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+            {mine.map((o) => (
+              <li key={o.ticket} className="flex items-center justify-between gap-2 rounded-lg bg-brand-surface-2 px-3 py-1.5 text-xs">
+                <span className="font-mono">
+                  <span className={o.side === 0 ? "text-brand-accent" : "text-red-300"}>{o.side === 0 ? "▲" : "▼"}</span> {symbolLabel(o.symbol)}{" "}
+                  <span className="text-brand-ink-dim">· {o.lots.toFixed(2)}{o.signalId ? ` · #${o.signalId}` : ""}</span>
+                </span>
+                <span className={`font-mono font-bold ${tone(o.profit)}`}>
+                  {o.profit > 0 ? "+" : ""}
+                  {o.profit.toFixed(2)}
+                  {o.currency ? ` ${o.currency}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-xs text-brand-ink-dim">{t("mineEmpty")}</p>
         )}
       </section>
 

@@ -1,6 +1,6 @@
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type { AccountSummary, CurveMap, PeriodKey, SlotSummary } from "@/lib/dashboard";
+import type { AccountSummary, ActiveSummary, CurveMap, PeriodKey, SlotSummary } from "@/lib/dashboard";
 import { AccountPanels } from "@/components/portal/DashboardPanels";
 import type { AccountStats } from "@/lib/db/schema";
 import type { AccountLiveState } from "@/lib/account-stats";
@@ -36,7 +36,7 @@ export function DashboardHero({
   lastResult: number | null;
   roomHref: string;
   remote: RemoteState;
-  extra: { curves: CurveMap; slots: SlotSummary[] };
+  extra: { curves: CurveMap; slots: SlotSummary[]; active?: ActiveSummary };
   period: PeriodKey;
 }) {
   const t = useTranslations("Portal.insights");
@@ -90,6 +90,20 @@ export function DashboardHero({
                   </p>
                 )}
               </div>
+              {/* 2026-12-03: resultado só do que está ATIVO na conta (estratégias de agora + sinais ligados) */}
+              {extra.active && extra.slots.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-[11px] uppercase tracking-wide text-brand-ink-dim">{t("hero.activeTitle")}</p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    {([["d", extra.active.today], ["w", extra.active.week], ["m", extra.active.month]] as const).map(([k, v]) => (
+                      <div key={k} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2/70 px-3 py-2.5 sm:block">
+                        <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t(`hero.active_${k}`)}</p>
+                        <p className={`shrink-0 font-mono text-base font-extrabold ${tone(v)}`}>{money(v, true)}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="rounded-xl bg-brand-surface-2/70 p-3.5">
                 <div className="mb-2 flex items-baseline justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{t("hero.today")}</p>

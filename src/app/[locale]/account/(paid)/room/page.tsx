@@ -11,7 +11,7 @@ import { TradingRoom } from "@/components/room/TradingRoom";
 import { AutoRefresh } from "@/components/room/AutoRefresh";
 import { forexClosed, serverNow } from "@/lib/market-hours";
 import { closedSince, dashboardExtra, dayGoal, liveData } from "@/lib/dashboard";
-import { RUNNING, listSignals, periodStarts, signalReport } from "@/lib/signals";
+import { RUNNING, listSignals, periodStarts, signalReport , connectorOpenFor } from "@/lib/signals";
 import { RoomCommand } from "@/components/room/RoomCommand";
 import { SignalsRoom } from "@/components/room/SignalsRoom";
 import { StrategyWall } from "@/components/room/StrategyWall";
@@ -72,7 +72,7 @@ export default async function RoomPage({ params, searchParams }: Props) {
   // 2026-12-02: sala por estratégia (só os pares dela) ou a Sala de Sinais (Ai X Signals)
   const per = periodStarts();
   const sigRoom = sala === "sig";
-  const [sigWeek, sigMonth] = sigRoom ? await Promise.all([signalReport(per.week), signalReport(per.month)]) : [null, null];
+  const [sigWeek, sigMonth, mineOpen] = sigRoom ? await Promise.all([signalReport(per.week), signalReport(per.month), connectorOpenFor(login)]) : [null, null, []];
   const strategySlots = extra.slots.filter((x) => x.slot !== SIGNALS_SLOT);
   const slotSel = strategySlots.find((x) => `s${x.slot}` === sala);
   // "Todas" = os pares de TODAS as estratégias da conta (antes só os da Estratégia 1 - parecia igual à aba dela)
@@ -200,16 +200,18 @@ export default async function RoomPage({ params, searchParams }: Props) {
               .slice(0, 8)
               .map((x) => ({ id: x.id, symbol: x.symbol, side: x.side, status: x.status, pips: Number(x.resultPips) }))}
             signalsHref={`/${locale}/account/signals`}
+            mine={mineOpen.map((o) => ({ ticket: o.ticket, signalId: o.signalId, symbol: o.symbol, side: o.side, lots: Number(o.lots), profit: Number(o.profit), currency: o.currency }))}
+            login={login}
           />
         ) : (
           <>
           <StrategyWall
             title={slotSel ? slotName(slotSel) : t("tabAll")}
-            today={slotSel ? slotSel.today : Number(s?.resultToday ?? 0)}
-            week={slotSel ? slotSel.week : Number(s?.resultWeek ?? 0)}
-            month={slotSel ? slotSel.month : Number(s?.resultMonth ?? 0)}
-            trades={slotSel ? slotSel.trades : null}
-            winRate={slotSel ? slotSel.winRate : null}
+            today={slotSel ? slotSel.today : extra.slots.length ? extra.active.today : Number(s?.resultToday ?? 0)}
+            week={slotSel ? slotSel.week : extra.slots.length ? extra.active.week : Number(s?.resultWeek ?? 0)}
+            month={slotSel ? slotSel.month : extra.slots.length ? extra.active.month : Number(s?.resultMonth ?? 0)}
+            trades={slotSel ? slotSel.trades : extra.slots.length ? extra.active.trades : null}
+            winRate={slotSel ? slotSel.winRate : extra.slots.length && extra.active.trades ? extra.active.wins / extra.active.trades : null}
             pairs={roomPairsShown}
             online={row.state === "running"}
             dayStart={Number(s?.balanceDayStart ?? 0)}

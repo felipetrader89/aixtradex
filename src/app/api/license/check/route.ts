@@ -11,7 +11,7 @@ import { maybeReviewPending, reviewClosedTrades } from "@/lib/trade-review";
 import { pushClosedTrades } from "@/lib/push";
 import { savePositions } from "@/lib/live";
 import { nextCommand, noteRemote } from "@/lib/remote";
-import { accountActive, connectorFeed, engineCommand, saveConnectorTrades } from "@/lib/signals";
+import { accountActive, connectorFeed, engineCommand, saveConnectorLive, saveConnectorTrades } from "@/lib/signals";
 import { blockedBySunset } from "@/lib/robot-update";
 
 // Consulta feita pelo robô (MQL4 WebRequest):
@@ -72,6 +72,8 @@ export async function POST(request: Request) {
     if (params.get("sigeng") === "1") return reply(await engineCommand(account, body));
     // 2026-12-02 Ai X Connector 3.1: operações que ele fechou nesta conta (resultado real do cliente)
     if (params.get("connres") === "1") return reply(`OK|${await saveConnectorTrades(account, body)}`);
+    // 2026-12-03 Connector 3.4: ordens de sinal abertas agora nesta conta (Sala de Operações / Dashboard)
+    if (params.get("connlive") === "1") return reply(`OK|${await saveConnectorLive(account, body)}`);
     if (params.get("symbols") === "1") return reply(`OK|${await saveBrokerSymbols(product, account, body)}`);
     if (params.get("snap") === "1") return reply(`OK|${await handleSnapshot(account, body)}`);
     const scanId = Number(params.get("scan"));

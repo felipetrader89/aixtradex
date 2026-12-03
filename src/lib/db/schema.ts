@@ -477,7 +477,7 @@ export const activity = pgTable(
   "activity",
   {
     id: serial("id").primaryKey(),
-    kind: text("kind", { enum: ["signup", "online", "order", "paid", "claim", "ai"] }).notNull(), // ai = gasto da IA chegando no limite (2026-11-30)
+    kind: text("kind", { enum: ["signup", "online", "order", "paid", "claim", "ai", "signal"] }).notNull(), // ai = gasto da IA chegando no limite (2026-11-30); signal = resultado de um sinal da sala (2026-12-03)
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     email: text("email"),
     detail: text("detail"),
@@ -581,6 +581,28 @@ export const connectorTrades = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("connector_trades_uq").on(t.login, t.ticket), index("connector_trades_login_idx").on(t.login, t.closeAt)]
+);
+
+// 2026-12-03 Connector 3.4: ordens de sinal ABERTAS agora em cada conta (o Connector manda a lista inteira a cada 30 s; a lista
+// nova substitui a anterior). Aparecem na Sala de Operações (Ai X Signals) e no Dashboard.
+export const connectorOpen = pgTable(
+  "connector_open",
+  {
+    login: text("login").notNull(),
+    ticket: bigint("ticket", { mode: "number" }).notNull(),
+    signalId: integer("signal_id"),
+    symbol: text("symbol").notNull(),
+    side: integer("side").notNull(),
+    lots: numeric("lots", { precision: 12, scale: 2 }).notNull(),
+    openPrice: numeric("open_price", { precision: 18, scale: 6 }).notNull(),
+    sl: numeric("sl", { precision: 18, scale: 6 }),
+    tp: numeric("tp", { precision: 18, scale: 6 }),
+    profit: numeric("profit", { precision: 14, scale: 2 }).notNull(),
+    currency: text("currency"),
+    openAt: timestamp("open_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("connector_open_uq").on(t.login, t.ticket)]
 );
 
 export type User = typeof users.$inferSelect;

@@ -2060,7 +2060,11 @@
         "noData": "Los números de hoy aparecen cuando el robot envíe los datos de la cuenta.",
         "room": "Seguir en la Sala de Operaciones",
         "lastReview": "Último comentario del trader sénior",
-        "allReviews": "Ver todos en la Sala de Operaciones"
+        "allReviews": "Ver todos en la Sala de Operaciones",
+        "activeTitle": "Estrategias activas en esta cuenta",
+        "active_d": "Hoy",
+        "active_w": "7 días",
+        "active_m": "30 días"
       },
       "grade": "nota",
       "gradeHint": "Nota de 0 a 10 de la decisión (entrada y gestión), no solo del resultado",
@@ -2747,7 +2751,9 @@
       "me_sweep": "Barrido",
       "me_impulse": "Impulso",
       "me_turtle": "Tortuga",
-      "me_manual": "Manual"
+      "me_manual": "Manual",
+      "mineTitle": "Tus órdenes de señales abiertas ahora (cuenta {login})",
+      "mineEmpty": "Ninguna orden de señal abierta en esta cuenta ahora. Aquí aparece lo que abra el Ai X Connector (se actualiza cada 30 segundos, Connector 3.4 o más nuevo)."
     },
     "roomWall": {
       "wall": "Pantalla de la sala",

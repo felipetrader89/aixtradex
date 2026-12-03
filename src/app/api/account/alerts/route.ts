@@ -29,6 +29,7 @@ export async function GET(req: Request) {
         side: schema.robotTrades.side,
         net: schema.robotTrades.net,
         closeAt: schema.robotTrades.closeAt,
+        createdAt: schema.robotTrades.createdAt,
       })
       .from(schema.robotTrades)
       .where(and(eq(schema.robotTrades.product, PRODUCT.slug), inArray(schema.robotTrades.login, logins), gte(schema.robotTrades.closeAt, since)))
@@ -39,6 +40,14 @@ export async function GET(req: Request) {
       .from(schema.accountStats)
       .where(and(eq(schema.accountStats.product, PRODUCT.slug), inArray(schema.accountStats.login, logins))),
   ]);
+  // 2026-12-03: operações do Ai X Signals (Connector) também avisam (som, confete/vidro, aviso no aparelho).
+  // id = hora em que chegou (ms) × 1000 + final do número: "mais novo" vale pras duas fontes juntas.
+  const conn = await db()
+    .select({ login: schema.connectorTrades.login, ticket: schema.connectorTrades.ticket, symbol: schema.connectorTrades.symbol, side: schema.connectorTrades.side, net: schema.connectorTrades.profit, currency: schema.connectorTrades.currency, closeAt: schema.connectorTrades.closeAt, createdAt: schema.connectorTrades.createdAt })
+    .from(schema.connectorTrades)
+    .where(and(inArray(schema.connectorTrades.login, logins), gte(schema.connectorTrades.closeAt, since)))
+    .orderBy(desc(schema.connectorTrades.createdAt))
+    .limit(25);
   const reviews = trades.length
     ? await db()
         .select({ ticket: schema.tradeReviews.ticket, login: schema.tradeReviews.login, grade: schema.tradeReviews.grade, analysis: schema.tradeReviews.analysis })
@@ -58,10 +67,11 @@ export async function GET(req: Request) {
   return Response.json(
     {
       priceAlerts,
-      items: trades.map((t) => {
+      items: [
+        ...trades.map((t) => {
         const r = reviews.find((x) => x.ticket === t.ticket && x.login === t.login);
         return {
-          id: t.id,
+          id: t.createdAt.getTime() * 1000 + (t.id % 1000),
           login: t.login,
           symbol: t.symbol,
           side: t.side,
@@ -71,7 +81,21 @@ export async function GET(req: Request) {
           grade: r?.grade ?? null,
           title: r ? ((r.analysis as { title?: Record<string, string> }).title ?? null) : null,
         };
-      }),
+        }),
+        ...conn.map((c) => ({
+          id: c.createdAt.getTime() * 1000 + (c.ticket % 1000),
+          login: c.login,
+          symbol: `📡 ${c.symbol}`,
+          side: c.side,
+          net: Number(c.net),
+          currency: c.currency ?? cur.get(c.login) ?? null,
+          closeAt: c.closeAt.toISOString(),
+          grade: null,
+          title: null,
+        })),
+      ]
+        .sort((a, b) => b.id - a.id)
+        .slice(0, 25),
     },
     { headers: { "Cache-Control": "no-store" } }
   );

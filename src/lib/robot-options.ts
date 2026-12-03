@@ -226,6 +226,9 @@ export type RobotConfig = {
   newsClose: number; // 0 = nada, 1 = posições, 2 = pendentes, 3 = tudo
   pairs: Record<string, PairParams>;
   slots?: StrategySlots; // v7.9.6: estratégias 2 e 3 da conta (a 1ª é a configuração de sempre)
+  // 2026-12-03 (Alesson): quando cada estratégia começou nesta conta (ISO). Removeu e ativou outra no mesmo lugar = começa do
+  // zero: o painel só conta as operações daquele lugar fechadas depois dessa data. Sem data = conta todo o histórico.
+  slotSince?: SlotSince;
   updatedAt: Date | null;
 };
 
@@ -233,6 +236,7 @@ export type RobotConfig = {
 // O robô usa o número mágico base+1 e base+2; meta e limite do dia continuam da conta toda.
 export type StrategySlot = { name: string; strategyId: number | null; symbols: string[]; pairs: Record<string, PairParams> };
 export const SLOT_KEYS = ["2", "3"] as const;
+export type SlotSince = Partial<Record<"1" | "2" | "3", string>>;
 export type SlotKey = (typeof SLOT_KEYS)[number];
 export type StrategySlots = Partial<Record<SlotKey, StrategySlot>>;
 

@@ -14,6 +14,7 @@ import {
   SLOT_KEYS,
   type StrategySlot,
   type StrategySlots,
+  type SlotSince,
   DD_OPTIONS,
   DEFAULT_PAIR,
   MAX_POSITIONS,
@@ -321,6 +322,16 @@ export async function saveRobotConfig(
       };
     }
   }
+  // 2026-12-03: lugar que estava vazio e ganhou estratégia = começa do zero no painel (removeu a antiga e pôs outra)
+  const at = new Date();
+  const prevParams = prev?.params as Partial<StoredParams> | null | undefined;
+  const slotSince: SlotSince = { ...(prevParams?.slotSince ?? {}) };
+  for (const k of ["1", ...SLOT_KEYS] as const) {
+    const now = k === "1" ? symbols : (slots?.[k]?.symbols ?? []);
+    const before = k === "1" ? (prevParams?.symbols ?? []) : (prevParams?.slots?.[k]?.symbols ?? []);
+    if (!now.length) delete slotSince[k];
+    else if (prevParams && !before.length) slotSince[k] = at.toISOString();
+  }
   const params: StoredParams = {
     symbols,
     maxPositions: input.maxPositions,
@@ -337,10 +348,10 @@ export async function saveRobotConfig(
     newsClose: input.newsClose,
     pairs,
     ...(slots && Object.keys(slots).length ? { slots } : {}),
+    ...(Object.keys(slotSince).length ? { slotSince } : {}),
     admin: isAdmin,
   };
   const first = pairs[symbols[0]] ?? DEFAULT_PAIR; // Estratégia 1 vazia (removida): campos antigos com o padrão
-  const at = new Date();
   // Colunas antigas continuam preenchidas (resumo; o robô v6.7 lê só esses campos).
   const values = {
     symbols,
