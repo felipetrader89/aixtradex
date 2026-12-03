@@ -5,6 +5,13 @@ import { PRODUCT } from "@/lib/plans";
 import { licenseState } from "@/lib/licensing";
 import { newsHit } from "@/lib/market-news";
 import { recordActivity } from "@/lib/activity";
+import { getSetting } from "@/lib/config";
+import { mergeSignalDefaults, type SignalValues } from "@/lib/signal-options";
+
+// 2026-12-03: padrões do Ai X Signals definidos pelo admin (Configurações → Ai X Signals) por cima do padrão de fábrica.
+export async function getSignalDefaults(): Promise<SignalValues> {
+  return mergeSignalDefaults(await getSetting("signalDefaults"));
+}
 
 // Ai X SIGNALS (2026-12-01, definido pelo Alesson): sala de sinais. Cada sinal = ativo, compra/venda, entrada, stop, TP1/TP2/TP3
 // e a análise. Vêm do Ai X Signal Engine (MT4 da Ai X, ea/make_signal_engine.py) ou do admin. O motor acompanha o preço e avisa
@@ -227,13 +234,13 @@ export async function connectorFeed(login: string, version?: string | null): Pro
       .set({ lastSeenAt: new Date() })
       .where(and(eq(schema.signalSettings.login, login), or(isNull(schema.signalSettings.lastSeenAt), sql`${schema.signalSettings.lastSeenAt} < now() - interval '30 seconds'`)));
   }
-  const set = st
-    ? [
-        "SET", st.active ? 1 : 0, st.mode, st.breakEven ? 1 : 0, Number(st.riskPct).toFixed(2), Number(st.fixedLot).toFixed(2), st.markets.join(","), st.maxOpen, st.maxDelayMin,
-        st.trail ? 1 : 0, st.trailMode, Number(st.maxRiskPct).toFixed(2), st.currencyGuard ? 1 : 0, Number(st.dailyLossPct).toFixed(2), Number(st.dailyGoalPct).toFixed(2),
-        st.cbLosses, st.cbMinutes, st.maxSpreadPct, st.weekendClose ? 1 : 0, st.avoidRollover ? 1 : 0, st.maxHoldHours, st.partialPct,
-      ].join("|")
-    : "SET|0|split123|1|1.00|0.00|forex|5|10|1|half|3.00|1|3.00|0.00|3|120|15|1|1|12|50";
+  // 2026-12-03: conta sem configuração = os padrões do admin (Configurações → Ai X Signals), mas DESLIGADA até o cliente ligar
+  const v = st ?? { ...(await getSignalDefaults()), active: false };
+  const set = [
+    "SET", v.active ? 1 : 0, v.mode, v.breakEven ? 1 : 0, Number(v.riskPct).toFixed(2), Number(v.fixedLot).toFixed(2), v.markets.join(","), v.maxOpen, v.maxDelayMin,
+    v.trail ? 1 : 0, v.trailMode, Number(v.maxRiskPct).toFixed(2), v.currencyGuard ? 1 : 0, Number(v.dailyLossPct).toFixed(2), Number(v.dailyGoalPct).toFixed(2),
+    v.cbLosses, v.cbMinutes, v.maxSpreadPct, v.weekendClose ? 1 : 0, v.avoidRollover ? 1 : 0, v.maxHoldHours, v.partialPct,
+  ].join("|");
   const rows = await db()
     .select()
     .from(schema.signals)

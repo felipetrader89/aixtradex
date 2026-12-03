@@ -7,7 +7,7 @@ import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
 import { db, schema } from "@/lib/db";
-import { MARKETS, connectorResults, listSignals, periodStarts, signalReport, type ConnectorResult, type Report } from "@/lib/signals";
+import { MARKETS, connectorResults, getSignalDefaults, listSignals, periodStarts, signalReport, type ConnectorResult, type Report } from "@/lib/signals";
 import { SignalSettingsForm } from "@/components/portal/SignalSettingsForm";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ m?: string }> };
@@ -44,7 +44,10 @@ export default async function SignalsPage({ params, searchParams }: Props) {
   const login = (rows.find((r) => r.account.login === chosen) ?? rows[0])?.account.login ?? null;
   const settings = logins.length ? await db().select().from(schema.signalSettings).where(inArray(schema.signalSettings.login, logins)) : [];
   // resultado REAL do Connector em cada conta que tem ele configurado (2026-12-02)
-  const results = await Promise.all(settings.map(async (x) => ({ login: x.login, r: await connectorResults(x.login) })));
+  const [results, signalDefaults] = await Promise.all([
+    Promise.all(settings.map(async (x) => ({ login: x.login, r: await connectorResults(x.login) }))),
+    getSignalDefaults(), // 2026-12-03: conta ainda sem configuração abre com os padrões do admin
+  ]);
   const money = (c: ConnectorResult) =>
     `${c.profit >= 0 ? "+" : ""}${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(c.profit)}${c.currency ? ` ${c.currency}` : ""}`;
   const [connector] = await db()
@@ -221,6 +224,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
           <SignalSettingsForm
             accounts={logins}
             initialLogin={login}
+            defaults={signalDefaults}
             saved={settings.map((x) => ({
               login: x.login,
               active: x.active,

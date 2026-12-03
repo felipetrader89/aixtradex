@@ -75,12 +75,24 @@ const DEF: Omit<S, "login"> = {
 };
 const field = "w-full rounded-xl border border-brand-hairline bg-brand-surface-2 px-3 py-2 text-sm text-brand-ink";
 
-export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts: string[]; initialLogin: string; saved: S[] }) {
+export function SignalSettingsForm({
+  accounts,
+  initialLogin,
+  saved,
+  defaults,
+}: {
+  accounts: string[];
+  initialLogin: string;
+  saved: S[];
+  /** 2026-12-03: padrões do admin (Configurações → Ai X Signals); conta sem configuração abre com eles */
+  defaults?: Omit<S, "login" | "online">;
+}) {
   const t = useTranslations("Portal.signals");
+  const base: Omit<S, "login"> = defaults ?? DEF;
   const [all, setAll] = useState(saved);
   const [login, setLogin] = useState(initialLogin);
   const cur = all.find((x) => x.login === login);
-  const [v, setV] = useState<Omit<S, "login">>(cur ?? DEF);
+  const [v, setV] = useState<Omit<S, "login">>(cur ?? base);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [tab, setTab] = useState<"mgmt" | "prot" | "markets">("mgmt");
   const [pending, start] = useTransition();
@@ -109,7 +121,7 @@ export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts
             value={login}
             onChange={(e) => {
               setLogin(e.target.value);
-              setV(all.find((x) => x.login === e.target.value) ?? DEF);
+              setV(all.find((x) => x.login === e.target.value) ?? base);
               setMsg(null);
             }}
             className={`${field} font-mono`}

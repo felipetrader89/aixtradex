@@ -331,7 +331,12 @@ export async function toggleSignalsAction(login: string, on: boolean): Promise<{
   if (!user) return { ok: false };
   const [row] = await db().select({ login: schema.signalSettings.login }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
   if (row) await db().update(schema.signalSettings).set({ active: on, updatedAt: new Date() }).where(eq(schema.signalSettings.login, login));
-  else await db().insert(schema.signalSettings).values({ login, userId: user.id, active: on });
+  else {
+    // 2026-12-03: conta nova nos sinais = os padrões do admin (Configurações → Ai X Signals)
+    const { getSignalDefaults } = await import("@/lib/signals");
+    const { signalRowValues } = await import("@/lib/signal-options");
+    await db().insert(schema.signalSettings).values({ login, userId: user.id, ...signalRowValues(await getSignalDefaults()), active: on });
+  }
   revalidatePath("/[locale]/account", "layout");
   return { ok: true };
 }

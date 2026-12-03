@@ -2,12 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
-import { logEvent } from "@/lib/config";
-import { MARKETS, SIGNAL_MODES, TRAIL_MODES, marketOf, updateSignal } from "@/lib/signals";
+import { logEvent, setSetting } from "@/lib/config";
+import { getSignalDefaults, marketOf, updateSignal } from "@/lib/signals";
+import { cleanSignalValues, signalRowValues } from "@/lib/signal-options";
 
 // Ai X Signals (2026-12-01): gerenciamento do Ai X Connector por conta MT4 do cliente e publicação/fechamento de sinais pelo admin.
 
@@ -49,72 +50,52 @@ export type SignalSettingsInput = {
   maxHoldHours: number;
   partialPct: number;
 };
-// listas das proteções extras (0 = desligado)
-const PROTECT = {
-  maxRiskPct: [0, 1, 2, 3, 5, 8, 10],
-  dailyLossPct: [0, 1, 2, 3, 5, 8, 10],
-  dailyGoalPct: [0, 1, 2, 3, 5, 8, 10],
-  cbLosses: [0, 2, 3, 4, 5],
-  cbMinutes: [30, 60, 120, 240, 1440],
-  maxSpreadPct: [0, 10, 15, 20, 30],
-  maxHoldHours: [0, 4, 8, 12, 24, 48],
-  partialPct: [25, 50, 75],
-};
-const NEWS_MIN = [15, 30, 60];
-const RISKS = [0, 0.25, 0.5, 1, 1.5, 2, 3];
-const LOTS = [0, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1];
+// listas aceitas e validação: src/lib/signal-options.ts (as mesmas do formulário do cliente e dos padrões do admin)
 
 export async function saveSignalSettingsAction(login: string, v: SignalSettingsInput): Promise<{ ok: boolean; error?: "denied" | "invalid" }> {
   const user = await getCurrentUser();
   if (!user || !/^\d{4,12}$/.test(login) || !(await ownsLogin(user.id, login, user.isAdmin))) return { ok: false, error: "denied" };
-  const markets = (Array.isArray(v.markets) ? v.markets : []).filter((m) => (MARKETS as readonly string[]).includes(m));
-  if (
-    !(SIGNAL_MODES as readonly string[]).includes(v.mode) ||
-    !RISKS.includes(Number(v.riskPct)) ||
-    !LOTS.includes(Number(v.fixedLot)) ||
-    (Number(v.riskPct) === 0 && Number(v.fixedLot) === 0) ||
-    !markets.length ||
-    !Number.isInteger(v.maxOpen) || v.maxOpen < 1 || v.maxOpen > 20 ||
-    ![5, 10, 15, 30].includes(Number(v.maxDelayMin)) ||
-    !NEWS_MIN.includes(Number(v.newsBefore)) ||
-    !NEWS_MIN.includes(Number(v.newsAfter)) ||
-    !(TRAIL_MODES as readonly string[]).includes(v.trailMode) ||
-    (Object.keys(PROTECT) as (keyof typeof PROTECT)[]).some((k) => !PROTECT[k].includes(Number(v[k])))
-  )
-    return { ok: false, error: "invalid" };
-  const values = {
-    login,
-    userId: user.id,
-    active: Boolean(v.active),
-    mode: v.mode,
-    breakEven: Boolean(v.breakEven),
-    riskPct: String(v.riskPct),
-    fixedLot: String(v.fixedLot),
-    markets,
-    maxOpen: v.maxOpen,
-    maxDelayMin: Number(v.maxDelayMin),
-    newsFilter: Boolean(v.newsFilter),
-    newsMedium: Boolean(v.newsMedium),
-    newsBefore: Number(v.newsBefore),
-    newsAfter: Number(v.newsAfter),
-    trail: Boolean(v.trail),
-    trailMode: v.trailMode,
-    maxRiskPct: String(Number(v.maxRiskPct)),
-    currencyGuard: Boolean(v.currencyGuard),
-    dailyLossPct: String(Number(v.dailyLossPct)),
-    dailyGoalPct: String(Number(v.dailyGoalPct)),
-    cbLosses: Number(v.cbLosses),
-    cbMinutes: Number(v.cbMinutes),
-    maxSpreadPct: Number(v.maxSpreadPct),
-    weekendClose: Boolean(v.weekendClose),
-    avoidRollover: Boolean(v.avoidRollover),
-    maxHoldHours: Number(v.maxHoldHours),
-    partialPct: Number(v.partialPct),
-    updatedAt: new Date(),
-  };
+  // 2026-12-03: validação única (src/lib/signal-options.ts), a mesma dos padrões do admin
+  const clean = cleanSignalValues(v);
+  if (!clean) return { ok: false, error: "invalid" };
+  const values = { login, userId: user.id, ...signalRowValues(clean), updatedAt: new Date() };
   await db().insert(schema.signalSettings).values(values).onConflictDoUpdate({ target: schema.signalSettings.login, set: values });
   revalidatePath("/[locale]/account", "layout");
   return { ok: true };
+}
+
+// ---- admin: padrões do Ai X Signals (Configurações → Ai X Signals), 2026-12-03
+// Salvar = vale pra quem ainda não configurou (formulário do cliente já abre com eles e o Connector de conta nova recebe eles).
+export async function saveSignalDefaultsAction(v: SignalSettingsInput): Promise<{ ok: boolean; error?: string }> {
+  const admin = await requireAdmin();
+  const clean = cleanSignalValues(v);
+  if (!clean) return { ok: false, error: "Algum valor está fora das opções aceitas." };
+  await setSetting("signalDefaults", clean);
+  await logEvent(admin.email, "signals.defaults", `modo ${clean.mode} · risco ${clean.riskPct}% · perda do dia ${clean.dailyLossPct}% · disjuntor ${clean.cbLosses}/${clean.cbMinutes} min`);
+  revalidatePath("/admin/settings/signals");
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}
+
+// Aplicar os padrões em TODAS as contas que já têm o Ai X Signals configurado (mexe em conta de cliente: o admin confirma na tela).
+// O "ligado/desligado" de cada conta NÃO muda - só o gerenciamento e as proteções.
+export async function applySignalDefaultsToAllAction(confirmText: string, onlyReal = true): Promise<{ ok: boolean; n?: number; error?: string }> {
+  const admin = await requireAdmin();
+  if (confirmText.trim().toUpperCase() !== "APLICAR") return { ok: false, error: "Digite APLICAR pra confirmar." };
+  const d = await getSignalDefaults();
+  const { active: _active, ...rest } = signalRowValues(d);
+  void _active;
+  // só contas reais (padrão): as demo de teste da Ai X ficam como estão
+  const demo = sql`exists (select 1 from account_stats s where s.login = ${schema.signalSettings.login} and coalesce(s.server, '') ~* '(demo|trial|contest)')`;
+  const rows = await db()
+    .update(schema.signalSettings)
+    .set({ ...rest, updatedAt: new Date() })
+    .where(onlyReal ? sql`not ${demo}` : undefined)
+    .returning({ login: schema.signalSettings.login });
+  await logEvent(admin.email, "signals.defaults.applyAll", `${rows.length} conta(s): ${rows.map((r) => r.login).join(", ").slice(0, 500)}`);
+  revalidatePath("/admin/settings/signals");
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true, n: rows.length };
 }
 
 // ---- admin

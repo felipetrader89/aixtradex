@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSetting } from "@/lib/config";
 import { recordConfigHistory } from "@/lib/intelligence";
-import { slotBankMatch } from "@/lib/strategy-bank";
+import { BANK_PAIR_GOAL, BANK_PAIR_LOSS, STRATEGY_BANK, bankParams, slotBankMatch } from "@/lib/strategy-bank";
 import type { RobotSettings } from "@/lib/db/schema";
 import {
   ADX_LEVELS,
@@ -69,6 +69,40 @@ export async function getRobotPolicy(): Promise<RobotPolicy> {
   return normalizePolicy(s?.policy, s ?? undefined);
 }
 
+// 2026-12-03 (Alesson: "não consigo definir uma estratégia como padrão pro robô"): estratégia do banco que já vem ligada
+// na Estratégia 1 de quem nunca configurou (Admin → Configurações → Robô). Tamanho da posição = o padrão do admin; meta/limite
+// do par = os da filosofia do banco (1% / 2%).
+export type DefaultStrategy = { bankId: string; symbols: string[] } | null;
+export async function getDefaultStrategy(): Promise<DefaultStrategy> {
+  const s = await getSetting("robot");
+  const d = s?.defaultStrategy;
+  return d && STRATEGY_BANK.some((b) => b.id === d.bankId) && Array.isArray(d.symbols) && d.symbols.length ? d : null;
+}
+export function bankPairFor(bankId: string, symbol: string, sizing: PairParams): PairParams | null {
+  const preset = STRATEGY_BANK.find((b) => b.id === bankId);
+  if (!preset) return null;
+  return {
+    ...bankParams(preset, symbol),
+    riskProfile: sizing.riskProfile,
+    riskPct: sizing.riskPct,
+    fixedLot: sizing.fixedLot,
+    lotPer: sizing.lotPer,
+    goalPct: BANK_PAIR_GOAL,
+    lossPct: BANK_PAIR_LOSS,
+  };
+}
+function withDefaultStrategy(base: ConfigValues, basePair: PairParams, def: DefaultStrategy): ConfigValues {
+  if (!def) return base;
+  const symbols = def.symbols.filter((s) => SYMBOL_KEY.test(s)).slice(0, MAX_SYMBOLS);
+  if (!symbols.length) return base;
+  const pairs = { ...base.pairs };
+  for (const s of symbols) {
+    const p = bankPairFor(def.bankId, s, basePair);
+    if (p) pairs[s] = p;
+  }
+  return { ...base, symbols, pairs };
+}
+
 // Campos novos (v7) que uma configuração antiga não tem ficam com o padrão.
 const pairOf = (p: Partial<PairParams> | undefined, base: PairParams): PairParams => {
   const out = { ...base, ...(p ?? {}) };
@@ -104,10 +138,10 @@ function cleanSlots(raw: unknown, basePair: PairParams): StrategySlots {
 }
 
 // admin = a última vez quem salvou foi um admin (aí os limites do admin não valem pra essa conta).
-function toConfig(row: RobotSettings | undefined, policy: RobotPolicy): RobotConfig & { admin: boolean } {
+function toConfig(row: RobotSettings | undefined, policy: RobotPolicy, def: DefaultStrategy = null): RobotConfig & { admin: boolean } {
   const base = policyDefaults(policy);
   const basePair = policyPair(policy);
-  if (!row) return { ...base, updatedAt: null, admin: false };
+  if (!row) return { ...withDefaultStrategy(base, basePair, def), updatedAt: null, admin: false };
   const stored = row.params as Partial<StoredParams> | null;
   let config: ConfigValues;
   if (stored) {
@@ -153,14 +187,15 @@ function toConfig(row: RobotSettings | undefined, policy: RobotPolicy): RobotCon
 }
 
 export async function getRobotConfig(product: string, login: string) {
-  const [[row], policy] = await Promise.all([
+  const [[row], policy, def] = await Promise.all([
     db()
       .select()
       .from(schema.robotSettings)
       .where(and(eq(schema.robotSettings.product, product), eq(schema.robotSettings.login, login))),
     getRobotPolicy(),
+    getDefaultStrategy(),
   ]);
-  return toConfig(row, policy);
+  return toConfig(row, policy, def);
 }
 
 export type ConfigInput = ConfigValues;

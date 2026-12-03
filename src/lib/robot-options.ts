@@ -1,4 +1,5 @@
 // Opções e padrões da configuração do robô - usados no servidor e no formulário (sem nada secreto aqui).
+import { ENGINE_IDS } from "@/lib/engines";
 
 // Pares mais negociados. Nome base: o robô acha o nome da corretora (sufixo m, c, .pro...).
 export const ROBOT_SYMBOLS = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD"] as const;
@@ -345,6 +346,8 @@ export const PARAM_DEFS = {
   pairEndHour: { scope: "pair", options: range(1, 24) },
   exitUnit: { scope: "pair", options: EXIT_UNITS },
   mgmtUnit: { scope: "pair", options: EXIT_UNITS },
+  // v7.9.9 (no admin desde 2026-12-03): motor de entrada (0 = RSI de sempre; os outros precisam do robô v7.9.9+)
+  engine: { scope: "pair", options: ENGINE_IDS },
 } satisfies Record<string, ParamDef>;
 
 export type ParamKey = keyof typeof PARAM_DEFS;

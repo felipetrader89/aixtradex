@@ -17,6 +17,7 @@ import {
   type RobotPolicy,
 } from "@/lib/robot-options";
 import { adminBtn, adminBtnGhost, adminInput } from "@/components/admin/ui";
+import { engText, engineDef } from "@/lib/engines";
 
 // Nome e texto de cada opção (o admin é só em português).
 const onOff = (v: PolicyValue) => (v ? "Ligado" : "Desligado");
@@ -136,6 +137,11 @@ const PARAMS: Record<ParamKey, { label: string; hint?: string; fmt: (v: PolicyVa
     hint: "Espaço até a próxima zona contrária ÷ o stop. Nos rigores 2 e 3, abaixo disso não entra.",
     fmt: (v) => (Number(v) === 0 ? "Sem mínimo" : `${String(v).replace(".", ",")}x`),
   },
+  engine: {
+    label: "Motor de entrada",
+    hint: "Robô v7.9.9+. RSI = o gatilho de sempre. Os outros motores decidem a entrada no lugar do RSI e do ADX; zonas, saídas, disjuntor e horário continuam valendo. Robô mais velho que a v7.9.9 usa o RSI.",
+    fmt: (v) => engText(engineDef(Number(v)).name, "pt"),
+  },
 };
 
 const GROUPS: { title: string; hint: string; keys: ParamKey[] }[] = [
@@ -147,7 +153,7 @@ const GROUPS: { title: string; hint: string; keys: ParamKey[] }[] = [
   { title: "Notícias", hint: "", keys: ["newsFilter", "newsMedium", "newsBefore", "newsAfter", "newsClose"] },
   { title: "Cada par: risco e metas", hint: "Valem pra cada par (o cliente clica no par pra ajustar).", keys: ["riskProfile", "fixedLot", "lotPer", "goalPct", "lossPct", "direction"] },
   { title: "Cada par: recuperação", hint: "", keys: ["recovery", "recoveryLevels", "recoveryOpposite"] },
-  { title: "Cada par: estratégia", hint: "", keys: ["rsiZone", "rsiPeriod", "rsiTf", "htfRsi", "breakout", "pending"] },
+  { title: "Cada par: entrada", hint: "Motor de entrada (v7.9.9) e o gatilho RSI de sempre.", keys: ["engine", "rsiZone", "rsiPeriod", "rsiTf", "htfRsi", "breakout", "pending"] },
   { title: "Cada par: segurança (v7.9.8)", hint: "Disjuntor de perdas seguidas e horário de cada par.", keys: ["circuitLosses", "circuitMinutes", "pairStartHour", "pairEndHour"] },
   { title: "Cada par: Mesa de Análise (v7.5)", hint: "Análise gráfica e técnica antes de cada entrada, como um trader experiente.", keys: ["mesa", "minRR"] },
   { title: "Cada par: filtro de volatilidade (ATR)", hint: "Opera só quando o ATR atual ÷ a média fica entre o mínimo e o máximo.", keys: ["atr", "atrTf", "atrPeriod", "atrBars", "atrMin", "atrMax"] },
@@ -374,6 +380,7 @@ export function RobotPolicyForm({ initial }: { initial: RobotPolicy }) {
   const [saved, setSaved] = useState(JSON.stringify(initial));
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [open, setOpen] = useState<string | null>(GROUPS[0].title);
   const dirty = JSON.stringify(policy) !== saved;
 
   const update = (k: ParamKey, p: ParamPolicy) => {
@@ -416,17 +423,56 @@ export function RobotPolicyForm({ initial }: { initial: RobotPolicy }) {
         </p>
       </section>
 
-      {GROUPS.map((g) => (
-        <section key={g.title} className="panel-card rounded-2xl border border-brand-hairline bg-brand-surface/90 px-5 pt-5 pb-1">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-brand-accent">{g.title}</h2>
-          {g.hint && <p className="mt-1 text-xs text-brand-ink-dim">{g.hint}</p>}
-          <div className="mt-1">
-            {g.keys.map((k) => (
-              <ParamRow key={k} k={k} pol={policy[k]} onChange={(p) => update(k, p)} />
-            ))}
-          </div>
-        </section>
-      ))}
+      {/* 2026-12-03: atalhos + blocos que abrem e fecham (antes era uma página enorme de rolar) */}
+      <nav className="flex flex-wrap gap-1.5" aria-label="Grupos de ajustes">
+        {GROUPS.map((g) => {
+          const hidden = g.keys.filter((k) => !policy[k].show).length;
+          return (
+            <button
+              key={g.title}
+              type="button"
+              onClick={() => {
+                setOpen(g.title);
+                requestAnimationFrame(() => document.getElementById(`grp-${GROUPS.indexOf(g)}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+              }}
+              className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                open === g.title ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline bg-brand-surface text-brand-ink-dim hover:text-brand-ink"
+              }`}
+            >
+              {g.title.replace("Cada par: ", "")}
+              {hidden > 0 && <span className="ml-1 text-[10px] text-amber-300">· {hidden} oculto(s)</span>}
+            </button>
+          );
+        })}
+      </nav>
+
+      {GROUPS.map((g, i) => {
+        const isOpen = open === g.title;
+        const hidden = g.keys.filter((k) => !policy[k].show).length;
+        return (
+          <section key={g.title} id={`grp-${i}`} className="panel-card scroll-mt-20 rounded-2xl border border-brand-hairline bg-brand-surface/90">
+            <button type="button" onClick={() => setOpen(isOpen ? null : g.title)} aria-expanded={isOpen} className="flex w-full items-start justify-between gap-3 p-5 text-left">
+              <span>
+                <span className="block text-xs font-semibold uppercase tracking-wide text-brand-accent">{g.title}</span>
+                {g.hint && <span className="mt-1 block text-xs text-brand-ink-dim">{g.hint}</span>}
+                <span className="mt-1 block text-[11px] text-brand-ink-dim">
+                  {g.keys.length} ajuste(s){hidden > 0 ? ` · ${hidden} oculto(s) pro cliente` : " · todos visíveis pro cliente"}
+                </span>
+              </span>
+              <span className={`mt-0.5 text-brand-ink-dim transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden>
+                ▾
+              </span>
+            </button>
+            {isOpen && (
+              <div className="px-5 pb-1">
+                {g.keys.map((k) => (
+                  <ParamRow key={k} k={k} pol={policy[k]} onChange={(p) => update(k, p)} />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
 
       <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-brand-hairline bg-brand-bg/85 p-3 backdrop-blur">
         <button type="button" onClick={save} disabled={pending} className={`${adminBtn} disabled:opacity-60`}>

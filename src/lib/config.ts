@@ -60,7 +60,15 @@ type SettingsMap = {
   // 2026-11-29: aparência dos painéis no computador (Configurações → Aparência)
   ui: { adminMenu?: string; clientMenu?: string };
   // ddCap/ddDefault = primeira versão (só rebaixamento); policy = permissões de todos os parâmetros (v6.9).
-  robot: { ddCap?: number; ddDefault?: number; policy?: Partial<Record<string, Partial<ParamPolicy>>> };
+  robot: {
+    ddCap?: number;
+    ddDefault?: number;
+    policy?: Partial<Record<string, Partial<ParamPolicy>>>;
+    // 2026-12-03: estratégia do banco que já vem ligada (Estratégia 1) nas contas que nunca foram configuradas
+    defaultStrategy?: { bankId: string; symbols: string[] } | null;
+  };
+  // 2026-12-03: padrões do Ai X Signals (Connector) de quem ainda não configurou - Configurações → Ai X Signals
+  signalDefaults: Partial<import("@/lib/signal-options").SignalValues>;
 };
 
 // Cache curto em memória (o site roda num processo só): evita ir no banco a cada página.

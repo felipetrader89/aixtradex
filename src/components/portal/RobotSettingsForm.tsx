@@ -1028,20 +1028,24 @@ export function RobotSettingsForm({
           <h3 className={h2}>{t("strategy")}</h3>
           {/* v7.9.9: motor de entrada (o método que decide a direção) */}
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <Field label={t("engine")} hint={engText(engineDef(p.engine).desc, locale)}>
-              <select
-                value={p.engine ?? 0}
-                onChange={(e) => setPair(editing, engineDefaults(Number(e.target.value)))}
-                className={field}
-              >
-                {ENGINES.map((en) => (
-                  <option key={en.id} value={en.id}>
-                    {engText(en.name, locale)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            {engineDef(p.engine).params.map((ep) => (
+            {/* 2026-12-03: o admin decide se o cliente vê o motor e quais motores pode escolher (Configurações → Robô) */}
+            {show("engine") && (
+              <Field label={t("engine")} hint={engText(engineDef(p.engine).desc, locale)}>
+                <select
+                  value={p.engine ?? 0}
+                  onChange={(e) => setPair(editing, engineDefaults(Number(e.target.value)))}
+                  className={field}
+                  disabled={locked("engine")}
+                >
+                  {ENGINES.filter((en) => !policy || hasValue(policy.engine.allow, en.id) || en.id === (p.engine ?? 0)).map((en) => (
+                    <option key={en.id} value={en.id}>
+                      {engText(en.name, locale)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            {show("engine") && engineDef(p.engine).params.map((ep) => (
               <Field key={ep.key} label={engText(ep.label, locale)}>
                 <select value={p[ep.key] ?? ep.def} onChange={(e) => setPair(editing, { [ep.key]: Number(e.target.value) } as Partial<PairParams>)} className={field}>
                   {ep.options.map((o) => (
