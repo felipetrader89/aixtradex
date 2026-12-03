@@ -12,7 +12,7 @@ import { pushClosedTrades } from "@/lib/push";
 import { savePositions } from "@/lib/live";
 import { nextCommand, noteRemote } from "@/lib/remote";
 import { accountActive, connectorFeed, engineCommand, saveConnectorLive, saveConnectorTrades } from "@/lib/signals";
-import { blockedBySunset } from "@/lib/robot-update";
+import { blockedBySunset, connectorBlocked } from "@/lib/robot-update";
 
 // Consulta feita pelo robô (MQL4 WebRequest):
 //   GET /api/license/check?account=12345678&product=pulse-rs&nonce=abc123&v=1.00&server=Broker-Live
@@ -110,7 +110,8 @@ export async function GET(request: Request) {
     if (fs.length !== expected.length || !timingSafeEqual(fs, expected)) return reply("ERROR|bad_signature", 403);
     try {
       const ok = await accountActive(account);
-      const lines = ok ? [`FEED|${Math.floor(Date.now() / 1000)}`, ...(await connectorFeed(account))] : ["ERR|LICENSE"];
+      // 2026-12-03: Connector abaixo da versão do prazo (prazo vencido + trava) = ERR|UPDATE (não abre nada novo)
+      const lines = !ok ? ["ERR|LICENSE"] : (await connectorBlocked(params.get("v"))) ? ["ERR|UPDATE"] : [`FEED|${Math.floor(Date.now() / 1000)}`, ...(await connectorFeed(account, params.get("v")))];
       const text = lines.join(String.fromCharCode(10));
       return reply(`${text}${String.fromCharCode(10)}SIG|${sign(`${account}|${nonce}|${text}`)}`);
     } catch (error) {

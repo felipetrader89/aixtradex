@@ -4,8 +4,9 @@ import type { RobotUpdate } from "@/lib/robot-update";
 
 // Aviso de versão nova do robô no topo do painel do cliente (ver lib/robot-update.ts). Não tem "fechar":
 // some sozinho quando o cliente baixa o arquivo e a conta dele aparece rodando a versão nova.
-export async function RobotUpdateBanner({ update, locale }: { update: RobotUpdate; locale: string }) {
-  const t = await getTranslations("Portal.update");
+export async function RobotUpdateBanner({ update, locale, signals = false }: { update: RobotUpdate; locale: string; signals?: boolean }) {
+  // 2026-12-03: o mesmo aviso serve pro Ai X Signals (Connector), com os textos de Portal.updateSig
+  const t = await getTranslations(signals ? "Portal.updateSig" : "Portal.update");
   const lang = ["pt", "en", "es"].includes(locale) ? locale : "en";
   const href = `/api/download/${update.versionId}?lang=${lang}`;
   const install = update.kind === "install";
@@ -55,7 +56,7 @@ export async function RobotUpdateBanner({ update, locale }: { update: RobotUpdat
             {t(install ? "downloadAgain" : update.kind === "first" ? "downloadFirst" : "download")}
           </a>
           <NextLink
-            href={`/${locale}/account/guide`}
+            href={`/${locale}/account/${signals ? "signals" : "guide"}`}
             className="inline-flex items-center justify-center rounded-full border border-brand-accent/40 px-4 py-2.5 text-sm font-semibold text-brand-ink hover:border-brand-accent hover:text-brand-accent"
           >
             {t("guide")}

@@ -217,8 +217,10 @@ export async function accountLicense(login: string) {
 //   S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos desde a publicação|mercado|tp4|tp5|bloqueado(0/1)
 //   bloqueado = filtro de notícia da conta: sinal publicado perto de notícia (antes/depois) ou notícia chegando agora -> não abre.
 // Vão os sinais em andamento e os que fecharam nos últimos 15 min (o Connector fecha as sobras deles).
-export async function connectorFeed(login: string): Promise<string[]> {
+export async function connectorFeed(login: string, version?: string | null): Promise<string[]> {
   const [st] = await db().select().from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
+  const ver = version ? version.replace(/^Connector/i, "").slice(0, 12) : null;
+  if (st && ver && st.connVersion !== ver) await db().update(schema.signalSettings).set({ connVersion: ver }).where(eq(schema.signalSettings.login, login));
   if (st) {
     await db()
       .update(schema.signalSettings)

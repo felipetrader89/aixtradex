@@ -527,6 +527,7 @@ export const signals = pgTable(
 // Gerenciamento do Connector por conta MT4 do cliente.
 export const signalSettings = pgTable("signal_settings", {
   login: text("login").primaryKey(),
+  connVersion: text("conn_version"), // 2026-12-03: versão do Connector que essa conta está rodando (vem no pacote de sinais)
   userId: uuid("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),

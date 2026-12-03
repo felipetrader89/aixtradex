@@ -2800,6 +2800,28 @@
       "sigOff": "Ai X Signals apagado en esta cuenta.",
       "saving": "Guardando...",
       "note": "Solo quieres las señales? Quita las estrategias del robot y activa Ai X Signals. Quieres cambiar? Elige otra en la lista abajo y aplícala en el lugar que quieras."
+    },
+    "updateSig": {
+      "badge": "Actualización de Ai X Signals",
+      "badgeInstall": "Falta instalar",
+      "badgeFirst": "Tu Ai X Signals está listo",
+      "title": "Salió una versión nueva del Ai X Connector (señales). Descárgala y cámbiala en tu MT4.",
+      "titleInstall": "Archivo descargado. Ahora falta cambiar el Ai X Connector en MT4.",
+      "titleFirst": "Descarga el Ai X Connector y ponlo en un gráfico de MT4 para recibir las señales.",
+      "outdated": "Cuentas con el Connector antiguo: {accounts}",
+      "download": "Descargar actualización",
+      "downloadAgain": "Descargar de nuevo",
+      "guide": "Ajustes de las señales",
+      "howTitle": "Cómo actualizar (2 minutos)",
+      "step1": "Descarga el archivo con el botón de arriba.",
+      "step2": "En MT4: Archivo → Abrir carpeta de datos → MQL4 → Experts. Pega el archivo ahí y pulsa Actualizar en el Navegador.",
+      "step3": "En el gráfico del Connector, quita el antiguo y arrastra el nuevo. Marca \"Permitir trading real\" y confirma.",
+      "step4": "La gestión sigue igual: el Connector toma todo del sitio solo.",
+      "footer": "Este aviso desaparece solo cuando el Connector nuevo se conecte (en segundos).",
+      "downloadFirst": "Descargar el Connector",
+      "deadline": "El Connector antiguo deja de abrir señales en {days} día(s), el {date}. Descarga la versión {version} ahora.",
+      "deadlineToday": "El Connector antiguo deja de abrir señales hoy. Descarga la versión {version} ahora.",
+      "why": "La versión {version} solo entra en señales nuevas (no toma una ya en curso), muestra un panel completo en el gráfico y envía tus órdenes abiertas al sitio."
     }
   },
   "Claim": {

@@ -2800,6 +2800,28 @@
       "sigOff": "Ai X Signals off for this account.",
       "saving": "Saving...",
       "note": "Only want the signals? Remove the robot strategies and turn on Ai X Signals. Want to swap? Pick another one in the list below and apply it to the slot you want."
+    },
+    "updateSig": {
+      "badge": "Ai X Signals update",
+      "badgeInstall": "Install pending",
+      "badgeFirst": "Your Ai X Signals is ready",
+      "title": "A new Ai X Connector (signals) version is out. Download it and replace it in your MT4.",
+      "titleInstall": "File downloaded. Now replace the Ai X Connector in MT4.",
+      "titleFirst": "Download the Ai X Connector and put it on an MT4 chart to receive the signals.",
+      "outdated": "Accounts with the old Connector: {accounts}",
+      "download": "Download update",
+      "downloadAgain": "Download again",
+      "guide": "Signal settings",
+      "howTitle": "How to update (2 minutes)",
+      "step1": "Download the file with the button above.",
+      "step2": "In MT4: File → Open Data Folder → MQL4 → Experts. Paste the file there and click Refresh in the Navigator.",
+      "step3": "On the Connector chart, remove the old one and drag the new one. Tick \"Allow live trading\" and confirm.",
+      "step4": "Your management stays the same: the Connector gets everything from the website.",
+      "footer": "This notice disappears once the new Connector connects (within seconds).",
+      "downloadFirst": "Download the Connector",
+      "deadline": "The old Connector stops opening signals in {days} day(s), on {date}. Download version {version} now.",
+      "deadlineToday": "The old Connector stops opening signals today. Download version {version} now.",
+      "why": "Version {version} only enters new signals (never a running one), shows a full panel on the chart and sends your open orders to the website."
     }
   },
   "Claim": {

@@ -22,7 +22,7 @@ import { ClientBell } from "@/components/account/ClientBell";
 import { InstallApp, InstallButton } from "@/components/pwa/InstallApp";
 import { FounderBanner } from "@/components/founder/FounderBanner";
 import { RobotUpdateBanner } from "@/components/account/RobotUpdateBanner";
-import { robotUpdateFor } from "@/lib/robot-update";
+import { connectorUpdateFor, robotUpdateFor } from "@/lib/robot-update";
 import { PanelFeed } from "@/components/account/PanelFeed";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 
@@ -67,6 +67,8 @@ export default async function AccountLayout({ children, params }: { children: Re
   const paid = access.paid;
   // 2026-12-01: versão nova do robô → aviso no topo até o cliente baixar e a conta rodar a versão nova
   const update = paid ? await robotUpdateFor(user.id, locale, rows).catch(() => null) : null;
+  // 2026-12-03: aviso de versão nova do Ai X Signals (Connector) pra quem tem a sala ligada em alguma conta
+  const sigUpdate = paid ? await connectorUpdateFor(user.id, locale, rows.map((r) => r.account.login)).catch(() => null) : null;
 
   // Contas MT4 do cliente pro seletor do topo (a escolhida fica num cookie; sem cookie = a primeira da lista).
   const switchAccounts: SwitchAccount[] = rows.map((r) => ({
@@ -197,6 +199,7 @@ export default async function AccountLayout({ children, params }: { children: Re
       {/* faixa de notícias de impacto e análises por par (2026-12-02) - só pra cliente pagante */}
       {paid && <PanelFeed newsHref={`${base}/tools/news`} marketHref={`${base}/tools`} />}
       {update && <RobotUpdateBanner update={update} locale={locale} />}
+      {sigUpdate && <RobotUpdateBanner update={sigUpdate} locale={locale} signals />}
       {children}
     </PanelShell>
     <InstallApp />

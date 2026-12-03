@@ -3,8 +3,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { licenseState } from "@/lib/licensing";
-import { currentRobotVersion, getRobotSunset, isOutdated, versionLabel } from "@/lib/robot-update";
-import { setRobotSunsetAction } from "@/app/actions/robot-sunset";
+import { connLabel, connOlder, currentConnector, currentRobotVersion, getConnectorSunset, getRobotSunset, isOutdated, versionLabel } from "@/lib/robot-update";
+import { setConnectorSunsetAction, setRobotSunsetAction } from "@/app/actions/robot-sunset";
 import { Badge, Flash, PageHeader, Panel, adminBtn, adminInput, fmtDateTime } from "@/components/admin/ui";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
@@ -20,6 +20,15 @@ const TONE: Record<Status, "ok" | "warn" | "bad" | "muted"> = { ok: "ok", instal
 export default async function AdminRobotUpdates({ searchParams }: Props) {
   const { msg } = await searchParams;
   const [current, sunset] = await Promise.all([currentRobotVersion(), getRobotSunset()]);
+  // 2026-12-03: Ai X Signals (Connector) - mesmo prazo e trava
+  const [conn, connSunset, connRows] = await Promise.all([
+    currentConnector(),
+    getConnectorSunset(),
+    db()
+      .select({ login: schema.signalSettings.login, v: schema.signalSettings.connVersion, seen: schema.signalSettings.lastSeenAt, active: schema.signalSettings.active, email: schema.users.email })
+      .from(schema.signalSettings)
+      .innerJoin(schema.users, eq(schema.users.id, schema.signalSettings.userId)),
+  ]);
   const rows = await db()
     .select({
       login: schema.licenseAccounts.login,
@@ -112,6 +121,53 @@ export default async function AdminRobotUpdates({ searchParams }: Props) {
             Salvar prazo
           </button>
         </form>
+      </Panel>
+
+      <Panel title={`Ai X Signals (Connector) - versão atual ${conn?.version ?? "-"}`}>
+        <p className="text-sm text-brand-ink">
+          {connSunset ? (
+            <>
+              Connector abaixo da <b>{connSunset.version}</b> {connSunset.enforce ? "para de abrir sinais" : "recebe o aviso"} em <b>{fmtDateTime(new Date(connSunset.deadline))}</b>. Trava:{" "}
+              <b>{connSunset.enforce ? "ligada" : "desligada"}</b>.
+            </>
+          ) : (
+            "Sem prazo pro Connector."
+          )}
+        </p>
+        <p className="mt-1 text-xs text-brand-ink-dim">
+          Quem tem a sala ligada vê o aviso no painel. No fim do prazo os arquivos antigos do Connector são apagados e, com a trava, o Connector antigo
+          deixa de abrir sinal novo (as ordens abertas ficam com stop e alvo na corretora).
+        </p>
+        <form action={setConnectorSunsetAction} className="mt-3 flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-xs text-brand-ink-dim">
+            Prazo a partir de agora
+            <select name="hours" defaultValue="72" className={adminInput}>
+              <option value="24">24 horas</option>
+              <option value="48">48 horas</option>
+              <option value="72">72 horas</option>
+              <option value="168">7 dias (máximo)</option>
+              <option value="off">Sem prazo</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm text-brand-ink">
+            <input type="checkbox" name="enforce" defaultChecked={connSunset ? connSunset.enforce : true} className="h-4 w-4" />
+            Travar Connector antigo depois do prazo
+          </label>
+          <button type="submit" className={adminBtn}>
+            Salvar prazo do Connector
+          </button>
+        </form>
+        <ul className="mt-3 grid gap-1 text-sm">
+          {connRows.map((r) => (
+            <li key={r.login} className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs">{r.login}</span>
+              <span className="text-xs text-brand-ink-dim">{r.email}</span>
+              <span className="font-mono text-xs">Connector {r.v ? connLabel(r.v) : r.seen ? "3.3 ou anterior" : "-"}</span>
+              <Badge tone={!r.seen ? "muted" : !r.v || connOlder(r.v, conn?.version) ? "warn" : "ok"}>{!r.seen ? "nunca conectou" : !r.v || connOlder(r.v, conn?.version) ? "desatualizado" : "em dia"}</Badge>
+              {!r.active && <span className="text-xs text-brand-ink-dim">(sala desligada)</span>}
+            </li>
+          ))}
+        </ul>
       </Panel>
 
       <Panel title={`Contas (${list.length})`}>

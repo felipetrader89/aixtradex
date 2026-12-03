@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 
@@ -91,22 +91,27 @@ export async function logRobotDownload(userId: string, versionId: number, lang: 
 // mostra a mensagem; o cliente baixa a versão nova e volta na hora). settings.robot_sunset = { deadline, enforce, version }.
 export type RobotSunset = { deadline: string; enforce: boolean; version: string };
 
-export async function getRobotSunset(): Promise<RobotSunset | null> {
-  const [row] = await db().select().from(schema.settings).where(eq(schema.settings.key, "robot_sunset"));
+// 2026-12-03 (Alesson): o mesmo prazo vale pro Ai X Signals (Connector) - chave settings.connector_sunset.
+type SunsetKey = "robot_sunset" | "connector_sunset";
+async function getSunset(key: SunsetKey): Promise<RobotSunset | null> {
+  const [row] = await db().select().from(schema.settings).where(eq(schema.settings.key, key));
   const v = row?.value as RobotSunset | undefined;
   return v?.deadline ? v : null;
 }
-
-export async function setRobotSunset(value: RobotSunset | null) {
+async function setSunset(key: SunsetKey, value: RobotSunset | null) {
   if (!value) {
-    await db().delete(schema.settings).where(eq(schema.settings.key, "robot_sunset"));
+    await db().delete(schema.settings).where(eq(schema.settings.key, key));
     return;
   }
   await db()
     .insert(schema.settings)
-    .values({ key: "robot_sunset", value })
+    .values({ key, value })
     .onConflictDoUpdate({ target: schema.settings.key, set: { value, updatedAt: new Date() } });
 }
+export const getRobotSunset = () => getSunset("robot_sunset");
+export const setRobotSunset = (v: RobotSunset | null) => setSunset("robot_sunset", v);
+export const getConnectorSunset = () => getSunset("connector_sunset");
+export const setConnectorSunset = (v: RobotSunset | null) => setSunset("connector_sunset", v);
 
 // Versão atual publicada (a que o cliente baixa).
 export async function currentRobotVersion() {
@@ -126,32 +131,93 @@ export function isOutdated(raw: string | null | undefined, current: string | nul
   return Boolean(a && b && older(a, b));
 }
 
-// Trava na checagem de licença: prazo vencido + trava ligada + robô abaixo da versão atual. Memória de 60 s.
-let sunsetMemo: { at: number; sunset: RobotSunset | null; current: string | null } | null = null;
+// Trava na checagem de licença: prazo vencido + trava ligada + robô abaixo da versão DO PRAZO. Memória de 60 s.
+// 2026-12-03: compara com a versão gravada no prazo (antes era a atual: publicar uma versão nova sem prazo novo travaria todo
+// mundo no fim do prazo anterior).
+let sunsetMemo: { at: number; sunset: RobotSunset | null } | null = null;
 export async function blockedBySunset(product: string, eaVersion: string | null | undefined): Promise<boolean> {
   if (product !== PRODUCT.slug || !eaVersion) return false;
-  if (!sunsetMemo || Date.now() - sunsetMemo.at > 60_000) {
-    const [sunset, current] = await Promise.all([getRobotSunset(), currentRobotVersion()]);
-    sunsetMemo = { at: Date.now(), sunset, current: current?.version ?? null };
-  }
+  if (!sunsetMemo || Date.now() - sunsetMemo.at > 60_000) sunsetMemo = { at: Date.now(), sunset: await getRobotSunset() };
   const s = sunsetMemo.sunset;
   if (!s?.enforce || Date.now() < new Date(s.deadline).getTime()) return false;
-  return isOutdated(eaVersion, sunsetMemo.current);
+  return isOutdated(eaVersion, s.version);
 }
 
 // Fim do prazo (2026-12-02, Alesson): os arquivos das versões abaixo da atual são APAGADOS (somem de Admin → Arquivos do robô e
 // dos Downloads do cliente; o histórico de download delas vai junto). Fica só a versão atual pra baixar. Roda na rotina de
 // cada minuto (/api/cron/binance); depois do prazo não acha mais nada pra apagar.
 export async function purgeOldRobotFiles(): Promise<string[]> {
-  const sunset = await getRobotSunset();
+  return [...(await purgeBelow(PRODUCT.slug, await getRobotSunset(), isOutdated)), ...(await purgeBelow(CONNECTOR, await getConnectorSunset(), connOlder))];
+}
+async function purgeBelow(product: string, sunset: RobotSunset | null, olderFn: (a: string, b: string) => boolean): Promise<string[]> {
   if (!sunset || Date.now() < new Date(sunset.deadline).getTime()) return [];
-  const current = await currentRobotVersion();
-  if (!current) return [];
   const old = await db()
     .select({ id: schema.productVersions.id, version: schema.productVersions.version })
     .from(schema.productVersions)
-    .where(and(eq(schema.productVersions.product, PRODUCT.slug), eq(schema.productVersions.isCurrent, false)));
-  const gone = old.filter((v) => isOutdated(v.version, current.version));
+    .where(and(eq(schema.productVersions.product, product), eq(schema.productVersions.isCurrent, false)));
+  const gone = old.filter((v) => olderFn(v.version, sunset.version));
   for (const v of gone) await db().delete(schema.productVersions).where(eq(schema.productVersions.id, v.id));
-  return gone.map((v) => v.version);
+  return gone.map((v) => `${product} ${v.version}`);
+}
+
+// ---------------------------------------------------------------- Ai X Signals (Connector): aviso, prazo e trava (2026-12-03)
+export const CONNECTOR = "pulse-connector";
+// "Connector3.3" / "3.4" / "v3.4" -> [3, 4]
+function connParts(raw: string | null | undefined): number[] | null {
+  const m = raw?.match(/(\d+(?:\.\d+)+)/);
+  return m ? m[1].split(".").map(Number) : null;
+}
+export function connOlder(raw: string | null | undefined, target: string | null | undefined) {
+  const a = connParts(raw);
+  const b = connParts(target);
+  return Boolean(a && b && older(a, b));
+}
+export const connLabel = (raw: string | null | undefined) => {
+  const p = connParts(raw);
+  return p ? p.join(".") : "?";
+};
+export async function currentConnector() {
+  const [current] = await db()
+    .select()
+    .from(schema.productVersions)
+    .where(and(eq(schema.productVersions.product, CONNECTOR), eq(schema.productVersions.isCurrent, true)))
+    .orderBy(desc(schema.productVersions.createdAt))
+    .limit(1);
+  return current ?? null;
+}
+let connMemo: { at: number; sunset: RobotSunset | null } | null = null;
+// Connector abaixo da versão do prazo, com o prazo vencido e a trava ligada: o pacote de sinais responde ERR|UPDATE.
+export async function connectorBlocked(version: string | null | undefined): Promise<boolean> {
+  if (!connMemo || Date.now() - connMemo.at > 60_000) connMemo = { at: Date.now(), sunset: await getConnectorSunset() };
+  const s = connMemo.sunset;
+  if (!s?.enforce || Date.now() < new Date(s.deadline).getTime()) return false;
+  return !connParts(version) || connOlder(version, s.version);
+}
+// Aviso no painel de quem usa o Ai X Signals (alguma conta com a sala ligada): mesma lógica do aviso do robô.
+export async function connectorUpdateFor(userId: string, locale: string, logins: string[]): Promise<RobotUpdate | null> {
+  if (!logins.length) return null;
+  const current = await currentConnector();
+  if (!current) return null;
+  const rows = await db()
+    .select({ login: schema.signalSettings.login, active: schema.signalSettings.active, v: schema.signalSettings.connVersion, seen: schema.signalSettings.lastSeenAt })
+    .from(schema.signalSettings)
+    .where(inArray(schema.signalSettings.login, logins));
+  const users = rows.filter((r) => r.active);
+  if (!users.length) return null;
+  const now = Date.now();
+  const running = users.filter((r) => r.seen && now - r.seen.getTime() < RECENT_MS);
+  // conectou sem informar a versão = Connector antigo (até 3.3)
+  const outdated = running.filter((r) => !r.v || connOlder(r.v, current.version)).map((r) => ({ login: r.login, version: r.v ? connLabel(r.v) : "3.3" }));
+  const [dl] = await db()
+    .select({ id: schema.robotDownloads.id })
+    .from(schema.robotDownloads)
+    .where(and(eq(schema.robotDownloads.userId, userId), eq(schema.robotDownloads.versionId, current.id)))
+    .limit(1);
+  let kind: RobotUpdate["kind"] | null = null;
+  if (outdated.length) kind = dl ? "install" : "update";
+  else if (!running.length && !dl) kind = "first";
+  if (!kind) return null;
+  const lang = (["pt", "en", "es"].includes(locale) ? locale : "en") as "pt" | "en" | "es";
+  const sunset = await getConnectorSunset();
+  return { kind, deadline: sunset?.deadline ?? null, versionId: current.id, version: current.version, notes: current.notesI18n?.[lang] ?? current.notes, outdated };
 }
