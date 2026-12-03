@@ -1296,7 +1296,12 @@
         "accounts": "MT4 accounts",
         "running": "Trading now",
         "nextExpiry": "Next expiry",
-        "lifetime": "Lifetime"
+        "lifetime": "Lifetime",
+        "licensesHint": "licenses valid now",
+        "slotsHint": "{n} free slot(s) for a new account",
+        "noSlotsHint": "all slots in use",
+        "runningHint": "accounts with the robot on now",
+        "expiryHint": "next license to expire"
       },
       "alerts": {
         "expiring": "Your Monthly License expires in {days, plural, one {# day} other {# days}} ({date}). Renew so the robot doesn't stop.",
@@ -1323,7 +1328,11 @@
         "status": "Status",
         "balance": "Balance",
         "floating": "Floating (orders)",
-        "today": "Today's result"
+        "today": "Today's result",
+        "robot": "Robot",
+        "sigOn": "receiving",
+        "sigOff": "Connector off",
+        "sigDisabled": "room off"
       },
       "noLicense": "You don't have a license yet. As soon as the payment is confirmed, it shows up here.",
       "oldClient": "Already used the robot before the portal?",
@@ -2655,7 +2664,10 @@
       "p_avoidRollover": "Don't open at the daily rollover (21:00 to 23:00 UTC), when spreads widen",
       "resTitle": "Real Connector result on this account",
       "resNone": "No trade closed by the Connector on this account yet.",
-      "resLine": "{n} trades · {w} in profit"
+      "resLine": "{n} trades · {w} in profit",
+      "tab_mgmt": "Management",
+      "tab_prot": "Protections",
+      "tab_markets": "Markets"
     },
     "dash": {
       "balance": "Balance",
@@ -2822,6 +2834,12 @@
       "deadline": "The old Connector stops opening signals in {days} day(s), on {date}. Download version {version} now.",
       "deadlineToday": "The old Connector stops opening signals today. Download version {version} now.",
       "why": "Version {version} only enters new signals (never a running one), shows a full panel on the chart and sends your open orders to the website."
+    },
+    "navGroup": {
+      "trade": "Trade",
+      "strategies": "Strategies",
+      "tools": "Tools",
+      "account": "Account"
     }
   },
   "Claim": {

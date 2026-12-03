@@ -85,31 +85,29 @@ export default async function AccountLayout({ children, params }: { children: Re
   const selected = switchAccounts.find((a) => a.login === chosen)?.login ?? switchAccounts[0]?.login;
 
   const base = `/${locale}/account`;
+  // 2026-12-03 (Alesson): menu em 4 blocos - Operar, Estratégias, Ferramentas, Conta
+  const gOp = t("navGroup.trade"), gSt = t("navGroup.strategies"), gTo = t("navGroup.tools"), gAc = t("navGroup.account");
   const nav: PanelNavItem[] = [
-    { href: base, label: t("nav.overview"), icon: "dashboard", exact: true },
-    { href: `${base}/profile`, label: t("nav.profile"), icon: "profile" },
+    { href: base, label: t("nav.overview"), icon: "dashboard", exact: true, group: gOp },
     ...(paid
       ? ([
-          { href: `${base}/room`, label: t("nav.room"), icon: "room" },
-          { href: `${base}/start`, label: t("nav.start"), icon: "intel" },
-          { href: `${base}/tools`, label: t("nav.tools"), icon: "tools" },
-          { href: `${base}/strategies`, label: t("nav.bank"), icon: "intel" },
-          { href: `${base}/signals`, label: t("nav.signals"), icon: "room" },
-          { href: `${base}/ranking`, label: t("nav.ranking"), icon: "ranking" },
-          { href: `${base}/accounts`, label: t("nav.accounts"), icon: "accounts" },
+          { href: `${base}/room`, label: t("nav.room"), icon: "room", group: gOp },
+          { href: `${base}/signals`, label: t("nav.signals"), icon: "room", group: gOp },
+          { href: `${base}/accounts`, label: t("nav.accounts"), icon: "accounts", group: gOp },
+          { href: `${base}/strategies`, label: t("nav.bank"), icon: "intel", group: gSt },
+          { href: `${base}/start`, label: t("nav.start"), icon: "intel", group: gSt },
+          { href: `${base}/ranking`, label: t("nav.ranking"), icon: "ranking", group: gSt },
+          { href: `${base}/tools`, label: t("nav.tools"), icon: "tools", group: gTo },
+          { href: `${base}/downloads`, label: t("nav.downloads"), icon: "downloads", group: gTo },
+          { href: `${base}/guide`, label: t("nav.guide"), icon: "guide", group: gTo },
         ] as PanelNavItem[])
       : []),
-    { href: `${base}/licenses`, label: t("nav.licenses"), icon: "licenses" },
-    { href: `${base}/orders`, label: t("nav.orders"), icon: "orders", count: pending.n },
-    ...(paid
-      ? ([
-          { href: `${base}/downloads`, label: t("nav.downloads"), icon: "downloads" },
-          { href: `${base}/guide`, label: t("nav.guide"), icon: "guide" },
-        ] as PanelNavItem[])
-      : []),
-    { href: siteConfig.telegramDmUrl, label: t("nav.support"), icon: "support", external: true },
+    { href: `${base}/profile`, label: t("nav.profile"), icon: "profile", group: gAc },
+    { href: `${base}/licenses`, label: t("nav.licenses"), icon: "licenses", group: gAc },
+    { href: `${base}/orders`, label: t("nav.orders"), icon: "orders", count: pending.n, group: gAc },
+    { href: siteConfig.telegramDmUrl, label: t("nav.support"), icon: "support", external: true, group: gAc },
     // admin: atalho pro painel admin em todo menu (inclusive na grade do celular)
-    ...(user.isAdmin ? ([{ href: "/admin", label: t("admin"), icon: "swap" }] as PanelNavItem[]) : []),
+    ...(user.isAdmin ? ([{ href: "/admin", label: t("admin"), icon: "swap", group: gAc }] as PanelNavItem[]) : []),
   ];
 
   const logout = (

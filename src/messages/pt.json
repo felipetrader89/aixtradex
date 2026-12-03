@@ -1296,7 +1296,12 @@
         "accounts": "Contas MT4",
         "running": "Operando agora",
         "nextExpiry": "Próximo vencimento",
-        "lifetime": "Vitalícia"
+        "lifetime": "Vitalícia",
+        "licensesHint": "licenças valendo agora",
+        "slotsHint": "{n} vaga(s) livre(s) pra conta nova",
+        "noSlotsHint": "todas as vagas em uso",
+        "runningHint": "contas com o robô ligado agora",
+        "expiryHint": "próxima licença a vencer"
       },
       "alerts": {
         "expiring": "Sua Licença Mensal vence em {days, plural, one {# dia} other {# dias}} ({date}). Renove pra o robô não parar.",
@@ -1323,7 +1328,11 @@
         "status": "Status",
         "balance": "Saldo",
         "floating": "Flutuante (ordens)",
-        "today": "Resultado hoje"
+        "today": "Resultado hoje",
+        "robot": "Robô",
+        "sigOn": "recebendo",
+        "sigOff": "Connector desligado",
+        "sigDisabled": "sala desligada"
       },
       "noLicense": "Você ainda não tem licença. Assim que o pagamento for confirmado, ela aparece aqui.",
       "oldClient": "Já usava o robô antes do portal?",
@@ -2655,7 +2664,10 @@
       "p_avoidRollover": "Não abrir na virada do dia (21h às 23h UTC), quando o spread abre",
       "resTitle": "Resultado real do Connector nesta conta",
       "resNone": "Ainda sem operação fechada pelo Connector nesta conta.",
-      "resLine": "{n} operações · {w} no lucro"
+      "resLine": "{n} operações · {w} no lucro",
+      "tab_mgmt": "Gerenciamento",
+      "tab_prot": "Proteções",
+      "tab_markets": "Mercados"
     },
     "dash": {
       "balance": "Saldo",
@@ -2822,6 +2834,12 @@
       "deadline": "O Connector antigo deixa de abrir sinais em {days} dia(s), no dia {date}. Baixe a versão {version} agora.",
       "deadlineToday": "O Connector antigo deixa de abrir sinais hoje. Baixe a versão {version} agora.",
       "why": "A versão {version} só entra em sinal novo (não pega sinal já em andamento), mostra um painel completo no gráfico e manda suas ordens abertas pro site."
+    },
+    "navGroup": {
+      "trade": "Operar",
+      "strategies": "Estratégias",
+      "tools": "Ferramentas",
+      "account": "Conta"
     }
   },
   "Claim": {

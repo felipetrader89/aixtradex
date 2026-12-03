@@ -4,7 +4,6 @@ import type { AccountSummary, ActiveSummary, CurveMap, PeriodKey, SlotSummary } 
 import { AccountPanels } from "@/components/portal/DashboardPanels";
 import type { AccountStats } from "@/lib/db/schema";
 import type { AccountLiveState } from "@/lib/account-stats";
-import { symbolLabel } from "@/lib/robot-options";
 import { Card, StateBadge } from "@/components/portal/ui";
 import { GoalBar, LivePositionCard, ReviewCard, type LivePosition, type ReviewItem } from "@/components/portal/insights";
 import { RobotControls } from "@/components/portal/RobotControls";
@@ -25,6 +24,7 @@ export function DashboardHero({
   remote,
   extra,
   period,
+  tab = -1,
 }: {
   login: string;
   state: AccountLiveState;
@@ -38,6 +38,7 @@ export function DashboardHero({
   remote: RemoteState;
   extra: { curves: CurveMap; slots: SlotSummary[]; active?: ActiveSummary };
   period: PeriodKey;
+  tab?: number;
 }) {
   const t = useTranslations("Portal.insights");
   const locale = useLocale();
@@ -46,20 +47,6 @@ export function DashboardHero({
   const money = (v: number, signed = false) => `${v < 0 ? "-" : signed && v > 0 ? "+" : ""}${nf.format(Math.abs(v))}${cur ? ` ${cur}` : ""}`;
   const today = Number(stats?.resultToday ?? 0);
   const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-400" : "text-brand-ink");
-  const tiles = [
-    { label: t("stats.winRate"), value: summary.trades ? `${Math.round(summary.winRate * 100)}%` : "-", hint: t("stats.trades", { n: summary.trades }) },
-    {
-      label: t("stats.profitFactor"),
-      value: summary.trades ? (summary.profitFactor == null ? "∞" : nf.format(summary.profitFactor)) : "-",
-      hint: t("stats.profitFactorHint"),
-    },
-    { label: t("stats.positiveDays"), value: summary.days ? `${summary.positiveDays}/${summary.days}` : "-", hint: t("stats.positiveDaysHint") },
-    {
-      label: t("stats.bestPair"),
-      value: summary.bestPair ? symbolLabel(summary.bestPair.symbol) : "-",
-      hint: summary.bestPair ? money(summary.bestPair.net, true) : t("stats.none"),
-    },
-  ];
 
   return (
     <div className="flex flex-col gap-4">
@@ -69,6 +56,7 @@ export function DashboardHero({
           curves={extra.curves}
           currency={cur}
           initialPeriod={period}
+          initialTab={tab}
           header={
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-brand-ink-dim">
@@ -124,15 +112,6 @@ export function DashboardHero({
         />
       </Card>
 
-      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((x) => (
-          <Card key={x.label} className="!p-4">
-            <p className="text-xs text-brand-ink-dim">{x.label}</p>
-            <p className="mt-1 font-display text-2xl font-extrabold text-chrome">{x.value}</p>
-            <p className="mt-0.5 text-[11px] text-brand-ink-dim">{x.hint}</p>
-          </Card>
-        ))}
-      </div>
 
       {(positions.length > 0 || lastReview) && (
         <div className={`grid gap-4 ${positions.length > 0 && lastReview ? "lg:grid-cols-2" : ""}`}>

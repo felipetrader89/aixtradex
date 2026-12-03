@@ -8,7 +8,12 @@ import { symbolLabel } from "@/lib/robot-options";
 
 const PERIODS: PeriodKey[] = ["24h", "48h", "72h", "7d", "30d", "90d", "365d"];
 export const DASH_PERIOD_COOKIE = "aix_dash_p";
+export const DASH_TAB_COOKIE = "aix_dash_tab"; // 2026-12-03: a estratégia escolhida no cartão também fica salva
 const SIGNALS = 100;
+// escolha que fica salva (lida no servidor na próxima vez que abrir)
+function saveChoice(name: string, value: string) {
+  document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
+}
 const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-400" : "text-brand-ink");
 
 // Cartão da conta do Dashboard (2026-12-02, v2): a estratégia escolhida à ESQUERDA (Conta toda, Estratégia 1/2/3, Notícias,
@@ -22,7 +27,9 @@ export function AccountPanels({
   whole,
   footer,
   initialPeriod = "24h",
+  initialTab = -1,
 }: {
+  initialTab?: number;
   slots: SlotSummary[];
   curves: CurveMap;
   currency: string | null;
@@ -33,12 +40,16 @@ export function AccountPanels({
 }) {
   const t = useTranslations("Portal.dash");
   const locale = useLocale();
-  const [tab, setTab] = useState<number>(-1);
+  const [tab, setTabState] = useState<number>(slots.some((s) => s.slot === initialTab) ? initialTab : -1);
+  const setTab = (k: number) => {
+    setTabState(k);
+    saveChoice(DASH_TAB_COOKIE, String(k));
+  };
   // período escolhido fica guardado (cookie lido no servidor: abre igual da próxima vez) e vale pra todas as estratégias
   const [period, setPeriodState] = useState<PeriodKey>(initialPeriod);
   const setPeriod = (k: PeriodKey) => {
     setPeriodState(k);
-    document.cookie = `${DASH_PERIOD_COOKIE}=${k}; path=/; max-age=31536000; samesite=lax`;
+    saveChoice(DASH_PERIOD_COOKIE, k);
   };
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money = (v: number) => `${v < 0 ? "-" : v > 0 ? "+" : ""}${nf.format(Math.abs(v))}${currency ? ` ${currency}` : ""}`;

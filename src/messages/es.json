@@ -1296,7 +1296,12 @@
         "accounts": "Cuentas MT4",
         "running": "Operando ahora",
         "nextExpiry": "Próximo vencimiento",
-        "lifetime": "Vitalicia"
+        "lifetime": "Vitalicia",
+        "licensesHint": "licencias vigentes ahora",
+        "slotsHint": "{n} lugar(es) libre(s) para cuenta nueva",
+        "noSlotsHint": "todos los lugares en uso",
+        "runningHint": "cuentas con el robot encendido ahora",
+        "expiryHint": "próxima licencia a vencer"
       },
       "alerts": {
         "expiring": "Tu Licencia Mensual vence en {days, plural, one {# día} other {# días}} ({date}). Renuévala para que el robot no se detenga.",
@@ -1323,7 +1328,11 @@
         "status": "Estado",
         "balance": "Saldo",
         "floating": "Flotante (órdenes)",
-        "today": "Resultado hoy"
+        "today": "Resultado hoy",
+        "robot": "Robot",
+        "sigOn": "recibiendo",
+        "sigOff": "Connector apagado",
+        "sigDisabled": "sala apagada"
       },
       "noLicense": "Todavía no tienes licencia. En cuanto se confirme el pago, aparece aquí.",
       "oldClient": "¿Ya usabas el robot antes del portal?",
@@ -2655,7 +2664,10 @@
       "p_avoidRollover": "No abrir en el cambio de día (21:00 a 23:00 UTC), cuando el spread se abre",
       "resTitle": "Resultado real del Connector en esta cuenta",
       "resNone": "Todavía no hay operación cerrada por el Connector en esta cuenta.",
-      "resLine": "{n} operaciones · {w} en ganancia"
+      "resLine": "{n} operaciones · {w} en ganancia",
+      "tab_mgmt": "Gestión",
+      "tab_prot": "Protecciones",
+      "tab_markets": "Mercados"
     },
     "dash": {
       "balance": "Saldo",
@@ -2822,6 +2834,12 @@
       "deadline": "El Connector antiguo deja de abrir señales en {days} día(s), el {date}. Descarga la versión {version} ahora.",
       "deadlineToday": "El Connector antiguo deja de abrir señales hoy. Descarga la versión {version} ahora.",
       "why": "La versión {version} solo entra en señales nuevas (no toma una ya en curso), muestra un panel completo en el gráfico y envía tus órdenes abiertas al sitio."
+    },
+    "navGroup": {
+      "trade": "Operar",
+      "strategies": "Estrategias",
+      "tools": "Herramientas",
+      "account": "Cuenta"
     }
   },
   "Claim": {

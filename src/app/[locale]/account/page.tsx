@@ -5,12 +5,14 @@ import { DAY_MS, loadAccountsWithStats, loadOrders, paidAccess, requireCustomer 
 import { ProLocked } from "@/components/account/ProLocked";
 import { PRODUCT } from "@/lib/plans";
 import { Card, CardTitle, PortalHeader, StateBadge, resultTone } from "@/components/portal/ui";
-import { plansFor, todayFor } from "@/lib/plan";
-import { TodayCard } from "@/components/plan/TodayCard";
-import { currentBias } from "@/lib/market-bias";
+import { plansFor } from "@/lib/plan";
+import { db, schema } from "@/lib/db";
+import { inArray } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PERIOD_KEYS, accountSummary, dashboardExtra, liveData, type PeriodKey } from "@/lib/dashboard";
+import { DASH_TAB_COOKIE } from "@/components/portal/DashboardPanels";
+import { symbolLabel } from "@/lib/robot-options";
 import { remoteState } from "@/lib/remote";
 import { DashboardHero } from "@/components/portal/DashboardHero";
 
@@ -86,16 +88,14 @@ export default async function AccountOverview({ params }: Props) {
     PRODUCT.slug,
     rows.map((r) => r.account.login)
   );
-  const planned = await Promise.all(
-    rows
-      .filter((r) => plans.get(r.account.login)?.status === "active")
-      .map(async (r) => {
-        const plan = plans.get(r.account.login)!;
-        return { r, plan, today: await todayFor(PRODUCT.slug, r.account.login, plan, r.stats) };
-      })
-  );
-  const biasMap = planned.length ? await currentBias() : new Map();
-  const bias = Object.fromEntries([...biasMap].map(([s, b]) => [s, b.bias as string]));
+  // 2026-12-03: Ai X Signals de cada conta (coluna nova na tabela de contas)
+  const sigRows = rows.length
+    ? await db()
+        .select({ login: schema.signalSettings.login, active: schema.signalSettings.active, v: schema.signalSettings.connVersion, seen: schema.signalSettings.lastSeenAt })
+        .from(schema.signalSettings)
+        .where(inArray(schema.signalSettings.login, rows.map((r) => r.account.login)))
+    : [];
+  const sigOf = new Map(sigRows.map((x) => [x.login, x]));
   const unplanned = rows.filter((r) => plans.get(r.account.login)?.status !== "active");
   const inProgress = unplanned.find((r) => plans.has(r.account.login));
   const startLogin = (inProgress ?? unplanned[0])?.account.login;
@@ -117,7 +117,6 @@ export default async function AccountOverview({ params }: Props) {
   if (rows.length && rows.every((r) => r.state === "waiting"))
     alerts.push({ tone: "info", text: t("overview.alerts.waiting"), href: `${base}/downloads`, cta: t("overview.actions.download") });
   const freeSlots = active.reduce((sum, l) => sum + l.maxAccounts - rows.filter((r) => r.license.id === l.id).length, 0);
-  if (freeSlots > 0) alerts.push({ tone: "info", text: t("overview.alerts.emptySlot", { count: freeSlots }), href: `${base}/licenses`, cta: t("overview.actions.addAccount") });
 
   const ALERT_STYLE = {
     bad: "border-red-400/40 bg-red-500/10",
@@ -125,20 +124,43 @@ export default async function AccountOverview({ params }: Props) {
     info: "border-brand-accent/30 bg-brand-accent/5",
   } as const;
 
-  const kpis: { label: string; value: string; small?: boolean }[] = [
-    { label: t("overview.kpis.activeLicenses"), value: String(active.length) },
-    { label: t("overview.kpis.accounts"), value: String(rows.length) },
-    { label: t("overview.kpis.running"), value: `${running}/${rows.length}` },
+  // 2026-12-03 (Alesson): os 4 cartões de desempenho e os 4 da conta viram um bloco só, com ícone e explicação
+  const sm = heroSummary;
+  const heroCur = heroRow?.stats?.currency ?? null;
+  const tiles: { icon: string; label: string; value: string; hint: string; tone?: string }[] = [
+    { icon: "🎯", label: t("insights.stats.winRate"), value: sm?.trades ? `${Math.round(sm.winRate * 100)}%` : "-", hint: t("insights.stats.trades", { n: sm?.trades ?? 0 }) },
     {
+      icon: "⚖️",
+      label: t("insights.stats.profitFactor"),
+      value: sm?.trades ? (sm.profitFactor == null ? "∞" : nf.format(sm.profitFactor)) : "-",
+      hint: t("insights.stats.profitFactorHint"),
+      tone: sm?.trades && sm.profitFactor != null ? (sm.profitFactor >= 1 ? "text-brand-accent" : "text-red-300") : undefined,
+    },
+    { icon: "📅", label: t("insights.stats.positiveDays"), value: sm?.days ? `${sm.positiveDays}/${sm.days}` : "-", hint: t("insights.stats.positiveDaysHint") },
+    { icon: "🏆", label: t("insights.stats.bestPair"), value: sm?.bestPair ? symbolLabel(sm.bestPair.symbol) : "-", hint: sm?.bestPair ? money(sm.bestPair.net, heroCur, true) : t("insights.stats.none") },
+    { icon: "🔑", label: t("overview.kpis.activeLicenses"), value: String(active.length), hint: t("overview.kpis.licensesHint") },
+    { icon: "💻", label: t("overview.kpis.accounts"), value: String(rows.length), hint: freeSlots > 0 ? t("overview.kpis.slotsHint", { n: freeSlots }) : t("overview.kpis.noSlotsHint") },
+    { icon: "🟢", label: t("overview.kpis.running"), value: `${running}/${rows.length}`, hint: t("overview.kpis.runningHint"), tone: running ? "text-brand-accent" : undefined },
+    {
+      icon: "⏳",
       label: t("overview.kpis.nextExpiry"),
       value: nextExpiry ? date.format(nextExpiry) : active.length ? t("overview.kpis.lifetime") : "-",
-      small: true,
+      hint: t("overview.kpis.expiryHint"),
     },
   ];
 
   return (
     <div className="flex flex-col gap-6">
       <PortalHeader icon="dashboard" title={t("overview.titleNoName")} intro={user.name ? `${t("overview.title", { name: user.name.split(" ")[0] })} ${t("overview.intro", { product: PRODUCT.name })}` : t("overview.intro", { product: PRODUCT.name })} />
+
+      {freeSlots > 0 && (
+        <NextLink
+          href={`${base}/licenses`}
+          className="-mt-3 inline-flex max-w-max items-center gap-2 self-end rounded-full border border-brand-accent/30 bg-brand-accent/5 px-3.5 py-1.5 text-xs text-brand-ink transition hover:border-brand-accent/60"
+        >
+          💻 {t("overview.alerts.emptySlot", { count: freeSlots })} <span className="font-semibold text-brand-accent">{t("overview.actions.addAccount")} →</span>
+        </NextLink>
+      )}
 
       {heroRow && heroSummary && heroLive && heroRemote && heroExtra && (
         <DashboardHero
@@ -154,6 +176,7 @@ export default async function AccountOverview({ params }: Props) {
           remote={heroRemote}
           extra={heroExtra}
           period={(PERIOD_KEYS as string[]).includes(jar.get("aix_dash_p")?.value ?? "") ? (jar.get("aix_dash_p")!.value as PeriodKey) : "24h"}
+          tab={Number(jar.get(DASH_TAB_COOKIE)?.value ?? -1)}
         />
       )}
 
@@ -195,30 +218,22 @@ export default async function AccountOverview({ params }: Props) {
         </Card>
       )}
 
-      {planned.length > 0 && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {planned.map(({ r, plan, today }) => (
-            <TodayCard
-              key={r.account.login}
-              login={r.account.login}
-              company={r.stats?.company ?? null}
-              mode={plan.mode}
-              today={today}
-              href={`${base}/start?login=${r.account.login}`}
-              bias={bias}
-            />
+      {heroRow && (
+        <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {tiles.map((k) => (
+            <div key={k.label} className="panel-card flex items-start gap-3 rounded-2xl border border-brand-hairline bg-brand-surface/80 p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10 text-lg" aria-hidden>
+                {k.icon}
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-wide text-brand-ink-dim">{k.label}</p>
+                <p className={`truncate font-display text-xl font-extrabold ${k.tone ?? "text-chrome"}`}>{k.value}</p>
+                <p className="text-[11px] leading-snug text-brand-ink-dim">{k.hint}</p>
+              </div>
+            </div>
           ))}
         </div>
       )}
-
-      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpis.map((k) => (
-          <div key={k.label} className="rounded-xl border border-brand-hairline bg-brand-surface/60 px-4 py-3">
-            <p className="text-xs text-brand-ink-dim">{k.label}</p>
-            <p className="mt-0.5 font-display text-lg font-extrabold text-chrome">{k.value}</p>
-          </div>
-        ))}
-      </div>
 
       {licenses.length === 0 ? (
         <Card className="text-center">
@@ -250,20 +265,39 @@ export default async function AccountOverview({ params }: Props) {
                   <tr>
                     <th className="pb-2 pr-3 font-medium">{t("overview.table.account")}</th>
                     <th className="pb-2 pr-3 font-medium">{t("overview.table.status")}</th>
+                    <th className="pb-2 pr-3 font-medium">{t("overview.table.robot")}</th>
+                    <th className="pb-2 pr-3 font-medium">Ai X Signals</th>
                     <th className="pb-2 pr-3 text-right font-medium">{t("overview.table.balance")}</th>
                     <th className="pb-2 pr-3 text-right font-medium">{t("overview.table.floating")}</th>
                     <th className="pb-2 text-right font-medium">{t("overview.table.today")}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map(({ account, stats, state }) => (
-                    <tr key={account.id} className="border-t border-brand-hairline">
+                  {rows.map(({ account, stats, state }) => {
+                    const sg = sigOf.get(account.login);
+                    const sgOn = Boolean(sg?.active && sg.seen && now - sg.seen.getTime() < 120_000);
+                    return (
+                    <tr key={account.id} className={`border-t border-brand-hairline ${account.login === heroRow?.account.login ? "bg-brand-accent/5" : ""}`}>
                       <td className="py-2.5 pr-3">
-                        <p className="font-mono font-semibold text-brand-ink">{account.login}</p>
+                        <NextLink href={`${base}/accounts/${account.login}`} className="font-mono font-semibold text-brand-ink hover:text-brand-accent">
+                          {account.login}
+                        </NextLink>
                         <p className="text-[11px] text-brand-ink-dim">{stats?.company ?? "-"}</p>
                       </td>
                       <td className="py-2.5 pr-3">
                         <StateBadge state={state} />
+                      </td>
+                      <td className="py-2.5 pr-3 font-mono text-xs text-brand-ink">{stats?.eaVersion ? (stats.eaVersion.match(/v[\d.]+/)?.[0] ?? "-") : "-"}</td>
+                      <td className="py-2.5 pr-3 text-xs">
+                        {!sg ? (
+                          <span className="text-brand-ink-dim">-</span>
+                        ) : (
+                          <span className={sgOn ? "text-sky-300" : sg.active ? "text-amber-200" : "text-brand-ink-dim"}>
+                            {sgOn ? "📡 " : ""}
+                            {sgOn ? t("overview.table.sigOn") : sg.active ? t("overview.table.sigOff") : t("overview.table.sigDisabled")}
+                            {sg.v ? ` · ${sg.v}` : ""}
+                          </span>
+                        )}
                       </td>
                       <td className="py-2.5 pr-3 text-right font-mono text-brand-ink">{stats ? money(stats.balance, stats.currency) : "-"}</td>
                       <td className={`py-2.5 pr-3 text-right font-mono ${stats ? resultTone(stats.floating) : ""}`}>
@@ -273,7 +307,8 @@ export default async function AccountOverview({ params }: Props) {
                         {stats ? money(stats.resultToday, null, true) : "-"}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

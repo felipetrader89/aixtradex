@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MENU_COOKIE, MOBILE_MENU_COOKIE, type MenuPosition, type MenuStyle, type MobileMenu } from "@/lib/panel";
@@ -59,7 +59,24 @@ export type PanelNavItem = {
   badge?: string; // ex. "PRO" na Mesa Pro/Ranking de quem ainda não tem licença
   exact?: boolean;
   external?: boolean;
+  group?: string; // 2026-12-03: título do bloco (Operar, Estratégias, Ferramentas, Conta) - aparece antes do 1º item do bloco
 };
+
+// Itens com o título do bloco antes do primeiro de cada bloco (menu lateral, gaveta e grade do celular).
+function Grouped({ items, render }: { items: PanelNavItem[]; render: (item: PanelNavItem, i: number) => React.ReactNode }) {
+  return (
+    <>
+      {items.map((item, i) => (
+        <Fragment key={item.href}>
+          {item.group && item.group !== items[i - 1]?.group && (
+            <p className={`col-span-full px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-accent/80 ${i ? "pt-2.5" : ""}`}>{item.group}</p>
+          )}
+          {render(item, i)}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 export function PanelIconSvg({ name, className = "h-[18px] w-[18px]" }: { name: PanelIcon; className?: string }) {
   return (
@@ -374,9 +391,7 @@ export function PanelShell({
         )}
         {mobile === "grid" && (
           <nav className="grid grid-cols-3 gap-1.5 pb-2 sm:grid-cols-5">
-            {items.map((item) => (
-              <NavTile key={item.href} item={item} active={isActive(item)} />
-            ))}
+            <Grouped items={items} render={(item) => <NavTile item={item} active={isActive(item)} />} />
           </nav>
         )}
         {mobile === "compact" && (
@@ -410,6 +425,11 @@ export function PanelShell({
           </div>
           <nav className="grid grid-cols-2 gap-2" onClick={() => setDrawer(false)}>
             {items.map((item, i) => {
+              const head = item.group && item.group !== items[i - 1]?.group ? (
+                <p key={`g-${item.group}`} className={`col-span-full px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-accent/80 ${i ? "pt-2" : ""}`}>
+                  {item.group}
+                </p>
+              ) : null;
               const active = isActive(item);
               const cls = `panel-drawer-item relative flex items-center gap-3 rounded-2xl border px-3.5 py-3.5 text-sm transition-colors ${
                 active ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent" : "border-brand-hairline bg-brand-surface/80 text-brand-ink"
@@ -423,15 +443,18 @@ export function PanelShell({
                 </>
               );
               const style = { animationDelay: `${60 + i * 35}ms` } as React.CSSProperties;
-              return item.external ? (
-                <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" className={cls} style={style}>
-                  {content}
-                </a>
-              ) : (
-                <Link key={item.href} href={item.href} className={cls} style={style} aria-current={active ? "page" : undefined}>
-                  {content}
-                </Link>
-              );
+              return [
+                head,
+                item.external ? (
+                  <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" className={cls} style={style}>
+                    {content}
+                  </a>
+                ) : (
+                  <Link key={item.href} href={item.href} className={cls} style={style} aria-current={active ? "page" : undefined}>
+                    {content}
+                  </Link>
+                ),
+              ];
             })}
           </nav>
           <div className="mt-6 flex flex-col gap-3 border-t border-brand-hairline pt-4">
@@ -490,15 +513,11 @@ export function PanelShell({
             </div>
             {menuStyle === "tiles" ? (
               <nav className="panel-scroll-area -mx-2 grid grid-cols-2 gap-1.5 overflow-y-auto px-2">
-                {items.map((item) => (
-                  <NavTile key={item.href} item={item} active={isActive(item)} />
-                ))}
+                <Grouped items={items} render={(item) => <NavTile item={item} active={isActive(item)} />} />
               </nav>
             ) : (
               <nav className={`panel-scroll-area -mx-2 flex flex-col overflow-y-auto px-2 ${menuStyle === "compact" || menuStyle === "icons" ? "gap-0.5" : "gap-1"}`}>
-                {items.map((item) => (
-                  <NavLink key={item.href} item={item} active={isActive(item)} mini={menuStyle === "compact" || menuStyle === "icons"} />
-                ))}
+                <Grouped items={items} render={(item) => <NavLink item={item} active={isActive(item)} mini={menuStyle === "compact" || menuStyle === "icons"} />} />
               </nav>
             )}
             <div className="mt-auto flex flex-col gap-3 border-t border-brand-hairline px-3 pt-4">

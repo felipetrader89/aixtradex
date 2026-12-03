@@ -82,6 +82,7 @@ export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts
   const cur = all.find((x) => x.login === login);
   const [v, setV] = useState<Omit<S, "login">>(cur ?? DEF);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [tab, setTab] = useState<"mgmt" | "prot" | "markets">("mgmt");
   const [pending, start] = useTransition();
   const set = (patch: Partial<S>) => {
     setV((o) => ({ ...o, ...patch }));
@@ -128,6 +129,24 @@ export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts
         </label>
       </div>
 
+      {/* 2026-12-03 (Alesson): abas - no celular a página ficava comprida demais */}
+      <div className="grid grid-cols-3 gap-1.5" role="tablist">
+        {(["mgmt", "prot", "markets"] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={`rounded-xl border px-2 py-2 text-xs font-semibold ${tab === k ? "border-brand-accent bg-brand-accent/15 text-brand-ink" : "border-brand-hairline text-brand-ink-dim"}`}
+          >
+            {t(`tab_${k}`)}
+          </button>
+        ))}
+      </div>
+
+      {tab === "mgmt" && (
+        <>
       <div>
         <p className="text-xs font-semibold text-brand-ink">{t("modeLabel")}</p>
         <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -162,6 +181,62 @@ export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts
         </label>
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="flex flex-col gap-1 text-xs text-brand-ink-dim">
+          {t("sizeLabel")}
+          <select
+            value={lotMode === "risk" ? `r${v.riskPct}` : `l${v.fixedLot}`}
+            onChange={(e) => {
+              const x = e.target.value;
+              if (x.startsWith("r")) set({ riskPct: Number(x.slice(1)), fixedLot: 0 });
+              else set({ fixedLot: Number(x.slice(1)), riskPct: 0 });
+            }}
+            className={field}
+          >
+            <optgroup label={t("byRisk")}>
+              {RISKS.map((r) => (
+                <option key={`r${r}`} value={`r${r}`}>
+                  {t("riskOpt", { n: String(r).replace(".", ",") })}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={t("byLot")}>
+              {LOTS.map((l) => (
+                <option key={`l${l}`} value={`l${l}`}>
+                  {t("lotOpt", { n: String(l).replace(".", ",") })}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex flex-col gap-1 text-xs text-brand-ink-dim">
+            {t("maxOpen")}
+            <select value={v.maxOpen} onChange={(e) => set({ maxOpen: Number(e.target.value) })} className={field}>
+              {[1, 2, 3, 5, 8, 10, 15, 20].map((x) => (
+                <option key={x} value={x}>
+                  {x}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-brand-ink-dim">
+            {t("maxDelay")}
+            <select value={v.maxDelayMin} onChange={(e) => set({ maxDelayMin: Number(e.target.value) })} className={field}>
+              {[5, 10, 15, 30].map((x) => (
+                <option key={x} value={x}>
+                  {x} min
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </div>
+
+        </>
+      )}
+      {tab === "prot" && (
+        <>
       {/* Proteções (2026-12-02): escada do stop pelos alvos e filtro de notícia */}
       <div className="grid gap-3 lg:grid-cols-2">
         <div className="rounded-xl border border-brand-hairline p-3">
@@ -262,58 +337,9 @@ export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-xs text-brand-ink-dim">
-          {t("sizeLabel")}
-          <select
-            value={lotMode === "risk" ? `r${v.riskPct}` : `l${v.fixedLot}`}
-            onChange={(e) => {
-              const x = e.target.value;
-              if (x.startsWith("r")) set({ riskPct: Number(x.slice(1)), fixedLot: 0 });
-              else set({ fixedLot: Number(x.slice(1)), riskPct: 0 });
-            }}
-            className={field}
-          >
-            <optgroup label={t("byRisk")}>
-              {RISKS.map((r) => (
-                <option key={`r${r}`} value={`r${r}`}>
-                  {t("riskOpt", { n: String(r).replace(".", ",") })}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label={t("byLot")}>
-              {LOTS.map((l) => (
-                <option key={`l${l}`} value={`l${l}`}>
-                  {t("lotOpt", { n: String(l).replace(".", ",") })}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="flex flex-col gap-1 text-xs text-brand-ink-dim">
-            {t("maxOpen")}
-            <select value={v.maxOpen} onChange={(e) => set({ maxOpen: Number(e.target.value) })} className={field}>
-              {[1, 2, 3, 5, 8, 10, 15, 20].map((x) => (
-                <option key={x} value={x}>
-                  {x}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-brand-ink-dim">
-            {t("maxDelay")}
-            <select value={v.maxDelayMin} onChange={(e) => set({ maxDelayMin: Number(e.target.value) })} className={field}>
-              {[5, 10, 15, 30].map((x) => (
-                <option key={x} value={x}>
-                  {x} min
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </div>
-
+        </>
+      )}
+      {tab === "markets" && (
       <div>
         <p className="text-xs font-semibold text-brand-ink">{t("marketsLabel")}</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -333,6 +359,7 @@ export function SignalSettingsForm({ accounts, initialLogin, saved }: { accounts
           })}
         </div>
       </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" disabled={pending || !v.markets.length} onClick={save} className="rounded-full bg-brand-accent px-6 py-2.5 text-sm font-bold text-brand-bg disabled:opacity-50">
