@@ -3599,5 +3599,142 @@
         }
       ]
     }
+  },
+  "Setup": {
+    "title": "Asistente IA",
+    "intro": "Activa tu cuenta en 5 pasos: revisa el robot, elige qué usar, tu riesgo y la estrategia. La IA se encarga del resto.",
+    "noAccount": "Todavía no tienes una cuenta MT4 vinculada a la licencia.",
+    "noAccountCta": "Vincular una cuenta MT4",
+    "bankName": "Ai X Estrategias",
+    "stepOf": "Paso {n} de {total}",
+    "back": "Volver",
+    "next": "Continuar",
+    "activate": "Activar mi cuenta",
+    "activating": "Activando...",
+    "advanced": "¿Quieres armarla a tu manera?",
+    "advancedConfig": "Configurar robot",
+    "steps": {
+      "account": "Tu cuenta",
+      "use": "Qué usar",
+      "profile": "Tu riesgo",
+      "strategy": "Estrategia",
+      "signals": "Ai X Signals",
+      "review": "Revisar y activar"
+    },
+    "now": {
+      "title": "Cómo está la cuenta {login} ahora",
+      "slot": "Estrategia {n}",
+      "empty": "vacía",
+      "custom": "personalizada",
+      "on": "activado",
+      "off": "desactivado",
+      "hint": "Puedes rehacerlo cuando quieras: el asistente cambia solo la Estrategia 1 y activa las señales. Las Estrategias 2 y 3 no cambian."
+    },
+    "account": {
+      "noData": "el robot todavía no envió los datos de la cuenta",
+      "switch": "¿Es otra cuenta? Cámbiala en el selector de arriba de la página.",
+      "running": "Robot encendido y conectado en esta cuenta ({v}).",
+      "state": {
+        "autotradingOff": "El robot está en la cuenta, pero el AutoTrading del MT4 está apagado.",
+        "inactive": "El robot no da señal en esta cuenta desde hace un tiempo.",
+        "waiting": "El robot todavía no se conectó en esta cuenta.",
+        "running": "Robot conectado."
+      },
+      "how1": "Descarga el robot en Descargas y copia el archivo a la carpeta MQL4/Experts de tu MT4.",
+      "how2": "Abre un gráfico (cualquier par) y arrastra el robot sobre él.",
+      "how3": "Enciende el botón AutoTrading del MT4. En hasta 1 minuto aparece aquí como conectado.",
+      "download": "Descargar el robot",
+      "guide": "Ver la guía de instalación",
+      "check": "Verificar de nuevo",
+      "canContinue": "Puedes continuar: la configuración queda guardada y el robot la recibe en cuanto se conecte."
+    },
+    "use": {
+      "recommended": "Recomendado",
+      "robot": {
+        "title": "Robot con estrategia lista",
+        "text": "El robot opera solo en tu MT4 con una de las Ai X Estrategias, con stop real y límites del día."
+      },
+      "signals": {
+        "title": "Ai X Signals",
+        "text": "Las señales de la sala (entrada, stop y TP1 a TP5) entran solas en tu MT4 a través del Ai X Connector."
+      },
+      "both": {
+        "title": "Los dos",
+        "text": "El robot con la estrategia y las señales de la sala en la misma cuenta, cada uno con su control."
+      }
+    },
+    "profile": {
+      "risk": "riesgo por operación",
+      "goal": "meta del día",
+      "loss": "límite de pérdida del día",
+      "hint": "Riesgo por operación = cuánto del saldo puede perder cada operación en el stop. Al llegar a la meta o al límite del día, el robot para hasta el día siguiente.",
+      "conservative": {
+        "title": "Conservador",
+        "text": "Para empezar o para una cuenta más grande. Pierde poco cuando falla."
+      },
+      "moderate": {
+        "title": "Moderado",
+        "text": "Equilibrio entre crecer y proteger."
+      },
+      "aggressive": {
+        "title": "Agresivo",
+        "text": "Más riesgo por operación. Solo si aceptas días negativos mayores."
+      }
+    },
+    "strategy": {
+      "hint": "Estas son las estrategias que tu cuenta puede ejecutar (pares de tu bróker y versión de tu robot). Las aprobadas en vivo aparecen primero. Toca una para ver cómo entra y elegir los pares.",
+      "none": "Todavía no hay estrategias disponibles para esta cuenta. Revisa que tu robot esté actualizado en Descargas.",
+      "pairs": "Pares (toca para activar o desactivar)",
+      "aboveProfile": "por encima de tu perfil",
+      "live": "en vivo: {n} op · {win}% acierto · factor {pf}",
+      "status": {
+        "live": "Aprobada en vivo",
+        "research": "Aprobada en la investigación",
+        "demo": "En prueba en las demos",
+        "new": "Nueva"
+      },
+      "risk": {
+        "low": "riesgo bajo",
+        "medium": "riesgo medio",
+        "high": "riesgo alto"
+      }
+    },
+    "signalsInfo": {
+      "s1": "📡 Cada señal de la sala entra sola en tu MT4 a través del Ai X Connector, con entrada, stop y objetivos.",
+      "s2": "🎯 Gestión estándar: la posición se divide en los objetivos y el stop sube en escalera con cada objetivo alcanzado.",
+      "s3": "🛡️ Riesgo de {risk} del saldo por señal, filtro de noticias, límite de pérdida del día y cierre antes del fin de semana.",
+      "s4": "⚙️ Todo se puede ajustar después en la Sala de Señales → Configuración de las señales.",
+      "online": "Ai X Connector conectado en esta cuenta ({v}).",
+      "offline": "El Ai X Connector todavía no está en esta cuenta. Después de activar, descarga el Ai X Connector en Descargas y ponlo en un 2º gráfico del MT4."
+    },
+    "review": {
+      "intro": "Revisa lo que va a cambiar en la cuenta {login}:",
+      "robot": "Estrategia 1: {name} en {pairs}",
+      "limits": "Riesgo de {risk} por operación · meta del día {goal} · para el día con pérdida de {loss}",
+      "signalRisk": "Riesgo de {risk} del saldo por señal",
+      "protections": "Protecciones activadas: stop real en el bróker, disyuntor (3 pérdidas seguidas pausan el par 2 h), filtro de noticias y cierre antes del fin de semana",
+      "signals": "Ai X Signals activado, con riesgo de {risk} del saldo por señal",
+      "keep": "La Estrategia 1 se reemplaza por esta. Las Estrategias 2 y 3 siguen como están (los pares elegidos salen de ellas para no repetir).",
+      "keepSignals": "El robot y tus estrategias siguen como están: solo se activan las señales."
+    },
+    "error": {
+      "denied": "Esta cuenta no está habilitada para que la configures.",
+      "invalid": "Elige qué usar y tu perfil.",
+      "notFound": "Estrategia no encontrada. Elige otra.",
+      "symbols": "Elige al menos un par que tenga tu bróker.",
+      "robot": "Esta estrategia necesita el robot más nuevo. Descarga la versión actual en Descargas.",
+      "profile": "Este perfil no está habilitado.",
+      "config": "No se pudo guardar ahora. Inténtalo de nuevo."
+    },
+    "done": {
+      "title": "¡Listo! Tu cuenta está activa",
+      "text": "La cuenta {login} ya recibió la configuración. El robot la toma en hasta 30 segundos, sin tocar el MT4.",
+      "next": "Sigue las operaciones en el Dashboard y en la Sala de Operaciones.",
+      "connector": "Solo falta el Ai X Connector: descárgalo en Descargas y ponlo en un 2º gráfico del MT4 para que entren las señales.",
+      "dashboard": "Ir al Dashboard",
+      "room": "Sala de Operaciones",
+      "signals": "Sala de Señales",
+      "downloadConnector": "Descargar el Ai X Connector"
+    }
   }
 }

@@ -1,37 +1,43 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { cookies } from "next/headers";
+import { eq } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { PRODUCT } from "@/lib/plans";
+import { db, schema } from "@/lib/db";
 import { getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
-import { getBrokerSymbols } from "@/lib/broker-symbols";
-import { robotLevel, scansFor } from "@/lib/intelligence";
-import { dropStalePlan, getPlan, planAnalyses, planScanFinished, PROFILE_RISK } from "@/lib/plan";
-import { PCT_OPTIONS, RISK_PROFILES, ROBOT_SYMBOLS, hasValue, isStandardSymbol } from "@/lib/robot-options";
+import { allowedSymbolKeys } from "@/lib/broker-symbols";
+import { PROFILE_LIMITS, RISK_PROFILES, hasValue, symbolLabel } from "@/lib/robot-options";
+import { STRATEGY_BANK, bankText, slotBankMatch, type BankStatus } from "@/lib/strategy-bank";
+import { bankLiveStats } from "@/lib/strategy-bank-stats";
+import { robotAtLeast } from "@/lib/robot-version";
+import { ACCOUNT_COOKIE, isDemoServer } from "@/lib/panel";
 import { Card, PortalHeader } from "@/components/portal/ui";
-import { PlanWizard, type WizardPlan } from "@/components/plan/PlanWizard";
-import { PLAN_MAX_PAIRS, isPlanPeriod, isTradeTarget, type PlanProfile } from "@/lib/plan-math";
-import { ACCOUNT_COOKIE } from "@/lib/panel";
-import { forexClosed } from "@/lib/market-hours";
+import { SetupWizard, type SetupProfile, type SetupStrategy } from "@/components/setup/SetupWizard";
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ login?: string }> };
+type Props = { params: Promise<{ locale: string }> };
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Plan" });
+  const t = await getTranslations({ locale, namespace: "Setup" });
   return { title: t("title"), robots: { index: false, follow: false } };
 }
 
-// Assistente "Comece em 5 passos" (src/lib/plan.ts).
-export default async function StartPage({ params, searchParams }: Props) {
+const ORDER: Record<BankStatus, number> = { research: 0, demo: 1, new: 2 };
+const RISK_FIT = { conservative: ["low"], moderate: ["low", "medium"], aggressive: ["low", "medium", "high"] } as const;
+
+// ASSISTENTE IA (refeito em 2026-12-03): ativar a conta escolhida no topo em 5 passos - conta, o que usar, perfil de risco,
+// estratégia e revisar. Aplica com setupAccountAction (src/app/actions/setup.ts). O assistente antigo (leitura de velas por par)
+// saiu da tela: a escolha agora é das estratégias prontas do Ai X Estratégias, com o resultado ao vivo de todas as contas.
+export default async function StartPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
-  const t = await getTranslations("Plan");
+  const t = await getTranslations("Setup");
   const base = `/${locale}/account`;
-  const { rows } = await loadAccountsWithStats(user.id);
-  const sp = await searchParams;
+  const [{ rows }, jar] = await Promise.all([loadAccountsWithStats(user.id), cookies()]);
 
   if (!rows.length) {
     return (
@@ -47,96 +53,93 @@ export default async function StartPage({ params, searchParams }: Props) {
     );
   }
 
-  // A conta é a do seletor do topo (cookie); ?login= só pra links antigos.
-  const jar = await cookies();
+  // a conta é SEMPRE a do seletor do topo (a mesma regra do layout: cookie, senão a primeira)
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
-  const has = (l?: string) => !!l && rows.some((r) => r.account.login === l);
-  const login = has(sp.login) ? sp.login! : has(chosen) ? chosen! : rows[0].account.login;
-  const row = rows.find((r) => r.account.login === login)!;
+  const row = rows.find((r) => r.account.login === chosen) ?? rows[0];
+  const login = row.account.login;
   const product = PRODUCT.slug;
-  let plan = await getPlan(product, login);
-  if (plan?.status === "analyzing") {
-    await scansFor(product, login, 1); // vence leituras paradas (robô desligado)
-    await planScanFinished(product, login);
-    plan = await getPlan(product, login);
-  }
-  const config = await getRobotConfig(product, login);
-  // 2026-12-03: Estratégia 1 removida ou trocada depois do plano = o plano não vale mais (sem "Parabéns" com pares que o robô nem usa)
-  if (plan && (await dropStalePlan(product, login, config.symbols))) plan = await getPlan(product, login);
-  const [broker, analyses, policy] = await Promise.all([
-    getBrokerSymbols(product, login),
-    plan ? planAnalyses(product, login, plan) : Promise.resolve([]),
+  const [config, allowed, live, policy, [sig]] = await Promise.all([
+    getRobotConfig(product, login),
+    allowedSymbolKeys(product, login),
+    bankLiveStats(90),
     user.isAdmin ? Promise.resolve(null) : getRobotPolicy(),
+    db()
+      .select({ active: schema.signalSettings.active, seen: schema.signalSettings.lastSeenAt, v: schema.signalSettings.connVersion, risk: schema.signalSettings.riskPct })
+      .from(schema.signalSettings)
+      .where(eq(schema.signalSettings.login, login)),
   ]);
+  const ea = row.stats?.eaVersion ?? row.account.lastEaVersion ?? null;
+  const now = new Date().getTime();
 
-  const allowed = (k: "dailyGoalPct" | "dailyLossPct" | "goalPct") => (PCT_OPTIONS as readonly number[]).filter((v) => (v > 0 || k === "dailyLossPct") && (!policy || hasValue(policy[k].allow, v))); // perda: 0 = Desativado
-  const have = broker ? new Set(broker.symbols.map((s) => s.k)) : null;
-  const canSym = (s: string) => !policy || (isStandardSymbol(s) ? hasValue(policy.symbols.allow, s) : hasValue(policy.symbols.allow, "*"));
-  const symbols = [
-    ...ROBOT_SYMBOLS.filter((s) => (!have || have.has(s)) && canSym(s)).map((key) => ({ key, std: true, crypto: false })),
-    ...(broker?.symbols ?? [])
-      .filter((s) => !isStandardSymbol(s.k) && canSym(s.k))
-      .sort((a, b) => a.k.localeCompare(b.k))
-      .map((s) => ({ key: s.k, std: false, crypto: s.c === "crypto" })),
-  ];
-  // Pares que já vêm marcados no passo 1: os do plano salvo, senão os de sempre (os 8 + os que a conta já liga).
-  const keys = new Set(symbols.map((s) => s.key));
-  const saved = ((plan?.symbols as string[] | undefined) ?? []).filter((s) => keys.has(s));
-  const usual = [...new Set([...symbols.filter((s) => s.std).map((s) => s.key), ...config.symbols.filter((s) => keys.has(s))])];
-  const preselected = (saved.length ? saved : usual).slice(0, PLAN_MAX_PAIRS);
-  // só os perfis que o admin libera pro cliente (2026-11-27: Agressivo fora até ser testado)
-  const profileRisk = Object.fromEntries(
-    Object.entries(PROFILE_RISK)
-      .filter(([, r]) => !policy || hasValue(policy.riskProfile.allow, r!))
-      .map(([p, r]) => [p, RISK_PROFILES[r!]])
-  );
+  // como a conta está agora (Estratégias 1-3 + sinais)
+  const current = [
+    { slot: "1", symbols: config.symbols, name: config.symbols.length ? (slotBankMatch(config.symbols, config.pairs)?.name ?? null) : null },
+    ...(["2", "3"] as const).map((k) => {
+      const sl = config.slots?.[k];
+      return { slot: k, symbols: sl?.symbols ?? [], name: sl?.symbols?.length ? (slotBankMatch(sl.symbols, sl.pairs)?.name ?? null) : null, saved: sl?.name };
+    }),
+  ].map((c) => ({
+    slot: c.slot,
+    name: c.symbols.length ? (c.name ? bankText(c.name, locale) : ("saved" in c && c.saved) || t("now.custom")) : null,
+    pairs: c.symbols.map(symbolLabel).join(", "),
+  }));
 
-  const wizardPlan: WizardPlan | null = plan
-    ? {
-        mode: plan.mode,
-        profile: plan.profile as PlanProfile,
-        goalPct: Number(plan.goalPct),
-        lossPct: Number(plan.lossPct),
-        pairGoals: plan.pairGoals as Record<string, number>,
-        useAi: plan.useAi as string[],
-        status: plan.status,
-        summary: (plan.summary as WizardPlan["summary"]) ?? null,
-        activatedAt: plan.activatedAt?.toISOString() ?? null,
-        period: isPlanPeriod(plan.period) ? plan.period : "1m",
-        tradeTarget: isTradeTarget(plan.tradeTarget) ? plan.tradeTarget : "auto",
-      }
-    : null;
+  // perfis que o admin libera
+  const profiles: SetupProfile[] = (Object.keys(RISK_PROFILES) as (keyof typeof RISK_PROFILES)[])
+    .filter((p) => !policy || hasValue(policy.riskProfile.allow, p))
+    .map((p) => ({ key: p, risk: RISK_PROFILES[p], goal: PROFILE_LIMITS[p].goal, loss: PROFILE_LIMITS[p].loss }));
+
+  // estratégias que esta conta consegue rodar (robô novo o bastante e pelo menos um par na corretora), as aprovadas ao vivo primeiro
+  const approved = (id: string) => (live[id]?.n ?? 0) >= 30 && (live[id]?.pf === null || (live[id]?.pf ?? 0) >= 1.2);
+  const strategies: SetupStrategy[] = STRATEGY_BANK.filter((s) => !s.minRobot || robotAtLeast(ea, s.minRobot))
+    .map((s) => ({ s, symbols: s.symbols.filter((x) => allowed.has(x)) }))
+    .filter((x) => x.symbols.length > 0)
+    .sort((a, b) => Number(approved(b.s.id)) - Number(approved(a.s.id)) || ORDER[a.s.status] - ORDER[b.s.status] || (live[b.s.id]?.pf ?? 0) - (live[a.s.id]?.pf ?? 0))
+    .map(({ s, symbols }) => ({
+      id: s.id,
+      name: bankText(s.name, locale),
+      how: bankText(s.how, locale),
+      proof: s.proof ? bankText(s.proof, locale) : null,
+      risk: s.risk,
+      status: approved(s.id) ? "live" : s.status,
+      tf: s.tf,
+      symbols: symbols.map((k) => ({ key: k, label: symbolLabel(k) })),
+      live: live[s.id] && live[s.id].n > 0 ? { n: live[s.id].n, winRate: live[s.id].winRate, pf: live[s.id].pf } : null,
+    }));
 
   return (
     <div className="flex flex-col gap-6">
       <PortalHeader icon="intel" title={t("title")} intro={t("intro")} />
-      <Card>
-        <PlanWizard
-          key={login}
-          login={login}
-          account={{ login, state: row.state, company: row.stats?.company ?? null, level: robotLevel(product, login) }}
-          preselected={preselected}
-          forexClosed={forexClosed()}
-          plan={wizardPlan}
-          analyses={analyses}
-          goalOptions={allowed("dailyGoalPct")}
-          lossOptions={allowed("dailyLossPct")}
-          pairGoalOptions={allowed("goalPct")}
-          symbols={symbols}
-          enabled={config.symbols.filter(canSym)}
-          pairRisk={Object.fromEntries(Object.entries(config.pairs).map(([s, p]) => [s, p.riskPct]))}
-          profileRisk={profileRisk}
-          days={config.days}
-          links={{
-            config: `${base}/accounts/${login}`,
-            downloads: `${base}/downloads`,
-            guide: `${base}/guide`,
-            start: `${base}/start`,
-            home: base,
-            room: `${base}/room`,
-          }}
-        />
-      </Card>
+      <SetupWizard
+        key={login}
+        login={login}
+        account={{
+          login,
+          company: row.stats?.company ?? null,
+          server: row.stats?.server ?? row.account.lastServer ?? null,
+          demo: isDemoServer(row.stats?.server ?? row.account.lastServer),
+          balance: row.stats?.balance ?? null,
+          currency: row.stats?.currency ?? null,
+          state: row.state,
+          ea,
+          other: rows.length > 1,
+        }}
+        connector={{ active: Boolean(sig?.active), online: Boolean(sig?.seen && now - sig.seen.getTime() < 120_000), version: sig?.v ?? null }}
+        current={current}
+        signalsOn={Boolean(sig?.active)}
+        profiles={profiles}
+        fit={RISK_FIT}
+        strategies={strategies}
+        links={{
+          downloads: `${base}/downloads`,
+          guide: `${base}/guide`,
+          home: base,
+          room: `${base}/room`,
+          signals: `${base}/signals`,
+          bank: `${base}/strategies`,
+          config: `${base}/accounts/${login}`,
+        }}
+      />
     </div>
   );
 }
