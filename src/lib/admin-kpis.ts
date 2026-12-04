@@ -103,7 +103,8 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
       )
       select count(*)::int total, count(*) filter (where active)::int active, count(*) filter (where not active and not banned)::int pending,
              count(*) filter (where banned and not active)::int banned, count(*) filter (where last_seen_at > now() - interval '5 minutes')::int online,
-             count(*) filter (where created_at > now() - interval '7 days')::int week
+             count(*) filter (where created_at > now() - interval '7 days')::int week,
+             (select count(*) from users where email like '%@sem-email.invalid')::int imported
       from u`),
     q<Record<string, number>>(sql`
       select count(distinct visitor_id)::int total,
@@ -151,7 +152,7 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
     sales: { y: r4(sales, "y"), d: r4(sales, "d"), w: r4(sales, "w"), m: r4(sales, "m") },
     orders: { total: n(orders?.total), pending: n(orders?.pending), paid: n(orders?.paid), cancelled: n(orders?.cancelled), today: n(orders?.today) },
     licenses: { total: n(lic?.total), active: n(lic?.active), pending: n(lic?.pending), banned: n(lic?.banned), monthly: n(lic?.monthly), lifetime: n(lic?.lifetime), trial: n(lic?.trial) },
-    clients: { total: n(cli?.total), active: n(cli?.active), pending: n(cli?.pending), banned: n(cli?.banned), online: n(cli?.online), week: n(cli?.week) },
+    clients: { total: n(cli?.total), active: n(cli?.active), pending: n(cli?.pending), banned: n(cli?.banned), online: n(cli?.online), week: n(cli?.week), imported: n(cli?.imported) },
     visits: { total: n(vis?.total), y: n(vis?.y), d: n(vis?.d), w: n(vis?.w), m: n(vis?.m), online: n(vis?.online) },
     ops: { y: r4(ops, "y"), d: r4(ops, "d"), w: r4(ops, "w"), m: r4(ops, "m"), accountsToday: n(ops?.d_acc) },
     signals: { y: r4(sig, "y"), d: r4(sig, "d"), w: r4(sig, "w"), m: r4(sig, "m"), running: n(sig?.running) },

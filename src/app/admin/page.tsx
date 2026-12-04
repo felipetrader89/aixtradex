@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { count, eq, gt, ilike, sql } from "drizzle-orm";
+import { and, count, eq, gt, ilike, sql } from "drizzle-orm";
+import { PRODUCT } from "@/lib/plans";
 import { db, schema } from "@/lib/db";
 import { PLACEHOLDER_EMAIL_DOMAIN } from "@/lib/auth";
 import { getBinanceCreds, getBinanceSettings, getSmtpConfig } from "@/lib/config";
@@ -88,7 +89,8 @@ export default async function AdminHome({ searchParams }: Props) {
     .select({ version: schema.productVersions.version, n: sql<number>`count(distinct ${schema.robotDownloads.userId})::int` })
     .from(schema.productVersions)
     .leftJoin(schema.robotDownloads, eq(schema.robotDownloads.versionId, schema.productVersions.id))
-    .where(eq(schema.productVersions.isCurrent, true))
+    // 2026-12-04: só o robô - antes pegava a versão atual do Connector (mostrava "Atual: 3.5")
+    .where(and(eq(schema.productVersions.isCurrent, true), eq(schema.productVersions.product, PRODUCT.slug)))
     .groupBy(schema.productVersions.version)
     .limit(1);
   const aiPct = aiB.daily > 0 ? (aiToday / aiB.daily) * 100 : 0;
@@ -141,7 +143,7 @@ export default async function AdminHome({ searchParams }: Props) {
     {
       title: "Clientes",
       cards: [
-        { label: "Clientes total", value: String(k.clients.total), sub: `+${k.clients.week} nos últimos 7 dias`, href: "/admin/customers" },
+        { label: "Clientes total", value: String(k.clients.total), sub: `+${k.clients.week} em 7 dias · ${k.clients.imported} importado(s) sem email fora da conta`, href: "/admin/customers" },
         { label: "Clientes ativos", value: String(k.clients.active), sub: "com licença valendo", href: "/admin/customers", tone: "text-brand-accent" },
         { label: "Clientes pendentes", value: String(k.clients.pending), sub: "cadastrados sem licença ativa", href: "/admin/customers", tone: k.clients.pending ? "text-amber-200" : undefined },
         { label: "Clientes banidos", value: String(k.clients.banned), sub: "só com licença bloqueada", href: "/admin/customers", tone: k.clients.banned ? "text-red-300" : undefined },
@@ -337,7 +339,7 @@ export default async function AdminHome({ searchParams }: Props) {
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-brand-ink">{KIND[i.kind]?.label ?? i.kind}</span>
                     <span className="block truncate text-xs text-brand-ink-dim">
-                      {i.name || i.email || "Cliente"}
+                      {i.kind === "signal" ? "Ai X Signals" : i.name || i.email || "Cliente"}
                       {i.detail ? ` · ${i.detail}` : ""}
                     </span>
                   </span>

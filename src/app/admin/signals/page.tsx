@@ -216,7 +216,7 @@ export default async function AdminSignals({ searchParams }: Props) {
       </Panel>
 
       <Panel title={`Clientes com o Connector configurado (${shown.length}${shown.length !== settings.length ? ` de ${settings.length}` : ""})`}>
-        <p className="mb-2 text-xs text-brand-ink-dim">Connector publicado: {connector.map((c) => c.version).join(", ") || "nenhum"}</p>
+        <p className="mb-2 text-xs text-brand-ink-dim">Connector publicado: {connector.map((c) => c.version).sort((x, y) => y.localeCompare(x, undefined, { numeric: true })).join(", ") || "nenhum"}</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
