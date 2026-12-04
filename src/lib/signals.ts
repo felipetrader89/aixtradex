@@ -6,7 +6,7 @@ import { licenseState } from "@/lib/licensing";
 import { newsHit } from "@/lib/market-news";
 import { recordActivity } from "@/lib/activity";
 import { getSetting } from "@/lib/config";
-import { mergeSignalDefaults, type SignalValues, isTestMarket } from "@/lib/signal-options";
+import { mergeSignalDefaults, type SignalValues, isTestSignal } from "@/lib/signal-options";
 
 // 2026-12-03: padrões do Ai X Signals definidos pelo admin (Configurações → Ai X Signals) por cima do padrão de fábrica.
 export async function getSignalDefaults(): Promise<SignalValues> {
@@ -22,7 +22,7 @@ export const SIGNAL_ENGINE_LOGINS = ["4962145", "74033338", "74034980"]; // cont
 export const MARKETS = ["forex", "metals", "indices", "crypto", "stocks", "energy"] as const;
 export type Market = (typeof MARKETS)[number];
 export const SIGNAL_MODES = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345", "partial3", "partial5"] as const;
-export const TRAIL_MODES = ["half", "full"] as const;
+export const TRAIL_MODES = ["be2", "full", "half"] as const;
 // 2026-12-02: até 5 alvos (TP4/TP5 opcionais). O sinal só termina no ÚLTIMO alvo que ele tem; tp1..tp4 = bateu e segue.
 export const FINAL = ["tp5", "sl", "be", "closed", "cancelled"];
 export const RUNNING = ["open", "tp1", "tp2", "tp3", "tp4"];
@@ -57,12 +57,14 @@ export function realPips(sig: Signal): number | null {
   const at = [sig.tp1At, sig.tp2At, sig.tp3At, sig.tp4At, sig.tp5At];
   let k = 0;
   while (k < N && at[k]) k++;
-  if (sig.status === "sl" || k === 0) return sig.status === "closed" && sig.closePrice != null ? pipsOf(sig, n(sig.closePrice)) : pipsOf(sig, n(sig.sl));
+  if (k === 0) return sig.status === "closed" && sig.closePrice != null ? pipsOf(sig, n(sig.closePrice)) : pipsOf(sig, n(sig.sl));
   let sum = 0;
   for (let i = 0; i < k; i++) sum += pipsOf(sig, tps[i]);
   if (k < N) {
-    const prev = k >= 2 ? tps[k - 2] : n(sig.entry);
-    const rest = sig.status === "closed" && sig.closePrice != null ? n(sig.closePrice) : (prev + tps[k - 1]) / 2;
+    // o resto sai onde o sinal fechou de verdade (o motor manda o preço quando bate o stop da escada) - vale pra escada antiga
+    // (meio canal, até 04/12) e pra nova (zero a zero no TP2); sem preço, usa o nível da escada nova
+    const lad = k <= 1 ? n(sig.sl) : k === 2 ? n(sig.entry) : tps[k - 3];
+    const rest = sig.closePrice != null ? n(sig.closePrice) : lad;
     sum += (N - k) * pipsOf(sig, rest);
   }
   return sum / N;
@@ -171,6 +173,9 @@ export async function updateSignal(id: number, status: string, price: number) {
       Object.assign(set, stamps, { status: `tp${k}` });
       if (k === tps.length) Object.assign(set, { closedAt: now, closePrice: String(price), resultPips: pipsOf(s, tps[k - 1]).toFixed(1) });
     }
+  } else if (status === "sl" && level >= 1) {
+    // motor 1.4 (escada zero a zero no TP2): voltou no stop ORIGINAL depois do TP1 = stop de verdade (o placar não conta o TP1)
+    Object.assign(set, { status: "sl", closedAt: now, closePrice: String(price), resultPips: pipsOf(s, n(s.sl)).toFixed(1) });
   } else if (status === "sl" || status === "be") {
     if (best !== null) Object.assign(set, { status: "be", closedAt: now, closePrice: String(price), resultPips: pipsOf(s, best).toFixed(1) });
     else Object.assign(set, { status: "sl", closedAt: now, closePrice: String(price), resultPips: pipsOf(s, n(s.sl)).toFixed(1) });
@@ -192,7 +197,7 @@ export async function signalReport(since: Date): Promise<Report> {
     .select()
     .from(schema.signals)
     .where(and(gte(schema.signals.createdAt, since), sql`${schema.signals.status} <> 'cancelled'`));
-  const rows = full.map((s) => ({ status: s.status, r: s.resultPips, t1: s.tp1At, t2: s.tp2At, t3: s.tp3At, t4: s.tp4At, t5: s.tp5At, real: isTestMarket(s.market) ? null : realPips(s) })); // real = o que o Connector executa (mercado em teste fica fora)
+  const rows = full.map((s) => ({ status: s.status, r: s.resultPips, t1: s.tp1At, t2: s.tp2At, t3: s.tp3At, t4: s.tp4At, t5: s.tp5At, real: isTestSignal(s) ? null : realPips(s) })); // real = o que o Connector executa (mercado em teste fica fora)
   const rep: Report = { signals: rows.length, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0 };
   for (const x of rows) {
     if (x.real != null) rep.real += x.real;
@@ -249,6 +254,11 @@ export async function accountLicense(login: string) {
 //   S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos desde a publicação|mercado|tp4|tp5|bloqueado(0/1)
 //   bloqueado = filtro de notícia da conta: sinal publicado perto de notícia (antes/depois) ou notícia chegando agora -> não abre.
 // Vão os sinais em andamento e os que fecharam nos últimos 15 min (o Connector fecha as sobras deles).
+// Connector 3.6+ entende a escada "be2"; versão antiga (ou desconhecida) recebe "full" (um alvo atrás), o mais parecido
+const newConnector = (v: string | null | undefined) => {
+  const m = /^(\d+)\.(\d+)/.exec(v ?? "");
+  return !!m && (Number(m[1]) > 3 || (Number(m[1]) === 3 && Number(m[2]) >= 6));
+};
 export async function connectorFeed(login: string, version?: string | null): Promise<string[]> {
   const [st] = await db().select().from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
   const ver = version ? version.replace(/^Connector/i, "").slice(0, 12) : null;
@@ -263,7 +273,7 @@ export async function connectorFeed(login: string, version?: string | null): Pro
   const v = st ?? { ...(await getSignalDefaults()), active: false };
   const set = [
     "SET", v.active ? 1 : 0, v.mode, v.breakEven ? 1 : 0, Number(v.riskPct).toFixed(2), Number(v.fixedLot).toFixed(2), v.markets.join(","), v.maxOpen, v.maxDelayMin,
-    v.trail ? 1 : 0, v.trailMode, Number(v.maxRiskPct).toFixed(2), v.currencyGuard ? 1 : 0, Number(v.dailyLossPct).toFixed(2), Number(v.dailyGoalPct).toFixed(2),
+    v.trail ? 1 : 0, v.trailMode === "be2" && !newConnector(ver ?? st?.connVersion) ? "full" : v.trailMode, Number(v.maxRiskPct).toFixed(2), v.currencyGuard ? 1 : 0, Number(v.dailyLossPct).toFixed(2), Number(v.dailyGoalPct).toFixed(2),
     v.cbLosses, v.cbMinutes, v.maxSpreadPct, v.weekendClose ? 1 : 0, v.avoidRollover ? 1 : 0, v.maxHoldHours, v.partialPct,
   ].join("|");
   const rows = await db()
@@ -285,7 +295,7 @@ export async function connectorFeed(login: string, version?: string | null): Pro
     }
     // mercado em teste (moedas): vai como "test" - todo Connector (2.0+) pula mercado que a conta não tem ligado, então não abre
     // ordem nova; as já abertas seguem cuidadas (a escada não depende do mercado)
-    const mk = isTestMarket(s.market) ? "test" : s.market;
+    const mk = isTestSignal(s) ? "test" : s.market;
     lines.push(["S", s.id, s.symbol, s.side, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.status, Math.round((now - s.createdAt.getTime()) / 1000), mk, s.tp4 ?? 0, s.tp5 ?? 0, blocked].join("|"));
   }
   return lines;

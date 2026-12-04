@@ -3,13 +3,18 @@
 // servidor. Sem "use client" e sem nada de servidor: pode ser importado dos dois lados. (2026-12-03)
 
 export const SIGNAL_MODE_LIST = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345", "partial3", "partial5"] as const;
-export const SIGNAL_TRAIL_MODES = ["half", "full"] as const;
+// "be2" (2026-12-04, padrão escolhido pelo Alesson): zero a zero só no TP2 e depois um alvo atrás. Precisa do Connector 3.6.
+export const SIGNAL_TRAIL_MODES = ["be2", "full", "half"] as const;
 export const SIGNAL_MARKETS = ["forex", "metals", "indices", "crypto", "stocks", "energy"] as const;
 // 2026-12-04 (Alesson): mercados EM TESTE - o sinal aparece na sala (placar aberto), mas o Connector NÃO executa. Moedas: no teste
 // dos sinais reais (02-04/12) e na pesquisa de 2 anos nenhuma forma de saída deu lucro nos pares convencionais. Sai daqui quando o
 // motor provar resultado nelas.
 export const CONNECTOR_TEST_MARKETS: readonly string[] = ["forex"];
 export const isTestMarket = (m: string | null | undefined) => CONNECTOR_TEST_MARKETS.includes(m ?? "");
+// métodos EM TESTE (2026-12-04, Alesson): varredura de liquidez perdeu -35R em 4 meses na réplica do motor (ouro, BTC, GER40, US30)
+export const CONNECTOR_TEST_METHODS: readonly string[] = ["sweep"];
+export const isTestSignal = (s: { market?: string | null; method?: string | null }) =>
+  isTestMarket(s.market) || CONNECTOR_TEST_METHODS.includes(s.method ?? "");
 
 export const SIGNAL_LISTS = {
   riskPct: [0, 0.25, 0.5, 1, 1.5, 2, 3],

@@ -2635,10 +2635,10 @@
       "mode_split12345": "Partials in 5 (TP1 to TP5)",
       "modeHint_split12345": "One single order: closes 20% at each target (e.g. 1.00 → 0.80 → 0.60 → 0.40 → 0.20). A small lot takes the partials it can and never goes above your risk.",
       "trailLabel": "Follow the price by targets (stop ladder)",
-      "trailHint": "Between entry and TP1 there is also a channel: at TP1 the stop already moves up. Then, target by target, it follows the price and never goes back.",
-      "trail_half": "Half channel (recommended)",
+      "trailHint": "At each target hit the stop moves up and never goes back. Choose how far it moves:",
+      "trail_half": "Half channel",
       "trailEx_half": "TP1 → stop halfway between entry and TP1 · TP2 → halfway TP1–TP2 · and so on up to TP5",
-      "trail_full": "One target behind",
+      "trail_full": "One target behind (break-even at TP1)",
       "trailEx_full": "TP1 → stop at entry · TP2 → stop at TP1 · and so on up to TP5 (gives the price more room)",
       "newsLabel": "News filter (recommended)",
       "newsHint": "Does not open a signal published close to high-impact news for the asset's currencies, nor when the news is about to come out. After the chosen time, new signals are accepted again.",
@@ -2670,10 +2670,12 @@
       "tab_prot": "Protections",
       "tab_markets": "Markets",
       "repReal": "Real result (1 order, partials at each target):",
-      "repRealHint": "The scoreboard counts the highest target reached. With the Connector, an equal part closes at each target and the rest exits on the ladder stop (half channel) - this is the number for followers. Before spread and commission.",
+      "repRealHint": "The scoreboard counts the highest target reached. With the Connector, an equal part closes at each target and the rest exits where the signal closed (ladder stop) - this is the number for followers. Before spread and commission. Signals in test are not counted.",
       "testBadge": "in test",
-      "testHint": "Currencies in test: the signal shows in the room with an open scoreboard, but the Connector does not execute it until the engine proves results on them.",
-      "testMarketsNote": "Currencies (EUR/USD, GBP/USD, USD/JPY...) are IN TEST: they show in the room, but the Connector won't open orders on them for now, even if turned on here."
+      "testHint": "In test: the signal shows in the room with an open scoreboard, but the Connector does not execute it until the engine proves results (currencies and the liquidity sweep method).",
+      "testMarketsNote": "Currencies (EUR/USD, GBP/USD, USD/JPY...) are IN TEST: they show in the room, but the Connector won't open orders on them for now, even if turned on here.",
+      "trail_be2": "Break-even at TP2 (recommended)",
+      "trailEx_be2": "TP1 → stop stays · TP2 → stop to entry · TP3 → stop at TP1 · TP4 → at TP2. Lets price breathe early (best result in the 4-month test)"
     },
     "dash": {
       "balance": "Balance",
@@ -2781,9 +2783,9 @@
       "mineTitle": "Your signal orders open now (account {login})",
       "mineEmpty": "No signal order open on this account right now. What the Ai X Connector opens shows up here (updates every 30 seconds, Connector 3.4 or newer).",
       "real": "real",
-      "realHint": "Result for Connector users: one order, an equal part closed at each target and the rest on the ladder stop (half channel). The big number counts the highest target reached.",
+      "realHint": "Result for Connector users: one order, an equal part closed at each target and the rest where the signal closed (ladder stop). The big number counts the highest target reached. Signals in test are not counted.",
       "testBadge": "in test",
-      "testHint": "Currencies in test: the signal shows in the room with an open scoreboard, but the Connector does not execute it until the engine proves results on them."
+      "testHint": "In test: the signal shows in the room with an open scoreboard, but the Connector does not execute it until the engine proves results (currencies and the liquidity sweep method)."
     },
     "roomWall": {
       "wall": "Room wall",
@@ -3512,12 +3514,12 @@
     "ladder": {
       "eyebrow": "Stop ladder",
       "title": "From TP1 to TP5",
-      "intro": "In half-channel mode (default), at every target hit the stop moves halfway to it. It never goes back.",
+      "intro": "Default: the stop stays put until TP2, then moves to the entry (break-even) and then follows one target behind. It never goes back.",
       "items": [
-        "stop halfway between entry and TP1",
-        "stop halfway between TP1 and TP2",
-        "stop halfway between TP2 and TP3",
-        "stop halfway between TP3 and TP4",
+        "TP1: the stop stays where it is (price can breathe)",
+        "TP2: stop to entry - the trade can't turn into a loss",
+        "TP3: stop at TP1",
+        "TP4: stop at TP2",
         "last target: the signal closes in profit"
       ]
     },

@@ -60,7 +60,7 @@ export default async function AdminSignals({ searchParams }: Props) {
         {r.net.toFixed(1)} pips
       </p>
       <p className="text-xs text-brand-ink">
-        Real (1 ordem, parciais iguais, meio canal): <b className={r.real >= 0 ? "text-brand-accent" : "text-red-300"}>{r.real >= 0 ? "+" : ""}{r.real.toFixed(1)} pips</b>
+        Real (1 ordem, parciais iguais, resto onde o sinal fechou; sem os em teste): <b className={r.real >= 0 ? "text-brand-accent" : "text-red-300"}>{r.real >= 0 ? "+" : ""}{r.real.toFixed(1)} pips</b>
       </p>
       <p className="text-xs text-brand-ink-dim">
         +{r.won.toFixed(1)} / -{r.lost.toFixed(1)} · {r.signals} sinais · {r.closed ? Math.round((r.wins / r.closed) * 100) : 0}% · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3} · TP4 {r.tp4} · TP5 {r.tp5}

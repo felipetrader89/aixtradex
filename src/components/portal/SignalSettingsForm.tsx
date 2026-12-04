@@ -261,7 +261,7 @@ export function SignalSettingsForm({
           <p className="mt-1 text-[11px] leading-relaxed text-brand-ink-dim">{t("trailHint")}</p>
           {v.trail && (
             <div className="mt-2 grid gap-1.5">
-              {(["half", "full"] as const).map((m) => (
+              {(["be2", "full", "half"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"

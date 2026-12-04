@@ -36,8 +36,8 @@ const SECTIONS: { title: string; hint: string; fields: Field[] }[] = [
       { k: "mode", label: "Alvos", kind: "list", options: SIGNAL_MODE_LIST, fmt: ((v: string) => MODE[v] ?? v) as (v: never) => string },
       { k: "partialPct", label: "Parcial no TP1 (modos parciais)", kind: "list", options: SIGNAL_LISTS.partialPct, fmt: ((v: number) => `${v}% do lote`) as (v: never) => string },
       { k: "breakEven", label: "Stop na entrada depois do TP1", kind: "bool" },
-      { k: "trail", label: "Escada do stop pelos alvos", hint: "No TP2 o stop sobe pro meio TP1-TP2 (ou pro TP1), e assim por diante. Nunca volta.", kind: "bool" },
-      { k: "trailMode", label: "Escada: até onde o stop sobe", kind: "list", options: ["half", "full"], fmt: ((v: string) => (v === "half" ? "Meio canal" : "Um alvo atrás")) as (v: never) => string },
+      { k: "trail", label: "Escada do stop pelos alvos", hint: "O stop sobe a cada alvo atingido e nunca volta. Padrão: zero a zero no TP2 e depois um alvo atrás.", kind: "bool" },
+      { k: "trailMode", label: "Escada: até onde o stop sobe", kind: "list", options: ["be2", "full", "half"], fmt: ((v: string) => (v === "be2" ? "Zero a zero no TP2, depois um alvo atrás" : v === "half" ? "Meio canal" : "Um alvo atrás (zero a zero no TP1)")) as (v: never) => string },
     ],
   },
   {

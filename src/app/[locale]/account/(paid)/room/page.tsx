@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { isTestMarket } from "@/lib/signal-options";
+import { isTestSignal } from "@/lib/signal-options";
 import NextLink from "next/link";
 import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -172,7 +172,7 @@ export default async function RoomPage({ params, searchParams }: Props) {
                 tps: [x.tp1, x.tp2, x.tp3, x.tp4, x.tp5].map((v) => Number(v ?? 0)).filter((v) => v > 0),
                 digits: x.digits,
                 createdAt: x.createdAt.toISOString(),
-                test: isTestMarket(x.market),
+                test: isTestSignal(x),
               }))}
             day={{ net: sigDay.net, closed: sigDay.closed, wins: sigDay.wins, real: sigDay.real }}
             week={{ net: sigWeek!.net, closed: sigWeek!.closed, wins: sigWeek!.wins, real: sigWeek!.real }}

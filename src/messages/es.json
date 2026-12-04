@@ -2635,10 +2635,10 @@
       "mode_split12345": "Parciales en 5 (TP1 a TP5)",
       "modeHint_split12345": "Una sola orden: cierra 20% en cada objetivo (ej.: 1,00 → 0,80 → 0,60 → 0,40 → 0,20). Un lote pequeño hace los parciales que puede y nunca pasa de tu riesgo.",
       "trailLabel": "Seguir el precio por objetivos (escalera del stop)",
-      "trailHint": "Entre la entrada y el TP1 también hay un canal: en el TP1 el stop ya sube. Después, objetivo por objetivo, sigue el precio y nunca vuelve.",
-      "trail_half": "Medio canal (recomendado)",
+      "trailHint": "En cada objetivo alcanzado el stop sube y nunca vuelve. Elige hasta dónde sube:",
+      "trail_half": "Medio canal",
       "trailEx_half": "TP1 → stop a mitad entre la entrada y el TP1 · TP2 → mitad TP1–TP2 · y así hasta el TP5",
-      "trail_full": "Un objetivo atrás",
+      "trail_full": "Un objetivo atrás (break-even en TP1)",
       "trailEx_full": "TP1 → stop en la entrada · TP2 → stop en el TP1 · y así hasta el TP5 (da más espacio al precio)",
       "newsLabel": "Filtro de noticias (recomendado)",
       "newsHint": "No abre una señal publicada cerca de una noticia fuerte de las monedas del activo, ni cuando la noticia está por salir. Pasado el tiempo elegido, las señales nuevas vuelven a aceptarse.",
@@ -2670,10 +2670,12 @@
       "tab_prot": "Protecciones",
       "tab_markets": "Mercados",
       "repReal": "Resultado real (1 orden, parciales en cada objetivo):",
-      "repRealHint": "El marcador cuenta el mayor objetivo alcanzado. Con el Connector, una parte igual cierra en cada objetivo y el resto sale en el stop de la escalera (medio canal) - este es el número de quien sigue. Antes de spread y comisión.",
+      "repRealHint": "El marcador cuenta el mayor objetivo alcanzado. Con el Connector, una parte igual cierra en cada objetivo y el resto sale donde cerró la señal (stop de la escalera) - este es el número de quien sigue. Antes de spread y comisión. Las señales en prueba no cuentan.",
       "testBadge": "en prueba",
-      "testHint": "Divisas en prueba: la señal aparece en la sala con marcador abierto, pero el Connector no la ejecuta hasta que el motor demuestre resultado en ellas.",
-      "testMarketsNote": "Las divisas (EUR/USD, GBP/USD, USD/JPY...) están EN PRUEBA: aparecen en la sala, pero el Connector no abre órdenes en ellas por ahora, aunque estén encendidas aquí."
+      "testHint": "En prueba: la señal aparece en la sala con marcador abierto, pero el Connector no la ejecuta hasta que el motor demuestre resultado (divisas y el método barrido de liquidez).",
+      "testMarketsNote": "Las divisas (EUR/USD, GBP/USD, USD/JPY...) están EN PRUEBA: aparecen en la sala, pero el Connector no abre órdenes en ellas por ahora, aunque estén encendidas aquí.",
+      "trail_be2": "Break-even en TP2 (recomendado)",
+      "trailEx_be2": "TP1 → el stop se queda · TP2 → stop a la entrada · TP3 → stop en TP1 · TP4 → en TP2. Deja respirar al precio al inicio (mejor resultado en la prueba de 4 meses)"
     },
     "dash": {
       "balance": "Saldo",
@@ -2781,9 +2783,9 @@
       "mineTitle": "Tus órdenes de señales abiertas ahora (cuenta {login})",
       "mineEmpty": "Ninguna orden de señal abierta en esta cuenta ahora. Aquí aparece lo que abra el Ai X Connector (se actualiza cada 30 segundos, Connector 3.4 o más nuevo).",
       "real": "real",
-      "realHint": "Resultado de quien sigue con el Connector: una orden, una parte igual cerrada en cada objetivo y el resto en el stop de la escalera (medio canal). El número grande cuenta el mayor objetivo alcanzado.",
+      "realHint": "Resultado de quien sigue con el Connector: una orden, una parte igual cerrada en cada objetivo y el resto donde cerró la señal (stop de la escalera). El número grande cuenta el mayor objetivo alcanzado. Las señales en prueba no cuentan.",
       "testBadge": "en prueba",
-      "testHint": "Divisas en prueba: la señal aparece en la sala con marcador abierto, pero el Connector no la ejecuta hasta que el motor demuestre resultado en ellas."
+      "testHint": "En prueba: la señal aparece en la sala con marcador abierto, pero el Connector no la ejecuta hasta que el motor demuestre resultado (divisas y el método barrido de liquidez)."
     },
     "roomWall": {
       "wall": "Pantalla de la sala",
@@ -3512,12 +3514,12 @@
     "ladder": {
       "eyebrow": "Escalera del stop",
       "title": "Del TP1 al TP5",
-      "intro": "En el modo medio canal (por defecto), en cada objetivo alcanzado el stop va a la mitad del camino hasta él. Nunca vuelve.",
+      "intro": "Por defecto: el stop se queda hasta el TP2, luego va a la entrada (break-even) y después sigue un objetivo atrás. Nunca vuelve.",
       "items": [
-        "stop a mitad entre la entrada y el TP1",
-        "stop a mitad entre el TP1 y el TP2",
-        "stop a mitad entre el TP2 y el TP3",
-        "stop a mitad entre el TP3 y el TP4",
+        "TP1: el stop se queda donde está (el precio respira)",
+        "TP2: stop a la entrada - la operación no se vuelve pérdida",
+        "TP3: stop en TP1",
+        "TP4: stop en TP2",
         "último objetivo: la señal cierra en ganancia"
       ]
     },

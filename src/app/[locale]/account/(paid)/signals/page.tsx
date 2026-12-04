@@ -3,7 +3,7 @@ import NextLink from "next/link";
 import { cookies } from "next/headers";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { isTestMarket } from "@/lib/signal-options";
+import { isTestSignal } from "@/lib/signal-options";
 import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
@@ -139,7 +139,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="min-w-0 font-display text-base font-bold text-brand-ink">
                     {buy ? "🟢" : "🔴"} {t(buy ? "buy" : "sell")} <span className="font-mono">{s.symbol}</span>
-                    {isTestMarket(s.market) && (
+                    {isTestSignal(s) && (
                       <span title={t("testHint")} className="ml-2 rounded bg-amber-300/15 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase text-amber-200">
                         {t("testBadge")}
                       </span>
