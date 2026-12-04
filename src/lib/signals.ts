@@ -272,7 +272,9 @@ export async function connectorFeed(login: string, version?: string | null): Pro
   // 2026-12-03: conta sem configuração = os padrões do admin (Configurações → Ai X Signals), mas DESLIGADA até o cliente ligar
   const v = st ?? { ...(await getSignalDefaults()), active: false };
   const set = [
-    "SET", v.active ? 1 : 0, v.mode, v.breakEven ? 1 : 0, Number(v.riskPct).toFixed(2), Number(v.fixedLot).toFixed(2), v.markets.join(","), v.maxOpen, v.maxDelayMin,
+    // 2026-12-04: Connector antigo (< 3.6) abre UMA ORDEM POR PARTE e arredonda cada uma PRA CIMA até o lote mínimo (conta pequena
+    // no ouro chegava a 5-9% de risco). Até o cliente atualizar, parciais vão como uma ordem só no TP3 (a menos ruim no teste).
+    "SET", v.active ? 1 : 0, newConnector(ver ?? st?.connVersion) || !/^(split|partial)/.test(v.mode) ? v.mode : "tp3", v.breakEven ? 1 : 0, Number(v.riskPct).toFixed(2), Number(v.fixedLot).toFixed(2), v.markets.join(","), v.maxOpen, v.maxDelayMin,
     v.trail ? 1 : 0, v.trailMode === "be2" && !newConnector(ver ?? st?.connVersion) ? "full" : v.trailMode, Number(v.maxRiskPct).toFixed(2), v.currencyGuard ? 1 : 0, Number(v.dailyLossPct).toFixed(2), Number(v.dailyGoalPct).toFixed(2),
     v.cbLosses, v.cbMinutes, v.maxSpreadPct, v.weekendClose ? 1 : 0, v.avoidRollover ? 1 : 0, v.maxHoldHours, v.partialPct,
   ].join("|");
