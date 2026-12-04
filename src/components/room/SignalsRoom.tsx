@@ -14,6 +14,7 @@ export type RoomSignalFull = {
   tps: number[];
   digits: number;
   createdAt: string;
+  test?: boolean; // mercado em teste (moedas): aparece na sala, o Connector não executa
 };
 export type PipBoard = { net: number; closed: number; wins: number; real?: number };
 export type ClosedSig = { id: number; symbol: string; side: number; status: string; pips: number };
@@ -132,6 +133,11 @@ export function SignalsRoom({
                 <div className="flex items-center justify-between gap-2 px-1">
                   <span className="font-mono text-sm font-bold text-brand-ink">
                     <span className={s.side === 0 ? "text-brand-accent" : "text-red-300"}>{s.side === 0 ? "▲" : "▼"}</span> {symbolLabel(s.symbol)}
+                    {s.test && (
+                      <span title={t("testHint")} className="ml-1.5 rounded bg-amber-300/15 px-1 text-[9px] font-bold uppercase text-amber-200">
+                        {t("testBadge")}
+                      </span>
+                    )}
                   </span>
                   <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${level ? "bg-brand-accent/20 text-brand-accent" : "bg-sky-400/15 text-sky-300"}`}>
                     {level ? `TP${level} ✓` : t("waiting")}

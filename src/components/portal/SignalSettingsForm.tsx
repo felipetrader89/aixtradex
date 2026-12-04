@@ -1,5 +1,7 @@
 "use client";
 
+import { isTestMarket } from "@/lib/signal-options";
+
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { saveSignalSettingsAction } from "@/app/actions/signals";
@@ -366,10 +368,12 @@ export function SignalSettingsForm({
                 className={`rounded-full border px-3 py-1 text-xs font-semibold ${on ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim"}`}
               >
                 {t(`mk_${mk}`)}
+                {isTestMarket(mk) && <span className="ml-1 text-[10px] font-bold uppercase text-amber-200">· {t("testBadge")}</span>}
               </button>
             );
           })}
         </div>
+        <p className="mt-2 text-[11px] text-amber-200/90">{t("testMarketsNote")}</p>
       </div>
       )}
 

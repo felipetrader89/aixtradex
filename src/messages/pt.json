@@ -2670,7 +2670,10 @@
       "tab_prot": "Proteções",
       "tab_markets": "Mercados",
       "repReal": "Resultado real (1 ordem, parciais em cada alvo):",
-      "repRealHint": "O placar conta o maior alvo atingido. Seguindo com o Connector, uma parte igual fecha em cada alvo e o resto sai no stop da escada (meio canal) - este é o número de quem segue. Antes de spread e comissão."
+      "repRealHint": "O placar conta o maior alvo atingido. Seguindo com o Connector, uma parte igual fecha em cada alvo e o resto sai no stop da escada (meio canal) - este é o número de quem segue. Antes de spread e comissão.",
+      "testBadge": "em teste",
+      "testHint": "Moedas em teste: o sinal aparece na sala com placar aberto, mas o Connector não executa até o motor provar resultado nelas.",
+      "testMarketsNote": "Moedas (EUR/USD, GBP/USD, USD/JPY...) estão EM TESTE: aparecem na sala, mas o Connector não abre ordem nelas por enquanto, mesmo ligadas aqui."
     },
     "dash": {
       "balance": "Saldo",
@@ -2778,7 +2781,9 @@
       "mineTitle": "Suas ordens de sinais abertas agora (conta {login})",
       "mineEmpty": "Nenhuma ordem de sinal aberta nesta conta agora. Aparece aqui o que o Ai X Connector abrir (atualiza a cada 30 segundos, Connector 3.4 ou mais novo).",
       "real": "real",
-      "realHint": "Resultado de quem segue com o Connector: uma ordem, uma parte igual fechada em cada alvo e o resto no stop da escada (meio canal). O placar grande conta o maior alvo atingido."
+      "realHint": "Resultado de quem segue com o Connector: uma ordem, uma parte igual fechada em cada alvo e o resto no stop da escada (meio canal). O placar grande conta o maior alvo atingido.",
+      "testBadge": "em teste",
+      "testHint": "Moedas em teste: o sinal aparece na sala com placar aberto, mas o Connector não executa até o motor provar resultado nelas."
     },
     "roomWall": {
       "wall": "Telão da sala",

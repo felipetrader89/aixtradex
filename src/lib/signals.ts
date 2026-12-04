@@ -6,7 +6,7 @@ import { licenseState } from "@/lib/licensing";
 import { newsHit } from "@/lib/market-news";
 import { recordActivity } from "@/lib/activity";
 import { getSetting } from "@/lib/config";
-import { mergeSignalDefaults, type SignalValues } from "@/lib/signal-options";
+import { mergeSignalDefaults, type SignalValues, isTestMarket } from "@/lib/signal-options";
 
 // 2026-12-03: padrões do Ai X Signals definidos pelo admin (Configurações → Ai X Signals) por cima do padrão de fábrica.
 export async function getSignalDefaults(): Promise<SignalValues> {
@@ -192,7 +192,7 @@ export async function signalReport(since: Date): Promise<Report> {
     .select()
     .from(schema.signals)
     .where(and(gte(schema.signals.createdAt, since), sql`${schema.signals.status} <> 'cancelled'`));
-  const rows = full.map((s) => ({ status: s.status, r: s.resultPips, t1: s.tp1At, t2: s.tp2At, t3: s.tp3At, t4: s.tp4At, t5: s.tp5At, real: realPips(s) }));
+  const rows = full.map((s) => ({ status: s.status, r: s.resultPips, t1: s.tp1At, t2: s.tp2At, t3: s.tp3At, t4: s.tp4At, t5: s.tp5At, real: isTestMarket(s.market) ? null : realPips(s) })); // real = o que o Connector executa (mercado em teste fica fora)
   const rep: Report = { signals: rows.length, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0 };
   for (const x of rows) {
     if (x.real != null) rep.real += x.real;
@@ -283,7 +283,10 @@ export async function connectorFeed(login: string, version?: string | null): Pro
       const nowNear = near || (await newsHit(s.symbol, now, st.newsBefore, st.newsAfter, st.newsMedium));
       blocked = nowNear ? 1 : 0;
     }
-    lines.push(["S", s.id, s.symbol, s.side, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.status, Math.round((now - s.createdAt.getTime()) / 1000), s.market, s.tp4 ?? 0, s.tp5 ?? 0, blocked].join("|"));
+    // mercado em teste (moedas): vai como "test" - todo Connector (2.0+) pula mercado que a conta não tem ligado, então não abre
+    // ordem nova; as já abertas seguem cuidadas (a escada não depende do mercado)
+    const mk = isTestMarket(s.market) ? "test" : s.market;
+    lines.push(["S", s.id, s.symbol, s.side, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.status, Math.round((now - s.createdAt.getTime()) / 1000), mk, s.tp4 ?? 0, s.tp5 ?? 0, blocked].join("|"));
   }
   return lines;
 }

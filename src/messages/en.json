@@ -2670,7 +2670,10 @@
       "tab_prot": "Protections",
       "tab_markets": "Markets",
       "repReal": "Real result (1 order, partials at each target):",
-      "repRealHint": "The scoreboard counts the highest target reached. With the Connector, an equal part closes at each target and the rest exits on the ladder stop (half channel) - this is the number for followers. Before spread and commission."
+      "repRealHint": "The scoreboard counts the highest target reached. With the Connector, an equal part closes at each target and the rest exits on the ladder stop (half channel) - this is the number for followers. Before spread and commission.",
+      "testBadge": "in test",
+      "testHint": "Currencies in test: the signal shows in the room with an open scoreboard, but the Connector does not execute it until the engine proves results on them.",
+      "testMarketsNote": "Currencies (EUR/USD, GBP/USD, USD/JPY...) are IN TEST: they show in the room, but the Connector won't open orders on them for now, even if turned on here."
     },
     "dash": {
       "balance": "Balance",
@@ -2778,7 +2781,9 @@
       "mineTitle": "Your signal orders open now (account {login})",
       "mineEmpty": "No signal order open on this account right now. What the Ai X Connector opens shows up here (updates every 30 seconds, Connector 3.4 or newer).",
       "real": "real",
-      "realHint": "Result for Connector users: one order, an equal part closed at each target and the rest on the ladder stop (half channel). The big number counts the highest target reached."
+      "realHint": "Result for Connector users: one order, an equal part closed at each target and the rest on the ladder stop (half channel). The big number counts the highest target reached.",
+      "testBadge": "in test",
+      "testHint": "Currencies in test: the signal shows in the room with an open scoreboard, but the Connector does not execute it until the engine proves results on them."
     },
     "roomWall": {
       "wall": "Room wall",

@@ -2670,7 +2670,10 @@
       "tab_prot": "Protecciones",
       "tab_markets": "Mercados",
       "repReal": "Resultado real (1 orden, parciales en cada objetivo):",
-      "repRealHint": "El marcador cuenta el mayor objetivo alcanzado. Con el Connector, una parte igual cierra en cada objetivo y el resto sale en el stop de la escalera (medio canal) - este es el número de quien sigue. Antes de spread y comisión."
+      "repRealHint": "El marcador cuenta el mayor objetivo alcanzado. Con el Connector, una parte igual cierra en cada objetivo y el resto sale en el stop de la escalera (medio canal) - este es el número de quien sigue. Antes de spread y comisión.",
+      "testBadge": "en prueba",
+      "testHint": "Divisas en prueba: la señal aparece en la sala con marcador abierto, pero el Connector no la ejecuta hasta que el motor demuestre resultado en ellas.",
+      "testMarketsNote": "Las divisas (EUR/USD, GBP/USD, USD/JPY...) están EN PRUEBA: aparecen en la sala, pero el Connector no abre órdenes en ellas por ahora, aunque estén encendidas aquí."
     },
     "dash": {
       "balance": "Saldo",
@@ -2778,7 +2781,9 @@
       "mineTitle": "Tus órdenes de señales abiertas ahora (cuenta {login})",
       "mineEmpty": "Ninguna orden de señal abierta en esta cuenta ahora. Aquí aparece lo que abra el Ai X Connector (se actualiza cada 30 segundos, Connector 3.4 o más nuevo).",
       "real": "real",
-      "realHint": "Resultado de quien sigue con el Connector: una orden, una parte igual cerrada en cada objetivo y el resto en el stop de la escalera (medio canal). El número grande cuenta el mayor objetivo alcanzado."
+      "realHint": "Resultado de quien sigue con el Connector: una orden, una parte igual cerrada en cada objetivo y el resto en el stop de la escalera (medio canal). El número grande cuenta el mayor objetivo alcanzado.",
+      "testBadge": "en prueba",
+      "testHint": "Divisas en prueba: la señal aparece en la sala con marcador abierto, pero el Connector no la ejecuta hasta que el motor demuestre resultado en ellas."
     },
     "roomWall": {
       "wall": "Pantalla de la sala",
