@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -53,6 +53,8 @@ export function SetupWizard(p: Props) {
   const [error, setError] = useState<SetupError | null>(null);
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
+  const [showAll, setShowAll] = useState(false);
+  const box = useRef<HTMLElement>(null);
 
   const robot = use === "robot" || use === "both";
   const signals = use === "signals" || use === "both";
@@ -66,6 +68,16 @@ export function SetupWizard(p: Props) {
   const steps = [t("steps.account"), t("steps.use"), t("steps.profile"), signals && !robot ? t("steps.signals") : t("steps.strategy"), t("steps.review")];
   const canNext =
     step === 1 ? true : step === 2 ? use !== null : step === 3 ? prof !== null : step === 4 ? (!robot || (strat !== null && symbols.length > 0)) : true;
+
+  // troca de passo: volta pro topo do assistente (no celular o passo novo começava no meio da tela)
+  function go(n: number) {
+    setStep(n);
+    requestAnimationFrame(() => box.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+  // passo 4: as que cabem no perfil primeiro; 6 na tela e o resto em "ver todas"
+  const fitsProfile = (s: SetupStrategy) => (prof ? p.fit[prof.key].includes(s.risk) : true);
+  const ranked = [...p.strategies].sort((a, b) => Number(fitsProfile(b)) - Number(fitsProfile(a)));
+  const shown = showAll || ranked.length <= 6 ? ranked : ranked.slice(0, 6).concat(ranked.filter((s) => s.id === bankId && ranked.indexOf(s) >= 6));
 
   function pickStrategy(s: SetupStrategy) {
     setBankId(s.id);
@@ -117,7 +129,7 @@ export function SetupWizard(p: Props) {
       {hasSomething && (
         <section className="rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4 sm:p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-brand-accent">{t("now.title", { login: p.login })}</p>
-          <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-3 grid grid-cols-2 gap-2 text-sm lg:grid-cols-4">
             {p.current.map((c) => (
               <li key={c.slot} className="min-w-0 rounded-xl bg-brand-surface-2/50 px-3 py-2.5">
                 <p className="text-[11px] text-brand-ink-dim">🤖 {t("now.slot", { n: c.slot })}</p>
@@ -134,7 +146,7 @@ export function SetupWizard(p: Props) {
         </section>
       )}
 
-      <section className="glow-border flex flex-col gap-5 rounded-2xl bg-brand-surface p-4 sm:p-6">
+      <section ref={box} className="glow-border flex scroll-mt-24 flex-col gap-5 rounded-2xl bg-brand-surface p-4 sm:p-6">
         {/* trilha dos passos */}
         <ol className="grid grid-cols-5 gap-1.5">
           {steps.map((s, i) => {
@@ -258,9 +270,9 @@ export function SetupWizard(p: Props) {
             <p className="text-xs text-brand-ink-dim">{t("strategy.hint")}</p>
             {p.strategies.length === 0 && <p className="rounded-xl bg-amber-300/10 p-3 text-sm text-amber-100">{t("strategy.none")}</p>}
             <ul className="grid gap-3 lg:grid-cols-2">
-              {p.strategies.map((s) => {
+              {shown.map((s) => {
                 const on = bankId === s.id;
-                const fits = prof ? p.fit[prof.key].includes(s.risk) : true;
+                const fits = fitsProfile(s);
                 return (
                   <li key={s.id} className="min-w-0">
                     <div className={choice(on)}>
@@ -278,7 +290,7 @@ export function SetupWizard(p: Props) {
                         </span>
                         <span className="text-[11px] text-brand-ink-dim">
                           {t(`strategy.risk.${s.risk}`)} · {s.tf}
-                          {s.live && ` · ${t("strategy.live", { n: s.live.n, win: nf(s.live.winRate), pf: s.live.pf == null ? "-" : nf(s.live.pf, 2) })}`}
+                          {s.live && s.live.n >= 10 && ` · ${t("strategy.live", { n: s.live.n, win: nf(s.live.winRate), pf: s.live.pf == null ? "-" : nf(s.live.pf, 2) })}`}
                         </span>
                         <span className={`text-xs leading-relaxed text-brand-ink-dim ${on ? "" : "line-clamp-2"}`}>{s.how}</span>
                         {on && s.proof && <span className="text-[11px] text-brand-accent">{s.proof}</span>}
@@ -309,6 +321,11 @@ export function SetupWizard(p: Props) {
                 );
               })}
             </ul>
+            {shown.length < ranked.length && (
+              <button type="button" onClick={() => setShowAll(true)} className={`${btnGhost} self-center`}>
+                {t("strategy.all", { n: ranked.length })}
+              </button>
+            )}
           </div>
         )}
         {step === 4 && !robot && prof && (
@@ -348,14 +365,14 @@ export function SetupWizard(p: Props) {
         {/* navegação */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-hairline pt-4">
           {step > 1 ? (
-            <button type="button" onClick={() => setStep((s) => s - 1)} className={btnGhost} disabled={pending}>
+            <button type="button" onClick={() => go(step - 1)} className={btnGhost} disabled={pending}>
               ← {t("back")}
             </button>
           ) : (
             <span />
           )}
           {step < 5 ? (
-            <button type="button" onClick={() => setStep((s) => s + 1)} disabled={!canNext} className={btn}>
+            <button type="button" onClick={() => go(step + 1)} disabled={!canNext} className={btn}>
               {t("next")} →
             </button>
           ) : (
