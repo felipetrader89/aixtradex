@@ -194,9 +194,9 @@ export default async function RankingPage({ params, searchParams }: Props) {
         </section>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
         {/* Ai X Estratégias */}
-        <section className="rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
+        <section className="min-w-0 rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-base font-bold text-chrome">🧠 {t("bankTitle")}</h2>
             <NextLink href={`/${locale}/account/strategies`} className="text-xs font-semibold text-brand-accent hover:underline">
@@ -204,7 +204,7 @@ export default async function RankingPage({ params, searchParams }: Props) {
             </NextLink>
           </div>
           {bankList.length ? (
-            <ol className="mt-3 grid gap-2">
+            <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
               {bankList.map(({ s, lv }, i) => (
                 <li key={s.id} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2 px-3 py-2">
                   <span className="min-w-0 truncate text-sm font-semibold text-brand-ink">
@@ -223,7 +223,7 @@ export default async function RankingPage({ params, searchParams }: Props) {
         </section>
 
         {/* Ai X Signals por método */}
-        <section className="rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
+        <section className="min-w-0 rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-base font-bold text-chrome">📡 {t("signalsTitle")}</h2>
             <NextLink href={`/${locale}/account/signals`} className="text-xs font-semibold text-brand-accent hover:underline">
@@ -231,10 +231,10 @@ export default async function RankingPage({ params, searchParams }: Props) {
             </NextLink>
           </div>
           {methods.length ? (
-            <ol className="mt-3 grid gap-2">
+            <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
               {methods.map((x, i) => (
                 <li key={x.method} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2 px-3 py-2">
-                  <span className="text-sm font-semibold text-brand-ink">
+                  <span className="min-w-0 truncate text-sm font-semibold text-brand-ink">
                     <span className="mr-1.5 text-brand-accent">#{i + 1}</span>
                     {t.has(`me_${x.method}`) ? t(`me_${x.method}`) : x.method}
                   </span>

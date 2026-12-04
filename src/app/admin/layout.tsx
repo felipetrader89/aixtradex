@@ -9,6 +9,7 @@ import { db, schema } from "@/lib/db";
 import { logoutAction } from "@/app/actions/auth";
 import { PanelIconSvg, PanelShell, type PanelNavItem } from "@/components/panel/PanelShell";
 import { AdminBell } from "@/components/admin/AdminBell";
+import { AdminLive } from "@/components/admin/AdminLive";
 import { MENU_COOKIE, parseMenuPosition, parseMenuStyle, MOBILE_MENU_COOKIE, parseMobileMenu, WIDTH_COOKIE, parsePanelWidth } from "@/lib/panel";
 import { ReloadButton } from "@/components/pwa/ReloadButton";
 import { getSetting } from "@/lib/config";
@@ -73,7 +74,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </Link>
           }
           items={nav}
-          actions={<AdminBell />}
+          actions={
+            <span className="flex items-center gap-2">
+              <AdminLive />
+              <AdminBell />
+            </span>
+          }
           mobileExtra={logout}
           initialPosition={parseMenuPosition(jar.get(MENU_COOKIE)?.value)}
           menuStyle={parseMenuStyle(ui?.adminMenu)}

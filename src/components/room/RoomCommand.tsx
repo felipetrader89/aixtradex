@@ -39,11 +39,11 @@ export function RoomCommand({
             {t("bank")} →
           </NextLink>
         </div>
-        <div className="grid gap-2 p-3 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-2 p-3 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
           {slots.map((s) => (
-            <div key={s.slot} className="spot rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
+            <div key={s.slot} className="spot min-w-0 rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
               <div className="flex items-start justify-between gap-2">
-                <p className="min-w-0 truncate font-display text-sm font-bold text-brand-ink">{nameOf(s)}</p>
+                <p className="min-w-0 truncate font-display text-sm font-bold text-brand-ink" title={nameOf(s)}>{nameOf(s)}</p>
                 {s.open > 0 ? (
                   <span className="shrink-0 rounded-full bg-amber-300/15 px-2 py-0.5 text-[10px] font-bold text-amber-200">{t("open", { n: s.open })}</span>
                 ) : (
@@ -81,10 +81,10 @@ export function RoomCommand({
         </div>
         <div className="flex items-center justify-between gap-3 px-4 pt-3">
           <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t("dayScore")}</p>
-          <p className={`font-mono text-lg font-extrabold ${tone(dayPips.net)}`}>
+          <p className={`text-right font-mono text-lg font-extrabold ${tone(dayPips.net)}`}>
             {dayPips.net >= 0 ? "+" : ""}
             {Math.round(dayPips.net)} pips
-            <span className="ml-2 text-[11px] font-semibold text-brand-ink-dim">
+            <span className="block text-[11px] font-semibold text-brand-ink-dim sm:ml-2 sm:inline">
               {dayPips.closed ? t("closed", { n: dayPips.closed, w: dayPips.wins }) : ""}
             </span>
           </p>

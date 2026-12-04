@@ -112,7 +112,10 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
              count(distinct visitor_id) filter (where created_at >= ${brDay})::int d,
              count(distinct visitor_id) filter (where created_at >= ${brWeek})::int w,
              count(distinct visitor_id) filter (where created_at >= ${brMonth})::int m,
-             (select count(*)::int from site_visitors where last_seen > now() - interval '2 minutes') online
+             (select count(*)::int from site_visitors where last_seen > now() - interval '2 minutes') online,
+             -- cliente que está no site E no painel ao mesmo tempo (não contar 2x no "Total online")
+             (select count(distinct v.user_id)::int from site_visitors v join users u on u.id = v.user_id
+               where v.last_seen > now() - interval '2 minutes' and u.last_seen_at > now() - interval '5 minutes') both_on
       from site_pageviews`),
     q<Record<string, number>>(sql`${tradesCte(32)}
       select
@@ -153,7 +156,7 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
     orders: { total: n(orders?.total), pending: n(orders?.pending), paid: n(orders?.paid), cancelled: n(orders?.cancelled), today: n(orders?.today) },
     licenses: { total: n(lic?.total), active: n(lic?.active), pending: n(lic?.pending), banned: n(lic?.banned), monthly: n(lic?.monthly), lifetime: n(lic?.lifetime), trial: n(lic?.trial) },
     clients: { total: n(cli?.total), active: n(cli?.active), pending: n(cli?.pending), banned: n(cli?.banned), online: n(cli?.online), week: n(cli?.week), imported: n(cli?.imported) },
-    visits: { total: n(vis?.total), y: n(vis?.y), d: n(vis?.d), w: n(vis?.w), m: n(vis?.m), online: n(vis?.online) },
+    visits: { total: n(vis?.total), y: n(vis?.y), d: n(vis?.d), w: n(vis?.w), m: n(vis?.m), online: n(vis?.online), both: n(vis?.both_on) },
     ops: { y: r4(ops, "y"), d: r4(ops, "d"), w: r4(ops, "w"), m: r4(ops, "m"), accountsToday: n(ops?.d_acc) },
     signals: { y: r4(sig, "y"), d: r4(sig, "d"), w: r4(sig, "w"), m: r4(sig, "m"), running: n(sig?.running) },
     revenue: series(revPeriod, revRows.map((r) => ({ k: r.k, v: n(r.v), n: n(r.n) })), "br"),

@@ -4,7 +4,6 @@ import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { Panel } from "@/components/admin/ui";
-import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { CookieChoice } from "@/components/admin/CookieChoice";
 import { DayBars } from "@/components/admin/DayBars";
@@ -177,7 +176,6 @@ export default async function AdminTrades({ searchParams }: Props) {
 
   return (
     <div>
-      <AutoRefresh seconds={30} />
       <AdminTop
         icon="live"
         eyebrow="Ao vivo"

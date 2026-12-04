@@ -12,7 +12,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { Flash, Panel } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { DayBars } from "@/components/admin/DayBars";
-import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { aiBudget, spentToday } from "@/lib/ai-usage";
 import { engineHeartbeat, periodStarts, signalReport } from "@/lib/signals";
 import { cookies } from "next/headers";
@@ -163,8 +162,8 @@ export default async function AdminHome({ searchParams }: Props) {
       cards: [
         { label: "Visitas este mês", value: String(k.visits.m), sub: "visitantes", href: "/admin/visitors" },
         { label: "Visitas online agora", value: String(k.visits.online), sub: "no site agora", href: "/admin/visitors", accent: k.visits.online > 0 },
-        { label: "Clientes online agora", value: String(k.clients.online), sub: "no painel agora", href: "/admin/customers", accent: k.clients.online > 0 },
-        { label: "Total online", value: String(k.visits.online + k.clients.online), sub: "site + painel", href: "/admin/visitors" },
+        { label: "Clientes online agora", value: String(k.clients.online), sub: "painel aberto (mesmo em segundo plano)", href: "/admin/customers", accent: k.clients.online > 0 },
+        { label: "Total online", value: String(Math.max(0, k.visits.online + k.clients.online - k.visits.both)), sub: "site + painel, sem repetir", href: "/admin/visitors", accent: k.visits.online + k.clients.online > 0 },
       ],
     },
     {
@@ -229,7 +228,6 @@ export default async function AdminHome({ searchParams }: Props) {
 
   return (
     <div>
-      <AutoRefresh seconds={30} />
       {/* Cabeçalho padrão do admin: ícone, título, filtro real/demo/tudo e o status com as pendências abertas embaixo
           (os pedidos aguardando confirmação aparecem aqui - antes ficavam num painel no fim da página) */}
       <AdminTop icon="dashboard" title="Dashboard" eyebrow="Centro de Comando" scope expandAlerts />

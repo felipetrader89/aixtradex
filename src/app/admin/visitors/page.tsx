@@ -1,7 +1,7 @@
 import "flag-icons/css/flag-icons.min.css";
 import { visitsDashboard } from "@/lib/visits";
+import { onlineCustomers } from "@/lib/activity";
 import { Panel } from "@/components/admin/ui";
-import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { DayBars } from "@/components/admin/DayBars";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { cookies } from "next/headers";
@@ -84,7 +84,13 @@ const DEVICE: Record<string, string> = { mobile: "📱 Celular", tablet: "📱 T
 export default async function AdminVisitors() {
   const jar = await cookies();
   const period = parseVisitsPeriod(jar.get(VISITS_PERIOD_COOKIE)?.value);
-  const [d, ins] = await Promise.all([visitsDashboard(), visitsInsights(period)]);
+  const [d, ins, custOn] = await Promise.all([visitsDashboard(), visitsInsights(period), onlineCustomers()]);
+  // 2026-12-04: cliente com o painel aberto em segundo plano (app instalado, aba escondida) não manda o "ainda estou aqui" do
+  // site, mas o sininho dele continua falando com o servidor - o Centro de Comando contava ele e esta tela não. Agora entra aqui
+  // também, sem repetir quem já está na lista do site.
+  const liveEmails = new Set(d.live.map((v) => v.email).filter(Boolean));
+  const panelOnly = custOn.filter((c) => !liveEmails.has(c.email));
+  const onlineTotal = d.live.length + panelOnly.length;
   const now = serverNow();
   const live = d.live;
   const byCountryNow = Object.entries(
@@ -114,7 +120,7 @@ export default async function AdminVisitors() {
   };
 
   const cards = [
-    { label: "Online agora", value: String(live.length), sub: byCountryNow.length ? `${byCountryNow.length} país(es)` : "ninguém no momento", live: true },
+    { label: "Online agora", value: String(onlineTotal), sub: onlineTotal ? `${live.length} no site · ${panelOnly.length} só no painel` : "ninguém no momento", live: onlineTotal > 0 },
     { label: `Visitantes · ${pName}`, value: String(ins.visitors), sub: `${ins.fresh} novo(s) · ${ins.returning} voltaram` },
     { label: `Páginas vistas · ${pName}`, value: String(ins.views), sub: `${ins.avgPages.toFixed(1)} por visitante` },
     { label: "Tempo médio por visita", value: ins.avgMin > 0 ? (ins.avgMin >= 1 ? `${ins.avgMin.toFixed(1)} min` : `${Math.round(ins.avgMin * 60)} s`) : "-", sub: "visitas com 2+ páginas" },
@@ -124,7 +130,6 @@ export default async function AdminVisitors() {
 
   return (
     <div>
-      <AutoRefresh seconds={10} />
       <AdminTop icon="globe" eyebrow="Ao vivo" title="Visitas ao vivo" description="Quem está no site agora, de que país, em qual página e de onde veio - e quantos viram os planos, abriram o pagamento e compraram. Atualiza sozinho a cada 10 segundos.">
         <CookieChoice name={VISITS_PERIOD_COOKIE} value={period} size="md" options={(Object.keys(VISITS_PERIODS) as (keyof typeof VISITS_PERIODS)[]).map((v) => ({ v, label: VISITS_PERIODS[v] }))} />
       </AdminTop>
@@ -136,7 +141,7 @@ export default async function AdminVisitors() {
             className={`panel-card rounded-2xl border p-4 ${c.live ? "border-brand-accent/50 bg-gradient-to-br from-brand-accent/15 to-brand-surface/90" : "border-brand-hairline bg-brand-surface/90"}`}
           >
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">
-              {c.live && <span className={`h-2 w-2 rounded-full ${live.length ? "animate-pulse bg-brand-accent" : "bg-brand-ink-dim"}`} />}
+              {c.label === "Online agora" && <span className={`h-2 w-2 rounded-full ${onlineTotal ? "animate-pulse bg-brand-accent" : "bg-brand-ink-dim"}`} />}
               {c.label}
             </p>
             <p className="mt-1.5 font-display text-3xl font-extrabold tabular-nums text-chrome">{c.value}</p>
@@ -146,7 +151,7 @@ export default async function AdminVisitors() {
       </div>
 
       {/* Online agora */}
-      <Panel title={`No site agora · ${live.length}`} className="mb-6">
+      <Panel title={`Online agora · ${onlineTotal}`} className="mb-6">
         {byCountryNow.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-2">
             {byCountryNow.map(([c, n]) => (
@@ -156,8 +161,10 @@ export default async function AdminVisitors() {
             ))}
           </div>
         )}
-        {live.length === 0 ? (
+        {onlineTotal === 0 ? (
           <p className="py-6 text-center text-sm text-brand-ink-dim">Ninguém navegando no site neste momento.</p>
+        ) : live.length === 0 ? (
+          <p className="pb-3 text-sm text-brand-ink-dim">Ninguém com o site na tela agora - só cliente com o painel aberto (abaixo).</p>
         ) : (
           <ul className="grid gap-2 lg:grid-cols-2">
             {live.map((v) => {
@@ -192,6 +199,24 @@ export default async function AdminVisitors() {
                 </li>
               );
             })}
+          </ul>
+        )}
+        {panelOnly.length > 0 && (
+          <ul className={`grid gap-2 lg:grid-cols-2 ${live.length ? "mt-2" : ""}`}>
+            {panelOnly.map((c) => (
+              <li key={c.id} className="flex gap-3 rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
+                <span className="mt-0.5 text-2xl">👤</span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-x-2 text-sm">
+                    <span className="truncate font-semibold text-brand-ink">{c.name || c.email}</span>
+                    <span className="rounded bg-brand-accent/15 px-1.5 text-[10px] font-bold text-brand-accent">CLIENTE · PAINEL ABERTO</span>
+                  </p>
+                  <p className="mt-1 text-[11px] text-brand-ink-dim">
+                    Painel aberto em segundo plano (app instalado ou aba escondida) · último sinal há {c.lastSeenAt ? since(c.lastSeenAt.toISOString()) : "-"}
+                  </p>
+                </div>
+              </li>
+            ))}
           </ul>
         )}
       </Panel>
