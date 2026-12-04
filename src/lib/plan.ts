@@ -89,6 +89,27 @@ export async function resetPlan(product: string, login: string) {
   await updatePlan(product, login, { status: "draft", scanIds: [], pendingApply: false });
 }
 
+// 2026-12-03: o plano do Assistente só vale enquanto a Estratégia 1 usa os pares dele. Removeu a estratégia, aplicou outra
+// do Ai X Estratégias por cima ou tirou todos os pares do plano = desliga o plano (volta pro passo 1, sem "Parabéns",
+// sem a meta do plano no Dashboard e sem a reanálise automática religar pares). As escolhas (perfil, metas) ficam guardadas.
+export async function detachPlan(product: string, login: string) {
+  const plan = await getPlan(product, login);
+  if (!plan || (plan.status !== "active" && !plan.activatedAt)) return;
+  // plano refeito no meio do caminho (leitura/pronto): só deixa de dizer que há um plano em uso; o resto continua
+  if (plan.status !== "active") return updatePlan(product, login, { activatedAt: null, summary: null });
+  await updatePlan(product, login, { status: "draft", scanIds: [], pendingApply: false, activatedAt: null, summary: null });
+}
+
+const planPairs = (plan: Plan) => Object.keys((plan.pairGoals as Record<string, number> | null) ?? {});
+export async function dropStalePlan(product: string, login: string, symbols: string[]) {
+  const plan = await getPlan(product, login);
+  if (!plan || (plan.status !== "active" && !plan.activatedAt)) return false;
+  const mine = planPairs(plan);
+  if (symbols.length && mine.some((s) => symbols.includes(s))) return false;
+  await detachPlan(product, login);
+  return true;
+}
+
 export async function deletePlan(product: string, login: string) {
   await db()
     .delete(schema.robotPlans)
@@ -249,7 +270,7 @@ export async function applyPlan(opts: {
     pairs,
   };
   if (validateConfig(next, isAdmin, keys)) return { ok: false, error: "config" };
-  await saveRobotConfig(product, login, next, by, isAdmin, policy);
+  await saveRobotConfig(product, login, next, by, isAdmin, policy, false, true);
   const before = new Set(full.symbols);
   const summary: PlanSummary = {
     at: new Date().toISOString(),
@@ -317,6 +338,7 @@ export async function maybeAutoRun(product: string, login: string) {
   if (plan.lastTryAt && now.getTime() - plan.lastTryAt.getTime() < RETRY_MS) return;
   await updatePlan(product, login, { lastTryAt: now });
   const config = await getRobotConfig(product, login);
+  if (await dropStalePlan(product, login, config.symbols)) return; // a Estratégia 1 não usa mais o plano: não religa nada
   const policy = config.admin ? null : await getRobotPolicy();
   const chosen = ((plan.symbols as string[] | null) ?? []).filter((s) => typeof s === "string");
   const symbols = chosen.length ? chosen.slice(0, PLAN_MAX_PAIRS) : await autoSymbols(product, login, config, policy);

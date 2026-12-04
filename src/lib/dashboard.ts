@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { brokerToday, dailyResultsFor } from "@/lib/consistency";
-import { getPlan } from "@/lib/plan";
+import { dropStalePlan, getPlan } from "@/lib/plan";
 import { getRobotConfig } from "@/lib/robot-settings";
 import type { AccountStats } from "@/lib/db/schema";
 
@@ -30,9 +30,10 @@ export async function dayGoal(product: string, login: string, stats: AccountStat
   const base = Number(stats.balance) - Number(stats.resultToday);
   if (!(base > 0)) return null;
   const pct = (Number(stats.resultToday) / base) * 100;
-  const plan = await getPlan(product, login);
-  if (plan?.status === "active") return { pct, goal: Number(plan.goalPct), loss: Number(plan.lossPct), base, fromPlan: true };
-  const cfg = await getRobotConfig(product, login);
+  const [plan, cfg] = await Promise.all([getPlan(product, login), getRobotConfig(product, login)]);
+  // plano do Assistente só manda na meta enquanto a Estratégia 1 usa os pares dele (2026-12-03)
+  if (plan?.status === "active" && !(await dropStalePlan(product, login, cfg.symbols)))
+    return { pct, goal: Number(plan.goalPct), loss: Number(plan.lossPct), base, fromPlan: true };
   return { pct, goal: Number(cfg.dailyGoalPct) || 0, loss: Number(cfg.dailyLossPct) || 0, base, fromPlan: false };
 }
 

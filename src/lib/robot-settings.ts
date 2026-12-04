@@ -326,7 +326,8 @@ export async function saveRobotConfig(
   updatedBy: string,
   isAdmin: boolean,
   policy: RobotPolicy,
-  editSlots = false
+  editSlots = false,
+  fromPlan = false
 ) {
   const input = isAdmin ? raw : enforcePolicy(raw, policy);
   const [prev] = await db()
@@ -410,6 +411,13 @@ export async function saveRobotConfig(
     .onConflictDoUpdate({ target: [schema.robotSettings.product, schema.robotSettings.login], set: values });
   // v7: cada configuração salva fica no histórico (a Ai X Intelligence liga cada operação aos ajustes que ela usou).
   await recordConfigHistory(product, login, params);
+  // 2026-12-03: Estratégia 1 sem nenhum par do plano do Assistente IA (removida ou trocada) = o plano deixa de valer
+  // (antes o Assistente seguia com "Parabéns" e o automático religava os pares no dia útil seguinte)
+  // (quem salva pelo próprio Assistente - ativar ou reanálise automática - não conta)
+  if (!fromPlan) {
+    const { dropStalePlan } = await import("@/lib/plan");
+    await dropStalePlan(product, login, symbols);
+  }
   return at;
 }
 

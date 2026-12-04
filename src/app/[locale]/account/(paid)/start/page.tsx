@@ -7,7 +7,7 @@ import { PRODUCT } from "@/lib/plans";
 import { getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
 import { robotLevel, scansFor } from "@/lib/intelligence";
-import { getPlan, planAnalyses, planScanFinished, PROFILE_RISK } from "@/lib/plan";
+import { dropStalePlan, getPlan, planAnalyses, planScanFinished, PROFILE_RISK } from "@/lib/plan";
 import { PCT_OPTIONS, RISK_PROFILES, ROBOT_SYMBOLS, hasValue, isStandardSymbol } from "@/lib/robot-options";
 import { Card, PortalHeader } from "@/components/portal/ui";
 import { PlanWizard, type WizardPlan } from "@/components/plan/PlanWizard";
@@ -60,8 +60,10 @@ export default async function StartPage({ params, searchParams }: Props) {
     await planScanFinished(product, login);
     plan = await getPlan(product, login);
   }
-  const [config, broker, analyses, policy] = await Promise.all([
-    getRobotConfig(product, login),
+  const config = await getRobotConfig(product, login);
+  // 2026-12-03: Estratégia 1 removida ou trocada depois do plano = o plano não vale mais (sem "Parabéns" com pares que o robô nem usa)
+  if (plan && (await dropStalePlan(product, login, config.symbols))) plan = await getPlan(product, login);
+  const [broker, analyses, policy] = await Promise.all([
     getBrokerSymbols(product, login),
     plan ? planAnalyses(product, login, plan) : Promise.resolve([]),
     user.isAdmin ? Promise.resolve(null) : getRobotPolicy(),

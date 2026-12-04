@@ -302,6 +302,11 @@ export async function applyBankStrategyAction(
   const error = validateConfig(input, user.isAdmin, allowed);
   if (error) return { ok: false, error };
   await saveRobotConfig(PRODUCT.slug, login, input, user.email, user.isAdmin, await getRobotPolicy(), true);
+  // estratégia pronta na Estratégia 1 = o plano do Assistente IA sai (a reanálise automática apagaria os pares novos)
+  if (slot === "1") {
+    const { detachPlan } = await import("@/lib/plan");
+    await detachPlan(PRODUCT.slug, login);
+  }
   revalidatePath("/[locale]/account", "layout");
   return { ok: true, applied: symbols, skipped };
 }
