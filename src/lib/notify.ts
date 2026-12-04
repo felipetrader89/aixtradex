@@ -8,6 +8,7 @@ import { isPlaceholderEmail } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { licenseServerUrl } from "@/lib/site-config";
 import { getAdminEmails } from "@/lib/config";
+import { brandEmail, esc, type EmailBlock, type EmailLang } from "@/lib/email-layout";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://app.aixtradex.com";
 
@@ -18,15 +19,35 @@ export function pickLocale(locale: string | null | undefined) {
   return (routing.locales as readonly string[]).includes(locale ?? "") ? locale! : "en";
 }
 
-// Email simples pro cliente: parágrafos + botão.
-export function customerEmailHtml(lines: string[], cta?: { href: string; label: string }) {
-  return `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#111;line-height:1.5">${lines
-    .map((l) => (l ? `<p style="margin:0 0 8px">${escapeHtml(l)}</p>` : "<br>"))
-    .join("")}${
-    cta
-      ? `<p style="margin-top:20px"><a href="${cta.href}" style="background:#33d6a0;color:#0b1929;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${escapeHtml(cta.label)}</a></p>`
-      : ""
-  }</div>`;
+// Email pro cliente no MODELO DA MARCA (2026-12-04): título, parágrafos, linhas "1. ..." viram passos numerados, linha que
+// termina em ":" vira o título dos passos, e o botão. Linha com o Telegram (ajuda) sai, porque o rodapé já tem o contato.
+export const asLang = (locale: string): EmailLang => (["pt", "en", "es"].includes(locale) ? (locale as EmailLang) : "en");
+export function customerEmailHtml(lines: string[], cta?: { href: string; label: string }, opts: { lang?: string; title?: string; eyebrow?: string } = {}) {
+  const lang = asLang(opts.lang ?? "en");
+  const blocks: EmailBlock[] = [];
+  let steps: string[] = [];
+  let stepsTitle: string | undefined;
+  const flush = () => {
+    if (steps.length) blocks.push({ kind: "steps", title: stepsTitle, items: steps });
+    steps = [];
+    stepsTitle = undefined;
+  };
+  for (const l of lines) {
+    if (!l) continue;
+    if (/@AlessonFelipe89/.test(l)) continue;
+    const m = /^\d+\.\s+(.*)$/.exec(l);
+    if (m) steps.push(esc(m[1]));
+    else if (l.trim().endsWith(":")) {
+      flush();
+      stepsTitle = l.trim().replace(/:$/, "");
+    } else {
+      flush();
+      blocks.push({ kind: "p", html: esc(l) });
+    }
+  }
+  flush();
+  if (cta) blocks.push({ kind: "button", href: cta.href, label: cta.label });
+  return brandEmail({ lang, preheader: lines.find(Boolean) ?? "", eyebrow: opts.eyebrow, title: opts.title ?? "Ai X TradeX", blocks });
 }
 
 export async function notifyAdmins(subject: string, lines: string[]) {
@@ -87,9 +108,29 @@ export async function notifyOrderPaid(orderId: string, via: string) {
         to: user.email,
         subject: t("subject", { code: order.code }),
         text: lines.join("\n"),
-        html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#111;line-height:1.5">${lines
-          .map((l) => (l ? `<p style="margin:0 0 8px">${escapeHtml(l)}</p>` : "<br>"))
-          .join("")}<p style="margin-top:20px"><a href="${accountUrl}" style="background:#33d6a0;color:#0b1929;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${escapeHtml(t("cta"))}</a></p></div>`,
+        html: brandEmail({
+          lang: asLang(locale),
+          preheader: t("intro", { code: order.code }),
+          eyebrow: "✓ " + t("subject", { code: order.code }).split(" - ")[0],
+          title: t("subject", { code: order.code }),
+          blocks: [
+            { kind: "p", html: esc(t("intro", { code: order.code })) },
+            {
+              kind: "facts",
+              rows: [
+                [t("plan"), order.plan === "lifetime" ? t("planLifetime") : order.plan === "trial" ? t("planTrial", { days: order.passDays ?? 1 }) : t("planMonthly")],
+                [t("expires"), expires],
+                [t("accounts"), accounts.map((a) => a.login).join(", ") || "-"],
+              ],
+            },
+            {
+              kind: "steps",
+              title: t("stepsTitle").replace(/:$/, ""),
+              items: [esc(t("step1", { url: accountUrl, email: user.email })), esc(t("step2")), esc(t("step3", { url: licenseServerUrl }))],
+            },
+            { kind: "button", href: accountUrl, label: t("cta") },
+          ],
+        }),
       });
     }
 

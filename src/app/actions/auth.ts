@@ -14,6 +14,8 @@ import {
 } from "@/lib/auth";
 import { eq } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
+import { brandEmail, esc } from "@/lib/email-layout";
+import { asLang } from "@/lib/notify";
 import { routing } from "@/i18n/routing";
 import { db, schema } from "@/lib/db";
 import { isAdmin } from "@/lib/config";
@@ -54,12 +56,17 @@ ${t("plans")}: ${site}/${locale}/products
 ${t("claim")}: ${site}/${locale}/claim
 
 ${t("ignore")}`,
-        html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#111">
-<p style="font-size:16px">${t("intro")}</p>
-<p style="margin:20px 0"><a href="${site}/${locale}/products" style="background:#33d6a0;color:#06110d;padding:10px 18px;border-radius:8px;font-weight:bold;text-decoration:none">${t("plans")}</a></p>
-<p style="font-size:14px">${t("claim")}: <a href="${site}/${locale}/claim">${site}/${locale}/claim</a></p>
-<p style="font-size:13px;color:#555">${t("ignore")}</p>
-<p style="font-size:13px;color:#555">Ai X TradeX</p></div>`,
+        html: brandEmail({
+          lang: asLang(locale),
+          preheader: t("intro"),
+          title: t("subject"),
+          blocks: [
+            { kind: "p", html: esc(t("intro")) },
+            { kind: "button", href: `${site}/${locale}/products`, label: t("plans") },
+            { kind: "p", html: `${esc(t("claim"))}: <a href="${site}/${locale}/claim" style="color:#33D6A0">${site}/${locale}/claim</a>` },
+            { kind: "note", html: esc(t("ignore")) },
+          ],
+        }),
       });
       return { ok: true };
     }
@@ -70,11 +77,16 @@ ${t("ignore")}`,
       to: email,
       subject: t("subject", { code }),
       text: `${t("intro")}\n\n${code}\n\n${t("expires")}\n${t("ignore")}`,
-      html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#111">
-<p style="font-size:16px">${t("intro")}</p>
-<p style="font-size:32px;font-weight:bold;letter-spacing:8px;margin:24px 0">${code}</p>
-<p style="font-size:13px;color:#555">${t("expires")}<br>${t("ignore")}</p>
-<p style="font-size:13px;color:#555">Ai X TradeX</p></div>`,
+      html: brandEmail({
+        lang: asLang(locale),
+        preheader: `${code} - ${t("expires")}`,
+        title: t("subject", { code: "" }).replace(/[:\s]+$/, ""),
+        blocks: [
+          { kind: "p", html: esc(t("intro")) },
+          { kind: "code", code },
+          { kind: "note", html: `${esc(t("expires"))}<br>${esc(t("ignore"))}` },
+        ],
+      }),
     });
     return { ok: true };
   } catch (error) {

@@ -35,26 +35,32 @@ export async function POST(req: Request) {
       out.push({ email, ok: false, error: "cadastro não encontrado" });
       continue;
     }
-    const [lic] = await db()
+    // todas as licenças ativas do PULSE RS do cliente (cliente antigo pode ter várias): vitalícia ganha; senão a validade mais curta
+    const lics = await db()
       .select()
       .from(schema.licenses)
       .where(and(eq(schema.licenses.userId, u.id), eq(schema.licenses.product, PRODUCT.slug), eq(schema.licenses.status, "active")))
-      .orderBy(desc(schema.licenses.createdAt))
-      .limit(1);
+      .orderBy(desc(schema.licenses.createdAt));
+    const lic = lics[0];
     if (!lic) {
       out.push({ email, ok: false, error: "sem licença ativa" });
       continue;
     }
-    const accts = await db().select({ login: schema.licenseAccounts.login }).from(schema.licenseAccounts).where(eq(schema.licenseAccounts.licenseId, lic.id));
+    const accts = await db().select({ login: schema.licenseAccounts.login }).from(schema.licenseAccounts).where(inArray(schema.licenseAccounts.licenseId, lics.map((l) => l.id)));
+    const life = lics.find((l) => l.plan === "lifetime");
+    const plan = (life ?? lic).plan as "monthly" | "lifetime" | "trial";
+    const dated = lics.filter((l) => l.expiresAt).map((l) => l.expiresAt!.getTime());
+    const expiresAt = life ? null : dated.length ? new Date(Math.min(...dated)) : null;
+    const maxAccounts = lics.reduce((n, l) => n + l.maxAccounts, 0);
     const lang = forceLang ?? langOf(u.phone, u.country);
     const mail = welcomeEmail({
       lang,
       name: typeof greet[email] === "string" ? String(greet[email]) : u.name,
       greetFull: typeof greet[email] === "string",
       email: u.email,
-      plan: lic.plan as "monthly" | "lifetime" | "trial",
-      expiresAt: lic.expiresAt,
-      maxAccounts: lic.maxAccounts,
+      plan,
+      expiresAt,
+      maxAccounts,
       accounts: accts.map((a) => a.login).sort(),
     });
     try {
@@ -63,8 +69,8 @@ export async function POST(req: Request) {
         await db()
           .update(schema.licenses)
           .set({ notes: sql`coalesce(${schema.licenses.notes}, '') || ${` · boas-vindas (${lang}) enviado em ${new Date().toISOString().slice(0, 10)}`}` })
-          .where(eq(schema.licenses.id, lic.id));
-      out.push({ email, ok: true, lang, plan: lic.plan });
+          .where(inArray(schema.licenses.id, lics.map((l) => l.id)));
+      out.push({ email, ok: true, lang, plan });
     } catch (e) {
       out.push({ email, ok: false, error: String(e).slice(0, 160) });
     }

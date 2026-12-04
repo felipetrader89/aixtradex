@@ -117,7 +117,7 @@ export async function approveClaim(claimId: string, actor: string): Promise<Clai
     to: claim.email,
     subject: t("subject"),
     text: lines.join("\n"),
-    html: customerEmailHtml(lines, { href: url, label: t("cta") }),
+    html: customerEmailHtml(lines, { href: url, label: t("cta") }, { lang: locale, title: t("subject") }),
   }).catch((error) => console.error("claim approved email", error));
   return { ok: true, email: `${claim.email} (${moved} licença${moved === 1 ? "" : "s"})` };
 }
@@ -132,7 +132,7 @@ export async function rejectClaim(claimId: string, actor: string): Promise<Claim
   const locale = pickLocale(claim.locale);
   const t = await getTranslations({ locale, namespace: "Emails.claimRejected" });
   const lines = [t("intro"), "", t("help")];
-  await sendEmail({ to: claim.email, subject: t("subject"), text: lines.join("\n"), html: customerEmailHtml(lines) }).catch(
+  await sendEmail({ to: claim.email, subject: t("subject"), text: lines.join("\n"), html: customerEmailHtml(lines, undefined, { lang: locale, title: t("subject") }) }).catch(
     (error) => console.error("claim rejected email", error)
   );
   return { ok: true, email: claim.email };

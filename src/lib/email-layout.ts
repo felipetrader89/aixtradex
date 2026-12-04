@@ -35,9 +35,12 @@ export type EmailBlock =
   | { kind: "facts"; title?: string; rows: [string, string][] } // quadro de dados (rótulo, valor)
   | { kind: "steps"; title?: string; items: string[] } // passos numerados (html já escapado)
   | { kind: "button"; href: string; label: string }
-  | { kind: "note"; html: string }; // aviso pequeno em destaque
+  | { kind: "note"; html: string } // aviso pequeno em destaque
+  | { kind: "code"; code: string }; // código de acesso grande
 
 function block(b: EmailBlock): string {
+  if (b.kind === "code")
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 22px"><tr><td align="center" style="background:${C.cardIn};border:1px solid ${C.mint};border-radius:14px;padding:22px 10px"><span style="font-family:Consolas,'Courier New',monospace;font-size:38px;font-weight:800;letter-spacing:10px;color:${C.mint}">${esc(b.code)}</span></td></tr></table>`;
   if (b.kind === "p") return `<p style="margin:0 0 16px;${FONT};font-size:15px;line-height:1.65;color:${C.silver}">${b.html}</p>`;
   if (b.kind === "note")
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr><td style="border-left:3px solid ${C.mint};background:${C.cardIn};border-radius:8px;padding:12px 14px;${FONT};font-size:13px;line-height:1.55;color:${C.silver}">${b.html}</td></tr></table>`;

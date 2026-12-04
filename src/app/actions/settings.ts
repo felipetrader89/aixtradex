@@ -24,6 +24,7 @@ import {
   type BinanceCreds,
   type WalletSettings,
 } from "@/lib/config";
+import { brandEmail } from "@/lib/email-layout";
 import { sendEmail, verifySmtp } from "@/lib/email";
 import { maskTail } from "@/lib/secret-box";
 import { aiErrorOf, callClaude } from "@/lib/ai-analysis";
@@ -239,7 +240,13 @@ export async function sendTestEmailAction(form: FormData) {
       to,
       subject: "Teste de email - Ai X TradeX",
       text: "Se você recebeu esta mensagem, o envio de emails do portal está funcionando (códigos de login e confirmações de pagamento).",
-      html: '<p style="font-family:Arial,sans-serif">Se você recebeu esta mensagem, o envio de emails do portal está funcionando (códigos de login e confirmações de pagamento). ✅</p>',
+      html: brandEmail({
+        lang: "pt",
+        preheader: "O envio de emails do portal está funcionando.",
+        eyebrow: "Teste",
+        title: "Email funcionando ✅",
+        blocks: [{ kind: "p", html: "Se você recebeu esta mensagem, o envio de emails do portal está funcionando (códigos de login e confirmações de pagamento)." }],
+      }),
     });
   } catch (error) {
     back("email", `Falhou: ${errorText(error)}`, true);
