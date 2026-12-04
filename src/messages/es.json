@@ -1622,7 +1622,8 @@
       "units": {
         "pips": "pips",
         "money": "valor",
-        "pct": "% del saldo"
+        "pct": "% del saldo",
+        "per001": "por cada 0,01 lote"
       }
     },
     "robot": {
