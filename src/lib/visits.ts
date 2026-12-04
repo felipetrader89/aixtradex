@@ -9,7 +9,11 @@ import { db, schema } from "@/lib/db";
 
 export const ONLINE_WINDOW_MS = 2 * 60_000;
 const SESSION_GAP_MS = 30 * 60_000;
-const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|whatsapp|telegram|discord|curl|wget|python|axios|node-fetch|go-http|scrapy|semrush|ahrefs|bingpreview|vercel|uptime|monitor|playwright|puppeteer/i;
+// 2026-12-03: "telegram" e "whatsapp" soltos barravam GENTE - o navegador de dentro do Telegram no Android se identifica como
+// "Telegram-Android" (quem clicava no link do grupo não era contado). Agora só os robôs de prévia: TelegramBot, WhatsApp/ sem
+// "Mozilla" (a prévia do WhatsApp não tem), Discordbot.
+const BOT = /\bbot\b|bot\/|bot;|telegrambot|twitterbot|slackbot|discordbot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|curl|wget|python|axios|node-fetch|go-http|scrapy|semrush|ahrefs|bingpreview|vercel|uptime|monitor|playwright|puppeteer/i;
+const PREVIEW_NO_BROWSER = /whatsapp|telegram|discord|preview/i;
 
 type Geo = { lookup: (ip: string) => { country?: string } | null };
 let geo: Geo | null = null;
@@ -24,7 +28,8 @@ export function countryOf(ip: string | null) {
 }
 
 export function isBot(ua: string) {
-  return !ua || BOT.test(ua);
+  // prévia de link sem navegador de verdade (sem "Mozilla") = robô; com "Mozilla" é o navegador do app (pessoa)
+  return !ua || BOT.test(ua) || (PREVIEW_NO_BROWSER.test(ua) && !/mozilla/i.test(ua));
 }
 
 // aparelho, navegador e sistema pelo "user agent" (só o tipo, nada que identifique a pessoa)

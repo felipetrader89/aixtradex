@@ -227,7 +227,7 @@ export default async function AdminHome({ searchParams }: Props) {
 
   return (
     <div>
-      <AutoRefresh seconds={60} />
+      <AutoRefresh seconds={30} />
       {/* Cabeçalho padrão do admin: ícone, título, filtro real/demo/tudo e o status com as pendências abertas embaixo
           (os pedidos aguardando confirmação aparecem aqui - antes ficavam num painel no fim da página) */}
       <AdminTop icon="dashboard" title="Dashboard" eyebrow="Centro de Comando" scope expandAlerts />
