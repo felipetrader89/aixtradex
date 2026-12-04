@@ -1350,6 +1350,11 @@
         },
         "start": "Empezar",
         "continue": "Continuar"
+      },
+      "firstAccounts": {
+        "title": "Solo falta registrar tus cuentas MT4",
+        "body": "Tu licencia ya está activa y acepta hasta {n, plural, one {# cuenta} other {# cuentas}} MT4. Registra el número de las cuentas (ID de MT4) para liberar el robot y el Ai X Connector en ellas.",
+        "cta": "Registrar mis cuentas"
       }
     },
     "stats": {

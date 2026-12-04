@@ -1350,6 +1350,11 @@
         },
         "start": "Start",
         "continue": "Continue"
+      },
+      "firstAccounts": {
+        "title": "Just register your MT4 accounts",
+        "body": "Your license is already active and accepts up to {n, plural, one {# MT4 account} other {# MT4 accounts}}. Register the account numbers (MT4 ID) to unlock the robot and the Ai X Connector on them.",
+        "cta": "Register my accounts"
       }
     },
     "stats": {

@@ -153,7 +153,18 @@ export default async function AccountOverview({ params }: Props) {
     <div className="flex flex-col gap-6">
       <PortalHeader icon="dashboard" title={t("overview.titleNoName")} intro={user.name ? `${t("overview.title", { name: user.name.split(" ")[0] })} ${t("overview.intro", { product: PRODUCT.name })}` : t("overview.intro", { product: PRODUCT.name })} />
 
-      {freeSlots > 0 && (
+      {/* 2026-12-04: licença ativa e NENHUMA conta MT4 (cliente antigo recém-cadastrado, licença criada pelo admin) - pede as contas logo no 1º acesso */}
+      {active.length > 0 && rows.length === 0 && (
+        <section className="rounded-2xl border border-brand-accent/50 bg-gradient-to-br from-brand-accent/15 to-brand-surface p-5">
+          <p className="font-display text-lg font-extrabold text-chrome">💻 {t("overview.firstAccounts.title")}</p>
+          <p className="mt-1 text-sm text-brand-ink">{t("overview.firstAccounts.body", { n: freeSlots })}</p>
+          <NextLink href={`${base}/licenses`} className="mt-3 inline-flex rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg">
+            {t("overview.firstAccounts.cta")} →
+          </NextLink>
+        </section>
+      )}
+
+      {freeSlots > 0 && rows.length > 0 && (
         <NextLink
           href={`${base}/licenses`}
           className="-mt-3 inline-flex max-w-max items-center gap-2 self-end rounded-full border border-brand-accent/30 bg-brand-accent/5 px-3.5 py-1.5 text-xs text-brand-ink transition hover:border-brand-accent/60"

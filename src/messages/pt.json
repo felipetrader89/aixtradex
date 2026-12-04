@@ -1350,6 +1350,11 @@
         },
         "start": "Começar",
         "continue": "Continuar"
+      },
+      "firstAccounts": {
+        "title": "Falta só cadastrar as suas contas MT4",
+        "body": "A sua licença já está ativa e aceita até {n, plural, one {# conta} other {# contas}} MT4. Cadastre o número das contas (ID do MT4) pra liberar o robô e o Ai X Connector nelas.",
+        "cta": "Cadastrar minhas contas"
       }
     },
     "stats": {
