@@ -126,7 +126,7 @@ export default async function RoomPage({ params, searchParams }: Props) {
       <RoomCommand
         slots={strategySlots}
         signals={sigList.filter((x) => RUNNING.includes(x.status)).map((x) => ({ id: x.id, symbol: x.symbol, side: x.side, status: x.status, method: x.method, entry: String(x.entry), digits: x.digits }))}
-        dayPips={{ net: sigDay.net, closed: sigDay.closed, wins: sigDay.wins }}
+        dayPips={{ net: sigDay.net, closed: sigDay.closed, wins: sigDay.wins, real: sigDay.real }}
         currency={cur}
         signalsHref={`/${locale}/account/signals`}
         strategiesHref={`/${locale}/account/strategies`}
@@ -172,9 +172,9 @@ export default async function RoomPage({ params, searchParams }: Props) {
                 digits: x.digits,
                 createdAt: x.createdAt.toISOString(),
               }))}
-            day={{ net: sigDay.net, closed: sigDay.closed, wins: sigDay.wins }}
-            week={{ net: sigWeek!.net, closed: sigWeek!.closed, wins: sigWeek!.wins }}
-            month={{ net: sigMonth!.net, closed: sigMonth!.closed, wins: sigMonth!.wins }}
+            day={{ net: sigDay.net, closed: sigDay.closed, wins: sigDay.wins, real: sigDay.real }}
+            week={{ net: sigWeek!.net, closed: sigWeek!.closed, wins: sigWeek!.wins, real: sigWeek!.real }}
+            month={{ net: sigMonth!.net, closed: sigMonth!.closed, wins: sigMonth!.wins, real: sigMonth!.real }}
             closed={sigList
               .filter((x) => x.resultPips != null && x.status !== "cancelled")
               .slice(0, 8)

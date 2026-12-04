@@ -73,6 +73,15 @@ export default async function SignalsPage({ params, searchParams }: Props) {
       <p className="text-xs text-brand-ink-dim">
         <span className="text-brand-accent">+{nf(r.won)}</span> · <span className="text-red-300">-{nf(r.lost)}</span> · {t("repSignals", { n: r.signals })}
       </p>
+      {r.closed > 0 && (
+        <p className="text-xs text-brand-ink" title={t("repRealHint")}>
+          {t("repReal")}{" "}
+          <b className={`font-mono ${r.real > 0 ? "text-brand-accent" : r.real < 0 ? "text-red-300" : "text-brand-ink"}`}>
+            {r.real >= 0 ? "+" : ""}
+            {nf(r.real)} pips
+          </b>
+        </p>
+      )}
       <p className="text-[11px] text-brand-ink-dim">
         {r.closed ? t("repWin", { pct: Math.round((r.wins / r.closed) * 100) }) : t("repNone")} · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3} · TP4 {r.tp4} · TP5 {r.tp5}
       </p>

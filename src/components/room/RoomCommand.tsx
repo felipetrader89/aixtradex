@@ -17,7 +17,7 @@ export function RoomCommand({
 }: {
   slots: SlotSummary[];
   signals: RoomSignal[];
-  dayPips: { net: number; closed: number; wins: number };
+  dayPips: { net: number; closed: number; wins: number; real?: number };
   currency: string | null;
   signalsHref: string;
   strategiesHref: string;

@@ -45,6 +45,29 @@ export function marketOf(symbol: string): Market {
 const n = (v: unknown) => Number(v ?? 0);
 export const pipsOf = (sig: Signal, price: number) => ((sig.side === 0 ? price - n(sig.entry) : n(sig.entry) - price) / n(sig.pip));
 
+// RESULTADO REAL (2026-12-04, aprovado pelo Alesson): o placar da sala conta o MAIOR alvo atingido; quem segue com o Connector
+// fecha uma parte igual em cada alvo (uma ordem só, parciais) e o resto sai no stop da escada (meio canal, a mesma da sala).
+// Ex.: tocou o TP1 e voltou = 1/5 no TP1 + 4/5 no meio entre a entrada e o TP1. Encerrado por tempo/à mão = o resto no preço
+// de fechamento. null = sinal ainda em andamento ou cancelado. Antes de spread/comissão, igual ao placar.
+export function realPips(sig: Signal): number | null {
+  if (!isFinalStatus(sig) || sig.status === "cancelled") return null;
+  const tps = targetsOf(sig);
+  const N = tps.length;
+  if (!N) return sig.resultPips == null ? null : Number(sig.resultPips);
+  const at = [sig.tp1At, sig.tp2At, sig.tp3At, sig.tp4At, sig.tp5At];
+  let k = 0;
+  while (k < N && at[k]) k++;
+  if (sig.status === "sl" || k === 0) return sig.status === "closed" && sig.closePrice != null ? pipsOf(sig, n(sig.closePrice)) : pipsOf(sig, n(sig.sl));
+  let sum = 0;
+  for (let i = 0; i < k; i++) sum += pipsOf(sig, tps[i]);
+  if (k < N) {
+    const prev = k >= 2 ? tps[k - 2] : n(sig.entry);
+    const rest = sig.status === "closed" && sig.closePrice != null ? n(sig.closePrice) : (prev + tps[k - 1]) / 2;
+    sum += (N - k) * pipsOf(sig, rest);
+  }
+  return sum / N;
+}
+
 // ---------------------------------------------------------------- motor de sinais (POST assinado do MT4 da Ai X)
 //   LIST                                   → "S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos|tp4|tp5"
 //   NEW|ativo|lado|entrada|stop|tp1|tp2|tp3|dígitos|pip|método|tempo|análise pt|en|es[|tp4|tp5] → "OK|id" (ou "SKIP|motivo")
@@ -163,14 +186,16 @@ export async function updateSignal(id: number, status: string, price: number) {
 }
 
 // ---------------------------------------------------------------- relatórios (pips) e lista
-export type Report = { signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number; tp4: number; tp5: number };
+export type Report = { signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number; tp4: number; tp5: number; real: number };
 export async function signalReport(since: Date): Promise<Report> {
-  const rows = await db()
-    .select({ status: schema.signals.status, r: schema.signals.resultPips, t1: schema.signals.tp1At, t2: schema.signals.tp2At, t3: schema.signals.tp3At, t4: schema.signals.tp4At, t5: schema.signals.tp5At })
+  const full = await db()
+    .select()
     .from(schema.signals)
     .where(and(gte(schema.signals.createdAt, since), sql`${schema.signals.status} <> 'cancelled'`));
-  const rep: Report = { signals: rows.length, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0 };
+  const rows = full.map((s) => ({ status: s.status, r: s.resultPips, t1: s.tp1At, t2: s.tp2At, t3: s.tp3At, t4: s.tp4At, t5: s.tp5At, real: realPips(s) }));
+  const rep: Report = { signals: rows.length, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0 };
   for (const x of rows) {
+    if (x.real != null) rep.real += x.real;
     if (x.t1) rep.tp1++;
     if (x.t2) rep.tp2++;
     if (x.t3) rep.tp3++;

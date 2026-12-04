@@ -15,7 +15,7 @@ export type RoomSignalFull = {
   digits: number;
   createdAt: string;
 };
-export type PipBoard = { net: number; closed: number; wins: number };
+export type PipBoard = { net: number; closed: number; wins: number; real?: number };
 export type ClosedSig = { id: number; symbol: string; side: number; status: string; pips: number };
 export type MineOpen = { ticket: number; signalId: number | null; symbol: string; side: number; lots: number; profit: number; currency: string | null };
 
@@ -52,7 +52,14 @@ export function SignalsRoom({
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300">{label}</p>
         <p className="text-[10px] text-brand-ink-dim sm:hidden">{t("boardLine", { n: b.closed, w: b.wins })}</p>
       </div>
-      <p className={`shrink-0 font-mono text-lg font-extrabold sm:text-2xl ${tone(b.net)}`}>{pips(b.net)}</p>
+      <div className="shrink-0 text-right sm:text-center">
+        <p className={`font-mono text-lg font-extrabold sm:text-2xl ${tone(b.net)}`}>{pips(b.net)}</p>
+        {b.real != null && b.closed > 0 && (
+          <p className="text-[10px] text-brand-ink-dim" title={t("realHint")}>
+            {t("real")} <b className={`font-mono ${tone(b.real)}`}>{pips(b.real)}</b>
+          </p>
+        )}
+      </div>
       <p className="hidden text-[10px] text-brand-ink-dim sm:block">{t("boardLine", { n: b.closed, w: b.wins })}</p>
     </div>
   );
