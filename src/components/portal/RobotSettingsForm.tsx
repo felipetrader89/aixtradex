@@ -1,5 +1,6 @@
 "use client";
 
+import NextLink from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { refreshBrokerSymbolsAction, saveRobotSettingsAction } from "@/app/actions/robot";
@@ -449,6 +450,9 @@ export function RobotSettingsForm({
   slotStats = {},
   slotsEnabled = true,
   currency = "USD",
+  initialTab = "1",
+  newsHref,
+  newsOn = null,
 }: {
   login: string;
   initial: RobotFormValues;
@@ -463,12 +467,16 @@ export function RobotSettingsForm({
   slotStats?: Record<string, { n: number; w: number; net: number }>; // "0" = estratégia 1, "1" = 2, "2" = 3, "9" = notícias
   slotsEnabled?: boolean; // robô da conta é v7.9.6+ (roda até 3 estratégias)
   currency?: string;
+  initialTab?: "1" | "2" | "3"; // 2026-12-05: o "Ajustar" de cada estratégia abre na aba dela
+  newsHref?: string; // aba "Notícias" = tela própria da estratégia de notícias
+  newsOn?: boolean | null; // null = nunca salva pelo portal
 }) {
   const t = useTranslations("Portal.robot");
   const locale = useLocale();
   const [v, setV] = useState<RobotFormValues>(initial);
   const [saved, setSaved] = useState(JSON.stringify(initial));
-  const [editing, setEditing] = useState<string>(initial.symbols[0] ?? allSymbols[0]);
+  const tab0: "1" | SlotKey = initialTab !== "1" && initial.slots?.[initialTab] ? initialTab : "1";
+  const [editing, setEditing] = useState<string>((tab0 === "1" ? initial.symbols[0] : initial.slots?.[tab0]?.symbols[0]) ?? initial.symbols[0] ?? allSymbols[0]);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const [ver, setVer] = useState<string | null>(version);
@@ -476,7 +484,7 @@ export function RobotSettingsForm({
   const dirty = JSON.stringify(v) !== saved;
   // 2026-12-01: até 3 estratégias na conta, cada uma com os seus pares e ajustes. A aba escolhida é a que a tela mostra;
   // o resto da conta (horário, dias, notícias, rebaixamento, metas do dia) é um só e fica na Estratégia 1.
-  const [active, setActive] = useState<"1" | SlotKey>("1");
+  const [active, setActive] = useState<"1" | SlotKey>(tab0);
   const slotKey = active === "1" ? null : active;
   const slot = slotKey ? v.slots?.[slotKey] : undefined;
   const curSymbols = slotKey ? (slot?.symbols ?? []) : v.symbols;
@@ -692,7 +700,7 @@ export function RobotSettingsForm({
       <section className={card}>
         <h2 className={h2}>🧩 {t("stratTabs")}</h2>
         <p className="mt-1 text-xs text-brand-ink-dim">{t("stratTabsHint")}</p>
-        <div role="tablist" className="mt-3 grid grid-cols-3 gap-2">
+        <div role="tablist" className={`mt-3 grid gap-2 ${newsHref ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
           {tabs.map((k) => {
             const on = k === "1" || Boolean(v.slots?.[k]);
             const count = k === "1" ? v.symbols.length : (v.slots?.[k]?.symbols.length ?? 0);
@@ -720,6 +728,21 @@ export function RobotSettingsForm({
               </button>
             );
           })}
+          {newsHref && (
+            <NextLink
+              href={newsHref}
+              className={`min-w-0 rounded-xl border px-2.5 py-2.5 text-left transition hover:border-amber-400/60 sm:px-3 ${
+                newsOn ? "border-amber-400/50 bg-amber-400/10" : "border-dashed border-brand-hairline bg-brand-bg/40"
+              }`}
+            >
+              <span className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-1.5">
+                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs ${newsOn ? "bg-amber-400 text-brand-bg" : "bg-brand-surface-2"}`}>📰</span>
+                <span className="line-clamp-2 break-words text-xs font-bold leading-tight text-brand-ink sm:text-sm">{t("newsTab")}</span>
+              </span>
+              <span className={`mt-1 block truncate text-[11px] ${newsOn ? "text-amber-200" : "text-brand-ink-dim"}`}>{newsOn ? t("newsTabOn") : t("newsTabOff")}</span>
+              <span className="mt-0.5 hidden truncate text-[11px] text-brand-ink-dim sm:block">{statOf("9")}</span>
+            </NextLink>
+          )}
         </div>
         {slotKey && !slotsEnabled && <p className="mt-3 rounded-xl bg-amber-400/10 px-3 py-2 text-xs text-amber-200">{t("stratNeedRobot")}</p>}
         {slotKey && slot && (

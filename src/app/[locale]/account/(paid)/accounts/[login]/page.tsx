@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PortalHeader } from "@/components/portal/ui";
 import { RobotSettingsForm } from "@/components/portal/RobotSettingsForm";
+import { NewsStrategyPanel } from "@/components/portal/NewsStrategyPanel";
 import { RobotTabs } from "@/components/intel/RobotTabs";
 import { requireCustomer } from "@/lib/portal";
 import { canConfigure } from "@/lib/robot-access";
@@ -24,7 +25,7 @@ function robotAtLeast(v: string | null | undefined, min: number[]) {
   return true;
 }
 
-type Props = { params: Promise<{ locale: string; login: string }> };
+type Props = { params: Promise<{ locale: string; login: string }>; searchParams: Promise<{ e?: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
@@ -33,8 +34,11 @@ export async function generateMetadata({ params }: Props) {
 }
 
 // Configuração do robô numa conta MT4: geral da conta (pares, operações, rebaixamento, metas, horário, dias, notícias) + cada par.
-export default async function RobotSettingsPage({ params }: Props) {
+export default async function RobotSettingsPage({ params, searchParams }: Props) {
   const { locale, login } = await params;
+  // ?e=2 / ?e=3 abre direto na aba da estratégia; ?e=news = tela da estratégia de notícias (2026-12-05)
+  const e = (await searchParams).e;
+  const tab = e === "2" || e === "3" ? e : "1";
   setRequestLocale(locale);
   await requireCustomer(locale);
   const user = await canConfigure(login);
@@ -54,6 +58,11 @@ export default async function RobotSettingsPage({ params }: Props) {
       select slot, count(*)::int n, count(*) filter (where net > 0)::int w, sum(net)::text net
       from robot_trades where product = ${PRODUCT.slug} and login = ${login} and close_at > now() - interval '30 days' group by slot`),
   ]);
+  // estratégia de notícias: operou nos últimos 14 dias (Magic+9 = slot 9) sem ajuste do portal = ligada no gráfico do MT4
+  const viaChartRows =
+    e === "news" && !config.newsStrategy
+      ? await db().execute<{ n: number }>(sql`select count(*)::int n from robot_trades where product = ${PRODUCT.slug} and login = ${login} and slot = 9 and close_at > now() - interval '14 days'`)
+      : [];
   const slotStats: Record<string, SlotStat> = Object.fromEntries(slotRows.map((r) => [String(r.slot), { n: Number(r.n), w: Number(r.w), net: Number(r.net) }]));
   const { updatedAt, admin: savedByAdmin, ...values } = config;
   // Cliente sempre vê só o que o admin liberou (mesmo numa conta que um admin salvou); admin vê tudo.
@@ -70,7 +79,21 @@ export default async function RobotSettingsPage({ params }: Props) {
       <RobotTabs base={`/${locale}/account/accounts/${login}`} active="config" labels={{ config: ti("tabConfig"), intel: ti("tabIntel") }} />
       {updatedAt && <p className="-mt-2 text-xs text-brand-ink-dim">{t("updated", { date: date.format(updatedAt) })}</p>}
       {user.isAdmin && <p className="-mt-2 text-xs text-amber-300">{t("adminNote")}</p>}
+      {e === "news" ? (
+        <NewsStrategyPanel
+          login={login}
+          initial={config.newsStrategy ?? null}
+          viaChart={Number(viaChartRows[0]?.n ?? 0) > 0}
+          robotOk={user.isAdmin || robotAtLeast(stat?.eaVersion, [7, 9, 11])}
+          stats={slotStats["9"] ?? null}
+          currency={stat?.currency || "USD"}
+          backHref={`/${locale}/account/accounts/${login}`}
+        />
+      ) : (
       <RobotSettingsForm
+        initialTab={tab}
+        newsHref={`/${locale}/account/accounts/${login}?e=news`}
+        newsOn={config.newsStrategy?.on ?? null}
         login={login}
         initial={formValues}
         symbols={[...ROBOT_SYMBOLS]}
@@ -93,6 +116,7 @@ export default async function RobotSettingsPage({ params }: Props) {
             : null
         }
       />
+      )}
     </div>
   );
 }

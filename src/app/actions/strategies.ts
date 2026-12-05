@@ -9,7 +9,7 @@ import { PRODUCT } from "@/lib/plans";
 import { getRobotConfig, getRobotPolicy, saveRobotConfig, validateConfig, type ConfigError, type ConfigInput } from "@/lib/robot-settings";
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { recordConfigHistory } from "@/lib/intelligence";
-import { DEFAULT_PAIR, SLOT_KEYS, enforcePolicy, type PairParams, type SlotKey, type StrategySlots } from "@/lib/robot-options";
+import { DEFAULT_PAIR, NEWS_DEFAULT, SLOT_KEYS, cleanNewsStrategy, enforcePolicy, type NewsStrategy, type PairParams, type SlotKey, type StrategySlots } from "@/lib/robot-options";
 
 // Estratégias salvas do cliente (2026-11-30): a configuração inteira do robô guardada com nome ("Estratégia 1", "Estratégia 2"...),
 // pra aplicar de novo nesta conta ou em outra conta dele. Até 30 por cliente.
@@ -344,4 +344,30 @@ export async function toggleSignalsAction(login: string, on: boolean): Promise<{
   }
   revalidatePath("/[locale]/account", "layout");
   return { ok: true };
+}
+
+// v7.9.11 (2026-12-05, pedido do Alesson): ESTRATÉGIA DE NOTÍCIAS controlada pelo portal - salvar os ajustes e ligar/desligar.
+// O resto da configuração da conta fica como está (estratégias 1-3, pares, limites).
+async function storeNews(login: string, make: (prev: NewsStrategy | undefined) => NewsStrategy): Promise<{ ok: boolean; error?: string }> {
+  const user = await canConfigure(login);
+  if (!user) return { ok: false, error: "denied" };
+  const cfg = await getRobotConfig(PRODUCT.slug, login);
+  const prev = cfg.newsStrategy;
+  const next = cleanNewsStrategy(make(prev));
+  if (next.on && !Object.keys(next.pairs).length) return { ok: false, error: "noPairs" };
+  if (next.on && !prev?.on) next.since = new Date().toISOString();
+  else if (next.on && prev?.since) next.since = prev.since;
+  else delete next.since;
+  const { updatedAt: _u, admin: _a, ...values } = cfg;
+  await saveRobotConfig(PRODUCT.slug, login, values, user.email, user.isAdmin, await getRobotPolicy(), false, false, next);
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}
+
+export async function saveNewsStrategyAction(login: string, raw: unknown) {
+  return storeNews(login, () => cleanNewsStrategy(raw));
+}
+
+export async function toggleNewsStrategyAction(login: string, on: boolean) {
+  return storeNews(login, (prev) => ({ ...(prev ?? NEWS_DEFAULT), on }));
 }

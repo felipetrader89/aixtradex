@@ -4,10 +4,12 @@ import { useState, useTransition } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { removeStrategySlotAction, toggleSignalsAction } from "@/app/actions/strategies";
+import { removeStrategySlotAction, toggleNewsStrategyAction, toggleSignalsAction } from "@/app/actions/strategies";
 import { symbolLabel } from "@/lib/robot-options";
 
 export type SlotView = { slot: "1" | "2" | "3"; name: string | null; symbols: string[] };
+// v7.9.11: estratégia de notícias (on null = nunca salva pelo portal; viaChart = operou notícias pelo gráfico do MT4)
+export type NewsView = { on: boolean | null; viaChart: boolean; pairs: string[]; href: string };
 
 // "Estratégias desta conta" (2026-12-02, Alesson: "como removo uma estratégia? quero só ativar os sinais"):
 // um cartão pra cada lugar da conta - Estratégia 1, 2, 3 e o Ai X Signals - com o que está rodando e botões simples:
@@ -18,12 +20,14 @@ export function StrategySlotsManager({
   signalsOn,
   adjustHref,
   signalsHref,
+  news,
 }: {
   login: string;
   slots: SlotView[];
   signalsOn: boolean;
   adjustHref: string;
   signalsHref: string;
+  news?: NewsView;
 }) {
   const t = useTranslations("Portal.slotsMgr");
   const router = useRouter();
@@ -49,6 +53,16 @@ export function StrategySlotsManager({
       router.refresh();
     });
   };
+  const toggleNews = (on: boolean) => {
+    setBusy("news");
+    start(async () => {
+      const r = await toggleNewsStrategyAction(login, on);
+      setMsg(r.ok ? t(on ? "newsOnMsg" : "newsOffMsg") : t("error"));
+      setBusy(null);
+      router.refresh();
+    });
+  };
+  const newsOn = news ? news.on === true || (news.on === null && news.viaChart) : false;
   const card = "flex flex-col gap-2 rounded-2xl border p-4";
   const btn = "rounded-full px-3 py-1.5 text-xs font-bold transition disabled:opacity-50";
   return (
@@ -57,7 +71,7 @@ export function StrategySlotsManager({
         <span className="live-dot" aria-hidden /> {t("title", { login })}
       </p>
       <p className="mt-1 text-xs text-brand-ink-dim">{t("intro")}</p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className={`mt-3 grid gap-3 sm:grid-cols-2 ${news ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
         {slots.map((s) => {
           const empty = s.symbols.length === 0;
           return (
@@ -82,7 +96,7 @@ export function StrategySlotsManager({
                 </a>
                 {!empty && (
                   <>
-                    <NextLink href={adjustHref} className={`${btn} border border-brand-hairline text-brand-ink hover:border-brand-accent/50`}>
+                    <NextLink href={s.slot === "1" ? adjustHref : `${adjustHref}?e=${s.slot}`} className={`${btn} border border-brand-hairline text-brand-ink hover:border-brand-accent/50`}>
                       {t("adjust")}
                     </NextLink>
                     <button type="button" disabled={pending} onClick={() => remove(s)} className={`${btn} border border-red-400/40 text-red-300 hover:bg-red-500/10`}>
@@ -94,6 +108,30 @@ export function StrategySlotsManager({
             </div>
           );
         })}
+        {news && (
+          <div className={`${card} ${newsOn ? "border-amber-400/50 bg-amber-400/5" : "border-dashed border-brand-hairline bg-brand-bg/30"}`}>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-amber-200">📰 {t("newsTitle")}</p>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${newsOn ? "bg-amber-400/20 text-amber-200" : "bg-brand-surface-2 text-brand-ink-dim"}`}>
+                {news.on === null && news.viaChart ? t("newsViaChart") : newsOn ? t("on") : t("off")}
+              </span>
+            </div>
+            <p className="text-sm text-brand-ink-dim">{news.on === null && news.viaChart ? t("newsTextChart") : newsOn && news.pairs.length ? t("newsTextOn", { pairs: news.pairs.map(symbolLabel).join(" · ") }) : t("newsTextOff")}</p>
+            <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => toggleNews(!newsOn)}
+                className={`${btn} ${newsOn ? "border border-red-400/40 text-red-300 hover:bg-red-500/10" : "bg-amber-400 text-brand-bg hover:brightness-110"}`}
+              >
+                {busy === "news" ? t("saving") : newsOn ? t("remove") : t("newsTurnOn")}
+              </button>
+              <NextLink href={news.href} className={`${btn} border border-brand-hairline text-brand-ink hover:border-amber-400/50`}>
+                {t("adjust")}
+              </NextLink>
+            </div>
+          </div>
+        )}
         <div className={`${card} ${signalsOn ? "border-sky-400/50 bg-sky-400/5" : "border-dashed border-brand-hairline bg-brand-bg/30"}`}>
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-bold uppercase tracking-wide text-sky-300">📡 Ai X Signals</p>

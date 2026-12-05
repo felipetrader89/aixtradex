@@ -51,6 +51,8 @@ import {
   policyDefaults,
   policyPair,
   type ConfigValues,
+  type NewsStrategy,
+  cleanNewsStrategy,
   type PairParams,
   type RiskProfile,
   type RobotConfig,
@@ -182,6 +184,9 @@ function toConfig(row: RobotSettings | undefined, policy: RobotPolicy, def: Defa
   // quando a conta nunca foi configurada.
   if (!config.symbols.length && !stored) config.symbols = base.symbols;
   config.slots = cleanSlots(stored?.slots, basePair);
+  // v7.9.11: estratégia de notícias pelo portal (só existe depois que o cliente mexe nela)
+  if (stored?.newsStrategy) config.newsStrategy = cleanNewsStrategy(stored.newsStrategy);
+  else delete config.newsStrategy;
   const admin = stored?.admin === true;
   return { ...(admin ? config : enforcePolicy(config, policy)), updatedAt: row.updatedAt, admin };
 }
@@ -327,7 +332,8 @@ export async function saveRobotConfig(
   isAdmin: boolean,
   policy: RobotPolicy,
   editSlots = false,
-  fromPlan = false
+  fromPlan = false,
+  news?: NewsStrategy // v7.9.11: só a tela da estratégia de notícias manda; sem = fica a que estava salva
 ) {
   const input = isAdmin ? raw : enforcePolicy(raw, policy);
   const [prev] = await db()
@@ -385,6 +391,7 @@ export async function saveRobotConfig(
     pairs,
     ...(slots && Object.keys(slots).length ? { slots } : {}),
     ...(Object.keys(slotSince).length ? { slotSince } : {}),
+    ...(news ? { newsStrategy: cleanNewsStrategy(news) } : prevParams?.newsStrategy ? { newsStrategy: cleanNewsStrategy(prevParams.newsStrategy) } : {}),
     admin: isAdmin,
   };
   const first = pairs[symbols[0]] ?? DEFAULT_PAIR; // Estratégia 1 vazia (removida): campos antigos com o padrão
@@ -535,6 +542,25 @@ function slotNames(c: ConfigValues) {
   });
 }
 
+// ns=1;nsp=USD:USDJPY,EUR:EURUSD;nsd=120;nss=240;nsa=120;nst=90;nsm=5;nsc=15;nsh=60;nsl=0.01;nsi=1
+function newsPayload(ns: NewsStrategy | undefined) {
+  if (!ns) return [];
+  const pairs = Object.entries(ns.pairs).map(([c, p]) => `${c}:${p}`);
+  return [
+    `ns=${b(ns.on && pairs.length > 0)}`,
+    `nsp=${pairs.join(",") || "-"}`,
+    `nsd=${ns.dist}`,
+    `nss=${ns.stop}`,
+    `nsa=${ns.trailArm}`,
+    `nst=${ns.trailDist}`,
+    `nsm=${ns.armMin}`,
+    `nsc=${ns.cancelMin}`,
+    `nsh=${ns.holdMin}`,
+    `nsl=${n(ns.lots)}`,
+    `nsi=${b(ns.medium)}`,
+  ];
+}
+
 export function configPayload(c: ConfigValues, bias: Record<string, number> = {}) {
   const first = c.pairs[c.symbols[0]] ?? DEFAULT_PAIR;
   const body = [
@@ -559,6 +585,8 @@ export function configPayload(c: ConfigValues, bias: Record<string, number> = {}
     ...SLOT_KEYS.flatMap((k) => (c.slots?.[k]?.symbols ?? []).map((s) => `p.${s}~${k}=${pairPayload(c.slots![k]!.pairs[s] ?? DEFAULT_PAIR, bias[s] ?? 0)}`)),
     // v7.9.10: nome de cada estratégia pro painel do robô (pt^en^es); robô antigo ignora a chave
     ...slotNames(c),
+    // v7.9.11: estratégia de notícias (robô antigo ignora; sem as chaves o robô segue o gráfico)
+    ...newsPayload(c.newsStrategy),
   ].join(";");
   return `${body};ver=${createHash("sha256").update(body).digest("hex").slice(0, 12)}`;
 }

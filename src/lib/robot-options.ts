@@ -230,6 +230,8 @@ export type RobotConfig = {
   // 2026-12-03 (Alesson): quando cada estratégia começou nesta conta (ISO). Removeu e ativou outra no mesmo lugar = começa do
   // zero: o painel só conta as operações daquele lugar fechadas depois dessa data. Sem data = conta todo o histórico.
   slotSince?: SlotSince;
+  // v7.9.11: estratégia de notícias controlada pelo portal (sem = o robô segue o gráfico)
+  newsStrategy?: NewsStrategy;
   updatedAt: Date | null;
 };
 
@@ -503,4 +505,88 @@ export function enforcePolicy(c: ConfigValues, policy: RobotPolicy): ConfigValue
     slots[k] = { ...sl, pairs: enforcePolicy({ ...c, slots: undefined, symbols: sl.symbols, pairs: sl.pairs }, policy).pairs };
   }
   return { ...(out as ConfigValues), pairs, slots };
+}
+
+// ===== ESTRATÉGIA DE NOTÍCIAS NO PORTAL (robô v7.9.11, 2026-12-05; decidido pelo Alesson em 30/11) =====
+// Antes só ligava pelo gráfico do MT4 (NS_Enable). Agora o cliente liga, ajusta e remove em Ai X Estratégias.
+// ~X min antes da notícia arma duas pendentes no par da moeda (compra acima, venda abaixo); a primeira que abre apaga a outra.
+// Número mágico próprio (Magic + 9): as outras estratégias e o filtro de notícias delas não mexem nessas ordens.
+// Sem nada salvo aqui o robô segue o que está no gráfico (quem não mexer não muda nada).
+export const NEWS_CURRENCIES = ["USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD"] as const;
+export type NewsCurrency = (typeof NEWS_CURRENCIES)[number];
+// par de cada moeda (ouro fora: perdeu no teste de 30/11)
+export const NEWS_PAIR_CHOICES: Record<NewsCurrency, readonly string[]> = {
+  USD: ["USDJPY", "EURUSD", "GBPUSD", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD"],
+  EUR: ["EURUSD", "EURJPY", "EURGBP"],
+  GBP: ["GBPUSD", "GBPJPY", "EURGBP"],
+  JPY: ["USDJPY", "EURJPY", "GBPJPY"],
+  AUD: ["AUDUSD", "AUDJPY"],
+  CAD: ["USDCAD"],
+  CHF: ["USDCHF"],
+  NZD: ["NZDUSD"],
+};
+export type NewsStrategy = {
+  on: boolean;
+  pairs: Partial<Record<NewsCurrency, string>>; // moeda da notícia -> par (sem a moeda = não opera)
+  dist: number; // distância das pendentes (pontos; 10 pontos = 1 pip nos pares de 5/3 casas)
+  stop: number; // stop de perda (pontos)
+  trailArm: number; // lucro que liga o trailing (pontos)
+  trailDist: number; // distância do trailing (pontos)
+  armMin: number; // minutos antes da notícia pra armar
+  cancelMin: number; // minutos depois da notícia pra apagar a que não abriu
+  holdMin: number; // tempo máximo aberta (minutos)
+  lots: number; // lote de cada ordem
+  medium: boolean; // também impacto médio (alto sempre)
+  since?: string; // quando foi ligada pelo portal (ISO) - o painel conta as operações a partir daí
+};
+export const NEWS_OPTIONS = {
+  dist: [60, 80, 100, 120, 150, 200, 250, 300],
+  stop: [120, 160, 200, 240, 300, 400, 500],
+  trailArm: [60, 80, 100, 120, 150, 200, 300],
+  trailDist: [40, 60, 90, 120, 150, 200],
+  armMin: [2, 3, 5, 10],
+  cancelMin: [5, 10, 15, 30],
+  holdMin: [15, 30, 60, 120, 240],
+  lots: [0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1],
+} as const;
+// padrões = os do teste de 30/11 (ea/research/brain/news.py: só notícias dos EUA, distância ~120, stop 2x, trailing 120/90)
+export const NEWS_DEFAULT: NewsStrategy = {
+  on: false,
+  pairs: { USD: "USDJPY", EUR: "EURUSD", GBP: "GBPUSD" },
+  dist: 120,
+  stop: 240,
+  trailArm: 120,
+  trailDist: 90,
+  armMin: 5,
+  cancelMin: 15,
+  holdMin: 60,
+  lots: 0.01,
+  medium: true,
+};
+// valida o que veio da tela (valor fora da lista = padrão)
+export function cleanNewsStrategy(raw: unknown): NewsStrategy {
+  const r = (raw ?? {}) as Partial<NewsStrategy>;
+  const pick = <K extends keyof typeof NEWS_OPTIONS>(k: K) => {
+    const v = Number(r[k as keyof NewsStrategy]);
+    return (NEWS_OPTIONS[k] as readonly number[]).includes(v) ? v : (NEWS_DEFAULT[k] as number);
+  };
+  const pairs: Partial<Record<NewsCurrency, string>> = {};
+  for (const c of NEWS_CURRENCIES) {
+    const p = (r.pairs as Record<string, unknown> | undefined)?.[c];
+    if (typeof p === "string" && NEWS_PAIR_CHOICES[c].includes(p)) pairs[c] = p;
+  }
+  return {
+    on: r.on === true,
+    pairs,
+    dist: pick("dist"),
+    stop: pick("stop"),
+    trailArm: pick("trailArm"),
+    trailDist: pick("trailDist"),
+    armMin: pick("armMin"),
+    cancelMin: pick("cancelMin"),
+    holdMin: pick("holdMin"),
+    lots: pick("lots"),
+    medium: r.medium !== false,
+    ...(typeof r.since === "string" && !Number.isNaN(Date.parse(r.since)) ? { since: r.since } : {}),
+  };
 }

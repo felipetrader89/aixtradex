@@ -13,7 +13,7 @@ import { bankLiveStats } from "@/lib/strategy-bank-stats";
 import { BankApply } from "@/components/portal/BankApply";
 import { StrategySlotsManager } from "@/components/portal/StrategySlotsManager";
 import { db, schema } from "@/lib/db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { ROBOT_SYMBOLS } from "@/lib/robot-options";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -40,6 +40,12 @@ export default async function StrategyBankPage({ params }: Props) {
   // 2026-12-02: qual estratégia pronta está ATIVA nesta conta (Estratégia 1/2/3 e em quais pares). Um par conta como dela
   // quando os ajustes dele são os da estratégia (o tamanho da posição e a meta/limite do par não entram na comparação).
   const cfg = login ? await getRobotConfig(PRODUCT.slug, login) : null;
+  // v7.9.11: estratégia de notícias ligada só no gráfico do MT4 (operou nos últimos 14 dias, nada salvo no portal)
+  const newsViaChart =
+    !!login && !cfg?.newsStrategy &&
+    Number(
+      (await db().execute<{ n: number }>(sql`select count(*)::int n from robot_trades where product = ${PRODUCT.slug} and login = ${login} and slot = 9 and close_at > now() - interval '14 days'`))[0]?.n ?? 0
+    ) > 0;
   const groups: { slot: string; name: string; symbols: string[]; pairs: Record<string, PairParams> }[] = cfg
     ? [
         { slot: "1", name: "", symbols: cfg.symbols, pairs: cfg.pairs },
@@ -101,6 +107,12 @@ export default async function StrategyBankPage({ params }: Props) {
           signalsOn={signalsOn}
           adjustHref={`/${locale}/account/accounts/${login}`}
           signalsHref={`/${locale}/account/signals#connector`}
+          news={{
+            on: cfg?.newsStrategy ? cfg.newsStrategy.on : null,
+            viaChart: newsViaChart,
+            pairs: Object.values(cfg?.newsStrategy?.pairs ?? {}),
+            href: `/${locale}/account/accounts/${login}?e=news`,
+          }}
         />
       )}
 
