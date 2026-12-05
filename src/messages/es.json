@@ -2590,7 +2590,16 @@
       "why": "Usamos estos datos para emitir tu licencia y en el soporte. Nadie más los ve.",
       "logout": "Salir",
       "phoneLabel": "WhatsApp / teléfono",
-      "phoneInvalid": "Ingresa un teléfono válido del país elegido (con código de área)."
+      "phoneInvalid": "Ingresa un teléfono válido del país elegido (con código de área).",
+      "mt4Title": "Registra tus cuentas MT4",
+      "mt4Intro": "Último paso: escribe el número (login) de las cuentas MetaTrader 4 donde va a operar el robot.",
+      "mt4Need_monthly": "Licencia Mensual: al menos {n} cuenta MT4 (hasta {max})",
+      "mt4Need_lifetime": "Licencia Vitalicia: al menos {n} cuentas MT4 (hasta {max})",
+      "mt4Need_trial": "Pase de prueba: {n} cuenta MT4",
+      "mt4Missing": "Falta(n) {n} cuenta(s) MT4.",
+      "mt4Locked": "Cuenta ya registrada. Para cambiarla, usa la página Licencias.",
+      "mt4Save": "Guardar cuentas y entrar",
+      "mt4Why": "El robot solo funciona en las cuentas registradas aquí. Las otras plazas las completas después en Licencias."
     },
     "locked": {
       "badge": "Exclusivo para licenciatarios",

@@ -12,6 +12,7 @@ import { assetName } from "@/lib/market-assets";
 import { marketOf } from "@/lib/signals";
 import { STRATEGY_BANK, bankText } from "@/lib/strategy-bank";
 import { bankLiveStats } from "@/lib/strategy-bank-stats";
+import { ICON_MARKET, TileBody, tileClass } from "@/components/ui/Tiles";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ d?: string; m?: string }> };
 export const dynamic = "force-dynamic";
@@ -80,7 +81,6 @@ export default async function RankingPage({ params, searchParams }: Props) {
   const totalAccounts = Math.max(0, ...pairs.map((p) => p.accounts));
   const best = pairs.find((p) => p.ok) ?? pairs[0];
   const bankList = STRATEGY_BANK.map((s) => ({ s, lv: bank[s.id] })).filter((x) => x.lv?.n).sort((a, b) => (b.lv!.pf ?? 99) - (a.lv!.pf ?? 99));
-  const chip = (on: boolean) => `rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${on ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"}`;
 
   const configCard = (c: ConfigRank, i: number, podium: boolean) => (
     <li
@@ -126,18 +126,18 @@ export default async function RankingPage({ params, searchParams }: Props) {
       <PortalHeader icon="ranking" title={t("title")} intro={t("intro", { n: RANK_MIN_TRADES, pf: nf(RANK_MIN_PF, 1) })} />
 
       {/* filtros */}
-      <div className="flex flex-col gap-2 rounded-2xl border border-brand-hairline bg-brand-surface/70 p-3 sm:flex-row sm:items-center sm:justify-between">
-        <nav className="flex flex-wrap gap-2" aria-label={t("periodLabel")}>
+      <div className="grid gap-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
+        <nav className="grid grid-cols-4 gap-1.5" aria-label={t("periodLabel")}>
           {PERIODS.map((p) => (
-            <NextLink key={p} href={href(p, mk)} className={chip(p === days)}>
-              {t("days", { n: p })}
+            <NextLink key={p} href={href(p, mk)} scroll={false} aria-current={p === days ? "page" : undefined} className={tileClass(p === days, "accent", true)}>
+              <TileBody icon="📅" label={t("days", { n: p })} />
             </NextLink>
           ))}
         </nav>
-        <nav className="flex flex-wrap gap-2" aria-label={t("marketLabel")}>
+        <nav className="grid grid-cols-5 gap-1.5" aria-label={t("marketLabel")}>
           {MARKETS.map((x) => (
-            <NextLink key={x} href={href(days, x)} className={chip(x === mk)}>
-              {t(`mk_${x}`)}
+            <NextLink key={x} href={href(days, x)} scroll={false} aria-current={x === mk ? "page" : undefined} className={tileClass(x === mk, "accent", true)}>
+              <TileBody icon={ICON_MARKET[x]} label={t(`mk_${x}`)} />
             </NextLink>
           ))}
         </nav>

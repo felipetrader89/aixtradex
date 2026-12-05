@@ -6,6 +6,7 @@ import { ToolCta } from "@/components/tools/ToolCta";
 import { AnalysisBoard } from "@/components/tools/AnalysisBoard";
 import { IconSpark } from "@/components/brand/icons";
 import { Link } from "@/i18n/navigation";
+import { ICON_MARKET, TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
 import { publicMarket } from "@/lib/market-public";
 import { CLASS_ORDER, type AssetClass } from "@/lib/market-assets";
 
@@ -31,8 +32,6 @@ export default async function AiAnalysisPage({ params, searchParams }: Props) {
   const cls = (CLASS_ORDER as string[]).includes(c ?? "") ? (c as AssetClass) : null;
   const classes = CLASS_ORDER.filter((k) => assets.some((a) => a.cls === k));
   const shown = assets.filter((a) => !cls || a.cls === cls).sort((a, b) => Number(!!b.bias) - Number(!!a.bias));
-  const tab = (on: boolean) =>
-    `shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"}`;
 
   return (
     <>
@@ -46,13 +45,13 @@ export default async function AiAnalysisPage({ params, searchParams }: Props) {
           </div>
         </div>
 
-        <nav className="mb-5 flex gap-2 overflow-x-auto pb-1" aria-label={tm("all")}>
-          <Link href="/tools/ai-analysis" className={tab(!cls)}>
-            {tm("all")} <span className="text-xs opacity-70">{assets.length}</span>
+        <nav className={`mb-5 ${tileGrid(6, 3)}`} aria-label={tm("all")}>
+          <Link href="/tools/ai-analysis" className={tileClass(!cls)}>
+            <TileBody icon={ICON_MARKET.all} label={tm("all")} sub={assets.length} />
           </Link>
           {classes.map((k) => (
-            <Link key={k} href={`/tools/ai-analysis?c=${k}`} className={tab(cls === k)}>
-              {tm(`cls.${k}`)} <span className="text-xs opacity-70">{assets.filter((a) => a.cls === k).length}</span>
+            <Link key={k} href={`/tools/ai-analysis?c=${k}`} className={tileClass(cls === k)}>
+              <TileBody icon={ICON_MARKET[k]} label={tm(`cls.${k}`)} sub={assets.filter((a) => a.cls === k).length} />
             </Link>
           ))}
         </nav>

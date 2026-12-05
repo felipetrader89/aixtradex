@@ -5,6 +5,7 @@ import { isTestMarket } from "@/lib/signal-options";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { saveSignalSettingsAction } from "@/app/actions/signals";
+import { TileBody, tileClass } from "@/components/ui/Tiles";
 
 // Gerenciamento do Ai X Connector por conta MT4: quais alvos pegar, stop na entrada depois do TP1, risco, mercados e limites.
 type S = {
@@ -152,9 +153,9 @@ export function SignalSettingsForm({
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={`rounded-xl border px-2 py-2 text-xs font-semibold ${tab === k ? "border-brand-accent bg-brand-accent/15 text-brand-ink" : "border-brand-hairline text-brand-ink-dim"}`}
+            className={tileClass(tab === k)}
           >
-            {t(`tab_${k}`)}
+            <TileBody icon={{ mgmt: "🎯", prot: "🛡️", markets: "🌐" }[k]} label={t(`tab_${k}`)} />
           </button>
         ))}
       </div>

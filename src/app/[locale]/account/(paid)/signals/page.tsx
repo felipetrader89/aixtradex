@@ -11,6 +11,7 @@ import { db, schema } from "@/lib/db";
 import { MARKETS, connectorResults, getSignalDefaults, listSignals, periodStarts, signalBreakdown, signalReport, type BreakRow, type ConnectorResult, type Report } from "@/lib/signals";
 import { SignalSettingsForm } from "@/components/portal/SignalSettingsForm";
 import { SignalList } from "@/components/portal/SignalList";
+import { ICON_MARKET, TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ m?: string }> };
 export const dynamic = "force-dynamic";
@@ -112,16 +113,16 @@ export default async function SignalsPage({ params, searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <PortalHeader icon="room" title={t("title")} intro={t("intro")} />
 
-      {/* atalhos (2026-12-05): a configuração do Connector não fica perdida no fim da página */}
-      <nav className="sticky top-16 z-20 -mx-1 flex gap-2 overflow-x-auto rounded-2xl border border-brand-hairline bg-brand-bg/85 p-1.5 backdrop-blur lg:top-20">
+      {/* atalhos (2026-12-05): grade de quadrados, parada no lugar (a barra flutuante que rolava de lado saiu - pedido do Alesson) */}
+      <nav className="grid grid-cols-4 gap-1.5" aria-label={t("title")}>
         {[
-          ["#resultados", `📊 ${t("navResults")}`],
-          ["#ranking", `🏆 ${t("navRanking")}`],
-          ["#lista", `📋 ${t("navSignals")}`],
-          ["#connector", `⚙️ ${t("navSetup")}`],
-        ].map(([href, label]) => (
-          <a key={href} href={href} className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-brand-ink hover:bg-brand-accent/15 hover:text-brand-accent">
-            {label}
+          ["#resultados", "📊", t("navResults")],
+          ["#ranking", "🏆", t("navRanking")],
+          ["#lista", "📋", t("navSignals")],
+          ["#connector", "⚙️", t("navSetup")],
+        ].map(([href, icon, label]) => (
+          <a key={href} href={href} className={tileClass(false)}>
+            <TileBody icon={icon} label={label} />
           </a>
         ))}
       </nav>
@@ -180,14 +181,16 @@ export default async function SignalsPage({ params, searchParams }: Props) {
         </div>
       </section>
 
-      <nav id="lista" className="flex scroll-mt-32 flex-wrap gap-2">
+      <nav id="lista" className={`scroll-mt-24 ${tileGrid(7, 4)}`}>
         {[null, ...MARKETS].map((mk) => (
           <NextLink
             key={mk ?? "all"}
-            href={`/${locale}/account/signals${mk ? `?m=${mk}` : ""}`}
-            className={`rounded-full border px-3 py-1 text-xs font-semibold ${market === mk ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"}`}
+            href={`/${locale}/account/signals${mk ? `?m=${mk}` : ""}#lista`}
+            scroll={false}
+            aria-current={market === mk ? "page" : undefined}
+            className={tileClass(market === mk, "accent", true)}
           >
-            {t(`mk_${mk ?? "all"}`)}
+            <TileBody icon={ICON_MARKET[mk ?? "all"]} label={t(`mk_${mk ?? "all"}`)} />
           </NextLink>
         ))}
       </nav>

@@ -206,7 +206,7 @@ function CurvePeriods({
     <div className="flex h-full flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 truncate text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{title}</p>
-        <div className="flex max-w-full overflow-x-auto rounded-full border border-brand-hairline bg-brand-bg/50 p-0.5" role="tablist">
+        <div className="grid w-full grid-cols-7 gap-1 sm:w-auto" role="tablist">
           {PERIODS.map((k) => (
             <button
               key={k}
@@ -217,7 +217,7 @@ function CurvePeriods({
                 setP(k);
                 setHover(null);
               }}
-              className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-bold transition sm:px-2.5 ${p === k ? "bg-brand-accent text-brand-bg" : "text-brand-ink-dim hover:text-brand-ink"}`}
+              className={`min-w-0 rounded-lg border px-1 py-1.5 text-center text-[11px] font-bold transition sm:px-2 ${p === k ? "border-brand-accent bg-brand-accent/15 text-brand-ink" : "border-brand-hairline bg-brand-bg/40 text-brand-ink-dim hover:text-brand-ink"}`}
             >
               {t(`p_${k}`)}
             </button>

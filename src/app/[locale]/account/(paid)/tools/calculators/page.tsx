@@ -8,6 +8,7 @@ import { LotCalculator } from "@/components/tools/LotCalculator";
 import { GrowthCalculator } from "@/components/tools/GrowthCalculator";
 import { RecoveryCalculator } from "@/components/tools/RecoveryCalculator";
 import { chosenAccount, realDailyPace } from "@/lib/account-tools";
+import { TileBody, tileClass } from "@/components/ui/Tiles";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ c?: string }> };
 export const dynamic = "force-dynamic";
@@ -59,15 +60,15 @@ export default async function ToolsCalculatorsPage({ params, searchParams }: Pro
         </div>
       )}
 
-      <nav className="mb-6 flex flex-wrap gap-1 rounded-2xl border border-brand-hairline bg-brand-surface p-1">
+      <nav className="mb-6 grid grid-cols-4 gap-1.5">
         {CALCS.map((k) => (
           <NextLink
             key={k}
             href={`/${locale}/account/tools/calculators${k === "lot" ? "" : `?c=${k}`}`}
             aria-current={k === calc ? "page" : undefined}
-            className={`flex-1 whitespace-nowrap rounded-xl px-4 py-2.5 text-center text-sm font-semibold ${k === calc ? "bg-brand-accent text-brand-bg" : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"}`}
+            className={tileClass(k === calc)}
           >
-            {tc(`items.${k}.tab`)}
+            <TileBody icon={{ lot: "⚖️", compound: "📈", simple: "➕", recovery: "🩹" }[k]} label={tc(`items.${k}.tab`)} />
           </NextLink>
         ))}
       </nav>

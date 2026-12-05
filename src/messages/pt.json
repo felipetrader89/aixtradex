@@ -2590,7 +2590,16 @@
       "why": "Usamos esses dados pra emitir a sua licença e no atendimento. Não aparecem pra mais ninguém.",
       "logout": "Sair",
       "phoneLabel": "WhatsApp / telefone",
-      "phoneInvalid": "Informe um telefone válido do país escolhido (com DDD/código de área)."
+      "phoneInvalid": "Informe um telefone válido do país escolhido (com DDD/código de área).",
+      "mt4Title": "Cadastre suas contas MT4",
+      "mt4Intro": "Último passo: informe o número (login) das contas MetaTrader 4 onde o robô vai rodar.",
+      "mt4Need_monthly": "Licença Mensal: pelo menos {n} conta MT4 (até {max})",
+      "mt4Need_lifetime": "Licença Vitalícia: pelo menos {n} contas MT4 (até {max})",
+      "mt4Need_trial": "Passe de teste: {n} conta MT4",
+      "mt4Missing": "Falta informar {n} conta(s) MT4.",
+      "mt4Locked": "Conta já cadastrada. Pra trocar, use a página Licenças.",
+      "mt4Save": "Salvar contas e entrar",
+      "mt4Why": "O robô só funciona nas contas cadastradas aqui. As outras vagas você completa depois em Licenças."
     },
     "locked": {
       "badge": "Exclusivo para licenciados",

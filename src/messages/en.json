@@ -2590,7 +2590,16 @@
       "why": "We use this to issue your license and for support. Nobody else sees it.",
       "logout": "Log out",
       "phoneLabel": "WhatsApp / phone",
-      "phoneInvalid": "Enter a valid phone number for the selected country (with area code)."
+      "phoneInvalid": "Enter a valid phone number for the selected country (with area code).",
+      "mt4Title": "Add your MT4 accounts",
+      "mt4Intro": "Last step: enter the number (login) of the MetaTrader 4 accounts where the robot will run.",
+      "mt4Need_monthly": "Monthly License: at least {n} MT4 account (up to {max})",
+      "mt4Need_lifetime": "Lifetime License: at least {n} MT4 accounts (up to {max})",
+      "mt4Need_trial": "Trial pass: {n} MT4 account",
+      "mt4Missing": "{n} more MT4 account(s) needed.",
+      "mt4Locked": "Account already saved. To change it, use the Licenses page.",
+      "mt4Save": "Save accounts and continue",
+      "mt4Why": "The robot only runs on the accounts saved here. You can fill the other slots later in Licenses."
     },
     "locked": {
       "badge": "Licensed users only",

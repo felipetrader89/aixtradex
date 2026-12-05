@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { LocalClock } from "@/components/room/LocalTime";
+import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
 import { assetName, pick, type MarketNews } from "@/lib/market-assets";
 
 // Texto da notícia da IA: **negrito** vira negrito de verdade e cada item com horário ("~13:30 UTC", "- ", "1.") começa numa linha.
@@ -37,7 +38,7 @@ export function NewsFeed({ items, now }: { items: MarketNews[]; now: number }) {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap gap-2" role="tablist">
+      <div className={`mb-5 ${tileGrid(8, 3)}`} role="tablist">
         {["all", ...symbols].map((s) => (
           <button
             key={s}
@@ -45,9 +46,9 @@ export function NewsFeed({ items, now }: { items: MarketNews[]; now: number }) {
             role="tab"
             aria-selected={sym === s}
             onClick={() => setSym(s)}
-            className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${sym === s ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"}`}
+            className={tileClass(sym === s, "accent", true)}
           >
-            {s === "all" ? t("allAssets") : assetName(s, locale)}
+            <TileBody icon={s === "all" ? "🌐" : "📰"} label={s === "all" ? t("allAssets") : assetName(s, locale)} />
           </button>
         ))}
       </div>

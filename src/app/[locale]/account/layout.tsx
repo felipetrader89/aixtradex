@@ -1,13 +1,15 @@
 import NextLink from "next/link";
 import { cookies, headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { loadAccountsWithStats, paidAccess, requireCustomer } from "@/lib/portal";
 import { isValidFullName } from "@/lib/names";
 import { countryOf } from "@/lib/visits";
 import { getCountries } from "@/lib/countries";
 import { ProfileGate } from "@/components/account/ProfileGate";
+import { AccountsGate, type GateLicense } from "@/components/account/AccountsGate";
+import { licenseState } from "@/lib/licensing";
 import { logoutAction } from "@/app/actions/auth";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -53,6 +55,32 @@ export default async function AccountLayout({ children, params }: { children: Re
         brand={<LogoMark variant="header" hasLogo={hasLogo()} />}
       />
     );
+  }
+
+  // 2026-12-05 (Alesson): depois do nome, cada licença ativa precisa do mínimo de contas MT4 (Mensal/Passe 1, Vitalícia 2)
+  if (!user.isAdmin) {
+    const lics = await db()
+      .select({ id: schema.licenses.id, plan: schema.licenses.plan, max: schema.licenses.maxAccounts, status: schema.licenses.status, expiresAt: schema.licenses.expiresAt })
+      .from(schema.licenses)
+      .where(eq(schema.licenses.userId, user.id));
+    const active = lics.filter((l) => licenseState(l) === "active");
+    if (active.length) {
+      const accs = await db()
+        .select({ licenseId: schema.licenseAccounts.licenseId, login: schema.licenseAccounts.login })
+        .from(schema.licenseAccounts)
+        .where(inArray(schema.licenseAccounts.licenseId, active.map((l) => l.id)))
+        .orderBy(schema.licenseAccounts.id);
+      const missing: GateLicense[] = active
+        .map((l) => ({
+          id: l.id,
+          plan: l.plan,
+          max: Math.max(1, l.max),
+          need: Math.min(l.plan === "lifetime" ? 2 : 1, Math.max(1, l.max)),
+          logins: accs.filter((a) => a.licenseId === l.id).map((a) => a.login),
+        }))
+        .filter((l) => l.logins.length < l.need);
+      if (missing.length) return <AccountsGate locale={locale} email={user.email} licenses={missing} brand={<LogoMark variant="header" hasLogo={hasLogo()} />} />;
+    }
   }
 
   const [[pending], jar, { rows }, ui, access] = await Promise.all([
