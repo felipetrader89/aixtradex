@@ -35,7 +35,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   await logRobotDownload(user.id, version.id, file.lang || wanted || null);
   const bytes = Buffer.from(file.dataBase64, "base64");
   // Arquivo por idioma sai com o idioma no nome (ex.: "Ai X PULSE RS v6.6 VIP PT.ex4") - dá pra guardar os 3 lado a lado.
-  const name = file.lang ? version.fileName.replace(/(\.\w+)$/, ` ${file.lang.toUpperCase()}$1`) : version.fileName;
+  // 2026-12-05 (Alesson): o Connector sai com idioma + versão ("Ai X Connector PT v3.6.ex4") - não pede pra substituir nem cria
+  // "(1)", "(2)" no download, e o cliente sabe qual versão tem
+  const lang = (file.lang || wanted || "").toUpperCase();
+  const name =
+    version.product === "pulse-connector"
+      ? `Ai X Connector${lang ? ` ${lang}` : ""} v${version.version.replace(/^v/i, "")}.ex4`
+      : file.lang
+        ? version.fileName.replace(/(\.\w+)$/, ` ${file.lang.toUpperCase()}$1`)
+        : version.fileName;
   return new Response(bytes, {
     headers: {
       "Content-Type": "application/octet-stream",
