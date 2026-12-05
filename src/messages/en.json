@@ -1327,7 +1327,9 @@
       ],
       "help": "Questions? Message me on Telegram"
     },
-    "renewPromo": "Launch offer: renew for {price} (was {regular})."
+    "renewPromo": "Launch offer: renew for {price} (was {regular}).",
+    "addonSlot": "+{n} extra strategy(ies) · 30 days",
+    "addonAccount": "+{n} extra MT4 account(s)"
   },
   "Emails": {
     "paid": {
@@ -1380,7 +1382,8 @@
       "signals": "Ai X Signals",
       "profile": "Profile",
       "affiliate": "Refer and earn",
-      "virtual": "Virtual account"
+      "virtual": "Virtual account",
+      "addons": "Add-ons"
     },
     "menu": {
       "title": "Menu position",
@@ -3251,6 +3254,38 @@
       "confirmRemove": "Delete this virtual account and all its history?",
       "disclaimer": "Simulation with the Signal Room prices and targets, without broker spread, commission or slippage. Past results do not guarantee future results.",
       "tileSub": "no MT4"
+    },
+    "addons": {
+      "title": "Add-ons",
+      "intro": "More strategies running at the same time and more MT4 accounts on the same license.",
+      "noLicense": "You need an active license to buy add-ons.",
+      "pickLicense": "For which license?",
+      "plan_monthly": "Monthly",
+      "plan_lifetime": "Lifetime",
+      "plan_trial": "Pass",
+      "slotTitle": "Extra strategies",
+      "slotText": "Run more strategies at the same time on each account - valid for every account on the license. US$10 per strategy every 30 days, up to 10 per account.",
+      "youHave": "Now: {n} strategies per account",
+      "extraUntil": "{n} extra until {date}",
+      "slotSoon": "Released together with robot v7.9.12 (up to 10 strategies), now in test on the Ai X accounts. You'll get a notice in the panel.",
+      "slotMax": "You are already at the maximum of 10 strategies per account.",
+      "howMany": "How many more?",
+      "total30": "Total for 30 days",
+      "slotNote": "The pack lasts 30 days. Buying the same amount again renews it; a different amount replaces the pack from today.",
+      "accTitle": "Extra MT4 accounts",
+      "accTextMonthly": "Run the robot on more accounts with the same license. US$49 per account, added to every monthly renewal. Up to 20 accounts.",
+      "accTextLifetime": "Run the robot on more accounts with the same license. US$49 per account, one-time payment. Up to 20 accounts.",
+      "accHave": "Now: {used} of {max} accounts in use",
+      "accTrial": "Extra accounts are for Monthly and Lifetime. The trial pass is for 1 account.",
+      "accMax": "You are already at the maximum of 20 accounts on this license.",
+      "totalMonthly": "Total (also on the next renewals)",
+      "totalOnce": "Total (one-time payment)",
+      "buy": "Buy",
+      "payNote": "After buying, the order shows in Orders with the exact amount to pay in USDT or USDC. Released as soon as the payment is confirmed.",
+      "err_license": "License not found or expired.",
+      "err_plan": "This add-on is not available for this license yet.",
+      "err_qty": "Amount out of the limit.",
+      "err_server": "Could not create the order now. Try again in a moment."
     }
   },
   "Claim": {

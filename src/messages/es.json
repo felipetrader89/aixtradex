@@ -1327,7 +1327,9 @@
       ],
       "help": "¿Dudas? Escríbeme en Telegram"
     },
-    "renewPromo": "Oferta de lanzamiento: renueva por {price} (antes {regular})."
+    "renewPromo": "Oferta de lanzamiento: renueva por {price} (antes {regular}).",
+    "addonSlot": "+{n} estrategia(s) extra · 30 días",
+    "addonAccount": "+{n} cuenta(s) MT4 extra"
   },
   "Emails": {
     "paid": {
@@ -1380,7 +1382,8 @@
       "signals": "Ai X Signals",
       "profile": "Perfil",
       "affiliate": "Recomienda y gana",
-      "virtual": "Cuenta virtual"
+      "virtual": "Cuenta virtual",
+      "addons": "Adicionales"
     },
     "menu": {
       "title": "Posición del menú",
@@ -3251,6 +3254,38 @@
       "confirmRemove": "¿Borrar esta cuenta virtual y todo su historial?",
       "disclaimer": "Simulación con los precios y objetivos de la Sala de Señales, sin spread, comisión ni deslizamiento del bróker. Resultados pasados no garantizan resultados futuros.",
       "tileSub": "sin MT4"
+    },
+    "addons": {
+      "title": "Adicionales",
+      "intro": "Más estrategias funcionando al mismo tiempo y más cuentas MT4 en la misma licencia.",
+      "noLicense": "Necesitas una licencia activa para comprar adicionales.",
+      "pickLicense": "¿Para qué licencia?",
+      "plan_monthly": "Mensual",
+      "plan_lifetime": "Vitalicia",
+      "plan_trial": "Pase",
+      "slotTitle": "Estrategias extra",
+      "slotText": "Ejecuta más estrategias al mismo tiempo en cada cuenta - vale para todas las cuentas de la licencia. US$10 por estrategia cada 30 días, hasta 10 por cuenta.",
+      "youHave": "Hoy: {n} estrategias por cuenta",
+      "extraUntil": "{n} extra hasta {date}",
+      "slotSoon": "Se libera junto con el robot v7.9.12 (hasta 10 estrategias), en prueba en las cuentas de Ai X. Aviso en el panel cuando salga.",
+      "slotMax": "Ya estás en el máximo de 10 estrategias por cuenta.",
+      "howMany": "¿Cuántas más?",
+      "total30": "Total por 30 días",
+      "slotNote": "El paquete vale 30 días. Comprar de nuevo la misma cantidad lo renueva; una cantidad diferente cambia el paquete desde hoy.",
+      "accTitle": "Cuentas MT4 extra",
+      "accTextMonthly": "Pon el robot en más cuentas con la misma licencia. US$49 por cuenta, que entra en cada renovación mensual. Hasta 20 cuentas.",
+      "accTextLifetime": "Pon el robot en más cuentas con la misma licencia. US$49 por cuenta, pago único. Hasta 20 cuentas.",
+      "accHave": "Hoy: {used} de {max} cuentas en uso",
+      "accTrial": "Las cuentas extra son para Mensual y Vitalicia. El pase de prueba es de 1 cuenta.",
+      "accMax": "Ya estás en el máximo de 20 cuentas en esta licencia.",
+      "totalMonthly": "Total (también en las próximas renovaciones)",
+      "totalOnce": "Total (pago único)",
+      "buy": "Comprar",
+      "payNote": "Al comprar, el pedido aparece en Pedidos con el valor exacto para pagar en USDT o USDC. Se libera apenas se confirma el pago.",
+      "err_license": "Licencia no encontrada o vencida.",
+      "err_plan": "Este adicional todavía no está disponible para esta licencia.",
+      "err_qty": "Cantidad fuera del límite.",
+      "err_server": "No se pudo crear el pedido ahora. Intenta de nuevo en un momento."
     }
   },
   "Claim": {

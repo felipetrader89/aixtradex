@@ -36,7 +36,7 @@ export function OrdersTable({ rows, back }: { rows: { order: Order; user: User }
                 </p>
                 <p className="mt-1 text-xs text-brand-ink-dim">
                   {/* 2026-12-03: o passe de teste aparecia como "Vitalícia" */}
-                  {order.plan === "monthly" ? "Mensal" : order.plan === "trial" ? `Passe de teste${order.passDays ? ` (${order.passDays} dia${order.passDays > 1 ? "s" : ""})` : ""}` : "Vitalícia"}
+                  {order.addon ? (order.addon === "slot" ? `Adicional: +${order.qty} estratégia(s) · 30 dias` : `Adicional: +${order.qty} conta(s) MT4`) : order.plan === "monthly" ? "Mensal" : order.plan === "trial" ? `Passe de teste${order.passDays ? ` (${order.passDays} dia${order.passDays > 1 ? "s" : ""})` : ""}` : "Vitalícia"}
                   {order.licenseId && order.mt4Logins.length === 0 ? " (renovação)" : ""} ·{" "}
                   <strong className="text-brand-ink">{usd(order.amountUsd)}</strong>
                   {order.payAmount ? ` (exato: ${Number(order.payAmount).toFixed(2)} USDT/USDC)` : ""}

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { createOrder, priceFor, setLicenseAccounts, type SetAccountsResult } from "@/lib/licensing";
@@ -35,7 +35,7 @@ export async function renewMyLicenseAction(licenseId: string, locale?: string): 
   let [pending] = await db()
     .select({ id: schema.orders.id, promo: schema.orders.promo })
     .from(schema.orders)
-    .where(and(eq(schema.orders.licenseId, license.id), eq(schema.orders.status, "pending")));
+    .where(and(eq(schema.orders.licenseId, license.id), eq(schema.orders.status, "pending"), isNull(schema.orders.addon)));
   // 2026-12-01: renovação pendente no preço cheio, e agora a oferta vale → troca pelo pedido no preço da oferta.
   if (pending && pending.promo !== "founder-renew" && (await founderRenewalPrice(license.id, priceFor("monthly", license.broker), user.id)) != null) {
     await db().update(schema.orders).set({ status: "cancelled" }).where(eq(schema.orders.id, pending.id));
@@ -65,7 +65,7 @@ export async function rechargeMyPassAction(licenseId: string, passKey: string, l
   const [pending] = await db()
     .select({ id: schema.orders.id })
     .from(schema.orders)
-    .where(and(eq(schema.orders.licenseId, license.id), eq(schema.orders.status, "pending")));
+    .where(and(eq(schema.orders.licenseId, license.id), eq(schema.orders.status, "pending"), isNull(schema.orders.addon)));
   if (pending) await db().update(schema.orders).set({ status: "cancelled" }).where(eq(schema.orders.id, pending.id));
   await createOrder({
     email: user.email,

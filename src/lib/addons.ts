@@ -1,0 +1,134 @@
+import "server-only";
+import { randomInt } from "node:crypto";
+import { and, eq, isNotNull } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+import { recordActivity } from "@/lib/activity";
+import { PRODUCT, type PlanType } from "@/lib/plans";
+
+// ADICIONAIS (2026-12-05, preços aprovados pelo Alesson):
+//  • estratégias por conta: Passe 3, Mensal 5, Vitalícia 5 (+ a estratégia de notícias e a Sala de Sinais à parte);
+//    +1 estratégia = US$10 por 30 dias, vale pra TODAS as contas da licença, até 10 no total;
+//  • +1 conta MT4 = US$49 - na Mensal entra em toda renovação; na Vitalícia é uma vez só. Até 20 contas por licença.
+// Estratégias 4 a 10 precisam do robô v7.9.12 (o portal só manda até onde o robô entende).
+export const ADDON_PRICE = { slot: 10, account: 49 } as const;
+export type AddonKind = keyof typeof ADDON_PRICE;
+export const BASE_SLOTS: Record<PlanType, number> = { trial: 3, monthly: 5, lifetime: 5 };
+export const MAX_SLOTS = 10;
+export const MAX_ACCOUNTS_PER_LICENSE = 20;
+export const ADDON_DAYS = 30;
+
+type License = typeof schema.licenses.$inferSelect;
+
+export const extraSlotsActive = (l: Pick<License, "extraSlots" | "extraSlotsUntil">, now = Date.now()) =>
+  l.extraSlotsUntil && l.extraSlotsUntil.getTime() > now ? l.extraSlots : 0;
+/** quantas estratégias essa licença libera por conta agora */
+export const slotsFor = (l: Pick<License, "plan" | "extraSlots" | "extraSlotsUntil">, now = Date.now()) =>
+  Math.min(MAX_SLOTS, BASE_SLOTS[l.plan] + extraSlotsActive(l, now));
+
+/** estratégias liberadas pra uma conta MT4 (a melhor licença ativa que tem a conta); sem licença = 3 */
+export async function slotsForLogin(login: string) {
+  const rows = await db()
+    .select({ l: schema.licenses })
+    .from(schema.licenseAccounts)
+    .innerJoin(schema.licenses, eq(schema.licenses.id, schema.licenseAccounts.licenseId))
+    .where(and(eq(schema.licenseAccounts.product, PRODUCT.slug), eq(schema.licenseAccounts.login, login)));
+  return rows.length ? Math.max(...rows.map((r) => slotsFor(r.l))) : BASE_SLOTS.trial;
+}
+
+// mesmo esquema de valor exato do checkout (lib/licensing.ts): preço + centavos que nenhum pedido pendente usa
+async function freePayAmount(price: number) {
+  const pending = await db().select({ value: schema.orders.payAmount }).from(schema.orders).where(and(eq(schema.orders.status, "pending"), isNotNull(schema.orders.payAmount)));
+  const used = new Set(pending.map((r) => Number(r.value).toFixed(2)));
+  const free: string[] = [];
+  for (let cents = 1; cents <= 99; cents++) {
+    const v = (price + cents / 100).toFixed(2);
+    if (!used.has(v)) free.push(v);
+  }
+  return free.length ? free[randomInt(free.length)] : null;
+}
+const code = () => `AX-${Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[randomInt(32)]).join("")}`;
+
+export type AddonError = "license" | "plan" | "qty" | "server";
+/** cria o pedido pendente do adicional (o cliente paga igual a um plano: valor exato em USDT/USDC) */
+export async function createAddonOrder(userId: string, licenseId: string, kind: AddonKind, qty: number, locale?: string): Promise<{ ok: true; code: string } | { ok: false; error: AddonError }> {
+  const [l] = await db().select().from(schema.licenses).where(and(eq(schema.licenses.id, licenseId), eq(schema.licenses.userId, userId)));
+  if (!l || l.status !== "active" || (l.expiresAt && l.expiresAt.getTime() < Date.now())) return { ok: false, error: "license" };
+  if (!Number.isInteger(qty) || qty < 1) return { ok: false, error: "qty" };
+  if (kind === "account") {
+    if (l.plan === "trial") return { ok: false, error: "plan" };
+    if (l.maxAccounts + qty > MAX_ACCOUNTS_PER_LICENSE) return { ok: false, error: "qty" };
+  } else if (BASE_SLOTS[l.plan] + qty > MAX_SLOTS) return { ok: false, error: "qty" };
+  // um adicional pendente por licença e tipo (refazer = troca o anterior)
+  await db()
+    .update(schema.orders)
+    .set({ status: "cancelled" })
+    .where(and(eq(schema.orders.licenseId, l.id), eq(schema.orders.status, "pending"), eq(schema.orders.addon, kind)));
+  const price = ADDON_PRICE[kind] * qty;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const [o] = await db()
+        .insert(schema.orders)
+        .values({
+          code: code(),
+          userId,
+          product: PRODUCT.slug,
+          plan: l.plan,
+          amountUsd: price.toFixed(2),
+          payAmount: await freePayAmount(price),
+          locale: locale?.slice(0, 5) ?? null,
+          mt4Logins: [],
+          licenseId: l.id,
+          addon: kind,
+          qty,
+        })
+        .returning();
+      const [u] = await db().select({ id: schema.users.id, email: schema.users.email }).from(schema.users).where(eq(schema.users.id, userId));
+      await recordActivity("order", u ?? null, `${o.code} · adicional ${kind === "slot" ? `+${qty} estratégia(s) por 30 dias` : `+${qty} conta(s) MT4`} $${o.amountUsd}`);
+      return { ok: true, code: o.code };
+    } catch (error) {
+      if ((error as { code?: string }).code !== "23505") {
+        console.error("createAddonOrder", error);
+        return { ok: false, error: "server" };
+      }
+    }
+  }
+  return { ok: false, error: "server" };
+}
+
+type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
+/** pagamento confirmado de um adicional (chamado dentro da transação do approveOrder) */
+export async function applyAddon(tx: Tx, order: typeof schema.orders.$inferSelect) {
+  const [l] = await tx.select().from(schema.licenses).where(eq(schema.licenses.id, order.licenseId!));
+  if (!l) return;
+  const qty = Math.max(1, order.qty);
+  if (order.addon === "slot") {
+    // o pacote comprado vale por 30 dias a partir de agora (ou do fim do pacote atual, se for a mesma quantidade)
+    const now = Date.now();
+    const active = extraSlotsActive(l, now);
+    const base = active === qty && l.extraSlotsUntil ? l.extraSlotsUntil.getTime() : now;
+    await tx
+      .update(schema.licenses)
+      .set({ extraSlots: Math.min(MAX_SLOTS - BASE_SLOTS[l.plan], qty), extraSlotsUntil: new Date(base + ADDON_DAYS * 86_400_000) })
+      .where(eq(schema.licenses.id, l.id));
+  } else if (order.addon === "account") {
+    await tx
+      .update(schema.licenses)
+      .set({ maxAccounts: Math.min(MAX_ACCOUNTS_PER_LICENSE, l.maxAccounts + qty), extraAccounts: l.extraAccounts + qty })
+      .where(eq(schema.licenses.id, l.id));
+  }
+}
+
+// Estratégias extras só são vendidas quando a versão ATUAL do robô (a que todos baixam) já roda até 10 estratégias.
+export const SLOTS_MIN_ROBOT = [7, 9, 12];
+export async function slotsOnSale() {
+  const [cur] = await db()
+    .select({ v: schema.productVersions.version })
+    .from(schema.productVersions)
+    .where(and(eq(schema.productVersions.product, PRODUCT.slug), eq(schema.productVersions.isCurrent, true)))
+    .limit(1);
+  const m = /(\d+)\.(\d+)(?:\.(\d+))?/.exec(cur?.v ?? "");
+  if (!m) return false;
+  const v = [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)];
+  for (let i = 0; i < 3; i++) if (v[i] !== SLOTS_MIN_ROBOT[i]) return v[i] > SLOTS_MIN_ROBOT[i];
+  return true;
+}

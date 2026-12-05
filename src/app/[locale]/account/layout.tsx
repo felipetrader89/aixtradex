@@ -129,6 +129,8 @@ export default async function AccountLayout({ children, params }: { children: Re
           { href: `${base}/strategies`, label: t("nav.bank"), icon: "intel", group: gSt },
           { href: `${base}/start`, label: t("nav.start"), icon: "intel", group: gSt },
           { href: `${base}/ranking`, label: t("nav.ranking"), icon: "ranking", group: gSt },
+          // 2026-12-05: loja dos adicionais (estratégias e contas extras)
+          { href: `${base}/addons`, label: t("nav.addons"), icon: "gift", group: gSt },
           { href: `${base}/tools`, label: t("nav.tools"), icon: "tools", group: gTo },
           { href: `${base}/downloads`, label: t("nav.downloads"), icon: "downloads", group: gTo },
           { href: `${base}/guide`, label: t("nav.guide"), icon: "guide", group: gTo },

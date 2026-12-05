@@ -41,8 +41,9 @@ export default async function OrdersPage({ params }: Props) {
             <div>
               <p className="font-mono text-sm font-bold text-brand-ink">{order.code}</p>
               <p className="text-xs text-brand-ink-dim">
-                {date.format(order.createdAt)} · {t(`plan.${order.plan}`)}
-                {order.licenseId && order.mt4Logins.length === 0 ? ` · ${t("renewal")}` : ""} · {usd(order.amountUsd)}
+                {date.format(order.createdAt)} ·{" "}
+                {order.addon ? t(order.addon === "slot" ? "addonSlot" : "addonAccount", { n: order.qty }) : t(`plan.${order.plan}`)}
+                {!order.addon && order.licenseId && order.mt4Logins.length === 0 ? ` · ${t("renewal")}` : ""} · {usd(order.amountUsd)}
               </p>
             </div>
             <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[order.status]}`}>{t(`orderStatus.${order.status}`)}</span>

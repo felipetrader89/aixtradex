@@ -156,6 +156,11 @@ export async function createOrder(input: {
   // Oferta de fundador (compra nova de Mensal/Vitalícia): vale o menor preço entre o de fundador e o normal com desconto de corretora.
   const founder = await founderPrice(input.plan, price, input.coupon, licenseId, user.id);
   if (founder) price = founder.price;
+  // 2026-12-05: renovação da Mensal cobra também as contas MT4 extras compradas (US$49 cada, todo mês)
+  if (licenseId && input.plan === "monthly") {
+    const [lic] = await db().select({ extra: schema.licenses.extraAccounts }).from(schema.licenses).where(eq(schema.licenses.id, licenseId));
+    if (lic?.extra) price += lic.extra * 49;
+  }
   if (!trial && !licenseId) {
     credit = Math.min(await passCredit(user.id), Math.floor(price * PASS_CREDIT_MAX_SHARE));
     price -= credit;
@@ -254,6 +259,12 @@ function approveOrderTx(orderId: string, payment: { method: string; ref?: string
       return { ok: false, error: exists ? "notPending" : "notFound" } as const;
     }
 
+    // 2026-12-05: pedido de ADICIONAL (estratégias ou contas extras) - só muda a licença, não renova nem cria
+    if (order.addon && order.licenseId) {
+      const { applyAddon } = await import("@/lib/addons");
+      await applyAddon(tx, order);
+      return { ok: true, licenseId: order.licenseId, skippedLogins: [] as string[] } as const;
+    }
     if (order.licenseId) {
       const [license] = await tx.select().from(schema.licenses).where(eq(schema.licenses.id, order.licenseId));
       if (license) {

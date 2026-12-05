@@ -91,6 +91,9 @@ export const orders = pgTable(
     status: text("status", { enum: ["pending", "paid", "cancelled"] }).notNull().default("pending"),
     paymentMethod: text("payment_method"),
     paymentRef: text("payment_ref"),
+    // 2026-12-05: pedido de ADICIONAL ("slot" = estratégias extras, "account" = contas MT4 extras) da licença license_id
+    addon: text("addon"),
+    qty: integer("qty").notNull().default(1),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
@@ -121,6 +124,11 @@ export const licenses = pgTable(
     // Quantas vezes o CLIENTE já trocou uma conta MT4 cadastrada por outra (limite em FREE_ACCOUNT_SWAPS).
     // Preencher vaga vazia não conta. Troca feita pelo admin não conta e o admin pode zerar.
     accountSwapsUsed: integer("account_swaps_used").notNull().default(0),
+    // 2026-12-05 ADICIONAIS (lib/addons.ts): estratégias extras (US$10 cada por 30 dias, valem em todas as contas da licença)
+    // e contas MT4 extras (US$49: todo mês na Mensal - entra na renovação -, uma vez só na Vitalícia).
+    extraSlots: integer("extra_slots").notNull().default(0),
+    extraSlotsUntil: timestamp("extra_slots_until", { withTimezone: true }),
+    extraAccounts: integer("extra_accounts").notNull().default(0),
     notes: text("notes"),
     createdAt: createdAt(),
   },

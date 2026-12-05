@@ -1,0 +1,165 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { buyAddonAction } from "@/app/actions/addons";
+import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
+
+// LOJA DOS ADICIONAIS (2026-12-05): escolhe a licença, quantas estratégias/contas a mais, vê o total e compra.
+// O pedido cai em Pedidos com o valor exato pra pagar em USDT/USDC (igual aos planos).
+export type ShopLicense = {
+  id: string;
+  key: string;
+  plan: "monthly" | "lifetime" | "trial";
+  slots: number;
+  baseSlots: number;
+  extraSlots: number;
+  extraUntil: string | null;
+  maxAccounts: number;
+  usedAccounts: number;
+  extraAccounts: number;
+};
+
+function Meter({ total, filled, extra, max, color }: { total: number; filled: number; extra: number; max: number; color: string }) {
+  return (
+    <div className="flex flex-wrap gap-1" aria-hidden>
+      {Array.from({ length: max }, (_, i) => {
+        const on = i < total;
+        const isExtra = i >= total - extra && i < total;
+        const isNew = i >= total && i < total + filled;
+        return (
+          <span
+            key={i}
+            className={`h-3 w-3 rounded-[4px] transition-all duration-300 ${isNew ? "scale-110 animate-pulse" : ""}`}
+            style={{ background: isNew ? color : on ? (isExtra ? `${color}aa` : color) : "rgba(255,255,255,0.08)", boxShadow: isNew || on ? `0 0 8px ${color}66` : undefined }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+export function AddonShop({ locale, licenses, slotsOnSale }: { locale: string; licenses: ShopLicense[]; slotsOnSale: boolean }) {
+  const t = useTranslations("Portal.addons");
+  const router = useRouter();
+  const [lid, setLid] = useState(licenses[0]?.id ?? "");
+  const [slotQty, setSlotQty] = useState(licenses[0]?.extraSlots ?? 0);
+  const [accQty, setAccQty] = useState(0);
+  const [pending, start] = useTransition();
+  const [err, setErr] = useState<string | null>(null);
+  const lic = licenses.find((l) => l.id === lid) ?? licenses[0];
+  if (!lic) return <p className="text-sm text-brand-ink-dim">{t("noLicense")}</p>;
+  const money = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+  const slotRoom = Math.max(0, 10 - lic.baseSlots);
+  const accRoom = Math.max(0, 20 - lic.maxAccounts);
+  const canAcc = lic.plan !== "trial";
+  const buy = (kind: "slot" | "account", qty: number) =>
+    start(async () => {
+      setErr(null);
+      const r = await buyAddonAction(lic.id, kind, qty, locale);
+      if (!r.ok) return setErr(t(`err_${r.error}`));
+      router.push(`/${locale}/account/orders`);
+      router.refresh();
+    });
+  const planName = (p: string) => t(`plan_${p}`);
+
+  return (
+    <div className="flex flex-col gap-5">
+      {licenses.length > 1 && (
+        <div>
+          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink-dim">{t("pickLicense")}</p>
+          <div className={tileGrid(4, 2)}>
+            {licenses.map((l) => (
+              <button key={l.id} type="button" onClick={() => { setLid(l.id); setSlotQty(l.extraSlots); setAccQty(0); }} className={tileClass(l.id === lic.id, "accent", true)}>
+                <TileBody icon={l.plan === "lifetime" ? "♾️" : l.plan === "monthly" ? "📅" : "🎫"} label={planName(l.plan)} sub={`${l.key.slice(0, 8)}…`} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* ESTRATÉGIAS EXTRAS */}
+        <section className="relative overflow-hidden rounded-3xl border border-sky-400/30 bg-gradient-to-br from-sky-400/10 via-brand-surface to-brand-bg p-5">
+          <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-sky-400/20 blur-3xl" />
+          <p className="text-4xl">🧠</p>
+          <h2 className="mt-2 font-display text-xl font-extrabold text-chrome">{t("slotTitle")}</h2>
+          <p className="mt-1 text-sm text-brand-ink-dim">{t("slotText")}</p>
+          <p className="mt-3 text-xs text-brand-ink-dim">
+            {t("youHave", { n: lic.slots })}
+            {lic.extraSlots > 0 && lic.extraUntil && <span className="ml-1 text-sky-200">· {t("extraUntil", { n: lic.extraSlots, date: new Date(lic.extraUntil).toLocaleDateString(locale) })}</span>}
+          </p>
+          <div className="mt-2">
+            <Meter total={lic.slots} filled={slotQty} extra={lic.slots - lic.baseSlots} max={10} color="#38bdf8" />
+          </div>
+          {!slotsOnSale ? (
+            <p className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-xs text-amber-100">⏳ {t("slotSoon")}</p>
+          ) : slotRoom === 0 ? (
+            <p className="mt-4 text-xs text-brand-ink-dim">{t("slotMax")}</p>
+          ) : (
+            <>
+              <p className="mb-1.5 mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink-dim">{t("howMany")}</p>
+              <div className={tileGrid(5, 3)}>
+                {Array.from({ length: slotRoom }, (_, i) => i + 1).map((q) => (
+                  <button key={q} type="button" onClick={() => setSlotQty(q)} className={tileClass(slotQty === q, "sky", true)}>
+                    <TileBody label={`+${q}`} sub={money(q * 10)} />
+                  </button>
+                ))}
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-bg/60 p-3">
+                <div>
+                  <p className="text-xs text-brand-ink-dim">{t("total30")}</p>
+                  <p className="font-display text-2xl font-extrabold text-sky-200">{money(slotQty * 10)}</p>
+                </div>
+                <button type="button" disabled={!slotQty || pending} onClick={() => buy("slot", slotQty)} className="rounded-xl bg-sky-400 px-5 py-2.5 text-sm font-bold text-brand-bg shadow-[0_0_24px_rgba(56,189,248,0.4)] transition hover:brightness-110 disabled:opacity-40">
+                  {t("buy")}
+                </button>
+              </div>
+              <p className="mt-2 text-[11px] text-brand-ink-dim">{t("slotNote")}</p>
+            </>
+          )}
+        </section>
+
+        {/* CONTAS MT4 EXTRAS */}
+        <section className="relative overflow-hidden rounded-3xl border border-brand-accent/30 bg-gradient-to-br from-brand-accent/10 via-brand-surface to-brand-bg p-5">
+          <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-brand-accent/20 blur-3xl" />
+          <p className="text-4xl">🖥️</p>
+          <h2 className="mt-2 font-display text-xl font-extrabold text-chrome">{t("accTitle")}</h2>
+          <p className="mt-1 text-sm text-brand-ink-dim">{lic.plan === "monthly" ? t("accTextMonthly") : t("accTextLifetime")}</p>
+          <p className="mt-3 text-xs text-brand-ink-dim">{t("accHave", { used: lic.usedAccounts, max: lic.maxAccounts })}</p>
+          <div className="mt-2">
+            <Meter total={lic.maxAccounts} filled={accQty} extra={lic.extraAccounts} max={20} color="#33d6a0" />
+          </div>
+          {!canAcc ? (
+            <p className="mt-4 text-xs text-brand-ink-dim">{t("accTrial")}</p>
+          ) : accRoom === 0 ? (
+            <p className="mt-4 text-xs text-brand-ink-dim">{t("accMax")}</p>
+          ) : (
+            <>
+              <p className="mb-1.5 mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink-dim">{t("howMany")}</p>
+              <div className={tileGrid(5, 3)}>
+                {Array.from({ length: Math.min(accRoom, 5) }, (_, i) => i + 1).map((q) => (
+                  <button key={q} type="button" onClick={() => setAccQty(q)} className={tileClass(accQty === q, "accent", true)}>
+                    <TileBody label={`+${q}`} sub={money(q * 49)} />
+                  </button>
+                ))}
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-bg/60 p-3">
+                <div>
+                  <p className="text-xs text-brand-ink-dim">{lic.plan === "monthly" ? t("totalMonthly") : t("totalOnce")}</p>
+                  <p className="font-display text-2xl font-extrabold text-brand-accent">{money(accQty * 49)}</p>
+                </div>
+                <button type="button" disabled={!accQty || pending} onClick={() => buy("account", accQty)} className="rounded-xl bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg shadow-[0_0_24px_rgba(51,214,160,0.4)] transition hover:brightness-110 disabled:opacity-40">
+                  {t("buy")}
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+      {err && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{err}</p>}
+      <p className="text-[11px] text-brand-ink-dim">{t("payNote")}</p>
+    </div>
+  );
+}
