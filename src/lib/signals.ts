@@ -77,6 +77,11 @@ export function realPips(sig: Signal): number | null {
 //   UPD|id|tp1|preço  (tp1..tp5, sl, be, closed, cancelled)   → "OK"
 export async function engineCommand(login: string, body: string): Promise<string> {
   if (!SIGNAL_ENGINE_LOGINS.includes(login)) return "ERR|not_engine";
+  // 2026-12-05 (motor 1.7): resumo de mercado dos ativos que o motor lê (lotes de 6) - Análise do dia pública + trader sênior
+  if (body.startsWith("SNAP\n")) {
+    const { handleSnapshot } = await import("@/lib/market-bias");
+    return `OK|${await handleSnapshot(login, body.slice(5))}`;
+  }
   const out: string[] = [];
   for (const raw of body.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 200)) {
     const p = raw.split("|");

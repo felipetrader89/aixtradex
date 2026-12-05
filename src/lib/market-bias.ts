@@ -125,6 +125,8 @@ async function alertsToday(symbol: string) {
 // Ativos que alguma conta ativa (robô mandou dados nos últimos 3 dias) opera, nas estratégias 1 a 3, + o ouro (vitrine do site).
 // O trader sênior só lê esses: antes lia tudo o que os robôs mandavam (ETH, DAX, Dow, BTC duplicado...).
 let activeMemo: { at: number; set: Set<string> } | null = null;
+// até 5 por categoria (metais, cripto, índices, energia, ações, moedas) - o gasto da IA continua dentro do limite diário
+export const PUBLIC_AI_SYMBOLS = ["XAUUSD", "XAGUSD", "BTCUSD", "ETHUSD", "SOLUSD", "LTCUSD", "US30", "US500", "GER40", "UK100", "JP225", "XTIUSD", "XBRUSD", "AAPL", "AMZN", "META", "GOOGL", "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD"];
 async function activeSymbols() {
   if (activeMemo && Date.now() - activeMemo.at < 10 * 60_000) return activeMemo.set;
   const rows = await db().execute<{ s: string }>(sql`
@@ -134,7 +136,8 @@ async function activeSymbols() {
     select distinct jsonb_array_elements_text(v->'symbols') s from robot_settings r
       join account_stats a on a.product = r.product and a.login = r.login and a.reported_at > now() - interval '3 days',
       jsonb_each(coalesce(r.params->'slots', '{}'::jsonb)) e(k, v)`);
-  const set = new Set(["XAUUSD", ...rows.map((r) => r.s)]);
+  // 2026-12-05: + os principais de cada categoria pra Análise do dia pública (o motor de sinais manda o resumo deles)
+  const set = new Set(["XAUUSD", ...PUBLIC_AI_SYMBOLS, ...rows.map((r) => r.s)]);
   activeMemo = { at: Date.now(), set };
   return set;
 }
