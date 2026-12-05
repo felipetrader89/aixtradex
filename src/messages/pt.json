@@ -26,7 +26,7 @@
     },
     "howItWorks": {
       "title": "Como Funciona",
-      "description": "Como o Ai X PULSE RS funciona: conecte ao MT4, escolha o perfil no Assistente IA, veja a chance de bater a meta medida no seu histórico e acompanhe tudo no painel."
+      "description": "Você escolhe, o robô opera no seu MT4 e você acompanha pelo celular: estratégias prontas, Ai X Signals com Connector, 8 proteções e o resultado de cada operação."
     },
     "results": {
       "title": "Resultados",
@@ -51,6 +51,10 @@
     "signals": {
       "title": "Ai X Signals RS - sala de sinais com placar conferido",
       "description": "Sinais de moedas, ouro, índices, cripto e ações com entrada, stop e até 5 alvos. Placar em pips conferido pelo sistema, com os stops. Siga na mão ou automatize no MT4 com o Ai X Connector."
+    },
+    "roadmap": {
+      "title": "Roadmap",
+      "description": "O que a Ai X TradeX já entregou, o que está em construção e o que vem pela frente: robô, estratégias, sinais, Ai X Book, programa de indicação e mais."
     }
   },
   "Nav": {
@@ -65,7 +69,8 @@
     "contact": "Contato",
     "cta": "Telegram",
     "tools": "Ferramentas",
-    "signals": "Sinais"
+    "signals": "Sinais",
+    "roadmap": "Roadmap"
   },
   "Common": {
     "marketTicker": "Mercado em tempo real",
@@ -721,61 +726,125 @@
     }
   },
   "HowItWorks": {
-    "title": "Como funciona",
-    "eyebrow": "Ai X PULSE RS",
-    "intro": "Uma inteligência artificial de trading conectada à sua conta MT4. Você escolhe o perfil, a IA monta o plano e o sistema executa com disciplina.",
-    "flow": {
+    "hero": {
+      "eyebrow": "Como funciona",
+      "title": "Você escolhe. O robô opera. Você acompanha.",
+      "intro": "O Ai X PULSE RS roda no seu MT4 e segue o plano que você monta no site. Toda ordem nasce com stop na corretora, e cada resultado aparece no seu painel - ganhos e perdas.",
+      "flow": [
+        {
+          "title": "Você escolhe",
+          "body": "No site: estratégias prontas, risco, pares, metas e os sinais."
+        },
+        {
+          "title": "O robô executa",
+          "body": "No seu MT4, 24 h, com stop real e limite do dia em cada ordem."
+        },
+        {
+          "title": "Você acompanha",
+          "body": "No celular: resultado de cada estratégia e aviso de cada operação."
+        }
+      ],
+      "facts": [
+        {
+          "value": "30 s",
+          "label": "o que você muda no site chega no robô"
+        },
+        {
+          "value": "3 + 1",
+          "label": "estratégias na mesma conta, mais a de notícias"
+        },
+        {
+          "value": "9",
+          "label": "motores de entrada pra escolher"
+        },
+        {
+          "value": "8",
+          "label": "proteções em cada operação"
+        }
+      ],
+      "cta": "Ver planos",
+      "cta2": "Ver resultados"
+    },
+    "steps": {
       "eyebrow": "Passo a passo",
-      "heading": "Da instalação ao primeiro dia",
-      "steps": [
+      "heading": "Do pagamento à primeira operação",
+      "items": [
         {
           "title": "Escolha a licença",
-          "body": "Passe de teste, Licença Mensal ou Vitalícia. Pagando em USDT ou USDC, a licença sai em poucos minutos."
+          "body": "Passe de 1 dia, Mensal ou Vitalícia. Pagando em USDT ou USDC, libera em minutos."
         },
         {
-          "title": "Conecte ao seu MT4",
-          "body": "Baixe o Ai X PULSE RS em Minha Conta e siga o guia: libere o endereço da licença no MT4 e coloque o sistema no gráfico do ouro."
+          "title": "Instale no MT4",
+          "body": "Baixe o robô no painel e coloque no gráfico do ouro. O guia mostra cada clique."
         },
         {
-          "title": "Monte o plano com o Assistente IA",
-          "body": "Escolha o perfil de risco e o modo. No automático, a IA escolhe os pares e divide a meta. No manual, você escolhe e a IA opina."
+          "title": "Escolha as estratégias",
+          "body": "Até 3 das Ai X Estratégias com 1 toque cada, a de Notícias e o Ai X Signals, se quiser."
         },
         {
-          "title": "Veja a chance antes de ligar",
-          "body": "A IA lê o último mês de velas da sua corretora e mostra em quantos dias de teste a meta foi batida, o pior dia e os dias no limite de perda."
-        },
-        {
-          "title": "Ative e acompanhe",
-          "body": "O sistema recebe o plano em até 30 segundos. No painel Hoje você vê a meta, o limite e a situação de cada par."
+          "title": "Acompanhe",
+          "body": "Painel no celular com o resultado de cada estratégia e aviso de cada operação fechada."
         }
       ]
+    },
+    "ways": {
+      "eyebrow": "Duas formas de operar",
+      "heading": "Use uma, a outra ou as duas juntas",
+      "items": [
+        {
+          "icon": "🤖",
+          "tag": "Robô MT4",
+          "title": "Ai X PULSE RS",
+          "lead": "Opera sozinho na sua conta com as estratégias que você escolhe.",
+          "points": [
+            "Até 3 estratégias na mesma conta, mais a de Notícias",
+            "9 motores de entrada: RSI, Fimathe, abertura das bolsas, ciclos, impulso, Tartaruga, médias, Bollinger e varredura",
+            "Ouro, moedas, índices e cripto",
+            "Cada estratégia com número próprio: uma não mexe na outra"
+          ]
+        },
+        {
+          "icon": "📡",
+          "tag": "Ai X Pro",
+          "title": "Ai X Signals + Connector",
+          "lead": "Sinais com placar aberto, executados no seu MT4 em segundos.",
+          "points": [
+            "Entrada, stop e até 5 alvos, com a análise de cada sinal",
+            "Uma ordem só por sinal, com parciais em cada alvo",
+            "O stop sobe em escada a cada alvo atingido",
+            "Placar em pips com ganhos e stops, e o resultado real de quem segue"
+          ]
+        }
+      ],
+      "note": "Os dois rodam na mesma conta sem conflito: cada um tem o seu número no MT4."
     },
     "day": {
       "eyebrow": "No dia a dia",
-      "heading": "O que o sistema faz por você",
+      "heading": "O que o robô faz por você",
       "items": [
         {
           "title": "Espera a hora certa",
-          "body": "Só entra quando o gatilho configurado aparece e os filtros de volatilidade, tendência, horário e spread deixam."
+          "body": "Só entra quando o sinal da estratégia aparece e os filtros deixam: volatilidade, tendência, horário, spread e notícias."
         },
         {
-          "title": "Calcula o tamanho da posição",
-          "body": "O lote sai do saldo e do risco por entrada do seu perfil. Cada operação tem um stop de proteção na corretora."
+          "title": "Calcula o tamanho",
+          "body": "O lote sai do saldo e do risco que você escolheu. Toda ordem já nasce com stop na corretora."
         },
         {
           "title": "Respeita o dia",
-          "body": "Bateu a meta, para até amanhã. Chegou no limite de perda, também para."
+          "body": "Bateu a meta, para. Chegou no limite de perda (contando as abertas), também para. Sexta à noite fecha antes do fim de semana."
         },
         {
           "title": "Presta contas",
-          "body": "Saldo e resultados vão pro seu painel a cada 5 minutos."
+          "body": "Saldo, ordens abertas e cada operação fechada vão pro seu painel, com aviso no celular."
         }
       ]
     },
+    "safetyTitle": "{n} proteções em cada operação",
     "honest": {
       "title": "O que é IA e o que é regra",
-      "ai": "IA: monta o plano, escolhe pares e metas, testa no seu histórico e, com o sistema v7.5 ou mais novo, dá o parecer técnico do dia.",
-      "rules": "Regras: entradas, saídas, stops e o lote seguem a configuração que você vê no portal.",
+      "ai": "IA: o trader sênior lê o mercado e dá o viés do dia, o Comentarista explica cada operação e o Assistente monta o plano pelo seu perfil.",
+      "rules": "Regras: entradas, saídas, stops e o lote seguem exatamente a configuração que você vê no portal. Nada fica escondido.",
       "note": "Nenhuma IA prevê o mercado. O que ela faz é trocar palpite por plano e por dados."
     },
     "tech": {
@@ -783,25 +852,35 @@
       "steps": [
         {
           "title": "Configuração pelo portal",
-          "body": "A cada 30 segundos o sistema busca no portal os pares, o risco e as metas. Mudou no site, ele aplica sozinho."
+          "body": "A cada 30 segundos o robô busca no portal as estratégias, os pares, o risco e as metas. Mudou no site, ele aplica sozinho."
         },
         {
-          "title": "Gatilho de entrada",
-          "body": "RSI, em virada ou rompimento, no tempo gráfico escolhido, com entrada a mercado ou pendente."
+          "title": "Motores de entrada",
+          "body": "RSI, Fimathe, abertura das bolsas, ciclos (compressão e expansão), impulso, Tartaruga, cruzamento de médias, Bollinger e varredura de liquidez - cada um com os seus ajustes."
         },
         {
           "title": "Filtros",
-          "body": "Volatilidade (ATR), força da tendência (ADX), zonas de preço, direção, horário, spread e notícias."
+          "body": "Volatilidade (ATR), força da tendência (ADX), zonas de preço, direção, horário do par, spread e notícias."
         },
         {
           "title": "Saída",
-          "body": "Alvo, stop, proteção no zero a zero e stop móvel, por par."
+          "body": "Alvo, stop, zero a zero, stop móvel e saída por tempo, em pips, valor ou % do saldo."
         },
         {
           "title": "Limites da conta",
-          "body": "Meta e limite de perda do dia, máximo de operações abertas e rebaixamento máximo da conta."
+          "body": "Meta e limite de perda do dia, disjuntor por par, máximo de operações abertas, uma posição por par e rebaixamento máximo."
         }
       ]
+    },
+    "roadmap": {
+      "title": "O projeto não para",
+      "body": "Veja o que já foi entregue, o que está sendo construído agora e o que vem pela frente.",
+      "button": "Ver o Roadmap"
+    },
+    "cta": {
+      "title": "Quer ver na sua conta?",
+      "body": "Teste por 1 dia ou escolha a licença. Se tiver dúvida, fala comigo antes.",
+      "button": "Ver planos"
     },
     "specs": {
       "heading": "Especificações",
@@ -819,11 +898,6 @@
       "dashboardValue": "No gráfico e no portal",
       "languages": "Idiomas",
       "languagesValue": "Português, inglês e espanhol"
-    },
-    "cta": {
-      "title": "Quer ver na sua conta?",
-      "body": "Teste por 1 dia ou escolha a licença. Se tiver dúvida, fala comigo antes.",
-      "button": "Ver planos"
     }
   },
   "Results": {
@@ -1281,7 +1355,9 @@
       "title": "Posição do menu",
       "left": "Menu à esquerda",
       "top": "Menu no topo",
-      "right": "Menu à direita"
+      "right": "Menu à direita",
+      "widthCenter": "Área de trabalho centralizada",
+      "widthFull": "Área de trabalho na tela toda"
     },
     "viewSite": "Ver o site",
     "admin": "Painel admin",
@@ -3806,5 +3882,35 @@
       "signals": "Sala de Sinais",
       "downloadConnector": "Baixar o Ai X Connector"
     }
+  },
+  "Roadmap": {
+    "eyebrow": "Roadmap",
+    "title": "O projeto não para",
+    "intro": "O que já foi entregue, o que está sendo construído agora e o que vem pela frente. Com a licença ativa, cada novidade chega no seu painel.",
+    "status": {
+      "done": "Entregue",
+      "building": "Em construção",
+      "next": "Próximo",
+      "study": "Em estudo"
+    },
+    "group": {
+      "done": "✅ Entregue",
+      "building": "🔧 Em construção agora",
+      "next": "🚀 Próximos",
+      "study": "🔭 Em estudo"
+    },
+    "groupHint": {
+      "done": "já está no ar pra quem tem licença",
+      "building": "sendo feito e testado nas contas demo",
+      "next": "na fila, por ordem de prioridade",
+      "study": "ideias sendo avaliadas"
+    },
+    "cta": {
+      "title": "Quer participar do que vem?",
+      "body": "Quem está com a licença ativa recebe cada entrega. E se você tem uma ideia, me conta no grupo.",
+      "plans": "Ver planos",
+      "idea": "Mandar uma ideia"
+    },
+    "updated": "Atualizado em {date}. Sem datas prometidas: a ordem é de prioridade e cada item só sai quando estiver testado."
   }
 }

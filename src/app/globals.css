@@ -947,3 +947,21 @@ html.panel-scroll.near-bar {
     linear-gradient(180deg, #0c2230, #08131f);
   box-shadow: 0 0 40px rgba(51, 214, 160, 0.12), inset 0 0 30px rgba(51, 214, 160, 0.06);
 }
+
+/* Como funciona (2026-12-05): fluxo do topo - um pulso corre de um passo pro outro e o passo acende quando ele chega */
+.flow-link { background: linear-gradient(180deg, rgba(51, 214, 160, 0.15), rgba(51, 214, 160, 0.55), rgba(51, 214, 160, 0.15)); }
+@media (min-width: 640px) { .flow-link { background: linear-gradient(90deg, rgba(51, 214, 160, 0.15), rgba(51, 214, 160, 0.55), rgba(51, 214, 160, 0.15)); } }
+.flow-packet {
+  position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 999px;
+  background: #33d6a0; box-shadow: 0 0 12px 3px rgba(51, 214, 160, 0.7);
+  animation: flow-down 3.6s ease-in-out infinite;
+}
+@media (min-width: 640px) { .flow-packet { top: 50%; left: 0; animation-name: flow-right; } }
+@keyframes flow-down { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 33% { top: 100%; opacity: 1; } 40%, 100% { top: 100%; opacity: 0; } }
+@keyframes flow-right { 0% { left: 0; opacity: 0; } 10% { opacity: 1; } 33% { left: 100%; opacity: 1; } 40%, 100% { left: 100%; opacity: 0; } }
+.flow-node { animation: flow-glow 3.6s ease-in-out infinite; }
+@keyframes flow-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(51, 214, 160, 0); } 15% { box-shadow: 0 0 28px 2px rgba(51, 214, 160, 0.35); } 35% { box-shadow: 0 0 0 0 rgba(51, 214, 160, 0); } }
+/* Roadmap: o que está em construção pulsa */
+.roadmap-pulse { animation: roadmap-pulse 1.8s ease-out infinite; }
+@keyframes roadmap-pulse { 0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.6); } 100% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); } }
+@media (prefers-reduced-motion: reduce) { .flow-packet, .flow-node, .roadmap-pulse { animation: none; } }

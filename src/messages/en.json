@@ -26,7 +26,7 @@
     },
     "howItWorks": {
       "title": "How It Works",
-      "description": "How Ai X PULSE RS works: connect it to MT4, choose a profile in the AI Assistant, see the chance of hitting the target measured on your history and follow everything on the dashboard."
+      "description": "You choose, the robot trades in your MT4 and you follow on your phone: ready strategies, Ai X Signals with Connector, 8 protections and the result of every trade."
     },
     "results": {
       "title": "Results",
@@ -51,6 +51,10 @@
     "signals": {
       "title": "Ai X Signals RS - signal room with a verified scoreboard",
       "description": "Forex, gold, indices, crypto and stock signals with entry, stop and up to 5 targets. Pip scoreboard verified by the system, stops included. Follow by hand or automate on MT4 with the Ai X Connector."
+    },
+    "roadmap": {
+      "title": "Roadmap",
+      "description": "What Ai X TradeX has delivered, what is being built and what comes next: robot, strategies, signals, Ai X Book, referral program and more."
     }
   },
   "Nav": {
@@ -65,7 +69,8 @@
     "contact": "Contact",
     "cta": "Telegram",
     "tools": "Tools",
-    "signals": "Signals"
+    "signals": "Signals",
+    "roadmap": "Roadmap"
   },
   "Common": {
     "marketTicker": "Live market",
@@ -721,87 +726,161 @@
     }
   },
   "HowItWorks": {
-    "title": "How it works",
-    "eyebrow": "Ai X PULSE RS",
-    "intro": "An AI trading system connected to your MT4 account. You choose the profile, the AI builds the plan and the system executes it with discipline.",
-    "flow": {
+    "hero": {
+      "eyebrow": "How it works",
+      "title": "You choose. The robot trades. You follow.",
+      "intro": "Ai X PULSE RS runs in your MT4 and follows the plan you set on the site. Every order is born with a stop at the broker, and every result shows up on your dashboard - wins and losses.",
+      "flow": [
+        {
+          "title": "You choose",
+          "body": "On the site: ready strategies, risk, pairs, goals and the signals."
+        },
+        {
+          "title": "The robot executes",
+          "body": "In your MT4, 24/5, with a real stop and a daily limit on every order."
+        },
+        {
+          "title": "You follow",
+          "body": "On your phone: each strategy's result and an alert for every trade."
+        }
+      ],
+      "facts": [
+        {
+          "value": "30 s",
+          "label": "for a change on the site to reach the robot"
+        },
+        {
+          "value": "3 + 1",
+          "label": "strategies on one account, plus the news one"
+        },
+        {
+          "value": "9",
+          "label": "entry engines to choose from"
+        },
+        {
+          "value": "8",
+          "label": "protections on every trade"
+        }
+      ],
+      "cta": "See plans",
+      "cta2": "See results"
+    },
+    "steps": {
       "eyebrow": "Step by step",
-      "heading": "From installation to your first day",
-      "steps": [
+      "heading": "From payment to the first trade",
+      "items": [
         {
-          "title": "Choose the license",
-          "body": "Trial pass, Monthly or Lifetime License. Pay in USDT or USDC and your license is released within minutes."
+          "title": "Choose a license",
+          "body": "1-day pass, Monthly or Lifetime. Paying in USDT or USDC, it unlocks in minutes."
         },
         {
-          "title": "Connect to your MT4",
-          "body": "Download Ai X PULSE RS in My Account and follow the guide: allow the license address in MT4 and place the system on the gold chart."
+          "title": "Install it in MT4",
+          "body": "Download the robot from the dashboard and attach it to the gold chart. The guide shows every click."
         },
         {
-          "title": "Build the plan with the AI Assistant",
-          "body": "Choose the risk profile and the mode. In automatic mode, the AI picks the pairs and splits the target. In manual mode, you choose and the AI weighs in."
+          "title": "Pick your strategies",
+          "body": "Up to 3 Ai X Strategies with 1 tap each, the News one and Ai X Signals if you want."
         },
         {
-          "title": "See the chance before turning it on",
-          "body": "The AI reads the last month of candles from your broker and shows on how many test days the target was hit, the worst day and the days at the loss limit."
-        },
-        {
-          "title": "Activate and follow",
-          "body": "The system receives the plan within 30 seconds. In the Today panel you see the target, the limit and each pair's status."
+          "title": "Follow along",
+          "body": "A mobile dashboard with each strategy's result and an alert for every closed trade."
         }
       ]
+    },
+    "ways": {
+      "eyebrow": "Two ways to trade",
+      "heading": "Use one, the other or both together",
+      "items": [
+        {
+          "icon": "🤖",
+          "tag": "MT4 robot",
+          "title": "Ai X PULSE RS",
+          "lead": "Trades on its own in your account with the strategies you choose.",
+          "points": [
+            "Up to 3 strategies on one account, plus the News strategy",
+            "9 entry engines: RSI, Fimathe, market open, cycles, impulse, Turtle, moving averages, Bollinger and sweep",
+            "Gold, currencies, indices and crypto",
+            "Each strategy has its own number: one doesn't touch the other"
+          ]
+        },
+        {
+          "icon": "📡",
+          "tag": "Ai X Pro",
+          "title": "Ai X Signals + Connector",
+          "lead": "Signals with an open scoreboard, executed in your MT4 in seconds.",
+          "points": [
+            "Entry, stop and up to 5 targets, with the analysis of each signal",
+            "A single order per signal, with partials at each target",
+            "The stop climbs like a ladder at each target hit",
+            "Scoreboard in pips with wins and stops, and the real result for followers"
+          ]
+        }
+      ],
+      "note": "Both run on the same account with no conflict: each has its own number in MT4."
     },
     "day": {
       "eyebrow": "Day to day",
-      "heading": "What the system does for you",
+      "heading": "What the robot does for you",
       "items": [
         {
           "title": "Waits for the right moment",
-          "body": "It only enters when the configured trigger appears and the volatility, trend, time and spread filters allow it."
+          "body": "Only enters when the strategy's signal shows up and the filters allow it: volatility, trend, hours, spread and news."
         },
         {
           "title": "Sizes the position",
-          "body": "The lot comes from the balance and your profile's risk per entry. Every trade has a protective stop at the broker."
+          "body": "The lot comes from your balance and the risk you chose. Every order is born with a stop at the broker."
         },
         {
           "title": "Respects the day",
-          "body": "Target reached: it stops until tomorrow. Loss limit reached: it stops as well."
+          "body": "Goal hit, it stops. Loss limit reached (open trades included), it stops too. Friday night it closes before the weekend."
         },
         {
           "title": "Reports back",
-          "body": "Balance and results go to your dashboard every 5 minutes."
+          "body": "Balance, open orders and every closed trade go to your dashboard, with a phone alert."
         }
       ]
     },
+    "safetyTitle": "{n} protections on every trade",
     "honest": {
-      "title": "What's AI and what's rules",
-      "ai": "AI: builds the plan, picks pairs and targets, tests them on your own history and, with system v7.5 or newer, gives the day's technical opinion.",
-      "rules": "Rules: entries, exits, stops and lot size follow the settings you see in the portal.",
-      "note": "No AI predicts the market. What it does is replace guesses with a plan and data."
+      "title": "What is AI and what is rules",
+      "ai": "AI: the senior trader reads the market and gives the daily bias, the Commentator explains each trade and the Assistant builds the plan for your profile.",
+      "rules": "Rules: entries, exits, stops and lot size follow exactly the settings you see on the portal. Nothing is hidden.",
+      "note": "No AI predicts the market. What it does is replace guesswork with a plan and data."
     },
     "tech": {
       "title": "Technical details",
       "steps": [
         {
           "title": "Settings from the portal",
-          "body": "Every 30 seconds the system pulls the pairs, risk and targets from the portal. Change them on the site and it applies them automatically."
+          "body": "Every 30 seconds the robot pulls the strategies, pairs, risk and goals from the portal. Change it on the site and it applies on its own."
         },
         {
-          "title": "Entry trigger",
-          "body": "RSI, on reversal or breakout, on the chosen timeframe, with market or pending entry."
+          "title": "Entry engines",
+          "body": "RSI, Fimathe, market open, cycles (squeeze and expansion), impulse, Turtle, moving average cross, Bollinger and liquidity sweep - each with its own settings."
         },
         {
           "title": "Filters",
-          "body": "Volatility (ATR), trend strength (ADX), price zones, direction, time, spread and news."
+          "body": "Volatility (ATR), trend strength (ADX), price zones, direction, pair hours, spread and news."
         },
         {
           "title": "Exit",
-          "body": "Target, stop, break-even and trailing stop, per pair."
+          "body": "Target, stop, break-even, trailing stop and time exit, in pips, money or % of balance."
         },
         {
           "title": "Account limits",
-          "body": "Daily target and loss limit, maximum open trades and maximum account drawdown."
+          "body": "Daily goal and loss limit, per-pair circuit breaker, max open trades, one position per pair and max drawdown."
         }
       ]
+    },
+    "roadmap": {
+      "title": "The project keeps moving",
+      "body": "See what has been delivered, what is being built right now and what comes next.",
+      "button": "See the Roadmap"
+    },
+    "cta": {
+      "title": "Want to see it on your account?",
+      "body": "Try it for 1 day or choose a license. Any questions, talk to me first.",
+      "button": "See plans"
     },
     "specs": {
       "heading": "Specifications",
@@ -819,11 +898,6 @@
       "dashboardValue": "On the chart and in the portal",
       "languages": "Languages",
       "languagesValue": "English, Portuguese and Spanish"
-    },
-    "cta": {
-      "title": "Want to see it on your account?",
-      "body": "Try it for 1 day or choose a license. If you have questions, talk to me first.",
-      "button": "See plans"
     }
   },
   "Results": {
@@ -1281,7 +1355,9 @@
       "title": "Menu position",
       "left": "Menu on the left",
       "top": "Menu on top",
-      "right": "Menu on the right"
+      "right": "Menu on the right",
+      "widthCenter": "Centered workspace",
+      "widthFull": "Full-width workspace"
     },
     "viewSite": "View site",
     "admin": "Admin panel",
@@ -3806,5 +3882,35 @@
       "signals": "Signals Room",
       "downloadConnector": "Download the Ai X Connector"
     }
+  },
+  "Roadmap": {
+    "eyebrow": "Roadmap",
+    "title": "The project keeps moving",
+    "intro": "What has been delivered, what is being built right now and what comes next. With an active license, every new release reaches your dashboard.",
+    "status": {
+      "done": "Delivered",
+      "building": "In progress",
+      "next": "Next",
+      "study": "Exploring"
+    },
+    "group": {
+      "done": "✅ Delivered",
+      "building": "🔧 Being built now",
+      "next": "🚀 Next up",
+      "study": "🔭 Exploring"
+    },
+    "groupHint": {
+      "done": "already live for license holders",
+      "building": "being built and tested on demo accounts",
+      "next": "in the queue, by priority",
+      "study": "ideas under evaluation"
+    },
+    "cta": {
+      "title": "Want to be part of what's next?",
+      "body": "Active license holders get every release. And if you have an idea, tell me in the group.",
+      "plans": "See plans",
+      "idea": "Send an idea"
+    },
+    "updated": "Updated on {date}. No promised dates: the order is by priority and each item only ships once it's tested."
   }
 }

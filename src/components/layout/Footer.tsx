@@ -39,6 +39,7 @@ export function Footer() {
   const menu = [
     { href: "/", label: nav("home") },
     { href: "/how-it-works", label: nav("howItWorks") },
+    { href: "/roadmap", label: nav("roadmap") },
     { href: "/signals", label: nav("signals") },
     { href: "/results", label: nav("results") },
     { href: "/products", label: nav("products") },
