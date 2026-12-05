@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { adminManifestResponse } from "./lib/admin-manifest";
 
 const intl = createMiddleware(routing);
 
@@ -16,9 +17,7 @@ export default function proxy(req: NextRequest) {
   if (req.nextUrl.pathname === "/manifest.webmanifest") {
     // no endereço do admin, o manifesto do site (página de login) também é o do app do admin - só esse app se instala lá
     if (!ADMIN_HOST.test(host)) return NextResponse.next();
-    const u = req.nextUrl.clone();
-    u.pathname = "/admin-app.webmanifest";
-    return NextResponse.rewrite(u);
+    return adminManifestResponse(host);
   }
   if (ADMIN_HOST.test(host)) {
     const p = req.nextUrl.pathname;
