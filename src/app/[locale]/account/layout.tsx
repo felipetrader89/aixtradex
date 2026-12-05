@@ -205,7 +205,7 @@ export default async function AccountLayout({ children, params }: { children: Re
       {update && <RobotUpdateBanner update={update} locale={locale} />}
       {sigUpdate && <RobotUpdateBanner update={sigUpdate} locale={locale} signals />}
       {/* 2026-12-05: fim de semana = lembrete de cripto (só cliente pagante) */}
-      {paid && <WeekendBanner strategiesHref={`${base}/strategies#banco`} signalsHref={`${base}/signals#connector`} />}
+      {paid && <WeekendBanner wizardHref={`${base}/weekend`} />}
       {children}
     </PanelShell>
     <InstallApp />

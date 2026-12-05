@@ -18,7 +18,7 @@ function weekendKey(now: Date) {
   return sat.toISOString().slice(0, 10);
 }
 
-export function WeekendBanner({ strategiesHref, signalsHref }: { strategiesHref: string; signalsHref: string }) {
+export function WeekendBanner({ wizardHref }: { wizardHref: string }) {
   const t = useTranslations("Portal.weekend");
   const [key, setKey] = useState<string | null>(null);
 
@@ -44,11 +44,8 @@ export function WeekendBanner({ strategiesHref, signalsHref }: { strategiesHref:
           <p className="font-display text-base font-bold text-brand-ink">{t("title")}</p>
           <p className="mt-1 text-sm leading-relaxed text-brand-ink-dim">{t("body")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <NextLink href={strategiesHref} className="rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-brand-bg hover:brightness-110">
-              🤖 {t("strategy")}
-            </NextLink>
-            <NextLink href={signalsHref} className="rounded-full border border-sky-400/60 px-4 py-2 text-xs font-bold text-sky-200 hover:bg-sky-400/10">
-              📡 {t("signals")}
+            <NextLink href={wizardHref} className="rounded-full bg-amber-400 px-5 py-2 text-xs font-bold text-brand-bg hover:brightness-110">
+              🚀 {t("cta")}
             </NextLink>
           </div>
         </div>

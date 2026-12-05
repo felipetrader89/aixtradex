@@ -157,3 +157,21 @@ export async function adminCloseSignalAction(form: FormData) {
   await logEvent(admin.email, "signals.update", `#${id} → ${status}${price > 0 ? ` @ ${price}` : ""}`);
   back(`Sinal #${id} atualizado.`);
 }
+
+// 2026-12-05 (Alesson): passo a passo do fim de semana - liga os sinais de cripto na conta com 1 toque.
+// only = true: só cripto (os outros mercados ficam desligados); false: soma cripto aos mercados que a conta já tinha.
+export async function enableCryptoSignalsAction(login: string, only: boolean): Promise<{ ok: boolean }> {
+  const user = await getCurrentUser();
+  if (!user || !/^\d{4,12}$/.test(login) || !(await ownsLogin(user.id, login, user.isAdmin))) return { ok: false };
+  const [row] = await db().select().from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
+  if (row) {
+    const markets = only ? ["crypto"] : [...new Set([...(row.markets ?? []), "crypto"])];
+    await db().update(schema.signalSettings).set({ active: true, markets, updatedAt: new Date() }).where(eq(schema.signalSettings.login, login));
+  } else {
+    const base = signalRowValues(await getSignalDefaults());
+    const markets = only ? ["crypto"] : [...new Set([...(base.markets ?? []), "crypto"])];
+    await db().insert(schema.signalSettings).values({ login, userId: user.id, ...base, markets, active: true });
+  }
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}
