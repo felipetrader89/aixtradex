@@ -140,10 +140,13 @@ export async function engineCommand(login: string, body: string): Promise<string
         session: p[4] === "1",
         version: (p[5] || "").slice(0, 10),
         stale: (p[6] || "").slice(0, 300),
+        scope: Number(p[7]) || 0,
       };
+      // 2026-12-05 (motor 1.6): o motor que só cuida de cripto (Exness, 24 h todo dia) tem o sinal de vida dele - a FP não recebe
+      // preço de cripto no fim de semana (o BTC ficou parado em 48 mil enquanto o mercado estava em 43 mil)
       await db()
         .insert(schema.settings)
-        .values({ key: "signal_engine_hb", value })
+        .values({ key: value.scope === 1 ? "signal_engine_hb_crypto" : "signal_engine_hb", value })
         .onConflictDoUpdate({ target: schema.settings.key, set: { value, updatedAt: new Date() } });
       out.push("OK|hb");
     } else if (p[0] === "UPD" && p.length >= 4) {
@@ -361,9 +364,9 @@ export async function connectorFeed(login: string, version?: string | null): Pro
   return lines;
 }
 
-export type EngineHeartbeat = { login: string; at: string; read: number; noData: number; missing: string; session: boolean; version: string; stale?: string };
-export async function engineHeartbeat(): Promise<EngineHeartbeat | null> {
-  const [row] = await db().select().from(schema.settings).where(eq(schema.settings.key, "signal_engine_hb"));
+export type EngineHeartbeat = { login: string; at: string; read: number; noData: number; missing: string; session: boolean; version: string; stale?: string; scope?: number };
+export async function engineHeartbeat(crypto = false): Promise<EngineHeartbeat | null> {
+  const [row] = await db().select().from(schema.settings).where(eq(schema.settings.key, crypto ? "signal_engine_hb_crypto" : "signal_engine_hb"));
   return (row?.value as EngineHeartbeat) ?? null;
 }
 

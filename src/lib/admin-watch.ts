@@ -29,12 +29,18 @@ export async function adminWatch() {
     const done = new Set(recent.map((r) => `${r.kind}|${r.detail}`));
 
     // motor de sinais
-    const [hbRow] = await db().select({ value: schema.settings.value }).from(schema.settings).where(sql`${schema.settings.key} = 'signal_engine_hb'`);
-    const hb = (hbRow?.value ?? null) as { at?: string; version?: string; login?: string } | null;
-    const at = hb?.at ? Date.parse(hb.at) : NaN;
-    if (Number.isFinite(at) && now - at > 15 * 60_000 && now - at < 3 * 86_400_000) {
-      const detail = `sem sinal de vida desde ${new Date(at).toISOString().slice(11, 16)} UTC (${new Date(at).toISOString().slice(0, 10)}) · motor ${hb?.version ?? "?"} · conta ${hb?.login ?? "?"}`;
-      if (!done.has(`engine|${detail}`)) await recordActivity("engine", null, detail);
+    // (2026-12-05: dois motores - o principal na FP e o de cripto na Exness, cada um com o seu sinal de vida)
+    const hbRows = await db().select({ key: schema.settings.key, value: schema.settings.value }).from(schema.settings).where(sql`${schema.settings.key} in ('signal_engine_hb', 'signal_engine_hb_crypto')`);
+    for (const hbRow of hbRows) {
+      const hb = (hbRow.value ?? null) as { at?: string; version?: string; login?: string } | null;
+      const at = hb?.at ? Date.parse(hb.at) : NaN;
+      const crypto = hbRow.key === "signal_engine_hb_crypto";
+      // o principal só precisa estar vivo com o mercado aberto (a FP não manda nada no fim de semana); o de cripto, sempre
+      if (!crypto && !marketOpen(now)) continue;
+      if (Number.isFinite(at) && now - at > 15 * 60_000 && now - at < 3 * 86_400_000) {
+        const detail = `${crypto ? "motor de cripto " : ""}sem sinal de vida desde ${new Date(at).toISOString().slice(11, 16)} UTC (${new Date(at).toISOString().slice(0, 10)}) · motor ${hb?.version ?? "?"} · conta ${hb?.login ?? "?"}`;
+        if (!done.has(`engine|${detail}`)) await recordActivity("engine", null, detail);
+      }
     }
 
     // robôs de clientes (contas reais, licença ativa)

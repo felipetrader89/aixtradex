@@ -1,4 +1,5 @@
 import "server-only";
+import { symbolTrading } from "@/lib/market-hours";
 import { and, desc, eq, gte, inArray, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSetting } from "@/lib/config";
@@ -101,7 +102,7 @@ export async function refreshNotices(userId: string, force = false) {
           .select({ id: schema.marketBias.id, symbol: schema.marketBias.symbol, bias: schema.marketBias.bias, conf: schema.marketBias.confidence, at: schema.marketBias.createdAt })
           .from(schema.marketBias)
           .where(and(inArray(schema.marketBias.symbol, [...symbols]), gte(schema.marketBias.createdAt, new Date(now - 6 * 3600_000))));
-        for (const a of an) add(`analysis:${a.id}`, "analysis", { symbol: a.symbol, bias: a.bias, conf: a.conf, at: a.at.getTime() }, `/account/tools#${a.symbol}`);
+        for (const a of an) if (symbolTrading(a.symbol)) add(`analysis:${a.id}`, "analysis", { symbol: a.symbol, bias: a.bias, conf: a.conf, at: a.at.getTime() }, `/account/tools#${a.symbol}`);
       }
 
       // ---- notícia forte chegando (30 min antes) nas moedas da conta (+ dólar sempre)

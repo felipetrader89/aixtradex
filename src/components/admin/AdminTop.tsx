@@ -61,10 +61,11 @@ export async function AdminTop({
               name={SCOPE_COOKIE}
               value={current}
               size="md"
+              nowrap
               options={[
-                { v: "real", label: "Contas reais" },
-                { v: "demo", label: "Contas demo" },
-                { v: "all", label: "Mostrar tudo" },
+                { v: "real", label: "Conta real" },
+                { v: "demo", label: "Conta demo" },
+                { v: "all", label: "Todas" },
               ]}
             />
           )}

@@ -20,7 +20,7 @@ export default async function AdminSignals({ searchParams }: Props) {
   const { msg } = await searchParams;
   const per = periodStarts();
   const nowMs = new Date().getTime();
-  const [list, day, week, month, settings, connector, hb] = await Promise.all([
+  const [list, day, week, month, settings, connector, hb, hbC] = await Promise.all([
     listSignals(60),
     signalReport(per.day),
     signalReport(per.week),
@@ -32,6 +32,7 @@ export default async function AdminSignals({ searchParams }: Props) {
       .orderBy(desc(schema.signalSettings.updatedAt)),
     db().select({ version: schema.productVersions.version }).from(schema.productVersions).where(eq(schema.productVersions.product, "pulse-connector")),
     engineHeartbeat(),
+    engineHeartbeat(true),
   ]);
   // 2026-12-03: cada conta com o Connector - abertas agora (ordens que ele mandou nos últimos 3 min) e resultado real de hoje/7 dias.
   // Data vai como texto ISO: o driver do sql`` cru não aceita objeto Date (quebrava a página inteira).
@@ -91,6 +92,26 @@ export default async function AdminSignals({ searchParams }: Props) {
           <p className="mt-1 text-xs text-brand-ink-dim">O motor ainda não mandou o primeiro sinal de vida (precisa da versão 1.1 no MT4 da demo FP).</p>
         )}
       </div>
+      {/* 2026-12-05: motor 1.6 só de cripto na Exness (a FP não recebe preço de cripto no fim de semana) */}
+      {(() => {
+        const ageC = hbC ? Math.round((nowMs - new Date(hbC.at).getTime()) / 60000) : null;
+        const okC = ageC !== null && ageC <= 20;
+        return (
+          <div className={`rounded-xl border p-3 text-sm ${okC ? "border-brand-accent/40 bg-brand-accent/5" : "border-red-500/40 bg-red-500/5"}`}>
+            <p className="font-semibold text-brand-ink">
+              {okC ? "🟢 Motor de cripto analisando (24 h, todo dia)" : "🔴 Motor de cripto sem dar notícia"}
+              {hbC && <span className="font-normal text-brand-ink-dim"> · última varredura há {ageC} min ({fmtDateTime(new Date(hbC.at))}) · conta {hbC.login} · v{hbC.version}</span>}
+            </p>
+            {hbC ? (
+              <p className="mt-1 text-xs text-brand-ink-dim">
+                {hbC.read} criptos lidas{hbC.missing ? ` · a corretora não tem: ${hbC.missing}` : ""}{hbC.stale ? ` · ⚠️ preço parado: ${hbC.stale}` : ""}
+              </p>
+            ) : (
+              <p className="mt-1 text-xs text-brand-ink-dim">Ainda não mandou o primeiro sinal de vida (motor 1.6 com &quot;Markets_Scope = 1&quot; na demo Exness).</p>
+            )}
+          </div>
+        );
+      })()}
       <div className="grid gap-3 sm:grid-cols-3">
         {rep("Hoje (UTC)", day)}
         {rep("Semana", week)}
@@ -261,7 +282,7 @@ export default async function AdminSignals({ searchParams }: Props) {
               })}
               {!shown.length && (
                 <tr>
-                  <td colSpan={7} className="py-2 text-brand-ink-dim">{settings.length ? "Nenhuma conta neste filtro (troque em Contas reais / demo / tudo, no topo)." : "Ninguém ainda."}</td>
+                  <td colSpan={7} className="py-2 text-brand-ink-dim">{settings.length ? "Nenhuma conta neste filtro (troque em Conta real / Conta demo / Todas, no topo)." : "Ninguém ainda."}</td>
                 </tr>
               )}
             </tbody>

@@ -14,9 +14,9 @@ export function adminManifestResponse(host: string) {
     theme_color: "#010e20",
     categories: ["business", "finance"],
     icons: [
-      { src: "/app/admin-192.png?v=2", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/app/admin-512.png?v=2", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/app/admin-maskable-512.png?v=2", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/app/admin-192.png?v=3", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/app/admin-512.png?v=3", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/app/admin-maskable-512.png?v=3", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
   return new Response(JSON.stringify(manifest), { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "no-store" } });

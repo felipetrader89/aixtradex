@@ -58,7 +58,7 @@ self.addEventListener("push", (event) => {
         }
       };
       if (list.some((c) => c.visibilityState === "visible" && c.focused && sameArea(c))) return;
-      const icon = admin ? "/app/admin-192.png?v=2" : "/app/icon-192.png";
+      const icon = admin ? "/app/admin-192.png?v=3" : "/app/icon-192.png";
       return self.registration.showNotification(d.title || (admin ? "Ai X Admin" : "Ai X TradeX"), {
         body: d.body || "",
         icon,

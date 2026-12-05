@@ -6,6 +6,7 @@ import { db, schema } from "@/lib/db";
 import { BIAS_EVERY_DEFAULT, getAiKey, getAiSettings } from "@/lib/config";
 import { SYMBOL_KEY } from "@/lib/robot-options";
 import { calendarFor, hotNews } from "@/lib/market-news";
+import { symbolTrading } from "@/lib/market-hours";
 
 // v7.5 MESA DE ANÁLISE - o trader sênior.
 // Os robôs v7.5 mandam, a cada vela nova do H4, um resumo do mercado de cada par que operam (velas D1/H4/H1 fechadas + médias 50/200,
@@ -166,6 +167,7 @@ export async function handleSnapshot(login: string, body: string) {
   for (const b of blocks) {
     if (RUNNING.has(b.symbol)) continue;
     if (!active.has(b.symbol)) continue; // 2026-11-30: só ativos que alguma conta opera (economia de créditos da IA)
+    if (!symbolTrading(b.symbol)) continue; // 2026-12-05: fim de semana = só cripto (o resto está parado; ler gasta crédito e gera aviso de "ficar de fora")
     const last = lastOf.get(b.symbol);
     const age = last ? Date.now() - last.createdAt.getTime() : Infinity;
     let trigger: BiasTrigger | null = null;
