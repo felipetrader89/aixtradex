@@ -48,8 +48,13 @@ export const adminLabel = "mb-1.5 block text-xs font-semibold uppercase tracking
 
 export function Panel({ title, children, className = "" }: { title?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`panel-card min-w-0 rounded-2xl border border-brand-hairline bg-brand-surface/90 p-5 backdrop-blur-sm ${className}`}>
-      {title && <h2 className="mb-4 text-xs font-semibold uppercase tracking-wide text-brand-accent">{title}</h2>}
+    <section className={`panel-card min-w-0 rounded-2xl border border-brand-hairline bg-gradient-to-b from-brand-surface-2/80 to-brand-surface/90 p-5 backdrop-blur-sm ${className}`}>
+      {title && (
+        <h2 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-accent">
+          <span className="h-3.5 w-1 rounded-full bg-brand-accent shadow-[0_0_10px_rgba(51,214,160,0.7)]" aria-hidden />
+          {title}
+        </h2>
+      )}
       {children}
     </section>
   );

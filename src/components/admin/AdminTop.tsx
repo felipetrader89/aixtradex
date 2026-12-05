@@ -40,18 +40,21 @@ export async function AdminTop({
   const current = parseScope(jar.get(SCOPE_COOKIE)?.value);
   return (
     <div className="mb-6 flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">{eyebrow}</p>
-          <h1 className="mt-1 flex items-center gap-2.5 font-display text-2xl font-extrabold text-chrome sm:text-3xl">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-accent/15 text-brand-accent" aria-hidden>
-              <PanelIconSvg name={icon} className="h-6 w-6" />
-            </span>
-            <span className="min-w-0 break-words">{title}</span>
-          </h1>
-          {description && <p className="mt-2 max-w-3xl text-sm text-brand-ink-dim">{description}</p>}
+      {/* 2026-12-05 (Alesson: "admin mais impactante"): faixa com brilho e grade, ícone grande com aura */}
+      <div className="hero-glow relative flex flex-wrap items-end justify-between gap-4 overflow-hidden rounded-3xl border border-brand-hairline bg-gradient-to-br from-brand-surface-2 via-brand-surface to-brand-bg p-5 sm:p-6">
+        <div className="hero-glow-layer pointer-events-none absolute inset-0" />
+        <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 opacity-60" />
+        <div className="relative flex min-w-0 items-start gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-accent/30 to-brand-accent/5 text-brand-accent shadow-[0_0_30px_-6px_rgba(51,214,160,0.55)] ring-1 ring-brand-accent/40" aria-hidden>
+            <PanelIconSvg name={icon} className="h-7 w-7" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-accent">{eyebrow}</p>
+            <h1 className="mt-1 break-words font-display text-2xl font-extrabold text-chrome sm:text-[2rem]">{title}</h1>
+            {description && <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-brand-ink-dim">{description}</p>}
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex flex-wrap items-center gap-2">
           {children}
           {scope && (
             <CookieChoice
