@@ -2829,7 +2829,13 @@
       "rankEmpty": "No closed signals yet.",
       "rankLine": "{n} signals · {pct}% win rate",
       "showMore": "Show {n} more signals",
-      "showLess": "Show less"
+      "showLess": "Show less",
+      "methodsLabel": "Methods you want to follow",
+      "methodsHint": "Pick one or more. 'All' = the Connector takes any method.",
+      "allMethods": "All",
+      "symbolsLabel": "Assets you want to follow",
+      "symbolsHint": "Pick the assets or leave it on automatic (all from the markets turned on).",
+      "allSymbols": "Automatic"
     },
     "dash": {
       "balance": "Balance",

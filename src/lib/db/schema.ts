@@ -557,6 +557,9 @@ export const signalSettings = pgTable("signal_settings", {
   avoidRollover: boolean("avoid_rollover").notNull().default(true), // sem entrada nova entre 21h e 23h UTC (spread da virada)
   maxHoldHours: integer("max_hold_hours").notNull().default(12), // fecha o que ficou aberto mais que isso
   partialPct: integer("partial_pct").notNull().default(50), // modos "parcial": % do lote no TP1, o resto segue a escada
+  // 2026-12-05: o cliente escolhe quais métodos e quais ativos seguir (vazio = todos). O portal marca o resto como "não abrir".
+  methods: text("methods").array().notNull().default(sql`'{}'::text[]`),
+  symbols: text("symbols").array().notNull().default(sql`'{}'::text[]`),
   riskPct: numeric("risk_pct", { precision: 5, scale: 2 }).notNull().default("1"), // % do saldo arriscado por sinal (0 = lote fixo)
   fixedLot: numeric("fixed_lot", { precision: 8, scale: 2 }).notNull().default("0"),
   markets: text("markets").array().notNull().default(sql`ARRAY['forex','metals','indices','crypto','stocks','energy']::text[]`),

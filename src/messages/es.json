@@ -2829,7 +2829,13 @@
       "rankEmpty": "Aún sin señales cerradas.",
       "rankLine": "{n} señales · {pct}% de acierto",
       "showMore": "Mostrar {n} señales más",
-      "showLess": "Mostrar menos"
+      "showLess": "Mostrar menos",
+      "methodsLabel": "Métodos que quieres seguir",
+      "methodsHint": "Elige uno o más. 'Todos' = el Connector entra en cualquier método.",
+      "allMethods": "Todos",
+      "symbolsLabel": "Activos que quieres seguir",
+      "symbolsHint": "Elige los activos o déjalo en automático (todos los de los mercados activados).",
+      "allSymbols": "Automático"
     },
     "dash": {
       "balance": "Saldo",

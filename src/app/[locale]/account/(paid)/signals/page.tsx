@@ -313,6 +313,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
             accounts={logins}
             initialLogin={login}
             defaults={signalDefaults}
+            symbolOptions={[...new Map(list.map((s) => [s.symbol, { symbol: s.symbol, market: s.market }])).values()].sort((a, b) => a.market.localeCompare(b.market) || a.symbol.localeCompare(b.symbol))}
             saved={settings.map((x) => ({
               login: x.login,
               active: x.active,
@@ -340,6 +341,8 @@ export default async function SignalsPage({ params, searchParams }: Props) {
               avoidRollover: x.avoidRollover,
               maxHoldHours: x.maxHoldHours,
               partialPct: x.partialPct,
+              methods: x.methods,
+              symbols: x.symbols,
               online: Boolean(x.lastSeenAt && x.lastSeenAt.getTime() > nowMs - 120_000),
             }))}
           />

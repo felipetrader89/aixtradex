@@ -5,7 +5,7 @@ import { isTestMarket } from "@/lib/signal-options";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { saveSignalSettingsAction } from "@/app/actions/signals";
-import { TileBody, tileClass } from "@/components/ui/Tiles";
+import { ICON_MARKET, TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
 
 // Gerenciamento do Ai X Connector por conta MT4: quais alvos pegar, stop na entrada depois do TP1, risco, mercados e limites.
 type S = {
@@ -35,8 +35,13 @@ type S = {
   avoidRollover: boolean;
   maxHoldHours: number;
   partialPct: number;
+  methods?: string[];
+  symbols?: string[];
   online?: boolean;
 };
+// 2026-12-05: métodos do motor que o cliente pode escolher seguir (vazio = todos)
+const METHODS = ["fimathe", "impulse", "turtle", "open", "sweep"] as const;
+const METHOD_ICON: Record<string, string> = { fimathe: "📐", impulse: "⚡", turtle: "🐢", open: "🔔", sweep: "🧹" };
 const MODES = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345", "partial3", "partial5"] as const;
 // proteções extras (0 = desligado) - mesmas listas que o servidor aceita
 const PCT = [0, 1, 2, 3, 5, 8, 10];
@@ -83,10 +88,13 @@ export function SignalSettingsForm({
   initialLogin,
   saved,
   defaults,
+  symbolOptions = [],
 }: {
   accounts: string[];
   initialLogin: string;
   saved: S[];
+  /** 2026-12-05: ativos que a sala já deu (últimos 30 dias), com o mercado de cada um */
+  symbolOptions?: { symbol: string; market: string }[];
   /** 2026-12-03: padrões do admin (Configurações → Ai X Signals); conta sem configuração abre com eles */
   defaults?: Omit<S, "login" | "online">;
 }) {
@@ -355,26 +363,61 @@ export function SignalSettingsForm({
         </>
       )}
       {tab === "markets" && (
-      <div>
-        <p className="text-xs font-semibold text-brand-ink">{t("marketsLabel")}</p>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          {MARKETS.map((mk) => {
-            const on = v.markets.includes(mk);
-            return (
-              <button
-                key={mk}
-                type="button"
-                aria-pressed={on}
-                onClick={() => set({ markets: on ? v.markets.filter((x) => x !== mk) : [...v.markets, mk] })}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${on ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim"}`}
-              >
-                {t(`mk_${mk}`)}
-                {isTestMarket(mk) && <span className="ml-1 text-[10px] font-bold uppercase text-amber-200">· {t("testBadge")}</span>}
-              </button>
-            );
-          })}
+      <div className="flex flex-col gap-4">
+        <div>
+          <p className="text-xs font-semibold text-brand-ink">{t("marketsLabel")}</p>
+          <div className={`mt-1.5 ${tileGrid(6, 3)}`}>
+            {MARKETS.map((mk) => {
+              const on = v.markets.includes(mk);
+              return (
+                <button key={mk} type="button" aria-pressed={on} onClick={() => set({ markets: on ? v.markets.filter((x) => x !== mk) : [...v.markets, mk] })} className={tileClass(on, "accent", true)}>
+                  <TileBody icon={ICON_MARKET[mk]} label={t(`mk_${mk}`)} sub={isTestMarket(mk) ? t("testBadge") : undefined} />
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[11px] text-amber-200/90">{t("testMarketsNote")}</p>
         </div>
-        <p className="mt-2 text-[11px] text-amber-200/90">{t("testMarketsNote")}</p>
+
+        {/* 2026-12-05: quais métodos seguir (vazio = todos) */}
+        <div>
+          <p className="text-xs font-semibold text-brand-ink">{t("methodsLabel")}</p>
+          <p className="text-[11px] text-brand-ink-dim">{t("methodsHint")}</p>
+          <div className={`mt-1.5 ${tileGrid(6, 3)}`}>
+            <button type="button" aria-pressed={!v.methods?.length} onClick={() => set({ methods: [] })} className={tileClass(!v.methods?.length, "sky", true)}>
+              <TileBody icon="🌐" label={t("allMethods")} />
+            </button>
+            {METHODS.map((m) => {
+              const on = Boolean(v.methods?.includes(m));
+              return (
+                <button key={m} type="button" aria-pressed={on} onClick={() => set({ methods: on ? (v.methods ?? []).filter((x) => x !== m) : [...(v.methods ?? []), m] })} className={tileClass(on, "sky", true)}>
+                  <TileBody icon={METHOD_ICON[m]} label={t(`me_${m}`)} sub={m === "sweep" ? t("testBadge") : undefined} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 2026-12-05: quais ativos seguir (vazio = todos / automático) */}
+        <div>
+          <p className="text-xs font-semibold text-brand-ink">{t("symbolsLabel")}</p>
+          <p className="text-[11px] text-brand-ink-dim">{t("symbolsHint")}</p>
+          <div className={`mt-1.5 ${tileGrid(6, 3)}`}>
+            <button type="button" aria-pressed={!v.symbols?.length} onClick={() => set({ symbols: [] })} className={tileClass(!v.symbols?.length, "sky", true)}>
+              <TileBody icon="🤖" label={t("allSymbols")} />
+            </button>
+            {symbolOptions
+              .filter((o) => v.markets.includes(o.market))
+              .map((o) => {
+                const on = Boolean(v.symbols?.includes(o.symbol));
+                return (
+                  <button key={o.symbol} type="button" aria-pressed={on} onClick={() => set({ symbols: on ? (v.symbols ?? []).filter((x) => x !== o.symbol) : [...(v.symbols ?? []), o.symbol] })} className={tileClass(on, "sky", true)}>
+                    <TileBody icon={ICON_MARKET[o.market] ?? "•"} label={o.symbol} />
+                  </button>
+                );
+              })}
+          </div>
+        </div>
       </div>
       )}
 

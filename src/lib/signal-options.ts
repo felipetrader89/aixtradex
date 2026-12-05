@@ -6,6 +6,8 @@ export const SIGNAL_MODE_LIST = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "
 // "be2" (2026-12-04, padrão escolhido pelo Alesson): zero a zero só no TP2 e depois um alvo atrás. Precisa do Connector 3.6.
 export const SIGNAL_TRAIL_MODES = ["be2", "full", "half"] as const;
 export const SIGNAL_MARKETS = ["forex", "metals", "indices", "crypto", "stocks", "energy"] as const;
+// 2026-12-05: métodos do motor de sinais - o cliente escolhe quais seguir (vazio = todos)
+export const SIGNAL_METHODS = ["fimathe", "impulse", "turtle", "open", "sweep"] as const;
 // 2026-12-04 (Alesson): mercados EM TESTE - o sinal aparece na sala (placar aberto), mas o Connector NÃO executa. Moedas: no teste
 // dos sinais reais (02-04/12) e na pesquisa de 2 anos nenhuma forma de saída deu lucro nos pares convencionais. Sai daqui quando o
 // motor provar resultado nelas.
@@ -58,6 +60,9 @@ export type SignalValues = {
   avoidRollover: boolean;
   maxHoldHours: number;
   partialPct: number;
+  /** 2026-12-05: só esses métodos (vazio = todos) e só esses ativos (vazio = todos / automático) */
+  methods?: string[];
+  symbols?: string[];
 };
 
 // Padrão de fábrica (o mesmo que valia antes de existir esta tela)
@@ -121,6 +126,8 @@ export function cleanSignalValues(v: Partial<SignalValues> | null | undefined): 
     avoidRollover: Boolean(v.avoidRollover),
     maxHoldHours: Number(v.maxHoldHours),
     partialPct: Number(v.partialPct),
+    methods: (Array.isArray(v.methods) ? v.methods : []).filter((m) => (SIGNAL_METHODS as readonly string[]).includes(m)),
+    symbols: [...new Set((Array.isArray(v.symbols) ? v.symbols : []).map((x) => String(x).toUpperCase()).filter((x) => /^[A-Z0-9._#-]{2,20}$/.test(x)))].slice(0, 60),
   };
   if (!(SIGNAL_MODE_LIST as readonly string[]).includes(out.mode)) return null;
   if (!(SIGNAL_TRAIL_MODES as readonly string[]).includes(out.trailMode)) return null;
@@ -164,5 +171,7 @@ export function signalRowValues(v: SignalValues) {
     avoidRollover: v.avoidRollover,
     maxHoldHours: v.maxHoldHours,
     partialPct: v.partialPct,
+    methods: v.methods ?? [],
+    symbols: v.symbols ?? [],
   };
 }

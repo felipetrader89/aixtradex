@@ -49,6 +49,8 @@ export type SignalSettingsInput = {
   avoidRollover: boolean;
   maxHoldHours: number;
   partialPct: number;
+  methods?: string[];
+  symbols?: string[];
 };
 // listas aceitas e validação: src/lib/signal-options.ts (as mesmas do formulário do cliente e dos padrões do admin)
 

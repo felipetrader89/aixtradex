@@ -356,6 +356,8 @@ export async function connectorFeed(login: string, version?: string | null): Pro
       const nowNear = near || (await newsHit(s.symbol, now, st.newsBefore, st.newsAfter, st.newsMedium));
       blocked = nowNear ? 1 : 0;
     }
+    // 2026-12-05: métodos e ativos escolhidos pelo cliente (vazio = todos) - o resto vai como "não abrir" (vale em todo Connector 3.x)
+    if (st && s.status === "open" && ((st.methods?.length && !st.methods.includes(s.method ?? "")) || (st.symbols?.length && !st.symbols.includes(s.symbol)))) blocked = 1;
     // mercado em teste (moedas): vai como "test" - todo Connector (2.0+) pula mercado que a conta não tem ligado, então não abre
     // ordem nova; as já abertas seguem cuidadas (a escada não depende do mercado)
     const mk = isTestSignal(s) ? "test" : s.market;
