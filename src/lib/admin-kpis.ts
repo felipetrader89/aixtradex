@@ -29,11 +29,11 @@ const scopeWhere = (scope: Scope): SQL => (scope === "real" ? sql`where not demo
 // Operações do robô + do Connector, com a marca demo/real pelo servidor da conta
 const tradesCte = (days: number) => sql`
   with t as (
-    select t.close_at, t.net::float8 net, (coalesce(s.server, '') ~* '(demo|trial|contest)') demo, t.login, t.symbol
+    select t.close_at, t.net::float8 net, (coalesce(s.server, '') ~* '(demo|trial|contest)') demo, t.login, t.symbol, 'robot' src
     from robot_trades t left join account_stats s on s.product = t.product and s.login = t.login
     where t.product = ${P} and t.close_at > now() - make_interval(days => ${days})
     union all
-    select c.close_at, c.profit::float8, (coalesce(s.server, '') ~* '(demo|trial|contest)'), c.login, c.symbol
+    select c.close_at, c.profit::float8, (coalesce(s.server, '') ~* '(demo|trial|contest)'), c.login, c.symbol, 'conn'
     from connector_trades c left join account_stats s on s.product = ${P} and s.login = c.login
     where c.close_at > now() - make_interval(days => ${days})
   )`;
@@ -73,7 +73,18 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
   const resDays = resHourly ? 4 : resPeriod === "7d" ? 8 : 31;
   const resSpan = resHourly ? `${Number(resPeriod.slice(0, 2))} hours` : `${resPeriod === "7d" ? 7 : 30} days`;
 
-  const [[sales], [orders], [lic], [cli], [vis], [ops], [sig], revRows, resRows, pairs] = await Promise.all([
+  // 2026-12-05: robô e Connector (sinais executados nas contas) separados - antes só a soma dos dois
+  const opsOf = (src: "robot" | "conn" | null) =>
+    q<Record<string, number>>(sql`${tradesCte(32)}
+      select
+        count(*) filter (where close_at >= ${uDay} - interval '1 day' and close_at < ${uDay})::int y_n, coalesce(sum(net) filter (where close_at >= ${uDay} - interval '1 day' and close_at < ${uDay}), 0)::float8 y_v,
+        count(*) filter (where close_at >= ${uDay} - interval '1 day' and close_at < ${uDay} and net > 0)::int y_w,
+        count(*) filter (where close_at >= ${uDay})::int d_n, coalesce(sum(net) filter (where close_at >= ${uDay}), 0)::float8 d_v, count(*) filter (where close_at >= ${uDay} and net > 0)::int d_w,
+        count(*) filter (where close_at >= ${uWeek})::int w_n, coalesce(sum(net) filter (where close_at >= ${uWeek}), 0)::float8 w_v, count(*) filter (where close_at >= ${uWeek} and net > 0)::int w_w,
+        count(*) filter (where close_at >= ${uMonth})::int m_n, coalesce(sum(net) filter (where close_at >= ${uMonth}), 0)::float8 m_v, count(*) filter (where close_at >= ${uMonth} and net > 0)::int m_w,
+        count(distinct login) filter (where close_at >= ${uDay})::int d_acc
+      from t ${scopeWhere(scope)} ${src ? (scope === "all" ? sql`where src = ${src}` : sql`and src = ${src}`) : sql``}`).then((r) => r[0]);
+  const [[sales], [orders], [lic], [cli], [vis], ops, opsRobot, opsConn, [sig], revRows, resRows, pairs] = await Promise.all([
     q<Record<string, string | number>>(sql`
       select
         coalesce(sum(amount_usd) filter (where paid_at >= ${brDay} - interval '1 day' and paid_at < ${brDay}), 0)::float8 y_v, count(*) filter (where paid_at >= ${brDay} - interval '1 day' and paid_at < ${brDay})::int y_n,
@@ -99,7 +110,7 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
         select u.id, u.last_seen_at, u.created_at,
                exists (select 1 from licenses l where l.user_id = u.id and l.status = 'active' and (l.expires_at is null or l.expires_at > now())) active,
                exists (select 1 from licenses l where l.user_id = u.id and l.status = 'suspended') banned
-        from users u where u.email not like '%@sem-email.invalid'
+        from users u
       )
       select count(*)::int total, count(*) filter (where active)::int active, count(*) filter (where not active and not banned)::int pending,
              count(*) filter (where banned and not active)::int banned, count(*) filter (where last_seen_at > now() - interval '5 minutes')::int online,
@@ -117,22 +128,16 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
              (select count(distinct v.user_id)::int from site_visitors v join users u on u.id = v.user_id
                where v.last_seen > now() - interval '2 minutes' and u.last_seen_at > now() - interval '5 minutes') both_on
       from site_pageviews`),
-    q<Record<string, number>>(sql`${tradesCte(32)}
-      select
-        count(*) filter (where close_at >= ${uDay} - interval '1 day' and close_at < ${uDay})::int y_n, coalesce(sum(net) filter (where close_at >= ${uDay} - interval '1 day' and close_at < ${uDay}), 0)::float8 y_v,
-        count(*) filter (where close_at >= ${uDay} - interval '1 day' and close_at < ${uDay} and net > 0)::int y_w,
-        count(*) filter (where close_at >= ${uDay})::int d_n, coalesce(sum(net) filter (where close_at >= ${uDay}), 0)::float8 d_v, count(*) filter (where close_at >= ${uDay} and net > 0)::int d_w,
-        count(*) filter (where close_at >= ${uWeek})::int w_n, coalesce(sum(net) filter (where close_at >= ${uWeek}), 0)::float8 w_v, count(*) filter (where close_at >= ${uWeek} and net > 0)::int w_w,
-        count(*) filter (where close_at >= ${uMonth})::int m_n, coalesce(sum(net) filter (where close_at >= ${uMonth}), 0)::float8 m_v, count(*) filter (where close_at >= ${uMonth} and net > 0)::int m_w,
-        count(distinct login) filter (where close_at >= ${uDay})::int d_acc
-      from t ${scopeWhere(scope)}`),
+    opsOf(null),
+    opsOf("robot"),
+    opsOf("conn"),
     q<Record<string, number>>(sql`
       select
         coalesce(sum(result_pips) filter (where closed_at >= ${uDay} - interval '1 day' and closed_at < ${uDay}), 0)::float8 y_v, count(*) filter (where closed_at >= ${uDay} - interval '1 day' and closed_at < ${uDay})::int y_n, count(*) filter (where closed_at >= ${uDay} - interval '1 day' and closed_at < ${uDay} and result_pips > 0)::int y_w,
         coalesce(sum(result_pips) filter (where closed_at >= ${uDay}), 0)::float8 d_v, count(*) filter (where closed_at >= ${uDay})::int d_n, count(*) filter (where closed_at >= ${uDay} and result_pips > 0)::int d_w,
         coalesce(sum(result_pips) filter (where closed_at >= ${uWeek}), 0)::float8 w_v, count(*) filter (where closed_at >= ${uWeek})::int w_n, count(*) filter (where closed_at >= ${uWeek} and result_pips > 0)::int w_w,
         coalesce(sum(result_pips) filter (where closed_at >= ${uMonth}), 0)::float8 m_v, count(*) filter (where closed_at >= ${uMonth})::int m_n, count(*) filter (where closed_at >= ${uMonth} and result_pips > 0)::int m_w,
-        (select count(*)::int from signals where status in ('open', 'tp1', 'tp2', 'tp3', 'tp4')) running
+        (select count(*)::int from signals where closed_at is null and status <> 'cancelled') running
       from signals where result_pips is not null and status <> 'cancelled' and closed_at > now() - interval '40 days'`),
     q<{ k: string; v: number; n: number }>(sql`
       select ${revHourly ? sql`to_char(date_trunc('hour', paid_at at time zone ${TZ}), 'YYYY-MM-DD"T"HH24')` : sql`to_char(paid_at at time zone ${TZ}, 'YYYY-MM-DD')`} k,
@@ -158,6 +163,8 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
     clients: { total: n(cli?.total), active: n(cli?.active), pending: n(cli?.pending), banned: n(cli?.banned), online: n(cli?.online), week: n(cli?.week), imported: n(cli?.imported) },
     visits: { total: n(vis?.total), y: n(vis?.y), d: n(vis?.d), w: n(vis?.w), m: n(vis?.m), online: n(vis?.online), both: n(vis?.both_on) },
     ops: { y: r4(ops, "y"), d: r4(ops, "d"), w: r4(ops, "w"), m: r4(ops, "m"), accountsToday: n(ops?.d_acc) },
+    robot: { y: r4(opsRobot, "y"), d: r4(opsRobot, "d"), w: r4(opsRobot, "w"), m: r4(opsRobot, "m"), accountsToday: n(opsRobot?.d_acc) },
+    conn: { y: r4(opsConn, "y"), d: r4(opsConn, "d"), w: r4(opsConn, "w"), m: r4(opsConn, "m"), accountsToday: n(opsConn?.d_acc) },
     signals: { y: r4(sig, "y"), d: r4(sig, "d"), w: r4(sig, "w"), m: r4(sig, "m"), running: n(sig?.running) },
     revenue: series(revPeriod, revRows.map((r) => ({ k: r.k, v: n(r.v), n: n(r.n) })), "br"),
     results: series(resPeriod, resRows.map((r) => ({ k: r.k, v: n(r.v), n: n(r.n), w: n(r.w) })), "utc"),

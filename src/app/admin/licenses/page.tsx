@@ -13,18 +13,20 @@ import {
 import { PLACEHOLDER_EMAIL_DOMAIN, isPlaceholderEmail } from "@/lib/auth";
 import { Badge, Flash, Panel, adminBtn, adminBtnDanger, adminBtnGhost, adminInput, fmtDate, fmtDateTime } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
+import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
+import { LiveSearch } from "@/components/ui/LiveSearch";
 
 type Props = { searchParams: Promise<{ q?: string; filter?: string; msg?: string }> };
 
 const FILTERS = [
-  { value: "all", label: "Todas" },
-  { value: "expiring", label: "Vencem em 7 dias" },
-  { value: "expired", label: "Vencidas" },
-  { value: "suspended", label: "Bloqueadas" },
-  { value: "noemail", label: "Sem email" },
-  { value: "lifetime", label: "Vitalícias" },
-  { value: "monthly", label: "Mensais" },
-  { value: "trial", label: "Passes" },
+  { value: "all", label: "Todas", icon: "🌐" },
+  { value: "expiring", label: "Vencem em 7 dias", icon: "⏰" },
+  { value: "expired", label: "Vencidas", icon: "⌛" },
+  { value: "suspended", label: "Bloqueadas", icon: "⛔" },
+  { value: "noemail", label: "Sem email", icon: "✉️" },
+  { value: "lifetime", label: "Vitalícias", icon: "♾️" },
+  { value: "monthly", label: "Mensais", icon: "📅" },
+  { value: "trial", label: "Passes", icon: "🎫" },
 ] as const;
 const PLAN_LABEL: Record<string, string> = { monthly: "Mensal", lifetime: "Vitalícia", trial: "Passe de teste" };
 const PLAN_CLS: Record<string, string> = {
@@ -167,28 +169,14 @@ export default async function AdminLicenses({ searchParams }: Props) {
       </details>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+        <div className={tileGrid(8, 4)}>
           {FILTERS.map((f) => (
-            <a
-              key={f.value}
-              href={`/admin/licenses?filter=${f.value}`}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
-                filter === f.value
-                  ? "bg-brand-accent text-brand-bg"
-                  : "border border-brand-hairline text-brand-ink-dim hover:text-brand-accent"
-              }`}
-            >
-              {f.label}
+            <a key={f.value} href={`/admin/licenses?filter=${f.value}`} className={tileClass(filter === f.value, "accent", true)}>
+              <TileBody icon={f.icon} label={f.label} />
             </a>
           ))}
         </div>
-        <form className="flex gap-2">
-          <input type="hidden" name="filter" value={filter} />
-          <input name="q" defaultValue={term} placeholder="Email, nome, chave ou conta MT4" className={`${adminInput} w-full min-w-0 sm:w-64`} />
-          <button type="submit" className={adminBtn}>
-            Buscar
-          </button>
-        </form>
+        <LiveSearch initial={term} placeholder="Email, nome, chave ou conta MT4" className="w-full sm:w-72" />
       </div>
 
       <Panel title={`Licenças (${rows.length})`}>

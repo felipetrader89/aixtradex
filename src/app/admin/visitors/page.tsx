@@ -1,4 +1,5 @@
 import "flag-icons/css/flag-icons.min.css";
+import { Fragment } from "react";
 import { visitsDashboard } from "@/lib/visits";
 import { onlineCustomers } from "@/lib/activity";
 import { Panel } from "@/components/admin/ui";
@@ -81,6 +82,29 @@ const hm = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2
 const serverNow = () => Date.now();
 const DEVICE: Record<string, string> = { mobile: "📱 Celular", tablet: "📱 Tablet", desktop: "💻 Computador" };
 
+function BarList({ rows, empty = "Sem visitas no período." }: { rows: { k: string | null; v: number; sub?: string }[]; empty?: string }) {
+  const mx = Math.max(1, ...rows.map((r) => r.v));
+  return (
+    <ul className="space-y-2 text-sm">
+      {rows.map((r, i) => (
+        <li key={`${r.k}-${i}`}>
+          <div className="flex justify-between gap-2">
+            <span className="truncate text-brand-ink">
+              {r.k || "-"}
+              {r.sub && <span className="ml-1.5 text-[11px] text-brand-ink-dim">{r.sub}</span>}
+            </span>
+            <span className="font-mono text-xs text-brand-ink-dim">{r.v}</span>
+          </div>
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-surface-2">
+            <div className="h-full rounded-full bg-gradient-to-r from-brand-accent to-sky-400" style={{ width: `${(r.v / mx) * 100}%` }} />
+          </div>
+        </li>
+      ))}
+      {!rows.length && <li className="text-brand-ink-dim">{empty}</li>}
+    </ul>
+  );
+}
+
 export default async function AdminVisitors() {
   const jar = await cookies();
   const period = parseVisitsPeriod(jar.get(VISITS_PERIOD_COOKIE)?.value);
@@ -126,7 +150,12 @@ export default async function AdminVisitors() {
     { label: "Tempo médio por visita", value: ins.avgMin > 0 ? (ins.avgMin >= 1 ? `${ins.avgMin.toFixed(1)} min` : `${Math.round(ins.avgMin * 60)} s`) : "-", sub: "visitas com 2+ páginas" },
     { label: `Países · ${pName}`, value: String(ins.countryCount), sub: "pelo IP, sem guardar o IP" },
     { label: `Vendas · ${pName}`, value: String(ins.funnel[4].v), sub: `$${ins.revenue.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} recebidos` },
+    { label: "Saíram na 1ª página", value: `${Math.round(ins.bounce * 100)}%`, sub: "viram uma página só e foram embora" },
+    { label: `Viraram cadastro · ${pName}`, value: String(ins.signedUp), sub: ins.visitors ? `${((ins.signedUp / ins.visitors) * 100).toFixed(1)}% dos visitantes` : "-" },
   ];
+  const DOW = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const heatMax = Math.max(1, ...ins.heat.map((x) => x.v));
+  const heatAt = new Map(ins.heat.map((x) => [`${x.dow}-${x.h}`, x.v]));
 
   return (
     <div>
@@ -134,7 +163,7 @@ export default async function AdminVisitors() {
         <CookieChoice name={VISITS_PERIOD_COOKIE} value={period} size="md" options={(Object.keys(VISITS_PERIODS) as (keyof typeof VISITS_PERIODS)[]).map((v) => ({ v, label: VISITS_PERIODS[v] }))} />
       </AdminTop>
 
-      <div className="stagger mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="stagger mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {cards.map((c) => (
           <div
             key={c.label}
@@ -194,6 +223,11 @@ export default async function AdminVisitors() {
                     <p className="text-[11px] text-brand-ink-dim">
                       Veio de: <span className="text-brand-ink">{v.referrer || "acesso direto"}</span>
                       {v.landing && <> · entrou por {pageName(v.landing).name}</>}
+                    </p>
+                    <p className="text-[11px] text-brand-ink-dim">
+                      {v.pages} página(s) no total · conhece o site desde {new Date(v.first_seen).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+                      {v.ref_code && <span className="ml-1.5 rounded bg-violet-400/15 px-1.5 font-mono text-[10px] font-bold text-violet-200">🎁 link {v.ref_code}</span>}
+                      {v.utm_source && <span className="ml-1.5 rounded bg-sky-400/15 px-1.5 text-[10px] font-bold text-sky-200">📣 {v.utm_source}</span>}
                     </p>
                   </div>
                 </li>
@@ -375,6 +409,48 @@ export default async function AdminVisitors() {
             ))}
             {!ins.refs.length && <li className="text-brand-ink-dim">Sem visitas no período.</li>}
           </ul>
+        </Panel>
+      </div>
+
+      {/* 2026-12-05: mais dados - entrada/saída, navegador/sistema, campanhas, links de indicação e mapa de calor */}
+      <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <Panel title={`Entraram por · ${pName}`}>
+          <BarList rows={ins.entries.map((x) => ({ k: pageName(x.k).name, v: x.v, sub: pageName(x.k).lang }))} />
+        </Panel>
+        <Panel title={`Saíram por · ${pName}`}>
+          <BarList rows={ins.exits.map((x) => ({ k: pageName(x.k).name, v: x.v, sub: pageName(x.k).lang }))} />
+        </Panel>
+        <Panel title={`Navegadores e sistemas · ${pName}`}>
+          <div className="grid grid-cols-2 gap-4">
+            <BarList rows={ins.browsers} />
+            <BarList rows={ins.oses} />
+          </div>
+        </Panel>
+        <Panel title={`Campanhas (utm) · ${pName}`}>
+          <BarList rows={ins.campaigns.map((c) => ({ k: c.k, v: c.v, sub: c.c ?? undefined }))} empty="Nenhuma visita com utm_source no período. Exemplo de link: app.aixtradex.com/?utm_source=telegram" />
+        </Panel>
+        <Panel title={`Links de indicação · ${pName}`}>
+          <BarList rows={ins.refCodes.map((c) => ({ k: c.k, v: c.v, sub: c.signed ? `${c.signed} cadastro(s)` : undefined }))} empty="Ninguém entrou por link de indicação no período." />
+        </Panel>
+        <Panel title="Mapa de calor · dia × hora (Brasília)">
+          <div className="grid gap-[2px]" style={{ gridTemplateColumns: "2.2rem repeat(24, minmax(0, 1fr))" }}>
+            <span />
+            {Array.from({ length: 24 }, (_, h) => (
+              <span key={h} className="text-center text-[8px] text-brand-ink-dim">
+                {h % 3 === 0 ? h : ""}
+              </span>
+            ))}
+            {[1, 2, 3, 4, 5, 6, 0].map((dw) => (
+              <Fragment key={dw}>
+                <span className="text-[10px] leading-4 text-brand-ink-dim">{DOW[dw]}</span>
+                {Array.from({ length: 24 }, (_, h) => {
+                  const v = heatAt.get(`${dw}-${h}`) ?? 0;
+                  return <span key={h} title={`${DOW[dw]} ${h}h: ${v} visitante(s)`} className="h-4 rounded-[2px]" style={{ background: v ? `rgba(51,214,160,${0.15 + 0.85 * (v / heatMax)})` : "rgba(255,255,255,0.04)" }} />;
+                })}
+              </Fragment>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] text-brand-ink-dim">Visitantes por hora nos últimos 7 dias (ou no período, se maior). Quanto mais verde, mais gente.</p>
         </Panel>
       </div>
 

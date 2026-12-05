@@ -6,14 +6,15 @@ import { getBinanceState } from "@/lib/payments";
 import { approveDepositAction, createOrderFromDepositAction, ignoreDepositAction } from "@/app/actions/admin";
 import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, fmtDateTime } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
+import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
 
 type Props = { searchParams: Promise<{ msg?: string; filter?: string }> };
 
 const FILTERS = [
-  { value: "unmatched", label: "Sem pedido" },
-  { value: "matched", label: "Pagaram pedido" },
-  { value: "ignored", label: "Ignorados" },
-  { value: "all", label: "Todos" },
+  { value: "unmatched", label: "Sem pedido", icon: "❓" },
+  { value: "matched", label: "Pagaram pedido", icon: "✅" },
+  { value: "ignored", label: "Ignorados", icon: "🙈" },
+  { value: "all", label: "Todos", icon: "🌐" },
 ] as const;
 
 const STATUS = {
@@ -123,18 +124,10 @@ export default async function AdminBinance({ searchParams }: Props) {
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className={tileGrid(4, 4)}>
         {FILTERS.map((f) => (
-          <a
-            key={f.value}
-            href={`/admin/binance?filter=${f.value}`}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
-              filter === f.value
-                ? "bg-brand-accent text-brand-bg"
-                : "border border-brand-hairline text-brand-ink-dim hover:text-brand-accent"
-            }`}
-          >
-            {f.label} <span className="ml-1 opacity-70">{countOf(f.value)}</span>
+          <a key={f.value} href={`/admin/binance?filter=${f.value}`} className={tileClass(filter === f.value, "accent", true)}>
+            <TileBody icon={f.icon} label={f.label} sub={countOf(f.value)} />
           </a>
         ))}
       </div>

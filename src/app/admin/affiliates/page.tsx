@@ -6,6 +6,9 @@ import { getAffiliateConfig } from "@/lib/affiliates";
 import { Panel, adminBtn, adminBtnDanger, adminInput, fmtDateTime } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
+import { affiliateTraffic } from "@/lib/affiliate-traffic";
+import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
+import "flag-icons/css/flag-icons.min.css";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +17,30 @@ type U = { id: string; name: string | null; email: string; avatar: string | null
 
 // REDE DE INDICAÇÃO (2026-12-05, pedido do Alesson): ranking de quem mais indica, a árvore de cada rede em 3 níveis com os
 // bonequinhos, quanto cada um gerou, saques pra pagar e ligar à mão um cliente a quem indicou. Regras em Configurações.
-export default async function AdminAffiliates() {
-  const [cfg, users, affs, comms, requested, recent, active] = await Promise.all([
+const PERIODS = { "7": "7 dias", "30": "30 dias", "90": "90 dias", "365": "1 ano" } as const;
+const regionName = new Intl.DisplayNames(["pt-BR"], { type: "region" });
+const countryName = (c: string | null) => {
+  if (!c) return "País desconhecido";
+  try {
+    return regionName.of(c) ?? c;
+  } catch {
+    return c;
+  }
+};
+const Flag = ({ c }: { c: string | null }) =>
+  c && /^[A-Z]{2}$/.test(c) ? <span className={`fi fi-${c.toLowerCase()} rounded-[2px]`} title={countryName(c)} /> : <span className="text-[10px]">🌐</span>;
+const pageLabel = (path: string | null) => {
+  const m = /^\/(pt|en|es)(\/.*)?$/.exec(path ?? "");
+  const rest = m ? (m[2] ?? "/") : (path ?? "-");
+  const name = rest === "/" ? "Início" : rest.startsWith("/products") ? "Planos" : rest.startsWith("/signals") ? "Ai X Signals" : rest.startsWith("/results") ? "Resultados" : rest.startsWith("/payment") ? "Pagamento" : rest;
+  return m ? `${name} (${m[1].toUpperCase()})` : name;
+};
+const hmDate = (iso: string) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+
+export default async function AdminAffiliates({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+  const { p: pRaw } = await searchParams;
+  const per = (pRaw && pRaw in PERIODS ? pRaw : "30") as keyof typeof PERIODS;
+  const [cfg, users, affs, comms, requested, recent, active, tr] = await Promise.all([
     getAffiliateConfig(),
     db()
       .select({ id: schema.users.id, name: schema.users.name, email: schema.users.email, avatar: schema.users.avatar, country: schema.users.country, by: schema.users.referredBy, at: schema.users.referredAt })
@@ -39,7 +64,18 @@ export default async function AdminAffiliates() {
       .selectDistinct({ id: schema.licenses.userId })
       .from(schema.licenses)
       .where(sql`${schema.licenses.status} = 'active' and ${schema.licenses.plan} in ('monthly','lifetime') and (${schema.licenses.expiresAt} is null or ${schema.licenses.expiresAt} > now())`),
+    affiliateTraffic(Number(per)),
   ]);
+  // gráfico de cliques por dia (dias vazios entram com zero)
+  const nDays = Math.min(Number(per), 90);
+  const dayMap = new Map(tr.daily.map((x) => [x.d, x.v]));
+  const nowMs = new Date().getTime();
+  const days = Array.from({ length: nDays }, (_, i) => {
+    const d = new Date(nowMs - (nDays - 1 - i) * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+    return { d, v: dayMap.get(d) ?? 0 };
+  });
+  const dayMax = Math.max(1, ...days.map((x) => x.v));
+  const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(1)}%` : "-");
   const byId = new Map(users.map((u) => [u.id, u as U]));
   const kids = new Map<string, U[]>();
   for (const u of users) if (u.by) kids.set(u.by, [...(kids.get(u.by) ?? []), u as U]);
@@ -106,6 +142,160 @@ export default async function AdminAffiliates() {
           </div>
         ))}
       </div>
+
+      {/* 2026-12-05: LINKS E CLIQUES - quem está divulgando, quantos cliques, de onde vêm e o que virou cadastro/venda */}
+      <Panel title="📈 Links e cliques">
+        <div className={`${tileGrid(4, 4)} mb-4`}>
+          {(Object.keys(PERIODS) as (keyof typeof PERIODS)[]).map((k) => (
+            <Link key={k} href={`/admin/affiliates?p=${k}`} className={tileClass(per === k, "accent", true)}>
+              <TileBody icon={k === "7" ? "📅" : k === "30" ? "🗓️" : k === "90" ? "📆" : "🗂️"} label={PERIODS[k]} />
+            </Link>
+          ))}
+        </div>
+        <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            ["Cliques", String(tr.totals.clicks), "aberturas de link"],
+            ["Pessoas", String(tr.totals.uniq), "navegadores diferentes"],
+            ["Links ativos", String(tr.totals.codes), "códigos com clique"],
+            ["Cadastros", String(tr.totals.signups), `${pct(tr.totals.signups, tr.totals.uniq)} das pessoas`],
+            ["Vendas", String(tr.totals.sales), `${pct(tr.totals.sales, tr.totals.signups)} dos cadastros`],
+            ["Vendido", usd(tr.totals.salesUsd), "pelos links (nível 1)"],
+          ].map(([l, v, sub]) => (
+            <div key={l} className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-ink-dim">{l}</p>
+              <p className="mt-1 font-display text-xl font-extrabold tabular-nums text-chrome">{v}</p>
+              <p className="text-[10px] text-brand-ink-dim">{sub}</p>
+            </div>
+          ))}
+        </div>
+
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">Cliques por dia</p>
+        <div className="mb-5 flex h-24 items-end gap-[2px] rounded-xl border border-brand-hairline bg-brand-bg/40 p-2">
+          {days.map((x) => (
+            <div key={x.d} className="group relative flex h-full flex-1 items-end" title={`${x.d.slice(8, 10)}/${x.d.slice(5, 7)}: ${x.v} clique(s)`}>
+              <div className={`w-full rounded-t-sm ${x.v ? "bg-gradient-to-t from-brand-accent/60 to-brand-accent" : "bg-brand-surface-2"}`} style={{ height: `${Math.max(4, (x.v / dayMax) * 100)}%` }} />
+            </div>
+          ))}
+        </div>
+
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">Quem está divulgando</p>
+        {tr.codes.length === 0 ? (
+          <p className="mb-5 text-sm text-brand-ink-dim">Nenhum clique em link de indicação neste período. Os cliques começaram a ser contados em 05/12/2026.</p>
+        ) : (
+          <div className="-mx-2 mb-5 overflow-x-auto">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+                <tr>
+                  <th className="px-2 pb-2">Quem divulga</th>
+                  <th className="px-2 pb-2">Link</th>
+                  <th className="px-2 pb-2 text-right">Cliques</th>
+                  <th className="px-2 pb-2 text-right">Pessoas</th>
+                  <th className="px-2 pb-2 text-right">Cadastros</th>
+                  <th className="px-2 pb-2 text-right">Vendas</th>
+                  <th className="px-2 pb-2 text-right">Vendido</th>
+                  <th className="px-2 pb-2 text-right">Conversão</th>
+                  <th className="px-2 pb-2">Último clique</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tr.codes.map((c) => (
+                  <tr key={c.code} className="border-t border-brand-hairline/60">
+                    <td className="px-2 py-2">
+                      {c.userId ? (
+                        <Link href={`/admin/customers/${c.userId}`} className="flex items-center gap-2 text-brand-ink hover:text-brand-accent">
+                          <RobotAvatar id={c.avatar} size={24} /> {c.name}
+                        </Link>
+                      ) : (
+                        <span className="text-brand-ink-dim">código sem dono</span>
+                      )}
+                    </td>
+                    <td className="px-2 py-2 font-mono text-xs text-brand-accent">?ref={c.code}</td>
+                    <td className="px-2 py-2 text-right font-mono font-bold">{c.clicks}</td>
+                    <td className="px-2 py-2 text-right font-mono">{c.uniq}</td>
+                    <td className="px-2 py-2 text-right font-mono">{c.signups}</td>
+                    <td className="px-2 py-2 text-right font-mono">{c.sales}</td>
+                    <td className="px-2 py-2 text-right font-mono">{usd(c.salesUsd)}</td>
+                    <td className="px-2 py-2 text-right font-mono text-xs">{pct(c.signups, c.uniq)}</td>
+                    <td className="px-2 py-2 text-xs text-brand-ink-dim">{hmDate(c.last)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="mb-5 grid gap-4 md:grid-cols-3">
+          {[
+            { t: "De onde vieram", rows: tr.sources.map((x) => ({ k: x.k, v: x.v, f: undefined as string | null | undefined })) },
+            { t: "Países", rows: tr.countries.map((x) => ({ k: countryName(x.k), v: x.v, f: x.k })) },
+            { t: "Página que o link abriu", rows: tr.pages.map((x) => ({ k: pageLabel(x.k), v: x.v, f: undefined as string | null | undefined })) },
+          ].map((box) => {
+            const mx = Math.max(1, ...box.rows.map((r) => r.v));
+            return (
+              <div key={box.t} className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{box.t}</p>
+                <ul className="space-y-2 text-sm">
+                  {box.rows.map((r, i) => (
+                    <li key={`${r.k}-${i}`}>
+                      <div className="flex justify-between gap-2">
+                        <span className="flex min-w-0 items-center gap-1.5 truncate text-brand-ink">
+                          {r.f !== undefined && <Flag c={r.f} />} {r.k}
+                        </span>
+                        <span className="font-mono text-xs text-brand-ink-dim">{r.v}</span>
+                      </div>
+                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-surface-2">
+                        <div className="h-full rounded-full bg-gradient-to-r from-brand-accent to-sky-400" style={{ width: `${(r.v / mx) * 100}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                  {!box.rows.length && <li className="text-brand-ink-dim">Sem cliques no período.</li>}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">Últimos cliques</p>
+        <div className="-mx-2 max-h-80 overflow-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="sticky top-0 bg-brand-surface text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+              <tr>
+                <th className="px-2 pb-2">Quando</th>
+                <th className="px-2 pb-2">Link de</th>
+                <th className="px-2 pb-2">País</th>
+                <th className="px-2 pb-2">Veio de</th>
+                <th className="px-2 pb-2">Página</th>
+                <th className="px-2 pb-2">Aparelho</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tr.recent.map((r) => (
+                <tr key={r.id} className="border-t border-brand-hairline/60">
+                  <td className="px-2 py-1.5 font-mono text-xs text-brand-ink-dim">{hmDate(r.at)}</td>
+                  <td className="px-2 py-1.5 text-brand-ink">
+                    {r.name ?? "?"} <span className="font-mono text-[10px] text-brand-accent">{r.code}</span>
+                  </td>
+                  <td className="px-2 py-1.5 text-xs">
+                    <span className="flex items-center gap-1.5">
+                      <Flag c={r.country} /> {countryName(r.country)}
+                    </span>
+                  </td>
+                  <td className="px-2 py-1.5 text-xs text-brand-ink-dim">{r.utm_source || r.referrer || "direto / app"}</td>
+                  <td className="px-2 py-1.5 text-xs text-brand-ink-dim">{pageLabel(r.path)}</td>
+                  <td className="px-2 py-1.5 text-xs text-brand-ink-dim">{r.device === "mobile" ? "📱 celular" : r.device === "tablet" ? "📱 tablet" : r.device ? "💻 computador" : "-"}</td>
+                </tr>
+              ))}
+              {!tr.recent.length && (
+                <tr>
+                  <td colSpan={6} className="py-3 text-brand-ink-dim">
+                    Nenhum clique ainda.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
 
       {requested.length > 0 && (
         <Panel title={`💸 Saques pra pagar (${requested.length})`}>

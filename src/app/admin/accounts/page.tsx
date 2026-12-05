@@ -4,10 +4,12 @@ import { db, schema } from "@/lib/db";
 import { isPlaceholderEmail } from "@/lib/auth";
 import { compareAccounts, liveState, statsFor, type AccountLiveState } from "@/lib/account-stats";
 import { PRODUCT } from "@/lib/plans";
-import { Badge, Panel, adminBtn, adminInput, fmtDateTime } from "@/components/admin/ui";
+import { Badge, Panel, fmtDateTime } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { cookies } from "next/headers";
 import { SCOPE_COOKIE, parseScope } from "@/lib/admin-kpis";
+import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
+import { LiveSearch } from "@/components/ui/LiveSearch";
 
 type Props = { searchParams: Promise<{ q?: string; filter?: string }> };
 
@@ -19,10 +21,10 @@ const STATE: Record<AccountLiveState, { label: string; tone: "ok" | "warn" | "ba
 };
 
 const FILTERS = [
-  { value: "all", label: "Todas" },
-  { value: "running", label: "Operando" },
-  { value: "problem", label: "Sem sinal / AutoTrading off" },
-  { value: "waiting", label: "Sem dados (robô antigo)" },
+  { value: "all", label: "Todas", icon: "🌐" },
+  { value: "running", label: "Operando", icon: "🟢" },
+  { value: "problem", label: "Sem sinal / AutoTrading off", icon: "⚠️" },
+  { value: "waiting", label: "Sem dados (robô antigo)", icon: "⏳" },
 ] as const;
 
 const money = (v: string | number, cur?: string | null) =>
@@ -98,24 +100,14 @@ export default async function AdminAccounts({ searchParams }: Props) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+        <div className={tileGrid(4, 2)}>
           {FILTERS.map((f) => (
-            <Link
-              key={f.value}
-              href={`/admin/accounts?filter=${f.value}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-              className={`rounded-full px-3 py-1.5 text-xs ${filter === f.value ? "bg-brand-accent text-brand-bg" : "bg-brand-surface-2 text-brand-ink-dim"}`}
-            >
-              {f.label}
+            <Link key={f.value} href={`/admin/accounts?filter=${f.value}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={tileClass(filter === f.value, "accent", true)}>
+              <TileBody icon={f.icon} label={f.label} />
             </Link>
           ))}
         </div>
-        <form className="flex gap-2">
-          <input type="hidden" name="filter" value={filter} />
-          <input name="q" defaultValue={q} placeholder="Conta, email, corretora..." className={`${adminInput} w-56`} />
-          <button type="submit" className={adminBtn}>
-            Buscar
-          </button>
-        </form>
+        <LiveSearch initial={q} placeholder="Conta, email, corretora..." className="sm:w-72" />
       </div>
 
       <Panel title={`Contas (${list.length})`}>

@@ -1,17 +1,19 @@
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { Flash, Panel, adminBtn, adminInput } from "@/components/admin/ui";
+import { Flash, Panel } from "@/components/admin/ui";
 import { OrdersTable } from "@/components/admin/OrdersTable";
 import { AdminTop } from "@/components/admin/AdminTop";
+import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
+import { LiveSearch } from "@/components/ui/LiveSearch";
 
 type Props = { searchParams: Promise<{ status?: string; plan?: string; q?: string; msg?: string }> };
 export const dynamic = "force-dynamic";
 
 const FILTERS = [
-  { value: "pending", label: "Pendentes" },
-  { value: "paid", label: "Pagos" },
-  { value: "cancelled", label: "Cancelados" },
-  { value: "all", label: "Todos" },
+  { value: "pending", label: "Pendentes", icon: "⏳" },
+  { value: "paid", label: "Pagos", icon: "✅" },
+  { value: "cancelled", label: "Cancelados", icon: "✖️" },
+  { value: "all", label: "Todos", icon: "🌐" },
 ] as const;
 const PLANS = [
   { value: "all", label: "Todos os planos" },
@@ -84,16 +86,10 @@ export default async function AdminOrders({ searchParams }: Props) {
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap gap-2">
+          <div className={tileGrid(4, 4)}>
             {FILTERS.map((f) => (
-              <a
-                key={f.value}
-                href={href({ status: f.value })}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
-                  status === f.value ? "bg-brand-accent text-brand-bg" : "border border-brand-hairline text-brand-ink-dim hover:text-brand-accent"
-                }`}
-              >
-                {f.label} <span className="ml-1 opacity-70">{countOf(f.value)}</span>
+              <a key={f.value} href={href({ status: f.value })} className={tileClass(status === f.value, "accent", true)}>
+                <TileBody icon={f.icon} label={f.label} sub={countOf(f.value)} />
               </a>
             ))}
           </div>
@@ -111,14 +107,7 @@ export default async function AdminOrders({ searchParams }: Props) {
             ))}
           </div>
         </div>
-        <form className="flex gap-2">
-          <input type="hidden" name="status" value={status} />
-          {plan !== "all" && <input type="hidden" name="plan" value={plan} />}
-          <input name="q" defaultValue={term} placeholder="Pedido, email ou nome" className={adminInput} />
-          <button type="submit" className={adminBtn}>
-            Buscar
-          </button>
-        </form>
+        <LiveSearch initial={term} placeholder="Pedido, email ou nome" className="w-full sm:w-72" />
       </div>
       <Panel title={`Pedidos (${rows.length})`}>
         <OrdersTable rows={rows} back={back} />

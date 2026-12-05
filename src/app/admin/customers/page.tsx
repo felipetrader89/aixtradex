@@ -5,28 +5,30 @@ import { PLACEHOLDER_EMAIL_DOMAIN, isPlaceholderEmail } from "@/lib/auth";
 import { licenseState } from "@/lib/licensing";
 import { displayPhone } from "@/lib/phone";
 import { isoOf } from "@/lib/home-public";
-import { adminBtn, adminInput, fmtDate, usd } from "@/components/admin/ui";
+import { fmtDate, usd } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
+import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
+import { LiveSearch } from "@/components/ui/LiveSearch";
 
 type Props = { searchParams: Promise<{ q?: string; filter?: string; sort?: string }> };
 
 const FILTERS = [
-  { value: "all", label: "Todos" },
-  { value: "online", label: "🟢 Online agora" },
-  { value: "active", label: "Com licença ativa" },
-  { value: "lifetime", label: "Vitalícia" },
-  { value: "monthly", label: "Mensal" },
-  { value: "expiring", label: "Vence em 7 dias" },
-  { value: "pending", label: "Sem licença ativa" },
-  { value: "nomt4", label: "Sem conta MT4" },
-  { value: "noemail", label: "Sem email" },
+  { value: "all", label: "Todos", icon: "🌐" },
+  { value: "online", label: "Online agora", icon: "🟢" },
+  { value: "active", label: "Com licença ativa", icon: "✅" },
+  { value: "lifetime", label: "Vitalícia", icon: "♾️" },
+  { value: "monthly", label: "Mensal", icon: "📅" },
+  { value: "expiring", label: "Vence em 7 dias", icon: "⏰" },
+  { value: "pending", label: "Sem licença ativa", icon: "⏳" },
+  { value: "nomt4", label: "Sem conta MT4", icon: "🖥️" },
+  { value: "noemail", label: "Sem email", icon: "✉️" },
 ] as const;
 const SORTS = [
-  { value: "recent", label: "Mais novos" },
-  { value: "seen", label: "Último acesso" },
-  { value: "paid", label: "Quem mais pagou" },
-  { value: "name", label: "Nome" },
+  { value: "recent", label: "Mais novos", icon: "🆕" },
+  { value: "seen", label: "Último acesso", icon: "👀" },
+  { value: "paid", label: "Quem mais pagou", icon: "💰" },
+  { value: "name", label: "Nome", icon: "🔤" },
 ] as const;
 export const dynamic = "force-dynamic";
 const ago = (d: Date | null) => {
@@ -129,33 +131,20 @@ export default async function AdminCustomers({ searchParams }: Props) {
       </div>
 
       <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-brand-hairline bg-brand-surface/70 p-3">
-        <form className="flex flex-col gap-2 sm:flex-row">
-          <input type="hidden" name="filter" value={filter} />
-          <input type="hidden" name="sort" value={sort} />
-          <input name="q" defaultValue={term} placeholder="🔍 Nome, email, país ou telefone" className={`${adminInput} min-w-0 flex-1`} />
-          <button type="submit" className={adminBtn}>
-            Buscar
-          </button>
-        </form>
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <LiveSearch initial={term} placeholder="Nome, email, país ou telefone" className="flex-1" />
+        {/* 2026-12-05: grade de quadrados (antes a fileira rolava de lado no celular) */}
+        <div className={tileGrid(5, 3)}>
           {FILTERS.map((f) => (
-            <Link
-              key={f.value}
-              href={qs(f.value)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                filter === f.value ? "bg-brand-accent text-brand-bg" : "border border-brand-hairline text-brand-ink-dim hover:border-brand-accent/50 hover:text-brand-ink"
-              }`}
-            >
-              {f.label}
-              {f.value !== "noemail" && <span className="ml-1 opacity-70">{all.filter((r) => match(r, f.value)).length}</span>}
+            <Link key={f.value} href={qs(f.value)} className={tileClass(filter === f.value, "accent", true)}>
+              <TileBody icon={f.icon} label={f.label} sub={f.value !== "noemail" ? all.filter((r) => match(r, f.value)).length : undefined} />
             </Link>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-brand-ink-dim">
-          Ordenar:
-          {SORTS.map((s) => (
-            <Link key={s.value} href={qs(filter, s.value)} className={`rounded-lg px-2.5 py-1 font-semibold ${sort === s.value ? "bg-brand-surface-2 text-brand-accent" : "hover:text-brand-ink"}`}>
-              {s.label}
+        <p className="-mb-1 text-[11px] font-semibold uppercase tracking-wider text-brand-ink-dim">Ordenar</p>
+        <div className={tileGrid(4, 4)}>
+          {SORTS.map((x) => (
+            <Link key={x.value} href={qs(filter, x.value)} className={tileClass(sort === x.value, "sky", true)}>
+              <TileBody icon={x.icon} label={x.label} />
             </Link>
           ))}
         </div>

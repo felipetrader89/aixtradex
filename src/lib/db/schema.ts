@@ -778,8 +778,29 @@ export const siteVisitors = pgTable(
     pages: integer("pages").notNull().default(0),
     firstSeen: timestamp("first_seen", { withTimezone: true }).notNull().defaultNow(),
     lastSeen: timestamp("last_seen", { withTimezone: true }).notNull().defaultNow(),
+    refCode: text("ref_code"), // 2026-12-05: código de indicação do 1º link (?ref=) que trouxe o navegador
+    utmSource: text("utm_source"), // ?utm_source= da 1ª visita (telegram, instagram...)
+    utmCampaign: text("utm_campaign"),
   },
   (t) => [index("site_visitors_last_idx").on(t.lastSeen)]
+);
+
+// 2026-12-05 (Alesson: "não sabemos quais links foram acessados, quantos cliques"): cada abertura de link de indicação (?ref=)
+export const affiliateClicks = pgTable(
+  "affiliate_clicks",
+  {
+    id: serial("id").primaryKey(),
+    code: text("code").notNull(),
+    visitorId: text("visitor_id"),
+    path: text("path"),
+    referrer: text("referrer"), // domínio de onde veio (t.me, instagram.com...)
+    country: text("country"),
+    device: text("device"),
+    utmSource: text("utm_source"),
+    utmCampaign: text("utm_campaign"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("affiliate_clicks_code_idx").on(t.code, t.createdAt), index("affiliate_clicks_at_idx").on(t.createdAt)]
 );
 
 export const sitePageviews = pgTable(

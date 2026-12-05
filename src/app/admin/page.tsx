@@ -12,6 +12,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { Flash, Panel } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { DayBars } from "@/components/admin/DayBars";
+import { CardStacks, type Stack } from "@/components/admin/CardStacks";
 import { aiBudget, spentToday } from "@/lib/ai-usage";
 import { engineHeartbeat, periodStarts, signalReport } from "@/lib/signals";
 import { cookies } from "next/headers";
@@ -66,16 +67,14 @@ export default async function AdminHome({ searchParams }: Props) {
   const [aiB, aiToday] = await Promise.all([aiBudget(), spentToday(true)]);
   // 2026-12-03 (Alesson: "falta trabalhar os sinais no admin"): placar do dia, motor e Connector das contas
   const dayUtc = periodStarts().day;
-  const [, hb, [connNow], [connDay]] = await Promise.all([
+  const [, hb, hbC, [connNow]] = await Promise.all([
     signalReport(dayUtc),
     engineHeartbeat(),
+    engineHeartbeat(true),
     db().select({ n: sql<number>`count(*)::int` }).from(schema.signalSettings).where(gt(schema.signalSettings.lastSeenAt, new Date(now.getTime() - 2 * 60_000))),
-    db()
-      .select({ n: sql<number>`count(*)::int`, net: sql<number>`coalesce(sum(${schema.connectorTrades.profit}), 0)::float8`, w: sql<number>`count(*) filter (where ${schema.connectorTrades.profit} > 0)::int` })
-      .from(schema.connectorTrades)
-      .where(gt(schema.connectorTrades.closeAt, dayUtc)),
   ]);
   const hbAge = hb ? now.getTime() - new Date(hb.at).getTime() : Infinity;
+  const hbCAge = hbC ? now.getTime() - new Date(hbC.at).getTime() : Infinity;
   // 2026-12-03: filtro Contas reais / demo / tudo e os períodos dos gráficos - escolhas que ficam salvas
   const jar = await cookies();
   const scope = parseScope(jar.get(SCOPE_COOKIE)?.value);
@@ -128,124 +127,162 @@ export default async function AdminHome({ searchParams }: Props) {
   const pct = (w: number, n0: number) => (n0 ? `${Math.round((w / n0) * 100)}% no lucro` : "nenhuma ainda");
   const pips = (v: number) => `${v > 0 ? "+" : ""}${Math.round(v)} pips`;
   const robotsOn = robotsShown.filter((r) => r.tradeAllowed).length;
-  type Card = { label: string; value: string; sub: string; href: string; tone?: string; accent?: boolean };
-  const rows: { title: string; cards: Card[] }[] = [
+  // 2026-12-05 CENTRO DE COMANDO EM PILHAS (pedido do Alesson): cada grupo é uma pilha - o cartão principal na frente e o resto
+  // por trás; tocou, abre da esquerda pra direita. Robô, Sala de Sinais e Connector agora em pilhas separadas.
+  const sumPct = (w: number, n0: number) => (n0 ? `${Math.round((w / n0) * 100)}% de acerto` : "nenhuma ainda");
+  const engineOk = hbAge < 15 * 60_000;
+  const cryptoOk = hbCAge < 15 * 60_000;
+  const fxOpen = !(now.getUTCDay() === 6 || (now.getUTCDay() === 5 && now.getUTCHours() >= 21) || (now.getUTCDay() === 0 && now.getUTCHours() < 22));
+  const totalOnline = Math.max(0, k.visits.online + k.clients.online - k.visits.both);
+  const stacks: Stack[] = [
     {
+      key: "sales",
       title: "Vendas",
+      icon: "💰",
+      color: "green",
+      main: { label: "Vendas hoje", value: usd(k.sales.d.v), sub: `${k.sales.d.n} venda(s) · dia de Brasília`, href: "/admin/orders?status=paid", accent: k.sales.d.n > 0 },
       cards: [
         { label: "Vendas ontem", value: usd(k.sales.y.v), sub: `${k.sales.y.n} venda(s)`, href: "/admin/orders?status=paid" },
-        { label: "Vendas hoje", value: usd(k.sales.d.v), sub: `${k.sales.d.n} venda(s)`, href: "/admin/orders?status=paid", accent: k.sales.d.n > 0 },
-        { label: "Vendas esta semana", value: usd(k.sales.w.v), sub: `${k.sales.w.n} venda(s)`, href: "/admin/orders?status=paid" },
-        { label: "Vendas este mês", value: usd(k.sales.m.v), sub: `${k.sales.m.n} venda(s)`, href: "/admin/orders?status=paid" },
+        { label: "Esta semana", value: usd(k.sales.w.v), sub: `${k.sales.w.n} venda(s) desde segunda`, href: "/admin/orders?status=paid" },
+        { label: "Este mês", value: usd(k.sales.m.v), sub: `${k.sales.m.n} venda(s) desde o dia 1`, href: "/admin/orders?status=paid" },
       ],
     },
     {
+      key: "orders",
       title: "Pedidos",
+      icon: "🛒",
+      color: "amber",
+      alert: k.orders.pending > 0,
+      main: { label: "Aguardando pagamento", value: String(k.orders.pending), sub: `${k.orders.today} pedido(s) hoje`, href: "/admin/orders?status=pending", tone: k.orders.pending ? "text-amber-200" : undefined },
       cards: [
-        { label: "Pedidos", value: String(k.orders.total), sub: `${k.orders.today} hoje`, href: "/admin/orders" },
-        { label: "Pedidos pendentes", value: String(k.orders.pending), sub: "aguardando pagamento", href: "/admin/orders?status=pending", tone: k.orders.pending ? "text-amber-200" : undefined, accent: k.orders.pending > 0 },
-        { label: "Pedidos confirmados", value: String(k.orders.paid), sub: "pagos", href: "/admin/orders?status=paid", tone: "text-brand-accent" },
-        { label: "Pedidos cancelados", value: String(k.orders.cancelled), sub: "inclui os vencidos em 24 h", href: "/admin/orders?status=cancelled" },
+        { label: "Pedidos total", value: String(k.orders.total), sub: "desde o início", href: "/admin/orders" },
+        { label: "Confirmados", value: String(k.orders.paid), sub: "pagos", href: "/admin/orders?status=paid", tone: "text-brand-accent" },
+        { label: "Cancelados", value: String(k.orders.cancelled), sub: "inclui os vencidos em 24 h", href: "/admin/orders?status=cancelled" },
       ],
     },
     {
+      key: "licenses",
       title: "Licenças",
+      icon: "🔑",
+      color: "violet",
+      main: { label: "Licenças ativas", value: String(k.licenses.active), sub: `${k.licenses.lifetime} vitalícia · ${k.licenses.monthly} mensal · ${k.licenses.trial} passe`, href: "/admin/licenses", tone: "text-brand-accent" },
       cards: [
         { label: "Licenças total", value: String(k.licenses.total), sub: "todas já criadas", href: "/admin/licenses" },
-        { label: "Licenças ativas", value: String(k.licenses.active), sub: `${k.licenses.monthly} mensal · ${k.licenses.lifetime} vitalícia · ${k.licenses.trial} passe`, href: "/admin/licenses", tone: "text-brand-accent" },
-        { label: "Licenças pendentes", value: String(k.licenses.pending), sub: "vencidas, esperando renovação", href: "/admin/licenses", tone: k.licenses.pending ? "text-amber-200" : undefined },
-        { label: "Licenças banidas", value: String(k.licenses.banned), sub: "bloqueadas", href: "/admin/licenses", tone: k.licenses.banned ? "text-red-300" : undefined },
+        { label: "Vencidas", value: String(k.licenses.pending), sub: "esperando renovação", href: "/admin/licenses?filter=expired", tone: k.licenses.pending ? "text-amber-200" : undefined },
+        { label: "Bloqueadas", value: String(k.licenses.banned), sub: "suspensas", href: "/admin/licenses?filter=suspended", tone: k.licenses.banned ? "text-red-300" : undefined },
       ],
     },
     {
+      key: "clients",
       title: "Clientes",
+      icon: "👥",
+      color: "sky",
+      main: { label: "Clientes com licença", value: String(k.clients.active), sub: `de ${k.clients.total} cadastrados · +${k.clients.week} em 7 dias`, href: "/admin/customers?filter=active", tone: "text-brand-accent" },
       cards: [
-        { label: "Clientes total", value: String(k.clients.total), sub: `+${k.clients.week} em 7 dias · ${k.clients.imported} importado(s) sem email fora da conta`, href: "/admin/customers" },
-        { label: "Clientes ativos", value: String(k.clients.active), sub: "com licença valendo", href: "/admin/customers", tone: "text-brand-accent" },
-        { label: "Clientes pendentes", value: String(k.clients.pending), sub: "cadastrados sem licença ativa", href: "/admin/customers", tone: k.clients.pending ? "text-amber-200" : undefined },
-        { label: "Clientes banidos", value: String(k.clients.banned), sub: "só com licença bloqueada", href: "/admin/customers", tone: k.clients.banned ? "text-red-300" : undefined },
+        { label: "Clientes total", value: String(k.clients.total), sub: `${k.clients.imported} importado(s) ainda sem email`, href: "/admin/customers" },
+        { label: "Sem licença ativa", value: String(k.clients.pending), sub: "cadastrados sem licença valendo", href: "/admin/customers?filter=pending", tone: k.clients.pending ? "text-amber-200" : undefined },
+        { label: "Bloqueados", value: String(k.clients.banned), sub: "só com licença bloqueada", href: "/admin/customers", tone: k.clients.banned ? "text-red-300" : undefined },
+        { label: "No painel agora", value: String(k.clients.online), sub: "painel aberto (mesmo em segundo plano)", href: "/admin/customers?filter=online", accent: k.clients.online > 0 },
       ],
     },
     {
+      key: "visits",
       title: "Visitas",
+      icon: "🌍",
+      color: "teal",
+      main: { label: "Online agora", value: String(totalOnline), sub: `${k.visits.online} no site · ${k.clients.online} no painel`, href: "/admin/visitors", accent: totalOnline > 0 },
       cards: [
-        { label: "Visitas total", value: String(k.visits.total), sub: "visitantes diferentes desde o início", href: "/admin/visitors" },
-        { label: "Visitas ontem", value: String(k.visits.y), sub: "visitantes", href: "/admin/visitors" },
-        { label: "Visitas hoje", value: String(k.visits.d), sub: "visitantes", href: "/admin/visitors" },
-        { label: "Visitas esta semana", value: String(k.visits.w), sub: "visitantes", href: "/admin/visitors" },
+        { label: "Visitantes hoje", value: String(k.visits.d), sub: "dia de Brasília", href: "/admin/visitors" },
+        { label: "Visitantes ontem", value: String(k.visits.y), sub: "pessoas diferentes", href: "/admin/visitors" },
+        { label: "Esta semana", value: String(k.visits.w), sub: "desde segunda", href: "/admin/visitors" },
+        { label: "Este mês", value: String(k.visits.m), sub: "desde o dia 1", href: "/admin/visitors" },
+        { label: "Desde o início", value: String(k.visits.total), sub: "visitantes diferentes (desde 30/11)", href: "/admin/visitors" },
+        { label: "Rede de indicação", value: String(aff.refs), sub: `indicados · +${aff.refs7} em 7 dias`, href: "/admin/affiliates" },
       ],
     },
     {
-      title: "Agora",
+      key: "robot",
+      title: "Robô PULSE RS",
+      icon: "🤖",
+      color: "cyan",
+      alert: stopped.n > 0,
+      main: { label: `Resultado hoje · ${scopeName}`, value: usd(k.robot.d.v, true), tone: tone(k.robot.d.v), sub: `${k.robot.d.n} operação(ões) · ${sumPct(k.robot.d.w, k.robot.d.n)} · dia UTC`, href: "/admin/trades" },
       cards: [
-        { label: "Visitas este mês", value: String(k.visits.m), sub: "visitantes", href: "/admin/visitors" },
-        { label: "Visitas online agora", value: String(k.visits.online), sub: "no site agora", href: "/admin/visitors", accent: k.visits.online > 0 },
-        { label: "Clientes online agora", value: String(k.clients.online), sub: "painel aberto (mesmo em segundo plano)", href: "/admin/customers", accent: k.clients.online > 0 },
-        { label: "Total online", value: String(Math.max(0, k.visits.online + k.clients.online - k.visits.both)), sub: "site + painel, sem repetir", href: "/admin/visitors", accent: k.visits.online + k.clients.online > 0 },
-      ],
-    },
-    {
-      title: `Operações (${scopeName}, robô + sinais, dia UTC)`,
-      cards: [
-        { label: "Operações ontem", value: String(k.ops.y.n), sub: pct(k.ops.y.w, k.ops.y.n), href: "/admin/trades" },
-        { label: "Operações hoje", value: String(k.ops.d.n), sub: `${pct(k.ops.d.w, k.ops.d.n)} · ${k.ops.accountsToday} conta(s)`, href: "/admin/trades" },
-        { label: "Operações esta semana", value: String(k.ops.w.n), sub: pct(k.ops.w.w, k.ops.w.n), href: "/admin/trades" },
-        { label: "Operações este mês", value: String(k.ops.m.n), sub: pct(k.ops.m.w, k.ops.m.n), href: "/admin/trades" },
-      ],
-    },
-    {
-      title: `Resultados (${scopeName})`,
-      cards: [
-        { label: "Resultado ontem", value: usd(k.ops.y.v, true), tone: tone(k.ops.y.v), sub: `${k.ops.y.n} operações`, href: "/admin/trades" },
-        { label: "Resultado hoje", value: usd(k.ops.d.v, true), tone: tone(k.ops.d.v), sub: `${k.ops.d.n} operações`, href: "/admin/trades" },
-        { label: "Resultado esta semana", value: usd(k.ops.w.v, true), tone: tone(k.ops.w.v), sub: `${k.ops.w.n} operações`, href: "/admin/trades" },
-        { label: "Resultado este mês", value: usd(k.ops.m.v, true), tone: tone(k.ops.m.v), sub: `${k.ops.m.n} operações`, href: "/admin/trades" },
-      ],
-    },
-    {
-      title: "Ai X Signals (sala, sinais encerrados)",
-      cards: [
-        { label: "Ai X Signals ontem", value: pips(k.signals.y.v), tone: tone(k.signals.y.v), sub: `${k.signals.y.n} encerrados · ${pct(k.signals.y.w, k.signals.y.n)}`, href: "/admin/signals" },
-        { label: "Ai X Signals hoje", value: pips(k.signals.d.v), tone: tone(k.signals.d.v), sub: `${k.signals.d.n} encerrados · ${k.signals.running} em andamento`, href: "/admin/signals" },
-        { label: "Ai X Signals esta semana", value: pips(k.signals.w.v), tone: tone(k.signals.w.v), sub: `${k.signals.w.n} encerrados · ${pct(k.signals.w.w, k.signals.w.n)}`, href: "/admin/signals" },
-        { label: "Ai X Signals este mês", value: pips(k.signals.m.v), tone: tone(k.signals.m.v), sub: `${k.signals.m.n} encerrados · ${pct(k.signals.m.w, k.signals.m.n)}`, href: "/admin/signals" },
-      ],
-    },
-    {
-      title: "Indique e ganhe e alertas",
-      cards: [
-        { label: "Indicados", value: String(aff.refs), sub: `+${aff.refs7} em 7 dias · ${aff.affs} cliente(s) indicando`, href: "/admin/affiliates" },
-        { label: "Comissões a liberar", value: usd(aff.due + aff.held), sub: `${usd(aff.due)} já liberado · ${usd(aff.held)} no prazo · ${usd(aff.paid)} pago`, href: "/admin/affiliates" },
-        { label: "Saques pedidos", value: String(aff.req_n), sub: aff.req_n ? `${usd(aff.req_v)} pra pagar` : "nenhum esperando", href: "/admin/affiliates", tone: aff.req_n ? "text-amber-200" : undefined, accent: aff.req_n > 0 },
+        { label: "Robôs online agora", value: String(robotsShown.length), sub: `${robotsOn} com AutoTrading · ${cc.system.accountsTotal} contas cadastradas`, href: "/admin/accounts?filter=running", accent: robotsShown.length > 0 },
         {
           label: "Robôs de clientes parados",
           value: String(stopped.n),
-          sub: stopped.n ? "contas reais sem notícia há 30 min (até 3 dias)" : "nenhuma conta real parada",
+          sub: stopped.n ? "contas reais sem notícia há 30 min" : fxOpen ? "nenhuma conta real parada" : "mercado fechado (fim de semana)",
           href: "/admin/accounts",
           tone: stopped.n ? "text-red-300" : "text-brand-accent",
-          accent: stopped.n > 0,
         },
+        { label: "Resultado ontem", value: usd(k.robot.y.v, true), tone: tone(k.robot.y.v), sub: `${k.robot.y.n} op. · ${sumPct(k.robot.y.w, k.robot.y.n)}`, href: "/admin/trades" },
+        { label: "Resultado da semana", value: usd(k.robot.w.v, true), tone: tone(k.robot.w.v), sub: `${k.robot.w.n} op. · ${sumPct(k.robot.w.w, k.robot.w.n)}`, href: "/admin/trades" },
+        { label: "Resultado do mês", value: usd(k.robot.m.v, true), tone: tone(k.robot.m.v), sub: `${k.robot.m.n} op. · ${sumPct(k.robot.m.w, k.robot.m.n)}`, href: "/admin/trades" },
+        { label: "Contas que operaram hoje", value: String(k.robot.accountsToday), sub: scopeName, href: "/admin/trades" },
+        { label: "Versão atual", value: dlCurrent?.version ?? "-", sub: `${dlCurrent?.n ?? 0} cliente(s) já baixaram`, href: "/admin/robot-updates" },
       ],
     },
     {
-      title: "Sistema",
+      key: "room",
+      title: "Sala de Sinais",
+      icon: "📡",
+      color: "indigo",
+      main: { label: "Placar de hoje", value: pips(k.signals.d.v), tone: tone(k.signals.d.v), sub: `${k.signals.d.n} encerrado(s) · ${k.signals.running} em andamento`, href: "/admin/signals" },
       cards: [
-        {
-          label: "Motor de sinais",
-          value: hbAge < 15 * 60_000 ? "ligado" : "parado",
-          tone: hbAge < 15 * 60_000 ? "text-brand-accent" : "text-red-300",
-          sub: hb ? `última batida ${ago(hb.at)} · lendo ${hb.read} ativos · v${hb.version}` : "nunca deu sinal de vida",
-          href: "/admin/signals",
-        },
-        { label: "Connector nas contas", value: String(connNow.n), sub: `conectadas agora · hoje ${connDay.n} op. · ${usd(connDay.net, true)}`, href: "/admin/signals" },
-        { label: "Ai X PULSE RS nas contas", value: String(robotsShown.length), sub: `online agora (${scopeName}) · ${robotsOn} com AutoTrading · ${cc.system.accountsTotal} cadastradas`, href: "/admin/accounts?filter=running" },
+        { label: "Em andamento", value: String(k.signals.running), sub: "sinais abertos na sala", href: "/admin/signals", accent: k.signals.running > 0 },
+        { label: "Ontem", value: pips(k.signals.y.v), tone: tone(k.signals.y.v), sub: `${k.signals.y.n} encerrados · ${pct(k.signals.y.w, k.signals.y.n)}`, href: "/admin/signals" },
+        { label: "Esta semana", value: pips(k.signals.w.v), tone: tone(k.signals.w.v), sub: `${k.signals.w.n} encerrados · ${pct(k.signals.w.w, k.signals.w.n)}`, href: "/admin/signals" },
+        { label: "Este mês", value: pips(k.signals.m.v), tone: tone(k.signals.m.v), sub: `${k.signals.m.n} encerrados · ${pct(k.signals.m.w, k.signals.m.n)}`, href: "/admin/signals" },
+      ],
+    },
+    {
+      key: "connector",
+      title: "Connector",
+      icon: "🔌",
+      color: "orange",
+      main: { label: `Resultado real hoje · ${scopeName}`, value: usd(k.conn.d.v, true), tone: tone(k.conn.d.v), sub: `${k.conn.d.n} ordem(ns) · ${sumPct(k.conn.d.w, k.conn.d.n)}`, href: "/admin/signals" },
+      cards: [
+        { label: "Conectadas agora", value: String(connNow.n), sub: "contas com o Connector falando com o portal", href: "/admin/signals", accent: connNow.n > 0 },
+        { label: "Ontem", value: usd(k.conn.y.v, true), tone: tone(k.conn.y.v), sub: `${k.conn.y.n} ordens · ${sumPct(k.conn.y.w, k.conn.y.n)}`, href: "/admin/signals" },
+        { label: "Esta semana", value: usd(k.conn.w.v, true), tone: tone(k.conn.w.v), sub: `${k.conn.w.n} ordens · ${sumPct(k.conn.w.w, k.conn.w.n)}`, href: "/admin/signals" },
+        { label: "Este mês", value: usd(k.conn.m.v, true), tone: tone(k.conn.m.v), sub: `${k.conn.m.n} ordens · ${sumPct(k.conn.m.w, k.conn.m.n)}`, href: "/admin/signals" },
+      ],
+    },
+    {
+      key: "referral",
+      title: "Indicação",
+      icon: "🎁",
+      color: "pink",
+      alert: aff.req_n > 0,
+      main: { label: "Saques pedidos", value: String(aff.req_n), sub: aff.req_n ? `${usd(aff.req_v)} pra pagar` : "nenhum esperando", href: "/admin/affiliates", tone: aff.req_n ? "text-amber-200" : undefined },
+      cards: [
+        { label: "Indicados", value: String(aff.refs), sub: `+${aff.refs7} em 7 dias · ${aff.affs} cliente(s) indicando`, href: "/admin/affiliates" },
+        { label: "Comissões a liberar", value: usd(aff.due + aff.held), sub: `${usd(aff.due)} já liberado · ${usd(aff.held)} no prazo`, href: "/admin/affiliates" },
+        { label: "Já pago", value: usd(aff.paid), sub: "em USDT", href: "/admin/affiliates" },
+      ],
+    },
+    {
+      key: "system",
+      title: "Sistema",
+      icon: "⚙️",
+      color: "slate",
+      alert: (fxOpen && !engineOk) || !cryptoOk,
+      main: {
+        label: "Motores de sinais",
+        value: engineOk && cryptoOk ? "ligados" : !cryptoOk && !engineOk ? "parados" : "1 parado",
+        tone: engineOk && cryptoOk ? "text-brand-accent" : "text-red-300",
+        sub: `principal ${engineOk ? "✓" : "✗"} · cripto ${cryptoOk ? "✓" : "✗"}`,
+        href: "/admin/signals",
+      },
+      cards: [
+        { label: "Motor principal (FP)", value: engineOk ? "ligado" : "parado", tone: engineOk ? "text-brand-accent" : "text-red-300", sub: hb ? `${ago(hb.at)} · ${hb.read} ativos · v${hb.version}` : "nunca deu sinal de vida", href: "/admin/signals" },
+        { label: "Motor de cripto (Exness)", value: cryptoOk ? "ligado" : "parado", tone: cryptoOk ? "text-brand-accent" : "text-red-300", sub: hbC ? `${ago(hbC.at)} · ${hbC.read} criptos · v${hbC.version}` : "ainda não ligado", href: "/admin/signals" },
+        { label: "Gasto da IA hoje", value: `$${aiToday.toFixed(2)}`, sub: aiB.daily > 0 ? `de $${aiB.daily.toFixed(2)} por dia (${Math.round(aiPct)}%)` : "sem limite", href: "/admin/settings/ai", tone: aiPct >= aiB.alertPct ? "text-amber-200" : undefined },
         {
           label: "Oferta de lançamento",
           value: offer.active || offer.upcoming ? `${offer.seatsLeft}/${offer.seats}` : "encerrada",
-          sub:
-            offer.active || offer.upcoming
-              ? `vagas livres · cupom ${offer.couponLeft} usos · ${offer.active ? `até ${new Date(offer.endsAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}` : "ainda não começou"}`
-              : "desligada ou fora do período",
+          sub: offer.active || offer.upcoming ? `vagas livres · cupom ${offer.couponLeft} usos` : "desligada ou fora do período",
           href: "/admin/settings/founder",
         },
       ],
@@ -255,8 +292,8 @@ export default async function AdminHome({ searchParams }: Props) {
     { v: "24h", label: "24h" },
     { v: "48h", label: "48h" },
     { v: "72h", label: "72h" },
-    { v: "7d", label: "Semana" },
-    { v: "30d", label: "Mês" },
+    { v: "7d", label: "7 dias" },
+    { v: "30d", label: "30 dias" },
   ];
   const periodName = (p: string) => periodOpts.find((o) => o.v === p)?.label ?? p;
 
@@ -267,29 +304,8 @@ export default async function AdminHome({ searchParams }: Props) {
       <AdminTop icon="dashboard" title="Dashboard" eyebrow="Centro de Comando" scope expandAlerts />
       <Flash msg={msg} />
 
-      {/* Números principais: linhas de 4 cartões */}
-      <div className="mb-6 flex flex-col gap-4">
-        {rows.map((row) => (
-          <section key={row.title}>
-            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-ink-dim">{row.title}</p>
-            <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {row.cards.map((c) => (
-                <Link
-                  key={c.label}
-                  href={c.href}
-                  className={`panel-card group rounded-2xl border p-4 transition-colors hover:border-brand-accent/50 ${
-                    c.accent ? "border-brand-accent/40 bg-gradient-to-br from-brand-accent/15 to-brand-surface/90" : "border-brand-hairline bg-brand-surface/90"
-                  }`}
-                >
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{c.label}</p>
-                  <p className={`mt-1.5 font-display text-2xl font-extrabold tabular-nums sm:text-3xl ${c.tone ?? "text-chrome"}`}>{c.value}</p>
-                  <p className="mt-1 text-[11px] leading-snug text-brand-ink-dim">{c.sub}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+      {/* Números principais: pilhas de cartões (toque abre) */}
+      <CardStacks stacks={stacks} />
 
       {/* Gráficos */}
       <div className="mb-6 grid gap-4 xl:grid-cols-2">

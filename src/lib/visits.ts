@@ -51,7 +51,19 @@ export function refDomain(ref: string | null | undefined) {
   }
 }
 
-export async function recordVisit(input: { id: string; path: string; ref: string | null; lang: string | null; heartbeat: boolean; ua: string; ip: string | null; userId: string | null }) {
+export async function recordVisit(input: {
+  id: string;
+  path: string;
+  ref: string | null;
+  lang: string | null;
+  heartbeat: boolean;
+  ua: string;
+  ip: string | null;
+  userId: string | null;
+  refCode?: string | null;
+  utmSource?: string | null;
+  utmCampaign?: string | null;
+}) {
   const now = new Date();
   const country = countryOf(input.ip);
   const { device, browser, os } = deviceOf(input.ua);
@@ -60,7 +72,23 @@ export async function recordVisit(input: { id: string; path: string; ref: string
   if (!cur) {
     await db()
       .insert(schema.siteVisitors)
-      .values({ id: input.id, country, userId: input.userId, device, browser, os, lang: input.lang, referrer: ref, landing: input.path, currentPath: input.path, pages: input.heartbeat ? 0 : 1, sessionPages: input.heartbeat ? 0 : 1 })
+      .values({
+        id: input.id,
+        country,
+        userId: input.userId,
+        device,
+        browser,
+        os,
+        lang: input.lang,
+        referrer: ref,
+        landing: input.path,
+        currentPath: input.path,
+        pages: input.heartbeat ? 0 : 1,
+        sessionPages: input.heartbeat ? 0 : 1,
+        refCode: input.refCode ?? null,
+        utmSource: input.utmSource ?? null,
+        utmCampaign: input.utmCampaign ?? null,
+      })
       .onConflictDoNothing();
   } else {
     const newSession = now.getTime() - cur.lastSeen.getTime() > SESSION_GAP_MS;
@@ -76,6 +104,9 @@ export async function recordVisit(input: { id: string; path: string; ref: string
         browser,
         os,
         pages: cur.pages + page,
+        // o 1º link de indicação / campanha fica (igual ao cookie aix_ref)
+        ...(input.refCode && !cur.refCode ? { refCode: input.refCode } : {}),
+        ...(input.utmSource && !cur.utmSource ? { utmSource: input.utmSource, utmCampaign: input.utmCampaign ?? null } : {}),
         ...(newSession
           ? { visits: cur.visits + 1, sessionStart: now, sessionPages: page, ...(ref ? { referrer: ref } : {}) }
           : { sessionPages: cur.sessionPages + page }),
@@ -83,6 +114,14 @@ export async function recordVisit(input: { id: string; path: string; ref: string
       .where(eq(schema.siteVisitors.id, input.id));
   }
   if (!input.heartbeat) await db().insert(schema.sitePageviews).values({ visitorId: input.id, path: input.path, referrer: ref, country });
+  // 2026-12-05: clique em link de indicação (só código que existe)
+  if (!input.heartbeat && input.refCode) {
+    const [aff] = await db().select({ code: schema.affiliates.code }).from(schema.affiliates).where(eq(schema.affiliates.code, input.refCode));
+    if (aff)
+      await db()
+        .insert(schema.affiliateClicks)
+        .values({ code: aff.code, visitorId: input.id, path: input.path, referrer: ref, country, device, utmSource: input.utmSource ?? null, utmCampaign: input.utmCampaign ?? null });
+  }
   // 2026-12-05: visita nova (ou que voltou depois de 30 min) avisa no celular do admin, com a bandeira do país
   const fresh = !cur || now.getTime() - cur.lastSeen.getTime() > SESSION_GAP_MS;
   if (fresh && !input.heartbeat)
@@ -98,8 +137,9 @@ export async function recordVisit(input: { id: string; path: string; ref: string
 export async function visitsDashboard() {
   const q = <T extends Record<string, unknown>>(s: ReturnType<typeof sql>) => db().execute<T>(s);
   const [live, [today], topPages, topCountries, topRefs, recent, days, hours] = await Promise.all([
-    q<{ id: string; country: string | null; device: string | null; browser: string | null; os: string | null; current_path: string | null; session_start: string; session_pages: number; visits: number; referrer: string | null; landing: string | null; email: string | null; name: string | null; last_seen: string }>(sql`
+    q<{ id: string; country: string | null; device: string | null; browser: string | null; os: string | null; current_path: string | null; session_start: string; session_pages: number; visits: number; referrer: string | null; landing: string | null; email: string | null; name: string | null; last_seen: string; ref_code: string | null; utm_source: string | null; pages: number; first_seen: string }>(sql`
       select v.id, v.country, v.device, v.browser, v.os, v.current_path, v.session_start::text, v.session_pages, v.visits, v.referrer, v.landing,
+             v.ref_code, v.utm_source, v.pages, v.first_seen::text,
              u.email, u.name, v.last_seen::text
       from site_visitors v left join users u on u.id = v.user_id
       where v.last_seen > now() - interval '2 minutes' order by v.session_start desc limit 100`),

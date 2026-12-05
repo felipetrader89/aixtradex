@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   // teto por IP (página + "ainda estou aqui" a cada 30 s dá ~25 em 10 min por aba): segura quem tentar encher o banco
   if (!allow(`visit-ip:${ipFromRequest(req)}`, 150, 10 * 60_000)) return new Response(null, { status: 204 });
   if (Number(req.headers.get("content-length") ?? 0) > 4000) return new Response(null, { status: 413 });
-  let body: { v?: unknown; p?: unknown; r?: unknown; l?: unknown; hb?: unknown };
+  let body: { v?: unknown; p?: unknown; r?: unknown; l?: unknown; hb?: unknown; a?: unknown; us?: unknown; uc?: unknown };
   try {
     body = JSON.parse(await req.text());
   } catch {
@@ -34,6 +34,9 @@ export async function POST(req: Request) {
       ua: ua.slice(0, 400),
       ip: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? req.headers.get("x-real-ip"),
       userId: user?.id ?? null,
+      refCode: typeof body.a === "string" && /^[A-Za-z0-9]{4,16}$/.test(body.a) ? body.a.toUpperCase() : null,
+      utmSource: typeof body.us === "string" ? body.us.replace(/[^\w .-]/g, "").slice(0, 40) || null : null,
+      utmCampaign: typeof body.uc === "string" ? body.uc.replace(/[^\w .-]/g, "").slice(0, 60) || null : null,
     });
   } catch (error) {
     console.error("visit failed", error);

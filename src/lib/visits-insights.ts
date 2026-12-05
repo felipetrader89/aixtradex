@@ -16,7 +16,7 @@ export async function visitsInsights(period: VisitsPeriod) {
   const h = HOURS[period];
   const since = sql`now() - make_interval(hours => ${h})`;
   const q = <T extends Record<string, unknown>>(s: ReturnType<typeof sql>) => db().execute<T>(s);
-  const [[tot], devices, langs, [funnel], pages, countries, refs, [money]] = await Promise.all([
+  const [[tot], devices, langs, [funnel], pages, countries, refs, [money], extra] = await Promise.all([
     q<{ visitors: number; fresh: number; views: number; countries: number; avg_pages: number; avg_min: number }>(sql`
       with v as (select distinct visitor_id from site_pageviews where created_at > ${since})
       select (select count(*) from v)::int visitors,
@@ -56,6 +56,7 @@ export async function visitsInsights(period: VisitsPeriod) {
       select (select count(*) from orders where created_at > ${since})::int orders,
              (select count(*) from orders where status = 'paid' and paid_at > ${since})::int paid,
              coalesce((select sum(amount_usd) from orders where status = 'paid' and paid_at > ${since}), 0)::float8 revenue`),
+    visitsExtra(since, h),
   ]);
   return {
     visitors: n(tot?.visitors),
@@ -79,5 +80,50 @@ export async function visitsInsights(period: VisitsPeriod) {
     pages: pages.map((p) => ({ path: p.path, n: n(p.n), v: n(p.v) })),
     countries: countries.map((c) => ({ country: c.country, v: n(c.v) })),
     refs: refs.map((r) => ({ referrer: r.referrer, v: n(r.v) })),
+    ...extra,
+  };
+}
+
+// 2026-12-05 (Alesson: "Visitas ao vivo dá pra melhorar, mais dados"): navegador, sistema, entrada/saída, quem sai na 1ª página,
+// visitante que virou cadastro, campanhas (?utm_source=), links de indicação (?ref=) e o mapa de calor dia da semana × hora.
+async function visitsExtra(since: ReturnType<typeof sql>, hours: number) {
+  const q = <T extends Record<string, unknown>>(s: ReturnType<typeof sql>) => db().execute<T>(s);
+  const ids = sql`(select distinct visitor_id from site_pageviews where created_at > ${since})`;
+  const heatSince = sql`now() - make_interval(hours => ${Math.max(hours, 168)})`;
+  const [browsers, oses, entries, exits, [b], campaigns, codes, heat] = await Promise.all([
+    q<{ k: string | null; v: number }>(sql`select browser k, count(*)::int v from site_visitors where id in ${ids} group by 1 order by 2 desc limit 8`),
+    q<{ k: string | null; v: number }>(sql`select os k, count(*)::int v from site_visitors where id in ${ids} group by 1 order by 2 desc limit 8`),
+    q<{ k: string | null; v: number }>(sql`
+      select path k, count(*)::int v from (
+        select distinct on (visitor_id) visitor_id, path from site_pageviews where created_at > ${since} order by visitor_id, created_at) x
+      group by 1 order by 2 desc limit 10`),
+    q<{ k: string | null; v: number }>(sql`
+      select path k, count(*)::int v from (
+        select distinct on (visitor_id) visitor_id, path from site_pageviews where created_at > ${since} order by visitor_id, created_at desc) x
+      group by 1 order by 2 desc limit 10`),
+    q<{ one: number; all_v: number; signed: number }>(sql`
+      select count(*) filter (where c = 1)::int one, count(*)::int all_v,
+             (select count(*) from site_visitors where id in ${ids} and user_id is not null)::int signed
+      from (select visitor_id, count(*) c from site_pageviews where created_at > ${since} group by 1) x`),
+    q<{ k: string | null; c: string | null; v: number }>(sql`
+      select utm_source k, utm_campaign c, count(*)::int v from site_visitors where id in ${ids} and utm_source is not null group by 1, 2 order by 3 desc limit 10`),
+    q<{ k: string; v: number; signed: number }>(sql`
+      select ref_code k, count(*)::int v, count(user_id)::int signed from site_visitors where id in ${ids} and ref_code is not null group by 1 order by 2 desc limit 10`),
+    q<{ dow: number; h: number; v: number }>(sql`
+      select extract(dow from created_at at time zone 'America/Sao_Paulo')::int dow, extract(hour from created_at at time zone 'America/Sao_Paulo')::int h,
+             count(distinct visitor_id)::int v
+      from site_pageviews where created_at > ${heatSince} group by 1, 2`),
+  ]);
+  const kv = (r: { k: string | null; v: number }[]) => r.map((x) => ({ k: x.k, v: n(x.v) }));
+  return {
+    browsers: kv(browsers),
+    oses: kv(oses),
+    entries: kv(entries),
+    exits: kv(exits),
+    bounce: n(b?.all_v) ? n(b?.one) / n(b?.all_v) : 0,
+    signedUp: n(b?.signed),
+    campaigns: campaigns.map((c) => ({ k: c.k, c: c.c, v: n(c.v) })),
+    refCodes: codes.map((c) => ({ k: c.k, v: n(c.v), signed: n(c.signed) })),
+    heat: heat.map((x) => ({ dow: n(x.dow), h: n(x.h), v: n(x.v) })),
   };
 }

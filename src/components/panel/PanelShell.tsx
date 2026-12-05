@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, Fragment } from "react";
 import Link from "next/link";
+import { TableSorter } from "@/components/ui/TableSorter";
 import { usePathname } from "next/navigation";
 import { MENU_COOKIE, MOBILE_MENU_COOKIE, WIDTH_COOKIE, type MenuPosition, type MenuStyle, type MobileMenu, type PanelWidth } from "@/lib/panel";
 
@@ -589,6 +590,8 @@ export function PanelShell({
           <div key={pathname} className={`panel-enter ${side && !full ? "mx-auto max-w-6xl" : ""}`}>
             {children}
           </div>
+          {/* 2026-12-05: toda tabela do painel ordena clicando no título da coluna */}
+          <TableSorter />
         </main>
       </div>
     </div>
