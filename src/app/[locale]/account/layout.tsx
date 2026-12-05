@@ -25,6 +25,7 @@ import { FounderBanner } from "@/components/founder/FounderBanner";
 import { RobotUpdateBanner } from "@/components/account/RobotUpdateBanner";
 import { connectorUpdateFor, robotUpdateFor } from "@/lib/robot-update";
 import { PanelFeed } from "@/components/account/PanelFeed";
+import { WeekendBanner } from "@/components/account/WeekendBanner";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 
 // Área do cliente: painel com menu (esquerda, direita ou topo - o cliente escolhe).
@@ -203,6 +204,8 @@ export default async function AccountLayout({ children, params }: { children: Re
       {paid && <PanelFeed newsHref={`${base}/tools/news`} marketHref={`${base}/tools`} />}
       {update && <RobotUpdateBanner update={update} locale={locale} />}
       {sigUpdate && <RobotUpdateBanner update={sigUpdate} locale={locale} signals />}
+      {/* 2026-12-05: fim de semana = lembrete de cripto (só cliente pagante) */}
+      {paid && <WeekendBanner strategiesHref={`${base}/strategies#banco`} signalsHref={`${base}/signals#connector`} />}
       {children}
     </PanelShell>
     <InstallApp />

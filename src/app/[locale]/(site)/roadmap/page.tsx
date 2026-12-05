@@ -48,7 +48,7 @@ export default async function RoadmapPage({ params }: Props) {
       </section>
 
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-        {/* a história até aqui (2026-12-05): de 2010 ao projeto Ai X TradeX */}
+        {/* a história até aqui (2026-12-05): de 2012 ao projeto Ai X TradeX */}
         <section id="story" className="mb-12 scroll-mt-24">
           <div className="mb-5 flex flex-wrap items-baseline gap-3">
             <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase sm:text-3xl">

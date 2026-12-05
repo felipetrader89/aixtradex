@@ -150,7 +150,7 @@
         {
           "name": "Ai X PULSE RS",
           "tag": "Robot MT4",
-          "body": "Opera solo en tu cuenta, con hasta 3 estrategias a la vez y 9 motores de entrada: RSI, Fimathe, apertura de las bolsas, ciclos, impulso, Tortuga, medias, Bollinger y barrido de liquidez. Oro, divisas, índices y cripto."
+          "body": "Opera solo en tu cuenta, con hasta 3 estrategias a la vez, más la de Noticias, y 9 motores de entrada: RSI, Fimathe, apertura de las bolsas, ciclos, impulso, Tortuga, medias, Bollinger y barrido de liquidez. Oro, divisas, índices y cripto."
         },
         {
           "name": "Ai X Estrategias",
@@ -656,8 +656,16 @@
         "a": "No. Ninguna IA predice el mercado. La IA del Ai X PULSE RS arma el plan, prueba las combinaciones en el historial de tu bróker y da una opinión técnica del día. Las operaciones siguen reglas claras de entrada, salida y riesgo, y el resultado no está garantizado."
       },
       {
+        "q": "¿Qué son Ai X Signals y Ai X Connector?",
+        "a": "Ai X Signals es nuestra sala de señales: entrada, stop y hasta 5 objetivos (TP1 a TP5) en oro, índices, cripto, acciones y divisas, con el análisis de cada señal y el marcador abierto - ganancias y stops. El Ai X Connector ejecuta esas señales solo en tu MT4: una orden por señal, una parte cerrada en cada objetivo y el stop subiendo en escalera, con el riesgo que elijas."
+      },
+      {
         "q": "¿Necesito experiencia en trading?",
         "a": "No. El Asistente IA te guía en 5 pasos, y la guía de instalación está en Mi Cuenta. Cualquier duda, te ayudo por Telegram. Quien ya opera puede ajustar cada par en detalle en el portal."
+      },
+      {
+        "q": "¿Puedo usar varias estrategias en la misma cuenta?",
+        "a": "Sí. El robot corre hasta 3 estrategias al mismo tiempo en la misma cuenta, más la estrategia de Noticias. En Ai X Estrategias enciendes una estrategia lista con 1 toque (Fimathe, aperturas de Londres y Nueva York, Tortuga, medias, Bollinger y otras) y sigues el resultado de cada una por separado en el panel."
       },
       {
         "q": "¿Es un fondo de inversión o gestión de cuenta?",
@@ -686,6 +694,10 @@
       {
         "q": "¿Tengo que dejar la computadora encendida?",
         "a": "Sí. El MT4 tiene que quedar abierto con el Ai X PULSE RS activo, en tu computadora o en una VPS (una computadora en la nube que queda encendida 24 horas). Si se cierra el MT4, el sistema deja de operar."
+      },
+      {
+        "q": "¿El robot opera el fin de semana?",
+        "a": "Solo cripto. El viernes a las 20h UTC el robot y el Connector cierran las operaciones de divisas, oro e índices y no abren nada hasta el lunes. Bitcoin y Ethereum siguen operando el sábado y el domingo, si tu bróker abre cripto el fin de semana."
       },
       {
         "q": "¿Cuáles son los detalles técnicos?",
@@ -718,6 +730,10 @@
       {
         "q": "¿El resultado está garantizado?",
         "a": "No. El trading implica riesgo de pérdida, incluso de todo el capital. Los resultados pasados y las simulaciones no garantizan resultados futuros. La meta y el límite de pérdida organizan el día, pero no eliminan el riesgo."
+      },
+      {
+        "q": "¿Hay programa de referidos?",
+        "a": "Sí. En Mi Cuenta → Recomienda y gana tienes un enlace propio. Quien recomiendes y compre la Licencia Mensual o Vitalicia genera comisión: 20% en el nivel 1 (hasta 30% con el bono por referidos activos), 5% en el nivel 2 y 2% en el nivel 3. En la Mensual la comisión se repite cada mes que el referido renueve. Retiro en USDT desde US$50."
       },
       {
         "q": "¿Cómo empiezo?",
@@ -3061,6 +3077,13 @@
       "st_requested": "retiro pedido",
       "st_paid": "pagada",
       "st_void": "cancelada"
+    },
+    "weekend": {
+      "title": "¿Tu bróker opera cripto el fin de semana?",
+      "body": "El forex cerró, pero Bitcoin y Ethereum siguen abiertos 24 h. El robot y el Ai X Connector ya dejan operar cripto el sábado y el domingo: enciende una estrategia de cripto o las señales de cripto en tu cuenta ahora.",
+      "strategy": "Encender estrategia de cripto",
+      "signals": "Encender señales de cripto",
+      "close": "Cerrar hasta el próximo fin de semana"
     }
   },
   "Claim": {
@@ -3633,7 +3656,15 @@
       "intro": "La misma lectura que Ai X PULSE RS usa antes de cada entrada: un trader sénior IA lee el gráfico de cada activo y dice el sesgo de las próximas horas.",
       "howTitle": "Cómo se hace la lectura",
       "howBody": "Cada 15 minutos los robots envían el resumen del mercado: velas de 1 día, 4 h, 1 h y 15 min, medias, RSI, ADX y ATR. La IA lo lee junto con el calendario económico y las noticias del día, y renueva el sesgo cuando vence o cuando el mercado va en contra de la lectura.",
-      "disclaimer": "Lectura automática hecha por IA para el propio robot. No es recomendación de inversión ni señal para copiar: el mercado puede hacer lo contrario."
+      "disclaimer": "Lectura automática hecha por IA para el propio robot. No es recomendación de inversión ni señal para copiar: el mercado puede hacer lo contrario.",
+      "techTitle": "Lectura técnica automática (sin IA)",
+      "techUp": "Fuerza compradora",
+      "techDown": "Fuerza vendedora",
+      "techNeutral": "Neutral",
+      "techPro": "La lectura completa de la IA de este activo está en la Mesa Pro",
+      "proTitle": "Más activos y la lectura completa están en la Mesa Pro",
+      "proBody": "Dentro del panel, la Mesa Pro muestra todos los activos de tu bróker con gráfico de velas, los niveles de la IA, panel técnico, calendario, noticias y alertas de precio en el celular.",
+      "proCta": "Conocer la Mesa Pro"
     },
     "news": {
       "metaTitle": "Noticias del Mercado: Oro, Bitcoin y Forex Hoy",
@@ -3962,7 +3993,7 @@
   "Roadmap": {
     "eyebrow": "Roadmap",
     "title": "El proyecto no para",
-    "intro": "De desarrollador web en 2010 al sistema de hoy: lo que ya se entregó, lo que se está construyendo ahora y lo que viene. Con la licencia activa, cada novedad llega a tu panel.",
+    "intro": "De desarrollador web en 2012 al sistema de hoy: lo que ya se entregó, lo que se está construyendo ahora y lo que viene. Con la licencia activa, cada novedad llega a tu panel.",
     "status": {
       "done": "Entregado",
       "building": "En construcción",
@@ -4072,5 +4103,71 @@
     },
     "promoProduct": "Prueba en tu cuenta por 1 día - US$10",
     "promoTools": "Ver todas las herramientas"
+  },
+  "PageFacts": {
+    "products": [
+      {
+        "value": "US$10",
+        "label": "pase de prueba de 1 día"
+      },
+      {
+        "value": "3 + 1",
+        "label": "estrategias + noticias en la misma cuenta"
+      },
+      {
+        "value": "USDT",
+        "label": "licencia liberada en minutos"
+      },
+      {
+        "value": "8",
+        "label": "protecciones en cada operación"
+      }
+    ],
+    "results": [
+      {
+        "value": "Real",
+        "label": "capturas sin edición"
+      },
+      {
+        "value": "Abierto",
+        "label": "marcador con ganancias y stops"
+      },
+      {
+        "value": "En vivo",
+        "label": "operaciones cerradas al momento"
+      }
+    ],
+    "signals": [
+      {
+        "value": "5",
+        "label": "objetivos por señal (TP1 a TP5)"
+      },
+      {
+        "value": "1",
+        "label": "orden por señal, con parciales"
+      },
+      {
+        "value": "24/7",
+        "label": "cripto también el fin de semana"
+      },
+      {
+        "value": "Abierto",
+        "label": "marcador con ganancias y stops"
+      }
+    ],
+    "tools": [
+      {
+        "value": "6",
+        "label": "herramientas gratis"
+      },
+      {
+        "value": "IA",
+        "label": "análisis del día de cada activo"
+      },
+      {
+        "value": "En vivo",
+        "label": "precio del bróker"
+      }
+    ]
   }
 }

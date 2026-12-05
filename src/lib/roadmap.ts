@@ -109,12 +109,13 @@ export const ROADMAP: RoadmapItem[] = [
   },
   {
     icon: "🤝",
-    status: "next",
+    status: "done",
+    when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
     title: { pt: "Programa de indicação", en: "Referral program", es: "Programa de referidos" },
     body: {
-      pt: "Indique traders e ganhe comissão nas licenças - na Vitalícia e todo mês na Mensal.",
-      en: "Refer traders and earn a commission on licenses - on Lifetime and every month on Monthly.",
-      es: "Recomienda traders y gana comisión en las licencias - en la Vitalicia y cada mes en la Mensual.",
+      pt: "Link próprio no painel: comissão em cada licença paga (na Vitalícia uma vez e na Mensal todo mês), em até 3 níveis, saque em USDT.",
+      en: "Your own link in the dashboard: commission on every paid license (once on Lifetime, every month on Monthly), up to 3 levels, paid out in USDT.",
+      es: "Enlace propio en el panel: comisión en cada licencia pagada (una vez en la Vitalicia y cada mes en la Mensual), hasta 3 niveles, retiro en USDT.",
     },
   },
   {
@@ -177,7 +178,7 @@ export const roadmapText = (l: L, locale: string) => (locale === "pt" || locale 
 export type StoryItem = { year: string; icon: string; title: L; body: L };
 export const ROADMAP_STORY: StoryItem[] = [
   {
-    year: "2010",
+    year: "2012",
     icon: "💻",
     title: { pt: "Desenvolvedor web", en: "Web developer", es: "Desarrollador web" },
     body: {

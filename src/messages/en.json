@@ -150,7 +150,7 @@
         {
           "name": "Ai X PULSE RS",
           "tag": "MT4 robot",
-          "body": "Trades on its own in your account, with up to 3 strategies at once and 9 entry engines: RSI, Fimathe, market opens, cycles, momentum, Turtle, moving averages, Bollinger and liquidity sweep. Gold, currencies, indices and crypto."
+          "body": "Trades on its own in your account, with up to 3 strategies at once, plus the News strategy, and 9 entry engines: RSI, Fimathe, market opens, cycles, momentum, Turtle, moving averages, Bollinger and liquidity sweep. Gold, currencies, indices and crypto."
         },
         {
           "name": "Ai X Strategies",
@@ -656,8 +656,16 @@
         "a": "No. No AI predicts the market. The Ai X PULSE RS AI builds the plan, tests combinations on your broker's history and gives a technical opinion for the day. Trades follow clear entry, exit and risk rules, and results are not guaranteed."
       },
       {
+        "q": "What are Ai X Signals and Ai X Connector?",
+        "a": "Ai X Signals is our signal room: entry, stop and up to 5 targets (TP1 to TP5) on gold, indices, crypto, stocks and currencies, with the analysis of each signal and an open scoreboard - wins and stops. The Ai X Connector executes those signals on its own in your MT4: one order per signal, a part closed at each target and the stop climbing like a ladder, with the risk you choose."
+      },
+      {
         "q": "Do I need trading experience?",
         "a": "No. The AI Assistant guides you in 5 steps, and the installation guide is in My Account. For any question, I help on Telegram. Experienced traders can fine-tune each pair in the portal."
+      },
+      {
+        "q": "Can I run several strategies on the same account?",
+        "a": "Yes. The robot runs up to 3 strategies at the same time on one account, plus the News strategy. In Ai X Strategies you turn on a ready strategy with 1 tap (Fimathe, London and New York opens, Turtle, moving averages, Bollinger and more) and follow each one's result separately on the dashboard."
       },
       {
         "q": "Is this an investment fund or account management?",
@@ -686,6 +694,10 @@
       {
         "q": "Do I need to keep my computer on?",
         "a": "Yes. MT4 must stay open with Ai X PULSE RS running, on your computer or on a VPS (a cloud computer that stays on 24 hours). If MT4 closes, the system stops trading."
+      },
+      {
+        "q": "Does the robot trade on weekends?",
+        "a": "Crypto only. On Friday at 20:00 UTC the robot and the Connector close currency, gold and index trades and open nothing until Monday. Bitcoin and Ethereum keep trading on Saturday and Sunday, if your broker offers crypto on weekends."
       },
       {
         "q": "What are the technical details?",
@@ -718,6 +730,10 @@
       {
         "q": "Is the result guaranteed?",
         "a": "No. Trading involves risk of loss, including all capital. Past results and simulations do not guarantee future results. A target and a loss limit organize the day, but they do not remove the risk."
+      },
+      {
+        "q": "Is there a referral program?",
+        "a": "Yes. In My Account → Refer and earn you get your own link. Anyone you refer who buys the Monthly or Lifetime license generates a commission: 20% on level 1 (up to 30% with the bonus for active referrals), 5% on level 2 and 2% on level 3. On Monthly the commission repeats every month the referral renews. Withdrawals in USDT from US$50."
       },
       {
         "q": "How do I get started?",
@@ -3061,6 +3077,13 @@
       "st_requested": "withdrawal requested",
       "st_paid": "paid",
       "st_void": "cancelled"
+    },
+    "weekend": {
+      "title": "Does your broker trade crypto on weekends?",
+      "body": "Forex is closed, but Bitcoin and Ethereum stay open 24/7. The robot and the Ai X Connector already let crypto trade on Saturday and Sunday: turn on a crypto strategy or crypto signals on your account now.",
+      "strategy": "Turn on a crypto strategy",
+      "signals": "Turn on crypto signals",
+      "close": "Close until next weekend"
     }
   },
   "Claim": {
@@ -3633,7 +3656,15 @@
       "intro": "The same reading Ai X PULSE RS uses before every entry: an AI senior trader reads each asset's chart and states the bias for the next hours.",
       "howTitle": "How the reading is made",
       "howBody": "Every 15 minutes the robots send a market summary: daily, 4 h, 1 h and 15 min candles, moving averages, RSI, ADX and ATR. The AI reads it together with the economic calendar and the day's news, and renews the bias when it expires or when the market goes against it.",
-      "disclaimer": "Automatic reading made by AI for the robot itself. It's not investment advice or a signal to copy: the market can do the opposite."
+      "disclaimer": "Automatic reading made by AI for the robot itself. It's not investment advice or a signal to copy: the market can do the opposite.",
+      "techTitle": "Automatic technical reading (no AI)",
+      "techUp": "Buying pressure",
+      "techDown": "Selling pressure",
+      "techNeutral": "Neutral",
+      "techPro": "The full AI reading for this asset is in the Pro Desk",
+      "proTitle": "More assets and the full reading are in the Pro Desk",
+      "proBody": "Inside the dashboard, the Pro Desk shows every asset from your broker with a candlestick chart, AI levels, a technical panel, calendar, news and price alerts on your phone.",
+      "proCta": "See the Pro Desk"
     },
     "news": {
       "metaTitle": "Market News: Gold, Bitcoin and Forex Today",
@@ -3962,7 +3993,7 @@
   "Roadmap": {
     "eyebrow": "Roadmap",
     "title": "The project keeps moving",
-    "intro": "From web developer in 2010 to today's system: what has been delivered, what is being built right now and what comes next. With an active license, every new release reaches your dashboard.",
+    "intro": "From web developer in 2012 to today's system: what has been delivered, what is being built right now and what comes next. With an active license, every new release reaches your dashboard.",
     "status": {
       "done": "Delivered",
       "building": "In progress",
@@ -4072,5 +4103,71 @@
     },
     "promoProduct": "Try it on your account for 1 day - US$10",
     "promoTools": "See all tools"
+  },
+  "PageFacts": {
+    "products": [
+      {
+        "value": "US$10",
+        "label": "1-day trial pass"
+      },
+      {
+        "value": "3 + 1",
+        "label": "strategies + news on one account"
+      },
+      {
+        "value": "USDT",
+        "label": "license unlocked in minutes"
+      },
+      {
+        "value": "8",
+        "label": "protections on every trade"
+      }
+    ],
+    "results": [
+      {
+        "value": "Real",
+        "label": "unedited screenshots"
+      },
+      {
+        "value": "Open",
+        "label": "scoreboard with wins and stops"
+      },
+      {
+        "value": "Live",
+        "label": "closed trades as they happen"
+      }
+    ],
+    "signals": [
+      {
+        "value": "5",
+        "label": "targets per signal (TP1 to TP5)"
+      },
+      {
+        "value": "1",
+        "label": "order per signal, with partials"
+      },
+      {
+        "value": "24/7",
+        "label": "crypto on weekends too"
+      },
+      {
+        "value": "Open",
+        "label": "scoreboard with wins and stops"
+      }
+    ],
+    "tools": [
+      {
+        "value": "6",
+        "label": "free tools"
+      },
+      {
+        "value": "AI",
+        "label": "daily analysis of each asset"
+      },
+      {
+        "value": "Live",
+        "label": "broker prices"
+      }
+    ]
   }
 }

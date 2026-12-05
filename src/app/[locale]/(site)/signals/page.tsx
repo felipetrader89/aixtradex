@@ -34,7 +34,7 @@ export default async function SignalsPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
+      <PageHeader eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} facts={(await getTranslations("PageFacts")).raw("signals") as { value: string; label: string }[]} />
 
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         <section className="mb-20">

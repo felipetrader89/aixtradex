@@ -24,7 +24,7 @@ export default async function ToolsPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
+      <PageHeader eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} facts={(await getTranslations("PageFacts")).raw("tools") as { value: string; label: string }[]} />
       <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16">
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TOOLS.map((tool) => {
