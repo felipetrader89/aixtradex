@@ -6,7 +6,7 @@ import { licenseState } from "@/lib/licensing";
 import { newsHit } from "@/lib/market-news";
 import { recordActivity } from "@/lib/activity";
 import { getSetting } from "@/lib/config";
-import { mergeSignalDefaults, type SignalValues, isTestSignal } from "@/lib/signal-options";
+import { mergeSignalDefaults, type SignalValues, isTestSignal, isTestMarket, CONNECTOR_TEST_METHODS } from "@/lib/signal-options";
 
 // 2026-12-03: padrões do Ai X Signals definidos pelo admin (Configurações → Ai X Signals) por cima do padrão de fábrica.
 export async function getSignalDefaults(): Promise<SignalValues> {
@@ -232,13 +232,13 @@ export async function signalBreakdown(days = 30) {
     .select()
     .from(schema.signals)
     .where(and(gte(schema.signals.createdAt, since), sql`${schema.signals.resultPips} is not null`, sql`${schema.signals.status} <> 'cancelled'`));
-  const group = (keyOf: (x: Signal) => string, meta: (x: Signal) => { method: string | null; symbol: string | null }) => {
+  const group = (keyOf: (x: Signal) => string, meta: (x: Signal) => { method: string | null; symbol: string | null }, testOf: (x: Signal) => boolean) => {
     const m = new Map<string, BreakRow>();
     for (const x of rows) {
       const k = keyOf(x);
       const risk = Math.abs(n(x.entry) - n(x.sl)) / n(x.pip);
       const pips = Number(x.resultPips);
-      const row = m.get(k) ?? { key: k, ...meta(x), signals: 0, wins: 0, pips: 0, r: 0, test: isTestSignal(x) };
+      const row = m.get(k) ?? { key: k, ...meta(x), signals: 0, wins: 0, pips: 0, r: 0, test: testOf(x) };
       row.signals++;
       if (pips > 0) row.wins++;
       row.pips += pips;
@@ -249,9 +249,9 @@ export async function signalBreakdown(days = 30) {
   };
   return {
     days,
-    byMethod: group((x) => x.method ?? "-", (x) => ({ method: x.method, symbol: null })),
-    bySymbol: group((x) => x.symbol, (x) => ({ method: null, symbol: x.symbol })),
-    byPair: group((x) => `${x.symbol}|${x.method ?? "-"}`, (x) => ({ method: x.method, symbol: x.symbol })).filter((r) => r.signals >= 2),
+    byMethod: group((x) => x.method ?? "-", (x) => ({ method: x.method, symbol: null }), (x) => CONNECTOR_TEST_METHODS.includes(x.method ?? "")),
+    bySymbol: group((x) => x.symbol, (x) => ({ method: null, symbol: x.symbol }), (x) => isTestMarket(x.market)),
+    byPair: group((x) => `${x.symbol}|${x.method ?? "-"}`, (x) => ({ method: x.method, symbol: x.symbol }), isTestSignal).filter((r) => r.signals >= 2),
   };
 }
 
