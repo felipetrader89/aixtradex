@@ -232,6 +232,7 @@ export type RobotConfig = {
   slotSince?: SlotSince;
   // v7.9.11: estratégia de notícias controlada pelo portal (sem = o robô segue o gráfico)
   newsStrategy?: NewsStrategy;
+  name1?: string; // 2026-12-05: nome da Estratégia 1 (a 2 e a 3 guardam em slots[k].name)
   updatedAt: Date | null;
 };
 

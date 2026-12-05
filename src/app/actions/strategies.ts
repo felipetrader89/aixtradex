@@ -293,6 +293,10 @@ export async function applyBankStrategyAction(
       pairs: { ...(sl?.pairs ?? {}), ...Object.fromEntries(symbols.map((s) => [s, pairFor(s, sl?.pairs?.[s])])) },
     };
   } else {
+    // nome da Estratégia 1 = o da estratégia pronta (menos quando o cliente deu um nome próprio)
+    const bankName = bankText(preset.name, "pt").slice(0, 40);
+    const own = cfg.name1 && !STRATEGY_BANK.some((b) => bankText(b.name, "pt").slice(0, 40) === cfg.name1);
+    cfg.name1 = own ? cfg.name1 : bankName;
     main = {
       symbols: [...new Set([...main.symbols, ...symbols])],
       pairs: { ...main.pairs, ...Object.fromEntries(symbols.map((s) => [s, pairFor(s)])) },
@@ -322,7 +326,10 @@ export async function removeStrategySlotAction(login: string, slot: "1" | SlotKe
   const cfg = await getRobotConfig(PRODUCT.slug, login);
   const slots: StrategySlots = { ...(cfg.slots ?? {}) };
   let symbols = cfg.symbols;
-  if (slot === "1") symbols = [];
+  if (slot === "1") {
+    symbols = [];
+    delete cfg.name1;
+  }
   else delete slots[slot as SlotKey];
   const input: ConfigInput = { ...cfg, symbols, pairs: cfg.pairs, slots };
   await saveRobotConfig(PRODUCT.slug, login, input, user.email, user.isAdmin, policy, true);

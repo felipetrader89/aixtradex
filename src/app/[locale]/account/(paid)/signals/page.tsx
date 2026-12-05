@@ -8,8 +8,9 @@ import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
 import { db, schema } from "@/lib/db";
-import { MARKETS, connectorResults, getSignalDefaults, listSignals, periodStarts, signalReport, type ConnectorResult, type Report } from "@/lib/signals";
+import { MARKETS, connectorResults, getSignalDefaults, listSignals, periodStarts, signalBreakdown, signalReport, type BreakRow, type ConnectorResult, type Report } from "@/lib/signals";
 import { SignalSettingsForm } from "@/components/portal/SignalSettingsForm";
+import { SignalList } from "@/components/portal/SignalList";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ m?: string }> };
 export const dynamic = "force-dynamic";
@@ -32,13 +33,15 @@ export default async function SignalsPage({ params, searchParams }: Props) {
   const t = await getTranslations("Portal.signals");
   const per = periodStarts();
   const nowMs = new Date().getTime();
-  const [{ rows }, jar, list, day, week, month] = await Promise.all([
+  const [{ rows }, jar, list, yesterday, day, week, month, brk] = await Promise.all([
     loadAccountsWithStats(user.id),
     cookies(),
     listSignals(80),
+    signalReport(new Date(per.day.getTime() - 86400_000), per.day),
     signalReport(per.day),
     signalReport(per.week),
     signalReport(per.month),
+    signalBreakdown(30),
   ]);
   const logins = rows.map((r) => r.account.login);
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
@@ -109,13 +112,75 @@ export default async function SignalsPage({ params, searchParams }: Props) {
     <div className="flex flex-col gap-6">
       <PortalHeader icon="room" title={t("title")} intro={t("intro")} />
 
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {/* atalhos (2026-12-05): a configuração do Connector não fica perdida no fim da página */}
+      <nav className="sticky top-16 z-20 -mx-1 flex gap-2 overflow-x-auto rounded-2xl border border-brand-hairline bg-brand-bg/85 p-1.5 backdrop-blur lg:top-20">
+        {[
+          ["#resultados", `📊 ${t("navResults")}`],
+          ["#ranking", `🏆 ${t("navRanking")}`],
+          ["#lista", `📋 ${t("navSignals")}`],
+          ["#connector", `⚙️ ${t("navSetup")}`],
+        ].map(([href, label]) => (
+          <a key={href} href={href} className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-brand-ink hover:bg-brand-accent/15 hover:text-brand-accent">
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <section id="resultados" className="grid scroll-mt-32 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {repCard(t("yesterday"), yesterday)}
         {repCard(t("today"), day)}
         {repCard(t("week"), week)}
         {repCard(t("month"), month)}
       </section>
 
-      <nav className="flex flex-wrap gap-2">
+      {/* ranking (2026-12-05): o que rende mais nos últimos 30 dias */}
+      <section id="ranking" className="scroll-mt-32 rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
+        <h2 className="font-display text-lg font-bold text-chrome">🏆 {t("rankTitle", { d: brk.days })}</h2>
+        <p className="mt-1 text-xs text-brand-ink-dim">{t("rankHint")}</p>
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {([
+            [t("rankMethods"), brk.byMethod],
+            [t("rankSymbols"), brk.bySymbol],
+            [t("rankPairs"), brk.byPair],
+          ] as [string, BreakRow[]][]).map(([title, list]) => (
+            <div key={title} className="min-w-0">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-brand-accent">{title}</p>
+              {list.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-brand-hairline p-3 text-xs text-brand-ink-dim">{t("rankEmpty")}</p>
+              ) : (
+                <ol className="grid gap-1.5">
+                  {list.slice(0, 6).map((r, i) => (
+                    <li key={r.key} className="flex items-center justify-between gap-2 rounded-xl border border-brand-hairline bg-brand-bg/40 px-3 py-2">
+                      <span className="min-w-0">
+                        <span className="mr-1.5 text-xs font-bold text-brand-ink-dim">{i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`}</span>
+                        <span className="text-xs font-bold text-brand-ink">
+                          {r.symbol ? <span className="font-mono">{r.symbol}</span> : null}
+                          {r.symbol && r.method ? " · " : ""}
+                          {r.method ? t(`me_${r.method}`) : ""}
+                        </span>
+                        {r.test && <span className="ml-1.5 rounded bg-amber-300/15 px-1 py-0.5 text-[9px] font-bold uppercase text-amber-200">{t("testBadge")}</span>}
+                        <span className="block text-[10px] text-brand-ink-dim">{t("rankLine", { n: r.signals, pct: Math.round((r.wins / r.signals) * 100) })}</span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className={`block font-mono text-sm font-bold ${r.r > 0 ? "text-brand-accent" : r.r < 0 ? "text-red-300" : "text-brand-ink"}`}>
+                          {r.r >= 0 ? "+" : ""}
+                          {nf(r.r)}R
+                        </span>
+                        <span className="block font-mono text-[10px] text-brand-ink-dim">
+                          {r.pips >= 0 ? "+" : ""}
+                          {nf(r.pips, 0)} pips
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <nav id="lista" className="flex scroll-mt-32 flex-wrap gap-2">
         {[null, ...MARKETS].map((mk) => (
           <NextLink
             key={mk ?? "all"}
@@ -130,7 +195,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
       {shown.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-brand-hairline p-5 text-sm text-brand-ink-dim">{t("empty")}</p>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <SignalList first={8} more={t("showMore", { n: Math.max(0, shown.length - 8) })}>
           {shown.map((s) => {
             const buy = s.side === 0;
             const r = s.resultPips == null ? null : Number(s.resultPips);
@@ -184,10 +249,10 @@ export default async function SignalsPage({ params, searchParams }: Props) {
               </li>
             );
           })}
-        </ul>
+        </SignalList>
       )}
 
-      <section id="connector" className="glow-border flex flex-col gap-4 rounded-2xl bg-brand-surface p-4 sm:p-5">
+      <section id="connector" className="scroll-mt-32 glow-border flex flex-col gap-4 rounded-2xl bg-brand-surface p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold text-chrome">🔌 {t("connectorTitle")}</h2>

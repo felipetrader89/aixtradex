@@ -187,6 +187,8 @@ function toConfig(row: RobotSettings | undefined, policy: RobotPolicy, def: Defa
   // v7.9.11: estratégia de notícias pelo portal (só existe depois que o cliente mexe nela)
   if (stored?.newsStrategy) config.newsStrategy = cleanNewsStrategy(stored.newsStrategy);
   else delete config.newsStrategy;
+  if (typeof stored?.name1 === "string" && stored.name1.trim()) config.name1 = stored.name1.trim().slice(0, 40);
+  else delete config.name1;
   const admin = stored?.admin === true;
   return { ...(admin ? config : enforcePolicy(config, policy)), updatedAt: row.updatedAt, admin };
 }
@@ -391,6 +393,7 @@ export async function saveRobotConfig(
     pairs,
     ...(slots && Object.keys(slots).length ? { slots } : {}),
     ...(Object.keys(slotSince).length ? { slotSince } : {}),
+    ...(symbols.length && typeof input.name1 === "string" && input.name1.trim() ? { name1: input.name1.trim().slice(0, 40) } : {}),
     ...(news ? { newsStrategy: cleanNewsStrategy(news) } : prevParams?.newsStrategy ? { newsStrategy: cleanNewsStrategy(prevParams.newsStrategy) } : {}),
     admin: isAdmin,
   };
@@ -530,7 +533,7 @@ const tfMask = (list: number[]) => TIMEFRAMES.reduce((m, t, i) => (list.includes
 function slotNames(c: ConfigValues) {
   const clean = (t: string) => t.replace(/[;|=,~^\s]+/g, " ").trim().slice(0, 40);
   const groups: [string, string[], Record<string, PairParams>, string][] = [
-    ["1", c.symbols, c.pairs, ""],
+    ["1", c.symbols, c.pairs, c.name1 ?? ""],
     ...SLOT_KEYS.map((k) => [k, c.slots?.[k]?.symbols ?? [], c.slots?.[k]?.pairs ?? {}, c.slots?.[k]?.name ?? ""] as [string, string[], Record<string, PairParams>, string]),
   ];
   return groups.flatMap(([k, symbols, pairs, custom]) => {

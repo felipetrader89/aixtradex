@@ -2759,7 +2759,21 @@
       "testHint": "In test: the signal shows in the room with an open scoreboard, but the Connector does not execute it until the engine proves results (currencies and the liquidity sweep method).",
       "testMarketsNote": "Currencies (EUR/USD, GBP/USD, USD/JPY...) are IN TEST: they show in the room, but the Connector won't open orders on them for now, even if turned on here.",
       "trail_be2": "Break-even at TP2 (recommended)",
-      "trailEx_be2": "TP1 → stop stays · TP2 → stop to entry · TP3 → stop at TP1 · TP4 → at TP2. Lets price breathe early (best result in the 4-month test)"
+      "trailEx_be2": "TP1 → stop stays · TP2 → stop to entry · TP3 → stop at TP1 · TP4 → at TP2. Lets price breathe early (best result in the 4-month test)",
+      "yesterday": "Yesterday",
+      "navResults": "Results",
+      "navRanking": "What pays best",
+      "navSignals": "Signals",
+      "navSetup": "Set up the Connector",
+      "rankTitle": "What pays best (last {d} days)",
+      "rankHint": "Closed signals. R = result measured in stops (+1R = won the size of the stop): compares gold, indices, currencies and crypto fairly. Pips are shown below.",
+      "rankMethods": "Methods",
+      "rankSymbols": "Assets",
+      "rankPairs": "Best asset + method",
+      "rankEmpty": "No closed signals yet.",
+      "rankLine": "{n} signals · {pct}% win rate",
+      "showMore": "Show {n} more signals",
+      "showLess": "Show less"
     },
     "dash": {
       "balance": "Balance",
@@ -2818,7 +2832,8 @@
       "noSignals": "No signal running right now.",
       "buy": "BUY",
       "sell": "SELL",
-      "waiting": "waiting"
+      "waiting": "waiting",
+      "signalsCard": "Room signals executed by the Connector · {n} running"
     },
     "me": {
       "title": "My profile",

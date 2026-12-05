@@ -192,11 +192,12 @@ export async function updateSignal(id: number, status: string, price: number) {
 
 // ---------------------------------------------------------------- relatórios (pips) e lista
 export type Report = { signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number; tp4: number; tp5: number; real: number };
-export async function signalReport(since: Date): Promise<Report> {
+// until (2026-12-05): fim do período, sem incluir (usado no "Ontem")
+export async function signalReport(since: Date, until?: Date): Promise<Report> {
   const full = await db()
     .select()
     .from(schema.signals)
-    .where(and(gte(schema.signals.createdAt, since), sql`${schema.signals.status} <> 'cancelled'`));
+    .where(and(gte(schema.signals.createdAt, since), until ? sql`${schema.signals.createdAt} < ${until}` : sql`true`, sql`${schema.signals.status} <> 'cancelled'`));
   const rows = full.map((s) => ({ status: s.status, r: s.resultPips, t1: s.tp1At, t2: s.tp2At, t3: s.tp3At, t4: s.tp4At, t5: s.tp5At, real: isTestSignal(s) ? null : realPips(s) })); // real = o que o Connector executa (mercado em teste fica fora)
   const rep: Report = { signals: rows.length, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0 };
   for (const x of rows) {
@@ -219,6 +220,39 @@ export async function signalReport(since: Date): Promise<Report> {
     rep.net += r;
   }
   return rep;
+}
+
+// QUAL MÉTODO E QUAL PAR RENDEM MAIS (2026-12-05, pedido do Alesson): sinais encerrados nos últimos N dias, agrupados por
+// método, por ativo e por ativo x método. R = resultado em "stops" (pips do resultado ÷ pips do stop) - compara ouro com
+// moeda e BTC de forma justa; os pips também aparecem porque o cliente gosta de ver pips.
+export type BreakRow = { key: string; method: string | null; symbol: string | null; signals: number; wins: number; pips: number; r: number; test: boolean };
+export async function signalBreakdown(days = 30) {
+  const since = new Date(Date.now() - days * 86400_000);
+  const rows = await db()
+    .select()
+    .from(schema.signals)
+    .where(and(gte(schema.signals.createdAt, since), sql`${schema.signals.resultPips} is not null`, sql`${schema.signals.status} <> 'cancelled'`));
+  const group = (keyOf: (x: Signal) => string, meta: (x: Signal) => { method: string | null; symbol: string | null }) => {
+    const m = new Map<string, BreakRow>();
+    for (const x of rows) {
+      const k = keyOf(x);
+      const risk = Math.abs(n(x.entry) - n(x.sl)) / n(x.pip);
+      const pips = Number(x.resultPips);
+      const row = m.get(k) ?? { key: k, ...meta(x), signals: 0, wins: 0, pips: 0, r: 0, test: isTestSignal(x) };
+      row.signals++;
+      if (pips > 0) row.wins++;
+      row.pips += pips;
+      row.r += risk > 0 ? pips / risk : 0;
+      m.set(k, row);
+    }
+    return [...m.values()].sort((a, b) => b.r - a.r);
+  };
+  return {
+    days,
+    byMethod: group((x) => x.method ?? "-", (x) => ({ method: x.method, symbol: null })),
+    bySymbol: group((x) => x.symbol, (x) => ({ method: null, symbol: x.symbol })),
+    byPair: group((x) => `${x.symbol}|${x.method ?? "-"}`, (x) => ({ method: x.method, symbol: x.symbol })).filter((r) => r.signals >= 2),
+  };
 }
 
 export function periodStarts(now = new Date()) {

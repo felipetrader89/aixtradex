@@ -20,6 +20,7 @@ import { hasLogo } from "@/lib/logo";
 import { siteConfig } from "@/lib/site-config";
 import { ClientBell } from "@/components/account/ClientBell";
 import { InstallApp, InstallButton } from "@/components/pwa/InstallApp";
+import { ScrollToTopButton } from "@/components/ui/ScrollToTopButton";
 import { FounderBanner } from "@/components/founder/FounderBanner";
 import { RobotUpdateBanner } from "@/components/account/RobotUpdateBanner";
 import { connectorUpdateFor, robotUpdateFor } from "@/lib/robot-update";
@@ -204,6 +205,8 @@ export default async function AccountLayout({ children, params }: { children: Re
       {children}
     </PanelShell>
     <InstallApp />
+    {/* 2026-12-05 (Alesson): foguetinho de voltar ao topo também no painel */}
+    <ScrollToTopButton />
     </>
   );
 }

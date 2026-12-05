@@ -131,6 +131,7 @@ export default async function RoomPage({ params, searchParams }: Props) {
         currency={cur}
         signalsHref={`/${locale}/account/signals`}
         strategiesHref={`/${locale}/account/strategies`}
+        signalsSlot={extra.slots.find((x) => x.slot === SIGNALS_SLOT)}
       />
       {(
         <section className="panel-card mb-5 rounded-2xl border border-brand-hairline bg-brand-surface p-4">

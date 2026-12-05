@@ -2759,7 +2759,21 @@
       "testHint": "Em teste: o sinal aparece na sala com placar aberto, mas o Connector não executa até o motor provar resultado (moedas e o método varredura de liquidez).",
       "testMarketsNote": "Moedas (EUR/USD, GBP/USD, USD/JPY...) estão EM TESTE: aparecem na sala, mas o Connector não abre ordem nelas por enquanto, mesmo ligadas aqui.",
       "trail_be2": "Zero a zero no TP2 (recomendado)",
-      "trailEx_be2": "TP1 → o stop fica · TP2 → stop na entrada · TP3 → stop no TP1 · TP4 → no TP2. Deixa o preço respirar no começo (melhor resultado no teste de 4 meses)"
+      "trailEx_be2": "TP1 → o stop fica · TP2 → stop na entrada · TP3 → stop no TP1 · TP4 → no TP2. Deixa o preço respirar no começo (melhor resultado no teste de 4 meses)",
+      "yesterday": "Ontem",
+      "navResults": "Resultados",
+      "navRanking": "O que rende mais",
+      "navSignals": "Sinais",
+      "navSetup": "Configurar o Connector",
+      "rankTitle": "O que rende mais (últimos {d} dias)",
+      "rankHint": "Sinais encerrados. R = resultado medido em stops (+1R = ganhou o tamanho do stop): compara ouro, índices, moedas e cripto de forma justa. Os pips aparecem embaixo.",
+      "rankMethods": "Métodos",
+      "rankSymbols": "Ativos",
+      "rankPairs": "Melhor ativo + método",
+      "rankEmpty": "Ainda sem sinais encerrados.",
+      "rankLine": "{n} sinais · {pct}% de acerto",
+      "showMore": "Mostrar mais {n} sinais",
+      "showLess": "Mostrar menos"
     },
     "dash": {
       "balance": "Saldo",
@@ -2818,7 +2832,8 @@
       "noSignals": "Nenhum sinal em andamento agora.",
       "buy": "COMPRA",
       "sell": "VENDA",
-      "waiting": "aguardando"
+      "waiting": "aguardando",
+      "signalsCard": "Sinais da sala executados pelo Connector · {n} em andamento"
     },
     "me": {
       "title": "Meu perfil",

@@ -705,7 +705,7 @@ export function RobotSettingsForm({
             const on = k === "1" || Boolean(v.slots?.[k]);
             const count = k === "1" ? v.symbols.length : (v.slots?.[k]?.symbols.length ?? 0);
             const sel = active === k;
-            const name = k === "1" ? t("stratName", { n: 1 }) : (v.slots?.[k]?.name ?? t("stratName", { n: k }));
+            const name = k === "1" ? v.name1 || t("stratName", { n: 1 }) : (v.slots?.[k]?.name ?? t("stratName", { n: k }));
             return (
               <button
                 key={k}
@@ -745,6 +745,12 @@ export function RobotSettingsForm({
           )}
         </div>
         {slotKey && !slotsEnabled && <p className="mt-3 rounded-xl bg-amber-400/10 px-3 py-2 text-xs text-amber-200">{t("stratNeedRobot")}</p>}
+        {!slotKey && v.symbols.length > 0 && (
+          <label className="mt-3 flex min-w-0 flex-col gap-1 text-xs text-brand-ink-dim">
+            {t("stratNameLabel")}
+            <input value={v.name1 ?? ""} maxLength={40} placeholder={t("stratName", { n: 1 })} onChange={(e) => set("name1", e.target.value)} className={field} />
+          </label>
+        )}
         {slotKey && slot && (
           <div className="mt-3 flex flex-wrap items-end gap-3">
             <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-brand-ink-dim">

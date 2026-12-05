@@ -14,6 +14,7 @@ export function RoomCommand({
   currency,
   signalsHref,
   strategiesHref,
+  signalsSlot,
 }: {
   slots: SlotSummary[];
   signals: RoomSignal[];
@@ -21,6 +22,7 @@ export function RoomCommand({
   currency: string | null;
   signalsHref: string;
   strategiesHref: string;
+  signalsSlot?: SlotSummary; // 2026-12-05: Ai X Signals ligado na conta = entra também em "estratégias ativas agora"
 }) {
   const t = useTranslations("Portal.roomCmd");
   const locale = useLocale();
@@ -67,6 +69,26 @@ export function RoomCommand({
               </p>
             </div>
           ))}
+          {signalsSlot && (
+            <NextLink href={signalsHref} className="spot min-w-0 rounded-xl border border-sky-400/40 bg-sky-400/5 p-3 transition hover:border-sky-400/70">
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 truncate font-display text-sm font-bold text-sky-200">📡 Ai X Signals</p>
+                {signalsSlot.open > 0 ? (
+                  <span className="shrink-0 rounded-full bg-amber-300/15 px-2 py-0.5 text-[10px] font-bold text-amber-200">{t("open", { n: signalsSlot.open })}</span>
+                ) : (
+                  <span className="shrink-0 rounded-full bg-sky-400/15 px-2 py-0.5 text-[10px] font-bold text-sky-300">{t("watching")}</span>
+                )}
+              </div>
+              <p className="mt-1.5 text-[11px] text-brand-ink-dim">{t("signalsCard", { n: signals.length })}</p>
+              <div className="mt-2 flex items-baseline justify-between gap-2 border-t border-brand-hairline/60 pt-2">
+                <span className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t("today")}</span>
+                <span className={`font-mono text-sm font-bold ${tone(signalsSlot.today)}`}>{money(signalsSlot.today)}</span>
+              </div>
+              <p className="text-right text-[10px] text-brand-ink-dim">
+                {t("month", { v: money(signalsSlot.month) })} · {signalsSlot.trades ? `${Math.round(signalsSlot.winRate * 100)}%` : "-"} {t("hit")}
+              </p>
+            </NextLink>
+          )}
         </div>
       </section>
 

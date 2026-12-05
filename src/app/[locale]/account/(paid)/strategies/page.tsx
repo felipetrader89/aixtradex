@@ -48,7 +48,7 @@ export default async function StrategyBankPage({ params }: Props) {
     ) > 0;
   const groups: { slot: string; name: string; symbols: string[]; pairs: Record<string, PairParams> }[] = cfg
     ? [
-        { slot: "1", name: "", symbols: cfg.symbols, pairs: cfg.pairs },
+        { slot: "1", name: cfg.name1 ?? "", symbols: cfg.symbols, pairs: cfg.pairs },
         ...(["2", "3"] as const).flatMap((k) => (cfg.slots?.[k]?.symbols?.length ? [{ slot: k, name: cfg.slots[k]!.name, symbols: cfg.slots[k]!.symbols, pairs: cfg.slots[k]!.pairs }] : [])),
       ]
     : [];

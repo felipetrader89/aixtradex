@@ -255,7 +255,7 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     const iso = slot >= 0 && slot <= 2 ? cfg.slotSince?.[String(slot + 1) as "1" | "2" | "3"] : undefined;
     return iso ? Date.parse(iso) : 0;
   };
-  const slotDefs: { slot: number; name: string; symbols: string[] }[] = cfg.symbols?.length ? [{ slot: 0, name: "", symbols: cfg.symbols }] : [];
+  const slotDefs: { slot: number; name: string; symbols: string[] }[] = cfg.symbols?.length ? [{ slot: 0, name: cfg.name1 ?? "", symbols: cfg.symbols }] : [];
   for (const [i, k] of (["2", "3"] as const).entries()) {
     const sl = cfg.slots?.[k];
     if (sl?.symbols?.length) slotDefs.push({ slot: i + 1, name: sl.name ?? "", symbols: sl.symbols });
