@@ -239,9 +239,21 @@ export type RobotConfig = {
 // v7.9.6 VÁRIAS ESTRATÉGIAS NA CONTA: a 2ª e a 3ª vêm de "Minhas estratégias" (nome, pares e ajustes de cada par).
 // O robô usa o número mágico base+1 e base+2; meta e limite do dia continuam da conta toda.
 export type StrategySlot = { name: string; strategyId: number | null; symbols: string[]; pairs: Record<string, PairParams> };
-export const SLOT_KEYS = ["2", "3"] as const;
-export type SlotSince = Partial<Record<"1" | "2" | "3", string>>;
+// 2026-12-05 (adicionais): até 10 estratégias por conta - robô v7.9.12. Quantas cada conta usa = lib/addons.ts (allowedSlotsForLogin).
+export const SLOT_KEYS = ["2", "3", "4", "5", "6", "7", "8", "9", "10"] as const;
 export type SlotKey = (typeof SLOT_KEYS)[number];
+export type SlotSince = Partial<Record<"1" | SlotKey, string>>;
+export const ALL_SLOT_KEYS = ["1", ...SLOT_KEYS] as const;
+// número no robô: estratégias 1 a 9 = base+0..+8; a 10ª = base+10 (base+9 é a estratégia de notícias)
+export const slotOffsetOfKey = (k: string) => (k === "10" ? 10 : Number(k) - 1);
+export const slotKeyOfOffset = (off: number): "1" | SlotKey | null => (off >= 0 && off <= 8 ? (String(off + 1) as "1" | SlotKey) : off === 10 ? "10" : null);
+/** corta as estratégias além de n (licença sem o adicional ou robô antigo) */
+export function limitSlots<T extends { slots?: StrategySlots }>(c: T, n: number): T {
+  if (!c.slots) return c;
+  const slots: StrategySlots = {};
+  for (const k of SLOT_KEYS) if (Number(k) <= n && c.slots[k]) slots[k] = c.slots[k];
+  return { ...c, slots };
+}
 export type StrategySlots = Partial<Record<SlotKey, StrategySlot>>;
 
 export const SYMBOL_LABEL: Record<string, string> = {

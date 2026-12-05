@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import type { SlotKey } from "@/lib/robot-options";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { removeStrategySlotAction, toggleNewsStrategyAction, toggleSignalsAction } from "@/app/actions/strategies";
 import { symbolLabel } from "@/lib/robot-options";
 
-export type SlotView = { slot: "1" | "2" | "3"; name: string | null; symbols: string[] };
+export type SlotView = { slot: string; name: string | null; symbols: string[] };
 // v7.9.11: estratégia de notícias (on null = nunca salva pelo portal; viaChart = operou notícias pelo gráfico do MT4)
 export type NewsView = { on: boolean | null; viaChart: boolean; pairs: string[]; href: string };
 
@@ -38,7 +39,7 @@ export function StrategySlotsManager({
     if (!window.confirm(t("confirmRemove", { n: s.slot }))) return;
     setBusy(s.slot);
     start(async () => {
-      const r = await removeStrategySlotAction(login, s.slot === "1" ? "1" : s.slot);
+      const r = await removeStrategySlotAction(login, s.slot as "1" | SlotKey);
       setMsg(r.ok ? t("removed", { n: s.slot }) : t("error"));
       setBusy(null);
       router.refresh();

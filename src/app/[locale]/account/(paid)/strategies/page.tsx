@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { allowedSlotsForLogin } from "@/lib/addons";
+import { ALL_SLOT_KEYS, SLOT_KEYS } from "@/lib/robot-options";
 import NextLink from "next/link";
 import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -46,10 +48,12 @@ export default async function StrategyBankPage({ params }: Props) {
     Number(
       (await db().execute<{ n: number }>(sql`select count(*)::int n from robot_trades where product = ${PRODUCT.slug} and login = ${login} and slot = 9 and close_at > now() - interval '14 days'`))[0]?.n ?? 0
     ) > 0;
+  // 2026-12-05 (adicionais): quantas estratégias esta conta pode usar (licença + robô v7.9.12)
+  const maxSlots = login ? await allowedSlotsForLogin(login) : 3;
   const groups: { slot: string; name: string; symbols: string[]; pairs: Record<string, PairParams> }[] = cfg
     ? [
         { slot: "1", name: cfg.name1 ?? "", symbols: cfg.symbols, pairs: cfg.pairs },
-        ...(["2", "3"] as const).flatMap((k) => (cfg.slots?.[k]?.symbols?.length ? [{ slot: k, name: cfg.slots[k]!.name, symbols: cfg.slots[k]!.symbols, pairs: cfg.slots[k]!.pairs }] : [])),
+        ...SLOT_KEYS.flatMap((k) => (cfg.slots?.[k]?.symbols?.length ? [{ slot: k, name: cfg.slots[k]!.name, symbols: cfg.slots[k]!.symbols, pairs: cfg.slots[k]!.pairs }] : [])),
       ]
     : [];
   const activeOn: Record<string, { slot: string; symbols: string[] }[]> = {};
@@ -98,7 +102,7 @@ export default async function StrategyBankPage({ params }: Props) {
       {login && (
         <StrategySlotsManager
           login={login}
-          slots={(["1", "2", "3"] as const).map((k) => {
+          slots={ALL_SLOT_KEYS.filter((k) => Number(k) <= maxSlots || groups.some((g) => g.slot === k)).map((k) => {
             const g = groups.find((x) => x.slot === k);
             // nome: a estratégia pronta reconhecida nesse lugar, senão o nome salvo (2/3) ou "personalizada"
             const bank = STRATEGY_BANK.find((st) => activeOn[st.id]?.some((on) => on.slot === k));
@@ -155,6 +159,7 @@ export default async function StrategyBankPage({ params }: Props) {
                   initialLogin={login}
                   suggested={s.symbols}
                   others={[...ROBOT_SYMBOLS].filter((x) => !s.symbols.includes(x))}
+                  maxSlots={maxSlots}
                 />
               ) : (
                 <p className="text-xs text-amber-200">{t("noAccount")}</p>

@@ -247,6 +247,8 @@ export async function applyBankStrategyAction(
   const { STRATEGY_BANK, bankParams, bankText, BANK_PAIR_GOAL, BANK_PAIR_LOSS } = await import("@/lib/strategy-bank");
   const preset = STRATEGY_BANK.find((s) => s.id === bankId);
   if (!preset || !(slot === "1" || (SLOT_KEYS as readonly string[]).includes(slot))) return { ok: false, error: "notFound" };
+  // 2026-12-05 (adicionais): só até o número de estratégias que a conta pode usar
+  if (Number(slot) > (await (await import("@/lib/addons")).allowedSlotsForLogin(login))) return { ok: false, error: "notFound" };
   // motores de entrada (v7.9.9): conta com robô mais velho rodaria o RSI no lugar - não aplica
   if (preset.minRobot) {
     const { robotAtLeast } = await import("@/lib/robot-version");

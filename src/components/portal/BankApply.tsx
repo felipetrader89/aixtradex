@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import type { SlotKey } from "@/lib/robot-options";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { applyBankStrategyAction } from "@/app/actions/strategies";
@@ -12,7 +13,9 @@ export function BankApply({
   initialLogin,
   suggested,
   others,
+  maxSlots = 3,
 }: {
+  maxSlots?: number;
   bankId: string;
   accounts: { login: string; label: string }[];
   initialLogin: string;
@@ -23,7 +26,7 @@ export function BankApply({
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [login, setLogin] = useState(initialLogin);
-  const [slot, setSlot] = useState<"1" | "2" | "3">("2");
+  const [slot, setSlot] = useState<string>("2");
   const [pairs, setPairs] = useState<string[]>(suggested.slice(0, 3));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -56,7 +59,7 @@ export function BankApply({
 
   function apply() {
     start(async () => {
-      const r = await applyBankStrategyAction(login, bankId, slot, pairs);
+      const r = await applyBankStrategyAction(login, bankId, slot as "1" | SlotKey, pairs);
       if (r.ok)
         setMsg({
           ok: true,
@@ -88,8 +91,8 @@ export function BankApply({
       )}
       <div className="flex flex-col gap-1 text-xs text-brand-ink-dim">
         {t("slot")}
-        <div className="grid grid-cols-3 gap-1.5">
-          {(["1", "2", "3"] as const).map((k) => (
+        <div className={`grid gap-1.5 ${maxSlots > 3 ? "grid-cols-5" : "grid-cols-3"}`}>
+          {Array.from({ length: maxSlots }, (_, i) => String(i + 1)).map((k) => (
             <button
               key={k}
               type="button"

@@ -1,4 +1,5 @@
 import "server-only";
+import { SLOT_KEYS, slotKeyOfOffset, slotOffsetOfKey } from "@/lib/robot-options";
 import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { brokerToday, dailyResultsFor } from "@/lib/consistency";
@@ -254,13 +255,14 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
   // 2026-12-03 (Alesson): só as estratégias ATIVAS na conta (lugar sem pares = removida, some do painel) e, em cada uma, só as
   // operações fechadas depois que ela começou (slotSince) - removeu e pôs outra no mesmo lugar = começa do zero.
   const sinceOf = (slot: number) => {
-    const iso = slot >= 0 && slot <= 2 ? cfg.slotSince?.[String(slot + 1) as "1" | "2" | "3"] : undefined;
+    const key = slotKeyOfOffset(slot);
+    const iso = key ? cfg.slotSince?.[key] : undefined;
     return iso ? Date.parse(iso) : 0;
   };
   const slotDefs: { slot: number; name: string; symbols: string[] }[] = cfg.symbols?.length ? [{ slot: 0, name: cfg.name1 ?? "", symbols: cfg.symbols }] : [];
-  for (const [i, k] of (["2", "3"] as const).entries()) {
+  for (const k of SLOT_KEYS) {
     const sl = cfg.slots?.[k];
-    if (sl?.symbols?.length) slotDefs.push({ slot: i + 1, name: sl.name ?? "", symbols: sl.symbols });
+    if (sl?.symbols?.length) slotDefs.push({ slot: slotOffsetOfKey(k), name: sl.name ?? "", symbols: sl.symbols });
   }
   if (trades30.some((x) => x.slot === 9) || bySlot.some((r) => r.slot === 9)) slotDefs.push({ slot: 9, name: "", symbols: [] });
   const slots: SlotSummary[] = slotDefs.map((d) => {

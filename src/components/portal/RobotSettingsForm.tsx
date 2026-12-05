@@ -52,6 +52,7 @@ import {
   type RobotConfig,
   type RobotPolicy,
   SLOT_KEYS,
+  slotOffsetOfKey,
   type SlotKey,
   CB_LOSSES,
   CB_MINUTES,
@@ -451,6 +452,7 @@ export function RobotSettingsForm({
   slotsEnabled = true,
   currency = "USD",
   initialTab = "1",
+  maxSlots = 3,
   newsHref,
   newsOn = null,
 }: {
@@ -467,7 +469,8 @@ export function RobotSettingsForm({
   slotStats?: Record<string, { n: number; w: number; net: number }>; // "0" = estratégia 1, "1" = 2, "2" = 3, "9" = notícias
   slotsEnabled?: boolean; // robô da conta é v7.9.6+ (roda até 3 estratégias)
   currency?: string;
-  initialTab?: "1" | "2" | "3"; // 2026-12-05: o "Ajustar" de cada estratégia abre na aba dela
+  initialTab?: string; // 2026-12-05: o "Ajustar" de cada estratégia abre na aba dela
+  maxSlots?: number; // 2026-12-05 (adicionais): quantas estratégias esta conta pode usar (licença + robô v7.9.12)
   newsHref?: string; // aba "Notícias" = tela própria da estratégia de notícias
   newsOn?: boolean | null; // null = nunca salva pelo portal
 }) {
@@ -475,7 +478,7 @@ export function RobotSettingsForm({
   const locale = useLocale();
   const [v, setV] = useState<RobotFormValues>(initial);
   const [saved, setSaved] = useState(JSON.stringify(initial));
-  const tab0: "1" | SlotKey = initialTab !== "1" && initial.slots?.[initialTab] ? initialTab : "1";
+  const tab0: "1" | SlotKey = initialTab && initialTab !== "1" && initial.slots?.[initialTab as SlotKey] ? (initialTab as SlotKey) : "1";
   const [editing, setEditing] = useState<string>((tab0 === "1" ? initial.symbols[0] : initial.slots?.[tab0]?.symbols[0]) ?? initial.symbols[0] ?? allSymbols[0]);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -692,7 +695,7 @@ export function RobotSettingsForm({
     if (!st?.n) return t("stratNoTrades");
     return t("stratStat", { n: st.n, pct: Math.round((st.w / st.n) * 100), net: `${nfMoney.format(st.net)} ${currency}` });
   };
-  const tabs: ("1" | SlotKey)[] = ["1", ...SLOT_KEYS];
+  const tabs: ("1" | SlotKey)[] = ["1", ...SLOT_KEYS.filter((k) => Number(k) <= maxSlots || Boolean(v.slots?.[k]))];
 
   return (
     <div className="flex flex-col gap-5">
@@ -700,7 +703,7 @@ export function RobotSettingsForm({
       <section className={card}>
         <h2 className={h2}>🧩 {t("stratTabs")}</h2>
         <p className="mt-1 text-xs text-brand-ink-dim">{t("stratTabsHint")}</p>
-        <div role="tablist" className={`mt-3 grid gap-2 ${newsHref ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
+        <div role="tablist" className={`mt-3 grid gap-2 ${tabs.length > 3 ? "grid-cols-3 sm:grid-cols-4 lg:grid-cols-6" : newsHref ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
           {tabs.map((k) => {
             const on = k === "1" || Boolean(v.slots?.[k]);
             const count = k === "1" ? v.symbols.length : (v.slots?.[k]?.symbols.length ?? 0);
@@ -724,7 +727,7 @@ export function RobotSettingsForm({
                 <span className={`mt-1 block truncate text-[11px] ${on ? "text-brand-accent" : "text-brand-ink-dim"}`}>
                   {on ? t("stratOn", { n: count }) : t("stratOff")}
                 </span>
-                <span className="mt-0.5 hidden truncate text-[11px] text-brand-ink-dim sm:block">{statOf(String(Number(k) - 1))}</span>
+                <span className="mt-0.5 hidden truncate text-[11px] text-brand-ink-dim sm:block">{statOf(String(slotOffsetOfKey(k)))}</span>
               </button>
             );
           })}

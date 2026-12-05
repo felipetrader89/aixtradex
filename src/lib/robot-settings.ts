@@ -352,11 +352,13 @@ export async function saveRobotConfig(
   });
   const pairs = Object.fromEntries(pairKeys(symbols, input.pairs).map((s) => [s, norm(input.pairs[s])])) as Record<string, PairParams>;
   let slots: StrategySlots | undefined = keepSlots;
+  const { allowedSlotsForLogin } = await import("@/lib/addons");
+  const allowed = isAdmin ? 10 : await allowedSlotsForLogin(login);
   if (editSlots) {
     slots = {};
     for (const k of SLOT_KEYS) {
       const sl = input.slots?.[k];
-      if (!sl?.symbols?.length) continue;
+      if (!sl?.symbols?.length || Number(k) > allowed) continue;
       const syms = [...ROBOT_SYMBOLS.filter((s) => sl.symbols.includes(s)), ...sl.symbols.filter((s) => !isStandardSymbol(s))];
       slots[k] = {
         name: String(sl.name ?? "").trim().slice(0, 40) || keepSlots?.[k]?.name || `Estratégia ${k}`,
@@ -541,7 +543,7 @@ function slotNames(c: ConfigValues) {
     const st = slotBankMatch(symbols, pairs);
     if (st) return [`sn${k}=${clean(st.name.pt)}^${clean(st.name.en)}^${clean(st.name.es)}`];
     const own = clean(custom);
-    return own && !/^Estrat[ée]gia \d$/i.test(own) ? [`sn${k}=${own}`] : [];
+    return own && !/^Estrat[ée]gia \d+$/i.test(own) ? [`sn${k}=${own}`] : [];
   });
 }
 

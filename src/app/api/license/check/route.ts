@@ -1,4 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { limitSlots } from "@/lib/robot-options";
+import { allowedSlotsForLogin } from "@/lib/addons";
 import { checkLicense } from "@/lib/licensing";
 import { parseReport, saveReport, validReportSignature } from "@/lib/account-stats";
 import { MT4_LOGIN, PRODUCT } from "@/lib/plans";
@@ -130,7 +132,7 @@ export async function GET(request: Request) {
     const expected = Buffer.from(sign(`${account}|${nonce}|cfg`));
     if (cs.length !== expected.length || !timingSafeEqual(cs, expected)) return reply("ERROR|bad_signature", 403);
     try {
-      const cfg = configPayload(await getRobotConfig(product, account), await biasForConfig());
+      const cfg = configPayload(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await biasForConfig());
       let body = params.get("cv") === cfg.slice(cfg.lastIndexOf(";ver=") + 5) ? "SAME" : `CFG|${cfg}|${sign(`${account}|${nonce}|${cfg}`)}`;
       // v7 (&sc=1): estudo de velas pendente pra esta conta → linha a mais "SCAN|id|pedido|assinatura".
       if (params.get("sc") === "1") {
@@ -192,7 +194,7 @@ CMD|${cmd.id}|${cmd.action}|${cmd.ticket}|${sign(`${account}|${nonce}|${cmd.id}|
     const sig = createHmac("sha256", secret).update(payload).digest("hex");
     let body = `${result.status}|${result.plan}|${expires}|${now}|${sig}`;
     if (params.get("cfg") === "1" && result.status !== "NOT_FOUND") {
-      const cfg = configPayload(await getRobotConfig(product, account), await biasForConfig());
+      const cfg = configPayload(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await biasForConfig());
       body += `
 CFG|${cfg}|${sign(`${account}|${nonce}|${cfg}`)}`;
     }

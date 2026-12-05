@@ -132,3 +132,19 @@ export async function slotsOnSale() {
   for (let i = 0; i < 3; i++) if (v[i] !== SLOTS_MIN_ROBOT[i]) return v[i] > SLOTS_MIN_ROBOT[i];
   return true;
 }
+
+// Estratégias que uma conta pode usar AGORA: o que a licença libera, mas só 3 enquanto o robô dela for anterior ao v7.9.12.
+export async function allowedSlotsForLogin(login: string) {
+  const [byLicense, [st]] = await Promise.all([
+    slotsForLogin(login),
+    db().select({ v: schema.accountStats.eaVersion }).from(schema.accountStats).where(and(eq(schema.accountStats.product, PRODUCT.slug), eq(schema.accountStats.login, login))),
+  ]);
+  return robotSupportsSlots(st?.v) ? byLicense : Math.min(3, byLicense);
+}
+export function robotSupportsSlots(version: string | null | undefined) {
+  const m = /(\d+)\.(\d+)(?:\.(\d+))?/.exec(version ?? "");
+  if (!m) return false;
+  const v = [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)];
+  for (let i = 0; i < 3; i++) if (v[i] !== SLOTS_MIN_ROBOT[i]) return v[i] > SLOTS_MIN_ROBOT[i];
+  return true;
+}

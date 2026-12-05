@@ -1,4 +1,5 @@
 import NextLink from "next/link";
+import { allowedSlotsForLogin } from "@/lib/addons";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PortalHeader } from "@/components/portal/ui";
@@ -38,7 +39,7 @@ export default async function RobotSettingsPage({ params, searchParams }: Props)
   const { locale, login } = await params;
   // ?e=2 / ?e=3 abre direto na aba da estratégia; ?e=news = tela da estratégia de notícias (2026-12-05)
   const e = (await searchParams).e;
-  const tab = e === "2" || e === "3" ? e : "1";
+  const tab = e && /^(10|[2-9])$/.test(e) ? e : "1";
   setRequestLocale(locale);
   await requireCustomer(locale);
   const user = await canConfigure(login);
@@ -92,6 +93,7 @@ export default async function RobotSettingsPage({ params, searchParams }: Props)
       ) : (
       <RobotSettingsForm
         initialTab={tab}
+        maxSlots={user.isAdmin ? 10 : await allowedSlotsForLogin(login)}
         newsHref={`/${locale}/account/accounts/${login}?e=news`}
         newsOn={config.newsStrategy?.on ?? null}
         login={login}
