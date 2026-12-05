@@ -46,6 +46,8 @@ export async function POST(request: Request) {
     // 2026-12-05: avisos do cliente pra quem tem aviso no aparelho (chega com o painel fechado) + vigia do admin
     await refreshNoticesForPushUsers().catch((error) => console.error("notices cron", error));
     await adminWatch();
+    // 2026-12-05: contas virtuais do Ai X Signals (executa os sinais da sala no servidor, sem MT4)
+    await import("@/lib/virtual-signals").then((m) => m.syncVirtualAccounts()).catch((error) => console.error("virtual sync", error));
     return Response.json({ ...state, chains, expired, purged }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("cron binance", error);

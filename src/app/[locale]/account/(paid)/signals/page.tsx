@@ -32,6 +32,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.signals");
+  const tv = await getTranslations("Portal.virtual");
   const per = periodStarts();
   const nowMs = new Date().getTime();
   const [{ rows }, jar, list, yesterday, day, week, month, brk] = await Promise.all([
@@ -114,7 +115,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
       <PortalHeader icon="room" title={t("title")} intro={t("intro")} />
 
       {/* atalhos (2026-12-05): grade de quadrados, parada no lugar (a barra flutuante que rolava de lado saiu - pedido do Alesson) */}
-      <nav className="grid grid-cols-4 gap-1.5" aria-label={t("title")}>
+      <nav className="grid grid-cols-3 gap-1.5 sm:grid-cols-5" aria-label={t("title")}>
         {[
           ["#resultados", "📊", t("navResults")],
           ["#ranking", "🏆", t("navRanking")],
@@ -125,6 +126,10 @@ export default async function SignalsPage({ params, searchParams }: Props) {
             <TileBody icon={icon} label={label} />
           </a>
         ))}
+        {/* 2026-12-05: conta virtual (a sala operando no servidor, sem MT4) */}
+        <NextLink href={`/${locale}/account/signals/virtual`} className={`${tileClass(true, "sky")} ring-1 ring-sky-400/40`}>
+          <TileBody icon="☁️" label={tv("title")} sub={tv("tileSub")} />
+        </NextLink>
       </nav>
 
       <section id="resultados" className="grid scroll-mt-32 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">

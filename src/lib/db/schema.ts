@@ -894,3 +894,45 @@ export const userNotices = pgTable(
   },
   (t) => [uniqueIndex("user_notices_uq").on(t.userId, t.key), index("user_notices_user_idx").on(t.userId, t.createdAt)]
 );
+
+// 2026-12-05 CONTA VIRTUAL DO Ai X SIGNALS (lib/virtual-signals.ts): o servidor "executa" os sinais da sala com o gerenciamento
+// escolhido - sem MT4, sem computador ligado. Até 3 por cliente (comparar gerenciamentos). is_public = a conta da casa no site.
+export const virtualAccounts = pgTable(
+  "virtual_accounts",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id").notNull(),
+    name: text("name").notNull(),
+    startBalance: numeric("start_balance", { precision: 14, scale: 2 }).notNull(),
+    riskPct: numeric("risk_pct", { precision: 5, scale: 2 }).notNull().default("1"),
+    mode: text("mode").notNull().default("split12345"),
+    partialPct: integer("partial_pct").notNull().default(50),
+    markets: text("markets").array().notNull(),
+    maxOpen: integer("max_open").notNull().default(5),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    isPublic: boolean("is_public").notNull().default(false),
+    active: boolean("active").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [index("virtual_accounts_user_idx").on(t.userId)]
+);
+export const virtualTrades = pgTable(
+  "virtual_trades",
+  {
+    id: serial("id").primaryKey(),
+    accountId: integer("account_id").notNull(),
+    signalId: integer("signal_id").notNull(),
+    symbol: text("symbol").notNull(),
+    side: integer("side").notNull(),
+    market: text("market"),
+    riskUsd: numeric("risk_usd", { precision: 14, scale: 2 }).notNull(),
+    status: text("status").notNull().default("open"), // open | closed
+    r: numeric("r", { precision: 10, scale: 4 }),
+    pnl: numeric("pnl", { precision: 14, scale: 2 }),
+    level: integer("level"), // maior alvo atingido
+    exit: text("exit"), // como o sinal terminou (tp5, be, sl, closed)
+    openedAt: timestamp("opened_at", { withTimezone: true }).notNull(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("virtual_trades_uq").on(t.accountId, t.signalId), index("virtual_trades_acc_idx").on(t.accountId)]
+);

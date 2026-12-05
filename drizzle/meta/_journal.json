@@ -281,6 +281,13 @@
       "when": 1796500000000,
       "tag": "0039_affiliate_clicks",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796510000000,
+      "tag": "0040_virtual_accounts",
+      "breakpoints": true
     }
   ]
 }

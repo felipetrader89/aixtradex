@@ -1070,3 +1070,10 @@ html.panel-scroll.near-bar {
 @keyframes tv-glow { 50% { opacity: 0.55; } }
 .tv-glow { animation: tv-glow 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .tv-enter, .tv-glow { animation: none; } }
+
+/* 2026-12-05 Conta virtual do Ai X Signals: a curva se desenha e o ponto de hoje pulsa */
+.vc-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: vc-draw 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.1s forwards; }
+@keyframes vc-draw { to { stroke-dashoffset: 0; } }
+.vc-draw-fill { animation: admin-fade-in 1.2s ease 0.6s both; }
+@keyframes vc-pulse { 0% { box-shadow: 0 0 0 0 currentColor; opacity: 1; } 100% { box-shadow: 0 0 0 12px transparent; opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) { .vc-draw { animation: none; stroke-dashoffset: 0; } }

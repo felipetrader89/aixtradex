@@ -122,7 +122,9 @@ export default async function AccountLayout({ children, params }: { children: Re
     ...(paid
       ? ([
           { href: `${base}/room`, label: t("nav.room"), icon: "room", group: gOp },
-          { href: `${base}/signals`, label: t("nav.signals"), icon: "room", group: gOp },
+          { href: `${base}/signals`, label: t("nav.signals"), icon: "room", exact: true, group: gOp },
+          // 2026-12-05: conta virtual do Ai X Signals (roda no servidor, sem MT4)
+          { href: `${base}/signals/virtual`, label: t("nav.virtual"), icon: "room", group: gOp },
           { href: `${base}/accounts`, label: t("nav.accounts"), icon: "accounts", group: gOp },
           { href: `${base}/strategies`, label: t("nav.bank"), icon: "intel", group: gSt },
           { href: `${base}/start`, label: t("nav.start"), icon: "intel", group: gSt },
