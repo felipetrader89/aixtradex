@@ -9,6 +9,7 @@ import { StepList, type Step } from "@/components/sections/StepList";
 import { RiskNotice } from "@/components/sections/RiskNotice";
 import { SignalsLive, type SignalsLiveLabels } from "@/components/home/SignalsLive";
 import { Button } from "@/components/ui/Button";
+import { HouseVirtual, type HouseLabels } from "@/components/home/HouseVirtual";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -40,6 +41,12 @@ export default async function SignalsPage({ params }: Props) {
         <section className="mb-20">
           <SectionHeading eyebrow={t("live.eyebrow")} title={t("live.title")} intro={t("live.intro")} />
           <SignalsLive locale={locale} labels={sl} />
+        </section>
+
+        {/* 2026-12-05: conta virtual da casa - a sala executada no servidor, sem MT4 */}
+        <section className="mb-20">
+          <SectionHeading eyebrow={t("house.eyebrow")} title={t("house.title")} intro={t("house.intro")} />
+          <HouseVirtual locale={locale} labels={t.raw("house.labels") as HouseLabels} />
         </section>
 
         <section className="mb-20">

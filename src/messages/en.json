@@ -4052,6 +4052,23 @@
           "a": "Yes. Every signal has a stop and the stop counts in the scoreboard. That is why the account protections come on."
         }
       ]
+    },
+    "house": {
+      "eyebrow": "House virtual account",
+      "title": "The room trading on its own, no MT4",
+      "intro": "Every signal from the room executed on the server with the default management: split from TP1 to TP5 and the stop ladder. Forex and sweep stay out (in test), same as the Connector.",
+      "labels": {
+        "balance": "Balance",
+        "since": "running since {date}",
+        "trades": "Trades",
+        "win": "Win rate",
+        "pf": "Profit factor",
+        "dd": "Max drawdown",
+        "open": "Open",
+        "cta": "Create my virtual account",
+        "note": "Simulation with the room prices and targets, without spread, commission or slippage. Past results do not guarantee future results.",
+        "setup": "Started with US$ {start} · {risk}% risk per signal"
+      }
     }
   },
   "Setup": {

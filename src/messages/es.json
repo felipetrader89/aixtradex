@@ -4052,6 +4052,23 @@
           "a": "Sí. Toda señal tiene stop y el stop entra en el marcador. Por eso las protecciones de la cuenta vienen activadas."
         }
       ]
+    },
+    "house": {
+      "eyebrow": "Cuenta virtual de la casa",
+      "title": "La sala operando sola, sin MT4",
+      "intro": "Cada señal de la sala ejecutada en el servidor con la gestión estándar: dividir del TP1 al TP5 y la escalera del stop. Divisas y barrido quedan fuera (en prueba), igual que el Connector.",
+      "labels": {
+        "balance": "Saldo",
+        "since": "funcionando desde {date}",
+        "trades": "Operaciones",
+        "win": "Acierto",
+        "pf": "Factor de beneficio",
+        "dd": "Mayor caída",
+        "open": "Abiertas",
+        "cta": "Crear mi cuenta virtual",
+        "note": "Simulación con los precios y objetivos de la sala, sin spread, comisión ni deslizamiento. Resultados pasados no garantizan resultados futuros.",
+        "setup": "Empezó con US$ {start} · riesgo de {risk}% por señal"
+      }
     }
   },
   "Setup": {
