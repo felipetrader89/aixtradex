@@ -109,13 +109,14 @@ function StatusPill({ alerts }: { alerts: AdminAlert[] }) {
 
 function AlertList({ alerts, grid = false }: { alerts: AdminAlert[]; grid?: boolean }) {
   return (
-    <div className={grid ? "grid gap-2 lg:grid-cols-2" : "flex flex-col gap-2"}>
+    // 2026-12-05 (Alesson): um aviso em cada lado, do mesmo tamanho (antes o de pedidos ocupava a linha toda e o outro ficava sozinho)
+    <div className={grid ? `grid gap-2 ${alerts.length > 1 ? "md:grid-cols-2" : ""} ${alerts.length > 2 ? "xl:grid-cols-3" : ""}` : "flex flex-col gap-2"}>
       {alerts.map((a) => (
         <div
           key={a.key}
           className={`rounded-xl border px-4 py-3 text-sm ${
             a.tone === "bad" ? "border-red-400/30 bg-red-500/10 text-red-100" : "border-amber-400/30 bg-amber-500/10 text-amber-100"
-          } ${a.orders ? "lg:col-span-2" : ""}`}
+          }`}
         >
           <Link href={a.href} className="flex items-center justify-between gap-3 hover:underline">
             <span>⚠️ {a.text}</span>

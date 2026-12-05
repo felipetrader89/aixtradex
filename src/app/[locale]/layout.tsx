@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/lib/site-config";
 import "../globals.css";
 import { AppSplash, PullRefresh } from "@/components/pwa/AppSplash";
+import { ADMIN_APP_FLAG, AdminSplash } from "@/components/admin/AdminSplash";
 
 const OG_LOCALE: Record<string, string> = {
   pt: "pt_BR",
@@ -82,13 +83,16 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
       <body
         className={`${poppins.variable} ${inter.variable} font-body antialiased`}
       >
         {/* Site público em (site)/layout.tsx; área do cliente em account/layout.tsx (painel). */}
         <NextIntlClientProvider messages={messages}>
           {/* app instalado: abertura com a logo se montando + puxar pra atualizar com ícone e nome */}
+          {/* no admin.aixtradex.com (login do app do admin) entra a abertura dourada do admin no lugar da do cliente */}
+          <script dangerouslySetInnerHTML={{ __html: ADMIN_APP_FLAG }} />
+          <AdminSplash />
           <AppSplash />
           <PullRefresh />
           <VisitTracker />

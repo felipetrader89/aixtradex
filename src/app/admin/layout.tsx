@@ -14,6 +14,7 @@ import { MENU_COOKIE, parseMenuPosition, parseMenuStyle, MOBILE_MENU_COOKIE, par
 import { ReloadButton } from "@/components/pwa/ReloadButton";
 import { getSetting } from "@/lib/config";
 import { AdminApp } from "@/components/admin/AdminApp";
+import { ADMIN_APP_FLAG, AdminSplash } from "@/components/admin/AdminSplash";
 import "../globals.css";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-poppins" });
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
   // 2026-12-05: app próprio do admin (ícone "Ai X Admin", abre no Centro de Comando) - src/app/admin-app.webmanifest
   manifest: "/admin-app.webmanifest",
   appleWebApp: { capable: true, title: "Ai X Admin", statusBarStyle: "black-translucent" },
-  icons: { apple: "/app/admin-192.png?v=3", icon: "/app/admin-192.png?v=3" },
+  icons: { apple: "/app/admin-icon-192.png?v=4", icon: "/app/admin-icon-192.png?v=4" },
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -71,8 +72,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   );
 
   return (
-    <html lang="pt">
+    <html lang="pt" suppressHydrationWarning>
       <body className={`${poppins.variable} ${inter.variable} font-body antialiased`}>
+        {/* app instalado do admin: abertura dourada (AdminSplash) */}
+        <script dangerouslySetInnerHTML={{ __html: ADMIN_APP_FLAG }} />
+        <AdminSplash />
         <PanelShell
           brand={
             <Link href="/admin" className="whitespace-nowrap font-display text-base font-extrabold leading-none text-chrome">

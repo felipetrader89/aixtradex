@@ -154,7 +154,7 @@ export function AdminApp({ boot = false }: { boot?: boolean }) {
       <section id="app" className="scroll-mt-24 rounded-2xl border-2 border-amber-300/60 bg-gradient-to-br from-amber-300/10 via-brand-surface to-brand-surface p-4 sm:p-5">
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/app/admin-192.png?v=3" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl" />
+          <img src="/app/admin-icon-192.png?v=4" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl" />
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold text-chrome">📲 App do admin: endereço próprio</h2>
             <p className="text-xs text-brand-ink-dim">
@@ -178,7 +178,7 @@ export function AdminApp({ boot = false }: { boot?: boolean }) {
     <section id="app" className="scroll-mt-24 rounded-2xl border border-amber-300/40 bg-gradient-to-br from-amber-300/10 via-brand-surface to-brand-surface p-4 sm:p-5">
       <div className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/app/admin-192.png?v=3" alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-2xl" />
+        <img src="/app/admin-icon-192.png?v=4" alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-2xl" />
         <div className="min-w-0">
           <h2 className="font-display text-lg font-bold text-chrome">📲 App do admin no celular</h2>
           <p className="text-xs text-brand-ink-dim">

@@ -985,3 +985,88 @@ html.panel-scroll.near-bar {
     animation: none;
   }
 }
+
+/* 2026-12-05 ABERTURA DO APP "Ai X ADMIN" (AdminSplash): só no app instalado do admin. Ouro em vez do verde do cliente. */
+.admin-splash { display: none; }
+@media (display-mode: standalone) {
+  html[data-admin-app] .app-splash { display: none !important; }
+  html[data-admin-app] .admin-splash {
+    position: fixed; inset: 0; z-index: 210; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    overflow: hidden; perspective: 900px;
+    background: radial-gradient(ellipse at 50% 38%, #2a1f06 0%, #0b1424 45%, #010812 100%);
+    animation: admin-splash-out 0.6s cubic-bezier(0.6, 0, 0.8, 0.4) 2.75s forwards;
+  }
+}
+@keyframes admin-splash-out { to { opacity: 0; transform: scale(1.35); filter: blur(6px); visibility: hidden; pointer-events: none; } }
+.admin-splash-floor {
+  position: absolute; left: -50%; right: -50%; bottom: -10%; height: 55%;
+  background-image: linear-gradient(rgba(240, 196, 84, 0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(240, 196, 84, 0.35) 1px, transparent 1px);
+  background-size: 48px 48px; transform: rotateX(72deg); transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, #000 10%, transparent 85%); -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+  animation: admin-floor 1.2s linear infinite, admin-fade-in 0.8s ease both;
+}
+@keyframes admin-floor { to { background-position: 0 48px, 0 0; } }
+@keyframes admin-fade-in { from { opacity: 0; } }
+.admin-splash-spark {
+  position: absolute; bottom: -10px; border-radius: 9999px; background: #ffe7a0; box-shadow: 0 0 8px 2px rgba(240, 196, 84, 0.8);
+  animation: admin-spark linear infinite both;
+}
+@keyframes admin-spark { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-105vh); opacity: 0; } }
+.admin-splash-stage { position: relative; width: 132px; height: 132px; transform-style: preserve-3d; margin-bottom: 6px; }
+.admin-splash-icon { position: absolute; inset: 0; transform-style: preserve-3d; }
+.admin-splash-piece {
+  position: absolute; width: 20%; height: 20%; background-size: 500% 500%; backface-visibility: hidden;
+  animation: admin-piece 1s cubic-bezier(0.2, 0.85, 0.2, 1) both;
+}
+@keyframes admin-piece {
+  from { opacity: 0; transform: translate3d(var(--x), var(--y), 260px) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.4); }
+  70% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+.admin-splash-shine {
+  position: absolute; inset: 0; border-radius: 26%; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 240, 190, 0.75) 48%, transparent 66%); background-size: 250% 100%; background-position: 160% 0;
+  mix-blend-mode: screen; animation: admin-shine 0.9s ease 1.15s both;
+}
+@keyframes admin-shine { to { background-position: -70% 0; } }
+.admin-splash-ring {
+  position: absolute; inset: -14px; border-radius: 28%;
+  background: conic-gradient(from var(--admin-ang), #fff1b0, #f0c454, #8a5f12, #f0c454, #fff1b0, #b8821e, #fff1b0);
+  padding: 3px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: admin-ring-draw 0.7s ease 0.95s both, admin-ring-pulse 1.4s ease-out 1.6s both, admin-ring-spin 1.6s linear 0.95s infinite;
+}
+@keyframes admin-ring-draw { from { opacity: 0; transform: scale(0.6) rotate(-90deg); } to { opacity: 1; transform: none; } }
+@property --admin-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes admin-ring-spin { to { --admin-ang: 360deg; } }
+/* ícone inteiro por cima no fim da montagem (some com as emendas entre os pedaços) */
+.admin-splash-full { position: absolute; inset: 0; width: 100%; height: 100%; animation: admin-fade-in 0.25s ease 1.05s both; }
+@keyframes admin-ring-pulse { 0% { box-shadow: 0 0 0 0 rgba(240, 196, 84, 0.6); } 100% { box-shadow: 0 0 60px 30px rgba(240, 196, 84, 0); } }
+.admin-splash-brand { margin: 8px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.32em; color: #aab6c2; text-transform: uppercase; animation: admin-up 0.5s ease 1.05s both; }
+.admin-splash-brand > span { color: #33d6a0; }
+.admin-splash-word { margin: -2px 0 0; font-family: var(--font-display, inherit); font-size: 46px; font-weight: 900; letter-spacing: 0.14em; line-height: 1; white-space: pre; }
+.admin-splash-word > span {
+  display: inline-block;
+  background: linear-gradient(180deg, #fff6cc 0%, #f0c454 40%, #a8741a 62%, #f3cf6a 85%, #fff1b0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 10px rgba(240, 196, 84, 0.35));
+  animation: admin-letter 0.55s cubic-bezier(0.2, 1.4, 0.3, 1) both;
+}
+@keyframes admin-letter { from { opacity: 0; transform: translateY(-38px) scale(1.6) rotateX(80deg); filter: blur(6px); } to { opacity: 1; transform: none; } }
+.admin-splash-tag { margin: 0; font-size: 10px; letter-spacing: 0.42em; color: #f0c454; animation: admin-up 0.5s ease 1.55s both; }
+@keyframes admin-up { from { opacity: 0; transform: translateY(10px); } }
+.admin-splash-checks { display: flex; gap: 12px; margin-top: 6px; font-size: 11px; color: #c9d3dc; }
+.admin-splash-checks > span { display: inline-flex; align-items: center; gap: 4px; animation: admin-up 0.4s ease both; }
+.admin-splash-checks i { font-style: normal; color: #33d6a0; font-weight: 800; }
+.admin-splash-bar { margin-top: 10px; width: 150px; height: 3px; border-radius: 9999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; position: relative; }
+.admin-splash-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #b8821e, #fff1b0, #f0c454); transform-origin: left; animation: app-splash-load 2.6s ease-in-out both; box-shadow: 0 0 10px rgba(240, 196, 84, 0.8); }
+@media (prefers-reduced-motion: reduce) {
+  .admin-splash-floor, .admin-splash-spark, .admin-splash-piece, .admin-splash-shine, .admin-splash-ring, .admin-splash-word > span, .admin-splash-tag, .admin-splash-brand, .admin-splash-checks > span, .admin-splash-bar::after { animation: none; }
+}
+
+/* 2026-12-05 Modo TV do Centro de Comando */
+@keyframes tv-enter { from { opacity: 0; transform: translateX(60px) scale(0.98); } to { opacity: 1; transform: none; } }
+.tv-enter { animation: tv-enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes tv-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tv-progress { transform-origin: left; animation: tv-progress 10s linear both; }
+@keyframes tv-glow { 50% { opacity: 0.55; } }
+.tv-glow { animation: tv-glow 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .tv-enter, .tv-glow { animation: none; } }

@@ -171,3 +171,31 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
     pairs: pairs.map((p) => ({ symbol: p.symbol, n: n(p.n), w: n(p.w), net: n(p.net) })),
   };
 }
+
+// 2026-12-05: minigráfico de 7 dias de cada pilha do Centro de Comando (um número por dia, do mais velho pro de hoje).
+// Vendas/pedidos/licenças/clientes/visitas/cliques/IA no dia de Brasília; robô, Connector e sala no dia UTC (igual aos robôs).
+export async function adminSparks(scope: Scope): Promise<Record<string, number[]>> {
+  const br = sql`(select generate_series((now() at time zone ${TZ})::date - 6, (now() at time zone ${TZ})::date, interval '1 day')::date d) gs`;
+  const ut = sql`(select generate_series((now() at time zone 'UTC')::date - 6, (now() at time zone 'UTC')::date, interval '1 day')::date d) gs`;
+  const daily = async (days: SQL, valueSql: SQL) => {
+    const rows = await db().execute<{ v: number }>(sql`select coalesce((${valueSql}), 0)::float8 v from ${days} order by d`);
+    return rows.map((r) => n(r.v));
+  };
+  const brDayOf = (col: SQL) => sql`(${col} at time zone ${TZ})::date = d`;
+  const scopeAnd = scope === "real" ? sql`and not demo` : scope === "demo" ? sql`and demo` : sql``;
+  const tradesDay = (src: "robot" | "conn") =>
+    daily(ut, sql`select sum(net) from (${tradesCte(8)} select * from t) x where src = ${src} and (close_at at time zone 'UTC')::date = d ${scopeAnd}`);
+  const [sales, orders, licenses, clients, visits, robot, conn, room, clicks, ai] = await Promise.all([
+    daily(br, sql`select sum(amount_usd) from orders where status = 'paid' and ${brDayOf(sql`paid_at`)}`),
+    daily(br, sql`select count(*) from orders where ${brDayOf(sql`created_at`)}`),
+    daily(br, sql`select count(*) from licenses where product = ${P} and ${brDayOf(sql`created_at`)}`),
+    daily(br, sql`select count(*) from users where ${brDayOf(sql`created_at`)}`),
+    daily(br, sql`select count(distinct visitor_id) from site_pageviews where ${brDayOf(sql`created_at`)}`),
+    tradesDay("robot"),
+    tradesDay("conn"),
+    daily(ut, sql`select sum(result_pips) from signals where status <> 'cancelled' and result_pips is not null and (closed_at at time zone 'UTC')::date = d`),
+    daily(br, sql`select count(*) from affiliate_clicks where ${brDayOf(sql`created_at`)}`),
+    daily(br, sql`select sum(cost_usd) from ai_usage where ${brDayOf(sql`created_at`)}`),
+  ]);
+  return { sales, orders, licenses, clients, visits, robot, conn, room, referral: clicks, system: ai };
+}

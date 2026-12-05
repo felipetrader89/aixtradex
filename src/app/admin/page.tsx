@@ -17,7 +17,7 @@ import { aiBudget, spentToday } from "@/lib/ai-usage";
 import { engineHeartbeat, periodStarts, signalReport } from "@/lib/signals";
 import { cookies } from "next/headers";
 import { CookieChoice } from "@/components/admin/CookieChoice";
-import { REV_COOKIE, RES_COOKIE, SCOPE_COOKIE, adminKpis, parseChartPeriod, parseScope } from "@/lib/admin-kpis";
+import { REV_COOKIE, RES_COOKIE, SCOPE_COOKIE, adminKpis, adminSparks, parseChartPeriod, parseScope } from "@/lib/admin-kpis";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 export const dynamic = "force-dynamic";
@@ -80,7 +80,7 @@ export default async function AdminHome({ searchParams }: Props) {
   const scope = parseScope(jar.get(SCOPE_COOKIE)?.value);
   const revP = parseChartPeriod(jar.get(REV_COOKIE)?.value);
   const resP = parseChartPeriod(jar.get(RES_COOKIE)?.value);
-  const k = await adminKpis(scope, revP, resP);
+  const [k, sparks] = await Promise.all([adminKpis(scope, revP, resP), adminSparks(scope)]);
   const robotsShown = cc.robots.filter((r) => scope === "all" || (scope === "demo" ? r.demo : !r.demo));
   // 2026-12-01: quantos clientes já baixaram a versão atual do robô (o aviso no painel deles some depois de atualizar)
   const [dlCurrent] = await db()
@@ -288,6 +288,23 @@ export default async function AdminHome({ searchParams }: Props) {
       ],
     },
   ];
+  // minigráfico de 7 dias em cada pilha
+  const SPARK: Record<string, { kind: "count" | "net"; label: string }> = {
+    sales: { kind: "count", label: "vendas em US$ por dia" },
+    orders: { kind: "count", label: "pedidos criados por dia" },
+    licenses: { kind: "count", label: "licenças novas por dia" },
+    clients: { kind: "count", label: "cadastros novos por dia" },
+    visits: { kind: "count", label: "visitantes por dia" },
+    robot: { kind: "net", label: `resultado do robô por dia (${scopeName})` },
+    room: { kind: "net", label: "pips da sala por dia" },
+    connector: { kind: "net", label: `resultado do Connector por dia (${scopeName})` },
+    referral: { kind: "count", label: "cliques nos links de indicação por dia" },
+    system: { kind: "count", label: "gasto da IA em US$ por dia" },
+  };
+  for (const st of stacks) {
+    const data = sparks[st.key === "connector" ? "conn" : st.key];
+    if (data) Object.assign(st, { spark: data, sparkKind: SPARK[st.key]?.kind, sparkLabel: SPARK[st.key]?.label });
+  }
   const periodOpts = [
     { v: "24h", label: "24h" },
     { v: "48h", label: "48h" },
