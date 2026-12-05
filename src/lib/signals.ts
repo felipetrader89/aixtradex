@@ -73,7 +73,7 @@ export function realPips(sig: Signal): number | null {
 // ---------------------------------------------------------------- motor de sinais (POST assinado do MT4 da Ai X)
 //   LIST                                   → "S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos|tp4|tp5"
 //   NEW|ativo|lado|entrada|stop|tp1|tp2|tp3|dígitos|pip|método|tempo|análise pt|en|es[|tp4|tp5] → "OK|id" (ou "SKIP|motivo")
-//      SKIP|news = notícia de impacto alto das moedas do ativo de 30 min antes até 30 min depois (a sala não publica nessa hora)
+//      SKIP|news = notícia de impacto alto das moedas do ativo, ou dos EUA, de 30 min antes até 2 h depois (desde 05/12)
 //   UPD|id|tp1|preço  (tp1..tp5, sl, be, closed, cancelled)   → "OK"
 export async function engineCommand(login: string, body: string): Promise<string> {
   if (!SIGNAL_ENGINE_LOGINS.includes(login)) return "ERR|not_engine";
@@ -100,7 +100,9 @@ export async function engineCommand(login: string, body: string): Promise<string
         out.push("SKIP|busy");
         continue;
       }
-      if (await newsHit(symbol, Date.now(), 30, 30, false)) {
+      // 2026-12-05 (sexta 04/12: 4 stops seguidos até 2 h depois do Payroll): de 30 min antes até 2 h depois, e notícia forte
+      // dos EUA vale pra TODOS os ativos (índices europeus, cripto e ações também mexem com o dólar). "XAUUSD" = só o USD.
+      if ((await newsHit(symbol, Date.now(), 30, 120, false)) || (await newsHit("XAUUSD", Date.now(), 30, 120, false))) {
         out.push("SKIP|news");
         continue;
       }
