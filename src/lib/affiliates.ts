@@ -93,6 +93,9 @@ export async function attachReferral(userId: string, code: string | null | undef
   if (!u || (u.by && !force)) return false;
   if ((await chainOf(aff.userId, 10)).includes(userId)) return false; // não deixa fechar ciclo
   await db().update(schema.users).set({ referredBy: aff.userId, referredAt: new Date() }).where(eq(schema.users.id, userId));
+  const [who] = await db().select({ email: schema.users.email, name: schema.users.name }).from(schema.users).where(eq(schema.users.id, aff.userId));
+  const { recordActivity } = await import("@/lib/activity");
+  await recordActivity("referral", { id: userId }, `indicado por ${who?.name || who?.email || aff.code} (código ${aff.code})`);
   return true;
 }
 
@@ -131,6 +134,11 @@ export async function commissionsForOrder(orderId: string) {
       .onConflictDoNothing()
       .returning({ id: schema.commissions.id });
     made += res.length;
+    if (res.length) {
+      const [b] = await db().select({ email: schema.users.email, name: schema.users.name }).from(schema.users).where(eq(schema.users.id, chain[i]));
+      const { recordActivity } = await import("@/lib/activity");
+      await recordActivity("commission", { id: chain[i], email: b?.email }, `$${amount.toFixed(2)} pra ${b?.name || b?.email || "afiliado"} · nível ${i + 1} · pedido ${order.code} (${order.plan})`);
+    }
   }
   return made;
 }
@@ -191,6 +199,8 @@ export async function requestPayout(userId: string) {
       .values({ userId, amountUsd: total.toFixed(2), network: aff.payoutNetwork!, address: aff.payoutAddress! })
       .returning({ id: schema.payouts.id });
     await tx.update(schema.commissions).set({ status: "requested", payoutId: p.id }).where(inArray(schema.commissions.id, ready.map((c) => c.id)));
+    const { recordActivity } = await import("@/lib/activity");
+    await recordActivity("payout", { id: userId }, `$${total.toFixed(2)} via ${aff.payoutNetwork} · pagar em Admin → Rede de indicação`);
     return { ok: true as const, amount: total };
   });
 }

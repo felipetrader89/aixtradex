@@ -2281,7 +2281,22 @@
       "alertsCreate": "Create a price alert in the Pro Desk",
       "fxMany": "{n} trades closed",
       "fxTest": "Effects on",
-      "close": "Close"
+      "close": "Close",
+      "mySounds": "My sounds",
+      "mySoundsHint": "Pick the sound of each alert on this device. \"Ai X default\" follows Ai X's choice.",
+      "soundDefault": "Ai X default",
+      "soundTest": "Play",
+      "noticesTitle": "Alerts",
+      "ev": {
+        "win": "Profit",
+        "loss": "Loss",
+        "alert": "Price alert",
+        "signalNew": "New signal",
+        "signalTarget": "Signal target",
+        "signalClosed": "Signal closed",
+        "goal": "Daily goal",
+        "news": "High-impact news"
+      }
     },
     "control": {
       "running": "Robot trading",

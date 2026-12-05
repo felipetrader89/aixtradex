@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
 import { ToBody } from "@/components/ui/ToBody";
 import Link from "next/link";
 import { ScreenFx } from "@/components/account/ScreenFx";
-import { playTradeSound } from "@/components/account/ClientBell";
+import { playSound, preloadSounds, unlockAudio } from "@/lib/sound-player";
+import { SOUND_DEFAULT } from "@/lib/sound-catalog";
 import "flag-icons/css/flag-icons.min.css";
 
 // Sininho do admin: avisa (com som) quando cliente se cadastra, entra no portal, faz pedido, paga ou pede acesso.
@@ -13,13 +14,13 @@ import "flag-icons/css/flag-icons.min.css";
 // abas (Tudo, Vendas, Operações, Clientes), escolha de quais operações avisam (todas, só reais, nenhuma) e, no computador,
 // painel na lateral direita. Consulta /api/admin/activity a cada 15 s. Som e efeitos podem ser desligados.
 
-type Kind = "signup" | "online" | "order" | "paid" | "claim" | "ai" | "signal";
+type Kind = "signup" | "online" | "order" | "paid" | "claim" | "ai" | "signal" | "signalNew" | "payout" | "commission" | "referral" | "download" | "engine" | "offline";
 type Item = { id: number; kind: Kind; email: string | null; name: string | null; detail: string | null; createdAt: string };
 type Trade = { id: number; login: string; symbol: string; side: number; lots: number; net: number; currency: string | null; demo: boolean; closeAt: string };
 type Visitor = { id: string; country: string | null; path: string | null; firstSeen: string; device: string | null };
-type Feed = { unread: number; seen: number; online: { email: string; name: string | null; lastSeenAt: string }[]; items: Item[]; trades: Trade[]; visitors: Visitor[] };
+type Feed = { sounds?: { volume: number; map: Record<string, string> }; unread: number; seen: number; online: { email: string; name: string | null; lastSeenAt: string }[]; items: Item[]; trades: Trade[]; visitors: Visitor[] };
 type TradesMode = "all" | "real" | "off";
-type Tab = "all" | "sales" | "trades" | "clients";
+type Tab = "all" | "sales" | "trades" | "clients" | "system";
 
 const POLL_MS = 15_000;
 const SOUND_KEY = "aix_admin_sound";
@@ -42,46 +43,25 @@ const KIND: Record<Kind, { icon: string; label: string; tone: string }> = {
   online: { icon: "🟢", label: "Cliente entrou no portal", tone: "text-brand-ink" },
   ai: { icon: "🤖", label: "Gasto da IA", tone: "text-amber-300" }, // 2026-11-30: aviso do limite de gasto
   signal: { icon: "📡", label: "Sinal encerrado", tone: "text-sky-300" }, // 2026-12-03: resultado de cada sinal da sala
+  // 2026-12-05: avisos novos (pente fino das notificações)
+  signalNew: { icon: "🛰️", label: "Sinal novo publicado", tone: "text-sky-300" },
+  payout: { icon: "🏧", label: "Pedido de saque (indicação)", tone: "text-amber-300" },
+  commission: { icon: "🎁", label: "Comissão gerada", tone: "text-brand-accent" },
+  referral: { icon: "🤝", label: "Cadastro por indicação", tone: "text-violet-300" },
+  download: { icon: "⬇️", label: "Cliente baixou o robô", tone: "text-brand-ink" },
+  engine: { icon: "🚨", label: "Motor de sinais parado", tone: "text-red-300" },
+  offline: { icon: "⚠️", label: "Robô de cliente parou", tone: "text-amber-300" },
 };
-const SALES: Kind[] = ["paid", "order", "claim", "ai"];
-const CLIENTS: Kind[] = ["signup", "online"];
+const SALES: Kind[] = ["paid", "order", "claim", "ai", "payout", "commission"];
+const CLIENTS: Kind[] = ["signup", "online", "referral", "download", "offline"];
+const SYSTEM: Kind[] = ["engine", "ai", "offline", "signalNew"];
 // Quando chegam vários de uma vez, toca o som do mais importante.
-const PRIORITY: Kind[] = ["ai", "paid", "order", "signup", "claim", "signal", "online"];
+const PRIORITY: Kind[] = ["engine", "paid", "payout", "order", "commission", "offline", "ai", "signup", "referral", "claim", "signal", "signalNew", "download", "online"];
 
-const MELODY: Record<Kind, [number, number, number][]> = {
-  online: [[880, 0, 0.22]],
-  ai: [[988, 0, 0.18], [740, 0.16, 0.18], [988, 0.32, 0.3]],
-  signup: [[660, 0, 0.16], [990, 0.13, 0.26]],
-  claim: [[740, 0, 0.16], [587, 0.14, 0.26]],
-  order: [[523, 0, 0.14], [659, 0.11, 0.14], [784, 0.22, 0.3]],
-  paid: [[784, 0, 0.12], [988, 0.09, 0.12], [1319, 0.18, 0.4], [1568, 0.3, 0.45]],
-  signal: [[698, 0, 0.14], [880, 0.12, 0.22]],
-};
-
-let audio: AudioContext | null = null;
-function getAudio() {
-  if (typeof window === "undefined") return null;
-  audio ??= new AudioContext();
-  return audio;
-}
-
-function play(kind: Kind) {
-  const ctx = getAudio();
-  if (!ctx) return;
-  if (ctx.state === "suspended") void ctx.resume();
-  const t0 = ctx.currentTime + 0.02;
-  for (const [freq, start, dur] of MELODY[kind]) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.0001, t0 + start);
-    gain.gain.exponentialRampToValueAtTime(0.3, t0 + start + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t0 + start);
-    osc.stop(t0 + start + dur + 0.05);
-  }
+// 2026-12-05: cada evento toca o som escolhido em Admin → Configurações → Sons e avisos (vem junto do /api/admin/activity)
+let soundsCfg: { volume: number; map: Record<string, string> } = { volume: SOUND_DEFAULT.volume, map: SOUND_DEFAULT.admin };
+function play(kind: string) {
+  void playSound(soundsCfg.map[kind] ?? SOUND_DEFAULT.admin[kind], soundsCfg.volume);
 }
 
 const rtf = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
@@ -135,6 +115,7 @@ export function AdminBell() {
       if (!res.ok) return;
       const data = (await res.json()) as Feed;
       data.trades ??= [];
+      if (data.sounds) soundsCfg = data.sounds;
       // portal: cadastro, pedido, pagamento...
       const newest = data.items[0]?.id ?? 0;
       let toastSet = false;
@@ -155,7 +136,7 @@ export function AdminBell() {
       if (knownVisitors.current && visitsRef.current && !toastSet) {
         const fresh = data.visitors.find((v) => !knownVisitors.current!.has(v.id));
         if (fresh) {
-          if (soundRef.current) play("online");
+          if (soundRef.current) play("visitor");
           setToast({ icon: "🌎", title: "Visitante no site", sub: `${countryName(fresh.country)} · ${pagePath(fresh.path)}`, tone: "text-sky-300" });
           toastSet = true;
         }
@@ -167,7 +148,7 @@ export function AdminBell() {
         const fresh = data.trades.filter((t) => t.id > lastTrade.current! && counts(t));
         if (fresh.length) {
           const sum = fresh.reduce((s, t) => s + t.net, 0);
-          if (soundRef.current && !toastSet) playTradeSound(sum >= 0);
+          if (soundRef.current && !toastSet) play(sum >= 0 ? "tradeWin" : "tradeLoss");
           if (fxRef.current)
             setFx({
               key: newestTrade,
@@ -210,7 +191,10 @@ export function AdminBell() {
         setVisitsOn(vis);
       }, 0);
     } catch {}
-    const unlock = () => void getAudio()?.resume();
+    const unlock = () => {
+      unlockAudio();
+      preloadSounds([soundsCfg.map.paid, soundsCfg.map.tradeWin, soundsCfg.map.tradeLoss]);
+    };
     window.addEventListener("pointerdown", unlock, { once: true });
     const first = setTimeout(load, 0);
     const timer = setInterval(load, POLL_MS);
@@ -289,7 +273,7 @@ export function AdminBell() {
     setSound(next);
     soundRef.current = next;
     save(SOUND_KEY, next ? "on" : "off");
-    if (next) play("online");
+    if (next) play("paid");
   }
   function toggleFx() {
     const next = !fxOn;
@@ -314,7 +298,7 @@ export function AdminBell() {
   const seenAct = feed?.seen ?? 0;
   const rows: Row[] = [
     ...(feed?.items ?? [])
-      .filter((i) => tab === "all" || (tab === "sales" && SALES.includes(i.kind)) || (tab === "clients" && CLIENTS.includes(i.kind)) || (tab === "trades" && i.kind === "signal"))
+      .filter((i) => KIND[i.kind] && (tab === "all" || (tab === "sales" && SALES.includes(i.kind)) || (tab === "clients" && CLIENTS.includes(i.kind)) || (tab === "trades" && (i.kind === "signal" || i.kind === "signalNew")) || (tab === "system" && SYSTEM.includes(i.kind))))
       .map((i): Row => ({ key: `a${i.id}`, at: i.createdAt, unread: i.id > seenAct, type: "act", item: i })),
     ...(tab === "all" || tab === "trades" ? trades : []).map((t): Row => ({ key: `t${t.id}`, at: t.closeAt, unread: t.id > tradeSeen, type: "trade", trade: t })),
   ].sort((a, b) => b.at.localeCompare(a.at));
@@ -335,6 +319,9 @@ export function AdminBell() {
           <button type="button" onClick={toggleVisits} className={chip(visitsOn)} title="Avisar quando um visitante novo entrar no site">
             🌎 {visitsOn ? "Avisar visitas" : "Sem aviso de visitas"}
           </button>
+          <Link href="/admin/settings/sounds" onClick={() => setOpen(false)} className={chip(false)} title="Escolher o som de cada aviso (admin e clientes)">
+            🎵 Sons
+          </Link>
           <span className="mx-0.5 w-px self-stretch bg-brand-hairline" />
           {(
             [
@@ -357,6 +344,7 @@ export function AdminBell() {
             ["sales", "Vendas"],
             ["trades", "Operações"],
             ["clients", "Clientes"],
+            ["system", "Sistema"],
           ] as [Tab, string][]
         ).map(([k, label]) => (
           <button

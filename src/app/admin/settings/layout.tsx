@@ -23,6 +23,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
           { href: "/admin/settings/signals", label: "Ai X Signals", icon: "signal", desc: "Padrões do Connector das contas" },
           { href: "/admin/settings/founder", label: "Oferta de lançamento", icon: "gift", desc: "Vagas, preços, cupom e prazo" },
           { href: "/admin/settings/affiliates", label: "Indique e ganhe", icon: "gift", desc: "Comissões, bônus, prazo e saque mínimo" },
+          { href: "/admin/settings/sounds", label: "Sons e avisos", icon: "bell", desc: "Som de cada aviso (clientes e admin) e quais avisos os clientes recebem" },
           { href: "/admin/settings/binance", label: "Binance", icon: "coin", desc: "Chave só leitura e leitura dos pagamentos", dot: binanceDot },
           { href: "/admin/settings/wallets", label: "Carteiras", icon: "wallet", desc: "Endereços do checkout", dot: walletsDot },
           { href: "/admin/settings/email", label: "Email", icon: "mail", desc: "Envio dos códigos e avisos", dot: smtp.pass ? "ok" : "bad" },

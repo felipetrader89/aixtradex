@@ -60,6 +60,17 @@ export async function newsHit(symbol: string, at: number, beforeMin: number, aft
   return null;
 }
 
+// Avisos do cliente (2026-12-05): notícias de impacto ALTO nas moedas dos ativos da conta que saem nos próximos N minutos.
+export async function newsSoon(symbols: string[], minutes = 30): Promise<{ title: string; country: string; t: number }[]> {
+  const cur = new Set<string>(["USD"]);
+  for (const s of symbols) for (const c of currenciesOf(s)) cur.add(c);
+  const now = Date.now();
+  return (await calendar())
+    .filter((e) => cur.has(e.country) && e.impact === "High")
+    .map((e) => ({ title: e.title, country: e.country, t: new Date(e.date).getTime() }))
+    .filter((e) => Number.isFinite(e.t) && e.t > now && e.t <= now + minutes * 60_000);
+}
+
 // Eventos de impacto alto ou médio das moedas do ativo, de 6 h atrás até 12 h à frente.
 export async function calendarFor(symbol: string) {
   const cur = currenciesOf(symbol);

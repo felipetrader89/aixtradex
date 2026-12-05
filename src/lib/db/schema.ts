@@ -480,7 +480,7 @@ export const activity = pgTable(
   "activity",
   {
     id: serial("id").primaryKey(),
-    kind: text("kind", { enum: ["signup", "online", "order", "paid", "claim", "ai", "signal"] }).notNull(), // ai = gasto da IA chegando no limite (2026-11-30); signal = resultado de um sinal da sala (2026-12-03)
+    kind: text("kind", { enum: ["signup", "online", "order", "paid", "claim", "ai", "signal", "signalNew", "payout", "commission", "referral", "download", "engine", "offline"] }).notNull(), // ai = gasto da IA chegando no limite (2026-11-30); signal = resultado de um sinal da sala (2026-12-03)
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     email: text("email"),
     detail: text("detail"),
@@ -855,3 +855,19 @@ export const payouts = pgTable("payouts", {
   createdAt: createdAt(),
   paidAt: timestamp("paid_at", { withTimezone: true }),
 });
+
+// 2026-12-05 AVISOS DO CLIENTE no sininho (sinal novo, alvo, meta do dia, robô parado, notícia forte, licença, atualização, comissão).
+// key = identidade do aviso (um aviso só por acontecimento); params = valores pro texto (montado no idioma do cliente na hora de mostrar).
+export const userNotices = pgTable(
+  "user_notices",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id").notNull(),
+    key: text("key").notNull(),
+    kind: text("kind").notNull(),
+    params: jsonb("params").$type<Record<string, string | number>>().notNull().default({}),
+    href: text("href"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("user_notices_uq").on(t.userId, t.key), index("user_notices_user_idx").on(t.userId, t.createdAt)]
+);

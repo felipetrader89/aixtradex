@@ -128,6 +128,7 @@ export async function engineCommand(login: string, body: string): Promise<string
         })
         .returning({ id: schema.signals.id });
       out.push(`OK|${row.id}`);
+      await recordActivity("signalNew", null, `#${row.id} ${symbol.toUpperCase()} ${Number(side) ? "venda" : "compra"} · ${method.slice(0, 20)} · entrada ${entry}`);
     } else if (p[0] === "HB" && p.length >= 5) {
       // sinal de vida do motor (2026-12-01): ativos lidos, sem dados e os que a corretora não tem
       const value = {
@@ -160,7 +161,14 @@ export async function engineCommand(login: string, body: string): Promise<string
 export async function updateSignal(id: number, status: string, price: number) {
   const [s] = await db().select().from(schema.signals).where(eq(schema.signals.id, id));
   if (!s || isFinalStatus(s) || !Number.isFinite(price)) return;
-  const now = new Date();
+  let now = new Date();
+  // 2026-12-05: sinal que não é cripto encerrado no fim de semana (regra da sexta 20h UTC) conta na SEXTA 20h - o preço é o de sexta
+  // e o mercado está fechado; assim o "Hoje" de sábado/domingo não ganha resultado de sexta.
+  if (status === "closed" && s.market !== "crypto") {
+    const wd = now.getUTCDay();
+    const fri20 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((wd + 2) % 7), 20));
+    if ((wd === 6 || wd === 0 || (wd === 5 && now.getUTCHours() >= 20)) && fri20 < now && fri20 > s.createdAt) now = fri20;
+  }
   const tps = targetsOf(s);
   const level = s.status.startsWith("tp") ? Number(s.status.slice(2)) : 0;
   const best = level > 0 ? tps[level - 1] : null;
@@ -195,22 +203,36 @@ export async function updateSignal(id: number, status: string, price: number) {
 // ---------------------------------------------------------------- relatórios (pips) e lista
 export type Report = { signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number; tp4: number; tp5: number; real: number };
 // until (2026-12-05): fim do período, sem incluir (usado no "Ontem")
+// 2026-12-05 (Alesson): o RESULTADO conta no dia em que o sinal ENCERROU (antes contava no dia em que foi publicado - sinal de
+// sexta fechado no sábado dava 0 na sala e +pips no admin). "signals" = publicados no período; TP1..TP5 = alvos batidos no período.
 export async function signalReport(since: Date, until?: Date): Promise<Report> {
+  const inP = (d: Date | null | undefined) => !!d && d.getTime() >= since.getTime() && (!until || d.getTime() < until.getTime());
   const full = await db()
     .select()
     .from(schema.signals)
-    .where(and(gte(schema.signals.createdAt, since), until ? lt(schema.signals.createdAt, until) : undefined, sql`${schema.signals.status} <> 'cancelled'`));
-  const rows = full.map((s) => ({ status: s.status, r: s.resultPips, t1: s.tp1At, t2: s.tp2At, t3: s.tp3At, t4: s.tp4At, t5: s.tp5At, real: isTestSignal(s) ? null : realPips(s) })); // real = o que o Connector executa (mercado em teste fica fora)
-  const rep: Report = { signals: rows.length, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0 };
-  for (const x of rows) {
-    if (x.real != null) rep.real += x.real;
-    if (x.t1) rep.tp1++;
-    if (x.t2) rep.tp2++;
-    if (x.t3) rep.tp3++;
-    if (x.t4) rep.tp4++;
-    if (x.t5) rep.tp5++;
-    if (x.r == null) continue;
-    const r = Number(x.r);
+    .where(
+      and(
+        sql`${schema.signals.status} <> 'cancelled'`,
+        or(
+          and(gte(schema.signals.createdAt, since), until ? lt(schema.signals.createdAt, until) : undefined),
+          and(gte(schema.signals.closedAt, since), until ? lt(schema.signals.closedAt, until) : undefined),
+          and(gte(schema.signals.tp1At, since), until ? lt(schema.signals.tp1At, until) : undefined),
+          inArray(schema.signals.status, RUNNING)
+        )
+      )
+    );
+  const rep: Report = { signals: 0, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0 };
+  for (const s of full) {
+    if (inP(s.createdAt)) rep.signals++;
+    if (inP(s.tp1At)) rep.tp1++;
+    if (inP(s.tp2At)) rep.tp2++;
+    if (inP(s.tp3At)) rep.tp3++;
+    if (inP(s.tp4At)) rep.tp4++;
+    if (inP(s.tp5At)) rep.tp5++;
+    if (s.resultPips == null || !inP(s.closedAt)) continue;
+    const real = isTestSignal(s) ? null : realPips(s); // real = o que o Connector executa (mercado em teste fica fora)
+    if (real != null) rep.real += real;
+    const r = Number(s.resultPips);
     rep.closed++;
     if (r > 0) {
       rep.won += r;

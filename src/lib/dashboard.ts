@@ -247,7 +247,9 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     }
     return out;
   };
-  const dayStart = now - 86_400_000;
+  // 2026-12-05 (Alesson): "Hoje" = dia de HOJE no relógio da corretora (antes eram as últimas 24 h - no sábado aparecia o
+  // resultado de sexta e a FP, que não opera no fim de semana, parecia ter ganho "hoje").
+  const dayStart = today * 86_400_000 - gmt * 1000;
   const weekStart = now - 7 * 86_400_000;
   // 2026-12-03 (Alesson): só as estratégias ATIVAS na conta (lugar sem pares = removida, some do painel) e, em cada uma, só as
   // operações fechadas depois que ela começou (slotSince) - removeu e pôs outra no mesmo lugar = começa do zero.

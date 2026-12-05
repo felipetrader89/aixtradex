@@ -5,6 +5,8 @@ import { and, eq, lt } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logEvent } from "@/lib/config";
 import { purgeOldRobotFiles } from "@/lib/robot-update";
+import { refreshNoticesForPushUsers } from "@/lib/notices";
+import { adminWatch } from "@/lib/admin-watch";
 
 // 2026-12-01 (pedido do Alesson): pedido aguardando pagamento há mais de 24 h = abandonado → cancelado sozinho, pra não
 // acumular avisos no admin. Roda depois da leitura dos pagamentos (um pagamento que chegou agora ainda casa com o pedido).
@@ -41,6 +43,9 @@ export async function POST(request: Request) {
     // prazo do robô vencido → apaga os arquivos das versões antigas (fica só a atual)
     const purged = await purgeOldRobotFiles().catch((error) => (console.error("purge robot files", error), [] as string[]));
     if (purged.length) await logEvent("sistema", "robot.purge", `Prazo do robô vencido: arquivos apagados (${purged.join(", ")}). Fica só a versão atual pra baixar.`);
+    // 2026-12-05: avisos do cliente pra quem tem aviso no aparelho (chega com o painel fechado) + vigia do admin
+    await refreshNoticesForPushUsers().catch((error) => console.error("notices cron", error));
+    await adminWatch();
     return Response.json({ ...state, chains, expired, purged }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("cron binance", error);

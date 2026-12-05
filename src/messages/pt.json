@@ -2281,7 +2281,22 @@
       "alertsCreate": "Criar alerta de preço na Mesa Pro",
       "fxMany": "{n} operações fechadas",
       "fxTest": "Efeitos ligados",
-      "close": "Fechar"
+      "close": "Fechar",
+      "mySounds": "Meus sons",
+      "mySoundsHint": "Escolha o som de cada aviso neste aparelho. \"Padrão da Ai X\" segue o que a Ai X escolheu.",
+      "soundDefault": "Padrão da Ai X",
+      "soundTest": "Ouvir",
+      "noticesTitle": "Avisos",
+      "ev": {
+        "win": "Lucro",
+        "loss": "Perda",
+        "alert": "Alerta de preço",
+        "signalNew": "Sinal novo",
+        "signalTarget": "Alvo do sinal",
+        "signalClosed": "Sinal encerrado",
+        "goal": "Meta do dia",
+        "news": "Notícia forte"
+      }
     },
     "control": {
       "running": "Robô operando",

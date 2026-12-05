@@ -79,10 +79,24 @@ export async function robotUpdateFor(
 
 // Registro do download (rota /api/download/[id]). Falha aqui nunca impede o download.
 export async function logRobotDownload(userId: string, versionId: number, lang: string | null) {
+  // 2026-12-05: o primeiro download de cada versão por cliente vira aviso no sininho do admin
+  const [before] = await db()
+    .select({ id: schema.robotDownloads.id })
+    .from(schema.robotDownloads)
+    .where(and(eq(schema.robotDownloads.userId, userId), eq(schema.robotDownloads.versionId, versionId)))
+    .limit(1)
+    .catch(() => [undefined]);
   await db()
     .insert(schema.robotDownloads)
     .values({ userId, versionId, lang: lang?.slice(0, 5) || null })
     .catch(() => {});
+  if (before) return;
+  try {
+    const [v] = await db().select({ product: schema.productVersions.product, version: schema.productVersions.version }).from(schema.productVersions).where(eq(schema.productVersions.id, versionId));
+    const [u] = await db().select({ email: schema.users.email }).from(schema.users).where(eq(schema.users.id, userId));
+    const { recordActivity } = await import("@/lib/activity");
+    await recordActivity("download", { id: userId, email: u?.email }, `${v?.product === "pulse-connector" ? "Ai X Connector" : "robô"} v${v?.version ?? "?"}${lang ? ` (${lang.toUpperCase()})` : ""}`);
+  } catch {}
 }
 
 // ---------------------------------------------------------------- PRAZO DAS VERSÕES ANTIGAS (2026-12-02, ideia do Alesson)

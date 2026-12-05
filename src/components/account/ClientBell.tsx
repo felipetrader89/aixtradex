@@ -8,6 +8,8 @@ import { ToBody } from "@/components/ui/ToBody";
 import { TradeCelebration } from "@/components/account/TradeCelebration";
 import { ScreenFx } from "@/components/account/ScreenFx";
 import { disablePush, enablePush, pushFlag, pushSupported } from "@/lib/push-client";
+import { playSound, preloadSounds, unlockAudio } from "@/lib/sound-player";
+import { CLIENT_EVENTS, GROUP_I18N, SOUNDS, SOUND_DEFAULT, SOUND_GROUPS, soundLabel } from "@/lib/sound-catalog";
 
 // Sininho do cliente: avisa quando uma operação fecha - com som de dinheiro no lucro e um tom grave e curto na perda.
 // Consulta /api/account/alerts a cada 20 s. Som e aviso no aparelho (notificação do sistema) podem ser ligados/desligados.
@@ -24,95 +26,31 @@ const SOUND_KEY = "aix_trade_sound";
 const SEEN_KEY = "aix_trade_seen";
 const FX_KEY = "aix_trade_fx";
 const ALERT_SEEN_KEY = "aix_alert_seen";
-const VOLUME = 1.9; // 2026-11-30: o Alesson pediu o som um pouco mais alto
-
-let audio: AudioContext | null = null;
-let master: AudioNode | null = null;
-function getAudio() {
-  if (typeof window === "undefined") return null;
-  audio ??= new AudioContext();
-  return audio;
+// 2026-12-05: sons de arquivo (dinheiro, vidro, sinos) escolhidos pelo admin em Configurações → Sons e avisos; cada cliente pode
+// trocar o seu no sininho ("Meus sons", guardado no aparelho). Avisos novos (sinal novo, alvo, meta, robô parado, notícia...) vêm
+// em "notices" e também tocam.
+type Notice = { id: number; kind: string; title: string; body: string; href: string | null; at: string };
+type Sounds = { volume: number; map: Record<string, string> };
+const MY_SOUND_KEY = "aix_snd_";
+const NOTICE_SEEN_KEY = "aix_notice_seen";
+const PICK_EVENTS = ["win", "loss", "alert", "signalNew", "signalTarget", "signalClosed", "goal", "news"];
+const PRIORITY = ["dayLoss", "offline", "goal", "commission", "signalNew", "signalTarget", "signalClosed", "news", "license", "update"];
+let soundsCfg: Sounds = { volume: SOUND_DEFAULT.volume, map: SOUND_DEFAULT.client };
+function mySound(ev: string) {
+  try {
+    const v = localStorage.getItem(MY_SOUND_KEY + ev);
+    if (v) return v;
+  } catch {}
+  return soundsCfg.map[ev] ?? SOUND_DEFAULT.client[ev];
 }
-// tudo passa por um ganho maior + compressor (o compressor segura os picos)
-function out(ctx: AudioContext) {
-  if (!master) {
-    const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -10;
-    comp.ratio.value = 6;
-    const g = ctx.createGain();
-    g.gain.value = VOLUME;
-    g.connect(comp).connect(ctx.destination);
-    master = g;
-  }
-  return master;
+function playEv(ev: string) {
+  void playSound(mySound(ev), soundsCfg.volume);
 }
-
-function tone(ctx: AudioContext, type: OscillatorType, freq: number, start: number, dur: number, vol: number, endFreq?: number) {
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, start);
-  if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(vol, start + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  osc.connect(gain).connect(out(ctx));
-  osc.start(start);
-  osc.stop(start + dur + 0.05);
-}
-
-// Lucro: "ka-ching" de caixa registradora (estalo da gaveta + duas campainhas metálicas + brilho de moedas).
-// Perda: dois tons graves e suaves descendo (aviso calmo, sem alarme).
-// Alerta de preço: três toques de sino subindo.
-function chime() {
-  const ctx = getAudio();
-  if (!ctx) return;
-  if (ctx.state === "suspended") void ctx.resume();
-  const t = ctx.currentTime + 0.02;
-  [1319, 1661, 1976].forEach((f, i) => {
-    tone(ctx, "sine", f, t + i * 0.14, 0.9, 0.13);
-    tone(ctx, "triangle", f * 2, t + i * 0.14, 0.4, 0.03);
-  });
-}
-
-// Também usado pelo sininho do admin (vitórias e perdas de todas as contas).
-export function playTradeSound(win: boolean) {
-  play(win);
-}
-
 function play(win: boolean) {
-  const ctx = getAudio();
-  if (!ctx) return;
-  if (ctx.state === "suspended") void ctx.resume();
-  const t = ctx.currentTime + 0.02;
-  if (win) {
-    const len = Math.floor(ctx.sampleRate * 0.05);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    const noise = ctx.createBufferSource();
-    const hp = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-    hp.type = "highpass";
-    hp.frequency.value = 2500;
-    g.gain.value = 0.25;
-    noise.buffer = buf;
-    noise.connect(hp).connect(g).connect(out(ctx));
-    noise.start(t);
-    for (const [f, s] of [
-      [2637, 0.06],
-      [3520, 0.06],
-      [2637, 0.16],
-      [3951, 0.16],
-    ] as const) {
-      tone(ctx, "triangle", f, t + s, 0.7, 0.12);
-      tone(ctx, "sine", f * 2.01, t + s, 0.35, 0.03);
-    }
-    for (let i = 0; i < 5; i++) tone(ctx, "sine", 4200 + i * 380, t + 0.3 + i * 0.045, 0.12, 0.025);
-  } else {
-    tone(ctx, "triangle", 392, t, 0.28, 0.14, 370);
-    tone(ctx, "triangle", 311, t + 0.24, 0.5, 0.13, 262);
-  }
+  playEv(win ? "win" : "loss");
+}
+function chime() {
+  playEv("alert");
 }
 
 export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref: string; homeHref: string; toolsHref: string; login: string }) {
@@ -136,6 +74,11 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
   const fxRef = useRef(true);
   const closeFx = useCallback(() => setFx(null), []);
   const [alerts, setAlerts] = useState<PriceAlert[]>([]);
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [noticeSeen, setNoticeSeen] = useState(0);
+  const lastNotice = useRef<number | null>(null);
+  const [picker, setPicker] = useState(false);
+  const [mine, setMine] = useState<Record<string, string>>({});
   const [alertSeen, setAlertSeen] = useState(0);
   const [alertToast, setAlertToast] = useState<PriceAlert | null>(null);
   const lastAlert = useRef<number | null>(null);
@@ -169,9 +112,24 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/account/alerts?login=${encodeURIComponent(login)}`, { cache: "no-store" });
+      const res = await fetch(`/api/account/alerts?login=${encodeURIComponent(login)}&locale=${locale}`, { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { items: Item[]; priceAlerts?: PriceAlert[] };
+      const data = (await res.json()) as { items: Item[]; priceAlerts?: PriceAlert[]; notices?: Notice[]; sounds?: Sounds };
+      if (data.sounds) soundsCfg = data.sounds;
+      const nt = data.notices ?? [];
+      const newestN = nt.reduce((m, n) => Math.max(m, n.id), 0);
+      if (lastNotice.current !== null) {
+        const freshN = nt.filter((n) => n.id > lastNotice.current!);
+        if (freshN.length) {
+          const top = [...freshN].sort((x, y) => PRIORITY.indexOf(x.kind) - PRIORITY.indexOf(y.kind))[0];
+          if (soundRef.current) playEv(top.kind);
+          setRing((r) => r + 1);
+          if (!pushRef.current && typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden)
+            navigator.serviceWorker?.ready.then((reg) => reg.showNotification(top.title, { body: top.body, icon: "/app/icon-192.png", tag: `notice-${top.kind}` })).catch(() => {});
+        }
+      }
+      lastNotice.current = Math.max(lastNotice.current ?? 0, newestN);
+      setNotices(nt);
       const pa = data.priceAlerts ?? [];
       const newestAlert = pa.reduce((m, a) => Math.max(m, a.id), 0);
       if (lastAlert.current !== null) {
@@ -205,7 +163,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
       setItems(data.items);
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notifyDevice, login, setToast]);
+  }, [notifyDevice, login, setToast, locale]);
 
   useEffect(() => {
     try {
@@ -215,11 +173,19 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
       fxRef.current = fxSaved;
       const seenId = Number(localStorage.getItem(seenKey) ?? 0);
       const alertSeenId = Number(localStorage.getItem(ALERT_SEEN_KEY) ?? 0);
+      const noticeSeenId = Number(localStorage.getItem(NOTICE_SEEN_KEY) ?? 0);
+      const my: Record<string, string> = {};
+      for (const ev of PICK_EVENTS) {
+        const v = localStorage.getItem(MY_SOUND_KEY + ev);
+        if (v) my[ev] = v;
+      }
       setTimeout(() => {
         setSound(saved);
         setFxOn(fxSaved);
         setSeen(seenId);
         setAlertSeen(alertSeenId);
+        setNoticeSeen(noticeSeenId);
+        setMine(my);
         setPerm(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
       }, 0);
       // já deu permissão antes: renova a inscrição deste aparelho (a não ser que o cliente tenha desligado)
@@ -229,7 +195,10 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
           setPush(on);
         });
     } catch {}
-    const unlock = () => void getAudio()?.resume();
+    const unlock = () => {
+      unlockAudio();
+      preloadSounds([mySound("win"), mySound("loss")]);
+    };
     window.addEventListener("pointerdown", unlock, { once: true });
     const first = setTimeout(load, 0);
     const timer = setInterval(load, POLL_MS);
@@ -271,7 +240,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
     return () => clearTimeout(id);
   }, [alertToast]);
 
-  const unread = items.filter((i) => i.id > seen).length + alerts.filter((a) => a.id > alertSeen).length;
+  const unread = items.filter((i) => i.id > seen).length + alerts.filter((a) => a.id > alertSeen).length + notices.filter((n) => n.id > noticeSeen).length;
 
   function toggle() {
     const next = !open;
@@ -290,6 +259,13 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
       setAlertSeen(topAlert);
       try {
         localStorage.setItem(ALERT_SEEN_KEY, String(topAlert));
+      } catch {}
+    }
+    const topNotice = notices.reduce((m, n) => Math.max(m, n.id), 0);
+    if (next && topNotice) {
+      setNoticeSeen(topNotice);
+      try {
+        localStorage.setItem(NOTICE_SEEN_KEY, String(topNotice));
       } catch {}
     }
     if (next && items[0]) {
@@ -318,6 +294,18 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
       localStorage.setItem(FX_KEY, next ? "on" : "off");
     } catch {}
     if (next) setFx({ key: Date.now(), win: true, text: "+10,00", label: t("fxTest") });
+  }
+
+  function pickSound(ev: string, id: string) {
+    const next = { ...mine };
+    if (id) next[ev] = id;
+    else delete next[ev];
+    setMine(next);
+    try {
+      if (id) localStorage.setItem(MY_SOUND_KEY + ev, id);
+      else localStorage.removeItem(MY_SOUND_KEY + ev);
+    } catch {}
+    playEv(ev);
   }
 
   async function askPermission() {
@@ -350,6 +338,13 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
               </button>
               <button
                 type="button"
+                onClick={() => setPicker((v) => !v)}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${picker ? "bg-brand-accent/15 text-brand-accent" : "bg-brand-surface-2 text-brand-ink-dim hover:text-brand-ink"}`}
+              >
+                🎵 {t("mySounds")}
+              </button>
+              <button
+                type="button"
                 onClick={toggleFx}
                 title={t("fxHint")}
                 className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${fxOn ? "bg-brand-accent/15 text-brand-accent" : "bg-brand-surface-2 text-brand-ink-dim"}`}
@@ -369,6 +364,52 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
               )}
             </div>
           </div>
+          {picker && (
+            <div className="border-b border-brand-hairline px-4 py-3">
+              <p className="mb-2 text-[11px] text-brand-ink-dim">{t("mySoundsHint")}</p>
+              <div className="flex flex-col gap-2">
+                {CLIENT_EVENTS.filter((e) => PICK_EVENTS.includes(e.key)).map((e) => (
+                  <div key={e.key} className="flex items-center gap-2">
+                    <span className="w-28 shrink-0 text-[11px] font-semibold text-brand-ink">{t(`ev.${e.key}`)}</span>
+                    <select
+                      value={mine[e.key] ?? ""}
+                      onChange={(x) => pickSound(e.key, x.target.value)}
+                      className="min-w-0 flex-1 rounded-lg border border-brand-hairline bg-brand-surface-2 px-2 py-1 text-[11px] text-brand-ink"
+                    >
+                      <option value="">{t("soundDefault")}</option>
+                      {SOUND_GROUPS.map((g) => (
+                        <optgroup key={g.key} label={GROUP_I18N[g.key][locale === "pt" ? 0 : locale === "es" ? 2 : 1]}>
+                          {SOUNDS.filter((x) => x.group === g.key).map((x) => (
+                            <option key={x.id} value={x.id}>
+                              {soundLabel(x.id, locale)}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                    <button type="button" onClick={() => playEv(e.key)} aria-label={t("soundTest")} className="shrink-0 rounded-full bg-brand-surface-2 px-2 py-1 text-[11px] text-brand-accent hover:bg-brand-accent/15">
+                      ▶
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {notices.length > 0 && (
+            <div className="max-h-[38vh] overflow-y-auto border-b border-brand-hairline py-1">
+              <p className="px-4 pt-2 text-[10px] font-semibold uppercase tracking-wide text-sky-300">{t("noticesTitle")}</p>
+              {notices.slice(0, 12).map((n) => (
+                <a key={`n-${n.id}`} href={`/${locale}${n.href ?? "/account"}`} className={`flex gap-3 px-4 py-2 transition hover:bg-brand-surface-2 ${n.id > noticeSeen ? "bg-sky-300/5" : ""}`}>
+                  <span className="min-w-0 flex-1 text-sm text-brand-ink">
+                    {n.title}
+                    <span className="block truncate text-[11px] text-brand-ink-dim">
+                      {n.body} · {time.format(new Date(n.at))}
+                    </span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          )}
           {alerts.length > 0 && (
             <div className="border-b border-brand-hairline py-1">
               <p className="px-4 pt-2 text-[10px] font-semibold uppercase tracking-wide text-amber-200">{t("alertsTitle")}</p>

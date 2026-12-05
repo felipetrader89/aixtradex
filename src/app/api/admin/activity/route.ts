@@ -4,6 +4,9 @@ import { db } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { activityFeed, markActivitySeen, onlineCustomers } from "@/lib/activity";
 import { onlineVisitors } from "@/lib/visits";
+import { getSetting } from "@/lib/config";
+import { mergeSoundConfig } from "@/lib/sound-catalog";
+import { adminWatch } from "@/lib/admin-watch";
 
 // Sininho do admin: GET = últimos acontecimentos + quem está online; POST { upTo } = marca como visto.
 
@@ -11,7 +14,9 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user?.isAdmin) return new Response("Forbidden", { status: 403 });
   // 2026-11-30: + as últimas operações fechadas de todas as contas (vitórias e perdas no sininho do admin)
-  const [feed, online, visitors, trades] = await Promise.all([
+  await adminWatch(); // 2026-12-05: motor de sinais parado e robô de cliente (conta real) parado viram aviso
+  const [sounds, feed, online, visitors, trades] = await Promise.all([
+    getSetting("sounds").then(mergeSoundConfig),
     activityFeed(user.id),
     onlineCustomers(),
     onlineVisitors().catch(() => []),
@@ -32,6 +37,7 @@ export async function GET() {
   ]);
   return Response.json(
     {
+      sounds: { volume: sounds.volume, map: sounds.admin },
       unread: feed.unread,
       seen: feed.seen,
       online: online.map((o) => ({ email: o.email, name: o.name, lastSeenAt: o.lastSeenAt })),
