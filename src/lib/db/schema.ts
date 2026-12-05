@@ -31,6 +31,9 @@ export const users = pgTable("users", {
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   // Admin: até qual item do feed de atividade ele já viu (o sininho conta o que vier depois).
   activitySeenId: integer("activity_seen_id").notNull().default(0),
+  // 2026-12-05 PROGRAMA DE INDICAÇÃO: quem indicou este cliente (users.id) e quando ficou ligado
+  referredBy: uuid("referred_by"),
+  referredAt: timestamp("referred_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -807,3 +810,48 @@ export const aiUsage = pgTable(
   (t) => [index("ai_usage_at_idx").on(t.createdAt)]
 );
 
+
+// 2026-12-05 PROGRAMA DE INDICAÇÃO (aprovado pelo Alesson): afiliado = cadastro com código próprio (link ?ref=CODIGO).
+export const affiliates = pgTable(
+  "affiliates",
+  {
+    userId: uuid("user_id").primaryKey(),
+    code: text("code").notNull(),
+    payoutNetwork: text("payout_network"), // "TRC20" | "BEP20"
+    payoutAddress: text("payout_address"),
+    status: text("status").notNull().default("active"), // active | blocked
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("affiliates_code_uq").on(t.code)]
+);
+// Comissão de cada pedido pago (Mensal ou Vitalícia; passe não entra), até 3 níveis. Liberada 7 dias depois do pagamento.
+export const commissions = pgTable(
+  "commissions",
+  {
+    id: serial("id").primaryKey(),
+    orderId: uuid("order_id").notNull(),
+    beneficiaryId: uuid("beneficiary_id").notNull(),
+    buyerId: uuid("buyer_id").notNull(),
+    level: integer("level").notNull(),
+    plan: text("plan").notNull(),
+    baseUsd: numeric("base_usd", { precision: 12, scale: 2 }).notNull(),
+    pct: numeric("pct", { precision: 5, scale: 2 }).notNull(),
+    amountUsd: numeric("amount_usd", { precision: 12, scale: 2 }).notNull(),
+    status: text("status").notNull().default("pending"), // pending | requested | paid | void
+    availableAt: timestamp("available_at", { withTimezone: true }).notNull(),
+    payoutId: integer("payout_id"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("commissions_order_benef_uq").on(t.orderId, t.beneficiaryId), index("commissions_benef_idx").on(t.beneficiaryId)]
+);
+export const payouts = pgTable("payouts", {
+  id: serial("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  amountUsd: numeric("amount_usd", { precision: 12, scale: 2 }).notNull(),
+  network: text("network").notNull(),
+  address: text("address").notNull(),
+  txid: text("txid"),
+  status: text("status").notNull().default("requested"), // requested | paid | rejected
+  createdAt: createdAt(),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+});

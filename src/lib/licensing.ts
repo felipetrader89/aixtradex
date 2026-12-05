@@ -231,6 +231,13 @@ export async function approveOrder(orderId: string, payment: { method: string; r
       .innerJoin(schema.users, eq(schema.users.id, schema.orders.userId))
       .where(eq(schema.orders.id, orderId));
     if (row) await recordActivity("paid", row.user, `${row.order.code} · $${row.order.payAmount ?? row.order.amountUsd} · ${payment.method}`);
+    // 2026-12-05: programa de indicação - comissões de quem indicou (até 3 níveis); erro aqui nunca segura a licença
+    try {
+      const { commissionsForOrder } = await import("@/lib/affiliates");
+      await commissionsForOrder(orderId);
+    } catch (e) {
+      console.error("commissionsForOrder", e);
+    }
   }
   return result;
 }

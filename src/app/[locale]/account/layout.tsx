@@ -104,6 +104,7 @@ export default async function AccountLayout({ children, params }: { children: Re
         ] as PanelNavItem[])
       : []),
     { href: `${base}/profile`, label: t("nav.profile"), icon: "profile", group: gAc },
+    { href: `${base}/affiliate`, label: t("nav.affiliate"), icon: "gift", group: gAc },
     { href: `${base}/licenses`, label: t("nav.licenses"), icon: "licenses", group: gAc },
     { href: `${base}/orders`, label: t("nav.orders"), icon: "orders", count: pending.n, group: gAc },
     { href: siteConfig.telegramDmUrl, label: t("nav.support"), icon: "support", external: true, group: gAc },

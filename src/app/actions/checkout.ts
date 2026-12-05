@@ -1,6 +1,8 @@
 "use server";
 
 import { and, eq, inArray, ne } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { REF_COOKIE, attachReferral } from "@/lib/affiliates";
 import { EMAIL_RE, getCurrentUser, isPlaceholderEmail } from "@/lib/auth";
 import { cleanName, isValidFullName } from "@/lib/names";
 import { normalizePhone } from "@/lib/phone";
@@ -77,6 +79,13 @@ export async function createOrderAction(input: {
       passDays: isPassKey(input.planKey) ? PASS_DAYS[input.planKey] : undefined,
       coupon: input.coupon?.slice(0, 30) ?? null,
     });
+    // 2026-12-05: veio pelo link de alguém (?ref=CODIGO, cookie de 30 dias) = fica ligado a quem indicou
+    try {
+      const ref = (await cookies()).get(REF_COOKIE)?.value;
+      if (ref) await attachReferral(order.userId, ref);
+    } catch (e) {
+      console.error("attachReferral", e);
+    }
     const payAmount = (await isAutoPayActive()) && order.payAmount ? Number(order.payAmount).toFixed(2) : null;
     return {
       ok: true,
