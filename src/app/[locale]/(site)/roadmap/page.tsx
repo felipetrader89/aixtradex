@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { sitePageMetadata } from "@/components/seo/sitePageMetadata";
 import { Button } from "@/components/ui/Button";
 import { siteConfig } from "@/lib/site-config";
-import { ROADMAP, ROADMAP_UPDATED, roadmapText, type RoadmapStatus } from "@/lib/roadmap";
+import { ROADMAP, ROADMAP_STORY, ROADMAP_UPDATED, roadmapText, type RoadmapStatus } from "@/lib/roadmap";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -48,6 +48,38 @@ export default async function RoadmapPage({ params }: Props) {
       </section>
 
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+        {/* a história até aqui (2026-12-05): de 2010 ao projeto Ai X TradeX */}
+        <section id="story" className="mb-12 scroll-mt-24">
+          <div className="mb-5 flex flex-wrap items-baseline gap-3">
+            <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase sm:text-3xl">
+              <span aria-hidden="true">📖</span>
+              <span className="text-chrome">{t("story.title")}</span>
+            </h2>
+            <p className="text-sm text-brand-ink-dim">{t("story.hint")}</p>
+          </div>
+          <ol className="relative flex flex-col gap-4 border-l-2 border-brand-accent/30 pl-6 sm:pl-8">
+            {ROADMAP_STORY.map((it) => (
+              <li key={it.year} className="relative">
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[45px] top-3 flex h-8 w-10 items-center justify-center rounded-lg bg-brand-surface-2 font-mono text-[11px] font-extrabold text-brand-accent ring-4 ring-brand-bg sm:-left-[53px]"
+                >
+                  {it.year}
+                </span>
+                <div className="rounded-2xl border border-brand-hairline bg-gradient-to-br from-brand-surface-2 to-brand-surface p-4 sm:p-5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl" aria-hidden="true">
+                      {it.icon}
+                    </span>
+                    <h3 className="font-display text-lg font-bold text-brand-ink">{roadmapText(it.title, locale)}</h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-brand-ink-dim">{roadmapText(it.body, locale)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {GROUPS.map((g) => {
           const items = ROADMAP.filter((i) => i.status === g.status);
           if (!items.length) return null;

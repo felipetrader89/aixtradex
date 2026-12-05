@@ -430,6 +430,19 @@
       "waiting": "Esperando señal",
       "lastWin": "Última victoria",
       "note": "Resultado real de Ai X PULSE RS en una cuenta del bróker, en % del saldo, sin número de cuenta. Resultados pasados no garantizan resultados futuros."
+    },
+    "toasts": {
+      "robot": "{who} ganó {money} con el robot Ai X PULSE RS en {symbol}",
+      "robotNamed": "{who} ganó {money} en la estrategia {strategy} en {symbol}",
+      "news": "{who} ganó {money} en la estrategia de Noticias en {symbol}",
+      "signals": "{who} ganó {money} en la Sala de Señales en {symbol}",
+      "someone": "Un cliente",
+      "from": "Cliente de {country}",
+      "ago": "hace {t}",
+      "now": "ahora mismo",
+      "mute": "Apagar el sonido",
+      "unmute": "Encender el sonido",
+      "close": "Cerrar"
     }
   },
   "Products": {
@@ -3901,7 +3914,7 @@
   "Roadmap": {
     "eyebrow": "Roadmap",
     "title": "El proyecto no para",
-    "intro": "Lo que ya se entregó, lo que se está construyendo ahora y lo que viene. Con la licencia activa, cada novedad llega a tu panel.",
+    "intro": "De desarrollador web en 2010 al sistema de hoy: lo que ya se entregó, lo que se está construyendo ahora y lo que viene. Con la licencia activa, cada novedad llega a tu panel.",
     "status": {
       "done": "Entregado",
       "building": "En construcción",
@@ -3926,6 +3939,90 @@
       "plans": "Ver planes",
       "idea": "Enviar una idea"
     },
-    "updated": "Actualizado el {date}. Sin fechas prometidas: el orden es de prioridad y cada ítem solo sale cuando está probado."
+    "updated": "Actualizado el {date}. Sin fechas prometidas: el orden es de prioridad y cada ítem solo sale cuando está probado.",
+    "story": {
+      "title": "Cómo llegamos aquí",
+      "hint": "de desarrollador web a Ai X TradeX"
+    }
+  },
+  "Menu": {
+    "aria": "Menú principal",
+    "open": "Abrir menú",
+    "close": "Cerrar menú",
+    "top": {
+      "product": "Producto",
+      "signals": "Señales",
+      "results": "Resultados",
+      "tools": "Herramientas",
+      "plans": "Planes",
+      "company": "Sobre"
+    },
+    "group": {
+      "product": "Ai X PULSE RS y Ai X Signals",
+      "tools": "Herramientas gratis para el trader",
+      "company": "Ai X TradeX"
+    },
+    "howItWorks": {
+      "t": "Cómo funciona",
+      "d": "Tú eliges, el robot opera, tú acompañas"
+    },
+    "signals": {
+      "t": "Ai X Signals",
+      "d": "Sala de señales con marcador abierto"
+    },
+    "results": {
+      "t": "Resultados",
+      "d": "Capturas reales y marcador de las señales"
+    },
+    "roadmap": {
+      "t": "Roadmap",
+      "d": "Lo que ya salió y lo que viene"
+    },
+    "plans": {
+      "t": "Planes y precios",
+      "d": "Pase de prueba, Mensual o Vitalicia"
+    },
+    "analysis": {
+      "t": "Análisis del día con IA",
+      "d": "El sesgo de cada par, escrito por IA"
+    },
+    "quotes": {
+      "t": "Cotizaciones",
+      "d": "Oro, Bitcoin, divisas e índices"
+    },
+    "news": {
+      "t": "Noticias del mercado",
+      "d": "Lo que está moviendo cada activo"
+    },
+    "calendar": {
+      "t": "Calendario económico",
+      "d": "Las noticias que mueven el precio"
+    },
+    "sessions": {
+      "t": "Sesiones del mercado",
+      "d": "Qué bolsas están abiertas ahora"
+    },
+    "calculators": {
+      "t": "Calculadoras",
+      "d": "Lote, interés compuesto y recuperación"
+    },
+    "about": {
+      "t": "Quién lo desarrolla",
+      "d": "La historia de Alesson y de Ai X"
+    },
+    "faq": {
+      "t": "Preguntas frecuentes",
+      "d": "Instalación, licencia, cuentas y pago"
+    },
+    "contact": {
+      "t": "Contacto",
+      "d": "Háblame directo por Telegram"
+    },
+    "risk": {
+      "t": "Aviso de riesgo",
+      "d": "El trading tiene riesgo - léelo antes"
+    },
+    "promoProduct": "Prueba en tu cuenta por 1 día - US$10",
+    "promoTools": "Ver todas las herramientas"
   }
 }

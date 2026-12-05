@@ -1,0 +1,158 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+// Avisos da Home (2026-12-05): "Cliente do <país> lucrou +$X na estratégia Y". Só conta real de cliente (ver lib/home-feed.ts).
+// Um de cada vez, no canto de baixo à esquerda (o foguetinho fica à direita), some sozinho. Som curtinho e baixo só depois
+// que a pessoa já mexeu na página (o navegador bloqueia antes) e com botão pra desligar (guardado no aparelho).
+type L = { pt: string; en: string; es: string };
+type Item = { id: string; kind: "robot" | "news" | "signals"; country: string | null; symbol: string; net: number; currency: string; strategy: L | null; at: string };
+export type ToastLabels = { robot: string; robotNamed: string; news: string; signals: string; someone: string; from: string; ago: string; now: string; mute: string; unmute: string; close: string };
+
+const SHOW_MS = 6500;
+const GAP_MS = 14000;
+const FIRST_MS = 7000;
+
+const flag = (cc: string) => cc.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
+
+function ding() {
+  try {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(880, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+    o.connect(g).connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime + 0.4);
+    o.onended = () => ctx.close();
+  } catch {
+    /* sem som, tudo bem */
+  }
+}
+
+export function HomeToasts({ locale, labels }: { locale: string; labels: ToastLabels }) {
+  const [items, setItems] = useState<Item[]>([]);
+  const [cur, setCur] = useState<Item | null>(null);
+  const [visible, setVisible] = useState(false);
+  const [sound, setSound] = useState(true);
+  const touched = useRef(false);
+  const idx = useRef(0);
+  const closed = useRef(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("aix_toast_sound") === "0") setSound(false);
+      if (sessionStorage.getItem("aix_toast_off") === "1") closed.current = true;
+    } catch {
+      /* armazenamento bloqueado */
+    }
+    const mark = () => (touched.current = true);
+    window.addEventListener("pointerdown", mark, { once: true });
+    window.addEventListener("keydown", mark, { once: true });
+    window.addEventListener("scroll", mark, { once: true, passive: true });
+    fetch("/api/public/feed", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { items?: Item[] } | null) => setItems(d?.items ?? []))
+      .catch(() => {});
+    return () => {
+      window.removeEventListener("pointerdown", mark);
+      window.removeEventListener("keydown", mark);
+      window.removeEventListener("scroll", mark);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!items.length) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let hideT = 0;
+    const show = () => {
+      if (closed.current || document.hidden) return;
+      const it = items[idx.current % items.length];
+      idx.current++;
+      setCur(it);
+      setVisible(true);
+      if (sound && touched.current && !reduce) ding();
+      hideT = window.setTimeout(() => setVisible(false), SHOW_MS);
+    };
+    const first = window.setTimeout(show, FIRST_MS);
+    const every = window.setInterval(show, SHOW_MS + GAP_MS);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(every);
+      window.clearTimeout(hideT);
+    };
+  }, [items, sound]);
+
+  if (!cur) return null;
+  const nf = new Intl.NumberFormat(locale, { style: "currency", currency: cur.currency || "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let country = "";
+  try {
+    country = cur.country ? (new Intl.DisplayNames([locale], { type: "region" }).of(cur.country) ?? cur.country) : "";
+  } catch {
+    country = cur.country ?? "";
+  }
+  const who = cur.country ? labels.from.replace("{country}", country) : labels.someone;
+  const money = `+${nf.format(cur.net)}`;
+  const strat = cur.strategy ? (locale === "pt" || locale === "es" || locale === "en" ? cur.strategy[locale] : cur.strategy.en) : "";
+  const tpl = cur.kind === "signals" ? labels.signals : cur.kind === "news" ? labels.news : strat ? labels.robotNamed : labels.robot;
+  const text = tpl.replace("{who}", who).replace("{money}", money).replace("{strategy}", strat).replace("{symbol}", cur.symbol);
+  const mins = Math.max(0, Math.round((Date.now() - Date.parse(cur.at)) / 60000));
+  const ago = mins < 2 ? labels.now : mins < 60 ? labels.ago.replace("{t}", `${mins} min`) : labels.ago.replace("{t}", `${Math.round(mins / 60)} h`);
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`fixed bottom-5 left-4 z-40 w-[min(330px,calc(100vw-96px))] transition-all duration-500 sm:left-6 ${
+        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
+      }`}
+    >
+      <div className="flex items-start gap-3 rounded-2xl border border-brand-accent/40 bg-brand-surface/95 p-3 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.8)] backdrop-blur">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-accent/15 text-xl" aria-hidden="true">
+          {cur.country ? flag(cur.country) : "🌍"}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] leading-snug text-brand-ink">{text}</p>
+          <p className="mt-0.5 flex items-center gap-2 text-[11px] text-brand-ink-dim">
+            <span className="live-dot" aria-hidden="true" /> {ago}
+            <button
+              type="button"
+              onClick={() => {
+                const v = !sound;
+                setSound(v);
+                try {
+                  localStorage.setItem("aix_toast_sound", v ? "1" : "0");
+                } catch {}
+              }}
+              className="ml-auto text-xs hover:text-brand-accent"
+              aria-label={sound ? labels.mute : labels.unmute}
+              title={sound ? labels.mute : labels.unmute}
+            >
+              {sound ? "🔊" : "🔇"}
+            </button>
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            closed.current = true;
+            setVisible(false);
+            try {
+              sessionStorage.setItem("aix_toast_off", "1");
+            } catch {}
+          }}
+          className="-mr-1 -mt-1 h-6 w-6 shrink-0 rounded-full text-brand-ink-dim hover:text-brand-ink"
+          aria-label={labels.close}
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  );
+}

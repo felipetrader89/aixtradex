@@ -8,7 +8,7 @@ import { COUNTRY_POS } from "@/lib/world-dots";
 // País do cliente: o cadastro guarda o NOME ("Brasil", "Poland") ou o código; clientes antigos nem têm. Junta as três fontes:
 // nome/código do cadastro, código do telefone e o país de onde a pessoa abre o site (logada).
 let nameToIso: Map<string, string> | null = null;
-function isoOf(v: string | null | undefined): string | null {
+export function isoOf(v: string | null | undefined): string | null {
   if (!v) return null;
   const t = v.trim();
   if (/^[A-Za-z]{2}$/.test(t)) return t.toUpperCase();

@@ -57,7 +57,7 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
         ) : (
           <p className="mt-4 text-sm leading-relaxed text-brand-ink-dim">{data === undefined ? "…" : labels.empty}</p>
         )}
-        <div className="mt-6 border-t border-brand-hairline pt-5">
+        <div className="mt-6 hidden border-t border-brand-hairline pt-5 sm:block">
           <p className="text-sm font-semibold text-brand-ink">{labels.proofTitle}</p>
           <ul className="mt-3 grid gap-2">
             {labels.proof.map((p) => (
@@ -73,7 +73,7 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
       <div className="glow-border rounded-2xl bg-brand-surface p-5 sm:p-7">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent">{labels.recent}</p>
         {data?.recent?.length ? (
-          <ul className="mt-4 grid gap-2">
+          <ul className="mt-4 grid gap-2 max-sm:[&>li:nth-child(n+5)]:hidden">
             {data.recent.map((s, i) => (
               <li key={s.id} className="signal-row flex items-center justify-between gap-3 rounded-xl border border-brand-hairline bg-brand-bg/40 px-3 py-2.5" style={{ animationDelay: `${i * 90}ms` }}>
                 <div className="min-w-0">

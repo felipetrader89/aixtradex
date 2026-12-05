@@ -43,6 +43,7 @@ import { SignalsLive, type SignalsLiveLabels } from "@/components/home/SignalsLi
 import { AiTerminal, type AiTerminalLabels } from "@/components/home/AiTerminal";
 import { WorldMap } from "@/components/home/WorldMap";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
+import { HomeToasts, type ToastLabels } from "@/components/home/HomeToasts";
 import type { CSSProperties } from "react";
 
 // atraso da cascata de cada cartão (efeito ao rolar, 2026-12-02)
@@ -181,20 +182,21 @@ export default async function HomePage({ params }: Props) {
             title={t("ecosystem.title")}
             intro={t("ecosystem.intro")}
           />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {/* celular (2026-12-05): 2 colunas e texto em até 4 linhas - Home mais curta */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
             {ecoItems.map((item, i) => {
               const Icon = ECO_ICONS[i % ECO_ICONS.length];
               const pro = item.tag === "Ai X Pro";
               return (
                 <div key={item.name} data-reveal style={delay(i)}>
-                <GlowCard className={`spot h-full !p-4 sm:!p-6 ${pro ? "pro-ring" : ""}`}>
-                  <div className="flex items-start gap-3">
+                <GlowCard className={`spot h-full !p-3 sm:!p-6 ${pro ? "pro-ring" : ""}`}>
+                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10 sm:h-11 sm:w-11">
                       <Icon className="h-5 w-5 text-brand-accent sm:h-6 sm:w-6" />
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-display text-base font-bold text-chrome sm:text-lg">{item.name}</h3>
+                        <h3 className="font-display text-sm font-bold leading-tight text-chrome sm:text-lg">{item.name}</h3>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                             pro ? "border border-brand-accent/50 text-brand-accent" : "bg-brand-accent text-brand-bg"
@@ -203,7 +205,7 @@ export default async function HomePage({ params }: Props) {
                           {item.tag}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-brand-ink-dim sm:text-sm">{item.body}</p>
+                      <p className="mt-1.5 line-clamp-4 text-[12px] leading-snug text-brand-ink-dim sm:line-clamp-none sm:text-sm sm:leading-relaxed">{item.body}</p>
                     </div>
                   </div>
                 </GlowCard>
@@ -233,8 +235,8 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* Por que usar: vantagens */}
-      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+      {/* Por que usar: vantagens - só no computador (2026-12-05: no celular o mesmo conteúdo está no Como funciona) */}
+      <section className="band hidden px-4 py-10 sm:block sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow={t("benefits.eyebrow")}
@@ -286,7 +288,7 @@ export default async function HomePage({ params }: Props) {
       <section className="band px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
         <SectionHeading eyebrow={t("ai.eyebrow")} title={t("ai.title")} />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
           {aiItems.map((item, i) => {
             const Icon = AI_ICONS[i % AI_ICONS.length];
             return (
@@ -294,14 +296,14 @@ export default async function HomePage({ params }: Props) {
                 key={item.title}
                 data-reveal
                 style={delay(i)}
-                className="spot glow-border hover-card flex items-start gap-3 rounded-2xl bg-gradient-to-b from-brand-surface-2 to-brand-surface p-4 sm:block sm:p-6"
+                className="spot glow-border hover-card flex flex-col items-start gap-2 rounded-2xl bg-gradient-to-b from-brand-surface-2 to-brand-surface p-3 sm:block sm:p-6"
               >
                 <Icon className="h-7 w-7 shrink-0 text-brand-accent sm:h-8 sm:w-8" />
                 <div>
-                  <h3 className="font-display text-base font-bold text-chrome sm:mt-4 sm:text-lg">
+                  <h3 className="font-display text-sm font-bold leading-tight text-chrome sm:mt-4 sm:text-lg">
                     {item.title}
                   </h3>
-                  <p className="mt-1 text-[13px] leading-relaxed text-brand-ink-dim sm:mt-2 sm:text-sm">
+                  <p className="mt-1 line-clamp-4 text-[12px] leading-snug text-brand-ink-dim sm:mt-2 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
                     {item.body}
                   </p>
                 </div>
@@ -575,6 +577,8 @@ export default async function HomePage({ params }: Props) {
         <RiskNotice title={tRisk("noticeTitle")} body={tRisk("noticeBody")} />
       </section>
       <RevealOnScroll />
+      {/* avisos de lucro de clientes reais (2026-12-05) */}
+      <HomeToasts locale={locale} labels={t.raw("toasts") as ToastLabels} />
     </>
   );
 }

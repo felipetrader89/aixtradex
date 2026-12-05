@@ -171,3 +171,69 @@ export const ROADMAP: RoadmapItem[] = [
 ];
 
 export const roadmapText = (l: L, locale: string) => (locale === "pt" || locale === "es" || locale === "en" ? l[locale] : l.en);
+
+// A HISTÓRIA ATÉ AQUI (2026-12-05, pedido do Alesson: o Roadmap começa na história dele e vai até os planos futuros).
+// Datas dadas pelo Alesson em 05/12.
+export type StoryItem = { year: string; icon: string; title: L; body: L };
+export const ROADMAP_STORY: StoryItem[] = [
+  {
+    year: "2010",
+    icon: "💻",
+    title: { pt: "Desenvolvedor web", en: "Web developer", es: "Desarrollador web" },
+    body: {
+      pt: "Aprendi programação sozinho e passei a criar sites, lojas virtuais e sistemas de afiliados.",
+      en: "Taught myself to code and started building websites, online stores and affiliate systems.",
+      es: "Aprendí a programar solo y empecé a crear sitios, tiendas virtuales y sistemas de afiliados.",
+    },
+  },
+  {
+    year: "2015",
+    icon: "📉",
+    title: { pt: "Mercado de opções binárias", en: "Binary options market", es: "Mercado de opciones binarias" },
+    body: {
+      pt: "Perdi no começo e fui estudar a fundo: probabilidade, topo e fundo, tendência e pullback.",
+      en: "Lost money at first, then studied it deeply: probability, tops and bottoms, trend and pullback.",
+      es: "Perdí al principio y fui a estudiar a fondo: probabilidad, techos y suelos, tendencia y pullback.",
+    },
+  },
+  {
+    year: "2016",
+    icon: "🌐",
+    title: { pt: "Mercado forex", en: "Forex market", es: "Mercado forex" },
+    body: {
+      pt: "Cheguei ao forex e voltei a estudar do zero: padrão de mercado e gestão de risco.",
+      en: "Moved to forex and started over: market structure and risk management.",
+      es: "Llegué al forex y volví a estudiar desde cero: patrones de mercado y gestión de riesgo.",
+    },
+  },
+  {
+    year: "2019",
+    icon: "🏆",
+    title: { pt: "Top 1 do Brasil e Top 5 do mundo", en: "Top 1 in Brazil and Top 5 worldwide", es: "Top 1 de Brasil y Top 5 del mundo" },
+    body: {
+      pt: "No ranking de traders de opções binárias da IQ Option.",
+      en: "In IQ Option's binary options trader ranking.",
+      es: "En el ranking de traders de opciones binarias de IQ Option.",
+    },
+  },
+  {
+    year: "2022",
+    icon: "⚙️",
+    title: { pt: "Estratégias automáticas em MQL4", en: "Automated strategies in MQL4", es: "Estrategias automáticas en MQL4" },
+    body: {
+      pt: "Depois de cair em promessa de robô milagroso, comecei a programar os meus próprios robôs no MetaTrader 4.",
+      en: "After falling for miracle-robot promises, I started coding my own robots in MetaTrader 4.",
+      es: "Después de caer en promesas de robots milagrosos, empecé a programar mis propios robots en MetaTrader 4.",
+    },
+  },
+  {
+    year: "2023",
+    icon: "🚀",
+    title: { pt: "Nasce o projeto Ai X TradeX", en: "The Ai X TradeX project is born", es: "Nace el proyecto Ai X TradeX" },
+    body: {
+      pt: "Primeiros robôs Ai X, o grupo no Telegram e clientes em vários países, com resultado mostrado como ele é.",
+      en: "The first Ai X robots, the Telegram group and clients in many countries, with results shown as they are.",
+      es: "Los primeros robots Ai X, el grupo de Telegram y clientes en varios países, con el resultado mostrado tal como es.",
+    },
+  },
+];
