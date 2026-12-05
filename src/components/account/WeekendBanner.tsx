@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 
 // AVISO DE FIM DE SEMANA (2026-12-05, pedido do Alesson: movimentar o painel no sábado e no domingo).
 // Da sexta 21h UTC (forex fechou) até domingo 21h UTC: "sua corretora opera cripto no fim de semana? ligue uma estratégia de
@@ -21,6 +22,7 @@ function weekendKey(now: Date) {
 export function WeekendBanner({ wizardHref }: { wizardHref: string }) {
   const t = useTranslations("Portal.weekend");
   const [key, setKey] = useState<string | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     const k = weekendKey(new Date());
@@ -33,7 +35,7 @@ export function WeekendBanner({ wizardHref }: { wizardHref: string }) {
     setKey(k);
   }, []);
 
-  if (!key) return null;
+  if (!key || pathname.endsWith("/weekend")) return null; // na própria página do passo a passo não repete
   return (
     <section className="mb-5 overflow-hidden rounded-2xl border border-amber-400/50 bg-gradient-to-r from-amber-400/15 via-brand-surface-2 to-brand-surface p-4 sm:p-5">
       <div className="flex items-start gap-3">

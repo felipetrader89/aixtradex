@@ -70,8 +70,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <body className={`${poppins.variable} ${inter.variable} font-body antialiased`}>
         <PanelShell
           brand={
-            <Link href="/admin" className="font-display text-base font-extrabold text-chrome lg:text-lg">
-              Ai X TradeX <span className="text-brand-accent">Admin</span>
+            <Link href="/admin" className="whitespace-nowrap font-display text-base font-extrabold leading-none text-chrome">
+              Ai X <span className="text-brand-accent">Admin</span>
             </Link>
           }
           items={nav}
