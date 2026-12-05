@@ -53,6 +53,7 @@ type SettingsMap = {
   // 2026-11-29: chaves do aviso no aparelho (Web Push); a privada criptografada (src/lib/push.ts)
   push: { publicKey: string; privateBox: string; createdAt?: string };
   founder: Partial<import("@/lib/founder").FounderConfig>;
+  affiliate: Partial<import("@/lib/affiliates").AffiliateConfig>; // 2026-12-05: regras do Indique e ganhe (Admin → Configurações)
   showcase: { login: string };
   aiBudget: { daily?: number; alertPct?: number }; // limite diário de gasto da IA em US$ (2026-11-30)
   aiBudgetState: { day?: string; level?: number };

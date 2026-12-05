@@ -3076,7 +3076,8 @@
       "st_pending": "releasing / released",
       "st_requested": "withdrawal requested",
       "st_paid": "paid",
-      "st_void": "cancelled"
+      "st_void": "cancelled",
+      "paused": "The program is paused right now: new sales don't generate commission until it's back. What you've already earned is still yours."
     },
     "weekend": {
       "title": "Does your broker trade crypto on weekends?",

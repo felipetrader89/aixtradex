@@ -3076,7 +3076,8 @@
       "st_pending": "por liberar / liberada",
       "st_requested": "retiro pedido",
       "st_paid": "pagada",
-      "st_void": "cancelada"
+      "st_void": "cancelada",
+      "paused": "El programa está en pausa ahora: las ventas nuevas no generan comisión hasta que vuelva. Lo que ya ganaste sigue siendo tuyo."
     },
     "weekend": {
       "title": "¿Tu bróker opera cripto el fin de semana?",

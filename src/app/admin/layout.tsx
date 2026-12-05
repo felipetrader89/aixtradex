@@ -48,7 +48,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin/signals", label: "Ai X Signals", icon: "signal" },
     { href: "/admin/customers", label: "Clientes", icon: "customers" },
     { href: "/admin/claims", label: "Pedidos de acesso", icon: "claims", count: claims.n },
-    { href: "/admin/affiliates", label: "Programa de indicação", icon: "gift" },
+    { href: "/admin/affiliates", label: "Rede de indicação", icon: "gift" },
     { href: "/admin/files", label: "Arquivos do robô", icon: "files" },
     { href: "/admin/robot-updates", label: "Atualização do robô", icon: "update" },
     { href: "/admin/settings", label: "Configurações", icon: "settings" },

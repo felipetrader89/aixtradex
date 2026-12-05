@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireCustomer } from "@/lib/portal";
 import { PortalHeader } from "@/components/portal/ui";
-import { affiliateSummary, BONUS_TIERS, HOLD_DAYS, LEVEL_PCT, MIN_PAYOUT } from "@/lib/affiliates";
+import { affiliateSummary } from "@/lib/affiliates";
 import { AffiliatePanel } from "@/components/account/AffiliatePanel";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -29,7 +29,8 @@ export default async function AffiliatePage({ params }: Props) {
       <AffiliatePanel
         summary={sum}
         link={`${site}/${locale}?ref=${sum.code}`}
-        rules={{ l1: LEVEL_PCT[0], l2: LEVEL_PCT[1], l3: LEVEL_PCT[2], tiers: BONUS_TIERS.map((b) => ({ min: b.min, extra: b.extra })).reverse(), hold: HOLD_DAYS, min: MIN_PAYOUT }}
+        rules={{ l1: sum.cfg.levels[0], l2: sum.cfg.levels[1], l3: sum.cfg.levels[2], tiers: [...sum.cfg.tiers].reverse(), hold: sum.cfg.holdDays, min: sum.cfg.minPayout }}
+        paused={!sum.cfg.enabled}
       />
     </div>
   );

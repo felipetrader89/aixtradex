@@ -79,3 +79,25 @@ export async function blockAffiliateAction(form: FormData) {
   if (ids.length) await db().update(schema.affiliates).set({ status }).where(inArray(schema.affiliates.userId, ids));
   revalidatePath("/admin/affiliates");
 }
+
+// 2026-12-05: regras do programa (Admin → Configurações → Indique e ganhe)
+export async function saveAffiliateConfigAction(form: FormData) {
+  const admin = await getCurrentUser();
+  if (!admin?.isAdmin) throw new Error("Acesso negado");
+  const n = (k: string) => Number(String(form.get(k) ?? "").replace(",", "."));
+  const { setSetting, logEvent } = await import("@/lib/config");
+  const { getAffiliateConfig } = await import("@/lib/affiliates");
+  const tiers = [1, 2, 3].map((i) => ({ min: n(`tierMin${i}`), extra: n(`tierExtra${i}`) })).filter((t) => t.min > 0 && t.extra > 0);
+  await setSetting("affiliate", {
+    enabled: form.get("enabled") === "on",
+    levels: [n("l1"), n("l2"), n("l3")],
+    tiers,
+    holdDays: n("holdDays"),
+    minPayout: n("minPayout"),
+  });
+  const cfg = await getAffiliateConfig();
+  await logEvent(admin.email, "affiliate.config", `níveis ${cfg.levels.join("/")}% · bônus ${cfg.tiers.map((t) => `${t.min}=+${t.extra}%`).join(", ")} · ${cfg.holdDays} dias · mínimo $${cfg.minPayout} · ${cfg.enabled ? "ligado" : "pausado"}`);
+  revalidatePath("/admin/settings/affiliates");
+  const { redirect } = await import("next/navigation");
+  redirect("/admin/settings/affiliates?msg=Regras salvas. Valem pras próximas vendas (comissão já gerada não muda).");
+}

@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import { and, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
+import { getSetting } from "@/lib/config";
 
 // PROGRAMA DE INDICAÇÃO (2026-12-05, APROVADO pelo Alesson):
 //   nível 1 = 20% (Vitalícia uma vez; Mensal todo mês que o indicado pagar), nível 2 = 5%, nível 3 = 2%.
@@ -19,6 +20,26 @@ export const BONUS_TIERS = [
 ] as const;
 export const HOLD_DAYS = 7;
 export const MIN_PAYOUT = 50;
+
+// 2026-12-05: as regras acima são o PADRÃO; o Alesson muda em Admin → Configurações → Indique e ganhe (setting "affiliate").
+export type AffiliateConfig = { enabled: boolean; levels: number[]; tiers: { min: number; extra: number }[]; holdDays: number; minPayout: number };
+export const AFFILIATE_DEFAULT: AffiliateConfig = { enabled: true, levels: [...LEVEL_PCT], tiers: BONUS_TIERS.map((b) => ({ ...b })), holdDays: HOLD_DAYS, minPayout: MIN_PAYOUT };
+export async function getAffiliateConfig(): Promise<AffiliateConfig> {
+  const raw = (await getSetting("affiliate")) ?? {};
+  const num = (v: unknown, d: number, min: number, max: number) => (Number.isFinite(Number(v)) && Number(v) >= min && Number(v) <= max ? Number(v) : d);
+  const lv = Array.isArray(raw.levels) ? raw.levels : AFFILIATE_DEFAULT.levels;
+  const tiers = (Array.isArray(raw.tiers) ? raw.tiers : AFFILIATE_DEFAULT.tiers)
+    .map((t) => ({ min: num(t?.min, 0, 1, 10000), extra: num(t?.extra, 0, 0, 50) }))
+    .filter((t) => t.min > 0 && t.extra > 0)
+    .sort((a, b) => b.min - a.min);
+  return {
+    enabled: raw.enabled !== false,
+    levels: [0, 1, 2].map((i) => num(lv[i], AFFILIATE_DEFAULT.levels[i], 0, 50)),
+    tiers,
+    holdDays: num(raw.holdDays, HOLD_DAYS, 0, 60),
+    minPayout: num(raw.minPayout, MIN_PAYOUT, 1, 10000),
+  };
+}
 export const PAYOUT_NETWORKS = ["TRC20", "BEP20"] as const;
 export const CODE_RE = /^[A-Z0-9]{4,16}$/;
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -85,21 +106,24 @@ export async function activeDirects(userId: string) {
   return Number(r?.n ?? 0);
 }
 
-export const level1Pct = (actives: number) => LEVEL_PCT[0] + (BONUS_TIERS.find((b) => actives >= b.min)?.extra ?? 0);
+export const level1Pct = (actives: number, cfg: AffiliateConfig = AFFILIATE_DEFAULT) => cfg.levels[0] + (cfg.tiers.find((b) => actives >= b.min)?.extra ?? 0);
 
 // pedido pago -> comissões (chamado depois do approveOrder; repetir não duplica)
 export async function commissionsForOrder(orderId: string) {
   const [order] = await db().select().from(schema.orders).where(eq(schema.orders.id, orderId));
   if (!order || order.status !== "paid" || order.plan === "trial") return 0;
+  const cfg = await getAffiliateConfig();
+  if (!cfg.enabled) return 0;
   const base = Number(order.payAmount ?? order.amountUsd);
   if (!(base > 0)) return 0;
   const chain = await chainOf(order.userId, 3);
-  const availableAt = new Date((order.paidAt ?? new Date()).getTime() + HOLD_DAYS * 86_400_000);
+  const availableAt = new Date((order.paidAt ?? new Date()).getTime() + cfg.holdDays * 86_400_000);
   let made = 0;
   for (let i = 0; i < chain.length; i++) {
     const [aff] = await db().select({ status: schema.affiliates.status }).from(schema.affiliates).where(eq(schema.affiliates.userId, chain[i]));
     if (aff?.status === "blocked") continue;
-    const pct = i === 0 ? level1Pct(await activeDirects(chain[i])) : LEVEL_PCT[i];
+    const pct = i === 0 ? level1Pct(await activeDirects(chain[i]), cfg) : cfg.levels[i];
+    if (!(pct > 0)) continue;
     const amount = Math.floor(base * pct) / 100;
     const res = await db()
       .insert(schema.commissions)
@@ -114,6 +138,7 @@ export async function commissionsForOrder(orderId: string) {
 export type AffiliateSummary = Awaited<ReturnType<typeof affiliateSummary>>;
 export async function affiliateSummary(userId: string) {
   const aff = await ensureAffiliate(userId);
+  const cfg = await getAffiliateConfig();
   const [comms, directs, actives, payoutsList] = await Promise.all([
     db().select().from(schema.commissions).where(eq(schema.commissions.beneficiaryId, userId)).orderBy(desc(schema.commissions.createdAt)).limit(200),
     db()
@@ -137,8 +162,9 @@ export async function affiliateSummary(userId: string) {
     blocked: aff.status === "blocked",
     directs: directs.map((d) => ({ name: (d.name ?? "").split(" ")[0] || "-", country: d.country, at: d.at?.toISOString() ?? null })),
     counts: { l1: directs.length, l2: lvl2.length, l3: lvl3.length, active: actives },
-    pct1: level1Pct(actives),
-    nextTier: [...BONUS_TIERS].reverse().find((b) => actives < b.min) ?? null,
+    pct1: level1Pct(actives, cfg),
+    nextTier: [...cfg.tiers].reverse().find((b) => actives < b.min) ?? null,
+    cfg,
     available: sum((c) => c.status === "pending" && c.availableAt.getTime() <= now),
     holding: sum((c) => c.status === "pending" && c.availableAt.getTime() > now),
     requested: sum((c) => c.status === "requested"),
@@ -159,7 +185,7 @@ export async function requestPayout(userId: string) {
       .from(schema.commissions)
       .where(and(eq(schema.commissions.beneficiaryId, userId), eq(schema.commissions.status, "pending"), lte(schema.commissions.availableAt, new Date())));
     const total = ready.reduce((a, c) => a + Number(c.amountUsd), 0);
-    if (total < MIN_PAYOUT) return { ok: false as const, error: "min" as const };
+    if (total < (await getAffiliateConfig()).minPayout) return { ok: false as const, error: "min" as const };
     const [p] = await tx
       .insert(schema.payouts)
       .values({ userId, amountUsd: total.toFixed(2), network: aff.payoutNetwork!, address: aff.payoutAddress! })

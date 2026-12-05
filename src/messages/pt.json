@@ -3076,7 +3076,8 @@
       "st_pending": "a liberar / liberada",
       "st_requested": "saque pedido",
       "st_paid": "paga",
-      "st_void": "cancelada"
+      "st_void": "cancelada",
+      "paused": "O programa está pausado agora: novas vendas não geram comissão até ele voltar. O que você já ganhou continua seu."
     },
     "weekend": {
       "title": "Sua corretora opera cripto no fim de semana?",

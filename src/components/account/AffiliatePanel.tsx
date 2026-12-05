@@ -9,7 +9,7 @@ import type { AffiliateSummary } from "@/lib/affiliates";
 type Rules = { l1: number; l2: number; l3: number; tiers: { min: number; extra: number }[]; hold: number; min: number };
 
 // Painel do afiliado (2026-12-05): link + copiar/compartilhar, saldos, rede, regras, carteira e saque.
-export function AffiliatePanel({ summary: s, link, rules }: { summary: AffiliateSummary; link: string; rules: Rules }) {
+export function AffiliatePanel({ summary: s, link, rules, paused = false }: { summary: AffiliateSummary; link: string; rules: Rules; paused?: boolean }) {
   const t = useTranslations("Portal.aff");
   const locale = useLocale();
   const router = useRouter();
@@ -74,6 +74,7 @@ export function AffiliatePanel({ summary: s, link, rules }: { summary: Affiliate
         </div>
         <p className="mt-2 text-xs text-brand-ink-dim">{t("linkHint", { code: s.code })}</p>
         {s.blocked && <p className="mt-2 rounded-xl bg-red-500/10 px-3 py-2 text-xs text-red-300">{t("blocked")}</p>}
+        {paused && <p className="mt-2 rounded-xl bg-amber-400/10 px-3 py-2 text-xs text-amber-200">{t("paused")}</p>}
       </section>
 
       {/* saldos */}
