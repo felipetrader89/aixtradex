@@ -3894,10 +3894,10 @@
       "study": "Exploring"
     },
     "group": {
-      "done": "✅ Delivered",
-      "building": "🔧 Being built now",
-      "next": "🚀 Next up",
-      "study": "🔭 Exploring"
+      "done": "Delivered",
+      "building": "Being built now",
+      "next": "Next up",
+      "study": "Exploring"
     },
     "groupHint": {
       "done": "already live for license holders",

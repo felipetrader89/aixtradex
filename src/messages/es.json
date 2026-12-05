@@ -3894,10 +3894,10 @@
       "study": "En estudio"
     },
     "group": {
-      "done": "✅ Entregado",
-      "building": "🔧 En construcción ahora",
-      "next": "🚀 Próximos",
-      "study": "🔭 En estudio"
+      "done": "Entregado",
+      "building": "En construcción ahora",
+      "next": "Próximos",
+      "study": "En estudio"
     },
     "groupHint": {
       "done": "ya disponible para quien tiene licencia",

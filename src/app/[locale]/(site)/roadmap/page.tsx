@@ -54,7 +54,11 @@ export default async function RoadmapPage({ params }: Props) {
           return (
             <section key={g.status} id={g.status} className="relative mb-12 scroll-mt-24">
               <div className="mb-5 flex flex-wrap items-baseline gap-3">
-                <h2 className="font-display text-2xl font-bold uppercase text-chrome sm:text-3xl">{t(`group.${g.status}`)}</h2>
+                <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase sm:text-3xl">
+                  {/* emoji fora do texto metálico (o gradiente pintava o emoji de branco) */}
+                  <span aria-hidden="true">{{ done: "✅", building: "🔧", next: "🚀", study: "🔭" }[g.status]}</span>
+                  <span className="text-chrome">{t(`group.${g.status}`)}</span>
+                </h2>
                 <p className="text-sm text-brand-ink-dim">{t(`groupHint.${g.status}`)}</p>
               </div>
               <ol className="relative flex flex-col gap-4 border-l-2 border-brand-hairline pl-6 sm:pl-8">

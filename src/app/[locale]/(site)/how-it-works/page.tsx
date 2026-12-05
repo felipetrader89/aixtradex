@@ -67,16 +67,18 @@ export default async function HowItWorksPage({ params }: Props) {
           <ol className="mt-2 grid w-full max-w-5xl grid-cols-1 gap-0 sm:grid-cols-[1fr_auto_1fr_auto_1fr]">
             {flow.map((f, i) => (
               <li key={f.title} className="contents">
-                <div className="flow-node glow-border flex flex-col items-center gap-2 rounded-2xl bg-brand-surface/90 px-4 py-5 backdrop-blur" style={{ animationDelay: `${i * 1.2}s` }}>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-accent/15 text-2xl" aria-hidden="true">
+                <div className="flow-node glow-border flex flex-row items-center gap-3 rounded-2xl bg-brand-surface/90 px-4 py-3 text-left backdrop-blur sm:flex-col sm:gap-2 sm:py-5 sm:text-center" style={{ animationDelay: `${i * 1.2}s` }}>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-accent/15 text-2xl sm:h-12 sm:w-12" aria-hidden="true">
                     {["🎛️", "🤖", "📱"][i]}
                   </span>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accent">{`0${i + 1}`}</span>
-                  <h2 className="font-display text-lg font-bold text-brand-ink">{f.title}</h2>
-                  <p className="text-sm leading-snug text-brand-ink-dim">{f.body}</p>
+                  <span className="flex min-w-0 flex-col gap-0.5 sm:items-center sm:gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accent">{`0${i + 1}`}</span>
+                    <h2 className="font-display text-base font-bold text-brand-ink sm:text-lg">{f.title}</h2>
+                    <p className="text-[13px] leading-snug text-brand-ink-dim sm:text-sm">{f.body}</p>
+                  </span>
                 </div>
                 {i < flow.length - 1 && (
-                  <div aria-hidden="true" className="flow-link relative mx-auto h-8 w-0.5 sm:my-auto sm:h-0.5 sm:w-14">
+                  <div aria-hidden="true" className="flow-link relative mx-auto h-5 w-0.5 sm:my-auto sm:h-0.5 sm:w-14">
                     <span className="flow-packet" style={{ animationDelay: `${i * 1.2}s` }} />
                   </div>
                 )}
