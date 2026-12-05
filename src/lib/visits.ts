@@ -83,6 +83,12 @@ export async function recordVisit(input: { id: string; path: string; ref: string
       .where(eq(schema.siteVisitors.id, input.id));
   }
   if (!input.heartbeat) await db().insert(schema.sitePageviews).values({ visitorId: input.id, path: input.path, referrer: ref, country });
+  // 2026-12-05: visita nova (ou que voltou depois de 30 min) avisa no celular do admin, com a bandeira do país
+  const fresh = !cur || now.getTime() - cur.lastSeen.getTime() > SESSION_GAP_MS;
+  if (fresh && !input.heartbeat)
+    void import("@/lib/admin-push")
+      .then((m) => m.notifyAdminVisit({ id: input.id, country: country ?? cur?.country ?? null, path: input.path, device, os, ref: ref ?? cur?.referrer ?? null, returning: Boolean(cur), userId: input.userId ?? cur?.userId ?? null, visits: cur ? cur.visits + 1 : 1 }))
+      .catch((error) => console.error("admin push visit", error));
   // limpeza de vez em quando: páginas vistas com mais de 180 dias
   if (Math.random() < 0.002) await db().delete(schema.sitePageviews).where(lt(schema.sitePageviews.createdAt, new Date(Date.now() - 180 * 86_400_000)));
 }

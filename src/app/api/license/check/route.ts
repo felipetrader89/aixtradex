@@ -8,7 +8,7 @@ import { saveBrokerSymbols, symbolsRefreshPending } from "@/lib/broker-symbols";
 import { maybeAutoRun, planScanFinished } from "@/lib/plan";
 import { biasForConfig, handleSnapshot } from "@/lib/market-bias";
 import { maybeReviewPending, reviewClosedTrades } from "@/lib/trade-review";
-import { pushClosedTrades } from "@/lib/push";
+import { pushClosedTrades, pushConnectorTrades } from "@/lib/push";
 import { savePositions } from "@/lib/live";
 import { nextCommand, noteRemote } from "@/lib/remote";
 import { accountActive, connectorFeed, engineCommand, saveConnectorLive, saveConnectorTrades } from "@/lib/signals";
@@ -71,7 +71,12 @@ export async function POST(request: Request) {
     // 2026-12-01 Ai X Signal Engine (MT4 da Ai X): publica e atualiza sinais (src/lib/signals.ts engineCommand)
     if (params.get("sigeng") === "1") return reply(await engineCommand(account, body));
     // 2026-12-02 Ai X Connector 3.1: operações que ele fechou nesta conta (resultado real do cliente)
-    if (params.get("connres") === "1") return reply(`OK|${await saveConnectorTrades(account, body)}`);
+    if (params.get("connres") === "1") {
+      const n = Number(await saveConnectorTrades(account, body)) || 0;
+      // 2026-12-05: operação do Ai X Signals fechada → aviso no aparelho do cliente e no app do admin
+      if (n > 0) void pushConnectorTrades(product, account, n).catch((error) => console.error("push conn failed", account, error));
+      return reply(`OK|${n}`);
+    }
     // 2026-12-03 Connector 3.4: ordens de sinal abertas agora nesta conta (Sala de Operações / Dashboard)
     if (params.get("connlive") === "1") return reply(`OK|${await saveConnectorLive(account, body)}`);
     if (params.get("symbols") === "1") return reply(`OK|${await saveBrokerSymbols(product, account, body)}`);

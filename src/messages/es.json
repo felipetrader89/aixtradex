@@ -2295,7 +2295,8 @@
         "signalTarget": "Objetivo de la señal",
         "signalClosed": "Señal cerrada",
         "goal": "Meta del día",
-        "news": "Noticia fuerte"
+        "news": "Noticia fuerte",
+        "analysis": "Análisis nuevo"
       }
     },
     "control": {

@@ -47,14 +47,28 @@ self.addEventListener("push", (event) => {
   } catch (e) {}
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      if (list.some((c) => c.visibilityState === "visible" && c.focused)) return;
-      return self.registration.showNotification(d.title || "Ai X TradeX", {
+      // 2026-12-05: só não mostra quando a MESMA área (admin ou cliente) está aberta e na frente - ela já toca o som do sininho
+      const admin = d.area === "admin";
+      const sameArea = (c) => {
+        try {
+          const p = new URL(c.url).pathname;
+          return admin ? p.startsWith("/admin") : p.includes("/account");
+        } catch (e) {
+          return false;
+        }
+      };
+      if (list.some((c) => c.visibilityState === "visible" && c.focused && sameArea(c))) return;
+      const icon = admin ? "/app/admin-192.png" : "/app/icon-192.png";
+      return self.registration.showNotification(d.title || (admin ? "Ai X Admin" : "Ai X TradeX"), {
         body: d.body || "",
-        icon: "/app/icon-192.png",
-        badge: "/app/icon-192.png",
+        icon,
+        badge: icon,
         tag: d.tag || "aix",
         renotify: true,
-        data: { url: d.url || "/account/room" },
+        silent: false,
+        vibrate: [180, 80, 180],
+        timestamp: Date.now(),
+        data: { url: d.url || (admin ? "/admin" : "/account/room") },
       });
     })
   );

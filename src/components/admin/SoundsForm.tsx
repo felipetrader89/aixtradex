@@ -117,6 +117,24 @@ export function SoundsForm({ initial }: { initial: SoundConfig }) {
         <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">{ADMIN_EVENTS.map((e) => select("admin", e))}</div>
       </section>
 
+      <section className="rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4 sm:p-5">
+        <h2 className="font-display text-lg font-bold text-chrome">📲 Avisos no celular do admin</h2>
+        <p className="mb-3 text-xs text-brand-ink-dim">O que chega no app “Ai X Admin” mesmo com ele fechado. Visitas e operações de todas as contas podem ser muitas por dia - desligue aqui se ficar demais.</p>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {ADMIN_EVENTS.map((e) => (
+            <label key={e.key} className="flex items-center gap-2.5 rounded-xl border border-brand-hairline bg-brand-surface-2/40 px-3 py-2.5 text-sm text-brand-ink">
+              <input
+                type="checkbox"
+                checked={cfg.adminPush[e.key] !== false}
+                onChange={(ev) => setCfg((c) => ({ ...c, adminPush: { ...c.adminPush, [e.key]: ev.target.checked } }))}
+                className="h-4 w-4 accent-[#33d6a0]"
+              />
+              {e.label}
+            </label>
+          ))}
+        </div>
+      </section>
+
       <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-brand-accent/30 bg-brand-surface/95 p-3 shadow-2xl shadow-black/40 backdrop-blur">
         <button type="button" onClick={save} disabled={pending} className="rounded-full bg-brand-accent px-6 py-2.5 text-sm font-bold text-brand-bg hover:brightness-110 disabled:opacity-60">
           {pending ? "Salvando..." : "Salvar sons e avisos"}

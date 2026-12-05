@@ -13,6 +13,7 @@ import { AdminLive } from "@/components/admin/AdminLive";
 import { MENU_COOKIE, parseMenuPosition, parseMenuStyle, MOBILE_MENU_COOKIE, parseMobileMenu, WIDTH_COOKIE, parsePanelWidth } from "@/lib/panel";
 import { ReloadButton } from "@/components/pwa/ReloadButton";
 import { getSetting } from "@/lib/config";
+import { AdminApp } from "@/components/admin/AdminApp";
 import "../globals.css";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-poppins" });
@@ -21,6 +22,10 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export const metadata: Metadata = {
   title: "Admin - Ai X TradeX",
   robots: { index: false, follow: false },
+  // 2026-12-05: app próprio do admin (ícone "Ai X Admin", abre no Centro de Comando) - src/app/admin-app.webmanifest
+  manifest: "/admin-app.webmanifest",
+  appleWebApp: { capable: true, title: "Ai X Admin", statusBarStyle: "black-translucent" },
+  icons: { apple: "/app/admin-192.png", icon: "/app/admin-192.png" },
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -102,6 +107,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           topRight={
             <>
               <ReloadButton label="Recarregar a página" />
+              <Link href="/admin/settings/sounds#app" className="flex items-center gap-1 text-xs text-brand-ink-dim hover:text-brand-accent" title="App do admin no celular">
+                📲<span className="hidden sm:inline">App admin</span>
+              </Link>
               <Link href="/pt" className="flex items-center gap-1 text-xs text-brand-ink-dim hover:text-brand-accent" title="Ver o site">
                 <PanelIconSvg name="site" className="h-4 w-4" />
                 <span className="hidden sm:inline">Ver o site</span>
@@ -115,6 +123,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         >
           {children}
         </PanelShell>
+        <AdminApp boot />
       </body>
     </html>
   );

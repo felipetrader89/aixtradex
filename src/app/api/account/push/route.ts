@@ -27,8 +27,8 @@ export async function POST(req: Request) {
   if (!/^https:\/\/[^\s]{10,1500}$/.test(endpoint) || !/^[\w-]{20,200}$/.test(p256dh) || !/^[\w-]{8,100}$/.test(auth)) return json({ error: "invalid" }, 400);
   await db()
     .insert(schema.pushSubscriptions)
-    .values({ userId: user.id, endpoint, p256dh, auth, locale })
-    .onConflictDoUpdate({ target: schema.pushSubscriptions.endpoint, set: { userId: user.id, p256dh, auth, locale } });
+    .values({ userId: user.id, endpoint, p256dh, auth, locale, scope: "client" })
+    .onConflictDoUpdate({ target: schema.pushSubscriptions.endpoint, set: { userId: user.id, p256dh, auth, locale, scope: "client" } });
   return json({ ok: true });
 }
 

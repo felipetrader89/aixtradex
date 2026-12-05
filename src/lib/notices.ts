@@ -17,7 +17,7 @@ import { brokerToday } from "@/lib/consistency";
 // acontecimento (key única). O texto é montado no idioma do cliente na hora de mostrar (noticeText). O admin liga/desliga cada
 // tipo pra todos em Admin → Configurações → Sons e avisos.
 
-export type NoticeKind = "signalNew" | "signalTarget" | "signalClosed" | "goal" | "dayLoss" | "offline" | "news" | "commission" | "license" | "update";
+export type NoticeKind = "signalNew" | "signalTarget" | "signalClosed" | "goal" | "dayLoss" | "offline" | "news" | "analysis" | "commission" | "license" | "update";
 type P = Record<string, string | number>;
 type Lang = "pt" | "en" | "es";
 
@@ -95,6 +95,15 @@ export async function refreshNotices(userId: string, force = false) {
         for (const x of [...(rc?.symbols ?? []), ...(rc?.slots?.["2"]?.symbols ?? []), ...(rc?.slots?.["3"]?.symbols ?? [])]) symbols.add(x);
       }
 
+      // ---- análise nova do trader sênior (2026-12-05) nos ativos que o robô opera nas contas do cliente (últimas 6 h)
+      if (on.analysis !== false && symbols.size) {
+        const an = await db()
+          .select({ id: schema.marketBias.id, symbol: schema.marketBias.symbol, bias: schema.marketBias.bias, conf: schema.marketBias.confidence, at: schema.marketBias.createdAt })
+          .from(schema.marketBias)
+          .where(and(inArray(schema.marketBias.symbol, [...symbols]), gte(schema.marketBias.createdAt, new Date(now - 6 * 3600_000))));
+        for (const a of an) add(`analysis:${a.id}`, "analysis", { symbol: a.symbol, bias: a.bias, conf: a.conf, at: a.at.getTime() }, `/account/tools#${a.symbol}`);
+      }
+
       // ---- notícia forte chegando (30 min antes) nas moedas da conta (+ dólar sempre)
       if (on.news !== false) for (const e of await newsSoon([...symbols], 30)) add(`news:${e.t}:${e.country}:${e.title}`.slice(0, 200), "news", { title: e.title, country: e.country, at: e.t }, "/account/tools/news");
 
@@ -123,7 +132,7 @@ export async function refreshNotices(userId: string, force = false) {
     for (const n of fresh)
       await pushToUsers([userId], (loc) => {
         const tx = noticeText(n.kind as NoticeKind, n.params, loc);
-        return { title: tx.title, body: tx.body, tag: `notice-${n.kind}`, url: `/${["pt", "en", "es"].includes(loc) ? loc : "en"}${n.href ?? "/account"}` };
+        return { title: tx.title, body: tx.body, tag: `notice-${n.id}`, url: `/${["pt", "en", "es"].includes(loc) ? loc : "en"}${n.href ?? "/account"}` };
       }).catch(() => {});
   } catch (error) {
     console.error("refreshNotices", userId, error);
@@ -141,6 +150,11 @@ export async function noticesFor(userId: string, limit = 30) {
 }
 
 // ---------------------------------------------------------------- textos (pt/en/es)
+const BIAS: Record<Lang, Record<string, string>> = {
+  pt: { buy: "viés de compra", sell: "viés de venda", both: "lateral (os dois lados)", none: "não operar" },
+  en: { buy: "buy bias", sell: "sell bias", both: "range (both sides)", none: "stay out" },
+  es: { buy: "sesgo de compra", sell: "sesgo de venta", both: "lateral (ambos lados)", none: "no operar" },
+};
 const SIDE: Record<Lang, Record<string, string>> = { pt: { buy: "compra", sell: "venda" }, en: { buy: "buy", sell: "sell" }, es: { buy: "compra", sell: "venta" } };
 const T: Record<Lang, Record<NoticeKind, (p: P) => { title: string; body: string }>> = {
   pt: {
@@ -151,6 +165,7 @@ const T: Record<Lang, Record<NoticeKind, (p: P) => { title: string; body: string
     dayLoss: (p) => ({ title: `⛔ Limite de perda do dia na conta ${p.login}`, body: `${p.pct}% hoje. O robô não abre novas operações até amanhã.` }),
     offline: (p) => ({ title: `⚠️ O robô da conta ${p.login} parou de responder`, body: "Confira se o MT4 está aberto, conectado e com o AutoTrading ligado." }),
     news: (p) => ({ title: `📰 Notícia forte em até 30 min`, body: `${p.country} · ${p.title}` }),
+    analysis: (p) => ({ title: `🧠 Análise nova: ${p.symbol} · ${BIAS.pt[p.bias] ?? p.bias}`, body: `Trader sênior · confiança ${p.conf}%. Toque pra ver os níveis e a leitura completa.` }),
     commission: (p) => ({ title: `🎁 Comissão de $${p.amount} (nível ${p.level})`, body: "Alguém da sua rede comprou. Veja em Indique e ganhe." }),
     license: (p) => ({ title: `⏳ Sua licença vence em ${p.days} dia(s)`, body: "Renove pra o robô não parar." }),
     update: (p) => ({ title: `⬆️ Versão nova do ${p.what === "robot" ? "robô" : "Ai X Connector"}: v${p.version}`, body: "Baixe em Downloads e troque no MT4." }),
@@ -163,6 +178,7 @@ const T: Record<Lang, Record<NoticeKind, (p: P) => { title: string; body: string
     dayLoss: (p) => ({ title: `⛔ Daily loss limit on account ${p.login}`, body: `${p.pct}% today. The robot opens no new trades until tomorrow.` }),
     offline: (p) => ({ title: `⚠️ The robot on account ${p.login} stopped responding`, body: "Check that MT4 is open, connected and AutoTrading is on." }),
     news: (p) => ({ title: `📰 High-impact news within 30 min`, body: `${p.country} · ${p.title}` }),
+    analysis: (p) => ({ title: `🧠 New analysis: ${p.symbol} · ${BIAS.en[p.bias] ?? p.bias}`, body: `Senior trader · ${p.conf}% confidence. Tap to see the levels and the full reading.` }),
     commission: (p) => ({ title: `🎁 $${p.amount} commission (level ${p.level})`, body: "Someone in your network bought. See Refer & earn." }),
     license: (p) => ({ title: `⏳ Your license expires in ${p.days} day(s)`, body: "Renew so the robot doesn't stop." }),
     update: (p) => ({ title: `⬆️ New ${p.what === "robot" ? "robot" : "Ai X Connector"} version: v${p.version}`, body: "Download it in Downloads and replace it in MT4." }),
@@ -175,6 +191,7 @@ const T: Record<Lang, Record<NoticeKind, (p: P) => { title: string; body: string
     dayLoss: (p) => ({ title: `⛔ Límite de pérdida del día en la cuenta ${p.login}`, body: `${p.pct}% hoy. El robot no abre nuevas operaciones hasta mañana.` }),
     offline: (p) => ({ title: `⚠️ El robot de la cuenta ${p.login} dejó de responder`, body: "Revisa que el MT4 esté abierto, conectado y con AutoTrading activo." }),
     news: (p) => ({ title: `📰 Noticia fuerte en menos de 30 min`, body: `${p.country} · ${p.title}` }),
+    analysis: (p) => ({ title: `🧠 Análisis nuevo: ${p.symbol} · ${BIAS.es[p.bias] ?? p.bias}`, body: `Trader sénior · confianza ${p.conf}%. Toca para ver los niveles y la lectura completa.` }),
     commission: (p) => ({ title: `🎁 Comisión de $${p.amount} (nivel ${p.level})`, body: "Alguien de tu red compró. Mira en Recomienda y gana." }),
     license: (p) => ({ title: `⏳ Tu licencia vence en ${p.days} día(s)`, body: "Renueva para que el robot no se detenga." }),
     update: (p) => ({ title: `⬆️ Nueva versión del ${p.what === "robot" ? "robot" : "Ai X Connector"}: v${p.version}`, body: "Descárgala en Descargas y reemplázala en el MT4." }),

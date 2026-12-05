@@ -33,8 +33,8 @@ type Notice = { id: number; kind: string; title: string; body: string; href: str
 type Sounds = { volume: number; map: Record<string, string> };
 const MY_SOUND_KEY = "aix_snd_";
 const NOTICE_SEEN_KEY = "aix_notice_seen";
-const PICK_EVENTS = ["win", "loss", "alert", "signalNew", "signalTarget", "signalClosed", "goal", "news"];
-const PRIORITY = ["dayLoss", "offline", "goal", "commission", "signalNew", "signalTarget", "signalClosed", "news", "license", "update"];
+const PICK_EVENTS = ["win", "loss", "alert", "signalNew", "signalTarget", "signalClosed", "goal", "news", "analysis"];
+const PRIORITY = ["dayLoss", "offline", "goal", "commission", "signalNew", "signalTarget", "signalClosed", "news", "analysis", "license", "update"];
 let soundsCfg: Sounds = { volume: SOUND_DEFAULT.volume, map: SOUND_DEFAULT.client };
 function mySound(ev: string) {
   try {
@@ -58,7 +58,8 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
   const locale = useLocale();
   const pathname = usePathname();
   const home = pathname === homeHref || pathname === `${homeHref}/`;
-  const seenKey = `${SEEN_KEY}_${login}`;
+  // 2026-12-05 (Alesson): avisos de TODAS as contas do cliente (cada aviso mostra o número da conta), não só a escolhida no topo
+  const seenKey = `${SEEN_KEY}_all`;
   const [items, setItems] = useState<Item[]>([]);
   const [seen, setSeen] = useState(0);
   const [open, setOpen] = useState(false);
@@ -112,7 +113,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/account/alerts?login=${encodeURIComponent(login)}&locale=${locale}`, { cache: "no-store" });
+      const res = await fetch(`/api/account/alerts?locale=${locale}`, { cache: "no-store" });
       if (!res.ok) return;
       const data = (await res.json()) as { items: Item[]; priceAlerts?: PriceAlert[]; notices?: Notice[]; sounds?: Sounds };
       if (data.sounds) soundsCfg = data.sounds;
@@ -125,7 +126,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
           if (soundRef.current) playEv(top.kind);
           setRing((r) => r + 1);
           if (!pushRef.current && typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden)
-            navigator.serviceWorker?.ready.then((reg) => reg.showNotification(top.title, { body: top.body, icon: "/app/icon-192.png", tag: `notice-${top.kind}` })).catch(() => {});
+            navigator.serviceWorker?.ready.then((reg) => reg.showNotification(top.title, { body: top.body, icon: "/app/icon-192.png", badge: "/app/icon-192.png", tag: `notice-${top.id}`, data: { url: `/${locale}${top.href ?? "/account"}` } })).catch(() => {});
         }
       }
       lastNotice.current = Math.max(lastNotice.current ?? 0, newestN);

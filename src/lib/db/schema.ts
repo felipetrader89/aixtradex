@@ -703,6 +703,8 @@ export const pushSubscriptions = pgTable(
     p256dh: text("p256dh").notNull(),
     auth: text("auth").notNull(),
     locale: text("locale").notNull().default("pt"),
+    // 2026-12-05: 'admin' = app do admin (recebe tudo); 'client' = painel do cliente
+    scope: text("scope", { enum: ["client", "admin"] }).notNull().default("client"),
     lastOkAt: timestamp("last_ok_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },

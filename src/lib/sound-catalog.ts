@@ -81,6 +81,7 @@ export const CLIENT_EVENTS: SoundEvent[] = [
   { key: "dayLoss", label: "Limite de perda do dia", hint: "conta chegou no limite e parou", def: "double-beep" },
   { key: "offline", label: "Robô parou de responder", hint: "conta sem notícia há 15 min com o mercado aberto", def: "double-beep" },
   { key: "news", label: "Notícia forte chegando", hint: "30 min antes, nas moedas da conta", def: "bell" },
+  { key: "analysis", label: "Análise nova do trader sênior", hint: "ativos que o robô opera na conta", def: "pop" },
   { key: "commission", label: "Comissão de indicação", hint: "Indique e ganhe", def: "cha-ching" },
   { key: "license", label: "Licença perto de vencer", hint: "3 dias antes", def: "pop" },
   { key: "update", label: "Versão nova do robô ou do Connector", hint: "aviso de atualização", def: "positive" },
@@ -102,18 +103,20 @@ export const ADMIN_EVENTS: SoundEvent[] = [
   { key: "engine", label: "Motor de sinais parado", hint: "sem sinal de vida há 15 min", def: "double-beep" },
   { key: "offline", label: "Robô de cliente parou", hint: "conta real sem notícia há 30 min com mercado aberto", def: "double-beep" },
   { key: "ai", label: "Gasto da IA", hint: "chegando no limite", def: "double-beep" },
-  { key: "visitor", label: "Visitante novo no site", hint: "se ligado no sininho", def: "bubble" },
+  { key: "visitor", label: "Visitante no site (com a bandeira do país)", hint: "visita nova ou que voltou depois de 30 min", def: "bubble" },
 ];
 // avisos novos do cliente que o admin pode desligar pra todos (o resto já existia e liga/desliga no sininho)
-export const CLIENT_TOGGLES = ["signalNew", "signalTarget", "signalClosed", "goal", "dayLoss", "offline", "news", "commission", "license", "update"] as const;
+export const CLIENT_TOGGLES = ["signalNew", "signalTarget", "signalClosed", "goal", "dayLoss", "offline", "news", "analysis", "commission", "license", "update"] as const;
 export type ClientToggle = (typeof CLIENT_TOGGLES)[number];
 
-export type SoundConfig = { volume: number; client: Record<string, string>; admin: Record<string, string>; clientOn: Record<string, boolean> };
+// adminPush (2026-12-05): quais acontecimentos chegam no celular do admin (app do admin)
+export type SoundConfig = { volume: number; client: Record<string, string>; admin: Record<string, string>; clientOn: Record<string, boolean>; adminPush: Record<string, boolean> };
 export const SOUND_DEFAULT: SoundConfig = {
   volume: 1.4,
   client: Object.fromEntries(CLIENT_EVENTS.map((e) => [e.key, e.def])),
   admin: Object.fromEntries(ADMIN_EVENTS.map((e) => [e.key, e.def])),
   clientOn: Object.fromEntries(CLIENT_TOGGLES.map((k) => [k, true])),
+  adminPush: Object.fromEntries(ADMIN_EVENTS.map((e) => [e.key, true])),
 };
 export function mergeSoundConfig(raw: Partial<SoundConfig> | null | undefined): SoundConfig {
   const pick = (m: Record<string, string> | undefined, base: Record<string, string>) =>
@@ -124,6 +127,7 @@ export function mergeSoundConfig(raw: Partial<SoundConfig> | null | undefined): 
     client: pick(raw?.client, SOUND_DEFAULT.client),
     admin: pick(raw?.admin, SOUND_DEFAULT.admin),
     clientOn: Object.fromEntries(CLIENT_TOGGLES.map((k) => [k, raw?.clientOn?.[k] !== false])),
+    adminPush: Object.fromEntries(ADMIN_EVENTS.map((e) => [e.key, raw?.adminPush?.[e.key] !== false])),
   };
 }
 

@@ -155,7 +155,7 @@ export default async function AccountLayout({ children, params }: { children: Re
     {/* oferta de lançamento: só pra quem ainda está no caminho da compra; quem já pagou não precisa dela aqui dentro */}
     {!paid && <FounderBanner />}
     <PanelShell
-      actions={selected && paid ? <ClientBell key={selected} login={selected} homeHref={base} roomHref={`${base}/room`} toolsHref={`${base}/tools`} /> : undefined}
+      actions={selected && paid ? <ClientBell login={selected} homeHref={base} roomHref={`${base}/room`} toolsHref={`${base}/tools`} /> : undefined}
       brand={
         <NextLink href={`/${locale}`} aria-label={siteConfig.name} className="block">
           <LogoMark variant="header" hasLogo={hasLogo()} />

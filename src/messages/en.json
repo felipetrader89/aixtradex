@@ -2295,7 +2295,8 @@
         "signalTarget": "Signal target",
         "signalClosed": "Signal closed",
         "goal": "Daily goal",
-        "news": "High-impact news"
+        "news": "High-impact news",
+        "analysis": "New analysis"
       }
     },
     "control": {
