@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, or, sql, lt } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { licenseState } from "@/lib/licensing";
@@ -197,7 +197,7 @@ export async function signalReport(since: Date, until?: Date): Promise<Report> {
   const full = await db()
     .select()
     .from(schema.signals)
-    .where(and(gte(schema.signals.createdAt, since), until ? sql`${schema.signals.createdAt} < ${until}` : sql`true`, sql`${schema.signals.status} <> 'cancelled'`));
+    .where(and(gte(schema.signals.createdAt, since), until ? lt(schema.signals.createdAt, until) : undefined, sql`${schema.signals.status} <> 'cancelled'`));
   const rows = full.map((s) => ({ status: s.status, r: s.resultPips, t1: s.tp1At, t2: s.tp2At, t3: s.tp3At, t4: s.tp4At, t5: s.tp5At, real: isTestSignal(s) ? null : realPips(s) })); // real = o que o Connector executa (mercado em teste fica fora)
   const rep: Report = { signals: rows.length, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0 };
   for (const x of rows) {
