@@ -26,7 +26,7 @@ export function SoundsForm({ initial }: { initial: SoundConfig }) {
     });
 
   const select = (side: "client" | "admin", ev: SoundEvent) => (
-    <div key={ev.key} className="flex flex-col gap-1.5 rounded-xl border border-brand-hairline bg-brand-surface-2/40 p-3 sm:flex-row sm:items-center">
+    <div key={ev.key} className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-brand-hairline bg-brand-surface-2/40 p-3 sm:flex-row sm:items-center">
       <div className="min-w-0 sm:w-56">
         <p className="text-sm font-semibold text-brand-ink">{ev.label}</p>
         {ev.hint && <p className="text-[11px] text-brand-ink-dim">{ev.hint}</p>}
@@ -35,7 +35,7 @@ export function SoundsForm({ initial }: { initial: SoundConfig }) {
         <select
           value={cfg[side][ev.key]}
           onChange={(e) => set(side, ev.key, e.target.value)}
-          className="min-w-0 flex-1 rounded-lg border border-brand-hairline bg-brand-surface px-2.5 py-2 text-sm text-brand-ink"
+          className="w-full min-w-0 flex-1 rounded-lg border border-brand-hairline bg-brand-surface px-2.5 py-2 text-sm text-brand-ink"
         >
           {SOUND_GROUPS.map((g) => (
             <optgroup key={g.key} label={g.label}>
@@ -90,7 +90,7 @@ export function SoundsForm({ initial }: { initial: SoundConfig }) {
       <section className="rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4 sm:p-5">
         <h2 className="font-display text-lg font-bold text-chrome">👥 Sons dos clientes</h2>
         <p className="mb-3 text-xs text-brand-ink-dim">O padrão de todos os clientes. Cada cliente ainda pode trocar o dele no sininho (🎵 Meus sons) ou desligar o som.</p>
-        <div className="grid gap-2 xl:grid-cols-2">{CLIENT_EVENTS.map((e) => select("client", e))}</div>
+        <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">{CLIENT_EVENTS.map((e) => select("client", e))}</div>
       </section>
 
       <section className="rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4 sm:p-5">
@@ -114,7 +114,7 @@ export function SoundsForm({ initial }: { initial: SoundConfig }) {
       <section className="rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4 sm:p-5">
         <h2 className="font-display text-lg font-bold text-chrome">🛡️ Sons do admin (você)</h2>
         <p className="mb-3 text-xs text-brand-ink-dim">O sininho do admin toca o som de cada acontecimento. Ligar/desligar o som e os efeitos continua no próprio sininho.</p>
-        <div className="grid gap-2 xl:grid-cols-2">{ADMIN_EVENTS.map((e) => select("admin", e))}</div>
+        <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">{ADMIN_EVENTS.map((e) => select("admin", e))}</div>
       </section>
 
       <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-brand-accent/30 bg-brand-surface/95 p-3 shadow-2xl shadow-black/40 backdrop-blur">

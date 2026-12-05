@@ -92,6 +92,24 @@ export default async function AdminHome({ searchParams }: Props) {
     .where(and(eq(schema.productVersions.isCurrent, true), eq(schema.productVersions.product, PRODUCT.slug)))
     .groupBy(schema.productVersions.version)
     .limit(1);
+  // 2026-12-05 (pente fino do admin): Indique e ganhe + robôs de clientes parados no Centro de Comando
+  const [[aff], [stopped]] = await Promise.all([
+    db().execute<{ refs: number; refs7: number; affs: number; due: number; held: number; req_n: number; req_v: number; paid: number }>(sql`
+      select (select count(*)::int from users where referred_by is not null) refs,
+             (select count(*)::int from users where referred_at > now() - interval '7 days') refs7,
+             (select count(distinct referred_by)::int from users where referred_by is not null) affs,
+             (select coalesce(sum(amount_usd), 0)::float8 from commissions where status = 'pending' and available_at <= now()) due,
+             (select coalesce(sum(amount_usd), 0)::float8 from commissions where status = 'pending' and available_at > now()) held,
+             (select count(*)::int from payouts where status = 'requested') req_n,
+             (select coalesce(sum(amount_usd), 0)::float8 from payouts where status = 'requested') req_v,
+             (select coalesce(sum(amount_usd), 0)::float8 from commissions where status = 'paid') paid`),
+    db().execute<{ n: number }>(sql`
+      select count(*)::int n from account_stats s
+      join license_accounts a on a.login = s.login
+      join licenses l on l.id = a.license_id and l.status = 'active' and (l.expires_at is null or l.expires_at > now())
+      where s.product = ${PRODUCT.slug} and coalesce(s.server, '') !~* '(demo|trial|contest)'
+        and s.reported_at < now() - interval '30 minutes' and s.reported_at > now() - interval '3 days'`),
+  ]);
   const aiPct = aiB.daily > 0 ? (aiToday / aiB.daily) * 100 : 0;
   const walletChecks = Object.values(binance.walletCheck?.results ?? {});
   const binanceStale = !state || now.getTime() - new Date(state.lastRunAt).getTime() > 5 * 60_000;
@@ -191,6 +209,22 @@ export default async function AdminHome({ searchParams }: Props) {
         { label: "Ai X Signals hoje", value: pips(k.signals.d.v), tone: tone(k.signals.d.v), sub: `${k.signals.d.n} encerrados · ${k.signals.running} em andamento`, href: "/admin/signals" },
         { label: "Ai X Signals esta semana", value: pips(k.signals.w.v), tone: tone(k.signals.w.v), sub: `${k.signals.w.n} encerrados · ${pct(k.signals.w.w, k.signals.w.n)}`, href: "/admin/signals" },
         { label: "Ai X Signals este mês", value: pips(k.signals.m.v), tone: tone(k.signals.m.v), sub: `${k.signals.m.n} encerrados · ${pct(k.signals.m.w, k.signals.m.n)}`, href: "/admin/signals" },
+      ],
+    },
+    {
+      title: "Indique e ganhe e alertas",
+      cards: [
+        { label: "Indicados", value: String(aff.refs), sub: `+${aff.refs7} em 7 dias · ${aff.affs} cliente(s) indicando`, href: "/admin/affiliates" },
+        { label: "Comissões a liberar", value: usd(aff.due + aff.held), sub: `${usd(aff.due)} já liberado · ${usd(aff.held)} no prazo · ${usd(aff.paid)} pago`, href: "/admin/affiliates" },
+        { label: "Saques pedidos", value: String(aff.req_n), sub: aff.req_n ? `${usd(aff.req_v)} pra pagar` : "nenhum esperando", href: "/admin/affiliates", tone: aff.req_n ? "text-amber-200" : undefined, accent: aff.req_n > 0 },
+        {
+          label: "Robôs de clientes parados",
+          value: String(stopped.n),
+          sub: stopped.n ? "contas reais sem notícia há 30 min (até 3 dias)" : "nenhuma conta real parada",
+          href: "/admin/accounts",
+          tone: stopped.n ? "text-red-300" : "text-brand-accent",
+          accent: stopped.n > 0,
+        },
       ],
     },
     {

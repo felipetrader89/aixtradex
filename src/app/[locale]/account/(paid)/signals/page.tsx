@@ -75,7 +75,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
         {nf(r.net)} <span className="text-sm font-semibold">pips</span>
       </p>
       <p className="text-xs text-brand-ink-dim">
-        <span className="text-brand-accent">+{nf(r.won)}</span> · <span className="text-red-300">-{nf(r.lost)}</span> · {t("repSignals", { n: r.signals })}
+        <span className="text-brand-accent">+{nf(r.won)}</span> · <span className="text-red-300">{r.lost > 0 ? `-${nf(r.lost)}` : nf(0)}</span> · {t("repSignals", { n: r.signals })}
       </p>
       {r.closed > 0 && (
         <p className="text-xs text-brand-ink" title={t("repRealHint")}>
