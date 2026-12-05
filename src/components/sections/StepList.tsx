@@ -4,11 +4,11 @@ export type Step = { title: string; body: string };
 export function StepList({ steps, columns = 2 }: { steps: Step[]; columns?: 2 | 4 }) {
   const grid = columns === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2";
   return (
-    <ol className={`grid grid-cols-1 gap-3 sm:gap-4 ${grid}`}>
+    <ol className={`grid gap-2.5 sm:gap-4 ${columns === 4 ? "grid-cols-2" : "grid-cols-1"} ${grid}`}>
       {steps.map((step, i) => (
         <li
           key={step.title}
-          className="glow-border hover-card flex gap-4 rounded-2xl bg-brand-surface p-4 sm:p-6"
+          className={`glow-border hover-card flex rounded-2xl bg-brand-surface sm:gap-4 sm:p-6 ${columns === 4 ? "flex-col gap-1.5 p-3 sm:flex-row" : "gap-4 p-4"}`}
         >
           <span
             aria-hidden="true"
@@ -17,8 +17,8 @@ export function StepList({ steps, columns = 2 }: { steps: Step[]; columns?: 2 | 
             {String(i + 1).padStart(2, "0")}
           </span>
           <div>
-            <h3 className="text-base font-bold text-brand-ink">{step.title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-brand-ink-dim">{step.body}</p>
+            <h3 className={`font-bold text-brand-ink sm:text-base ${columns === 4 ? "text-sm leading-tight" : "text-base"}`}>{step.title}</h3>
+            <p className={`mt-1.5 text-brand-ink-dim sm:text-sm sm:leading-relaxed ${columns === 4 ? "text-[12px] leading-snug" : "text-sm leading-relaxed"}`}>{step.body}</p>
           </div>
         </li>
       ))}

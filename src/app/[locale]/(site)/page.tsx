@@ -288,7 +288,8 @@ export default async function HomePage({ params }: Props) {
       <section className="band px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
         <SectionHeading eyebrow={t("ai.eyebrow")} title={t("ai.title")} />
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+        {/* celular (2026-12-05): só o terminal com a análise real - os cartões ficam no computador */}
+        <div className="hidden grid-cols-2 gap-2.5 sm:grid sm:gap-4 lg:grid-cols-4">
           {aiItems.map((item, i) => {
             const Icon = AI_ICONS[i % AI_ICONS.length];
             return (
@@ -312,7 +313,7 @@ export default async function HomePage({ params }: Props) {
           })}
         </div>
         {/* Terminal: a análise real do trader sênior sendo digitada (2026-12-02) */}
-        <div className="mx-auto mt-8 max-w-3xl" data-reveal>
+        <div className="mx-auto max-w-3xl sm:mt-8" data-reveal>
           <AiTerminal locale={locale} labels={term} />
         </div>
         <p className="mx-auto mt-6 max-w-3xl text-center text-sm text-brand-ink-dim">
@@ -331,10 +332,10 @@ export default async function HomePage({ params }: Props) {
           />
           <GlowCard className="spot sm:!p-8">
             <div className="flex flex-col gap-5 md:flex-row md:items-start md:gap-8" data-reveal>
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-accent/10">
+              <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-accent/10 md:flex">
                 <IconShield className="h-8 w-8 text-brand-accent" />
               </span>
-              <CheckList items={safetyItems} className="flex-1 sm:grid-cols-2 sm:gap-x-8" />
+              <CheckList items={safetyItems} className="flex-1 !gap-2 sm:!gap-3 sm:grid-cols-2 sm:gap-x-8" />
             </div>
           </GlowCard>
         </div>
@@ -355,8 +356,8 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* Área do cliente */}
-      <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-20">
+      {/* Área do cliente - só no computador (2026-12-05: no celular repete o "Muito mais que um robô") */}
+      <section className="mx-auto hidden max-w-5xl px-4 py-10 sm:block sm:px-6 sm:py-20">
         <GlowCard className="spot grid grid-cols-1 gap-6 sm:!p-8 md:grid-cols-[1fr_1.3fr] md:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">

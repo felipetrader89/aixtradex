@@ -113,7 +113,7 @@ function Tile({ item, onPick, compact = false }: { item: Item; onPick: () => voi
       }`}
     >
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${on ? "bg-brand-accent text-brand-bg" : "bg-brand-accent/10 text-brand-accent group-hover:bg-brand-accent/20"}`}>
-        <Icon className="h-5 w-5" />
+        <Icon className="!h-5 !w-5" />
       </span>
       <span className="min-w-0">
         <span className={`block text-sm font-semibold leading-tight ${on ? "text-brand-accent" : "text-brand-ink group-hover:text-brand-accent"}`}>{t(`${item.key}.t`)}</span>
@@ -246,7 +246,7 @@ export function Header({ logoExists }: { logoExists: boolean }) {
             href="/account"
             className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-hairline px-3 py-2 text-sm font-medium text-brand-ink transition-colors hover:border-brand-accent/60 hover:text-brand-accent"
           >
-            <IconLock className="h-4 w-4" />
+            <IconLock className="!h-4 !w-4" />
             {tNav("account")}
           </Link>
           <a
@@ -255,7 +255,7 @@ export function Header({ logoExists }: { logoExists: boolean }) {
             rel="noopener noreferrer"
             className="cta-neon flex items-center gap-2 whitespace-nowrap rounded-full bg-brand-surface px-4 py-2 text-sm font-semibold text-brand-ink hover:text-brand-accent"
           >
-            <IconTelegram className="h-5 w-5" />
+            <IconTelegram className="!h-5 !w-5" />
             {tNav("cta")}
           </a>
         </div>
@@ -305,7 +305,7 @@ export function Header({ logoExists }: { logoExists: boolean }) {
             >
               <span className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-accent text-brand-bg">
-                  <IconVerified className="h-5 w-5" />
+                  <IconVerified className="!h-5 !w-5" />
                 </span>
                 <span>
                   <span className="block text-sm font-bold text-brand-ink">{t("plans.t")}</span>
@@ -329,7 +329,7 @@ export function Header({ logoExists }: { logoExists: boolean }) {
           </div>
           <div className="grid grid-cols-2 gap-2 border-t border-brand-hairline bg-brand-bg px-4 py-3 sm:px-6" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
             <Link href="/account" className="flex items-center justify-center gap-2 rounded-full border border-brand-hairline px-4 py-3 text-sm font-semibold text-brand-ink">
-              <IconLock className="h-4 w-4" />
+              <IconLock className="!h-4 !w-4" />
               {tNav("account")}
             </Link>
             <a
@@ -338,7 +338,7 @@ export function Header({ logoExists }: { logoExists: boolean }) {
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-brand-accent to-brand-accent-dark px-4 py-3 text-sm font-bold text-brand-bg"
             >
-              <IconTelegram className="h-4 w-4" />
+              <IconTelegram className="!h-4 !w-4" />
               {tNav("cta")}
             </a>
           </div>
