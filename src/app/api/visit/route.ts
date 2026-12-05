@@ -7,6 +7,8 @@ import { allow, ipFromRequest } from "@/lib/rate-limit";
 export async function POST(req: Request) {
   const ua = req.headers.get("user-agent") ?? "";
   if (isBot(ua)) return new Response(null, { status: 204 });
+  // app do admin (admin.aixtradex.com) não conta como visita do site
+  if (/^admin\./i.test(req.headers.get("host") ?? "")) return new Response(null, { status: 204 });
   // teto por IP (página + "ainda estou aqui" a cada 30 s dá ~25 em 10 min por aba): segura quem tentar encher o banco
   if (!allow(`visit-ip:${ipFromRequest(req)}`, 150, 10 * 60_000)) return new Response(null, { status: 204 });
   if (Number(req.headers.get("content-length") ?? 0) > 4000) return new Response(null, { status: 413 });

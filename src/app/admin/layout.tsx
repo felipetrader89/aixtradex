@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   // 2026-12-05: app próprio do admin (ícone "Ai X Admin", abre no Centro de Comando) - src/app/admin-app.webmanifest
   manifest: "/admin-app.webmanifest",
   appleWebApp: { capable: true, title: "Ai X Admin", statusBarStyle: "black-translucent" },
-  icons: { apple: "/app/admin-192.png", icon: "/app/admin-192.png" },
+  icons: { apple: "/app/admin-192.png?v=2", icon: "/app/admin-192.png?v=2" },
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
