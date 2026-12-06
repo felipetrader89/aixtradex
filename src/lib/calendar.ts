@@ -48,18 +48,18 @@ export function rangeOf(r: CalRange, now = Date.now()): [Date, Date] {
   const d0 = new Date(new Date(now).toISOString().slice(0, 10)).getTime();
   const DAY = 86_400_000;
   const wd = new Date(d0).getUTCDay();
-  const mon = d0 - ((wd + 6) % 7) * DAY; // segunda
+  const sun = d0 - wd * DAY; // a semana do forex começa no domingo (como na Forex Factory)
   switch (r) {
     case "yesterday":
       return [new Date(d0 - DAY), new Date(d0)];
     case "tomorrow":
       return [new Date(d0 + DAY), new Date(d0 + 2 * DAY)];
     case "week":
-      return [new Date(mon - DAY), new Date(mon + 6 * DAY)];
+      return [new Date(sun), new Date(sun + 7 * DAY)];
     case "lastweek":
-      return [new Date(mon - 8 * DAY), new Date(mon - DAY)];
+      return [new Date(sun - 7 * DAY), new Date(sun)];
     case "nextweek":
-      return [new Date(mon + 6 * DAY), new Date(mon + 13 * DAY)];
+      return [new Date(sun + 7 * DAY), new Date(sun + 14 * DAY)];
     case "month": {
       const d = new Date(d0);
       return [new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)), new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))];
