@@ -1,4 +1,5 @@
 import "server-only";
+import { forexWeekOpen } from "@/lib/market-hours";
 import { and, gte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { recordActivity } from "@/lib/activity";
@@ -10,12 +11,7 @@ import { PRODUCT } from "@/lib/plans";
 // Roda no máximo 1x por minuto (sininho do admin e rotina de cada minuto). Um aviso só por parada.
 
 const g = globalThis as { __aixAdminWatch?: number };
-const marketOpen = (t: number) => {
-  const d = new Date(t);
-  const wd = d.getUTCDay();
-  const h = d.getUTCHours();
-  return (wd >= 1 && wd <= 4) || (wd === 5 && h < 20) || (wd === 0 && h >= 22);
-};
+const marketOpen = forexWeekOpen;
 
 export async function adminWatch() {
   const now = Date.now();

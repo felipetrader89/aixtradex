@@ -4,6 +4,7 @@ import { getBinanceCreds } from "@/lib/config";
 import { getBinanceState } from "@/lib/payments";
 import { aiBudget, spentToday } from "@/lib/ai-usage";
 import { engineHeartbeat } from "@/lib/signals";
+import { forexWeekOpen } from "@/lib/market-hours";
 
 // Pendências do admin (2026-12-03): uma lista só, usada no topo de TODAS as páginas do admin (selo "Tudo funcionando" /
 // "N pontos pedindo atenção") e aberta no Centro de Comando. Os pedidos aguardando confirmação vêm aqui (com a lista),
@@ -24,7 +25,7 @@ export type AdminAlert = { key: string; text: string; href: string; tone: "warn"
 export async function adminAlerts(): Promise<AdminAlert[]> {
   const now = new Date();
   const weekAhead = new Date(now.getTime() + 7 * 86_400_000);
-  const [creds, state, [unmatched], pending, [claims], [expiring], aiB, aiToday, hb, [snap]] = await Promise.all([
+  const [creds, state, [unmatched], pending, [claims], [expiring], aiB, aiToday, hb, hbC, [snap]] = await Promise.all([
     getBinanceCreds(),
     getBinanceState(),
     db().select({ n: count() }).from(schema.cryptoDeposits).where(eq(schema.cryptoDeposits.status, "unmatched")),
@@ -43,12 +44,16 @@ export async function adminAlerts(): Promise<AdminAlert[]> {
     aiBudget(),
     spentToday(true),
     engineHeartbeat(),
+    engineHeartbeat(true),
     db().execute<{ at: string | null }>(sql`select max(updated_at)::text at from market_snapshots`),
   ]);
 
   const binanceStale = !state || now.getTime() - new Date(state.lastRunAt).getTime() > 5 * 60_000;
   const aiPct = aiB.daily > 0 ? (aiToday / aiB.daily) * 100 : 0;
-  const hbAge = hb ? now.getTime() - new Date(hb.at).getTime() : Infinity;
+  // 2026-12-06 (Alesson): no fim de semana a FP não opera (sem cripto) - o motor principal só precisa estar vivo com o forex aberto;
+  // o de cripto (Exness) roda todo dia
+  const hbAge = !forexWeekOpen(now.getTime()) ? 0 : hb ? now.getTime() - new Date(hb.at).getTime() : Infinity;
+  const hbCryptoAge = hbC ? now.getTime() - new Date(hbC.at).getTime() : 0;
   const snapAge = snap?.at ? now.getTime() - new Date(snap.at).getTime() : Infinity;
   const orders: PendingOrder[] = pending.map(({ order, user }) => ({
     id: order.id,
@@ -83,6 +88,9 @@ export async function adminAlerts(): Promise<AdminAlert[]> {
       : null,
     hbAge > 15 * 60_000
       ? { key: "engine", tone: "bad", text: "O motor de sinais (MT4 da demo FP) não dá sinal de vida há mais de 15 min - a sala está sem sinais novos.", href: "/admin/signals" }
+      : null,
+    hbCryptoAge > 15 * 60_000
+      ? { key: "engine-crypto", tone: "bad", text: "O motor de cripto (MT4 da demo Exness) não dá sinal de vida há mais de 15 min - sem sinais novos de cripto.", href: "/admin/signals" }
       : null,
     snapAge > 45 * 60_000
       ? { key: "snapshot", tone: "warn", text: "Nenhum robô mandou o resumo de mercado nos últimos 45 min (Cotações e Mesa Pro paradas).", href: "/admin/accounts" }

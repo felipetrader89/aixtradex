@@ -13,3 +13,11 @@ const CRYPTO_SYM = /^(BTC|ETH|LTC|XRP|BCH|ADA|DOT|SOL|DOGE|BNB|LINK|XLM|TRX|AVAX
 export const isCryptoSymbol = (s: string) => CRYPTO_SYM.test(s.trim());
 // Ativo negociando agora? Cripto sempre; o resto só com o forex aberto.
 export const symbolTrading = (s: string, now = new Date()) => isCryptoSymbol(s) || !forexClosed(now);
+
+// Forex aberto na semana (UTC): domingo 22h até sexta 20h. Fora disso o motor principal (FP, sem cripto) não tem o que fazer.
+export const forexWeekOpen = (t: number) => {
+  const d = new Date(t);
+  const wd = d.getUTCDay();
+  const h = d.getUTCHours();
+  return (wd >= 1 && wd <= 4) || (wd === 5 && h < 20) || (wd === 0 && h >= 22);
+};
