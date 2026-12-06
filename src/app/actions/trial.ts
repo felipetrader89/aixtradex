@@ -13,7 +13,7 @@ import { REF_COOKIE, attachReferral } from "@/lib/affiliates";
 import { sendEmail } from "@/lib/email";
 import { brandEmail, esc } from "@/lib/email-layout";
 import { SITE_URL } from "@/lib/notify";
-import { requestCodeAction } from "@/app/actions/auth";
+import { sendLoginCode } from "@/lib/login-code";
 
 // TESTE GRÁTIS (2026-12-06): passo 1 confere tudo e manda o código no email; passo 2 confere o código, cria a licença de teste
 // (só demo, 72 h a partir da 1ª conexão do robô) e já entra no painel.
@@ -45,8 +45,8 @@ export async function startTrialAction(input: TrialInput): Promise<TrialResult> 
     const block = await trialBlockedBy(c);
     if (block) return { ok: false, error: blockErr(block) };
     await findOrCreateUser(c.email, { name: c.name, country: c.country, phone: c.phone, fillOnly: true, track: true });
-    const sent = await requestCodeAction(c.email, c.locale);
-    return sent.ok ? { ok: true } : { ok: false, error: sent.error === "limit" || sent.error === "wait" ? "limit" : "server" };
+    const sent = await sendLoginCode(c.email, c.locale);
+    return sent.ok ? { ok: true } : { ok: false, error: "limit" };
   } catch (e) {
     console.error("startTrialAction", e);
     return { ok: false, error: "server" };

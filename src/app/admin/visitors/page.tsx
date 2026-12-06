@@ -205,7 +205,12 @@ export default async function AdminVisitors() {
                     <p className="flex flex-wrap items-center gap-x-2 text-sm">
                       <span className="font-semibold text-brand-ink">{countryName(v.country)}</span>
                       {v.email ? (
-                        <span className="rounded bg-brand-accent/15 px-1.5 text-[10px] font-bold text-brand-accent">CLIENTE · {v.name || v.email}</span>
+                        // 2026-12-06: "CLIENTE" só com licença; cadastro sem compra (ex.: criado pelo login antigo) aparece como tal
+                        v.buyer ? (
+                          <span className="rounded bg-brand-accent/15 px-1.5 text-[10px] font-bold text-brand-accent">CLIENTE · {v.name || v.email}</span>
+                        ) : (
+                          <span className="rounded bg-slate-400/15 px-1.5 text-[10px] font-bold text-slate-300">SEM COMPRA · {v.email}</span>
+                        )
                       ) : v.visits > 1 ? (
                         <span className="rounded bg-sky-400/15 px-1.5 text-[10px] font-bold text-sky-300">VOLTOU · {v.visits}ª visita</span>
                       ) : (

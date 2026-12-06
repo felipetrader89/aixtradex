@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import {
   EMAIL_RE,
-  createLoginCode,
   endSession,
   findOrCreateUser,
   isPlaceholderEmail,
@@ -12,7 +11,8 @@ import {
   startSession,
   verifyLoginCode,
 } from "@/lib/auth";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { sendLoginCode } from "@/lib/login-code";
 import { sendEmail } from "@/lib/email";
 import { brandEmail, esc } from "@/lib/email-layout";
 import { asLang } from "@/lib/notify";
@@ -27,10 +27,17 @@ export type AuthResult = { ok: true } | { ok: false; error: "email" | "wait" | "
 // 2026-11-30 (revisão antes do lançamento): só entra quem tem cadastro - feito pela compra (checkout), pelo pedido de acesso
 // aprovado ou pelo admin. Email sem cadastro recebe um aviso "não achamos compra com este email" no lugar do código (a tela
 // responde igual nos dois casos, pra ninguém descobrir quais emails são clientes).
+// 2026-12-06 (brecha achada pelo Alesson): "ter cadastro" = ter licença, pedido ou pedido de acesso (ou ser admin). Antes bastava
+// o email existir em users - um cadastro VAZIO criado pelo login antigo (antes de 30/11) seguia entrando, sem nome, país nem compra.
 async function hasAccount(email: string) {
   if (await isAdmin(email)) return true;
   const [u] = await db().select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
-  return Boolean(u);
+  if (!u) return false;
+  const [r] = await db().execute<{ ok: boolean }>(sql`
+    select exists (select 1 from licenses where user_id = ${u.id})
+        or exists (select 1 from orders where user_id = ${u.id})
+        or exists (select 1 from license_claims where email = ${email}) ok`);
+  return Boolean(r?.ok);
 }
 
 function safeLocale(locale: string) {
@@ -70,25 +77,7 @@ ${t("ignore")}`,
       });
       return { ok: true };
     }
-    const code = await createLoginCode(email);
-    if (!code) return { ok: false, error: "wait" };
-    const t = await getTranslations({ locale, namespace: "Auth.email" });
-    await sendEmail({
-      to: email,
-      subject: t("subject", { code }),
-      text: `${t("intro")}\n\n${code}\n\n${t("expires")}\n${t("ignore")}`,
-      html: brandEmail({
-        lang: asLang(locale),
-        preheader: `${code} - ${t("expires")}`,
-        title: t("subject", { code: "" }).replace(/[:\s]+$/, ""),
-        blocks: [
-          { kind: "p", html: esc(t("intro")) },
-          { kind: "code", code },
-          { kind: "note", html: `${esc(t("expires"))}<br>${esc(t("ignore"))}` },
-        ],
-      }),
-    });
-    return { ok: true };
+    return await sendLoginCode(email, locale);
   } catch (error) {
     console.error("requestCodeAction", error);
     return { ok: false, error: "server" };
@@ -120,3 +109,4 @@ export async function logoutAction(formData: FormData) {
   await endSession();
   redirect(`/${safeLocale(String(formData.get("locale") ?? ""))}/login`);
 }
+

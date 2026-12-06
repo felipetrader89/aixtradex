@@ -138,10 +138,10 @@ export async function recordVisit(input: {
 export async function visitsDashboard() {
   const q = <T extends Record<string, unknown>>(s: ReturnType<typeof sql>) => db().execute<T>(s);
   const [live, [today], topPages, topCountries, topRefs, recent, days, hours] = await Promise.all([
-    q<{ id: string; country: string | null; device: string | null; browser: string | null; os: string | null; current_path: string | null; session_start: string; session_pages: number; visits: number; referrer: string | null; landing: string | null; email: string | null; name: string | null; last_seen: string; ref_code: string | null; utm_source: string | null; pages: number; first_seen: string }>(sql`
+    q<{ id: string; country: string | null; device: string | null; browser: string | null; os: string | null; current_path: string | null; session_start: string; session_pages: number; visits: number; referrer: string | null; landing: string | null; email: string | null; name: string | null; buyer: boolean; last_seen: string; ref_code: string | null; utm_source: string | null; pages: number; first_seen: string }>(sql`
       select v.id, v.country, v.device, v.browser, v.os, v.current_path, v.session_start::text, v.session_pages, v.visits, v.referrer, v.landing,
              v.ref_code, v.utm_source, v.pages, v.first_seen::text,
-             u.email, u.name, v.last_seen::text
+             u.email, u.name, exists (select 1 from licenses l where l.user_id = u.id) buyer, v.last_seen::text
       from site_visitors v left join users u on u.id = v.user_id
       where v.last_seen > now() - interval '2 minutes' order by v.session_start desc limit 100`),
     q<{ visitors: number; views: number; countries: number; new_visitors: number }>(sql`
