@@ -1077,3 +1077,11 @@ html.panel-scroll.near-bar {
 .vc-draw-fill { animation: admin-fade-in 1.2s ease 0.6s both; }
 @keyframes vc-pulse { 0% { box-shadow: 0 0 0 0 currentColor; opacity: 1; } 100% { box-shadow: 0 0 0 12px transparent; opacity: 0.9; } }
 @media (prefers-reduced-motion: reduce) { .vc-draw { animation: none; stroke-dashoffset: 0; } }
+
+/* Passo a passo de cripto (2026-12-06): o check se desenha quando a coisa fica ligada */
+@keyframes wiz-draw { to { stroke-dashoffset: 0; } }
+.wiz-check circle { stroke-dasharray: 64; stroke-dashoffset: 64; animation: wiz-draw 0.6s ease-out forwards; }
+.wiz-check path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: wiz-draw 0.35s ease-out 0.45s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .wiz-check circle, .wiz-check path { animation: none; stroke-dashoffset: 0; }
+}

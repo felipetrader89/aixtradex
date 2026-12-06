@@ -14,8 +14,10 @@ export function BankApply({
   suggested,
   others,
   maxSlots = 3,
+  onApplied,
 }: {
   maxSlots?: number;
+  onApplied?: () => void; // 2026-12-06: o passo a passo de cripto atualiza a situação da conta depois de aplicar
   bankId: string;
   accounts: { login: string; label: string }[];
   initialLogin: string;
@@ -60,6 +62,7 @@ export function BankApply({
   function apply() {
     start(async () => {
       const r = await applyBankStrategyAction(login, bankId, slot as "1" | SlotKey, pairs);
+      if (r.ok) onApplied?.();
       if (r.ok)
         setMsg({
           ok: true,

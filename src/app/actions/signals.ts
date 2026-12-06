@@ -161,19 +161,44 @@ export async function adminCloseSignalAction(form: FormData) {
 }
 
 // 2026-12-05 (Alesson): passo a passo do fim de semana - liga os sinais de cripto na conta com 1 toque.
-// only = true: só cripto (os outros mercados ficam desligados); false: soma cripto aos mercados que a conta já tinha.
-export async function enableCryptoSignalsAction(login: string, only: boolean): Promise<{ ok: boolean }> {
+// 2026-12-06: virou um controle completo (o passo a passo mostra "ligado" e só oferece ajustar/desligar):
+//   add     = liga os sinais e soma cripto aos mercados da conta
+//   only    = liga os sinais só em cripto (os outros mercados ficam desligados)
+//   restore = estava só cripto -> devolve os mercados padrão + cripto
+//   remove  = tira cripto (se não sobrar mercado, volta pros mercados padrão sem cripto)
+// Se a conta filtrou ativos e nenhum é cripto, cripto entra no filtro (senão o feed bloquearia todo sinal de cripto).
+export type CryptoSignalMode = "add" | "only" | "restore" | "remove";
+const CRYPTO_SIGNAL_SYMBOLS = ["BTCUSD", "ETHUSD"];
+const isCryptoSym = (s: string) => /^(BTC|ETH|LTC|XRP|SOL)/.test(s);
+
+export async function cryptoSignalsAction(login: string, mode: CryptoSignalMode): Promise<{ ok: boolean }> {
   const user = await getCurrentUser();
-  if (!user || !/^\d{4,12}$/.test(login) || !(await ownsLogin(user.id, login, user.isAdmin))) return { ok: false };
+  if (!user || !/^\d{4,12}$/.test(login) || !["add", "only", "restore", "remove"].includes(mode) || !(await ownsLogin(user.id, login, user.isAdmin))) return { ok: false };
   const [row] = await db().select().from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
-  if (row) {
-    const markets = only ? ["crypto"] : [...new Set([...(row.markets ?? []), "crypto"])];
-    await db().update(schema.signalSettings).set({ active: true, markets, updatedAt: new Date() }).where(eq(schema.signalSettings.login, login));
-  } else {
-    const base = signalRowValues(await getSignalDefaults());
-    const markets = only ? ["crypto"] : [...new Set([...(base.markets ?? []), "crypto"])];
-    await db().insert(schema.signalSettings).values({ login, userId: user.id, ...base, markets, active: true });
-  }
+  const base = signalRowValues(await getSignalDefaults());
+  const defMarkets = (base.markets ?? []).filter((m) => m !== "crypto");
+  const current = row?.markets ?? base.markets ?? [];
+  const markets =
+    mode === "only"
+      ? ["crypto"]
+      : mode === "restore"
+        ? [...new Set([...defMarkets, "crypto"])]
+        : mode === "remove"
+          ? (() => {
+              const left = current.filter((m) => m !== "crypto");
+              return left.length ? left : defMarkets;
+            })()
+          : [...new Set([...current, "crypto"])];
+  const symbols0 = row?.symbols ?? [];
+  const symbols = mode !== "remove" && symbols0.length && !symbols0.some(isCryptoSym) ? [...symbols0, ...CRYPTO_SIGNAL_SYMBOLS] : symbols0;
+  const active = mode === "remove" ? (row?.active ?? false) : true;
+  if (row) await db().update(schema.signalSettings).set({ active, markets, symbols, updatedAt: new Date() }).where(eq(schema.signalSettings.login, login));
+  else await db().insert(schema.signalSettings).values({ login, userId: user.id, ...base, markets, active });
   revalidatePath("/[locale]/account", "layout");
   return { ok: true };
+}
+
+/** compatibilidade: o botão antigo */
+export async function enableCryptoSignalsAction(login: string, only: boolean): Promise<{ ok: boolean }> {
+  return cryptoSignalsAction(login, only ? "only" : "add");
 }

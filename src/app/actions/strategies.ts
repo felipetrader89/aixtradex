@@ -380,3 +380,17 @@ export async function saveNewsStrategyAction(login: string, raw: unknown) {
 export async function toggleNewsStrategyAction(login: string, on: boolean) {
   return storeNews(login, (prev) => ({ ...(prev ?? NEWS_DEFAULT), on }));
 }
+
+// 2026-12-06 (passo a passo de cripto): o filtro de dias do robô vale pra todos os pares - sem sábado e domingo a
+// estratégia de cripto não abre nada no fim de semana. Liga os dois dias (forex e ouro seguem parados pelo fechamento
+// de sexta 20h UTC do robô, que não vale pra cripto).
+export async function enableWeekendDaysAction(login: string): Promise<{ ok: boolean }> {
+  const user = await canConfigure(login);
+  if (!user) return { ok: false };
+  const cfg = await getRobotConfig(PRODUCT.slug, login); // saveRobotConfig monta os params campo a campo (admin/updatedAt ficam de fora)
+  const days = [...new Set([...cfg.days, 0, 6])].sort();
+  if (days.length === cfg.days.length) return { ok: true };
+  await saveRobotConfig(PRODUCT.slug, login, { ...cfg, days } as ConfigInput, user.email, user.isAdmin, await getRobotPolicy());
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}
