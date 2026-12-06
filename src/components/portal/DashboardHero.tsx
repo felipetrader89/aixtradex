@@ -5,7 +5,7 @@ import { AccountPanels } from "@/components/portal/DashboardPanels";
 import type { AccountStats } from "@/lib/db/schema";
 import type { AccountLiveState } from "@/lib/account-stats";
 import { Card, StateBadge } from "@/components/portal/ui";
-import { GoalBar, LivePositionCard, ReviewCard, type LivePosition, type ReviewItem } from "@/components/portal/insights";
+import { GoalBar, LivePositionCard, type LivePosition, type ReviewItem } from "@/components/portal/insights";
 import { RobotControls } from "@/components/portal/RobotControls";
 import type { RemoteState } from "@/lib/remote";
 
@@ -18,8 +18,6 @@ export function DashboardHero({
   summary,
   positions,
   liveComments,
-  lastReview,
-  lastResult,
   roomHref,
   remote,
   extra,
@@ -113,8 +111,9 @@ export function DashboardHero({
       </Card>
 
 
-      {(positions.length > 0 || lastReview) && (
-        <div className={`grid gap-4 ${positions.length > 0 && lastReview ? "lg:grid-cols-2" : ""}`}>
+      {/* 2026-12-06 (Alesson): o bloco "último comentário do trader sênior" saiu da Dashboard (continua na Sala de Operações) */}
+      {positions.length > 0 && (
+        <div className="grid gap-4 lg:grid-cols-2">
           {positions.slice(0, 2).map((p) => (
             <LivePositionCard
               key={p.ticket}
@@ -126,15 +125,6 @@ export function DashboardHero({
               closing={remote.pending.some((c) => c.action === "closeall" || (c.action === "close" && c.ticket === p.ticket))}
             />
           ))}
-          {lastReview && (
-            <Card>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-brand-accent">{t("hero.lastReview")}</p>
-              <ReviewCard review={lastReview} result={lastResult} currency={cur} compact />
-              <NextLink href={roomHref} className="mt-3 inline-block text-xs font-semibold text-brand-accent hover:underline">
-                {t("hero.allReviews")} →
-              </NextLink>
-            </Card>
-          )}
         </div>
       )}
     </div>

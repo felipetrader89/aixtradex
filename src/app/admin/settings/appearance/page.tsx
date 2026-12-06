@@ -316,6 +316,28 @@ export default async function AppearanceSettings({ searchParams }: Props) {
             </span>
           </label>
         </Panel>
+        <Panel title="📡 Faixa de notícias e análises (painel dos clientes)">
+          <p className="mb-3 text-sm text-brand-ink-dim">
+            No celular fica sempre só a barrinha &quot;📡 Notícias e análises ● Ver todas&quot;. No computador, escolha como ela começa - cada cliente ainda pode ocultar ou mostrar
+            no próprio aparelho.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(
+              [
+                ["open", "Aberta", "As duas colunas (notícias e análises) passando, com o botão Ocultar."],
+                ["closed", "Só a barrinha", "Uma linha fina com os atalhos; o cliente toca em Mostrar se quiser ver passando."],
+              ] as const
+            ).map(([v, name, text]) => (
+              <label key={v} className="cursor-pointer">
+                <input type="radio" name="feedDesktop" value={v} defaultChecked={(ui?.feedDesktop === "closed" ? "closed" : "open") === v} className="peer sr-only" />
+                <div className="flex h-full flex-col gap-1 rounded-xl border border-brand-hairline p-3 transition peer-checked:border-brand-accent peer-checked:bg-brand-accent/10 hover:border-brand-ink-dim">
+                  <p className="text-sm font-semibold text-brand-ink">{name}</p>
+                  <p className="text-xs text-brand-ink-dim">{text}</p>
+                </div>
+              </label>
+            ))}
+          </div>
+        </Panel>
         <Panel title="🖥️ Menu do painel do admin (computador)">
           <p className="mb-3 text-sm text-brand-ink-dim">
             Como o menu aparece pra você no computador. Salve e veja na hora; dá

@@ -14,6 +14,7 @@ import {
 } from "@/components/panel/PanelShell";
 import { AdminBell } from "@/components/admin/AdminBell";
 import { AdminLive } from "@/components/admin/AdminLive";
+import { CommandPalette } from "@/components/admin/CommandPalette";
 import {
   MENU_COOKIE,
   parseMenuPosition,
@@ -156,11 +157,13 @@ export default async function AdminLayout({
           items={nav}
           actions={
             <span className="flex items-center gap-2">
+              <CommandPalette pages={nav} />
               <AdminLive />
               <AdminBell />
             </span>
           }
           mobileExtra={logout}
+          favKey="admin"
           initialPosition={parseMenuPosition(jar.get(MENU_COOKIE)?.value)}
           menuStyle={parseMenuStyle(ui?.adminMenu)}
           initialMobileMenu={parseMobileMenu(

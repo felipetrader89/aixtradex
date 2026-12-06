@@ -2553,7 +2553,9 @@
       "close": "Close menu",
       "drawerGrid": "☰ Grid",
       "bottom": "Bottom bar",
-      "more": "Menu"
+      "more": "Menu",
+      "favHint": "Tap the ☆ to pin up to 4 shortcuts at the top.",
+      "favTitle": "Favorites"
     },
     "reload": "Reload page",
     "slots": {
@@ -2881,7 +2883,9 @@
       "k_buy": "BUY",
       "k_sell": "SELL",
       "k_both": "BOTH",
-      "k_none": "WAIT"
+      "k_none": "WAIT",
+      "hide": "Hide",
+      "show": "Show"
     },
     "roomCmd": {
       "strategies": "Active strategies on this account",

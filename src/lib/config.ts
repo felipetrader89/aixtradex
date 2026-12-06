@@ -60,7 +60,7 @@ type SettingsMap = {
   aiBudgetState: { day?: string; level?: number };
   newsBriefing: { at: number; groups: Record<string, { pt: string; en: string | null; es: string | null }> }; // resumo único de notícias (2026-11-30)
   // 2026-11-29: aparência dos painéis no computador (Configurações → Aparência)
-  ui: { adminMenu?: string; clientMenu?: string; adminMobile?: string; clientMobile?: string; mobileRev?: number };
+  ui: { adminMenu?: string; clientMenu?: string; adminMobile?: string; clientMobile?: string; mobileRev?: number; feedDesktop?: string };
   // ddCap/ddDefault = primeira versão (só rebaixamento); policy = permissões de todos os parâmetros (v6.9).
   robot: {
     ddCap?: number;

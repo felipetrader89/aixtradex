@@ -2553,7 +2553,9 @@
       "close": "Fechar o menu",
       "drawerGrid": "☰ Grade",
       "bottom": "Barra embaixo",
-      "more": "Menu"
+      "more": "Menu",
+      "favHint": "Toque na ☆ pra fixar até 4 atalhos no topo.",
+      "favTitle": "Favoritos"
     },
     "reload": "Recarregar a página",
     "slots": {
@@ -2881,7 +2883,9 @@
       "k_buy": "COMPRA",
       "k_sell": "VENDA",
       "k_both": "2 LADOS",
-      "k_none": "AGUARDAR"
+      "k_none": "AGUARDAR",
+      "hide": "Ocultar",
+      "show": "Mostrar"
     },
     "roomCmd": {
       "strategies": "Estratégias ativas nesta conta",

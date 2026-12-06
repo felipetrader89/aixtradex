@@ -386,6 +386,8 @@ export default async function AccountLayout({
           open: t("mmenu.open"),
           close: t("mmenu.close"),
           more: t("mmenu.more"),
+          favHint: t("mmenu.favHint"),
+          favTitle: t("mmenu.favTitle"),
         }}
         switchLabels={{
           title: t("menu.title"),
@@ -400,6 +402,7 @@ export default async function AccountLayout({
           full: t("menu.widthFull"),
         }}
         mobileExtra={logout}
+        favKey="client"
         sideFooter={
           <>
             <div className="flex items-center justify-between gap-2">
@@ -466,6 +469,7 @@ export default async function AccountLayout({
           <PanelFeed
             newsHref={`${base}/tools/news`}
             marketHref={`${base}/tools`}
+            defaultOpen={ui?.feedDesktop !== "closed"}
           />
         )}
         {update && <RobotUpdateBanner update={update} locale={locale} />}

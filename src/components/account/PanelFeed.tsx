@@ -1,25 +1,81 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
-type News = { symbol: string; pair: string; at: string; text: { pt: string; en: string | null; es: string | null } };
-type Asset = { symbol: string; pair: string; bias: { kind: string; confidence: number; text: { pt: string; en: string; es: string } } | null };
-type Item = { key: string; pair: string; tag?: string; tone?: "buy" | "sell" | "both" | "none"; text: string; href: string };
+type News = {
+  symbol: string;
+  pair: string;
+  at: string;
+  text: { pt: string; en: string | null; es: string | null };
+};
+type Asset = {
+  symbol: string;
+  pair: string;
+  bias: {
+    kind: string;
+    confidence: number;
+    text: { pt: string; en: string; es: string };
+  } | null;
+};
+type Item = {
+  key: string;
+  pair: string;
+  tag?: string;
+  tone?: "buy" | "sell" | "both" | "none";
+  text: string;
+  href: string;
+};
 
 const firstSentence = (s: string, max = 170) => {
-  const one = s.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s/)[0] ?? s;
+  const one =
+    s
+      .replace(/\s+/g, " ")
+      .trim()
+      .split(/(?<=[.!?])\s/)[0] ?? s;
   return one.length > max ? one.slice(0, max - 1) + "…" : one;
 };
 
 // Faixa do painel (2026-12-02): à esquerda as notícias de impacto (o que pode mexer com o mercado), à direita a análise do
 // trader sênior por par. As duas sobem devagar sem parar (param ao passar o mouse). Clique leva pra página completa no painel.
-// Celular: uma faixa só, intercalando notícia e análise.
-export function PanelFeed({ newsHref, marketHref }: { newsHref: string; marketHref: string }) {
+// 2026-12-06 (Alesson): no celular fica só a barrinha (📡 Notícias e análises ● Ver todas →), sem nada passando dentro.
+// No computador cada pessoa oculta/mostra a faixa (guardado no aparelho); o padrão vem de Admin → Aparência (ui.feedDesktop).
+const FEED_KEY = "aix_feed";
+const feedListeners = new Set<() => void>();
+function readFeed(): string | null {
+  try {
+    return localStorage.getItem(FEED_KEY);
+  } catch {
+    return null;
+  }
+}
+function writeFeed(v: "1" | "0") {
+  try {
+    localStorage.setItem(FEED_KEY, v);
+  } catch {}
+  feedListeners.forEach((f) => f());
+}
+const subscribeFeed = (f: () => void) => {
+  feedListeners.add(f);
+  return () => feedListeners.delete(f);
+};
+
+export function PanelFeed({
+  newsHref,
+  marketHref,
+  defaultOpen = true,
+}: {
+  newsHref: string;
+  marketHref: string;
+  defaultOpen?: boolean;
+}) {
+  const saved = useSyncExternalStore(subscribeFeed, readFeed, () => null);
+  const open = saved == null ? defaultOpen : saved === "1";
   const t = useTranslations("Portal.feed");
   const locale = useLocale();
-  const lang = (locale === "en" || locale === "es" ? locale : "pt") as "pt" | "en" | "es";
+  const lang = (locale === "en" || locale === "es" ? locale : "pt") as
+    "pt" | "en" | "es";
   const [news, setNews] = useState<Item[]>([]);
   const [anal, setAnal] = useState<Item[]>([]);
 
@@ -30,7 +86,14 @@ export function PanelFeed({ newsHref, marketHref }: { newsHref: string; marketHr
         .then((r) => (r.ok ? r.json() : null))
         .then((d: { news?: News[] } | null) => {
           if (!alive || !d?.news) return;
-          setNews(d.news.map((n) => ({ key: `n${n.symbol}`, pair: n.pair, text: firstSentence(n.text[lang] ?? n.text.pt), href: newsHref })));
+          setNews(
+            d.news.map((n) => ({
+              key: `n${n.symbol}`,
+              pair: n.pair,
+              text: firstSentence(n.text[lang] ?? n.text.pt),
+              href: newsHref,
+            })),
+          );
         })
         .catch(() => {});
       fetch("/api/public/market", { cache: "no-store" })
@@ -47,30 +110,85 @@ export function PanelFeed({ newsHref, marketHref }: { newsHref: string; marketHr
                 tag: `${t(`k_${a.bias!.kind}`)} · ${a.bias!.confidence}%`,
                 text: firstSentence(a.bias!.text[lang] || a.bias!.text.pt),
                 href: `${marketHref}#${a.symbol}`,
-              }))
+              })),
           );
         })
         .catch(() => {});
     };
     load();
     const id = setInterval(load, 180_000);
-    return () => { alive = false; clearInterval(id); };
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
   }, [lang, newsHref, marketHref, t]);
 
-  if (!news.length && !anal.length) return null;
-  const mixed: Item[] = [];
-  for (let i = 0; i < Math.max(news.length, anal.length); i++) {
-    if (news[i]) mixed.push(news[i]);
-    if (anal[i]) mixed.push(anal[i]);
-  }
+  const mixedBar = (
+    <div className="flex items-center justify-between gap-2 rounded-2xl border border-brand-hairline bg-gradient-to-r from-brand-surface-2/80 to-brand-surface/80 px-3 py-2">
+      <p className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-accent">
+        <span aria-hidden>📡</span>
+        <span className="truncate">{t("mixed")}</span>
+        <span className="live-dot ml-1 shrink-0" aria-hidden />
+      </p>
+      <div className="flex shrink-0 items-center gap-3">
+        <NextLink
+          href={newsHref}
+          className="text-[11px] font-semibold text-brand-ink-dim hover:text-brand-accent"
+        >
+          {t("news")} →
+        </NextLink>
+        <NextLink
+          href={marketHref}
+          className="hidden text-[11px] font-semibold text-brand-ink-dim hover:text-brand-accent md:inline"
+        >
+          {t("analysis")} →
+        </NextLink>
+        <button
+          type="button"
+          onClick={() => writeFeed("1")}
+          className="hidden rounded-lg border border-brand-hairline px-2 py-0.5 text-[11px] font-semibold text-brand-ink-dim hover:border-brand-accent/60 hover:text-brand-accent md:inline"
+        >
+          ▼ {t("show")}
+        </button>
+      </div>
+    </div>
+  );
   return (
     <div className="mb-5">
-      <div className="hidden gap-3 md:grid md:grid-cols-2">
-        <Column title={t("news")} icon="📰" items={news} more={t("more")} allHref={newsHref} all={t("allNews")} />
-        <Column title={t("analysis")} icon="📊" items={anal} more={t("more")} allHref={marketHref} all={t("allAnalysis")} />
-      </div>
-      <div className="md:hidden">
-        <Column title={t("mixed")} icon="📡" items={mixed} more={t("more")} allHref={newsHref} all={t("allNews")} />
+      <div className="md:hidden">{mixedBar}</div>
+      <div className="hidden md:block">
+        {open && (news.length > 0 || anal.length > 0) ? (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => writeFeed("0")}
+              title={t("hide")}
+              className="absolute -top-2.5 right-3 z-10 rounded-full border border-brand-hairline bg-brand-bg px-2 py-0.5 text-[10px] font-semibold text-brand-ink-dim hover:border-brand-accent/60 hover:text-brand-accent"
+            >
+              ▲ {t("hide")}
+            </button>
+            <div className="grid grid-cols-2 gap-3">
+              <Column
+                title={t("news")}
+                icon="📰"
+                items={news}
+                more={t("more")}
+                allHref={newsHref}
+                all={t("allNews")}
+              />
+              <Column
+                title={t("analysis")}
+                icon="📊"
+                items={anal}
+                more={t("more")}
+                allHref={marketHref}
+                all={t("allAnalysis")}
+              />
+            </div>
+          </div>
+        ) : (
+          mixedBar
+        )}
       </div>
     </div>
   );
@@ -83,7 +201,21 @@ const TONE: Record<string, string> = {
   none: "bg-brand-surface-2 text-brand-ink-dim",
 };
 
-function Column({ title, icon, items, more, allHref, all }: { title: string; icon: string; items: Item[]; more: string; allHref: string; all: string }) {
+function Column({
+  title,
+  icon,
+  items,
+  more,
+  allHref,
+  all,
+}: {
+  title: string;
+  icon: string;
+  items: Item[];
+  more: string;
+  allHref: string;
+  all: string;
+}) {
   if (!items.length) return <div className="hidden md:block" />;
   // lista dobrada: quando a primeira metade sai por cima, a segunda está no mesmo lugar -> volta sem pulo
   const loop = items.length > 1 ? [...items, ...items] : items;
@@ -96,19 +228,39 @@ function Column({ title, icon, items, more, allHref, all }: { title: string; ico
           {title}
           <span className="live-dot ml-1" aria-hidden />
         </p>
-        <NextLink href={allHref} className="text-[11px] font-semibold text-brand-ink-dim hover:text-brand-accent">
+        <NextLink
+          href={allHref}
+          className="text-[11px] font-semibold text-brand-ink-dim hover:text-brand-accent"
+        >
           {all} →
         </NextLink>
       </div>
       <div className="feed-viewport relative h-[5.5rem] overflow-hidden">
-        <ul className={items.length > 1 ? "feed-track" : ""} style={{ animationDuration: `${secs}s` }}>
+        <ul
+          className={items.length > 1 ? "feed-track" : ""}
+          style={{ animationDuration: `${secs}s` }}
+        >
           {loop.map((it, i) => (
             <li key={`${it.key}-${i}`} className="h-[2.75rem] px-3 py-1">
-              <NextLink href={it.href} className="group flex h-full items-start gap-2">
-                <span className="mt-0.5 shrink-0 rounded-md bg-brand-bg/70 px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-ink">{it.pair}</span>
-                {it.tag && <span className={`mt-0.5 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${TONE[it.tone ?? "none"]}`}>{it.tag}</span>}
+              <NextLink
+                href={it.href}
+                className="group flex h-full items-start gap-2"
+              >
+                <span className="mt-0.5 shrink-0 rounded-md bg-brand-bg/70 px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-ink">
+                  {it.pair}
+                </span>
+                {it.tag && (
+                  <span
+                    className={`mt-0.5 shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${TONE[it.tone ?? "none"]}`}
+                  >
+                    {it.tag}
+                  </span>
+                )}
                 <span className="line-clamp-2 min-w-0 text-[12px] leading-snug text-brand-ink-dim group-hover:text-brand-ink">
-                  {it.text} <span className="font-semibold text-brand-accent">{more}</span>
+                  {it.text}{" "}
+                  <span className="font-semibold text-brand-accent">
+                    {more}
+                  </span>
                 </span>
               </NextLink>
             </li>

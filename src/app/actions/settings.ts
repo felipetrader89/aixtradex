@@ -356,11 +356,12 @@ export async function saveUiAction(form: FormData) {
   const force = field(form, "forceMobile") === "on";
   const prev = await getSetting("ui");
   const mobileRev = force ? Math.floor(Date.now() / 1000) : (prev?.mobileRev ?? 0);
-  await setSetting("ui", { adminMenu, clientMenu, adminMobile, clientMobile, mobileRev });
+  const feedDesktop = field(form, "feedDesktop") === "closed" ? "closed" : "open";
+  await setSetting("ui", { adminMenu, clientMenu, adminMobile, clientMobile, mobileRev, feedDesktop });
   await logEvent(
     admin.email,
     "ui.menu",
-    `Menu no computador: admin ${adminMenu}, clientes ${clientMenu} · celular: admin ${adminMobile}, clientes ${clientMobile}${force ? " (valendo pra todos)" : ""}`
+    `Menu no computador: admin ${adminMenu}, clientes ${clientMenu} · celular: admin ${adminMobile}, clientes ${clientMobile}${force ? " (valendo pra todos)" : ""} · faixa de notícias ${feedDesktop === "closed" ? "fechada" : "aberta"}`
   );
   revalidatePath("/", "layout");
   back("appearance", force ? "Aparência salva e o menu do celular já vale pra todo mundo, inclusive quem tinha trocado." : "Aparência salva. Já vale no seu painel e no dos clientes.");

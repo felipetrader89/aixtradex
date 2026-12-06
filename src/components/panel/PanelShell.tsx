@@ -560,6 +560,104 @@ function MobileSwitch({
   );
 }
 
+// FAVORITOS (2026-12-06, ideia aprovada pelo Alesson): cada pessoa fixa até 4 páginas. No celular elas ficam numa linha no
+// topo (ou na barra de baixo, no modo "Barra embaixo"); no computador num bloco "Favoritos" no alto do menu lateral.
+// Guardado no aparelho (localStorage), separado por painel (favKey).
+const FAV_MAX = 4;
+const favListeners = new Set<() => void>();
+const favRead = (key: string) => {
+  try {
+    return localStorage.getItem(`aix_fav_${key}`) ?? "[]";
+  } catch {
+    return "[]";
+  }
+};
+const favSubscribe = (f: () => void) => {
+  favListeners.add(f);
+  return () => favListeners.delete(f);
+};
+function useFavorites(key: string) {
+  const raw = useSyncExternalStore(
+    favSubscribe,
+    () => favRead(key),
+    () => "[]",
+  );
+  let list: string[] = [];
+  try {
+    const v = JSON.parse(raw);
+    if (Array.isArray(v))
+      list = v.filter((x) => typeof x === "string").slice(0, FAV_MAX);
+  } catch {}
+  const toggle = (href: string) => {
+    const next = list.includes(href)
+      ? list.filter((h) => h !== href)
+      : [...list, href].slice(-FAV_MAX);
+    try {
+      localStorage.setItem(`aix_fav_${key}`, JSON.stringify(next));
+    } catch {}
+    favListeners.forEach((f) => f());
+  };
+  return { list, toggle };
+}
+function FavStar({
+  on,
+  onToggle,
+  className = "",
+}: {
+  on: boolean;
+  onToggle: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onToggle();
+      }}
+      aria-pressed={on}
+      aria-label={on ? "Tirar dos favoritos" : "Fixar nos favoritos"}
+      title={on ? "Tirar dos favoritos" : "Fixar nos favoritos"}
+      className={`absolute z-10 flex h-6 w-6 items-center justify-center rounded-full text-sm leading-none transition ${on ? "text-amber-300" : "text-brand-ink-dim/70 hover:text-amber-300"} ${className}`}
+    >
+      {on ? "★" : "☆"}
+    </button>
+  );
+}
+// atalho fixado no topo do celular (4 por linha)
+function FavChip({ item, active }: { item: PanelNavItem; active: boolean }) {
+  const cls = `relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl border px-1 py-1.5 text-center text-[10px] leading-tight ${
+    active
+      ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent"
+      : "border-amber-300/25 bg-brand-surface-2/60 text-brand-ink-dim"
+  }`;
+  const inner = (
+    <>
+      <PanelIconSvg name={item.icon} className="h-4 w-4" />
+      <span className="line-clamp-1 w-full">{item.label}</span>
+    </>
+  );
+  return item.external ? (
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cls}
+    >
+      {inner}
+    </a>
+  ) : (
+    <Link
+      href={item.href}
+      className={cls}
+      aria-current={active ? "page" : undefined}
+    >
+      {inner}
+    </Link>
+  );
+}
+
 export type MobileLabels = {
   title: string;
   drawerGrid: string;
@@ -569,6 +667,8 @@ export type MobileLabels = {
   open: string;
   close: string;
   more: string;
+  favHint?: string;
+  favTitle?: string;
 };
 const MOBILE_LABELS: MobileLabels = {
   title: "Menu no celular",
@@ -579,6 +679,8 @@ const MOBILE_LABELS: MobileLabels = {
   open: "Abrir o menu",
   close: "Fechar o menu",
   more: "Menu",
+  favHint: "Toque na ☆ pra fixar até 4 atalhos no topo.",
+  favTitle: "Favoritos",
 };
 
 export function PanelShell({
@@ -595,6 +697,7 @@ export function PanelShell({
   mobileRev = 0,
   mobileLabels = MOBILE_LABELS,
   mobileExtra,
+  favKey = "panel",
   initialWidth,
   widthLabels,
   children,
@@ -621,6 +724,8 @@ export function PanelShell({
   mobileLabels?: MobileLabels;
   // celular com a grade aberta (sem ☰): o que fica ao lado da escolha do menu (ex.: Sair)
   mobileExtra?: React.ReactNode;
+  // painel dos favoritos ("admin" ou "client") - cada um tem a sua lista
+  favKey?: string;
   children: React.ReactNode;
 }) {
   const [position, setPosition] = useState<MenuPosition>(initialPosition);
@@ -696,7 +801,13 @@ export function PanelShell({
   const wide = useWide();
   const hasBurger = mobile === "drawer" || mobile === "drawerGrid";
   // barra embaixo: os 4 primeiros itens + "Menu" (abre a grade com tudo)
-  const bottomItems = items.filter((i) => !i.external).slice(0, 4);
+  const fav = useFavorites(favKey);
+  const favItems = fav.list
+    .map((h) => items.find((i) => i.href === h))
+    .filter((i): i is PanelNavItem => Boolean(i));
+  const bottomItems = favItems.length
+    ? favItems
+    : items.filter((i) => !i.external).slice(0, 4);
   const burger = (
     <button
       type="button"
@@ -734,11 +845,30 @@ export function PanelShell({
             {hasBurger && burger}
           </div>
         )}
+        {favItems.length > 0 && mobile !== "bottom" && (
+          <nav
+            className="grid grid-cols-4 gap-1.5 pb-2"
+            aria-label={mobileLabels.favTitle}
+          >
+            {favItems.map((item) => (
+              <FavChip key={item.href} item={item} active={isActive(item)} />
+            ))}
+          </nav>
+        )}
         {mobile === "grid" && (
           <nav className="grid grid-cols-3 gap-1.5 pb-2 sm:grid-cols-5">
             <Grouped
               items={items}
-              render={(item) => <NavTile item={item} active={isActive(item)} />}
+              render={(item) => (
+                <div className="relative">
+                  <NavTile item={item} active={isActive(item)} />
+                  <FavStar
+                    on={fav.list.includes(item.href)}
+                    onToggle={() => fav.toggle(item.href)}
+                    className="left-0.5 top-0.5"
+                  />
+                </div>
+              )}
             />
           </nav>
         )}
@@ -811,30 +941,40 @@ export function PanelShell({
                 const style = {
                   animationDelay: `${Math.min(i, 8) * 15}ms`,
                 } as React.CSSProperties;
+                const star = (
+                  <FavStar
+                    on={fav.list.includes(item.href)}
+                    onToggle={() => fav.toggle(item.href)}
+                    className="-left-1 -top-1"
+                  />
+                );
                 return [
                   head,
-                  item.external ? (
-                    <a
-                      key={item.href}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cls}
-                      style={style}
-                    >
-                      {content}
-                    </a>
-                  ) : (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={cls}
-                      style={style}
-                      aria-current={active ? "page" : undefined}
-                    >
-                      {content}
-                    </Link>
-                  ),
+                  <div key={`w-${item.href}`} className="relative">
+                    {star}
+                    {item.external ? (
+                      <a
+                        key={item.href}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={cls}
+                        style={style}
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={cls}
+                        style={style}
+                        aria-current={active ? "page" : undefined}
+                      >
+                        {content}
+                      </Link>
+                    )}
+                  </div>,
                 ];
               })}
             </nav>
@@ -846,12 +986,22 @@ export function PanelShell({
               <Grouped
                 items={items}
                 render={(item) => (
-                  <NavTile item={item} active={isActive(item)} />
+                  <div className="relative">
+                    <NavTile item={item} active={isActive(item)} />
+                    <FavStar
+                      on={fav.list.includes(item.href)}
+                      onToggle={() => fav.toggle(item.href)}
+                      className="left-0.5 top-0.5"
+                    />
+                  </div>
                 )}
               />
             </nav>
           )}
-          <div className="mt-6 flex flex-col gap-3 border-t border-brand-hairline pt-4">
+          <p className="mt-3 text-[11px] text-brand-ink-dim">
+            {mobileLabels.favHint}
+          </p>
+          <div className="mt-4 flex flex-col gap-3 border-t border-brand-hairline pt-4">
             <MobileSwitch
               value={mobile}
               onChange={chooseMobile}
@@ -1036,14 +1186,48 @@ export function PanelShell({
               <nav
                 className={`panel-scroll-area -mx-2 flex flex-col overflow-y-auto px-2 ${menuStyle === "compact" || menuStyle === "icons" ? "gap-0.5" : "gap-1"}`}
               >
+                {favItems.length > 0 && (
+                  <>
+                    <p className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300/90">
+                      ★ {mobileLabels.favTitle}
+                    </p>
+                    {favItems.map((item) => (
+                      <div
+                        key={`f-${item.href}`}
+                        className="group/fav relative"
+                      >
+                        <NavLink
+                          item={item}
+                          active={isActive(item)}
+                          mini={
+                            menuStyle === "compact" || menuStyle === "icons"
+                          }
+                        />
+                        <FavStar
+                          on
+                          onToggle={() => fav.toggle(item.href)}
+                          className="right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/fav:opacity-100"
+                        />
+                      </div>
+                    ))}
+                    <span className="mx-1 my-1.5 h-px bg-brand-hairline" />
+                  </>
+                )}
                 <Grouped
                   items={items}
                   render={(item) => (
-                    <NavLink
-                      item={item}
-                      active={isActive(item)}
-                      mini={menuStyle === "compact" || menuStyle === "icons"}
-                    />
+                    <div className="group/fav relative">
+                      <NavLink
+                        item={item}
+                        active={isActive(item)}
+                        mini={menuStyle === "compact" || menuStyle === "icons"}
+                      />
+                      <FavStar
+                        on={fav.list.includes(item.href)}
+                        onToggle={() => fav.toggle(item.href)}
+                        className="right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover/fav:opacity-100"
+                      />
+                    </div>
                   )}
                 />
               </nav>
