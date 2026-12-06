@@ -88,6 +88,7 @@ const ICONS: Record<string, React.ReactNode> = {
   grid: (
     <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />
   ),
+  backtest: <path d="M3 12a9 9 0 1 0 2.6-6.4M3 4v4h4M12 7.5V12l3 2" />,
   rows: <path d="M4 6h7M13 6h7M4 12h5M11 12h9M4 18h9M15 18h5" />,
   bottomBar: (
     <path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 16h18M8 18.5h.01M12 18.5h.01M16 18.5h.01" />

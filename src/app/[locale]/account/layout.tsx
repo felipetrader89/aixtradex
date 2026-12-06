@@ -287,6 +287,13 @@ export default async function AccountLayout({
             icon: "guide",
             group: gTo,
           },
+          // 2026-12-06: passo a passo do backtest no MT4 com a configuração do painel
+          {
+            href: `${base}/backtest`,
+            label: t("nav.backtest"),
+            icon: "backtest",
+            group: gTo,
+          },
         ] as PanelNavItem[])
       : []),
     {

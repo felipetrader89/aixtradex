@@ -1384,7 +1384,8 @@
       "profile": "Profile",
       "affiliate": "Refer and earn",
       "virtual": "Virtual account",
-      "addons": "Add-ons"
+      "addons": "Add-ons",
+      "backtest": "Backtest"
     },
     "menu": {
       "title": "Menu position",
@@ -3362,6 +3363,86 @@
       "step_strategyHint": "Up to 3 ready-made ones in Ai X Strategies, in one tap.",
       "step_signals": "Turn on the signals room",
       "step_signalsHint": "The Connector executes the signals on your demo."
+    },
+    "backtest": {
+      "title": "Backtest",
+      "intro": "Test your strategy on past data in the MT4 Strategy Tester, with exactly the settings you saved here in the dashboard.",
+      "statusTitle": "Account {login}",
+      "noAccount": "Add an MT4 account to use the backtest.",
+      "ready": "Robot connected {min} min ago - the latest settings are already saved on this computer. You can run the backtest.",
+      "never": "The robot hasn't connected on this account yet. Run the robot on a chart for 30 seconds (step 2) or download the file below.",
+      "stale": "The robot hasn't connected for {min} min. If you changed something in the dashboard, run the robot again for 30 seconds before the backtest.",
+      "configure": "Adjust my strategies",
+      "download": "Download the backtest file",
+      "downloadHint": "Another way: download the file and put it in File → Open Data Folder → go up one folder → Common → Files. The robot reads it from there in the tester.",
+      "stepsTitle": "Step by step",
+      "s1": {
+        "t": "Set up the strategy in the dashboard",
+        "b": "In Ai X Strategies or Configure robot, pick the pairs and settings and save. The backtest uses exactly what is saved here."
+      },
+      "s2": {
+        "t": "Keep the robot on for 30 seconds",
+        "b": "With MT4 open on the licensed account, the robot on the chart downloads the settings from the site and saves them on this computer. 30 seconds is enough."
+      },
+      "s3": {
+        "t": "Open the Strategy Tester",
+        "b": "In MT4: View → Strategy Tester (or Ctrl+R). It opens at the bottom of the same window."
+      },
+      "s4": {
+        "t": "Pick the robot and the pair",
+        "b": "Expert Advisor: Ai X PULSE RS. Symbol: the pair you want to test (e.g. XAUUSD with your broker's suffix). Test one pair at a time - the robot uses that pair's settings."
+      },
+      "s5": {
+        "t": "Model, dates and period",
+        "b": "Model: Every tick (the most accurate). Tick Use date and pick the range (e.g. last 3 months). Period: M5. Spread: Current."
+      },
+      "s6": {
+        "t": "Deposit and Start",
+        "b": "In Expert properties → Testing tab, set an initial deposit similar to your account. Click Start and follow the Results and Graph tabs."
+      },
+      "s7": {
+        "t": "Changed something? Repeat",
+        "b": "Every time you change the strategy in the dashboard, keep the robot on for another 30 seconds and run the backtest again."
+      },
+      "mockTitle": "Where to click in the tester",
+      "mock": {
+        "window": "Strategy Tester",
+        "expert": "Expert Advisor",
+        "props": "Expert properties",
+        "symbol": "Symbol",
+        "model": "Model",
+        "everyTick": "Every tick",
+        "dates": "Use date",
+        "period": "Period",
+        "start": "Start",
+        "m1": "The pair you want to test (with your broker's suffix).",
+        "m2": "Every tick: the most faithful result.",
+        "m3": "Date range: start with 3 months.",
+        "m4": "M5, the robot's timeframe."
+      },
+      "checkTitle": "How to know it worked",
+      "checkPortal": "PORTAL SETTINGS",
+      "checkBody": "When this shows on the robot panel (on the tester chart), the backtest is using your settings from the site.",
+      "checkDefault": "DEFAULT SETTINGS",
+      "checkFix": "If this shows, the file wasn't found: repeat step 2 (robot on for 30 s on this account) or download the backtest file above.",
+      "faqTitle": "Common questions",
+      "f1": {
+        "q": "Why is the result different from live?",
+        "a": "The tester has no internet: the news filter and the AI reading are left out, and past spread and execution differ from today's. Use the backtest to compare settings, not as a promise."
+      },
+      "f2": {
+        "q": "It shows 'no data' or few trades",
+        "a": "Download the history: Tools → History Center, pick the pair and click Download. Then run it again."
+      },
+      "f3": {
+        "q": "Can I test several strategies together?",
+        "a": "The MT4 tester runs one pair at a time. Test each pair of the strategy separately and compare the results."
+      },
+      "f4": {
+        "q": "Do I need a license to test?",
+        "a": "The tester doesn't check the license, but the site settings only reach the computer through an account with an active license (or the file downloaded here)."
+      },
+      "risk": "Backtest results don't guarantee future results. Trading forex and gold involves risk of loss."
     }
   },
   "Claim": {

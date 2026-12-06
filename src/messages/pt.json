@@ -1384,7 +1384,8 @@
       "profile": "Perfil",
       "affiliate": "Indique e ganhe",
       "virtual": "Conta virtual",
-      "addons": "Adicionais"
+      "addons": "Adicionais",
+      "backtest": "Backtest"
     },
     "menu": {
       "title": "Posição do menu",
@@ -3362,6 +3363,86 @@
       "step_strategyHint": "Até 3 prontas em Ai X Estratégias, com 1 toque.",
       "step_signals": "Ligue a sala de sinais",
       "step_signalsHint": "O Connector executa os sinais na sua demo."
+    },
+    "backtest": {
+      "title": "Backtest",
+      "intro": "Teste a sua estratégia no passado, no testador do MT4, com exatamente os ajustes que você salvou aqui no painel.",
+      "statusTitle": "Conta {login}",
+      "noAccount": "Cadastre uma conta MT4 pra usar o backtest.",
+      "ready": "Robô conectado há {min} min - a configuração mais nova já está salva neste computador. Pode rodar o backtest.",
+      "never": "O robô ainda não conectou nesta conta. Ligue o robô no gráfico por 30 segundos (passo 2) ou baixe o arquivo abaixo.",
+      "stale": "O robô não conecta há {min} min. Se você mudou algo no painel, ligue o robô de novo por 30 segundos antes do backtest.",
+      "configure": "Ajustar minhas estratégias",
+      "download": "Baixar o arquivo do backtest",
+      "downloadHint": "Outro jeito: baixe o arquivo e coloque em Arquivo → Abrir pasta de dados → volte uma pasta → Common → Files. O robô lê de lá no testador.",
+      "stepsTitle": "Passo a passo",
+      "s1": {
+        "t": "Configure a estratégia no painel",
+        "b": "Em Ai X Estratégias ou Configurar robô, escolha os pares e ajustes e salve. O backtest usa exatamente o que estiver salvo aqui."
+      },
+      "s2": {
+        "t": "Deixe o robô ligado 30 segundos",
+        "b": "Com o MT4 aberto na conta da licença, o robô no gráfico baixa a configuração do site e guarda neste computador. 30 segundos bastam."
+      },
+      "s3": {
+        "t": "Abra o Testador de Estratégia",
+        "b": "No MT4: Exibir → Testador de Estratégia (ou Ctrl+R). Ele abre embaixo, na mesma janela."
+      },
+      "s4": {
+        "t": "Escolha o robô e o par",
+        "b": "Expert Advisor: Ai X PULSE RS. Símbolo: o par que quer testar (ex.: XAUUSD com o sufixo da sua corretora). Teste um par por vez - o robô usa os ajustes daquele par."
+      },
+      "s5": {
+        "t": "Modelo, datas e período",
+        "b": "Modelo: Todos os ticks (o mais preciso). Marque Usar data e escolha o intervalo (ex.: últimos 3 meses). Período: M5. Spread: Atual."
+      },
+      "s6": {
+        "t": "Depósito e Iniciar",
+        "b": "Em Propriedades do Expert → aba Testando, coloque o depósito inicial parecido com o da sua conta. Clique em Iniciar e acompanhe nas abas Resultados e Gráfico."
+      },
+      "s7": {
+        "t": "Mudou algo? Repita",
+        "b": "Cada vez que mudar a estratégia no painel, deixe o robô ligado mais 30 segundos e rode o backtest de novo."
+      },
+      "mockTitle": "Onde clicar no testador",
+      "mock": {
+        "window": "Testador de Estratégia",
+        "expert": "Expert Advisor",
+        "props": "Propriedades do Expert",
+        "symbol": "Símbolo",
+        "model": "Modelo",
+        "everyTick": "Todos os ticks",
+        "dates": "Usar data",
+        "period": "Período",
+        "start": "Iniciar",
+        "m1": "O par que você quer testar (com o sufixo da corretora).",
+        "m2": "Todos os ticks: o resultado mais fiel.",
+        "m3": "Intervalo de datas: comece com 3 meses.",
+        "m4": "M5, o tempo gráfico do robô."
+      },
+      "checkTitle": "Como saber que deu certo",
+      "checkPortal": "CONFIGURAÇÃO DO PORTAL",
+      "checkBody": "Quando aparece isso no painel do robô (no gráfico do testador), o backtest está usando os seus ajustes do site.",
+      "checkDefault": "CONFIGURAÇÃO PADRÃO",
+      "checkFix": "Se aparecer isso, o arquivo não foi encontrado: repita o passo 2 (robô ligado 30 s nesta conta) ou baixe o arquivo do backtest acima.",
+      "faqTitle": "Dúvidas comuns",
+      "f1": {
+        "q": "Por que o resultado é diferente do real?",
+        "a": "O testador não acessa a internet: o filtro de notícias e a leitura da IA ficam de fora, e o spread e a execução do passado não são iguais aos de hoje. Use o backtest pra comparar ajustes, não como promessa."
+      },
+      "f2": {
+        "q": "Aparece 'sem dados' ou poucas operações",
+        "a": "Baixe o histórico: Ferramentas → Centro de Histórico, escolha o par e clique em Baixar. Depois rode de novo."
+      },
+      "f3": {
+        "q": "Posso testar várias estratégias juntas?",
+        "a": "O testador do MT4 roda um par por vez. Teste cada par da estratégia separado e compare os resultados."
+      },
+      "f4": {
+        "q": "Preciso de licença pra testar?",
+        "a": "O testador não confere a licença, mas a configuração do site só chega ao computador por uma conta com licença ativa (ou pelo arquivo baixado aqui)."
+      },
+      "risk": "Resultado de backtest não garante resultado futuro. Operar forex e ouro envolve risco de perda."
     }
   },
   "Claim": {
