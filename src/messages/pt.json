@@ -2546,12 +2546,14 @@
       "exitFull": "Sair da tela cheia"
     },
     "mmenu": {
-      "title": "Menu:",
-      "drawer": "Gaveta",
-      "compact": "Compacto",
-      "grid": "Grade",
+      "title": "Menu no celular",
+      "drawer": "☰ Lista",
+      "grid": "Grade aberta",
       "open": "Abrir o menu",
-      "close": "Fechar o menu"
+      "close": "Fechar o menu",
+      "drawerGrid": "☰ Grade",
+      "bottom": "Barra embaixo",
+      "more": "Menu"
     },
     "reload": "Recarregar a página",
     "slots": {

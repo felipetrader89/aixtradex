@@ -4,7 +4,15 @@ import { useEffect, useState, useSyncExternalStore, Fragment } from "react";
 import Link from "next/link";
 import { TableSorter } from "@/components/ui/TableSorter";
 import { usePathname } from "next/navigation";
-import { MENU_COOKIE, MOBILE_MENU_COOKIE, WIDTH_COOKIE, type MenuPosition, type MenuStyle, type MobileMenu, type PanelWidth } from "@/lib/panel";
+import {
+  MENU_COOKIE,
+  MOBILE_MENU_COOKIE,
+  WIDTH_COOKIE,
+  type MenuPosition,
+  type MenuStyle,
+  type MobileMenu,
+  type PanelWidth,
+} from "@/lib/panel";
 
 // Estrutura comum dos painéis (cliente e admin): menu na esquerda, na direita ou no topo - cada pessoa escolhe,
 // e a escolha fica num cookie (o servidor já desenha certo, sem piscar). No celular o menu fica sempre no topo.
@@ -17,55 +25,118 @@ const subscribeWide = (cb: () => void) => {
   m.addEventListener("change", cb);
   return () => m.removeEventListener("change", cb);
 };
-const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
+const useWide = () =>
+  useSyncExternalStore(
+    subscribeWide,
+    () => window.matchMedia(WIDE).matches,
+    () => false,
+  );
 
 const ICONS: Record<string, React.ReactNode> = {
-  dashboard: <path d="M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4Zm10-16v4h6V4h-6Z" />,
+  dashboard: (
+    <path d="M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4Zm10-16v4h6V4h-6Z" />
+  ),
   profile: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />,
   accounts: <path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-6" />,
-  orders: <path d="M7 4h10l1 4H6l1-4Zm-1 4h12v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V8Zm4 4h4" />,
-  receipts: <path d="M12 3v12m0 0-4-4m4 4 4-4M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2" />,
-  licenses: <path d="M15 7a4 4 0 1 1-7.5 2M7.5 9 3 13.5V17h3.5v-2H9v-2.5l1.2-1.2M15 7h.01" />,
-  customers: <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1m17 0v-1a4 4 0 0 0-3-3.9M14 4.1a4 4 0 0 1 0 7.8M13 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z" />,
-  claims: <path d="M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M12.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM16 11l2 2 4-4" />,
-  files: <path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7l-4-4Zm0 0v4h4M9 13h6m-6 4h6" />,
-  intel: <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Zm6.5 11l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" />,
+  orders: (
+    <path d="M7 4h10l1 4H6l1-4Zm-1 4h12v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V8Zm4 4h4" />
+  ),
+  receipts: (
+    <path d="M12 3v12m0 0-4-4m4 4 4-4M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2" />
+  ),
+  licenses: (
+    <path d="M15 7a4 4 0 1 1-7.5 2M7.5 9 3 13.5V17h3.5v-2H9v-2.5l1.2-1.2M15 7h.01" />
+  ),
+  customers: (
+    <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1m17 0v-1a4 4 0 0 0-3-3.9M14 4.1a4 4 0 0 1 0 7.8M13 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z" />
+  ),
+  claims: (
+    <path d="M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M12.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM16 11l2 2 4-4" />
+  ),
+  files: (
+    <path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7l-4-4Zm0 0v4h4M9 13h6m-6 4h6" />
+  ),
+  intel: (
+    <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Zm6.5 11l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" />
+  ),
   downloads: <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />,
-  guide: <path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h9M9 8h4" />,
-  support: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12ZM8.5 12h.01M12 12h.01M15.5 12h.01" />,
-  site: <path d="M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  guide: (
+    <path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h9M9 8h4" />
+  ),
+  support: (
+    <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12ZM8.5 12h.01M12 12h.01M15.5 12h.01" />
+  ),
+  site: (
+    <path d="M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+  ),
   settings: (
     <path d="M10.3 4.3a1.7 1.7 0 0 1 3.4 0l.2.9a1.7 1.7 0 0 0 2.5 1l.8-.4a1.7 1.7 0 0 1 2.4 2.4l-.4.8a1.7 1.7 0 0 0 1 2.5l.9.2a1.7 1.7 0 0 1 0 3.4l-.9.2a1.7 1.7 0 0 0-1 2.5l.4.8a1.7 1.7 0 0 1-2.4 2.4l-.8-.4a1.7 1.7 0 0 0-2.5 1l-.2.9a1.7 1.7 0 0 1-3.4 0l-.2-.9a1.7 1.7 0 0 0-2.5-1l-.8.4a1.7 1.7 0 0 1-2.4-2.4l.4-.8a1.7 1.7 0 0 0-1-2.5l-.9-.2a1.7 1.7 0 0 1 0-3.4l.9-.2a1.7 1.7 0 0 0 1-2.5l-.4-.8a1.7 1.7 0 0 1 2.4-2.4l.8.4a1.7 1.7 0 0 0 2.5-1l.2-.9ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
   ),
-  room: <path d="M3 20h18M5 20v-6h6v6M13 20v-9h6v9M7 14V9a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v5M15 11V5l2 2M8 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />,
-  globe: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z" />,
+  room: (
+    <path d="M3 20h18M5 20v-6h6v6M13 20v-9h6v9M7 14V9a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v5M15 11V5l2 2M8 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
+  ),
+  globe: (
+    <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-9-9h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z" />
+  ),
   tools: <path d="M7 3v4M7 17v4M5 7h4v10H5V7Zm12-4v6M17 15v6M15 9h4v6h-4V9Z" />,
-  ranking: <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Zm0 2H4a3 3 0 0 0 3 4m10-4h3a3 3 0 0 1-3 4" />,
+  ranking: (
+    <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Zm0 2H4a3 3 0 0 0 3 4m10-4h3a3 3 0 0 1-3 4" />
+  ),
   layoutLeft: <path d="M4 5h16v14H4V5Zm5 0v14" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
-  grid: <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />,
+  grid: (
+    <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />
+  ),
   rows: <path d="M4 6h7M13 6h7M4 12h5M11 12h9M4 18h9M15 18h5" />,
+  bottomBar: (
+    <path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 16h18M8 18.5h.01M12 18.5h.01M16 18.5h.01" />
+  ),
+  gridMenu: (
+    <path d="M3 5h4M3 12h4M3 19h4M11 4h4v4h-4V4Zm6 0h4v4h-4V4Zm-6 6h4v4h-4v-4Zm6 0h4v4h-4v-4Zm-6 6h4v4h-4v-4Zm6 0h4v4h-4v-4Z" />
+  ),
   layoutTop: <path d="M4 5h16v14H4V5Zm0 4h16" />,
   widthCenter: <path d="M7 5h10v14H7zM3 9v6M21 9v6" />,
-  widthFull: <path d="M3 5h18v14H3zM7 12H3m18 0h-4M5 10l-2 2 2 2m14-4 2 2-2 2" />,
+  widthFull: (
+    <path d="M3 5h18v14H3zM7 12H3m18 0h-4M5 10l-2 2 2 2m14-4 2 2-2 2" />
+  ),
   layoutRight: <path d="M4 5h16v14H4V5Zm11 0v14" />,
   swap: <path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3" />,
   // 2026-12-03: ícones das páginas e das Configurações do admin
   live: <path d="M3 12h4l2.5-6 4 12 2.5-6H21" />,
-  signal: <path d="M12 13v8M8.5 9.5a5 5 0 0 1 7 0M5.6 6.6a9 9 0 0 1 12.8 0M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" />,
-  update: <path d="M20 11a8 8 0 0 0-14.6-4.5L4 8m0-5v5h5M4 13a8 8 0 0 0 14.6 4.5L20 16m0 5v-5h-5" />,
-  robot: <path d="M6 9h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Zm6-5v5M9 14h.01M15 14h.01M2 13v2m20-2v2" />,
+  signal: (
+    <path d="M12 13v8M8.5 9.5a5 5 0 0 1 7 0M5.6 6.6a9 9 0 0 1 12.8 0M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" />
+  ),
+  update: (
+    <path d="M20 11a8 8 0 0 0-14.6-4.5L4 8m0-5v5h5M4 13a8 8 0 0 0 14.6 4.5L20 16m0 5v-5h-5" />
+  ),
+  robot: (
+    <path d="M6 9h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Zm6-5v5M9 14h.01M15 14h.01M2 13v2m20-2v2" />
+  ),
   strategy: <path d="M12 3 3 8l9 5 9-5-9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" />,
   mail: <path d="M4 6h16v12H4V6Zm0 0 8 7 8-7" />,
-  wallet: <path d="M4 7a2 2 0 0 1 2-2h12v4M4 7v10a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2Zm12 7h.01" />,
-  coin: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-3-9 3-3 3 3-3 3-3-3Z" />,
-  shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Zm-3.5 9 2.5 2.5 4.5-5" />,
-  gift: <path d="M4 11h16v9H4v-9Zm-1-4h18v4H3V7Zm9 0v13M12 7S10.5 3 8 4s.5 3 4 3Zm0 0s1.5-4 4-3-.5 3-4 3Z" />,
-  bell: <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />,
-  palette: <path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.8-9-7.8ZM7.5 11h.01M10 7.5h.01M14 7.5h.01M16.5 11h.01" />,
+  wallet: (
+    <path d="M4 7a2 2 0 0 1 2-2h12v4M4 7v10a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2Zm12 7h.01" />
+  ),
+  coin: (
+    <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-3-9 3-3 3 3-3 3-3-3Z" />
+  ),
+  shield: (
+    <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Zm-3.5 9 2.5 2.5 4.5-5" />
+  ),
+  gift: (
+    <path d="M4 11h16v9H4v-9Zm-1-4h18v4H3V7Zm9 0v13M12 7S10.5 3 8 4s.5 3 4 3Zm0 0s1.5-4 4-3-.5 3-4 3Z" />
+  ),
+  bell: (
+    <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+  ),
+  palette: (
+    <path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.8-9-7.8ZM7.5 11h.01M10 7.5h.01M14 7.5h.01M16.5 11h.01" />
+  ),
   server: <path d="M4 4h16v6H4V4Zm0 10h16v6H4v-6Zm3-7h.01M7 17h.01" />,
-  news: <path d="M5 5h11v14H6a1 1 0 0 1-1-1V5Zm11 4h3v9a1 1 0 0 1-1 1h-2M8 9h5M8 12h5M8 15h3" />,
+  news: (
+    <path d="M5 5h11v14H6a1 1 0 0 1-1-1V5Zm11 4h3v9a1 1 0 0 1-1 1h-2M8 9h5M8 12h5M8 15h3" />
+  ),
 };
 
 export type PanelIcon = keyof typeof ICONS;
@@ -81,13 +152,23 @@ export type PanelNavItem = {
 };
 
 // Itens com o título do bloco antes do primeiro de cada bloco (menu lateral, gaveta e grade do celular).
-function Grouped({ items, render }: { items: PanelNavItem[]; render: (item: PanelNavItem, i: number) => React.ReactNode }) {
+function Grouped({
+  items,
+  render,
+}: {
+  items: PanelNavItem[];
+  render: (item: PanelNavItem, i: number) => React.ReactNode;
+}) {
   return (
     <>
       {items.map((item, i) => (
         <Fragment key={item.href}>
           {item.group && item.group !== items[i - 1]?.group && (
-            <p className={`col-span-full px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-accent/80 ${i ? "pt-2.5" : ""}`}>{item.group}</p>
+            <p
+              className={`col-span-full px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-accent/80 ${i ? "pt-2.5" : ""}`}
+            >
+              {item.group}
+            </p>
           )}
           {render(item, i)}
         </Fragment>
@@ -96,9 +177,24 @@ function Grouped({ items, render }: { items: PanelNavItem[]; render: (item: Pane
   );
 }
 
-export function PanelIconSvg({ name, className = "h-[18px] w-[18px]" }: { name: PanelIcon; className?: string }) {
+export function PanelIconSvg({
+  name,
+  className = "h-[18px] w-[18px]",
+}: {
+  name: PanelIcon;
+  className?: string;
+}) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${className} shrink-0`} aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`${className} shrink-0`}
+      aria-hidden
+    >
       {ICONS[name]}
     </svg>
   );
@@ -107,13 +203,32 @@ export function PanelIconSvg({ name, className = "h-[18px] w-[18px]" }: { name: 
 function useActive() {
   const pathname = usePathname();
   return (item: PanelNavItem) =>
-    !item.external && (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/"));
+    !item.external &&
+    (item.exact
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(item.href + "/"));
 }
 
-function ProBadge({ text, className = "" }: { text: string; className?: string }) {
+function ProBadge({
+  text,
+  className = "",
+}: {
+  text: string;
+  className?: string;
+}) {
   return (
-    <span className={`inline-flex items-center gap-0.5 rounded-md border border-brand-accent/50 bg-brand-bg/80 px-1 py-px text-[9px] font-bold uppercase leading-none tracking-wide text-brand-accent ${className}`}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-2.5 w-2.5" aria-hidden>
+    <span
+      className={`inline-flex items-center gap-0.5 rounded-md border border-brand-accent/50 bg-brand-bg/80 px-1 py-px text-[9px] font-bold uppercase leading-none tracking-wide text-brand-accent ${className}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        className="h-2.5 w-2.5"
+        aria-hidden
+      >
         <rect x="5" y="11" width="14" height="9" rx="2" />
         <path d="M8 11V8a4 4 0 0 1 8 0v3" />
       </svg>
@@ -125,16 +240,26 @@ function ProBadge({ text, className = "" }: { text: string; className?: string }
 // Só ícone (estilo "icons", menu no topo): o nome aparece ao passar o mouse; o item ativo mostra o nome do lado.
 function NavIcon({ item, active }: { item: PanelNavItem; active: boolean }) {
   const cls = `panel-nav-item group relative flex h-10 items-center justify-center gap-2 rounded-xl px-2.5 transition-colors ${
-    active ? "bg-brand-accent text-brand-bg font-semibold shadow-[0_0_18px_rgba(51,214,160,0.35)]" : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
+    active
+      ? "bg-brand-accent text-brand-bg font-semibold shadow-[0_0_18px_rgba(51,214,160,0.35)]"
+      : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
   }`;
   const content = (
     <>
       <PanelIconSvg name={item.icon} className="h-5 w-5" />
-      {active ? <span className="text-sm">{item.label}</span> : <span className="sr-only">{item.label}</span>}
+      {active ? (
+        <span className="text-sm">{item.label}</span>
+      ) : (
+        <span className="sr-only">{item.label}</span>
+      )}
       {item.count ? (
-        <span className="badge-pop absolute -right-1 -top-1 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span>
+        <span className="badge-pop absolute -right-1 -top-1 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">
+          {item.count}
+        </span>
       ) : null}
-      {item.badge ? <ProBadge text={item.badge} className="absolute -right-1.5 -top-1.5" /> : null}
+      {item.badge ? (
+        <ProBadge text={item.badge} className="absolute -right-1.5 -top-1.5" />
+      ) : null}
       {!active && (
         <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg border border-brand-hairline bg-brand-surface px-2 py-1 text-xs text-brand-ink opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
           {item.label}
@@ -143,47 +268,130 @@ function NavIcon({ item, active }: { item: PanelNavItem; active: boolean }) {
     </>
   );
   return item.external ? (
-    <a href={item.href} target="_blank" rel="noopener noreferrer" className={cls} title={item.label}>
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cls}
+      title={item.label}
+    >
       {content}
     </a>
   ) : (
-    <Link href={item.href} className={cls} aria-current={active ? "page" : undefined} title={item.label}>
+    <Link
+      href={item.href}
+      className={cls}
+      aria-current={active ? "page" : undefined}
+      title={item.label}
+    >
       {content}
     </Link>
   );
 }
 
-function NavLink({ item, active, compact, mini }: { item: PanelNavItem; active: boolean; compact?: boolean; mini?: boolean }) {
+function NavLink({
+  item,
+  active,
+  compact,
+  mini,
+}: {
+  item: PanelNavItem;
+  active: boolean;
+  compact?: boolean;
+  mini?: boolean;
+}) {
   const base = mini
     ? `panel-nav-item flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors ${
-        active ? "bg-brand-accent text-brand-bg font-semibold" : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
+        active
+          ? "bg-brand-accent text-brand-bg font-semibold"
+          : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
       }`
     : compact
-    ? `panel-nav-item flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${
-        active ? "bg-brand-accent text-brand-bg font-semibold shadow-[0_0_18px_rgba(51,214,160,0.35)]" : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
-      }`
-    : `panel-nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-        active
-          ? "panel-nav-active bg-brand-accent/12 font-semibold text-brand-accent"
-          : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
-      }`;
+      ? `panel-nav-item flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${
+          active
+            ? "bg-brand-accent text-brand-bg font-semibold shadow-[0_0_18px_rgba(51,214,160,0.35)]"
+            : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
+        }`
+      : `panel-nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+          active
+            ? "panel-nav-active bg-brand-accent/12 font-semibold text-brand-accent"
+            : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
+        }`;
   const content = (
     <>
-      <PanelIconSvg name={item.icon} className={compact || mini ? (mini ? "h-3.5 w-3.5" : "h-4 w-4") : undefined} />
+      <PanelIconSvg
+        name={item.icon}
+        className={
+          compact || mini ? (mini ? "h-3.5 w-3.5" : "h-4 w-4") : undefined
+        }
+      />
       <span className={compact || mini ? "" : "flex-1"}>{item.label}</span>
-      {item.external && !compact && !mini && <span className="text-xs opacity-60">↗</span>}
+      {item.external && !compact && !mini && (
+        <span className="text-xs opacity-60">↗</span>
+      )}
       {item.badge ? <ProBadge text={item.badge} /> : null}
       {item.count ? (
-        <span className="badge-pop rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span>
+        <span className="badge-pop rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">
+          {item.count}
+        </span>
       ) : null}
     </>
   );
   return item.external ? (
-    <a href={item.href} target="_blank" rel="noopener noreferrer" className={base}>
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={base}
+    >
       {content}
     </a>
   ) : (
-    <Link href={item.href} className={base} aria-current={active ? "page" : undefined}>
+    <Link
+      href={item.href}
+      className={base}
+      aria-current={active ? "page" : undefined}
+    >
+      {content}
+    </Link>
+  );
+}
+
+// 2026-12-06 "rail": item da barra fina da lateral - só o ícone; o nome aparece quando a barra abre (mouse em cima).
+function RailLink({ item, active }: { item: PanelNavItem; active: boolean }) {
+  const cls = `panel-nav-item relative flex h-10 shrink-0 items-center gap-3 rounded-xl px-[18px] text-sm transition-colors ${
+    active
+      ? "bg-brand-accent/15 font-semibold text-brand-accent"
+      : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
+  }`;
+  const content = (
+    <>
+      <PanelIconSvg name={item.icon} className="h-5 w-5" />
+      <span className="whitespace-nowrap opacity-0 transition-opacity duration-150 group-hover/rail:opacity-100">
+        {item.label}
+      </span>
+      {item.count ? (
+        <span className="absolute left-8 top-1.5 h-2.5 w-2.5 rounded-full bg-amber-400" />
+      ) : null}
+    </>
+  );
+  return item.external ? (
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cls}
+      title={item.label}
+    >
+      {content}
+    </a>
+  ) : (
+    <Link
+      href={item.href}
+      className={cls}
+      title={item.label}
+      aria-current={active ? "page" : undefined}
+    >
       {content}
     </Link>
   );
@@ -201,29 +409,53 @@ function NavTile({ item, active }: { item: PanelNavItem; active: boolean }) {
       <PanelIconSvg name={item.icon} className="h-5 w-5" />
       <span>{item.label}</span>
       {item.count ? (
-        <span className="badge-pop absolute right-1.5 top-1.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span>
+        <span className="badge-pop absolute right-1.5 top-1.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">
+          {item.count}
+        </span>
       ) : null}
-      {item.badge ? <ProBadge text={item.badge} className="absolute right-1 top-1" /> : null}
+      {item.badge ? (
+        <ProBadge text={item.badge} className="absolute right-1 top-1" />
+      ) : null}
     </>
   );
   return item.external ? (
-    <a href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cls}
+    >
       {content}
     </a>
   ) : (
-    <Link href={item.href} className={cls} aria-current={active ? "page" : undefined}>
+    <Link
+      href={item.href}
+      className={cls}
+      aria-current={active ? "page" : undefined}
+    >
       {content}
     </Link>
   );
 }
 
-function WidthSwitch({ width, onChange, labels }: { width: PanelWidth; onChange: (w: PanelWidth) => void; labels: { center: string; full: string } }) {
+function WidthSwitch({
+  width,
+  onChange,
+  labels,
+}: {
+  width: PanelWidth;
+  onChange: (w: PanelWidth) => void;
+  labels: { center: string; full: string };
+}) {
   const options: { value: PanelWidth; icon: PanelIcon; label: string }[] = [
     { value: "center", icon: "widthCenter", label: labels.center },
     { value: "full", icon: "widthFull", label: labels.full },
   ];
   return (
-    <div className="flex items-center gap-1 border-l border-brand-hairline pl-1" role="group">
+    <div
+      className="flex items-center gap-1 border-l border-brand-hairline pl-1"
+      role="group"
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -256,7 +488,12 @@ function PositionSwitch({
     { value: "right", icon: "layoutRight", label: labels.right },
   ];
   return (
-    <div className="flex items-center gap-1" role="group" aria-label={labels.title} title={labels.title}>
+    <div
+      className="flex items-center gap-1"
+      role="group"
+      aria-label={labels.title}
+      title={labels.title}
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -265,7 +502,9 @@ function PositionSwitch({
           aria-pressed={position === o.value}
           title={o.label}
           className={`rounded-lg p-1.5 transition-colors ${
-            position === o.value ? "bg-brand-accent/15 text-brand-accent" : "text-brand-ink-dim hover:text-brand-ink"
+            position === o.value
+              ? "bg-brand-accent/15 text-brand-accent"
+              : "text-brand-ink-dim hover:text-brand-ink"
           }`}
         >
           <PanelIconSvg name={o.icon} className="h-4 w-4" />
@@ -276,34 +515,71 @@ function PositionSwitch({
   );
 }
 
-// Escolha do menu no celular: gaveta (☰), compacto ou grade.
-function MobileSwitch({ value, onChange, labels }: { value: MobileMenu; onChange: (m: MobileMenu) => void; labels: MobileLabels }) {
+// Escolha do menu no celular (2026-12-06): ☰ + grade, ☰ + lista, grade aberta ou barra embaixo. O "compacto" saiu.
+function MobileSwitch({
+  value,
+  onChange,
+  labels,
+}: {
+  value: MobileMenu;
+  onChange: (m: MobileMenu) => void;
+  labels: MobileLabels;
+}) {
   const opts: { v: MobileMenu; icon: PanelIcon; label: string }[] = [
+    { v: "drawerGrid", icon: "gridMenu", label: labels.drawerGrid },
     { v: "drawer", icon: "menu", label: labels.drawer },
-    { v: "compact", icon: "rows", label: labels.compact },
     { v: "grid", icon: "grid", label: labels.grid },
+    { v: "bottom", icon: "bottomBar", label: labels.bottom },
   ];
   return (
-    <div className="flex items-center gap-1 text-[11px] text-brand-ink-dim" role="group" aria-label={labels.title}>
-      <span className="mr-1">{labels.title}</span>
-      {opts.map((o) => (
-        <button
-          key={o.v}
-          type="button"
-          onClick={() => onChange(o.v)}
-          aria-pressed={value === o.v}
-          className={`flex items-center gap-1 rounded-lg px-2 py-1 transition-colors ${value === o.v ? "bg-brand-accent/15 text-brand-accent" : "hover:text-brand-ink"}`}
-        >
-          <PanelIconSvg name={o.icon} className="h-3.5 w-3.5" />
-          {o.label}
-        </button>
-      ))}
+    <div
+      className="flex flex-col gap-1.5"
+      role="group"
+      aria-label={labels.title}
+    >
+      <span className="text-[11px] text-brand-ink-dim">{labels.title}</span>
+      <div className="grid grid-cols-4 gap-1.5">
+        {opts.map((o) => (
+          <button
+            key={o.v}
+            type="button"
+            onClick={() => onChange(o.v)}
+            aria-pressed={value === o.v}
+            className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[10px] leading-tight transition-colors ${
+              value === o.v
+                ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent"
+                : "border-brand-hairline text-brand-ink-dim hover:text-brand-ink"
+            }`}
+          >
+            <PanelIconSvg name={o.icon} className="h-4 w-4" />
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
-export type MobileLabels = { title: string; drawer: string; compact: string; grid: string; open: string; close: string };
-const MOBILE_LABELS: MobileLabels = { title: "Menu", drawer: "Gaveta", compact: "Compacto", grid: "Grade", open: "Abrir o menu", close: "Fechar o menu" };
+export type MobileLabels = {
+  title: string;
+  drawerGrid: string;
+  drawer: string;
+  grid: string;
+  bottom: string;
+  open: string;
+  close: string;
+  more: string;
+};
+const MOBILE_LABELS: MobileLabels = {
+  title: "Menu no celular",
+  drawerGrid: "☰ Grade",
+  drawer: "☰ Lista",
+  grid: "Grade aberta",
+  bottom: "Barra embaixo",
+  open: "Abrir o menu",
+  close: "Fechar o menu",
+  more: "Menu",
+};
 
 export function PanelShell({
   brand,
@@ -315,7 +591,8 @@ export function PanelShell({
   account,
   switchLabels,
   menuStyle = "pills",
-  initialMobileMenu = "drawer",
+  initialMobileMenu = "drawerGrid",
+  mobileRev = 0,
   mobileLabels = MOBILE_LABELS,
   mobileExtra,
   initialWidth,
@@ -339,8 +616,10 @@ export function PanelShell({
   // estilo do menu no computador (Configurações → Aparência)
   menuStyle?: MenuStyle;
   initialMobileMenu?: MobileMenu;
+  // muda quando o admin manda o padrão valer pra todos (a escolha de cada um é guardada junto com ele)
+  mobileRev?: number;
   mobileLabels?: MobileLabels;
-  // celular com menu compacto ou grade (sem gaveta): o que fica ao lado da escolha do menu (ex.: Sair)
+  // celular com a grade aberta (sem ☰): o que fica ao lado da escolha do menu (ex.: Sair)
   mobileExtra?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -362,7 +641,7 @@ export function PanelShell({
   function chooseMobile(m: MobileMenu) {
     setMobile(m);
     setDrawer(false);
-    document.cookie = `${MOBILE_MENU_COOKIE}=${m}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `${MOBILE_MENU_COOKIE}=${m}.${mobileRev}; path=/; max-age=31536000; samesite=lax`;
   }
   const isActive = useActive();
   const pathname = usePathname();
@@ -379,7 +658,9 @@ export function PanelShell({
     };
     const onMove = (e: PointerEvent) => {
       root.classList.toggle("near-bar", e.clientX > window.innerWidth - 18);
-      const card = (e.target as Element | null)?.closest?.(".panel-card") as HTMLElement | null;
+      const card = (e.target as Element | null)?.closest?.(
+        ".panel-card",
+      ) as HTMLElement | null;
       if (card) {
         const r = card.getBoundingClientRect();
         card.style.setProperty("--mx", `${e.clientX - r.left}px`);
@@ -402,14 +683,20 @@ export function PanelShell({
     document.cookie = `${WIDTH_COOKIE}=${w}; path=/; max-age=31536000; samesite=lax`;
   }
   const full = width === "full";
-  const widthSwitch = widthLabels ? <WidthSwitch width={width} onChange={chooseWidth} labels={widthLabels} /> : null;
+  const widthSwitch = widthLabels ? (
+    <WidthSwitch width={width} onChange={chooseWidth} labels={widthLabels} />
+  ) : null;
   function choose(p: MenuPosition) {
     setPosition(p);
     document.cookie = `${MENU_COOKIE}=${p}; path=/; max-age=31536000; samesite=lax`;
   }
 
   const side = position !== "top";
+  const rail = side && menuStyle === "rail";
   const wide = useWide();
+  const hasBurger = mobile === "drawer" || mobile === "drawerGrid";
+  // barra embaixo: os 4 primeiros itens + "Menu" (abre a grade com tudo)
+  const bottomItems = items.filter((i) => !i.external).slice(0, 4);
   const burger = (
     <button
       type="button"
@@ -419,7 +706,9 @@ export function PanelShell({
       className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-hairline bg-brand-surface/80 text-brand-ink transition hover:border-brand-accent hover:text-brand-accent"
     >
       <PanelIconSvg name="menu" className="h-6 w-6" />
-      {items.some((i) => i.count) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400" />}
+      {items.some((i) => i.count) && (
+        <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400" />
+      )}
     </button>
   );
   return (
@@ -427,45 +716,52 @@ export function PanelShell({
     <div className="min-h-screen overflow-x-clip">
       <div className="panel-bg" aria-hidden />
       {/* Celular/tablet: todos os itens do menu à vista, numa grade de ícones (antes rolava de lado e escondia metade). */}
-      <header className={`z-50 border-b border-brand-hairline bg-brand-bg/95 px-4 pt-3 backdrop-blur lg:hidden ${mobile === "drawer" ? "sticky top-0" : "relative"}`}>
+      <header
+        className={`z-50 border-b border-brand-hairline bg-brand-bg/95 px-4 pt-3 backdrop-blur lg:hidden ${hasBurger ? "sticky top-0" : "relative"}`}
+      >
         {/* 2026-11-30: a logo fica sozinha no canto esquerdo (tamanho normal); o ☰ vai pra direita, ao lado do cartão da conta */}
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="min-w-0 shrink">{brand}</div>
           <div className="flex shrink-0 items-center gap-2.5">
             {!wide && actions}
             {topRight}
-            {mobile === "drawer" && !account && burger}
+            {hasBurger && !account && burger}
           </div>
         </div>
         {account && (
           <div className="mb-2 flex items-center gap-2">
             <div className="min-w-0 flex-1">{account}</div>
-            {mobile === "drawer" && burger}
+            {hasBurger && burger}
           </div>
         )}
         {mobile === "grid" && (
           <nav className="grid grid-cols-3 gap-1.5 pb-2 sm:grid-cols-5">
-            <Grouped items={items} render={(item) => <NavTile item={item} active={isActive(item)} />} />
+            <Grouped
+              items={items}
+              render={(item) => <NavTile item={item} active={isActive(item)} />}
+            />
           </nav>
         )}
-        {mobile === "compact" && (
-          <nav className="flex flex-wrap gap-1 pb-2">
-            {items.map((item) => (
-              <NavLink key={item.href} item={item} active={isActive(item)} mini />
-            ))}
-          </nav>
-        )}
-        {mobile !== "drawer" && (
+        {mobile === "grid" && (
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-            <MobileSwitch value={mobile} onChange={chooseMobile} labels={mobileLabels} />
+            <MobileSwitch
+              value={mobile}
+              onChange={chooseMobile}
+              labels={mobileLabels}
+            />
             {mobileExtra}
           </div>
         )}
       </header>
 
-      {/* Gaveta do celular: abre de canto a canto, saindo do botão ☰ (círculo crescendo) e os itens entram um a um. */}
+      {/* Gaveta do celular (2026-12-06): fundo sólido (o desfoque da tela toda travava o celular) e abertura de 0,2 s.
+          ☰ + grade e a barra embaixo abrem a GRADE de quadrados; ☰ + lista abre a lista em 2 colunas. */}
       {drawer && !wide && (
-        <div className="panel-drawer fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-brand-bg/97 px-4 pb-6 pt-3 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true">
+        <div
+          className="panel-drawer fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-brand-bg px-4 pb-6 pt-3 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="mb-4 flex items-center justify-between gap-3">
             {brand}
             <button
@@ -477,85 +773,244 @@ export function PanelShell({
               <PanelIconSvg name="close" className="h-6 w-6" />
             </button>
           </div>
-          <nav className="grid grid-cols-2 gap-2" onClick={() => setDrawer(false)}>
-            {items.map((item, i) => {
-              const head = item.group && item.group !== items[i - 1]?.group ? (
-                <p key={`g-${item.group}`} className={`col-span-full px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-accent/80 ${i ? "pt-2" : ""}`}>
-                  {item.group}
-                </p>
-              ) : null;
-              const active = isActive(item);
-              const cls = `panel-drawer-item relative flex items-center gap-3 rounded-2xl border px-3.5 py-3.5 text-sm transition-colors ${
-                active ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent" : "border-brand-hairline bg-brand-surface/80 text-brand-ink"
-              }`;
-              const content = (
-                <>
-                  <PanelIconSvg name={item.icon} className="h-5 w-5" />
-                  <span className="min-w-0 leading-tight">{item.label}</span>
-                  {item.count ? <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">{item.count}</span> : null}
-                  {item.badge ? <ProBadge text={item.badge} className="ml-auto" /> : null}
-                </>
-              );
-              const style = { animationDelay: `${60 + i * 35}ms` } as React.CSSProperties;
-              return [
-                head,
-                item.external ? (
-                  <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" className={cls} style={style}>
-                    {content}
-                  </a>
-                ) : (
-                  <Link key={item.href} href={item.href} className={cls} style={style} aria-current={active ? "page" : undefined}>
-                    {content}
-                  </Link>
-                ),
-              ];
-            })}
-          </nav>
+          {mobile === "drawer" ? (
+            <nav
+              className="grid grid-cols-2 gap-2"
+              onClick={() => setDrawer(false)}
+            >
+              {items.map((item, i) => {
+                const head =
+                  item.group && item.group !== items[i - 1]?.group ? (
+                    <p
+                      key={`g-${item.group}`}
+                      className={`col-span-full px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-accent/80 ${i ? "pt-2" : ""}`}
+                    >
+                      {item.group}
+                    </p>
+                  ) : null;
+                const active = isActive(item);
+                const cls = `panel-drawer-item relative flex items-center gap-3 rounded-2xl border px-3.5 py-3.5 text-sm transition-colors ${
+                  active
+                    ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent"
+                    : "border-brand-hairline bg-brand-surface/80 text-brand-ink"
+                }`;
+                const content = (
+                  <>
+                    <PanelIconSvg name={item.icon} className="h-5 w-5" />
+                    <span className="min-w-0 leading-tight">{item.label}</span>
+                    {item.count ? (
+                      <span className="ml-auto rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-brand-bg">
+                        {item.count}
+                      </span>
+                    ) : null}
+                    {item.badge ? (
+                      <ProBadge text={item.badge} className="ml-auto" />
+                    ) : null}
+                  </>
+                );
+                const style = {
+                  animationDelay: `${Math.min(i, 8) * 15}ms`,
+                } as React.CSSProperties;
+                return [
+                  head,
+                  item.external ? (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cls}
+                      style={style}
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={cls}
+                      style={style}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {content}
+                    </Link>
+                  ),
+                ];
+              })}
+            </nav>
+          ) : (
+            <nav
+              className="grid grid-cols-3 gap-1.5 sm:grid-cols-5"
+              onClick={() => setDrawer(false)}
+            >
+              <Grouped
+                items={items}
+                render={(item) => (
+                  <NavTile item={item} active={isActive(item)} />
+                )}
+              />
+            </nav>
+          )}
           <div className="mt-6 flex flex-col gap-3 border-t border-brand-hairline pt-4">
-            <MobileSwitch value={mobile} onChange={chooseMobile} labels={mobileLabels} />
+            <MobileSwitch
+              value={mobile}
+              onChange={chooseMobile}
+              labels={mobileLabels}
+            />
             {sideFooter}
           </div>
         </div>
+      )}
+
+      {/* Celular: barra fixa embaixo (estilo app) - 4 atalhos + "Menu" com a grade completa */}
+      {mobile === "bottom" && (
+        <nav className="fixed inset-x-0 bottom-0 z-[70] grid grid-cols-5 border-t border-brand-hairline bg-brand-bg px-1 pb-[max(env(safe-area-inset-bottom),0.35rem)] pt-1.5 lg:hidden">
+          {bottomItems.map((item) => {
+            const active = isActive(item);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex flex-col items-center gap-0.5 rounded-xl px-0.5 py-1 text-center text-[10px] leading-tight ${active ? "font-semibold text-brand-accent" : "text-brand-ink-dim"}`}
+              >
+                {active && (
+                  <span className="absolute inset-x-3 -top-1.5 h-0.5 rounded-full bg-brand-accent" />
+                )}
+                <PanelIconSvg name={item.icon} className="h-5 w-5" />
+                <span className="line-clamp-1">{item.label}</span>
+                {item.count ? (
+                  <span className="absolute right-2 top-0.5 h-2 w-2 rounded-full bg-amber-400" />
+                ) : null}
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setDrawer(true)}
+            aria-label={mobileLabels.open}
+            className="relative flex flex-col items-center gap-0.5 rounded-xl px-0.5 py-1 text-[10px] leading-tight text-brand-ink-dim"
+          >
+            <PanelIconSvg name="grid" className="h-5 w-5" />
+            <span>{mobileLabels.more}</span>
+            {items.slice(4).some((i) => i.count) && (
+              <span className="absolute right-3 top-0.5 h-2 w-2 rounded-full bg-amber-400" />
+            )}
+          </button>
+        </nav>
       )}
 
       {/* Computador: menu no topo. */}
       {!side && (
         <header className="sticky top-0 z-50 hidden border-b border-brand-hairline bg-brand-bg/95 backdrop-blur lg:block">
           {/* Linha 1: marca + usuário; linha 2: menu com a largura toda (cabe tudo em telas de notebook). */}
-          <div className={`mx-auto flex items-center justify-between gap-6 px-8 pt-3 ${full ? "" : "max-w-7xl"}`}>
+          <div
+            className={`mx-auto flex items-center justify-between gap-6 px-8 pt-3 ${full ? "" : "max-w-7xl"}`}
+          >
             {brand}
             <div className="flex shrink-0 items-center gap-4">
               {account}
               {wide && actions}
               {topRight}
-              <PositionSwitch position={position} onChange={choose} labels={switchLabels} />
+              <PositionSwitch
+                position={position}
+                onChange={choose}
+                labels={switchLabels}
+              />
               {widthSwitch}
             </div>
           </div>
           {menuStyle === "tiles" ? (
-            <nav className={`mx-auto grid gap-1.5 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+            <nav
+              className={`mx-auto grid gap-1.5 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`}
+              style={{
+                gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
+              }}
+            >
               {items.map((item) => (
                 <NavTile key={item.href} item={item} active={isActive(item)} />
               ))}
             </nav>
-          ) : menuStyle === "icons" ? (
-            <nav className={`mx-auto flex flex-wrap items-center gap-1 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`}>
+          ) : menuStyle === "icons" || menuStyle === "rail" ? (
+            <nav
+              className={`mx-auto flex flex-wrap items-center gap-1 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`}
+            >
               {items.map((item) => (
                 <NavIcon key={item.href} item={item} active={isActive(item)} />
               ))}
             </nav>
           ) : (
-            <nav className={`mx-auto flex flex-wrap px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"} ${menuStyle === "compact" ? "gap-0.5" : "gap-1"}`}>
+            <nav
+              className={`mx-auto flex flex-wrap px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"} ${menuStyle === "compact" ? "gap-0.5" : "gap-1"}`}
+            >
               {items.map((item) => (
-                <NavLink key={item.href} item={item} active={isActive(item)} compact={menuStyle !== "compact"} mini={menuStyle === "compact"} />
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  active={isActive(item)}
+                  compact={menuStyle !== "compact"}
+                  mini={menuStyle === "compact"}
+                />
               ))}
             </nav>
           )}
         </header>
       )}
 
-      <div className={`flex ${position === "right" ? "lg:flex-row-reverse" : ""}`}>
-        {side && (
+      <div
+        className={`flex ${position === "right" ? "lg:flex-row-reverse" : ""}`}
+      >
+        {rail && (
+          <aside className="sticky top-0 z-40 hidden h-screen w-[4.5rem] shrink-0 lg:block">
+            <div
+              className={`group/rail absolute inset-y-0 flex w-[4.5rem] flex-col overflow-hidden border-brand-hairline bg-brand-bg px-2 py-5 transition-[width,box-shadow] duration-200 hover:w-64 hover:shadow-[0_0_48px_rgba(0,0,0,0.55)] ${
+                position === "right" ? "right-0 border-l" : "left-0 border-r"
+              }`}
+            >
+              <div className="mb-5 flex h-10 shrink-0 items-center gap-2 px-2">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-accent/40 bg-brand-accent/10 text-brand-accent">
+                  <PanelIconSvg name="menu" className="h-5 w-5" />
+                </span>
+                <div className="min-w-0 opacity-0 transition-opacity duration-150 group-hover/rail:opacity-100 [&_img]:h-auto [&_img]:max-h-9 [&_img]:w-auto">
+                  {brand}
+                </div>
+              </div>
+              {wide && actions && (
+                <div className="mb-3 flex shrink-0 justify-center px-1 group-hover/rail:justify-start">
+                  {actions}
+                </div>
+              )}
+              <nav className="panel-scroll-area flex flex-col gap-1 overflow-y-auto overflow-x-hidden">
+                {items.map((item, i) => (
+                  <Fragment key={item.href}>
+                    {item.group && item.group !== items[i - 1]?.group && (
+                      <p
+                        className={`h-4 shrink-0 truncate px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-accent/80 ${i ? "mt-2" : ""}`}
+                      >
+                        <span className="opacity-0 transition-opacity group-hover/rail:opacity-100">
+                          {item.group}
+                        </span>
+                      </p>
+                    )}
+                    <RailLink item={item} active={isActive(item)} />
+                  </Fragment>
+                ))}
+              </nav>
+              <div className="mt-auto flex shrink-0 flex-col gap-3 border-t border-brand-hairline px-2 pt-4 opacity-0 transition-opacity group-hover/rail:opacity-100">
+                {sideFooter}
+                <div className="flex items-center gap-1">
+                  <PositionSwitch
+                    position={position}
+                    onChange={choose}
+                    labels={switchLabels}
+                  />
+                  {widthSwitch}
+                </div>
+              </div>
+            </div>
+          </aside>
+        )}
+        {side && !rail && (
           <aside
             className={`sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-brand-hairline bg-brand-bg/60 px-4 py-6 lg:flex ${
               position === "right" ? "border-l" : "border-r"
@@ -563,31 +1018,64 @@ export function PanelShell({
           >
             {/* logo na lateral: ocupa a largura que sobra, sem esticar (antes a altura ficava fixa e a largura era espremida) */}
             <div className="mb-8 flex items-center justify-between gap-2 px-3">
-              <div className="min-w-0 flex-1 [&_img]:h-auto [&_img]:max-h-14 [&_img]:w-full [&_img]:object-contain [&_img]:object-left">{brand}</div>
+              <div className="min-w-0 flex-1 [&_img]:h-auto [&_img]:max-h-14 [&_img]:w-full [&_img]:object-contain [&_img]:object-left">
+                {brand}
+              </div>
               {wide && actions}
             </div>
             {menuStyle === "tiles" ? (
               <nav className="panel-scroll-area -mx-2 grid grid-cols-2 gap-1.5 overflow-y-auto px-2">
-                <Grouped items={items} render={(item) => <NavTile item={item} active={isActive(item)} />} />
+                <Grouped
+                  items={items}
+                  render={(item) => (
+                    <NavTile item={item} active={isActive(item)} />
+                  )}
+                />
               </nav>
             ) : (
-              <nav className={`panel-scroll-area -mx-2 flex flex-col overflow-y-auto px-2 ${menuStyle === "compact" || menuStyle === "icons" ? "gap-0.5" : "gap-1"}`}>
-                <Grouped items={items} render={(item) => <NavLink item={item} active={isActive(item)} mini={menuStyle === "compact" || menuStyle === "icons"} />} />
+              <nav
+                className={`panel-scroll-area -mx-2 flex flex-col overflow-y-auto px-2 ${menuStyle === "compact" || menuStyle === "icons" ? "gap-0.5" : "gap-1"}`}
+              >
+                <Grouped
+                  items={items}
+                  render={(item) => (
+                    <NavLink
+                      item={item}
+                      active={isActive(item)}
+                      mini={menuStyle === "compact" || menuStyle === "icons"}
+                    />
+                  )}
+                />
               </nav>
             )}
             <div className="mt-auto flex flex-col gap-3 border-t border-brand-hairline px-3 pt-4">
               {sideFooter}
               <div className="flex items-center gap-1">
-                <PositionSwitch position={position} onChange={choose} labels={switchLabels} />
+                <PositionSwitch
+                  position={position}
+                  onChange={choose}
+                  labels={switchLabels}
+                />
                 {widthSwitch}
               </div>
             </div>
           </aside>
         )}
-        <main className={`min-w-0 flex-1 px-4 py-8 lg:px-8 ${side || full ? "" : "mx-auto max-w-7xl"}`}>
+        <main
+          className={`min-w-0 flex-1 px-4 py-8 lg:px-8 ${mobile === "bottom" ? "pb-28 lg:pb-8" : ""} ${side || full ? "" : "mx-auto max-w-7xl"}`}
+        >
           {/* Menu do lado: o seletor de conta fica numa faixa no topo, à direita (como nas corretoras). */}
-          {side && account && <div className={`mx-auto mb-6 hidden justify-end lg:flex ${full ? "" : "max-w-6xl"}`}>{account}</div>}
-          <div key={pathname} className={`panel-enter ${side && !full ? "mx-auto max-w-6xl" : ""}`}>
+          {side && account && (
+            <div
+              className={`mx-auto mb-6 hidden justify-end lg:flex ${full ? "" : "max-w-6xl"}`}
+            >
+              {account}
+            </div>
+          )}
+          <div
+            key={pathname}
+            className={`panel-enter ${side && !full ? "mx-auto max-w-6xl" : ""}`}
+          >
             {children}
           </div>
           {/* 2026-12-05: toda tabela do painel ordena clicando no título da coluna */}

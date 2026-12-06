@@ -2546,12 +2546,14 @@
       "exitFull": "Salir de pantalla completa"
     },
     "mmenu": {
-      "title": "Menú:",
-      "drawer": "Cajón",
-      "compact": "Compacto",
-      "grid": "Cuadrícula",
+      "title": "Menú en el móvil",
+      "drawer": "☰ Lista",
+      "grid": "Cuadrícula abierta",
       "open": "Abrir el menú",
-      "close": "Cerrar el menú"
+      "close": "Cerrar el menú",
+      "drawerGrid": "☰ Cuadrícula",
+      "bottom": "Barra abajo",
+      "more": "Menú"
     },
     "reload": "Recargar la página",
     "slots": {

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { parseMenuStyle } from "@/lib/panel";
+import { parseMenuStyle, parseMobileDefault } from "@/lib/panel";
 import { redirect } from "next/navigation";
 import { EMAIL_RE, normalizeEmail, requireAdmin } from "@/lib/auth";
 import { fetchDepositAddress, fetchKeyPermissions } from "@/lib/binance";
@@ -350,10 +350,20 @@ export async function saveUiAction(form: FormData) {
   const admin = await requireAdmin();
   const adminMenu = parseMenuStyle(field(form, "adminMenu"));
   const clientMenu = parseMenuStyle(field(form, "clientMenu"));
-  await setSetting("ui", { adminMenu, clientMenu });
-  await logEvent(admin.email, "ui.menu", `Menu no computador: admin ${adminMenu}, clientes ${clientMenu}`);
+  // 2026-12-06: menu do celular de cada painel; "valer pra todos" troca o rev e as escolhas antigas de cada pessoa caem
+  const adminMobile = parseMobileDefault(field(form, "adminMobile"));
+  const clientMobile = parseMobileDefault(field(form, "clientMobile"));
+  const force = field(form, "forceMobile") === "on";
+  const prev = await getSetting("ui");
+  const mobileRev = force ? Math.floor(Date.now() / 1000) : (prev?.mobileRev ?? 0);
+  await setSetting("ui", { adminMenu, clientMenu, adminMobile, clientMobile, mobileRev });
+  await logEvent(
+    admin.email,
+    "ui.menu",
+    `Menu no computador: admin ${adminMenu}, clientes ${clientMenu} · celular: admin ${adminMobile}, clientes ${clientMobile}${force ? " (valendo pra todos)" : ""}`
+  );
   revalidatePath("/", "layout");
-  back("appearance", "Aparência salva. Já vale no seu painel e no dos clientes.");
+  back("appearance", force ? "Aparência salva e o menu do celular já vale pra todo mundo, inclusive quem tinha trocado." : "Aparência salva. Já vale no seu painel e no dos clientes.");
 }
 
 export async function saveBiasNewsAction(form: FormData) {

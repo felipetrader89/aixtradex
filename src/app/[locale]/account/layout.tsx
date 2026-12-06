@@ -3,21 +3,46 @@ import { cookies, headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { and, count, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { loadAccountsWithStats, paidAccess, requireCustomer } from "@/lib/portal";
+import {
+  loadAccountsWithStats,
+  paidAccess,
+  requireCustomer,
+} from "@/lib/portal";
 import { isValidFullName } from "@/lib/names";
 import { countryOf } from "@/lib/visits";
 import { getCountries } from "@/lib/countries";
 import { ProfileGate } from "@/components/account/ProfileGate";
-import { AccountsGate, type GateLicense } from "@/components/account/AccountsGate";
+import {
+  AccountsGate,
+  type GateLicense,
+} from "@/components/account/AccountsGate";
 import { licenseState } from "@/lib/licensing";
 import { logoutAction } from "@/app/actions/auth";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
-import { PanelIconSvg, PanelShell, type PanelNavItem } from "@/components/panel/PanelShell";
-import { ACCOUNT_COOKIE, MENU_COOKIE, MOBILE_MENU_COOKIE, WIDTH_COOKIE, isDemoServer, parseMenuPosition, parseMenuStyle, parseMobileMenu, parsePanelWidth } from "@/lib/panel";
+import {
+  PanelIconSvg,
+  PanelShell,
+  type PanelNavItem,
+} from "@/components/panel/PanelShell";
+import {
+  ACCOUNT_COOKIE,
+  MENU_COOKIE,
+  MOBILE_MENU_COOKIE,
+  WIDTH_COOKIE,
+  isDemoServer,
+  parseMenuPosition,
+  parseMenuStyle,
+  parseMobileDefault,
+  parseMobileMenu,
+  parsePanelWidth,
+} from "@/lib/panel";
 import { ReloadButton } from "@/components/pwa/ReloadButton";
 import { getSetting } from "@/lib/config";
-import { AccountSwitcher, type SwitchAccount } from "@/components/panel/AccountSwitcher";
+import {
+  AccountSwitcher,
+  type SwitchAccount,
+} from "@/components/panel/AccountSwitcher";
 import { hasLogo } from "@/lib/logo";
 import { siteConfig } from "@/lib/site-config";
 import { ClientBell } from "@/components/account/ClientBell";
@@ -31,7 +56,13 @@ import { WeekendBanner } from "@/components/account/WeekendBanner";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 
 // Área do cliente: painel com menu (esquerda, direita ou topo - o cliente escolhe).
-export default async function AccountLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+export default async function AccountLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
@@ -41,9 +72,14 @@ export default async function AccountLayout({ children, params }: { children: Re
   // 2026-12-01: telefone também (clientes que entraram antes respondem uma vez só)
   if (!isValidFullName(user.name) || !user.country || !user.phone) {
     let country = user.country ?? "";
-    const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+    const ip =
+      (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
     const ipCountry = countryOf(ip);
-    if (!country) country = (ipCountry && getCountries(locale).find((c) => c.code === ipCountry)?.name) || "";
+    if (!country)
+      country =
+        (ipCountry &&
+          getCountries(locale).find((c) => c.code === ipCountry)?.name) ||
+        "";
     return (
       <ProfileGate
         locale={locale}
@@ -60,15 +96,29 @@ export default async function AccountLayout({ children, params }: { children: Re
   // 2026-12-05 (Alesson): depois do nome, cada licença ativa precisa do mínimo de contas MT4 (Mensal/Passe 1, Vitalícia 2)
   if (!user.isAdmin) {
     const lics = await db()
-      .select({ id: schema.licenses.id, plan: schema.licenses.plan, max: schema.licenses.maxAccounts, status: schema.licenses.status, expiresAt: schema.licenses.expiresAt })
+      .select({
+        id: schema.licenses.id,
+        plan: schema.licenses.plan,
+        max: schema.licenses.maxAccounts,
+        status: schema.licenses.status,
+        expiresAt: schema.licenses.expiresAt,
+      })
       .from(schema.licenses)
       .where(eq(schema.licenses.userId, user.id));
     const active = lics.filter((l) => licenseState(l) === "active");
     if (active.length) {
       const accs = await db()
-        .select({ licenseId: schema.licenseAccounts.licenseId, login: schema.licenseAccounts.login })
+        .select({
+          licenseId: schema.licenseAccounts.licenseId,
+          login: schema.licenseAccounts.login,
+        })
         .from(schema.licenseAccounts)
-        .where(inArray(schema.licenseAccounts.licenseId, active.map((l) => l.id)))
+        .where(
+          inArray(
+            schema.licenseAccounts.licenseId,
+            active.map((l) => l.id),
+          ),
+        )
         .orderBy(schema.licenseAccounts.id);
       const missing: GateLicense[] = active
         .map((l) => ({
@@ -79,7 +129,15 @@ export default async function AccountLayout({ children, params }: { children: Re
           logins: accs.filter((a) => a.licenseId === l.id).map((a) => a.login),
         }))
         .filter((l) => l.logins.length < l.need);
-      if (missing.length) return <AccountsGate locale={locale} email={user.email} licenses={missing} brand={<LogoMark variant="header" hasLogo={hasLogo()} />} />;
+      if (missing.length)
+        return (
+          <AccountsGate
+            locale={locale}
+            email={user.email}
+            licenses={missing}
+            brand={<LogoMark variant="header" hasLogo={hasLogo()} />}
+          />
+        );
     }
   }
 
@@ -87,7 +145,12 @@ export default async function AccountLayout({ children, params }: { children: Re
     db()
       .select({ n: count() })
       .from(schema.orders)
-      .where(and(eq(schema.orders.userId, user.id), eq(schema.orders.status, "pending"))),
+      .where(
+        and(
+          eq(schema.orders.userId, user.id),
+          eq(schema.orders.status, "pending"),
+        ),
+      ),
     cookies(),
     loadAccountsWithStats(user.id),
     getSetting("ui"),
@@ -96,9 +159,17 @@ export default async function AccountLayout({ children, params }: { children: Re
   // Sem licença ativa: o menu mostra só o caminho da compra (Visão geral, Licenças, Pedidos, Suporte). Ver (paid)/layout.tsx.
   const paid = access.paid;
   // 2026-12-01: versão nova do robô → aviso no topo até o cliente baixar e a conta rodar a versão nova
-  const update = paid ? await robotUpdateFor(user.id, locale, rows).catch(() => null) : null;
+  const update = paid
+    ? await robotUpdateFor(user.id, locale, rows).catch(() => null)
+    : null;
   // 2026-12-03: aviso de versão nova do Ai X Signals (Connector) pra quem tem a sala ligada em alguma conta
-  const sigUpdate = paid ? await connectorUpdateFor(user.id, locale, rows.map((r) => r.account.login)).catch(() => null) : null;
+  const sigUpdate = paid
+    ? await connectorUpdateFor(
+        user.id,
+        locale,
+        rows.map((r) => r.account.login),
+      ).catch(() => null)
+    : null;
 
   // Contas MT4 do cliente pro seletor do topo (a escolhida fica num cookie; sem cookie = a primeira da lista).
   const switchAccounts: SwitchAccount[] = rows.map((r) => ({
@@ -112,43 +183,144 @@ export default async function AccountLayout({ children, params }: { children: Re
     online: r.state === "running",
   }));
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
-  const selected = switchAccounts.find((a) => a.login === chosen)?.login ?? switchAccounts[0]?.login;
+  const selected =
+    switchAccounts.find((a) => a.login === chosen)?.login ??
+    switchAccounts[0]?.login;
 
   const base = `/${locale}/account`;
   // 2026-12-03 (Alesson): menu em 4 blocos - Operar, Estratégias, Ferramentas, Conta
-  const gOp = t("navGroup.trade"), gSt = t("navGroup.strategies"), gTo = t("navGroup.tools"), gAc = t("navGroup.account");
+  const gOp = t("navGroup.trade"),
+    gSt = t("navGroup.strategies"),
+    gTo = t("navGroup.tools"),
+    gAc = t("navGroup.account");
   const nav: PanelNavItem[] = [
-    { href: base, label: t("nav.overview"), icon: "dashboard", exact: true, group: gOp },
+    {
+      href: base,
+      label: t("nav.overview"),
+      icon: "dashboard",
+      exact: true,
+      group: gOp,
+    },
     ...(paid
       ? ([
-          { href: `${base}/room`, label: t("nav.room"), icon: "room", group: gOp },
-          { href: `${base}/signals`, label: t("nav.signals"), icon: "room", exact: true, group: gOp },
+          {
+            href: `${base}/room`,
+            label: t("nav.room"),
+            icon: "room",
+            group: gOp,
+          },
+          {
+            href: `${base}/signals`,
+            label: t("nav.signals"),
+            icon: "room",
+            exact: true,
+            group: gOp,
+          },
           // 2026-12-05: conta virtual do Ai X Signals (roda no servidor, sem MT4)
-          { href: `${base}/signals/virtual`, label: t("nav.virtual"), icon: "room", group: gOp },
-          { href: `${base}/accounts`, label: t("nav.accounts"), icon: "accounts", group: gOp },
-          { href: `${base}/strategies`, label: t("nav.bank"), icon: "intel", group: gSt },
-          { href: `${base}/start`, label: t("nav.start"), icon: "intel", group: gSt },
-          { href: `${base}/ranking`, label: t("nav.ranking"), icon: "ranking", group: gSt },
+          {
+            href: `${base}/signals/virtual`,
+            label: t("nav.virtual"),
+            icon: "room",
+            group: gOp,
+          },
+          {
+            href: `${base}/accounts`,
+            label: t("nav.accounts"),
+            icon: "accounts",
+            group: gOp,
+          },
+          {
+            href: `${base}/strategies`,
+            label: t("nav.bank"),
+            icon: "intel",
+            group: gSt,
+          },
+          {
+            href: `${base}/start`,
+            label: t("nav.start"),
+            icon: "intel",
+            group: gSt,
+          },
+          {
+            href: `${base}/ranking`,
+            label: t("nav.ranking"),
+            icon: "ranking",
+            group: gSt,
+          },
           // 2026-12-05: loja dos adicionais (estratégias e contas extras)
-          { href: `${base}/addons`, label: t("nav.addons"), icon: "gift", group: gSt },
-          { href: `${base}/tools`, label: t("nav.tools"), icon: "tools", group: gTo },
-          { href: `${base}/downloads`, label: t("nav.downloads"), icon: "downloads", group: gTo },
-          { href: `${base}/guide`, label: t("nav.guide"), icon: "guide", group: gTo },
+          {
+            href: `${base}/addons`,
+            label: t("nav.addons"),
+            icon: "gift",
+            group: gSt,
+          },
+          {
+            href: `${base}/tools`,
+            label: t("nav.tools"),
+            icon: "tools",
+            group: gTo,
+          },
+          {
+            href: `${base}/downloads`,
+            label: t("nav.downloads"),
+            icon: "downloads",
+            group: gTo,
+          },
+          {
+            href: `${base}/guide`,
+            label: t("nav.guide"),
+            icon: "guide",
+            group: gTo,
+          },
         ] as PanelNavItem[])
       : []),
-    { href: `${base}/profile`, label: t("nav.profile"), icon: "profile", group: gAc },
-    { href: `${base}/affiliate`, label: t("nav.affiliate"), icon: "gift", group: gAc },
-    { href: `${base}/licenses`, label: t("nav.licenses"), icon: "licenses", group: gAc },
-    { href: `${base}/orders`, label: t("nav.orders"), icon: "orders", count: pending.n, group: gAc },
-    { href: siteConfig.telegramDmUrl, label: t("nav.support"), icon: "support", external: true, group: gAc },
+    {
+      href: `${base}/profile`,
+      label: t("nav.profile"),
+      icon: "profile",
+      group: gAc,
+    },
+    {
+      href: `${base}/affiliate`,
+      label: t("nav.affiliate"),
+      icon: "gift",
+      group: gAc,
+    },
+    {
+      href: `${base}/licenses`,
+      label: t("nav.licenses"),
+      icon: "licenses",
+      group: gAc,
+    },
+    {
+      href: `${base}/orders`,
+      label: t("nav.orders"),
+      icon: "orders",
+      count: pending.n,
+      group: gAc,
+    },
+    {
+      href: siteConfig.telegramDmUrl,
+      label: t("nav.support"),
+      icon: "support",
+      external: true,
+      group: gAc,
+    },
     // admin: atalho pro painel admin em todo menu (inclusive na grade do celular)
-    ...(user.isAdmin ? ([{ href: "/admin", label: t("admin"), icon: "swap", group: gAc }] as PanelNavItem[]) : []),
+    ...(user.isAdmin
+      ? ([
+          { href: "/admin", label: t("admin"), icon: "swap", group: gAc },
+        ] as PanelNavItem[])
+      : []),
   ];
 
   const logout = (
     <form action={logoutAction}>
       <input type="hidden" name="locale" value={locale} />
-      <button type="submit" className="text-xs text-brand-ink-dim hover:text-red-300">
+      <button
+        type="submit"
+        className="text-xs text-brand-ink-dim hover:text-red-300"
+      >
         {t("logout")}
       </button>
     </form>
@@ -156,93 +328,157 @@ export default async function AccountLayout({ children, params }: { children: Re
 
   return (
     <>
-    {/* oferta de lançamento: só pra quem ainda está no caminho da compra; quem já pagou não precisa dela aqui dentro */}
-    {!paid && <FounderBanner />}
-    <PanelShell
-      actions={selected && paid ? <ClientBell login={selected} homeHref={base} roomHref={`${base}/room`} toolsHref={`${base}/tools`} /> : undefined}
-      brand={
-        <NextLink href={`/${locale}`} aria-label={siteConfig.name} className="block">
-          <LogoMark variant="header" hasLogo={hasLogo()} />
-        </NextLink>
-      }
-      items={nav}
-      account={
-        selected && paid ? (
-          <AccountSwitcher
-            accounts={switchAccounts}
-            selected={selected}
-            labels={{
-              demo: t("switcher.demo"),
-              real: t("switcher.real"),
-              choose: t("switcher.choose"),
-              balance: t("switcher.balance"),
-              equity: t("switcher.equity"),
-              noData: t("switcher.noData"),
-              online: t("switcher.online"),
-              offline: t("switcher.offline"),
-            }}
-          />
-        ) : undefined
-      }
-      initialPosition={parseMenuPosition(jar.get(MENU_COOKIE)?.value)}
-      menuStyle={parseMenuStyle(ui?.clientMenu)}
-      initialMobileMenu={parseMobileMenu(jar.get(MOBILE_MENU_COOKIE)?.value)}
-      mobileLabels={{ title: t("mmenu.title"), drawer: t("mmenu.drawer"), compact: t("mmenu.compact"), grid: t("mmenu.grid"), open: t("mmenu.open"), close: t("mmenu.close") }}
-      switchLabels={{ title: t("menu.title"), left: t("menu.left"), top: t("menu.top"), right: t("menu.right") }}
-      // 2026-12-05 (Alesson): largura da área de trabalho também pro cliente (centralizada ou tela toda), igual ao admin
-      initialWidth={parsePanelWidth(jar.get(WIDTH_COOKIE)?.value)}
-      widthLabels={{ center: t("menu.widthCenter"), full: t("menu.widthFull") }}
-      mobileExtra={logout}
-      sideFooter={
-        <>
-          <div className="flex items-center justify-between gap-2">
-            <NextLink href={`/${locale}`} className="text-xs text-brand-ink-dim hover:text-brand-accent">
-              {t("viewSite")} ↗
-            </NextLink>
-            <LanguageSwitcher up />
-          </div>
-          <NextLink href={`${base}/profile`} className="flex min-w-0 items-center gap-2.5 rounded-xl p-1 hover:bg-brand-surface-2">
-            <RobotAvatar id={user.avatar} size={36} />
-            <span className="min-w-0">
-              <span className="block text-[10px] uppercase tracking-wide text-brand-ink-dim">{t("signedInAs")}</span>
-              <span className="block truncate text-xs text-brand-ink" title={user.email}>
-                {user.name?.split(" ")[0] ?? user.email}
+      {/* oferta de lançamento: só pra quem ainda está no caminho da compra; quem já pagou não precisa dela aqui dentro */}
+      {!paid && <FounderBanner />}
+      <PanelShell
+        actions={
+          selected && paid ? (
+            <ClientBell
+              login={selected}
+              homeHref={base}
+              roomHref={`${base}/room`}
+              toolsHref={`${base}/tools`}
+            />
+          ) : undefined
+        }
+        brand={
+          <NextLink
+            href={`/${locale}`}
+            aria-label={siteConfig.name}
+            className="block"
+          >
+            <LogoMark variant="header" hasLogo={hasLogo()} />
+          </NextLink>
+        }
+        items={nav}
+        account={
+          selected && paid ? (
+            <AccountSwitcher
+              accounts={switchAccounts}
+              selected={selected}
+              labels={{
+                demo: t("switcher.demo"),
+                real: t("switcher.real"),
+                choose: t("switcher.choose"),
+                balance: t("switcher.balance"),
+                equity: t("switcher.equity"),
+                noData: t("switcher.noData"),
+                online: t("switcher.online"),
+                offline: t("switcher.offline"),
+              }}
+            />
+          ) : undefined
+        }
+        initialPosition={parseMenuPosition(jar.get(MENU_COOKIE)?.value)}
+        menuStyle={parseMenuStyle(ui?.clientMenu)}
+        initialMobileMenu={parseMobileMenu(
+          jar.get(MOBILE_MENU_COOKIE)?.value,
+          parseMobileDefault(ui?.clientMobile),
+          ui?.mobileRev ?? 0,
+        )}
+        mobileRev={ui?.mobileRev ?? 0}
+        mobileLabels={{
+          title: t("mmenu.title"),
+          drawerGrid: t("mmenu.drawerGrid"),
+          drawer: t("mmenu.drawer"),
+          grid: t("mmenu.grid"),
+          bottom: t("mmenu.bottom"),
+          open: t("mmenu.open"),
+          close: t("mmenu.close"),
+          more: t("mmenu.more"),
+        }}
+        switchLabels={{
+          title: t("menu.title"),
+          left: t("menu.left"),
+          top: t("menu.top"),
+          right: t("menu.right"),
+        }}
+        // 2026-12-05 (Alesson): largura da área de trabalho também pro cliente (centralizada ou tela toda), igual ao admin
+        initialWidth={parsePanelWidth(jar.get(WIDTH_COOKIE)?.value)}
+        widthLabels={{
+          center: t("menu.widthCenter"),
+          full: t("menu.widthFull"),
+        }}
+        mobileExtra={logout}
+        sideFooter={
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <NextLink
+                href={`/${locale}`}
+                className="text-xs text-brand-ink-dim hover:text-brand-accent"
+              >
+                {t("viewSite")} ↗
+              </NextLink>
+              <LanguageSwitcher up />
+            </div>
+            <NextLink
+              href={`${base}/profile`}
+              className="flex min-w-0 items-center gap-2.5 rounded-xl p-1 hover:bg-brand-surface-2"
+            >
+              <RobotAvatar id={user.avatar} size={36} />
+              <span className="min-w-0">
+                <span className="block text-[10px] uppercase tracking-wide text-brand-ink-dim">
+                  {t("signedInAs")}
+                </span>
+                <span
+                  className="block truncate text-xs text-brand-ink"
+                  title={user.email}
+                >
+                  {user.name?.split(" ")[0] ?? user.email}
+                </span>
               </span>
+            </NextLink>
+            {logout}
+          </>
+        }
+        topRight={
+          <>
+            <ReloadButton label={t("reload")} />
+            <InstallButton />
+            <NextLink
+              href={`/${locale}`}
+              className="flex items-center gap-1 text-xs text-brand-ink-dim hover:text-brand-accent"
+              title={t("viewSite")}
+            >
+              <PanelIconSvg name="site" className="h-4 w-4" />
+              <span className="hidden sm:inline">{t("viewSite")}</span>
+            </NextLink>
+            <span
+              className="hidden max-w-48 truncate text-xs text-brand-ink-dim xl:inline"
+              title={user.email}
+            >
+              {user.email}
             </span>
-          </NextLink>
-          {logout}
-        </>
-      }
-      topRight={
-        <>
-          <ReloadButton label={t("reload")} />
-          <InstallButton />
-          <NextLink href={`/${locale}`} className="flex items-center gap-1 text-xs text-brand-ink-dim hover:text-brand-accent" title={t("viewSite")}>
-            <PanelIconSvg name="site" className="h-4 w-4" />
-            <span className="hidden sm:inline">{t("viewSite")}</span>
-          </NextLink>
-          <span className="hidden max-w-48 truncate text-xs text-brand-ink-dim xl:inline" title={user.email}>
-            {user.email}
-          </span>
-          <LanguageSwitcher />
-          <NextLink href={`${base}/profile`} title={t("nav.profile")} className="rounded-full ring-1 ring-brand-accent/40 transition hover:ring-brand-accent">
-            <RobotAvatar id={user.avatar} size={30} />
-          </NextLink>
-          <span className="hidden lg:inline-flex">{logout}</span>
-        </>
-      }
-    >
-      {/* faixa de notícias de impacto e análises por par (2026-12-02) - só pra cliente pagante */}
-      {paid && <PanelFeed newsHref={`${base}/tools/news`} marketHref={`${base}/tools`} />}
-      {update && <RobotUpdateBanner update={update} locale={locale} />}
-      {sigUpdate && <RobotUpdateBanner update={sigUpdate} locale={locale} signals />}
-      {/* 2026-12-05: fim de semana = lembrete de cripto (só cliente pagante) */}
-      {paid && <WeekendBanner wizardHref={`${base}/weekend`} />}
-      {children}
-    </PanelShell>
-    <InstallApp />
-    {/* 2026-12-05 (Alesson): foguetinho de voltar ao topo também no painel */}
-    <ScrollToTopButton />
+            <LanguageSwitcher />
+            <NextLink
+              href={`${base}/profile`}
+              title={t("nav.profile")}
+              className="rounded-full ring-1 ring-brand-accent/40 transition hover:ring-brand-accent"
+            >
+              <RobotAvatar id={user.avatar} size={30} />
+            </NextLink>
+            <span className="hidden lg:inline-flex">{logout}</span>
+          </>
+        }
+      >
+        {/* faixa de notícias de impacto e análises por par (2026-12-02) - só pra cliente pagante */}
+        {paid && (
+          <PanelFeed
+            newsHref={`${base}/tools/news`}
+            marketHref={`${base}/tools`}
+          />
+        )}
+        {update && <RobotUpdateBanner update={update} locale={locale} />}
+        {sigUpdate && (
+          <RobotUpdateBanner update={sigUpdate} locale={locale} signals />
+        )}
+        {/* 2026-12-05: fim de semana = lembrete de cripto (só cliente pagante) */}
+        {paid && <WeekendBanner wizardHref={`${base}/weekend`} />}
+        {children}
+      </PanelShell>
+      <InstallApp />
+      {/* 2026-12-05 (Alesson): foguetinho de voltar ao topo também no painel */}
+      <ScrollToTopButton />
     </>
   );
 }
