@@ -43,6 +43,7 @@ import { SignalsLive, type SignalsLiveLabels } from "@/components/home/SignalsLi
 import { AiTerminal, type AiTerminalLabels } from "@/components/home/AiTerminal";
 import { WorldMap } from "@/components/home/WorldMap";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
+import { StackDeck } from "@/components/home/StackDeck";
 import { HomeToasts, type ToastLabels } from "@/components/home/HomeToasts";
 import type { CSSProperties } from "react";
 
@@ -175,7 +176,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Tudo o que você recebe: cada produto e o que é do Ai X Pro (2026-12-01) */}
-      <section className="band mt-10 px-4 py-10 sm:mt-16 sm:px-6 sm:py-20">
+      <section data-stack className="band mt-10 px-4 py-10 sm:mt-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
           <SectionHeading
             eyebrow={t("ecosystem.eyebrow")}
@@ -223,7 +224,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Ai X Signals ao vivo: placar dos últimos 30 dias e últimos sinais encerrados (2026-12-02) */}
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
+      <section data-stack className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
         <SectionHeading eyebrow={sl.eyebrow} title={sl.title} intro={sl.intro} />
         <div data-reveal>
           <SignalsLive locale={locale} labels={sl} />
@@ -236,7 +237,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Por que usar: vantagens - só no computador (2026-12-05: no celular o mesmo conteúdo está no Como funciona) */}
-      <section className="band hidden px-4 py-10 sm:block sm:px-6 sm:py-20">
+      <section data-stack className="band hidden px-4 py-10 sm:block sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow={t("benefits.eyebrow")}
@@ -272,7 +273,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Como funciona em 4 passos */}
-      <section className="px-4 py-10 sm:px-6 sm:py-20" data-reveal>
+      <section data-stack className="px-4 py-10 sm:px-6 sm:py-20" data-reveal>
         <div className="mx-auto max-w-6xl">
           <SectionHeading eyebrow={t("how.eyebrow")} title={t("how.title")} />
           <StepList steps={steps} columns={4} />
@@ -285,7 +286,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Onde está a IA */}
-      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+      <section data-stack className="band px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
         <SectionHeading eyebrow={t("ai.eyebrow")} title={t("ai.title")} />
         {/* celular (2026-12-05): só o terminal com a análise real - os cartões ficam no computador */}
@@ -323,7 +324,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Proteção da conta (2026-12-01): tudo que o robô faz pra proteger o saldo, sem parâmetro escondido */}
-      <section className="px-4 py-10 sm:px-6 sm:py-20">
+      <section data-stack className="px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-5xl">
           <SectionHeading
             eyebrow={t("safety.eyebrow")}
@@ -342,7 +343,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Perfis de risco */}
-      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+      <section data-stack className="band px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto hidden max-w-5xl sm:block">
           <ProfilesSection />
         </div>
@@ -357,7 +358,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Área do cliente - só no computador (2026-12-05: no celular repete o "Muito mais que um robô") */}
-      <section className="mx-auto hidden max-w-5xl px-4 py-10 sm:block sm:px-6 sm:py-20">
+      <section data-stack className="mx-auto hidden max-w-5xl px-4 py-10 sm:block sm:px-6 sm:py-20">
         <GlowCard className="spot grid grid-cols-1 gap-6 sm:!p-8 md:grid-cols-[1fr_1.3fr] md:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">
@@ -372,7 +373,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Resultados */}
-      <section className="pb-10 sm:pb-20">
+      <section data-stack className="pb-10 sm:pb-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <SectionHeading
             eyebrow={t("results.eyebrow")}
@@ -396,7 +397,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Licenças (resumo) */}
-      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+      <section data-stack className="band px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-5xl">
           <SectionHeading
             eyebrow={t("plans.eyebrow")}
@@ -480,7 +481,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Quem está por trás */}
-      <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-20">
+      <section data-stack className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-20">
         <GlowCard className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8 sm:!p-8">
           <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-accent/10">
             <IconUser className="h-9 w-9 text-brand-accent" />
@@ -510,7 +511,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Comunidade global: países com clientes e com visitas (2026-12-02) */}
-      <section className="band px-4 py-10 sm:px-6 sm:py-20">
+      <section data-stack className="band px-4 py-10 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-5xl">
           <SectionHeading eyebrow={t("world.eyebrow")} title={t("world.title")} intro={t("world.intro")} />
           <div data-reveal>
@@ -520,7 +521,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Corretoras parceiras */}
-      <section className="mx-auto max-w-5xl px-4 py-10 text-center sm:px-6 sm:py-16">
+      <section data-stack className="mx-auto max-w-5xl px-4 py-10 text-center sm:px-6 sm:py-16">
         <h2 className="font-display text-xl font-bold uppercase text-chrome sm:text-2xl">
           {t("partners.title")}
         </h2>
@@ -556,7 +557,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Chamada final */}
-      <section className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
+      <section data-stack className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
         <div className="hero-glow relative overflow-hidden rounded-3xl border border-brand-accent/30 bg-gradient-to-br from-brand-surface-2 to-brand-surface px-6 py-12 text-center sm:px-12">
           <h2 className="text-balance font-display text-2xl font-extrabold uppercase text-chrome sm:text-3xl">
             {t("finalCta.title")}
@@ -578,6 +579,8 @@ export default async function HomePage({ params }: Props) {
         <RiskNotice title={tRisk("noticeTitle")} body={tRisk("noticeBody")} />
       </section>
       <RevealOnScroll />
+      {/* 2026-12-06: seções em cartões que empilham ao rolar */}
+      <StackDeck />
       {/* avisos de lucro de clientes reais (2026-12-05) */}
       <HomeToasts locale={locale} labels={t.raw("toasts") as ToastLabels} />
     </>

@@ -105,39 +105,37 @@ export function HomeToasts({ locale, labels }: { locale: string; labels: ToastLa
   const mins = Math.max(0, Math.round((Date.now() - Date.parse(cur.at)) / 60000));
   const ago = mins < 2 ? labels.now : mins < 60 ? labels.ago.replace("{t}", `${mins} min`) : labels.ago.replace("{t}", `${Math.round(mins / 60)} h`);
 
+  // 2026-12-06 (Alesson): faixa FINA de ponta a ponta no rodapé da tela (antes um cartão alto no canto)
   return (
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-5 left-4 z-40 w-[min(330px,calc(100vw-96px))] transition-all duration-500 sm:left-6 ${
-        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
-      }`}
+      className={`fixed inset-x-0 bottom-0 z-40 transition-all duration-500 ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"}`}
     >
-      <div className="flex items-start gap-3 rounded-2xl border border-brand-accent/40 bg-brand-surface/95 p-3 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.8)] backdrop-blur">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-accent/15 text-xl" aria-hidden="true">
+      <div className="relative flex h-9 items-center gap-2 border-t border-brand-accent/40 bg-brand-bg/95 pl-3 pr-16 backdrop-blur sm:h-10 sm:gap-3 sm:pl-6 sm:pr-24">
+        <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-accent to-transparent" aria-hidden="true" />
+        <span className="live-dot shrink-0" aria-hidden="true" />
+        <span className="shrink-0 text-base leading-none" aria-hidden="true">
           {cur.country ? flag(cur.country) : "🌍"}
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] leading-snug text-brand-ink">{text}</p>
-          <p className="mt-0.5 flex items-center gap-2 text-[11px] text-brand-ink-dim">
-            <span className="live-dot" aria-hidden="true" /> {ago}
-            <button
-              type="button"
-              onClick={() => {
-                const v = !sound;
-                setSound(v);
-                try {
-                  localStorage.setItem("aix_toast_sound", v ? "1" : "0");
-                } catch {}
-              }}
-              className="ml-auto text-xs hover:text-brand-accent"
-              aria-label={sound ? labels.mute : labels.unmute}
-              title={sound ? labels.mute : labels.unmute}
-            >
-              {sound ? "🔊" : "🔇"}
-            </button>
-          </p>
-        </div>
+        <p className="min-w-0 flex-1 truncate text-[12px] text-brand-ink sm:text-[13px]">
+          {text} <span className="text-brand-ink-dim">· {ago}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            const v = !sound;
+            setSound(v);
+            try {
+              localStorage.setItem("aix_toast_sound", v ? "1" : "0");
+            } catch {}
+          }}
+          className="shrink-0 text-xs text-brand-ink-dim hover:text-brand-accent"
+          aria-label={sound ? labels.mute : labels.unmute}
+          title={sound ? labels.mute : labels.unmute}
+        >
+          {sound ? "🔊" : "🔇"}
+        </button>
         <button
           type="button"
           onClick={() => {
@@ -147,7 +145,7 @@ export function HomeToasts({ locale, labels }: { locale: string; labels: ToastLa
               sessionStorage.setItem("aix_toast_off", "1");
             } catch {}
           }}
-          className="-mr-1 -mt-1 h-6 w-6 shrink-0 rounded-full text-brand-ink-dim hover:text-brand-ink"
+          className="h-6 w-6 shrink-0 rounded-full text-base leading-none text-brand-ink-dim hover:text-brand-ink"
           aria-label={labels.close}
         >
           ×

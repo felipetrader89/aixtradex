@@ -1086,3 +1086,52 @@ html.panel-scroll.near-bar {
 @media (prefers-reduced-motion: reduce) {
   .wiz-check circle, .wiz-check path { animation: none; stroke-dashoffset: 0; }
 }
+
+/* ---------- Home em cartões empilhados (2026-12-06, ideia do Alesson) - components/home/StackDeck.tsx ---------- */
+[data-stack] {
+  position: sticky;
+  top: var(--stack-top, 84px);
+  z-index: 1;
+  width: calc(100% - 16px);
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 16px;
+  border-radius: 26px;
+  border: 1px solid rgba(51, 214, 160, 0.16);
+  background-color: var(--color-brand-bg);
+  box-shadow: 0 -26px 60px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  overflow: clip;
+  margin-top: 0;
+  padding: 2.5rem 1rem;
+  scale: var(--stack-s, 1);
+  transform-origin: 50% 0;
+}
+[data-stack]::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(51, 214, 160, 0.75), transparent);
+  pointer-events: none;
+}
+[data-stack]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #03080f;
+  opacity: var(--stack-d, 0);
+  pointer-events: none;
+  z-index: 5;
+}
+@media (min-width: 640px) {
+  [data-stack] {
+    width: calc(100% - 48px);
+    margin-bottom: 26px;
+    border-radius: 34px;
+    padding: 3.5rem 1.5rem;
+  }
+}
