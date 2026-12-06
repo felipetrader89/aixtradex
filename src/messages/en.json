@@ -4517,7 +4517,11 @@
       "d": "Trading involves risk - read first"
     },
     "promoProduct": "Free 3-day trial on a demo account",
-    "promoTools": "See all tools"
+    "promoTools": "See all tools",
+    "book": {
+      "t": "Ai X Book",
+      "d": "Verified results straight from the robot"
+    }
   },
   "PageFacts": {
     "products": [
@@ -4646,5 +4650,50 @@
     "proofEyebrow": "Live, unfiltered",
     "proofTitle": "The signals room you'll test, trading right now",
     "proofIntro": "The house virtual account executing every signal from the room on the server - wins and losses, with date and time."
+  },
+  "Book": {
+    "metaTitle": "Ai X Book - verified results",
+    "metaDescription": "Ai X TradeX account results sent by the robot itself, straight from the broker: balance curve, gain, drawdown, win rate and every trade.",
+    "eyebrow": "Ai X Book",
+    "title": "Verified results, straight from the robot",
+    "intro": "The numbers below aren't typed in: the robot sends the balance and every closed trade straight from the broker, every few minutes. Wins and losses, with date and time.",
+    "h1": {
+      "t": "Sent by the robot",
+      "b": "Ai X PULSE RS sends balance, equity and trades straight from MT4 to the portal. Nobody edits them."
+    },
+    "h2": {
+      "t": "Wins and losses",
+      "b": "Every closed trade counts - losing ones too. The maximum drawdown is in plain sight."
+    },
+    "h3": {
+      "t": "Updated live",
+      "b": "Each account shows its last update time. A stopped account shows as stopped."
+    },
+    "robotTitle": "House accounts with the robot",
+    "soonTitle": "House accounts are coming here soon",
+    "soonBody": "We're setting up the house accounts (FP Markets, Exness, Tickmill and Vantage) on a 24/7 server. Meanwhile, follow the signals room trading live below.",
+    "signalsTitle": "Signals room (virtual account)",
+    "signalsIntro": "Every signal from the room executed automatically on the server, on a virtual account - no cherry-picking.",
+    "demo": "Demo",
+    "real": "Live",
+    "balance": "Balance",
+    "updated": "updated {at}",
+    "since": "Counting since {date}",
+    "gain": "Gain",
+    "net": "Result",
+    "maxDd": "Max drawdown",
+    "trades": "Trades",
+    "winRate": "Win rate",
+    "pf": "Profit factor",
+    "recent": "Latest trades",
+    "closed": "Closed",
+    "asset": "Asset",
+    "side": "Side",
+    "lots": "Lots",
+    "result": "Result",
+    "buy": "Buy",
+    "sell": "Sell",
+    "cta": "Try 3 days free",
+    "risk": "Past results don't guarantee future results. Trading forex and gold involves risk of loss, including all of your capital. The curve is rebuilt from closed trades (deposits and withdrawals are not included)."
   }
 }

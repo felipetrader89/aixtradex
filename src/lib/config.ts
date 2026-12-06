@@ -60,6 +60,8 @@ type SettingsMap = {
   aiBudgetState: { day?: string; level?: number };
   newsBriefing: { at: number; groups: Record<string, { pt: string; en: string | null; es: string | null }> }; // resumo único de notícias (2026-11-30)
   // 2026-11-29: aparência dos painéis no computador (Configurações → Aparência)
+  // 2026-12-06: Ai X Book - contas do admin publicadas na página pública /book (lib/book.ts)
+  book: { accounts: { login: string; label: string; since?: string }[] };
   ui: { adminMenu?: string; clientMenu?: string; adminMobile?: string; clientMobile?: string; mobileRev?: number; feedDesktop?: string };
   // ddCap/ddDefault = primeira versão (só rebaixamento); policy = permissões de todos os parâmetros (v6.9).
   robot: {

@@ -51,6 +51,7 @@ const GROUPS: Group[] = [
       { key: "howItWorks", href: "/how-it-works", icon: IconSliders },
       { key: "signals", href: "/signals", icon: IconTarget },
       { key: "results", href: "/results", icon: IconChartUp },
+      { key: "book", href: "/book", icon: IconVerified },
       { key: "roadmap", href: "/roadmap", icon: IconRocket },
     ],
     promo: { key: "promoProduct", href: "/trial" },

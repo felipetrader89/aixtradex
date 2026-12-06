@@ -4517,7 +4517,11 @@
       "d": "El trading tiene riesgo - léelo antes"
     },
     "promoProduct": "Prueba gratis 3 días en una cuenta demo",
-    "promoTools": "Ver todas las herramientas"
+    "promoTools": "Ver todas las herramientas",
+    "book": {
+      "t": "Ai X Book",
+      "d": "Resultados verificados directo del robot"
+    }
   },
   "PageFacts": {
     "products": [
@@ -4646,5 +4650,50 @@
     "proofEyebrow": "En vivo, sin filtro",
     "proofTitle": "La sala de señales que vas a probar, operando ahora",
     "proofIntro": "Cuenta virtual de la casa ejecutando todas las señales de la sala en el servidor - ganancias y pérdidas, con fecha y hora."
+  },
+  "Book": {
+    "metaTitle": "Ai X Book - resultados verificados",
+    "metaDescription": "Resultados de las cuentas de Ai X TradeX enviados por el propio robot, directo del bróker: curva del saldo, ganancia, drawdown, acierto y cada operación.",
+    "eyebrow": "Ai X Book",
+    "title": "Resultados verificados, directo del robot",
+    "intro": "Los números de abajo no se escriben a mano: el robot envía el saldo y cada operación cerrada directo del bróker, cada pocos minutos. Ganancias y pérdidas, con fecha y hora.",
+    "h1": {
+      "t": "Enviado por el robot",
+      "b": "El Ai X PULSE RS envía saldo, capital y operaciones directo del MT4 al portal. Nadie los edita."
+    },
+    "h2": {
+      "t": "Ganancias y pérdidas",
+      "b": "Toda operación cerrada entra - también las que dieron pérdida. El drawdown máximo queda a la vista."
+    },
+    "h3": {
+      "t": "Actualizado en vivo",
+      "b": "Cada cuenta muestra la hora de su última actualización. Una cuenta parada aparece parada."
+    },
+    "robotTitle": "Cuentas de la casa con el robot",
+    "soonTitle": "Las cuentas de la casa llegan aquí pronto",
+    "soonBody": "Estamos conectando las cuentas de la casa (FP Markets, Exness, Tickmill y Vantage) en un servidor 24 horas. Mientras tanto, sigue abajo la sala de señales operando en vivo.",
+    "signalsTitle": "Sala de señales (cuenta virtual)",
+    "signalsIntro": "Todas las señales de la sala ejecutadas automáticamente en el servidor, en una cuenta virtual - sin elegir cuáles entran.",
+    "demo": "Demo",
+    "real": "Real",
+    "balance": "Saldo",
+    "updated": "actualizado {at}",
+    "since": "Contando desde {date}",
+    "gain": "Ganancia",
+    "net": "Resultado",
+    "maxDd": "Drawdown máx.",
+    "trades": "Operaciones",
+    "winRate": "Acierto",
+    "pf": "Factor de beneficio",
+    "recent": "Últimas operaciones",
+    "closed": "Cerró",
+    "asset": "Activo",
+    "side": "Lado",
+    "lots": "Lote",
+    "result": "Resultado",
+    "buy": "Compra",
+    "sell": "Venta",
+    "cta": "Probar 3 días gratis",
+    "risk": "Los resultados pasados no garantizan resultados futuros. Operar forex y oro implica riesgo de pérdida, incluso de todo el capital. La curva se reconstruye con las operaciones cerradas (depósitos y retiros no entran)."
   }
 }

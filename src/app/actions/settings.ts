@@ -466,3 +466,20 @@ export async function saveAiBudgetAction(form: FormData) {
   await logEvent(admin.email, "ai.budget", daily ? `Limite da IA: $${daily.toFixed(2)}/dia, aviso em ${alertPct}%` : "Limite da IA desligado");
   back("ai", daily ? `Limite salvo: $${daily.toFixed(2)} por dia, aviso no sininho em ${alertPct}%.` : "Limite desligado: a IA não para por gasto.");
 }
+
+// 2026-12-06: Ai X Book - quais contas do admin aparecem na página pública /book (lib/book.ts confere de novo que são do admin)
+export async function saveBookAction(form: FormData) {
+  const admin = await requireAdmin();
+  const { bookCandidates } = await import("@/lib/book");
+  const allowed = new Set((await bookCandidates()).map((c) => c.login));
+  const chosen = form.getAll("on").map(String).filter((l) => allowed.has(l)).slice(0, 12);
+  const accounts = chosen.map((login) => {
+    const label = String(form.get(`label_${login}`) ?? "").trim().slice(0, 60);
+    const since = String(form.get(`since_${login}`) ?? "").trim();
+    return { login, label, ...(/^\d{4}-\d{2}-\d{2}$/.test(since) ? { since } : {}) };
+  });
+  await setSetting("book", { accounts });
+  await logEvent(admin.email, "book.save", accounts.length ? `Ai X Book: ${accounts.map((a) => `${a.login}${a.label ? ` (${a.label})` : ""}`).join(", ")}` : "Ai X Book sem contas publicadas");
+  revalidatePath("/", "layout");
+  back("book", accounts.length ? `Ai X Book salvo: ${accounts.length} conta(s) publicada(s).` : "Ai X Book salvo sem contas (a página mostra só a conta virtual dos sinais).");
+}
