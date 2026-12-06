@@ -1087,25 +1087,22 @@ html.panel-scroll.near-bar {
   .wiz-check circle, .wiz-check path { animation: none; stroke-dashoffset: 0; }
 }
 
-/* ---------- Home em cartões empilhados (2026-12-06, ideia do Alesson) - components/home/StackDeck.tsx ---------- */
+/* ---------- Home em cartões (2026-12-06, ideia do Alesson) - components/home/StackDeck.tsx ----------
+   Celular: cartões normais (sem grudar - a barra de endereço fazia os grudados tremerem) que ENTRAM subindo e crescendo.
+   Computador (>= 768px): baralho - grudam no topo e o próximo sobe por cima. */
 [data-stack] {
-  position: sticky;
-  top: var(--stack-top, 84px);
-  z-index: 1;
+  position: relative;
   width: calc(100% - 16px);
   max-width: 80rem;
   margin-left: auto;
   margin-right: auto;
+  margin-top: 0;
   margin-bottom: 16px;
+  padding: 2.5rem 1rem;
   border-radius: 26px;
   border: 1px solid rgba(51, 214, 160, 0.16);
   background-color: var(--color-brand-bg);
-  box-shadow: 0 -10px 24px -14px rgba(0, 0, 0, 0.8);
   overflow: clip;
-  margin-top: 0;
-  padding: 2.5rem 1rem;
-  scale: var(--stack-s, 1);
-  transform-origin: 50% 0;
 }
 [data-stack]::before {
   content: "";
@@ -1117,22 +1114,36 @@ html.panel-scroll.near-bar {
   background: linear-gradient(90deg, transparent, rgba(51, 214, 160, 0.75), transparent);
   pointer-events: none;
 }
-[data-stack]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: #03080f;
-  opacity: var(--stack-d, 0);
-  pointer-events: none;
-  z-index: 5;
+[data-stack].stack-armed { opacity: 0; transform: translateY(70px) scale(0.92); }
+[data-stack].stack-armed.stack-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   [data-stack] {
+    position: sticky;
+    top: var(--stack-top, 84px);
+    z-index: 1;
     width: calc(100% - 48px);
     margin-bottom: 26px;
     border-radius: 34px;
     padding: 3.5rem 1.5rem;
     box-shadow: 0 -26px 60px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    scale: var(--stack-s, 1);
+    transform-origin: 50% 0;
   }
+  [data-stack]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #03080f;
+    opacity: var(--stack-d, 0);
+    pointer-events: none;
+    z-index: 5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-stack].stack-armed { opacity: 1; transform: none; }
 }

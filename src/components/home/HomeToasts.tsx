@@ -112,7 +112,7 @@ export function HomeToasts({ locale, labels }: { locale: string; labels: ToastLa
       aria-live="polite"
       className={`fixed inset-x-0 bottom-0 z-40 transition-all duration-500 ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"}`}
     >
-      <div className="relative flex h-9 items-center gap-2 border-t border-brand-accent/40 bg-brand-bg/95 pl-3 pr-16 backdrop-blur sm:h-10 sm:gap-3 sm:pl-6 sm:pr-24">
+      <div className="relative flex h-9 items-center gap-2 border-t border-brand-accent/40 bg-brand-bg pl-3 pr-16 sm:h-10 sm:gap-3 sm:pl-6 sm:pr-24">
         <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-accent to-transparent" aria-hidden="true" />
         <span className="live-dot shrink-0" aria-hidden="true" />
         <span className="shrink-0 text-base leading-none" aria-hidden="true">
