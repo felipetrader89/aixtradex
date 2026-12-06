@@ -21,6 +21,7 @@ import {
 import { CandleChart, type Level } from "@/components/account/tools/CandleChart";
 import { NewsText } from "@/components/account/tools/NewsFeed";
 import { PriceAlerts } from "@/components/account/tools/PriceAlerts";
+import { PriceActionPanel } from "@/components/account/tools/PriceActionPanel";
 import { ToBody } from "@/components/ui/ToBody";
 import type { PriceAlertView } from "@/lib/price-alerts";
 
@@ -154,6 +155,19 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
   const where = whereVsYesterday(a);
   const wk = weekPosition(a);
   const near = nearestLevels(a);
+  // níveis do Operar Preço: máx/mín/abertura/fechamento de ontem (vela D1 anterior), máx/mín da semana, resistência/suporte
+  const d1 = a.bars.D1 ?? [];
+  const prevD = d1.length >= 2 ? d1[d1.length - 2] : null;
+  const paLevels = [
+    a.ind.pdh != null ? { key: "pdh", v: a.ind.pdh } : null,
+    a.ind.pdl != null ? { key: "pdl", v: a.ind.pdl } : null,
+    prevD ? { key: "pdo", v: prevD.o } : null,
+    prevD ? { key: "pdc", v: prevD.c } : null,
+    a.ind.pwh != null ? { key: "pwh", v: a.ind.pwh } : null,
+    a.ind.pwl != null ? { key: "pwl", v: a.ind.pwl } : null,
+    near.resistance != null ? { key: "res", v: near.resistance } : null,
+    near.support != null ? { key: "sup", v: near.support } : null,
+  ].filter((x): x is { key: string; v: number } => Boolean(x));
   const adx = adxLevel(a.ind.adxh4);
   // nome, selos do robô, preço, viés e variação de um ativo (lista do computador, seletor e lista do celular)
   const rowContent = (x: ProAsset) => {
@@ -411,6 +425,16 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
         </section>
         )}
 
+        {/* 2026-12-06 PRICE ACTION: Operar Preço embaixo do gráfico (níveis de ontem/semana/IA -> ordem pendente no MT4) */}
+        <PriceActionPanel
+          key={`pa-${a.symbol}`}
+          login={account?.login ?? null}
+          symbol={a.symbol}
+          digits={a.digits}
+          price={a.price}
+          atr={a.ind.atrh1}
+          levels={paLevels}
+        />
         {/* 2026-12-06 (Alesson): alerta de preço logo abaixo do gráfico e acima do painel técnico (celular e computador) - é aqui
             que entra o Operar Preço (Price Action) */}
         <PriceAlerts

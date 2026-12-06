@@ -1002,3 +1002,31 @@ export const calendarAlerts = pgTable(
   },
   (t) => [uniqueIndex("calendar_alerts_user_event_uq").on(t.userId, t.eventKey)]
 );
+
+// PRICE ACTION (2026-12-06, aprovado pelo Alesson): ordem pendente criada no gráfico da Mesa Pro; o robô v7.9.13 recebe a linha
+// assinada PO|... e põe 3 pendentes (TP1/TP2/TP3), Magic base+11 (lib/price-orders.ts). kind 0 = limit (retração), 1 = stop.
+export const priceOrders = pgTable(
+  "price_orders",
+  {
+    id: serial("id").primaryKey(),
+    login: text("login").notNull(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    symbol: text("symbol").notNull(),
+    side: integer("side").notNull(),
+    kind: integer("kind").notNull(),
+    price: numeric("price", { precision: 18, scale: 6 }).notNull(),
+    sl: numeric("sl", { precision: 18, scale: 6 }).notNull(),
+    tp1: numeric("tp1", { precision: 18, scale: 6 }).notNull(),
+    tp2: numeric("tp2", { precision: 18, scale: 6 }).notNull(),
+    tp3: numeric("tp3", { precision: 18, scale: 6 }).notNull(),
+    riskPct: numeric("risk_pct", { precision: 6, scale: 2 }).notNull().default("0"),
+    lots: numeric("lots", { precision: 10, scale: 2 }).notNull().default("0"),
+    level: text("level"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    status: text("status", { enum: ["pending", "sent", "cancelled"] }).notNull().default("pending"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("price_orders_login_idx").on(t.login, t.createdAt)]
+);

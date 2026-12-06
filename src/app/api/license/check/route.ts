@@ -156,6 +156,12 @@ SCAN|${scan.id}|${scan.spec}|${sign(`${account}|${nonce}|${scan.id}|${scan.spec}
         if (cmd) body += `
 CMD|${cmd.id}|${cmd.action}|${cmd.ticket}|${sign(`${account}|${nonce}|${cmd.id}|${cmd.action}|${cmd.ticket}`)}`;
       }
+      // 2026-12-06 PRICE ACTION: ordens pendentes criadas no gráfico da Mesa Pro (robô v7.9.13 executa; os antigos ignoram a linha)
+      if (params.get("cmd") === "1") {
+        const { priceOrderLines } = await import("@/lib/price-orders");
+        const po = await priceOrderLines(account, (text) => sign(`${account}|${nonce}|${text}`)).catch(() => [] as string[]);
+        if (po.length) body += String.fromCharCode(10) + po.join(String.fromCharCode(10));
+      }
       return reply(body);
     } catch (error) {
       console.error("config check failed", error);
