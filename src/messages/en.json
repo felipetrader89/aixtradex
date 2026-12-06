@@ -6,7 +6,7 @@
     },
     "products": {
       "title": "Plans",
-      "description": "Ai X PULSE RS license: Monthly ($99, up to 2 MT4 accounts), Lifetime ($499, 2 to 5 MT4 accounts) or a trial pass from $10. No account management."
+      "description": "Ai X PULSE RS license: Monthly ($99, up to 2 MT4 accounts) or Lifetime ($499, 2 to 5 MT4 accounts), with a 3-day free trial on a demo account. No account management."
     },
     "about": {
       "title": "About",
@@ -123,7 +123,7 @@
       "title": "AI trading on your MT4 account",
       "subtitle": "Ai X PULSE RS trades on its own in your MetaTrader 4, with a daily goal, a loss limit and protection on every order. Your dashboard also gives you a signal room, ready-made strategies and AI tools. Your money stays with your broker.",
       "ctaPrimary": "Get started",
-      "ctaSecondary": "Try 1 day for $10",
+      "ctaSecondary": "3-day free trial",
       "ctaTertiary": "Join the Telegram group",
       "eyebrow": "AI powered forex trading",
       "trust": [
@@ -350,11 +350,11 @@
     "plans": {
       "eyebrow": "Licenses",
       "title": "Choose how to start",
-      "intro": "A license for the system, with no account management. Start with the trial pass; if you like it, what you paid counts toward your license.",
-      "passLabel": "Trial pass",
-      "passFrom": "from",
-      "passPrice": "$10",
-      "passNote": "1, 3 or 7 days · 1 MT4 account",
+      "intro": "A license for the system, no account management. Start with the 3-day free trial on a demo account and subscribe if you like it.",
+      "passLabel": "Free trial",
+      "passFrom": "",
+      "passPrice": "3 days",
+      "passNote": "Free · demo account · no card",
       "popular": "Most complete",
       "ibNote": "Partner broker discount: $30/month on Monthly and $50 on Lifetime.",
       "cta": "See plans and details",
@@ -372,8 +372,8 @@
     },
     "finalCta": {
       "title": "Ready to try it on your account?",
-      "body": "Start with 1 day for $10, on a demo or real account. No commitment.",
-      "primary": "Try 1 day",
+      "body": "Start with 3 free days on a demo account. No card, no commitment.",
+      "primary": "Start the free trial",
       "secondary": "Message me on Telegram"
     },
     "mockup": {
@@ -478,9 +478,9 @@
       }
     },
     "pass": {
-      "tag": "Trial pass",
-      "title": "Try before you subscribe",
-      "description": "Turn on Ai X PULSE RS on 1 MT4 account for 1, 3 or 7 days. Want more time? Top up in My Account and the days add up. Same system, same portal and the same Ai X Intelligence (1 AI analysis per day).",
+      "tag": "Free trial",
+      "title": "3 free days before you subscribe",
+      "description": "The robot, the signals room and the full dashboard on an MT4 demo account for 3 days - no card. The 3 days start when the robot connects. Want to test on a live account first? Inside the dashboard there is the 7-day Pass (US$49), which becomes a discount on the license.",
       "d1": {
         "label": "1-day pass",
         "price": "$10",
@@ -499,7 +499,7 @@
         "period": "",
         "note": "$7 per day · 1 MT4 account"
       },
-      "cta": "Try it",
+      "cta": "Start the free trial",
       "creditNote": "Liked it? What you paid in passes over the last 7 days becomes a discount on the Monthly or Lifetime License (up to half the price)."
     },
     "license": {
@@ -540,8 +540,8 @@
         "value": "Included while active"
       },
       "pass": {
-        "label": "Trial Pass",
-        "value": "Included during the pass"
+        "label": "Free trial",
+        "value": "Included for 3 days (demo account)"
       },
       "lifetime": {
         "label": "Lifetime License",
@@ -705,7 +705,7 @@
       },
       {
         "q": "Can I test before subscribing?",
-        "a": "Yes. The trial pass enables the system on 1 MT4 account for 1 day ($10), 3 days ($25) or 7 days ($49). Top-ups add days, and what you paid in passes in the last 7 days becomes a discount on the Monthly or Lifetime License (up to half the price)."
+        "a": "Yes. The free trial unlocks the robot, the signals room and the full dashboard for 3 days on an MT4 demo account, no card - the 3 days start when the robot connects. To test on a live account before subscribing, there is the 7-day Pass (US$49) inside the dashboard, and it becomes a discount on Monthly or Lifetime."
       },
       {
         "q": "How does billing work?",
@@ -800,7 +800,7 @@
       "items": [
         {
           "title": "Choose a license",
-          "body": "1-day pass, Monthly or Lifetime. Paying in USDT or USDC, it unlocks in minutes."
+          "body": "3-day free trial on a demo account, or go straight to Monthly or Lifetime. Paying in USDT or USDC, it activates in minutes."
         },
         {
           "title": "Install it in MT4",
@@ -908,7 +908,7 @@
     },
     "cta": {
       "title": "Want to see it on your account?",
-      "body": "Try it for 1 day or choose a license. Any questions, talk to me first.",
+      "body": "Try 3 free days on a demo account or pick your license. Questions? Talk to me first.",
       "button": "See plans"
     },
     "specs": {
@@ -1012,7 +1012,7 @@
     "flow": {
       "choosePlan": "Choose your plan",
       "discountApplied": "{broker} partner discount: -{discount}",
-      "passTitle": "Or test it first with a pass",
+      "passTitle": "Or test on a live account for 7 days",
       "passCredit": "Credit from your trial passes: -{credit}",
       "passNote": "Trial pass: 1 MT4 account, starts when the payment is confirmed. For more time, top up in My Account (the days add up).",
       "back": "← Back",
@@ -1180,7 +1180,8 @@
     "plan": {
       "trial": "Trial pass",
       "monthly": "Monthly License",
-      "lifetime": "Lifetime License"
+      "lifetime": "Lifetime License",
+      "freeTrial": "Free trial (demo)"
     },
     "status": {
       "active": "Active",
@@ -2613,12 +2614,12 @@
     "locked": {
       "badge": "Licensed users only",
       "title": "Unlock with any Ai X PULSE RS license",
-      "body": "This area is part of the full dashboard. Included in the Monthly License, Lifetime License or Trial Pass.",
+      "body": "This area is part of the full dashboard. Available on Monthly, Lifetime or the 3-day free trial.",
       "expiredTitle": "Your license has expired",
       "expiredBody": "Renew to use this area and the full dashboard again.",
       "plans": "See plans",
       "renew": "Renew license",
-      "trial": "Try 1 day for $10",
+      "trial": "3-day free trial",
       "free": "The basic tools are still free on the site:",
       "freeLink": "open tools",
       "panel": {
@@ -3338,6 +3339,19 @@
       "err_plan": "This add-on is not available for this license yet.",
       "err_qty": "Amount out of the limit.",
       "err_server": "Could not create the order now. Try again in a moment."
+    },
+    "trialBanner": {
+      "waitingTitle": "Your 3-day free trial is ready",
+      "waitingBody": "The clock starts when the robot connects on demo account {login}. Download the robot, install it on MT4 and pick your strategies.",
+      "runningTitle": "Free trial: {left} left",
+      "runningBody": "Demo account {login}. Like it? Subscribe and take the robot to a live account - your setup stays the same.",
+      "endedTitle": "Your free trial has ended",
+      "endedBody": "Thanks for trying! Subscribe to Monthly or Lifetime to continue - your strategies and settings are saved.",
+      "realWarn": "Account {login} is a LIVE account: the trial only works on demo. Use a demo account or subscribe to trade live.",
+      "leftDays": "{d} d {h} h",
+      "leftHours": "{h} h {m} min",
+      "download": "Download the robot",
+      "buy": "Subscribe now"
     }
   },
   "Claim": {
@@ -3666,7 +3680,7 @@
       "title": "Want an AI to handle this for you?",
       "body": "Ai X PULSE RS sizes each position by risk, respects trading hours and spreads, and stops at the daily target or limit, right on your MT4 account.",
       "button": "Discover Ai X PULSE RS",
-      "secondary": "Try 1 day for $10"
+      "secondary": "3-day free trial"
     },
     "calculator": {
       "metaTitle": "Lot Size & Pip Value Calculator",
@@ -4077,7 +4091,7 @@
       "intro": "Ai X Signals is part of the Ai X TradeX license. If you only want the signals, install just the Ai X Connector on the MT4 account registered in your license. Included in the Monthly License and the Trial Pass; the Lifetime license includes the first 3 months.",
       "buy": "Buy the license",
       "plans": "See the plans",
-      "note": "Start with the 1-day Trial Pass if you want to see the room working first."
+      "note": "Start with the 3-day free trial on a demo account if you want to see the room working first."
     },
     "faq": {
       "eyebrow": "Questions",
@@ -4330,7 +4344,7 @@
     },
     "plans": {
       "t": "Plans and pricing",
-      "d": "Trial pass, Monthly or Lifetime"
+      "d": "Free trial, Monthly or Lifetime"
     },
     "analysis": {
       "t": "AI daily analysis",
@@ -4372,14 +4386,14 @@
       "t": "Risk notice",
       "d": "Trading involves risk - read first"
     },
-    "promoProduct": "Try it on your account for 1 day - US$10",
+    "promoProduct": "Free 3-day trial on a demo account",
     "promoTools": "See all tools"
   },
   "PageFacts": {
     "products": [
       {
-        "value": "US$10",
-        "label": "1-day trial pass"
+        "value": "3 days",
+        "label": "free trial on a demo account"
       },
       {
         "value": "3 + 1",
@@ -4440,5 +4454,63 @@
         "label": "broker prices"
       }
     ]
+  },
+  "Trial": {
+    "metaTitle": "3-day free trial - Ai X TradeX",
+    "metaDescription": "Try Ai X PULSE RS, the signals room and the full dashboard for 3 days, free, on an MT4 demo account. No card.",
+    "eyebrow": "Free trial · 3 days",
+    "title": "Watch the AI trade on your demo account. 3 days, free.",
+    "subtitle": "The same robot, the same signals room and the same dashboard our clients use. No card, no payment. Like it? Subscribe and take it to a live account.",
+    "includesTitle": "What the trial unlocks",
+    "i1": "Ai X PULSE RS trading on its own on your MT4 (demo account)",
+    "i2": "Up to 3 ready-made Ai X Strategies, applied in one tap",
+    "i3": "Ai X Signals: the live signals room with entry, stop and targets",
+    "i4": "Ai X Connector executing the signals on your demo",
+    "i5": "Full dashboard: Dashboard, Trading Room, Pro Desk and Ranking",
+    "i6": "Senior AI trader analysis and high-impact news",
+    "rulesTitle": "How it works",
+    "r1": "Demo accounts only. To trade a live account, just subscribe to Monthly or Lifetime.",
+    "r2": "The 3 days start when the robot connects for the first time - install at your own pace.",
+    "r3": "One trial per person: email, phone and MT4 account that never had a license.",
+    "r4": "1 demo MT4 account. Extra strategies and accounts are for paid plans.",
+    "step1": "Your details",
+    "step2": "Email code",
+    "name": "First and last name",
+    "namePh": "E.g. John Smith",
+    "email": {
+      "subject": "Your 3-day free trial is active 🎁",
+      "eyebrow": "Free trial · 3 days",
+      "hello": "Welcome, {name}!",
+      "intro": "Your Ai X PULSE RS trial is ready. The 3 days start when the robot first connects on your demo account.",
+      "s1": "Open your dashboard and download the robot in Downloads.",
+      "s2": "Install it on your demo account's MT4 (the Get started guide shows each step).",
+      "s3": "Pick up to 3 ready-made strategies in Ai X Strategies and turn on the signals room.",
+      "rules": "The trial works on demo accounts only. To go live, subscribe to Monthly or Lifetime in your dashboard.",
+      "button": "Open my dashboard",
+      "key": "Your trial license: {key}"
+    },
+    "country": "Country",
+    "phone": "WhatsApp / phone",
+    "login": "Your MT4 DEMO account number",
+    "loginHint": "Open a demo account at your broker (Raw/Zero/ECN preferred) and paste the number here.",
+    "cta": "Start my 3-day free trial",
+    "sending": "Sending the code...",
+    "noCard": "No card. No payment. Nothing to cancel - it ends on its own.",
+    "codeSent": "We sent a 6-digit code to {email}. Type it here to activate the trial (check spam too).",
+    "activate": "Activate my trial",
+    "activating": "Activating...",
+    "back": "Edit details",
+    "resend": "Send another code",
+    "err": {
+      "fields": "Check your full name, email and country.",
+      "phone": "Invalid phone for the selected country.",
+      "login": "The MT4 account number is digits only (4 to 12).",
+      "limit": "Too many attempts. Wait a bit and try again.",
+      "code": "Wrong or expired code. Check your email or ask for another.",
+      "server": "Something went wrong. Try again in a moment.",
+      "email": "This email already used the trial or has a license. Sign in through Login.",
+      "phoneUsed": "This phone was already used for a trial or a license.",
+      "loginUsed": "This MT4 account already had a license or trial. Use another demo account."
+    }
   }
 }

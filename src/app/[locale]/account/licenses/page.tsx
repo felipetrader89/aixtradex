@@ -61,7 +61,7 @@ export default async function LicensesPage({ params }: Props) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-lg font-bold text-chrome">{PRODUCT.name}</p>
-                  <p className="text-sm text-brand-ink-dim">{t(`plan.${license.plan}`)}</p>
+                  <p className="text-sm text-brand-ink-dim">{license.freeTrial ? t("plan.freeTrial") : t(`plan.${license.plan}`)}</p>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATE_STYLE[state]}`}>{t(`status.${state}`)}</span>
               </div>
@@ -98,7 +98,7 @@ export default async function LicensesPage({ params }: Props) {
                   <p className="text-sm font-semibold text-brand-ink">{t("passRechargeTitle")}</p>
                   <PassRecharge
                     licenseId={license.id}
-                    options={PASS_KEYS.map((k) => ({ key: k, label: t("passRechargeOption", { days: PASS_DAYS[k], price: `$${PASS_PRICE_USD[k]}` }) }))}
+                    options={PASS_KEYS.filter((k) => k === "pass7").map((k) => ({ key: k, label: t("passRechargeOption", { days: PASS_DAYS[k], price: `$${PASS_PRICE_USD[k]}` }) }))}
                   />
                   {credit > 0 && <p className="max-w-md text-xs text-brand-accent">{t("passCreditHint", { credit: `$${credit}` })}</p>}
                   <div className="flex flex-wrap justify-center gap-3 text-sm font-semibold">

@@ -43,6 +43,8 @@ export async function createOrderAction(input: {
   coupon?: string;
 }): Promise<CreateOrderResult> {
   if (!isPlanKey(input.planKey)) return { ok: false, error: "plan" };
+  // 2026-12-06 (Alesson): passes de 1 e 3 dias saíram - no lugar entrou o teste grátis de 3 dias em demo (/trial)
+  if (input.planKey === "pass1" || input.planKey === "pass3") return { ok: false, error: "plan" };
   const plan = PLAN_TYPE[input.planKey];
   const email = input.email.trim().toLowerCase();
   const name = cleanName(input.name);

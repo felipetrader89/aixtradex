@@ -115,7 +115,7 @@ export default async function HomePage({ params }: Props) {
       from: t("plans.passFrom"),
       period: "",
       note: t("plans.passNote"),
-      href: "/products#pass",
+      href: "/trial",
     },
     {
       key: "monthly",
@@ -146,7 +146,7 @@ export default async function HomePage({ params }: Props) {
         ctaPrimary={t("hero.ctaPrimary")}
         ctaPrimaryHref="/products"
         ctaSecondary={t("hero.ctaSecondary")}
-        ctaSecondaryHref="/products#pass"
+        ctaSecondaryHref="/trial"
         ctaTertiary={t("hero.ctaTertiary")}
         ctaTertiaryHref={siteConfig.telegramUrl}
         trust={trust}
@@ -565,7 +565,7 @@ export default async function HomePage({ params }: Props) {
             {t("finalCta.body")}
           </p>
           <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-            <Button href="/products#pass">{t("finalCta.primary")}</Button>
+            <Button href="/trial">{t("finalCta.primary")}</Button>
             <Button href={siteConfig.telegramDmUrl} variant="secondary">
               <IconTelegram className="!h-4 !w-4" />
               {t("finalCta.secondary")}

@@ -39,6 +39,7 @@ const KIND: Record<string, { icon: string; label: string }> = {
   paid: { icon: "💰", label: "Pagamento confirmado" },
   order: { icon: "🛒", label: "Pedido novo" },
   signup: { icon: "✨", label: "Cadastro novo" },
+  trial: { icon: "🎁", label: "Teste grátis ativado" },
   claim: { icon: "🔑", label: "Pedido de acesso" },
   online: { icon: "🟢", label: "Entrou no portal" },
   ai: { icon: "🤖", label: "Gasto da IA" },

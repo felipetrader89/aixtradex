@@ -90,6 +90,7 @@ export const ADMIN_EVENTS: SoundEvent[] = [
   { key: "paid", label: "Pagamento confirmado", hint: "venda paga", def: "combo-kaching-jackpot" },
   { key: "order", label: "Pedido novo", hint: "aguardando pagamento", def: "cash-drawer" },
   { key: "signup", label: "Cadastro novo", hint: "cliente completou o cadastro", def: "happy-bells" },
+  { key: "trial", label: "Teste grátis ativado", hint: "cliente começou o teste de 3 dias (demo)", def: "positive" },
   { key: "claim", label: "Pedido de acesso", hint: "cliente antigo pediu acesso", def: "bell" },
   { key: "online", label: "Cliente entrou no portal", hint: "voltou depois de 30 min", def: "bubble" },
   { key: "tradeWin", label: "Operação no lucro (todas as contas)", hint: "robô e Connector", def: "coin-win" },

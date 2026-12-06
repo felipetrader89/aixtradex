@@ -8,6 +8,7 @@ import { codeOfCountryName, countryNamePt, flagOf, pushAdmin } from "@/lib/push"
 
 const ACT: Record<string, { icon: string; title: string; url: (userId: string | null) => string }> = {
   signup: { icon: "🆕", title: "Cadastro novo", url: (u) => (u ? `/admin/customers/${u}` : "/admin/customers") },
+  trial: { icon: "🎁", title: "Teste grátis ativado", url: (u) => (u ? `/admin/customers/${u}` : "/admin/customers") },
   online: { icon: "🟢", title: "Cliente entrou no painel", url: (u) => (u ? `/admin/customers/${u}` : "/admin/customers") },
   order: { icon: "🛒", title: "Pedido novo", url: () => "/admin/orders" },
   paid: { icon: "💰", title: "Pagamento confirmado", url: () => "/admin/orders" },

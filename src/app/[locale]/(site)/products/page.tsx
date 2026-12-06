@@ -23,6 +23,7 @@ export default async function ProductsPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("Products");
   const tRisk = await getTranslations("Risk");
+  const tTrial = await getTranslations("Trial");
   const includes = t.raw("includes.items") as string[];
 
   const specs = [
@@ -135,27 +136,28 @@ export default async function ProductsPage({ params }: Props) {
           </GlowCard>
         </section>
 
-        {/* Passe de teste: 1, 3 ou 7 dias antes de assinar */}
+        {/* 2026-12-06: TESTE GRÁTIS de 3 dias em conta demo (no lugar dos passes de 1/3/7 dias; o de 7 dias ficou dentro do painel) */}
         <section id="pass" className="mb-14 scroll-mt-24">
-          <GlowCard>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-accent">{t("pass.tag")}</p>
-            <h2 className="mt-2 font-display text-xl font-bold text-chrome sm:text-2xl">{t("pass.title")}</h2>
-            <p className="mt-2 text-sm text-brand-ink-dim">{t("pass.description")}</p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              {(["d1", "d3", "d7"] as const).map((d) => (
-                <Link
-                  key={d}
-                  href={`/payment?plan=pass${d.slice(1)}`}
-                  className="flex flex-col items-center rounded-2xl border border-brand-hairline bg-brand-surface-2 px-4 py-4 text-center transition hover:border-brand-accent"
-                >
-                  <span className="text-sm font-semibold text-brand-ink">{t(`pass.${d}.label`)}</span>
-                  <span className="mt-1 font-display text-2xl font-extrabold text-chrome">{t(`pass.${d}.price`)}</span>
-                  <span className="mt-1 text-[11px] text-brand-ink-dim">{t(`pass.${d}.note`)}</span>
-                  <span className="mt-3 text-xs font-semibold text-brand-accent">{t("pass.cta")} →</span>
-                </Link>
+          <GlowCard className="relative overflow-hidden sm:!p-8">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-accent/15 blur-3xl" aria-hidden="true" />
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-accent">🎁 {t("pass.tag")}</p>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-chrome sm:text-3xl">{t("pass.title")}</h2>
+            <p className="mt-2 max-w-3xl text-sm text-brand-ink-dim">{t("pass.description")}</p>
+            <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+              {(["i1", "i2", "i3", "i5"] as const).map((k) => (
+                <li key={k} className="flex items-start gap-2 text-sm text-brand-ink">
+                  <span className="mt-0.5 text-brand-accent">✓</span>
+                  {tTrial(k)}
+                </li>
               ))}
-            </div>
-            <p className="mt-4 text-xs text-brand-ink-dim">💡 {t("pass.creditNote")}</p>
+            </ul>
+            <Link
+              href="/trial"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-accent px-6 py-3.5 text-sm font-extrabold text-brand-bg shadow-[0_0_24px_rgba(51,214,160,0.35)] transition hover:brightness-110"
+            >
+              {t("pass.cta")} →
+            </Link>
+            <p className="mt-3 text-[11px] text-brand-ink-dim">{tTrial("noCard")}</p>
           </GlowCard>
         </section>
 

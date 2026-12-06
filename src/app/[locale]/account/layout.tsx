@@ -52,6 +52,7 @@ import { FounderBanner } from "@/components/founder/FounderBanner";
 import { RobotUpdateBanner } from "@/components/account/RobotUpdateBanner";
 import { connectorUpdateFor, robotUpdateFor } from "@/lib/robot-update";
 import { PanelFeed } from "@/components/account/PanelFeed";
+import { TrialBanner, type TrialInfo } from "@/components/account/TrialBanner";
 import { WeekendBanner } from "@/components/account/WeekendBanner";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 
@@ -158,6 +159,19 @@ export default async function AccountLayout({
   ]);
   // Sem licença ativa: o menu mostra só o caminho da compra (Visão geral, Licenças, Pedidos, Suporte). Ver (paid)/layout.tsx.
   const paid = access.paid;
+  // 2026-12-06 TESTE GRÁTIS: relógio do teste, aviso de conta real e o fim do teste (some quando houver licença paga ativa)
+  const trialRow = rows.find((r) => r.license.freeTrial && r.licenseState === "active");
+  const endedTrial = !trialRow && !rows.some((r) => !r.license.freeTrial && r.licenseState === "active") ? rows.find((r) => r.license.freeTrial) : undefined;
+  const trialInfo: TrialInfo | null = trialRow
+    ? {
+        login: trialRow.account.login,
+        state: trialRow.license.trialStartedAt ? "running" : "waiting",
+        endsAt: trialRow.license.trialStartedAt ? (trialRow.license.expiresAt?.toISOString() ?? null) : null,
+        real: Boolean(trialRow.account.lastServer && !isDemoServer(trialRow.account.lastServer)),
+      }
+    : endedTrial
+      ? { login: endedTrial.account.login, state: "ended", endsAt: null, real: false }
+      : null;
   // 2026-12-01: versão nova do robô → aviso no topo até o cliente baixar e a conta rodar a versão nova
   const update = paid
     ? await robotUpdateFor(user.id, locale, rows).catch(() => null)
@@ -472,6 +486,7 @@ export default async function AccountLayout({
             defaultOpen={ui?.feedDesktop !== "closed"}
           />
         )}
+        {trialInfo && <TrialBanner trial={trialInfo} buyHref={`/${locale}/products`} downloadsHref={`${base}/downloads`} />}
         {update && <RobotUpdateBanner update={update} locale={locale} />}
         {sigUpdate && (
           <RobotUpdateBanner update={sigUpdate} locale={locale} signals />

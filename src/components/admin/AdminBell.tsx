@@ -14,7 +14,7 @@ import "flag-icons/css/flag-icons.min.css";
 // abas (Tudo, Vendas, Operações, Clientes), escolha de quais operações avisam (todas, só reais, nenhuma) e, no computador,
 // painel na lateral direita. Consulta /api/admin/activity a cada 15 s. Som e efeitos podem ser desligados.
 
-type Kind = "signup" | "online" | "order" | "paid" | "claim" | "ai" | "signal" | "signalNew" | "payout" | "commission" | "referral" | "download" | "engine" | "offline";
+type Kind = "signup" | "online" | "order" | "paid" | "claim" | "ai" | "signal" | "signalNew" | "payout" | "commission" | "referral" | "download" | "engine" | "offline" | "trial";
 type Item = { id: number; kind: Kind; email: string | null; name: string | null; detail: string | null; createdAt: string };
 type Trade = { id: number; login: string; symbol: string; side: number; lots: number; net: number; currency: string | null; demo: boolean; closeAt: string };
 type Visitor = { id: string; country: string | null; path: string | null; firstSeen: string; device: string | null };
@@ -39,6 +39,7 @@ const KIND: Record<Kind, { icon: string; label: string; tone: string }> = {
   paid: { icon: "💰", label: "Pagamento confirmado", tone: "text-brand-accent" },
   order: { icon: "🛒", label: "Pedido novo", tone: "text-amber-300" },
   signup: { icon: "✨", label: "Cadastro novo", tone: "text-sky-300" },
+  trial: { icon: "🎁", label: "Teste grátis ativado", tone: "text-brand-accent" },
   claim: { icon: "🔑", label: "Pedido de acesso", tone: "text-violet-300" },
   online: { icon: "🟢", label: "Cliente entrou no portal", tone: "text-brand-ink" },
   ai: { icon: "🤖", label: "Gasto da IA", tone: "text-amber-300" }, // 2026-11-30: aviso do limite de gasto
@@ -53,10 +54,10 @@ const KIND: Record<Kind, { icon: string; label: string; tone: string }> = {
   offline: { icon: "⚠️", label: "Robô de cliente parou", tone: "text-amber-300" },
 };
 const SALES: Kind[] = ["paid", "order", "claim", "ai", "payout", "commission"];
-const CLIENTS: Kind[] = ["signup", "online", "referral", "download", "offline"];
+const CLIENTS: Kind[] = ["trial", "signup", "online", "referral", "download", "offline"];
 const SYSTEM: Kind[] = ["engine", "ai", "offline", "signalNew"];
 // Quando chegam vários de uma vez, toca o som do mais importante.
-const PRIORITY: Kind[] = ["engine", "paid", "payout", "order", "commission", "offline", "ai", "signup", "referral", "claim", "signal", "signalNew", "download", "online"];
+const PRIORITY: Kind[] = ["engine", "paid", "payout", "order", "commission", "offline", "ai", "trial", "signup", "referral", "claim", "signal", "signalNew", "download", "online"];
 
 // 2026-12-05: cada evento toca o som escolhido em Admin → Configurações → Sons e avisos (vem junto do /api/admin/activity)
 let soundsCfg: { volume: number; map: Record<string, string> } = { volume: SOUND_DEFAULT.volume, map: SOUND_DEFAULT.admin };

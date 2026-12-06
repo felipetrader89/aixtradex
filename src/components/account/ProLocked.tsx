@@ -40,7 +40,7 @@ export async function ProLocked({ locale, hadLicense }: { locale: string; hadLic
               {t("plans")}
             </NextLink>
           )}
-          <NextLink href={`/${locale}/payment?plan=pass1`} className="rounded-xl border border-brand-accent/50 px-5 py-3 text-sm font-semibold text-brand-accent transition hover:bg-brand-accent/10">
+          <NextLink href={`/${locale}/trial`} className="rounded-xl border border-brand-accent/50 px-5 py-3 text-sm font-semibold text-brand-accent transition hover:bg-brand-accent/10">
             {t("trial")}
           </NextLink>
         </div>

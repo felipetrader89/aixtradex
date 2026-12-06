@@ -209,7 +209,8 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
         </div>
         <p className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{tFlow("passTitle")}</p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
-          {PASS_KEYS.map((key) => (
+          {/* 2026-12-06: os passes de 1 e 3 dias saíram (teste grátis no lugar); fica o de 7 dias pra testar em conta real */}
+          {PASS_KEYS.filter((k) => k === "pass7").map((key) => (
             <button key={key} type="button" onClick={() => choose(key)} className={chip(key)}>
               {tProducts(`${PLAN_PATH[key]}.label`)} · {tProducts(`${PLAN_PATH[key]}.price`)}
             </button>

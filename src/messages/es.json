@@ -6,7 +6,7 @@
     },
     "products": {
       "title": "Planes",
-      "description": "Licencia del Ai X PULSE RS: Mensual ($99, hasta 2 cuentas MT4), Vitalicia ($499, de 2 a 5 cuentas MT4) o pase de prueba desde $10. Sin gestión de cuenta."
+      "description": "Licencia del Ai X PULSE RS: Mensual ($99, hasta 2 cuentas MT4) o Vitalicia ($499, de 2 a 5 cuentas MT4), con prueba gratis de 3 días en cuenta demo. Sin gestión de cuenta."
     },
     "about": {
       "title": "Sobre mí",
@@ -123,7 +123,7 @@
       "title": "Inteligencia artificial de trading en tu cuenta MT4",
       "subtitle": "Ai X PULSE RS opera solo en tu MetaTrader 4, con meta, límite de pérdida y protección en cada orden. En el panel también tienes la sala de señales, estrategias listas y herramientas con IA. El dinero sigue en tu bróker.",
       "ctaPrimary": "Empezar ahora",
-      "ctaSecondary": "Probar 1 día por $10",
+      "ctaSecondary": "Prueba gratis 3 días",
       "ctaTertiary": "Entrar al grupo de Telegram",
       "eyebrow": "Trading forex con inteligencia artificial",
       "trust": [
@@ -350,11 +350,11 @@
     "plans": {
       "eyebrow": "Licencias",
       "title": "Elige cómo empezar",
-      "intro": "Licencia del sistema, sin gestión de cuenta. Empieza por el pase de prueba y, si te gusta, lo pagado se convierte en descuento en la licencia.",
-      "passLabel": "Pase de prueba",
-      "passFrom": "desde",
-      "passPrice": "$10",
-      "passNote": "1, 3 o 7 días · 1 cuenta MT4",
+      "intro": "Licencia del sistema, sin gestión de cuenta. Empieza con la prueba gratis de 3 días en una cuenta demo y, si te gusta, suscríbete.",
+      "passLabel": "Prueba gratis",
+      "passFrom": "",
+      "passPrice": "3 días",
+      "passNote": "Gratis · cuenta demo · sin tarjeta",
       "popular": "La más completa",
       "ibNote": "Descuento de bróker asociado: $30/mes en la Mensual y $50 en la Vitalicia.",
       "cta": "Ver planes y detalles",
@@ -372,8 +372,8 @@
     },
     "finalCta": {
       "title": "¿Listo para probarlo en tu cuenta?",
-      "body": "Empieza con 1 día por $10, en una cuenta demo o real. Sin compromiso.",
-      "primary": "Probar 1 día",
+      "body": "Empieza con 3 días gratis en una cuenta demo. Sin tarjeta, sin compromiso.",
+      "primary": "Empezar la prueba gratis",
       "secondary": "Hablar conmigo por Telegram"
     },
     "mockup": {
@@ -478,9 +478,9 @@
       }
     },
     "pass": {
-      "tag": "Pase de prueba",
-      "title": "Pruébalo antes de suscribirte",
-      "description": "Activa el Ai X PULSE RS en 1 cuenta MT4 por 1, 3 o 7 días. ¿Quieres más tiempo? Recarga en Mi Cuenta y los días se suman. El mismo sistema, el mismo portal y la misma Ai X Intelligence (1 análisis por IA al día).",
+      "tag": "Prueba gratis",
+      "title": "3 días gratis antes de suscribirte",
+      "description": "El robot, la sala de señales y el panel completo en una cuenta demo MT4 durante 3 días - sin tarjeta. Los 3 días empiezan cuando el robot se conecta. ¿Quieres probar en cuenta real antes? Dentro del panel está el Pase de 7 días (US$49), que se convierte en descuento en la licencia.",
       "d1": {
         "label": "Pase 1 día",
         "price": "$10",
@@ -499,7 +499,7 @@
         "period": "",
         "note": "$7 por día · 1 cuenta MT4"
       },
-      "cta": "Probar",
+      "cta": "Empezar la prueba gratis",
       "creditNote": "¿Te gustó? Lo que pagaste en pases en los últimos 7 días se convierte en descuento en la Licencia Mensual o Vitalicia (hasta la mitad del precio)."
     },
     "license": {
@@ -540,8 +540,8 @@
         "value": "Incluido mientras esté activa"
       },
       "pass": {
-        "label": "Pase de prueba",
-        "value": "Incluido durante el pase"
+        "label": "Prueba gratis",
+        "value": "Incluido en los 3 días (cuenta demo)"
       },
       "lifetime": {
         "label": "Licencia Vitalicia",
@@ -705,7 +705,7 @@
       },
       {
         "q": "¿Puedo probar antes de suscribirme?",
-        "a": "Sí. El pase de prueba habilita el sistema en 1 cuenta MT4 por 1 día ($10), 3 días ($25) o 7 días ($49). Las recargas suman días, y lo que pagaste en pases en los últimos 7 días se convierte en descuento en la Licencia Mensual o Vitalicia (hasta la mitad del precio)."
+        "a": "Sí. La prueba gratis libera el robot, la sala de señales y el panel completo durante 3 días en una cuenta demo MT4, sin tarjeta - los 3 días empiezan cuando el robot se conecta. Para probar en cuenta real antes de suscribirte, existe el Pase de 7 días (US$49) dentro del panel, y el valor se convierte en descuento en la Mensual o la Vitalicia."
       },
       {
         "q": "¿Cómo funciona el cobro?",
@@ -800,7 +800,7 @@
       "items": [
         {
           "title": "Elige la licencia",
-          "body": "Pase de 1 día, Mensual o Vitalicia. Pagando en USDT o USDC, se libera en minutos."
+          "body": "Prueba gratis de 3 días en una cuenta demo, o directo la Mensual o la Vitalicia. Pagando en USDT o USDC, se activa en minutos."
         },
         {
           "title": "Instala en MT4",
@@ -908,7 +908,7 @@
     },
     "cta": {
       "title": "¿Quieres verlo en tu cuenta?",
-      "body": "Prueba por 1 día o elige la licencia. Si tienes dudas, háblame antes.",
+      "body": "Prueba 3 días gratis en una cuenta demo o elige tu licencia. ¿Dudas? Háblame antes.",
       "button": "Ver planes"
     },
     "specs": {
@@ -1012,7 +1012,7 @@
     "flow": {
       "choosePlan": "Elige tu plan",
       "discountApplied": "Descuento de socio {broker}: -{discount}",
-      "passTitle": "O pruébalo antes con un pase",
+      "passTitle": "O prueba en cuenta real por 7 días",
       "passCredit": "Crédito de tus pases de prueba: -{credit}",
       "passNote": "Pase de prueba: 1 cuenta MT4, empieza cuando se confirma el pago. Para más tiempo, recarga en Mi Cuenta (los días se suman).",
       "back": "← Volver",
@@ -1180,7 +1180,8 @@
     "plan": {
       "trial": "Pase de prueba",
       "monthly": "Licencia Mensual",
-      "lifetime": "Licencia Vitalicia"
+      "lifetime": "Licencia Vitalicia",
+      "freeTrial": "Prueba gratis (demo)"
     },
     "status": {
       "active": "Activa",
@@ -2613,12 +2614,12 @@
     "locked": {
       "badge": "Exclusivo para licenciatarios",
       "title": "Desbloquea con cualquier licencia de Ai X PULSE RS",
-      "body": "Esta área es parte del panel completo. Incluida en la Licencia Mensual, Vitalicia o el Pase de prueba.",
+      "body": "Esta área es parte del panel completo. Vale para la Licencia Mensual, Vitalicia o la prueba gratis de 3 días.",
       "expiredTitle": "Tu licencia venció",
       "expiredBody": "Renueva para volver a usar esta área y todo el panel completo.",
       "plans": "Ver planes",
       "renew": "Renovar licencia",
-      "trial": "Probar 1 día por $10",
+      "trial": "Prueba gratis 3 días",
       "free": "Las herramientas básicas siguen gratis en el sitio:",
       "freeLink": "abrir herramientas",
       "panel": {
@@ -3338,6 +3339,19 @@
       "err_plan": "Este adicional todavía no está disponible para esta licencia.",
       "err_qty": "Cantidad fuera del límite.",
       "err_server": "No se pudo crear el pedido ahora. Intenta de nuevo en un momento."
+    },
+    "trialBanner": {
+      "waitingTitle": "Tu prueba gratis de 3 días está lista",
+      "waitingBody": "El reloj empieza cuando el robot se conecte en la cuenta demo {login}. Descarga el robot, instálalo en MT4 y elige tus estrategias.",
+      "runningTitle": "Prueba gratis: faltan {left}",
+      "runningBody": "Cuenta demo {login}. ¿Te gustó? Suscríbete y lleva el robot a cuenta real - lo que configuraste sigue igual.",
+      "endedTitle": "Tu prueba gratis terminó",
+      "endedBody": "¡Gracias por probar! Suscríbete a la Mensual o la Vitalicia para continuar - tus estrategias y ajustes quedan guardados.",
+      "realWarn": "La cuenta {login} es una cuenta REAL: la prueba solo funciona en demo. Usa una cuenta demo o suscríbete para operar en real.",
+      "leftDays": "{d} d {h} h",
+      "leftHours": "{h} h {m} min",
+      "download": "Descargar el robot",
+      "buy": "Suscribirme ahora"
     }
   },
   "Claim": {
@@ -3666,7 +3680,7 @@
       "title": "¿Quieres que una IA lo haga por ti?",
       "body": "El Ai X PULSE RS calcula el lote según el riesgo, respeta horario y spread y se detiene en la meta o el límite del día, directo en tu cuenta MT4.",
       "button": "Conocer el Ai X PULSE RS",
-      "secondary": "Probar 1 día por $10"
+      "secondary": "Prueba gratis 3 días"
     },
     "calculator": {
       "metaTitle": "Calculadora de Lote y Valor del Pip",
@@ -4077,7 +4091,7 @@
       "intro": "Ai X Signals es parte de la licencia de Ai X TradeX. Si solo quieres las señales, instala solo el Ai X Connector en la cuenta MT4 registrada en la licencia. Incluido en la Licencia Mensual y en el Pase de prueba; en la Vitalicia, los 3 primeros meses vienen incluidos.",
       "buy": "Comprar la licencia",
       "plans": "Ver los planes",
-      "note": "Empieza con el Pase de prueba de 1 día si quieres ver la sala funcionando antes."
+      "note": "Empieza con la prueba gratis de 3 días en una cuenta demo si quieres ver la sala funcionando antes."
     },
     "faq": {
       "eyebrow": "Preguntas",
@@ -4330,7 +4344,7 @@
     },
     "plans": {
       "t": "Planes y precios",
-      "d": "Pase de prueba, Mensual o Vitalicia"
+      "d": "Prueba gratis, Mensual o Vitalicia"
     },
     "analysis": {
       "t": "Análisis del día con IA",
@@ -4372,14 +4386,14 @@
       "t": "Aviso de riesgo",
       "d": "El trading tiene riesgo - léelo antes"
     },
-    "promoProduct": "Prueba en tu cuenta por 1 día - US$10",
+    "promoProduct": "Prueba gratis 3 días en una cuenta demo",
     "promoTools": "Ver todas las herramientas"
   },
   "PageFacts": {
     "products": [
       {
-        "value": "US$10",
-        "label": "pase de prueba de 1 día"
+        "value": "3 días",
+        "label": "prueba gratis en una cuenta demo"
       },
       {
         "value": "3 + 1",
@@ -4440,5 +4454,63 @@
         "label": "precio del bróker"
       }
     ]
+  },
+  "Trial": {
+    "metaTitle": "Prueba gratis 3 días - Ai X TradeX",
+    "metaDescription": "Prueba el Ai X PULSE RS, la sala de señales y el panel completo durante 3 días, gratis, en una cuenta demo MT4. Sin tarjeta.",
+    "eyebrow": "Prueba gratis · 3 días",
+    "title": "Mira la inteligencia artificial operando en tu cuenta demo. 3 días, gratis.",
+    "subtitle": "El mismo robot, la misma sala de señales y el mismo panel de los clientes. Sin tarjeta, sin pago. ¿Te gustó? Suscríbete y llévalo a una cuenta real.",
+    "includesTitle": "Lo que libera la prueba",
+    "i1": "Ai X PULSE RS operando solo en tu MT4 (cuenta demo)",
+    "i2": "Hasta 3 estrategias listas de Ai X Estrategias, aplicadas con 1 toque",
+    "i3": "Ai X Signals: la sala de señales en vivo con entrada, stop y objetivos",
+    "i4": "Ai X Connector ejecutando las señales en tu demo",
+    "i5": "Panel completo: Dashboard, Sala de Operaciones, Mesa Pro y Ranking",
+    "i6": "Análisis del trader sénior IA y noticias de impacto",
+    "rulesTitle": "Cómo funciona",
+    "r1": "Vale solo en cuenta DEMO. Para operar en cuenta real, suscríbete a la Mensual o la Vitalicia.",
+    "r2": "Los 3 días empiezan cuando el robot se conecta por primera vez - instálalo con calma.",
+    "r3": "1 prueba por persona: email, teléfono y cuenta MT4 que nunca tuvieron licencia.",
+    "r4": "1 cuenta MT4 demo. Estrategias y cuentas extra son para los planes pagos.",
+    "step1": "Tus datos",
+    "step2": "Código en el email",
+    "name": "Nombre y apellido",
+    "namePh": "Ej.: María García",
+    "email": {
+      "subject": "Tu prueba gratis de 3 días está activa 🎁",
+      "eyebrow": "Prueba gratis · 3 días",
+      "hello": "¡Bienvenido, {name}!",
+      "intro": "Tu prueba del Ai X PULSE RS está lista. Los 3 días empiezan cuando el robot se conecte por primera vez en tu cuenta demo.",
+      "s1": "Entra al panel y descarga el robot en Descargas.",
+      "s2": "Instálalo en el MT4 de tu cuenta demo (la guía Comienza muestra cada paso).",
+      "s3": "Elige hasta 3 estrategias listas en Ai X Estrategias y activa la sala de señales.",
+      "rules": "La prueba vale solo en cuenta demo. Para llevarla a cuenta real, suscríbete a la Mensual o la Vitalicia en el panel.",
+      "button": "Abrir mi panel",
+      "key": "Tu licencia de prueba: {key}"
+    },
+    "country": "País",
+    "phone": "WhatsApp / teléfono",
+    "login": "Número de tu cuenta MT4 DEMO",
+    "loginHint": "Abre una cuenta demo en tu bróker (mejor Raw/Zero/ECN) y pega el número aquí.",
+    "cta": "Quiero mi prueba gratis de 3 días",
+    "sending": "Enviando el código...",
+    "noCard": "Sin tarjeta. Sin pago. No hay que cancelar - termina sola.",
+    "codeSent": "Enviamos un código de 6 números a {email}. Escríbelo aquí para activar la prueba (mira también el spam).",
+    "activate": "Activar mi prueba",
+    "activating": "Activando...",
+    "back": "Corregir datos",
+    "resend": "Enviar otro código",
+    "err": {
+      "fields": "Revisa nombre y apellido, email y país.",
+      "phone": "Teléfono inválido para el país elegido.",
+      "login": "El número de cuenta MT4 tiene solo números (4 a 12).",
+      "limit": "Demasiados intentos. Espera un poco y vuelve a intentar.",
+      "code": "Código incorrecto o vencido. Revisa el email o pide otro.",
+      "server": "No funcionó ahora. Inténtalo de nuevo en un momento.",
+      "email": "Este email ya usó la prueba o ya tiene licencia. Entra al panel por Login.",
+      "phoneUsed": "Este teléfono ya se usó en una prueba o una licencia.",
+      "loginUsed": "Esta cuenta MT4 ya tuvo licencia o prueba. Usa otra cuenta demo."
+    }
   }
 }

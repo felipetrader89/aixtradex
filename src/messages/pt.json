@@ -6,7 +6,7 @@
     },
     "products": {
       "title": "Planos",
-      "description": "Licença do Ai X PULSE RS: Mensal ($99, até 2 contas MT4), Vitalícia ($499, de 2 a 5 contas MT4) ou passe de teste a partir de $10. Sem gestão de conta."
+      "description": "Licença do Ai X PULSE RS: Mensal ($99, até 2 contas MT4) ou Vitalícia ($499, de 2 a 5 contas MT4), com teste grátis de 3 dias em conta demo. Sem gestão de conta."
     },
     "about": {
       "title": "Sobre",
@@ -123,7 +123,7 @@
       "title": "Inteligência artificial de trading na sua conta MT4",
       "subtitle": "O Ai X PULSE RS opera sozinho no seu MetaTrader 4, com meta, limite de perda e proteção em cada ordem. No painel você ainda tem a sala de sinais, estratégias prontas e ferramentas com IA. O dinheiro continua na sua corretora.",
       "ctaPrimary": "Começar agora",
-      "ctaSecondary": "Testar 1 dia por $10",
+      "ctaSecondary": "Teste grátis 3 dias",
       "ctaTertiary": "Entrar no grupo do Telegram",
       "eyebrow": "Trading forex com inteligência artificial",
       "trust": [
@@ -350,11 +350,11 @@
     "plans": {
       "eyebrow": "Licenças",
       "title": "Escolha como começar",
-      "intro": "Licença do sistema, sem gestão de conta. Comece pelo passe de teste e, se gostar, o valor pago vira desconto na licença.",
-      "passLabel": "Passe de teste",
-      "passFrom": "a partir de",
-      "passPrice": "$10",
-      "passNote": "1, 3 ou 7 dias · 1 conta MT4",
+      "intro": "Licença do sistema, sem gestão de conta. Comece pelo teste grátis de 3 dias numa conta demo e, se gostar, assine.",
+      "passLabel": "Teste grátis",
+      "passFrom": "",
+      "passPrice": "3 dias",
+      "passNote": "Grátis · conta demo · sem cartão",
       "popular": "Mais completa",
       "ibNote": "Desconto de corretora parceira: $30/mês na Mensal e $50 na Vitalícia.",
       "cta": "Ver planos e detalhes",
@@ -372,8 +372,8 @@
     },
     "finalCta": {
       "title": "Pronto pra testar na sua conta?",
-      "body": "Comece com 1 dia por $10, numa conta demo ou real. Sem compromisso.",
-      "primary": "Testar 1 dia",
+      "body": "Comece com 3 dias grátis numa conta demo. Sem cartão, sem compromisso.",
+      "primary": "Começar o teste grátis",
       "secondary": "Falar comigo no Telegram"
     },
     "mockup": {
@@ -478,9 +478,9 @@
       }
     },
     "pass": {
-      "tag": "Passe de teste",
-      "title": "Teste antes de assinar",
-      "description": "Ative o Ai X PULSE RS em 1 conta MT4 por 1, 3 ou 7 dias. Quer mais tempo? Recarregue em Minha Conta e os dias somam. Mesmo sistema, mesmo portal e a mesma Ai X Intelligence (1 análise por IA por dia).",
+      "tag": "Teste grátis",
+      "title": "3 dias grátis antes de assinar",
+      "description": "O robô, a sala de sinais e o painel completo numa conta demo MT4 por 3 dias - sem cartão. Os 3 dias começam quando o robô conecta. Quer testar em conta real antes de assinar? Dentro do painel tem o Passe de 7 dias (US$49), que vira desconto na licença.",
       "d1": {
         "label": "Passe 1 dia",
         "price": "$10",
@@ -499,7 +499,7 @@
         "period": "",
         "note": "$7 por dia · 1 conta MT4"
       },
-      "cta": "Testar",
+      "cta": "Começar o teste grátis",
       "creditNote": "Gostou? O valor pago em passes nos últimos 7 dias vira desconto na Licença Mensal ou Vitalícia (até metade do preço)."
     },
     "license": {
@@ -540,8 +540,8 @@
         "value": "Incluído enquanto estiver ativa"
       },
       "pass": {
-        "label": "Passe de teste",
-        "value": "Incluído durante o passe"
+        "label": "Teste grátis",
+        "value": "Incluído nos 3 dias (conta demo)"
       },
       "lifetime": {
         "label": "Licença Vitalícia",
@@ -705,7 +705,7 @@
       },
       {
         "q": "Posso testar antes de assinar?",
-        "a": "Pode. O passe de teste libera o sistema em 1 conta MT4 por 1 dia ($10), 3 dias ($25) ou 7 dias ($49). Recargas somam dias, e o que você pagou em passes nos últimos 7 dias vira desconto na Licença Mensal ou Vitalícia (até metade do preço)."
+        "a": "Pode. O teste grátis libera o robô, a sala de sinais e o painel completo por 3 dias numa conta demo MT4, sem cartão - os 3 dias começam quando o robô conecta. Pra testar numa conta real antes de assinar, existe o Passe de 7 dias (US$49) dentro do painel, e o valor vira desconto na Mensal ou na Vitalícia."
       },
       {
         "q": "Como funciona a cobrança?",
@@ -800,7 +800,7 @@
       "items": [
         {
           "title": "Escolha a licença",
-          "body": "Passe de 1 dia, Mensal ou Vitalícia. Pagando em USDT ou USDC, libera em minutos."
+          "body": "Teste grátis de 3 dias numa conta demo, ou direto a Mensal ou a Vitalícia. Pagando em USDT ou USDC, libera em minutos."
         },
         {
           "title": "Instale no MT4",
@@ -908,7 +908,7 @@
     },
     "cta": {
       "title": "Quer ver na sua conta?",
-      "body": "Teste por 1 dia ou escolha a licença. Se tiver dúvida, fala comigo antes.",
+      "body": "Teste 3 dias grátis numa conta demo ou escolha a licença. Se tiver dúvida, fala comigo antes.",
       "button": "Ver planos"
     },
     "specs": {
@@ -1012,7 +1012,7 @@
     "flow": {
       "choosePlan": "Escolha seu plano",
       "discountApplied": "Desconto de parceiro {broker}: -{discount}",
-      "passTitle": "Ou teste antes com um passe",
+      "passTitle": "Ou teste em conta real por 7 dias",
       "passCredit": "Crédito dos seus passes de teste: -{credit}",
       "passNote": "Passe de teste: 1 conta MT4, começa quando o pagamento é confirmado. Pra ter mais tempo, recarregue em Minha Conta (os dias somam).",
       "back": "← Voltar",
@@ -1180,7 +1180,8 @@
     "plan": {
       "trial": "Passe de teste",
       "monthly": "Licença Mensal",
-      "lifetime": "Licença Vitalícia"
+      "lifetime": "Licença Vitalícia",
+      "freeTrial": "Teste grátis (demo)"
     },
     "status": {
       "active": "Ativa",
@@ -2613,12 +2614,12 @@
     "locked": {
       "badge": "Exclusivo para licenciados",
       "title": "Libere com qualquer licença do Ai X PULSE RS",
-      "body": "Essa área faz parte do painel completo. Vale pra Licença Mensal, Vitalícia ou o Passe de teste.",
+      "body": "Essa área faz parte do painel completo. Vale pra Licença Mensal, Vitalícia ou o teste grátis de 3 dias.",
       "expiredTitle": "Sua licença venceu",
       "expiredBody": "Renove pra voltar a usar essa área e todo o painel completo.",
       "plans": "Ver planos",
       "renew": "Renovar licença",
-      "trial": "Testar 1 dia por $10",
+      "trial": "Teste grátis 3 dias",
       "free": "As ferramentas básicas continuam grátis no site:",
       "freeLink": "abrir ferramentas",
       "panel": {
@@ -3338,6 +3339,19 @@
       "err_plan": "Este adicional ainda não está disponível pra esta licença.",
       "err_qty": "Quantidade fora do limite.",
       "err_server": "Não deu pra criar o pedido agora. Tente de novo em instantes."
+    },
+    "trialBanner": {
+      "waitingTitle": "Seu teste grátis de 3 dias está pronto",
+      "waitingBody": "O relógio começa quando o robô conectar na conta demo {login}. Baixe o robô, instale no MT4 e escolha suas estratégias.",
+      "runningTitle": "Teste grátis: faltam {left}",
+      "runningBody": "Conta demo {login}. Gostou? Assine e leve o robô pra conta real - o que você configurou continua igual.",
+      "endedTitle": "Seu teste grátis terminou",
+      "endedBody": "Obrigado por testar! Assine a Mensal ou a Vitalícia pra continuar - suas estratégias e ajustes ficam salvos.",
+      "realWarn": "A conta {login} está numa conta REAL: o teste só funciona em demo. Use uma conta demo ou assine pra operar na real.",
+      "leftDays": "{d} d {h} h",
+      "leftHours": "{h} h {m} min",
+      "download": "Baixar o robô",
+      "buy": "Assinar agora"
     }
   },
   "Claim": {
@@ -3666,7 +3680,7 @@
       "title": "Quer que uma IA faça isso por você?",
       "body": "O Ai X PULSE RS calcula o lote pelo risco, respeita horário e spread e para na meta ou no limite do dia, direto na sua conta MT4.",
       "button": "Conhecer o Ai X PULSE RS",
-      "secondary": "Testar 1 dia por $10"
+      "secondary": "Teste grátis 3 dias"
     },
     "calculator": {
       "metaTitle": "Calculadora de Lote e Valor do Pip",
@@ -4077,7 +4091,7 @@
       "intro": "O Ai X Signals faz parte da licença da Ai X TradeX. Quem quer só os sinais instala só o Ai X Connector, na mesma conta MT4 cadastrada na licença. Incluído na Licença Mensal e no Passe de teste; na Vitalícia, os 3 primeiros meses vêm incluídos.",
       "buy": "Comprar a licença",
       "plans": "Ver os planos",
-      "note": "Comece pelo Passe de teste de 1 dia se quiser ver a sala funcionando antes."
+      "note": "Comece pelo teste grátis de 3 dias numa conta demo se quiser ver a sala funcionando antes."
     },
     "faq": {
       "eyebrow": "Perguntas",
@@ -4330,7 +4344,7 @@
     },
     "plans": {
       "t": "Planos e preços",
-      "d": "Passe de teste, Mensal ou Vitalícia"
+      "d": "Teste grátis, Mensal ou Vitalícia"
     },
     "analysis": {
       "t": "Análise do dia com IA",
@@ -4372,14 +4386,14 @@
       "t": "Aviso de risco",
       "d": "Trading tem risco - leia antes"
     },
-    "promoProduct": "Teste na sua conta por 1 dia - US$10",
+    "promoProduct": "Teste grátis por 3 dias numa conta demo",
     "promoTools": "Ver todas as ferramentas"
   },
   "PageFacts": {
     "products": [
       {
-        "value": "US$10",
-        "label": "passe de teste de 1 dia"
+        "value": "3 dias",
+        "label": "teste grátis numa conta demo"
       },
       {
         "value": "3 + 1",
@@ -4440,5 +4454,63 @@
         "label": "preço da corretora"
       }
     ]
+  },
+  "Trial": {
+    "metaTitle": "Teste grátis 3 dias - Ai X TradeX",
+    "metaDescription": "Teste o Ai X PULSE RS, a sala de sinais e o painel completo por 3 dias, de graça, numa conta demo MT4. Sem cartão.",
+    "eyebrow": "Teste grátis · 3 dias",
+    "title": "Veja a inteligência artificial operando na sua conta demo. 3 dias, de graça.",
+    "subtitle": "O mesmo robô, a mesma sala de sinais e o mesmo painel dos clientes. Sem cartão, sem pagamento. Gostou, assina e leva pra conta real.",
+    "includesTitle": "O que o teste libera",
+    "i1": "Ai X PULSE RS operando sozinho no seu MT4 (conta demo)",
+    "i2": "Até 3 estratégias prontas das Ai X Estratégias, aplicadas com 1 toque",
+    "i3": "Ai X Signals: a sala de sinais ao vivo com entrada, stop e alvos",
+    "i4": "Ai X Connector executando os sinais na sua demo",
+    "i5": "Painel completo: Dashboard, Sala de Operações, Mesa Pro e Ranking",
+    "i6": "Análise do trader sênior IA e notícias de impacto",
+    "rulesTitle": "Como funciona",
+    "r1": "Vale só em conta DEMO. Pra operar em conta real, é só assinar a Mensal ou a Vitalícia.",
+    "r2": "Os 3 dias começam quando o robô conecta pela primeira vez - instale com calma.",
+    "r3": "1 teste por pessoa: email, telefone e conta MT4 que nunca tiveram licença.",
+    "r4": "1 conta MT4 demo. Estratégias extras e contas extras ficam pros planos pagos.",
+    "step1": "Seus dados",
+    "step2": "Código no email",
+    "name": "Nome e sobrenome",
+    "namePh": "Ex.: Maria Silva",
+    "email": {
+      "subject": "Seu teste grátis de 3 dias está ativo 🎁",
+      "eyebrow": "Teste grátis · 3 dias",
+      "hello": "Bem-vindo, {name}!",
+      "intro": "Seu teste do Ai X PULSE RS está pronto. Os 3 dias começam quando o robô conectar pela primeira vez na sua conta demo.",
+      "s1": "Entre no painel e baixe o robô em Downloads.",
+      "s2": "Instale no MT4 da sua conta demo (o guia Comece mostra passo a passo).",
+      "s3": "Escolha até 3 estratégias prontas em Ai X Estratégias e ligue a sala de sinais.",
+      "rules": "O teste vale só em conta demo. Pra levar pra conta real, assine a Mensal ou a Vitalícia no painel.",
+      "button": "Abrir meu painel",
+      "key": "Sua licença de teste: {key}"
+    },
+    "country": "País",
+    "phone": "WhatsApp / telefone",
+    "login": "Número da sua conta MT4 DEMO",
+    "loginHint": "Abra uma conta demo na sua corretora (de preferência Raw/Zero/ECN) e cole o número aqui.",
+    "cta": "Quero meu teste grátis de 3 dias",
+    "sending": "Enviando o código...",
+    "noCard": "Sem cartão. Sem pagamento. Cancelar não precisa - termina sozinho.",
+    "codeSent": "Mandamos um código de 6 números para {email}. Digite aqui pra ativar o teste (olhe também o spam).",
+    "activate": "Ativar meu teste",
+    "activating": "Ativando...",
+    "back": "Corrigir dados",
+    "resend": "Mandar outro código",
+    "err": {
+      "fields": "Confira nome e sobrenome, email e país.",
+      "phone": "Telefone inválido pro país escolhido.",
+      "login": "O número da conta MT4 tem só números (4 a 12).",
+      "limit": "Muitas tentativas. Espere um pouco e tente de novo.",
+      "code": "Código errado ou vencido. Confira o email ou peça outro.",
+      "server": "Não deu certo agora. Tente de novo em instantes.",
+      "email": "Esse email já usou o teste ou já tem licença. Entre no painel pelo Login.",
+      "phoneUsed": "Esse telefone já foi usado num teste ou numa licença.",
+      "loginUsed": "Essa conta MT4 já teve licença ou teste. Use outra conta demo."
+    }
   }
 }

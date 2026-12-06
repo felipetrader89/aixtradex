@@ -437,7 +437,11 @@ export async function checkLicense(input: {
     })
     .where(eq(schema.licenseAccounts.id, row.account.id));
 
-  const state = licenseState(row.license);
-  const status: CheckStatus = state === "active" ? "ACTIVE" : state === "expired" ? "EXPIRED" : "SUSPENDED";
-  return { status, plan: row.license.plan, expiresAt: row.license.expiresAt };
+  // 2026-12-06 teste grátis: só em demo; a 1ª conexão numa demo começa o relógio de 72 h
+  const { trialGate } = await import("@/lib/trial");
+  const gate = await trialGate(row.license, input.server);
+  const license = { ...row.license, expiresAt: gate.expiresAt };
+  const state = licenseState(license);
+  const status: CheckStatus = gate.suspend && state === "active" ? "SUSPENDED" : state === "active" ? "ACTIVE" : state === "expired" ? "EXPIRED" : "SUSPENDED";
+  return { status, plan: row.license.plan, expiresAt: license.expiresAt };
 }

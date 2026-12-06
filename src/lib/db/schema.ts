@@ -129,6 +129,9 @@ export const licenses = pgTable(
     extraSlots: integer("extra_slots").notNull().default(0),
     extraSlotsUntil: timestamp("extra_slots_until", { withTimezone: true }),
     extraAccounts: integer("extra_accounts").notNull().default(0),
+    // 2026-12-06 TESTE GRÁTIS (lib/trial.ts): só em conta demo; o relógio de 72 h começa na 1ª conexão do robô
+    freeTrial: boolean("free_trial").notNull().default(false),
+    trialStartedAt: timestamp("trial_started_at", { withTimezone: true }),
     notes: text("notes"),
     createdAt: createdAt(),
   },
@@ -488,7 +491,7 @@ export const activity = pgTable(
   "activity",
   {
     id: serial("id").primaryKey(),
-    kind: text("kind", { enum: ["signup", "online", "order", "paid", "claim", "ai", "signal", "signalNew", "payout", "commission", "referral", "download", "engine", "offline"] }).notNull(), // ai = gasto da IA chegando no limite (2026-11-30); signal = resultado de um sinal da sala (2026-12-03)
+    kind: text("kind", { enum: ["signup", "online", "order", "paid", "claim", "ai", "signal", "signalNew", "payout", "commission", "referral", "download", "engine", "offline", "trial"] }).notNull(), // ai = gasto da IA chegando no limite (2026-11-30); signal = resultado de um sinal da sala (2026-12-03)
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     email: text("email"),
     detail: text("detail"),

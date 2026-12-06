@@ -301,7 +301,10 @@ export async function listSignals(limit = 60) {
 // ---------------------------------------------------------------- Ai X Connector (GET assinado: &feed=1)
 export async function accountActive(login: string) {
   const lic = await accountLicense(login);
-  return lic ? licenseState(lic) === "active" : false;
+  if (!lic || licenseState(lic) !== "active") return false;
+  // 2026-12-06 teste grátis: o Connector só roda com a conta vista numa demo (servidor que o robô mandou)
+  if (lic.freeTrial) return (await import("@/lib/trial")).trialConnectorOk([lic.id], login);
+  return true;
 }
 // 2026-12-03: licença da conta (o Connector 3.4 mostra o plano e o vencimento no painel dele)
 export async function accountLicense(login: string) {
