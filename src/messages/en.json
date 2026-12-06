@@ -2549,7 +2549,15 @@
       "posSell": "SELL",
       "ordersOnChart": "{n} order(s) on the chart",
       "fullScreen": "Full screen",
-      "exitFull": "Exit full screen"
+      "exitFull": "Exit full screen",
+      "pace": {
+        "day": "Per day",
+        "week": "Per week",
+        "month": "Per month",
+        "m1": "Balance in 1 month",
+        "m3": "in 3 months",
+        "y1": "in 1 year"
+      }
     },
     "mmenu": {
       "title": "Mobile menu",
@@ -3899,9 +3907,9 @@
       "principal": "Starting capital ($)",
       "rate": "Return (%)",
       "per": {
-        "day": "per day",
-        "week": "per week",
-        "month": "per month"
+        "day": "Day",
+        "week": "Week",
+        "month": "Month"
       },
       "horizon": "Period",
       "horizonUnit": "Period unit",
@@ -3965,7 +3973,13 @@
       "howSimple": "The return is always calculated on the amount deposited (starting capital + deposits), never on the profit. Each day's profit is the same and the balance grows in a straight line. It is the case of someone who withdraws the profit and always keeps the same capital trading.",
       "disclaimer": "Mathematical simulation, without costs, taxes or spread. Trading involves risk: results vary from day to day, there are losing days and past results do not guarantee future results.",
       "huge": "over $1 quadrillion",
-      "hugePct": "over 100 billion %"
+      "hugePct": "over 100 billion %",
+      "unitsShort": {
+        "day": "Days",
+        "week": "Weeks",
+        "month": "Months",
+        "year": "Years"
+      }
     },
     "recovery": {
       "by": "How to enter the loss",

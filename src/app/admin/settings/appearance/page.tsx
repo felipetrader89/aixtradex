@@ -29,6 +29,10 @@ const INFO: Record<MenuStyle, { name: string; text: string }> = {
     name: "Só ícones",
     text: "Só os ícones; o nome aparece ao passar o mouse e no item aberto. O mais limpo.",
   },
+  groups: {
+    name: "Títulos com submenus (novo)",
+    text: "Os itens ficam dentro do título do bloco (Operar, Estratégias, Ferramentas, Conta). No topo: uma fileira de títulos que abrem a lista; na lateral: sanfonas. Cabe muito menu sem apertar.",
+  },
   rail: {
     name: "Lateral recolhível (novo)",
     text: "Na lateral fica uma barra fina só com ícones; passou o mouse, ela abre com os nomes por cima da página. Mais espaço pra trabalhar.",
@@ -58,6 +62,23 @@ const MOBILE_INFO: Record<MobileMenu, { name: string; text: string }> = {
 // Miniatura de como o menu fica no computador (desenho simples, sem dados).
 function Mock({ style }: { style: MenuStyle }) {
   const n = 6;
+  if (style === "groups")
+    return (
+      <div className="h-[5.25rem] rounded-lg border border-brand-hairline bg-brand-bg p-2">
+        <div className="mb-1.5 flex gap-1">
+          {["Operar", "Estrat.", "Ferram.", "Conta"].map((g, i) => (
+            <span key={g} className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[7px] font-bold ${i === 0 ? "bg-brand-accent/25 text-brand-accent" : "text-brand-ink-dim"}`}>
+              {g} ▾
+            </span>
+          ))}
+        </div>
+        <div className="ml-1 w-20 rounded border border-brand-hairline bg-brand-surface p-1">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className={`mb-0.5 block h-1.5 rounded ${i === 0 ? "bg-brand-accent/60" : "bg-brand-ink-dim/30"}`} />
+          ))}
+        </div>
+      </div>
+    );
   if (style === "rail")
     return (
       <div className="flex h-[5.25rem] gap-2 rounded-lg border border-brand-hairline bg-brand-bg p-2">
@@ -227,7 +248,7 @@ function MobileMock({ mode }: { mode: MobileMenu }) {
 
 function Choices({ name, value }: { name: string; value: MenuStyle }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {MENU_STYLES.map((s) => (
         <label key={s} className="group cursor-pointer">
           <input

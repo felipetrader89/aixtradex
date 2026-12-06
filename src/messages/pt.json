@@ -2549,7 +2549,15 @@
       "posSell": "VENDA",
       "ordersOnChart": "{n} ordem(ns) no gráfico",
       "fullScreen": "Tela cheia",
-      "exitFull": "Sair da tela cheia"
+      "exitFull": "Sair da tela cheia",
+      "pace": {
+        "day": "Por dia",
+        "week": "Por semana",
+        "month": "Por mês",
+        "m1": "Saldo em 1 mês",
+        "m3": "em 3 meses",
+        "y1": "em 1 ano"
+      }
     },
     "mmenu": {
       "title": "Menu no celular",
@@ -3899,9 +3907,9 @@
       "principal": "Capital inicial ($)",
       "rate": "Rendimento (%)",
       "per": {
-        "day": "ao dia",
-        "week": "à semana",
-        "month": "ao mês"
+        "day": "Dia",
+        "week": "Semana",
+        "month": "Mês"
       },
       "horizon": "Prazo",
       "horizonUnit": "Unidade do prazo",
@@ -3965,7 +3973,13 @@
       "howSimple": "O rendimento é sempre calculado sobre o valor depositado (capital inicial + aportes), nunca sobre o lucro. O lucro de cada dia é o mesmo e o saldo cresce em linha reta. É o caso de quem saca o lucro e mantém sempre o mesmo capital operando.",
       "disclaimer": "Simulação matemática, sem custos, impostos ou spread. Trading tem risco: o resultado varia de dia pra dia, existem dias de perda e resultado passado não garante resultado futuro.",
       "huge": "mais de $1 quatrilhão",
-      "hugePct": "mais de 100 bilhões %"
+      "hugePct": "mais de 100 bilhões %",
+      "unitsShort": {
+        "day": "Dias",
+        "week": "Semanas",
+        "month": "Meses",
+        "year": "Anos"
+      }
     },
     "recovery": {
       "by": "Como informar a perda",

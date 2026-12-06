@@ -358,6 +358,94 @@ function NavLink({
   );
 }
 
+// 2026-12-06 MENU EM GRUPOS (pedido do Alesson: "no computador estamos sem espaço pra menus"): os itens ficam dentro do título
+// do bloco (Operar, Estratégias, Ferramentas, Conta). No topo: uma fileira de títulos que abrem os itens (passar o mouse ou
+// clicar). Na lateral: sanfonas - abre o bloco da página atual, os outros ficam fechados. Itens sem bloco aparecem soltos.
+function groupsOf(items: PanelNavItem[]) {
+  const out: { name: string; items: PanelNavItem[] }[] = [];
+  for (const it of items) {
+    const name = it.group ?? "";
+    const last = out[out.length - 1];
+    if (last && last.name === name) last.items.push(it);
+    else out.push({ name, items: [it] });
+  }
+  return out;
+}
+
+function GroupMenuTop({ items, isActive, full }: { items: PanelNavItem[]; isActive: (i: PanelNavItem) => boolean; full: boolean }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const groups = groupsOf(items);
+  return (
+    <nav className={`mx-auto flex flex-wrap items-center gap-1 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`} onMouseLeave={() => setOpen(null)}>
+      {groups.map((g) =>
+        !g.name ? (
+          g.items.map((item) => <NavLink key={item.href} item={item} active={isActive(item)} compact />)
+        ) : (
+          <div key={g.name} className="relative" onMouseEnter={() => setOpen(g.name)}>
+            <button
+              type="button"
+              onClick={() => setOpen((o) => (o === g.name ? null : g.name))}
+              aria-expanded={open === g.name}
+              className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                g.items.some(isActive) ? "bg-brand-accent/15 font-semibold text-brand-accent" : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"
+              }`}
+            >
+              {g.name}
+              {g.items.some((i) => i.count) && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />}
+              <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 transition-transform ${open === g.name ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            {open === g.name && (
+              <div className="panel-drawer absolute left-0 top-full z-50 pt-2">
+                <div className={`grid gap-1 rounded-2xl border border-brand-hairline bg-brand-bg p-2 shadow-[0_18px_50px_rgba(0,0,0,0.55)] ${g.items.length > 6 ? "w-[34rem] grid-cols-2" : "w-64"}`} onClick={() => setOpen(null)}>
+                  {g.items.map((item) => (
+                    <NavLink key={item.href} item={item} active={isActive(item)} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ),
+      )}
+    </nav>
+  );
+}
+
+function GroupMenuSide({ items, isActive, mini }: { items: PanelNavItem[]; isActive: (i: PanelNavItem) => boolean; mini?: boolean }) {
+  const groups = groupsOf(items);
+  return (
+    <nav className="panel-scroll-area -mx-2 flex flex-col gap-1 overflow-y-auto px-2">
+      {groups.map((g, gi) =>
+        !g.name ? (
+          g.items.map((item) => <NavLink key={item.href} item={item} active={isActive(item)} mini={mini} />)
+        ) : (
+          <details key={g.name} open={g.items.some(isActive) || undefined} className="group/acc rounded-xl [&_summary::-webkit-details-marker]:hidden">
+            <summary
+              className={`flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2 text-[11px] font-bold uppercase tracking-[0.16em] transition-colors hover:bg-brand-surface-2 ${
+                g.items.some(isActive) ? "text-brand-accent" : "text-brand-ink-dim"
+              } ${gi ? "mt-1" : ""}`}
+            >
+              <span className="flex items-center gap-1.5">
+                {g.name}
+                {g.items.some((i) => i.count) && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />}
+              </span>
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 transition-transform group-open/acc:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div className="mt-0.5 flex flex-col gap-0.5 border-l border-brand-hairline pl-2 ml-3">
+              {g.items.map((item) => (
+                <NavLink key={item.href} item={item} active={isActive(item)} mini={mini} />
+              ))}
+            </div>
+          </details>
+        ),
+      )}
+    </nav>
+  );
+}
+
 // 2026-12-06 "rail": item da barra fina da lateral - só o ícone; o nome aparece quando a barra abre (mouse em cima).
 function RailLink({ item, active }: { item: PanelNavItem; active: boolean }) {
   const cls = `panel-nav-item relative flex h-10 shrink-0 items-center gap-3 rounded-xl px-[18px] text-sm transition-colors ${
@@ -1071,7 +1159,9 @@ export function PanelShell({
               {widthSwitch}
             </div>
           </div>
-          {menuStyle === "tiles" ? (
+          {menuStyle === "groups" ? (
+            <GroupMenuTop items={items} isActive={isActive} full={full} />
+          ) : menuStyle === "tiles" ? (
             <nav
               className={`mx-auto grid gap-1.5 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`}
               style={{
@@ -1174,7 +1264,9 @@ export function PanelShell({
               </div>
               {wide && actions}
             </div>
-            {menuStyle === "tiles" ? (
+            {menuStyle === "groups" ? (
+              <GroupMenuSide items={items} isActive={isActive} />
+            ) : menuStyle === "tiles" ? (
               <nav className="panel-scroll-area -mx-2 grid grid-cols-2 gap-1.5 overflow-y-auto px-2">
                 <Grouped
                   items={items}

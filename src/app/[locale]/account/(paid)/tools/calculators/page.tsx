@@ -45,19 +45,58 @@ export default async function ToolsCalculatorsPage({ params, searchParams }: Pro
       <PortalHeader icon="tools" title={t("title")} intro={t("intro")} />
       <ToolsTabs locale={locale} active="calculators" />
 
+      {/* 2026-12-06 (Alesson: "deixe com excelência"): o ritmo REAL da conta em dia/semana/mês e onde ele leva o saldo */}
       {row && balance > 0 && (
-        <div className="mb-5 flex flex-wrap gap-3 rounded-2xl border border-brand-accent/30 bg-brand-accent/5 p-4 text-sm">
-          <span className="text-brand-ink-dim">
-            {t("calcAccount", { login: row.account.login })} <b className="font-mono text-brand-ink">{nf.format(balance)} {ccy}</b>
-          </span>
-          {pace && (
-            <span className="text-brand-ink-dim">
-              {t("calcPace", { days: pace.days, pos: pace.positive })}{" "}
-              <b className={`font-mono ${pace.pct >= 0 ? "text-brand-accent" : "text-red-300"}`}>{pf.format(pace.pct)}%</b>
-            </span>
-          )}
-          <span className="w-full text-xs text-brand-ink-dim">{t("calcNote")}</span>
-        </div>
+        <section className="mb-6 overflow-hidden rounded-3xl border border-brand-accent/30 bg-gradient-to-br from-brand-accent/10 via-brand-surface-2 to-brand-surface p-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-accent">{t("calcAccount", { login: row.account.login })}</p>
+              <p className="mt-1 font-display text-3xl font-extrabold text-brand-ink">
+                {nf.format(balance)} <span className="text-base font-semibold text-brand-ink-dim">{ccy}</span>
+              </p>
+            </div>
+            {pace && <p className="text-xs text-brand-ink-dim">{t("calcPace", { days: pace.days, pos: pace.positive })}</p>}
+          </div>
+          {pace ? (
+            <>
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                {(
+                  [
+                    ["day", 1],
+                    ["week", 5],
+                    ["month", 21],
+                  ] as const
+                ).map(([k, n]) => {
+                  const pct = (Math.pow(1 + pace.pct / 100, n) - 1) * 100;
+                  return (
+                    <div key={k} className="rounded-2xl border border-brand-hairline bg-brand-bg/50 p-3 text-center">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-brand-ink-dim">{t(`pace.${k}`)}</p>
+                      <p className={`mt-1 font-mono text-lg font-extrabold sm:text-2xl ${pct >= 0 ? "text-brand-accent" : "text-red-300"}`}>{pf.format(pct)}%</p>
+                      <p className="font-mono text-[11px] text-brand-ink-dim">{pf.format((balance * pct) / 100)} {ccy}</p>
+                    </div>
+                  );
+                })}
+              </div>
+              {pace.pct > 0 && (
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      ["m1", 21],
+                      ["m3", 63],
+                      ["y1", 252],
+                    ] as const
+                  ).map(([k, n]) => (
+                    <div key={k} className="rounded-xl bg-brand-bg/30 px-3 py-2 text-center">
+                      <p className="text-[10px] text-brand-ink-dim">{t(`pace.${k}`)}</p>
+                      <p className="font-mono text-sm font-bold text-brand-ink">{nf.format(balance * Math.pow(1 + pace.pct / 100, n))}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : null}
+          <p className="mt-3 text-[11px] text-brand-ink-dim">{t("calcNote")}</p>
+        </section>
       )}
 
       <nav className="mb-6 grid grid-cols-4 gap-1.5">

@@ -80,49 +80,26 @@ export default async function AdminLayout({
     getSetting("ui"),
   ]);
 
+  // 2026-12-06: blocos (Painel, Vendas, Clientes, Robô e sinais, Sistema) - o estilo "Títulos com submenus" usa os blocos
   const nav: PanelNavItem[] = [
-    {
-      href: "/admin",
-      label: "Centro de Comando",
-      icon: "dashboard",
-      exact: true,
-    },
-    { href: "/admin/trades", label: "Operações ao vivo", icon: "live" },
-    { href: "/admin/visitors", label: "Visitas ao vivo", icon: "globe" },
-    {
-      href: "/admin/orders",
-      label: "Pedidos",
-      icon: "orders",
-      count: pending.n,
-    },
-    {
-      href: "/admin/binance",
-      label: "Recebimentos",
-      icon: "receipts",
-      count: unmatched.n,
-    },
-    { href: "/admin/licenses", label: "Licenças", icon: "licenses" },
-    { href: "/admin/accounts", label: "Contas MT4", icon: "accounts" },
-    { href: "/admin/intelligence", label: "Ai X Intelligence", icon: "intel" },
-    { href: "/admin/signals", label: "Ai X Signals", icon: "signal" },
-    { href: "/admin/customers", label: "Clientes", icon: "customers" },
-    { href: "/admin/emails", label: "Emails", icon: "mail" },
-    {
-      href: "/admin/claims",
-      label: "Pedidos de acesso",
-      icon: "claims",
-      count: claims.n,
-    },
-    { href: "/admin/affiliates", label: "Rede de indicação", icon: "gift" },
-    { href: "/admin/files", label: "Arquivos do robô", icon: "files" },
-    {
-      href: "/admin/robot-updates",
-      label: "Atualização do robô",
-      icon: "update",
-    },
-    { href: "/admin/settings", label: "Configurações", icon: "settings" },
+    { href: "/admin", label: "Centro de Comando", icon: "dashboard", exact: true, group: "Painel" },
+    { href: "/admin/trades", label: "Operações ao vivo", icon: "live", group: "Painel" },
+    { href: "/admin/visitors", label: "Visitas ao vivo", icon: "globe", group: "Painel" },
+    { href: "/admin/orders", label: "Pedidos", icon: "orders", count: pending.n, group: "Vendas" },
+    { href: "/admin/binance", label: "Recebimentos", icon: "receipts", count: unmatched.n, group: "Vendas" },
+    { href: "/admin/licenses", label: "Licenças", icon: "licenses", group: "Vendas" },
+    { href: "/admin/affiliates", label: "Rede de indicação", icon: "gift", group: "Vendas" },
+    { href: "/admin/customers", label: "Clientes", icon: "customers", group: "Clientes" },
+    { href: "/admin/accounts", label: "Contas MT4", icon: "accounts", group: "Clientes" },
+    { href: "/admin/claims", label: "Pedidos de acesso", icon: "claims", count: claims.n, group: "Clientes" },
+    { href: "/admin/emails", label: "Emails", icon: "mail", group: "Clientes" },
+    { href: "/admin/signals", label: "Ai X Signals", icon: "signal", group: "Robô e sinais" },
+    { href: "/admin/intelligence", label: "Ai X Intelligence", icon: "intel", group: "Robô e sinais" },
+    { href: "/admin/files", label: "Arquivos do robô", icon: "files", group: "Robô e sinais" },
+    { href: "/admin/robot-updates", label: "Atualização do robô", icon: "update", group: "Robô e sinais" },
+    { href: "/admin/settings", label: "Configurações", icon: "settings", group: "Sistema" },
     // atalho pro painel de cliente (aparece em todo menu, inclusive na grade do celular)
-    { href: "/pt/account", label: "Área do cliente", icon: "swap" },
+    { href: "/pt/account", label: "Área do cliente", icon: "swap", group: "Sistema" },
   ];
 
   const logout = (

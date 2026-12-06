@@ -157,15 +157,10 @@ export function GrowthCalculator({ mode, initialPrincipal, initialRate }: { mode
               <label htmlFor={`${id}-h`} className={labelClass}>
                 {t("horizon")}
               </label>
-              <div className="grid grid-cols-[1fr_1.3fr] gap-2">
+              <div className="grid grid-cols-[1fr_auto] gap-2">
                 <input id={`${id}-h`} inputMode="decimal" autoComplete="off" className={inputClass} value={horizon} onChange={(e) => setHorizon(e.target.value)} />
-                <select aria-label={t("horizonUnit")} className={inputClass} value={unit} onChange={(e) => setUnit(e.target.value as HorizonUnit)}>
-                  {HORIZON_UNITS.map((u) => (
-                    <option key={u} value={u}>
-                      {t(`units.${u}`)}
-                    </option>
-                  ))}
-                </select>
+                {/* 2026-12-06: botões no lugar da lista (Dias · Semanas · Meses · Anos) */}
+                <Segmented name={`${id}-hu`} value={unit} options={HORIZON_UNITS.map((u) => [u, t(`unitsShort.${u}`)])} onChange={(v) => setUnit(v as HorizonUnit)} />
               </div>
               <p className={hintClass}>{parsed?.capped ? t("capped") : t("daysNote")}</p>
             </div>

@@ -2549,7 +2549,15 @@
       "posSell": "VENTA",
       "ordersOnChart": "{n} orden(es) en el gráfico",
       "fullScreen": "Pantalla completa",
-      "exitFull": "Salir de pantalla completa"
+      "exitFull": "Salir de pantalla completa",
+      "pace": {
+        "day": "Por día",
+        "week": "Por semana",
+        "month": "Por mes",
+        "m1": "Saldo en 1 mes",
+        "m3": "en 3 meses",
+        "y1": "en 1 año"
+      }
     },
     "mmenu": {
       "title": "Menú en el móvil",
@@ -3899,9 +3907,9 @@
       "principal": "Capital inicial ($)",
       "rate": "Rendimiento (%)",
       "per": {
-        "day": "al día",
-        "week": "a la semana",
-        "month": "al mes"
+        "day": "Día",
+        "week": "Semana",
+        "month": "Mes"
       },
       "horizon": "Plazo",
       "horizonUnit": "Unidad del plazo",
@@ -3965,7 +3973,13 @@
       "howSimple": "El rendimiento siempre se calcula sobre el monto depositado (capital inicial + aportes), nunca sobre la ganancia. La ganancia de cada día es la misma y el saldo crece en línea recta. Es el caso de quien retira la ganancia y mantiene siempre el mismo capital operando.",
       "disclaimer": "Simulación matemática, sin costos, impuestos ni spread. El trading tiene riesgo: el resultado varía de un día a otro, hay días de pérdida y los resultados pasados no garantizan resultados futuros.",
       "huge": "más de $1.000 billones",
-      "hugePct": "más de 100.000 millones %"
+      "hugePct": "más de 100.000 millones %",
+      "unitsShort": {
+        "day": "Días",
+        "week": "Semanas",
+        "month": "Meses",
+        "year": "Años"
+      }
     },
     "recovery": {
       "by": "Cómo indicar la pérdida",
