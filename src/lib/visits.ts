@@ -18,7 +18,8 @@ const PREVIEW_NO_BROWSER = /whatsapp|telegram|discord|preview/i;
 type Geo = { lookup: (ip: string) => { country?: string } | null };
 let geo: Geo | null = null;
 export function countryOf(ip: string | null) {
-  if (!ip) return null;
+  // 2026-12-06 (npm audit): o geoip-country usa o ip-address, que trava com texto longo/estranho - só passa IP de verdade
+  if (!ip || ip.length > 45 || !/^[0-9a-fA-F:.]+$/.test(ip)) return null;
   try {
     geo ??= createRequire(import.meta.url)("geoip-country") as Geo;
     return geo.lookup(ip.replace(/^::ffff:/, ""))?.country ?? null;
