@@ -50,6 +50,8 @@ export async function POST(request: Request) {
     await import("@/lib/virtual-signals").then((m) => m.syncVirtualAccounts()).catch((error) => console.error("virtual sync", error));
     // 2026-12-06: emails automáticos do teste grátis (falta ligar o robô, começou, 12 h pro fim, terminou)
     await import("@/lib/trial-nurture").then((m) => m.runTrialNurture()).catch((error) => console.error("trial nurture", error));
+    // 2026-12-06: Central de notícias - plano da IA pra cada notícia forte das próximas 72 h (até 2 por rodada)
+    await import("@/lib/news-center").then((m) => m.ensureNewsBriefs(2)).catch((error) => console.error("news briefs", error));
     return Response.json({ ...state, chains, expired, purged }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("cron binance", error);

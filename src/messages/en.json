@@ -1385,7 +1385,8 @@
       "affiliate": "Refer and earn",
       "virtual": "Virtual account",
       "addons": "Add-ons",
-      "backtest": "Backtest"
+      "backtest": "Backtest",
+      "newsCenter": "News Center"
     },
     "menu": {
       "title": "Menu position",
@@ -3443,6 +3444,44 @@
         "a": "The tester doesn't check the license, but the site settings only reach the computer through an account with an active license (or the file downloaded here)."
       },
       "risk": "Backtest results don't guarantee future results. Trading forex and gold involves risk of loss."
+    },
+    "newsCenter": {
+      "title": "News Center",
+      "intro": "The news that moves the market in the coming days, with the senior AI trader's plan for each one and what your robot does in it.",
+      "robotTitle": "Your robot on the news · account {login}",
+      "noAccount": "Add an MT4 account to see what the robot does on the news.",
+      "filterOn": "News filter on",
+      "filterOff": "News filter off",
+      "filterHint": "Pauses new entries {b} min before and {a} min after {m}-impact news.",
+      "filterOffHint": "The robot trades even on strong news. Turn it on in Configure robot if you'd rather pause.",
+      "highOnly": "high",
+      "highMedium": "high and medium",
+      "stratOn": "News strategy on",
+      "stratOff": "News strategy off",
+      "stratOnHint": "The robot sets pending orders before strong news to catch the move.",
+      "stratOffHint": "Want to trade the news move? The strategy sets pending buy and sell orders and cancels the one that doesn't trigger.",
+      "adjust": "Adjust",
+      "turnOn": "Turn on",
+      "signalsTitle": "Signals room",
+      "signalsOn": "The Connector won't open a signal near strong news (account filter on).",
+      "signalsOff": "The signals news filter is off on this account.",
+      "legend": "Times in your time zone. The AI plan shows on high-impact news.",
+      "onlyHigh": "High impact only",
+      "highAndMedium": "High and medium",
+      "empty": "No strong news in the coming days.",
+      "high": "High",
+      "medium": "Medium",
+      "forecast": "Forecast",
+      "previous": "Previous",
+      "ifUp": "If higher:",
+      "ifDown": "If lower:",
+      "plan": "Plan:",
+      "preparing": "The senior AI trader is preparing the plan for this news.",
+      "inMin": "in {m} min",
+      "inHours": "in {h} h {m} min",
+      "inDays": "in {d} days",
+      "released": "released {m} ago",
+      "risk": "Educational plan, not investment advice. Strong news brings high spreads and price gaps."
     }
   },
   "Claim": {

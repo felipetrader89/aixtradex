@@ -17,6 +17,8 @@ type NewsCache = { cal?: { at: number; list: CalEvent[] }; news: Map<string, { a
 const g = globalThis as { __aixNewsCache?: NewsCache };
 const cache: NewsCache = (g.__aixNewsCache ??= { news: new Map() });
 
+export type { CalEvent };
+export const calendarEvents = () => calendar();
 async function calendar(): Promise<CalEvent[]> {
   if (cache.cal && Date.now() - cache.cal.at < CAL_TTL) return cache.cal.list;
   try {

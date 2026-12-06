@@ -275,6 +275,13 @@ export default async function AccountLayout({
             icon: "tools",
             group: gTo,
           },
+          // 2026-12-06: Central de Notícias com IA (plano de cada notícia forte + o que o robô faz nela)
+          {
+            href: `${base}/news-center`,
+            label: t("nav.newsCenter"),
+            icon: "globe",
+            group: gTo,
+          },
           {
             href: `${base}/downloads`,
             label: t("nav.downloads"),

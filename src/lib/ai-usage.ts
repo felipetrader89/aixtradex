@@ -25,6 +25,7 @@ export const MODEL_FOR = {
   analysis: "claude-opus-5-5",
   news: "claude-sonnet-5-5",
   review: "claude-sonnet-5-5",
+  brief: "claude-sonnet-5-5", // 2026-12-06: Central de notícias (plano de cada notícia forte)
 } as const;
 export type AiFeature = keyof typeof MODEL_FOR;
 export const FEATURE_LABEL: Record<AiFeature, string> = {
@@ -32,6 +33,7 @@ export const FEATURE_LABEL: Record<AiFeature, string> = {
   news: "Busca de notícias na web",
   review: "Comentarista das operações",
   analysis: "Assistente IA / leitura de velas",
+  brief: "Central de notícias (plano de cada notícia)",
 };
 
 export type AiBudget = { daily: number; alertPct: number };

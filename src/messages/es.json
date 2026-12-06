@@ -1385,7 +1385,8 @@
       "affiliate": "Recomienda y gana",
       "virtual": "Cuenta virtual",
       "addons": "Adicionales",
-      "backtest": "Backtest"
+      "backtest": "Backtest",
+      "newsCenter": "Central de Noticias"
     },
     "menu": {
       "title": "Posición del menú",
@@ -3443,6 +3444,44 @@
         "a": "El probador no verifica la licencia, pero la configuración del sitio solo llega a la computadora por una cuenta con licencia activa (o por el archivo descargado aquí)."
       },
       "risk": "Los resultados de backtest no garantizan resultados futuros. Operar forex y oro implica riesgo de pérdida."
+    },
+    "newsCenter": {
+      "title": "Central de Noticias",
+      "intro": "Las noticias que mueven el mercado en los próximos días, con el plan del trader sénior IA para cada una y lo que hace tu robot en ellas.",
+      "robotTitle": "Tu robot en las noticias · cuenta {login}",
+      "noAccount": "Registra una cuenta MT4 para ver lo que hace el robot en las noticias.",
+      "filterOn": "Filtro de noticias activo",
+      "filterOff": "Filtro de noticias apagado",
+      "filterHint": "Pausa entradas nuevas {b} min antes y {a} min después de las noticias de impacto {m}.",
+      "filterOffHint": "El robot opera incluso con noticias fuertes. Actívalo en Configurar robot si prefieres pausar.",
+      "highOnly": "alto",
+      "highMedium": "alto y medio",
+      "stratOn": "Estrategia de noticias activa",
+      "stratOff": "Estrategia de noticias apagada",
+      "stratOnHint": "El robot arma órdenes pendientes antes de las noticias fuertes para tomar el movimiento.",
+      "stratOffHint": "¿Quieres operar el movimiento de la noticia? La estrategia arma compra y venta pendientes y cancela la que no se activa.",
+      "adjust": "Ajustar",
+      "turnOn": "Activar",
+      "signalsTitle": "Sala de señales",
+      "signalsOn": "El Connector no abre señal cerca de noticias fuertes (filtro de la cuenta activo).",
+      "signalsOff": "El filtro de noticias de las señales está apagado en esta cuenta.",
+      "legend": "Horarios en tu zona horaria. El plan de la IA aparece en las noticias de impacto alto.",
+      "onlyHigh": "Solo impacto alto",
+      "highAndMedium": "Alto y medio",
+      "empty": "No hay noticias fuertes en los próximos días.",
+      "high": "Alto",
+      "medium": "Medio",
+      "forecast": "Previsto",
+      "previous": "Anterior",
+      "ifUp": "Si sale arriba:",
+      "ifDown": "Si sale abajo:",
+      "plan": "Plan:",
+      "preparing": "El trader sénior IA está preparando el plan de esta noticia.",
+      "inMin": "en {m} min",
+      "inHours": "en {h} h {m} min",
+      "inDays": "en {d} días",
+      "released": "salió hace {m}",
+      "risk": "Plan educativo, no es recomendación de inversión. Las noticias fuertes traen spread alto y saltos de precio."
     }
   },
   "Claim": {

@@ -952,3 +952,22 @@ export const virtualTrades = pgTable(
   },
   (t) => [uniqueIndex("virtual_trades_uq").on(t.accountId, t.signalId), index("virtual_trades_acc_idx").on(t.accountId)]
 );
+
+// CENTRAL DE NOTÍCIAS COM IA (2026-12-06): o plano de cada notícia forte que vem pela frente (lib/news-center.ts).
+// brief = { pt|en|es: { what, up, down, pairs[], plan } }
+export const newsBriefs = pgTable(
+  "news_briefs",
+  {
+    key: text("key").primaryKey(),
+    at: timestamp("at", { withTimezone: true }).notNull(),
+    country: text("country").notNull(),
+    title: text("title").notNull(),
+    impact: text("impact").notNull(),
+    forecast: text("forecast"),
+    previous: text("previous"),
+    brief: jsonb("brief").$type<Record<string, { what: string; up: string; down: string; pairs: string[]; plan: string }>>().notNull(),
+    model: text("model"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("news_briefs_at_idx").on(t.at)]
+);

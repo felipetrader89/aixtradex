@@ -316,6 +316,13 @@
       "when": 1796550000000,
       "tag": "0044_trial_mail",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796560000000,
+      "tag": "0045_news_briefs",
+      "breakpoints": true
     }
   ]
 }
