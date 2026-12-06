@@ -4511,6 +4511,7 @@
       "email": "This email already used the trial or has a license. Sign in through Login.",
       "phoneUsed": "This phone was already used for a trial or a license.",
       "loginUsed": "This MT4 account already had a license or trial. Use another demo account."
-    }
+    },
+    "emailLabel": "Email"
   }
 }

@@ -4511,6 +4511,7 @@
       "email": "Este email ya usó la prueba o ya tiene licencia. Entra al panel por Login.",
       "phoneUsed": "Este teléfono ya se usó en una prueba o una licencia.",
       "loginUsed": "Esta cuenta MT4 ya tuvo licencia o prueba. Usa otra cuenta demo."
-    }
+    },
+    "emailLabel": "Email"
   }
 }

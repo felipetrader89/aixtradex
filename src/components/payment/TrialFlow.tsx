@@ -62,7 +62,7 @@ export function TrialFlow({ ipCountry }: { ipCountry: string | null }) {
             <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={t("namePh")} className={field} />
           </label>
           <label className="flex flex-col gap-1.5 text-xs text-brand-ink-dim">
-            {t("email")}
+            {t("emailLabel")}
             <input value={email} onChange={(e) => setEmail(e.target.value.replace(/\s/g, "").toLowerCase())} inputMode="email" autoComplete="email" placeholder="voce@email.com" className={field} />
           </label>
           <div className="flex flex-col gap-1.5 text-xs text-brand-ink-dim">
