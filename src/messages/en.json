@@ -2557,7 +2557,13 @@
         "m1": "Balance in 1 month",
         "m3": "in 3 months",
         "y1": "in 1 year"
-      }
+      },
+      "cat_all": "All",
+      "cat_fx": "Forex",
+      "cat_metal": "Metals",
+      "cat_crypto": "Crypto",
+      "cat_index": "Indices",
+      "cat_other": "Other"
     },
     "mmenu": {
       "title": "Mobile menu",

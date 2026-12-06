@@ -2557,7 +2557,13 @@
         "m1": "Saldo en 1 mes",
         "m3": "en 3 meses",
         "y1": "en 1 año"
-      }
+      },
+      "cat_all": "Todos",
+      "cat_fx": "Divisas",
+      "cat_metal": "Metales",
+      "cat_crypto": "Cripto",
+      "cat_index": "Índices",
+      "cat_other": "Otros"
     },
     "mmenu": {
       "title": "Menú en el móvil",

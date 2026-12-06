@@ -29,6 +29,14 @@ const INFO: Record<MenuStyle, { name: string; text: string }> = {
     name: "Só ícones",
     text: "Só os ícones; o nome aparece ao passar o mouse e no item aberto. O mais limpo.",
   },
+  groupTiles: {
+    name: "Blocos retangulares (novo)",
+    text: "Cada título vira um retângulo com ícone + nome (cantos pouco arredondados); ao abrir, os itens aparecem em quadradinhos ícone + nome. Na lateral: blocos em retângulo com os itens em grade.",
+  },
+  mega: {
+    name: "Mega menu (novo)",
+    text: "Passou o mouse em qualquer título, abre um painel largo com TODOS os blocos lado a lado em colunas - dá pra ver o painel inteiro de uma vez. Na lateral: blocos em retângulo com grade.",
+  },
   groups: {
     name: "Títulos com submenus (novo)",
     text: "Os itens ficam dentro do título do bloco (Operar, Estratégias, Ferramentas, Conta). No topo: uma fileira de títulos que abrem a lista; na lateral: sanfonas. Cabe muito menu sem apertar.",
@@ -62,6 +70,35 @@ const MOBILE_INFO: Record<MobileMenu, { name: string; text: string }> = {
 // Miniatura de como o menu fica no computador (desenho simples, sem dados).
 function Mock({ style }: { style: MenuStyle }) {
   const n = 6;
+  if (style === "groupTiles" || style === "mega")
+    return (
+      <div className="relative h-[5.25rem] rounded-lg border border-brand-hairline bg-brand-bg p-2">
+        <div className="mb-1.5 flex gap-1">
+          {["Operar", "Estrat.", "Ferram."].map((g, i) => (
+            <span key={g} className={`flex items-center gap-0.5 rounded-[4px] border px-1.5 py-0.5 text-[7px] font-bold ${i === 0 ? "border-brand-accent/60 bg-brand-accent/20 text-brand-accent" : "border-brand-hairline text-brand-ink-dim"}`}>
+              ■ {g}
+            </span>
+          ))}
+        </div>
+        {style === "mega" ? (
+          <div className="grid grid-cols-3 gap-1 rounded border border-brand-hairline bg-brand-surface p-1">
+            {[0, 1, 2].map((c) => (
+              <div key={c} className="flex flex-col gap-0.5">
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className={`block h-1.5 rounded ${c === 0 && i === 0 ? "bg-brand-accent/60" : "bg-brand-ink-dim/30"}`} />
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid w-24 grid-cols-3 gap-0.5 rounded border border-brand-hairline bg-brand-surface p-1">
+            {Array.from({ length: 6 }, (_, i) => (
+              <span key={i} className={`h-3 rounded-[3px] border ${i === 0 ? "border-brand-accent/60 bg-brand-accent/25" : "border-brand-hairline"}`} />
+            ))}
+          </div>
+        )}
+      </div>
+    );
   if (style === "groups")
     return (
       <div className="h-[5.25rem] rounded-lg border border-brand-hairline bg-brand-bg p-2">

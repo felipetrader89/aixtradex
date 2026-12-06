@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import NextLink from "next/link";
+import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 
 type News = {
@@ -71,6 +72,7 @@ export function PanelFeed({
   defaultOpen?: boolean;
 }) {
   const saved = useSyncExternalStore(subscribeFeed, readFeed, () => null);
+  const pathname = usePathname() ?? "";
   const open = saved == null ? defaultOpen : saved === "1";
   const t = useTranslations("Portal.feed");
   const locale = useLocale();
@@ -123,6 +125,8 @@ export function PanelFeed({
     };
   }, [lang, newsHref, marketHref, t]);
 
+  // 2026-12-06: na Mesa Pro (/tools) a faixa some - o espaço é do gráfico
+  if (pathname.includes("/account/tools")) return null;
   const mixedBar = (
     <div className="flex items-center justify-between gap-2 rounded-2xl border border-brand-hairline bg-gradient-to-r from-brand-surface-2/80 to-brand-surface/80 px-3 py-2">
       <p className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-accent">

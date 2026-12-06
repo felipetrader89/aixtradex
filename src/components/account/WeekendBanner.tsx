@@ -35,7 +35,8 @@ export function WeekendBanner({ wizardHref }: { wizardHref: string }) {
     setKey(k);
   }, []);
 
-  if (!key || pathname.endsWith("/weekend")) return null; // na própria página do passo a passo não repete
+  // 2026-12-06: na Mesa Pro (/tools) também não aparece - o espaço é do gráfico
+  if (!key || pathname.endsWith("/weekend") || pathname.includes("/account/tools")) return null; // na própria página do passo a passo não repete
   return (
     <section className="mb-5 overflow-hidden rounded-2xl border border-amber-400/50 bg-gradient-to-r from-amber-400/15 via-brand-surface-2 to-brand-surface p-4 sm:p-5">
       <div className="flex items-start gap-3">

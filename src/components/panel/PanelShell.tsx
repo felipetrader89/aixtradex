@@ -412,6 +412,105 @@ function GroupMenuTop({ items, isActive, full }: { items: PanelNavItem[]; isActi
   );
 }
 
+// 2026-12-06 (2ª leva, pedido do Alesson: "faça mais modelos"):
+//   groupTiles = títulos em RETÂNGULOS (cantos pouco arredondados) com ícone + nome; o submenu abre em quadradinhos ícone + nome
+//   mega       = passou o mouse em qualquer título, abre um painel largo com TODOS os blocos lado a lado em colunas
+function GroupTilesTop({ items, isActive, full, mega }: { items: PanelNavItem[]; isActive: (i: PanelNavItem) => boolean; full: boolean; mega?: boolean }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const groups = groupsOf(items);
+  const named = groups.filter((g) => g.name);
+  const loose = groups.filter((g) => !g.name).flatMap((g) => g.items);
+  const tile = (on: boolean, hot: boolean) =>
+    `flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
+      on ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent" : hot ? "border-brand-accent/40 bg-brand-surface-2 text-brand-ink" : "border-brand-hairline bg-brand-surface/60 text-brand-ink-dim hover:border-brand-accent/40 hover:text-brand-ink"
+    }`;
+  return (
+    <div className={`relative mx-auto px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`} onMouseLeave={() => setOpen(null)}>
+      <nav className="flex flex-wrap items-center gap-1.5">
+        {named.map((g) => (
+          <div key={g.name} className={mega ? "" : "relative"} onMouseEnter={() => setOpen(g.name)}>
+            <button type="button" onClick={() => setOpen((o) => (o === g.name ? null : g.name))} aria-expanded={open === g.name} className={tile(g.items.some(isActive), open === g.name)}>
+              <PanelIconSvg name={g.items[0].icon} className="h-4 w-4" />
+              {g.name}
+              {g.items.some((i) => i.count) && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />}
+              <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 opacity-70 transition-transform ${open === g.name ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            {!mega && open === g.name && (
+              <div className="panel-drawer absolute left-0 top-full z-50 pt-2">
+                <div className="grid w-[26rem] grid-cols-3 gap-1.5 rounded-xl border border-brand-hairline bg-brand-bg p-2 shadow-[0_18px_50px_rgba(0,0,0,0.55)]" onClick={() => setOpen(null)}>
+                  {g.items.map((item) => (
+                    <NavTile key={item.href} item={item} active={isActive(item)} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+        {loose.map((item) => (
+          <NavLink key={item.href} item={item} active={isActive(item)} compact />
+        ))}
+      </nav>
+      {mega && open && (
+        <div className="panel-drawer absolute inset-x-8 top-full z-50 pt-1">
+          <div className="grid gap-5 rounded-2xl border border-brand-hairline bg-brand-bg p-5 shadow-[0_24px_70px_rgba(0,0,0,0.6)]" style={{ gridTemplateColumns: `repeat(${named.length}, minmax(0, 1fr))` }} onClick={() => setOpen(null)}>
+            {named.map((g) => (
+              <div key={g.name} className={`rounded-xl p-2 ${open === g.name ? "bg-brand-accent/5 ring-1 ring-brand-accent/30" : ""}`}>
+                <p className="mb-2 flex items-center gap-1.5 px-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-accent">
+                  <PanelIconSvg name={g.items[0].icon} className="h-3.5 w-3.5" />
+                  {g.name}
+                </p>
+                <div className="flex flex-col gap-0.5">
+                  {g.items.map((item) => (
+                    <NavLink key={item.href} item={item} active={isActive(item)} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// lateral dos modelos retangulares: cabeçalho do bloco em retângulo (ícone + nome) e os itens em grade de 2
+function GroupTilesSide({ items, isActive }: { items: PanelNavItem[]; isActive: (i: PanelNavItem) => boolean }) {
+  const groups = groupsOf(items);
+  return (
+    <nav className="panel-scroll-area -mx-2 flex flex-col gap-1.5 overflow-y-auto px-2">
+      {groups.map((g) =>
+        !g.name ? (
+          g.items.map((item) => <NavLink key={item.href} item={item} active={isActive(item)} />)
+        ) : (
+          <details key={g.name} open={g.items.some(isActive) || undefined} className="group/acc [&_summary::-webkit-details-marker]:hidden">
+            <summary
+              className={`flex cursor-pointer list-none items-center justify-between rounded-lg border px-3 py-2 text-sm transition-colors ${
+                g.items.some(isActive) ? "border-brand-accent/50 bg-brand-accent/10 font-semibold text-brand-accent" : "border-brand-hairline bg-brand-surface/60 text-brand-ink-dim hover:text-brand-ink"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <PanelIconSvg name={g.items[0].icon} className="h-4 w-4" />
+                {g.name}
+                {g.items.some((i) => i.count) && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />}
+              </span>
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 transition-transform group-open/acc:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+              {g.items.map((item) => (
+                <NavTile key={item.href} item={item} active={isActive(item)} />
+              ))}
+            </div>
+          </details>
+        ),
+      )}
+    </nav>
+  );
+}
+
 function GroupMenuSide({ items, isActive, mini }: { items: PanelNavItem[]; isActive: (i: PanelNavItem) => boolean; mini?: boolean }) {
   const groups = groupsOf(items);
   return (
@@ -1159,7 +1258,9 @@ export function PanelShell({
               {widthSwitch}
             </div>
           </div>
-          {menuStyle === "groups" ? (
+          {menuStyle === "groupTiles" || menuStyle === "mega" ? (
+            <GroupTilesTop items={items} isActive={isActive} full={full} mega={menuStyle === "mega"} />
+          ) : menuStyle === "groups" ? (
             <GroupMenuTop items={items} isActive={isActive} full={full} />
           ) : menuStyle === "tiles" ? (
             <nav
@@ -1264,7 +1365,9 @@ export function PanelShell({
               </div>
               {wide && actions}
             </div>
-            {menuStyle === "groups" ? (
+            {menuStyle === "groupTiles" || menuStyle === "mega" ? (
+              <GroupTilesSide items={items} isActive={isActive} />
+            ) : menuStyle === "groups" ? (
               <GroupMenuSide items={items} isActive={isActive} />
             ) : menuStyle === "tiles" ? (
               <nav className="panel-scroll-area -mx-2 grid grid-cols-2 gap-1.5 overflow-y-auto px-2">

@@ -5,7 +5,7 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { LocalClock } from "@/components/room/LocalTime";
-import { BIAS_ICON, BIAS_STYLE, assetName, pick, priceFmt, type ProAsset, type ProTf } from "@/lib/market-assets";
+import { BIAS_ICON, BIAS_STYLE, assetMeta, assetName, pick, priceFmt, type ProAsset, type ProTf } from "@/lib/market-assets";
 import {
   adxLevel,
   alignment,
@@ -59,6 +59,10 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
     const on = assets.filter((a) => robot[a.symbol]?.active);
     return [...on, ...assets.filter((a) => !robot[a.symbol]?.active)];
   }, [assets, robot]);
+  // 2026-12-06: filtro da lista por classe (Moedas, Metais, Cripto, Índices, Outros) - só as classes que existem aparecem
+  const [cat, setCat] = useState<string>("all");
+  const cats = useMemo(() => ["all", ...["fx", "metal", "crypto", "index", "other"].filter((c) => list.some((x) => assetMeta(x.symbol).cls === c))], [list]);
+  const shown = useMemo(() => (cat === "all" ? list : list.filter((x) => assetMeta(x.symbol).cls === cat)), [list, cat]);
   const [sel, setSel] = useState<string>(() => list[0]?.symbol ?? "");
   const [tf, setTf] = useState<ProTf>("H1");
   const [picker, setPicker] = useState(false);
@@ -186,7 +190,7 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
         (a lista rola por dentro); embaixo o gráfico de ponta a ponta, com tela cheia e as ordens abertas desenhadas. */}
     {/* 2026-12-06 (Alesson: "estilo spot da Binance"): ESQUERDA a lista compacta de ativos (tipo livro de ofertas), CENTRO o
         ativo + gráfico grande + painel técnico e robô, DIREITA os alertas de preço e os níveis. Celular: seletor, centro, alertas. */}
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[230px_minmax(0,1fr)] 2xl:grid-cols-[240px_minmax(0,1fr)_320px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[230px_minmax(0,1fr)]">
       {/* ===== LISTA DE ATIVOS =====
           Computador: lista na lateral direita. Celular (2026-11-30): um seletor com o ativo atual; tocando, abre a lista completa
           (pares do robô primeiro) - rolar de lado escondia ativos. */}
@@ -208,9 +212,16 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
           {picker && (
             <>
               <div className="animate-slide-down absolute inset-x-0 top-[3.9rem] z-40 max-h-[65vh] overflow-y-auto rounded-2xl border border-brand-hairline bg-brand-surface p-2 shadow-2xl shadow-black/60">
+                <div className="flex flex-wrap gap-1 px-1.5 pt-1.5">
+            {cats.map((c) => (
+              <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={cat === c} className={`rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wide ${cat === c ? "bg-brand-accent text-brand-bg" : "bg-brand-bg/60 text-brand-ink-dim hover:text-brand-ink"}`}>
+                {t(`cat_${c}`)}
+              </button>
+            ))}
+          </div>
                 {[
-                  { title: t("pickRobot"), items: list.filter((x) => robot[x.symbol]?.active) },
-                  { title: t("pickOthers"), items: list.filter((x) => !robot[x.symbol]?.active) },
+                  { title: t("pickRobot"), items: shown.filter((x) => robot[x.symbol]?.active) },
+                  { title: t("pickOthers"), items: shown.filter((x) => !robot[x.symbol]?.active) },
                 ]
                   .filter((g) => g.items.length)
                   .map((g) => (
@@ -237,8 +248,15 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
             <span>{t("watchlist")}</span>
             <span>{list.length}</span>
           </p>
-        <div className="flex max-h-[calc(100vh-10rem)] flex-col gap-0.5 overflow-y-auto p-1.5" role="tablist" aria-label={t("watchlist")}>
-          {list.map((x) => {
+          <div className="flex flex-wrap gap-1 px-1.5 pt-1.5">
+            {cats.map((c) => (
+              <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={cat === c} className={`rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wide ${cat === c ? "bg-brand-accent text-brand-bg" : "bg-brand-bg/60 text-brand-ink-dim hover:text-brand-ink"}`}>
+                {t(`cat_${c}`)}
+              </button>
+            ))}
+          </div>
+        <div className="flex max-h-[calc(100vh-12rem)] flex-col gap-0.5 overflow-y-auto p-1.5" role="tablist" aria-label={t("watchlist")}>
+          {shown.map((x) => {
             const on = x.symbol === a.symbol;
             return (
               <button
@@ -261,9 +279,9 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
 
       {/* ===== ATIVO ESCOLHIDO ===== */}
       <div className="flex min-w-0 flex-col gap-4 lg:order-2">
-        <section className={`${card} flex flex-wrap items-center justify-between gap-4`}>
+        <section className={`${card} !py-3 flex flex-wrap items-center justify-between gap-3`}>
           <div className="min-w-0">
-            <h2 className="font-display text-2xl font-extrabold text-chrome">{assetName(a.symbol, locale)}</h2>
+            <h2 className="font-display text-xl font-extrabold text-chrome">{assetName(a.symbol, locale)}</h2>
             <p className="font-mono text-xs text-brand-ink-dim">
               {a.pair} · {tm.rich("updated", { time: () => <LocalClock iso={a.updatedAt} now={now} /> })}
             </p>
@@ -565,7 +583,7 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
       </div>
 
       {/* ===== DIREITA: alertas de preço e níveis ===== */}
-      <aside className="flex min-w-0 flex-col gap-4 lg:col-span-2 lg:order-3 2xl:sticky 2xl:top-24 2xl:col-span-1 2xl:self-start">
+      <aside className="flex min-w-0 flex-col gap-4 lg:order-3 lg:col-start-2">
         <PriceAlerts
           key={a.symbol}
           symbol={a.symbol}

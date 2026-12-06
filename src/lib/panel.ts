@@ -26,7 +26,8 @@ export const parseMenuPosition = (value: string | undefined): MenuPosition =>
 // Estilo do menu no computador (2026-11-29), escolhido pelo admin em Configurações → Aparência - um pro admin e outro pros clientes.
 // 2026-12-06: "rail" = barra fina só com ícones na lateral que abre com os nomes ao passar o mouse (no topo vira "Só ícones").
 // 2026-12-06: "groups" = títulos com submenus (topo: Operar ▾ ...; lateral: sanfonas)
-export const MENU_STYLES = ["pills", "tiles", "compact", "icons", "rail", "groups"] as const;
+// "groupTiles" = títulos em retângulos ícone + nome com submenu em quadradinhos; "mega" = painel largo com todos os blocos em colunas
+export const MENU_STYLES = ["pills", "tiles", "compact", "icons", "rail", "groups", "groupTiles", "mega"] as const;
 export type MenuStyle = (typeof MENU_STYLES)[number];
 export const parseMenuStyle = (value: unknown): MenuStyle => ((MENU_STYLES as readonly unknown[]).includes(value) ? (value as MenuStyle) : "pills");
 
