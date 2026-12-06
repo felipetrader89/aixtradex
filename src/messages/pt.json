@@ -4749,5 +4749,38 @@
     "ctaResults": "Ver os prints dos clientes",
     "endTitle": "Não acredite em print. Confira.",
     "endBody": "Aqui nada é escolhido a dedo: o que o robô e a sala fazem aparece do jeito que aconteceu. Teste na sua conta demo e compare."
+  },
+  "Calendar": {
+    "range": {
+      "lastweek": "Semana passada",
+      "yesterday": "Ontem",
+      "today": "Hoje",
+      "tomorrow": "Amanhã",
+      "week": "Esta semana",
+      "nextweek": "Próxima semana",
+      "month": "Mês"
+    },
+    "pickDate": "Escolher a data",
+    "impact": {
+      "High": "Alto",
+      "Medium": "Médio",
+      "Low": "Baixo",
+      "Holiday": "Feriado"
+    },
+    "alertBefore": "Avisar",
+    "empty": "Nenhum evento com esses filtros.",
+    "time": "Hora",
+    "currency": "Moeda",
+    "impactCol": "Impacto",
+    "event": "Evento",
+    "actual": "Atual",
+    "forecast": "Previsto",
+    "previous": "Anterior",
+    "allDay": "Dia todo",
+    "aiPlan": "Plano da IA",
+    "alertOn": "Alerta ligado ({m} min antes) - toque pra tirar",
+    "alertAdd": "Criar alerta",
+    "note": "Ai X Calendar · horários no seu fuso · 🔔 avisa no sininho e no celular antes do evento · o histórico fica guardado a partir de 06/12/2026.",
+    "noteLogin": "Ai X Calendar · horários no seu fuso · clientes criam alertas por evento no painel."
   }
 }

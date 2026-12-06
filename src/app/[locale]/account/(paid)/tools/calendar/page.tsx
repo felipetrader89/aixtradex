@@ -4,10 +4,24 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireCustomer } from "@/lib/portal";
 import { PortalHeader } from "@/components/portal/ui";
 import { ToolsTabs } from "@/components/account/tools/ToolsTabs";
-import { TradingViewWidget } from "@/components/tools/TradingViewWidget";
+import { AiXCalendar } from "@/components/tools/AiXCalendar";
+import { alertsOf, listCalendar, rangeOf, type CalRange } from "@/lib/calendar";
 import { chosenAccount, robotConfig } from "@/lib/account-tools";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ r?: string; d?: string }> };
+
+const RANGES = ["lastweek", "yesterday", "today", "tomorrow", "week", "nextweek", "month"] as const;
+// filtro da URL: ?r=hoje... ou ?d=AAAA-MM-DD (um dia)
+function pickRange(sp: { r?: string; d?: string }): { range: CalRange | null; date: string | null; from: Date; to: Date } {
+  if (sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d)) {
+    const from = new Date(`${sp.d}T00:00:00Z`);
+    return { range: null, date: sp.d, from, to: new Date(from.getTime() + 86_400_000) };
+  }
+  const range = (RANGES as readonly string[]).includes(sp.r ?? "") ? (sp.r as CalRange) : "week";
+  const [from, to] = rangeOf(range);
+  return { range, date: null, from, to };
+}
+
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -17,15 +31,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Mesa Pro → Calendário: o calendário econômico (TradingView, gratuito) + como o filtro de notícias do robô da conta está ajustado.
-export default async function ToolsCalendarPage({ params }: Props) {
+export default async function ToolsCalendarPage({ params, searchParams }: Props) {
   const { locale } = await params;
+  const f = pickRange(await searchParams);
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.tools");
   const tr = await getTranslations("Portal.robot");
-  const tc = await getTranslations("Tools.calendar");
   const row = await chosenAccount(user.id);
   const cfg = row ? await robotConfig(row.account.login) : null;
+  const [rows, mine] = await Promise.all([listCalendar(f.from, f.to).catch(() => []), alertsOf(user.id)]);
 
   return (
     <div className="flex flex-col">
@@ -50,13 +65,7 @@ export default async function ToolsCalendarPage({ params }: Props) {
           </NextLink>
         </section>
       )}
-      <TradingViewWidget
-        script="events"
-        config={{ importanceFilter: "0,1", countryFilter: "us,eu,gb,jp,ca,au,nz,ch,cn" }}
-        height={820}
-        credit={tc("source")}
-        href="https://www.tradingview.com/economic-calendar/"
-      />
+      <AiXCalendar rows={rows} range={f.range} date={f.date} alerts={mine} basePath={`/${locale}/account/tools/calendar`} newsHref={`/${locale}/account/news-center`} />
     </div>
   );
 }

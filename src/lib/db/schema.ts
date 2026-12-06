@@ -971,3 +971,34 @@ export const newsBriefs = pgTable(
   },
   (t) => [index("news_briefs_at_idx").on(t.at)]
 );
+
+// Ai X CALENDAR (2026-12-06): calendário econômico próprio (lib/calendar.ts) - os eventos ficam guardados (histórico de
+// semanas e meses) e cada cliente cria alertas por evento (chegam como aviso "notícia chegando" no sininho e no celular).
+export const calendarEvents = pgTable(
+  "calendar_events",
+  {
+    key: text("key").primaryKey(),
+    at: timestamp("at", { withTimezone: true }).notNull(),
+    country: text("country").notNull(),
+    title: text("title").notNull(),
+    impact: text("impact").notNull(),
+    forecast: text("forecast"),
+    previous: text("previous"),
+    actual: text("actual"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("calendar_events_at_idx").on(t.at)]
+);
+export const calendarAlerts = pgTable(
+  "calendar_alerts",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    eventKey: text("event_key").notNull(),
+    minutes: integer("minutes").notNull().default(15),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("calendar_alerts_user_event_uq").on(t.userId, t.eventKey)]
+);

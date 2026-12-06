@@ -4749,5 +4749,38 @@
     "ctaResults": "Ver capturas de clientes",
     "endTitle": "No creas en capturas. Compruébalo.",
     "endBody": "Aquí nada se elige a dedo: lo que hacen el robot y la sala aparece tal como pasó. Pruébalo en tu cuenta demo y compara."
+  },
+  "Calendar": {
+    "range": {
+      "lastweek": "Semana pasada",
+      "yesterday": "Ayer",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "week": "Esta semana",
+      "nextweek": "Próxima semana",
+      "month": "Mes"
+    },
+    "pickDate": "Elegir la fecha",
+    "impact": {
+      "High": "Alto",
+      "Medium": "Medio",
+      "Low": "Bajo",
+      "Holiday": "Feriado"
+    },
+    "alertBefore": "Avisar",
+    "empty": "Ningún evento con estos filtros.",
+    "time": "Hora",
+    "currency": "Moneda",
+    "impactCol": "Impacto",
+    "event": "Evento",
+    "actual": "Actual",
+    "forecast": "Previsto",
+    "previous": "Anterior",
+    "allDay": "Todo el día",
+    "aiPlan": "Plan de la IA",
+    "alertOn": "Alerta activa ({m} min antes) - toca para quitar",
+    "alertAdd": "Crear alerta",
+    "note": "Ai X Calendar · horarios en tu zona · 🔔 avisa en la campana y en el móvil antes del evento · historial guardado desde 06/12/2026.",
+    "noteLogin": "Ai X Calendar · horarios en tu zona · los clientes crean alertas por evento en el panel."
   }
 }

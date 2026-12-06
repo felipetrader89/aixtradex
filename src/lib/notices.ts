@@ -122,6 +122,12 @@ export async function refreshNotices(userId: string, force = false) {
       .where(and(eq(schema.commissions.beneficiaryId, userId), gte(schema.commissions.createdAt, new Date(now - 14 * 86_400_000))));
     for (const c of com) add(`commission:${c.id}`, "commission", { amount: Number(c.amount).toFixed(2), level: c.level, at: c.at.getTime() }, "/account/affiliate");
 
+    // 2026-12-06 Ai X CALENDAR: alertas que o cliente criou nos eventos (chegam como "notícia chegando")
+    try {
+      const { dueCalendarAlerts } = await import("@/lib/calendar");
+      for (const a of await dueCalendarAlerts(userId)) add(`cal:${a.id}`, "news", { title: a.title, country: a.country, at: Date.parse(a.at) }, "/account/tools/calendar");
+    } catch {}
+
     if (!out.length) return;
     const added = await db()
       .insert(schema.userNotices)

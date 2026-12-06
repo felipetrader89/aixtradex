@@ -52,6 +52,8 @@ export async function POST(request: Request) {
     await import("@/lib/trial-nurture").then((m) => m.runTrialNurture()).catch((error) => console.error("trial nurture", error));
     // 2026-12-06: Central de notícias - plano da IA pra cada notícia forte das próximas 72 h (até 2 por rodada)
     await import("@/lib/news-center").then((m) => m.ensureNewsBriefs(2)).catch((error) => console.error("news briefs", error));
+    // 2026-12-06: Ai X Calendar - guarda os eventos (a cada 30 min)
+    await import("@/lib/calendar").then((m) => m.syncCalendar()).catch((error) => console.error("calendar sync", error));
     return Response.json({ ...state, chains, expired, purged }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("cron binance", error);

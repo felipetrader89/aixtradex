@@ -4749,5 +4749,38 @@
     "ctaResults": "See client screenshots",
     "endTitle": "Don't trust screenshots. Check it.",
     "endBody": "Nothing here is cherry-picked: what the robot and the room do shows up exactly as it happened. Test it on your demo account and compare."
+  },
+  "Calendar": {
+    "range": {
+      "lastweek": "Last week",
+      "yesterday": "Yesterday",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "week": "This week",
+      "nextweek": "Next week",
+      "month": "Month"
+    },
+    "pickDate": "Pick a date",
+    "impact": {
+      "High": "High",
+      "Medium": "Medium",
+      "Low": "Low",
+      "Holiday": "Holiday"
+    },
+    "alertBefore": "Alert",
+    "empty": "No events with these filters.",
+    "time": "Time",
+    "currency": "Currency",
+    "impactCol": "Impact",
+    "event": "Event",
+    "actual": "Actual",
+    "forecast": "Forecast",
+    "previous": "Previous",
+    "allDay": "All day",
+    "aiPlan": "AI plan",
+    "alertOn": "Alert on ({m} min before) - tap to remove",
+    "alertAdd": "Create alert",
+    "note": "Ai X Calendar · times in your time zone · 🔔 alerts in the bell and on your phone before the event · history saved since 12/06/2026.",
+    "noteLogin": "Ai X Calendar · times in your time zone · clients create per-event alerts in the dashboard."
   }
 }

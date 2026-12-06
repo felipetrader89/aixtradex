@@ -323,6 +323,13 @@
       "when": 1796560000000,
       "tag": "0045_news_briefs",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796570000000,
+      "tag": "0046_calendar",
+      "breakpoints": true
     }
   ]
 }
