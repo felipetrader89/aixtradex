@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -24,6 +24,56 @@ import { PriceAlerts } from "@/components/account/tools/PriceAlerts";
 import { PriceActionPanel } from "@/components/account/tools/PriceActionPanel";
 import { ToBody } from "@/components/ui/ToBody";
 import type { PriceAlertView } from "@/lib/price-alerts";
+
+// 2026-12-06 (Alesson): FAVORITAR ATIVOS na Mesa Pro. ☆ em cada ativo da lista (e ao lado do nome do ativo escolhido);
+// os favoritos vão pro topo da lista e ganham o filtro "★ Favoritos". Guardado no aparelho (localStorage aix_mesa_fav).
+const FAV_KEY = "aix_mesa_fav";
+const favSubs = new Set<() => void>();
+const readFavs = () => {
+  try {
+    return localStorage.getItem(FAV_KEY) ?? "";
+  } catch {
+    return "";
+  }
+};
+function useFavAssets() {
+  const raw = useSyncExternalStore(
+    (cb) => {
+      favSubs.add(cb);
+      return () => favSubs.delete(cb);
+    },
+    readFavs,
+    () => ""
+  );
+  const favs = useMemo(() => raw.split(",").filter(Boolean), [raw]);
+  const toggle = useCallback((sym: string) => {
+    const cur = readFavs().split(",").filter(Boolean);
+    const next = cur.includes(sym) ? cur.filter((x) => x !== sym) : [...cur, sym];
+    try {
+      localStorage.setItem(FAV_KEY, next.join(","));
+    } catch {}
+    favSubs.forEach((f) => f());
+  }, []);
+  return { favs, toggle };
+}
+
+function FavStar({ on, onToggle, label, big = false }: { on: boolean; onToggle: () => void; label: string; big?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      className={`shrink-0 rounded-md leading-none transition ${big ? "px-1.5 py-1 text-xl" : "px-1 py-1 text-sm"} ${on ? "text-amber-300 drop-shadow-[0_0_6px_rgba(252,211,77,0.7)]" : "text-brand-ink-dim/60 hover:text-amber-200"}`}
+    >
+      {on ? "★" : "☆"}
+    </button>
+  );
+}
 
 export type RobotOnAsset = {
   active: boolean;
@@ -56,14 +106,20 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
   const robot = useMemo(() => account?.robot ?? {}, [account]);
 
   // Ordem: ativos ligados no robô da conta primeiro, depois o resto na ordem do site.
+  const { favs, toggle: toggleFav } = useFavAssets();
   const list = useMemo(() => {
-    const on = assets.filter((a) => robot[a.symbol]?.active);
-    return [...on, ...assets.filter((a) => !robot[a.symbol]?.active)];
-  }, [assets, robot]);
+    const fav = favs.map((f) => assets.find((a) => a.symbol === f)).filter((a): a is ProAsset => Boolean(a));
+    const rest = assets.filter((a) => !favs.includes(a.symbol));
+    const on = rest.filter((a) => robot[a.symbol]?.active);
+    return [...fav, ...on, ...rest.filter((a) => !robot[a.symbol]?.active)];
+  }, [assets, robot, favs]);
   // 2026-12-06: filtro da lista por classe (Moedas, Metais, Cripto, Índices, Outros) - só as classes que existem aparecem
   const [cat, setCat] = useState<string>("all");
-  const cats = useMemo(() => ["all", ...["fx", "metal", "crypto", "index", "other"].filter((c) => list.some((x) => assetMeta(x.symbol).cls === c))], [list]);
-  const shown = useMemo(() => (cat === "all" ? list : list.filter((x) => assetMeta(x.symbol).cls === cat)), [list, cat]);
+  const cats = useMemo(
+    () => ["all", ...(favs.length ? ["fav"] : []), ...["fx", "metal", "crypto", "index", "other"].filter((c) => list.some((x) => assetMeta(x.symbol).cls === c))],
+    [list, favs]
+  );
+  const shown = useMemo(() => (cat === "all" || (cat === "fav" && !favs.length) ? list : cat === "fav" ? list.filter((x) => favs.includes(x.symbol)) : list.filter((x) => assetMeta(x.symbol).cls === cat)), [list, cat, favs]);
   const [sel, setSel] = useState<string>(() => list[0]?.symbol ?? "");
   const [tf, setTf] = useState<ProTf>("H1");
   const [picker, setPicker] = useState(false);
@@ -234,22 +290,21 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
             ))}
           </div>
                 {[
-                  { title: t("pickRobot"), items: shown.filter((x) => robot[x.symbol]?.active) },
-                  { title: t("pickOthers"), items: shown.filter((x) => !robot[x.symbol]?.active) },
+                  { title: `★ ${t("cat_fav")}`, items: shown.filter((x) => favs.includes(x.symbol)) },
+                  { title: t("pickRobot"), items: shown.filter((x) => !favs.includes(x.symbol) && robot[x.symbol]?.active) },
+                  { title: t("pickOthers"), items: shown.filter((x) => !favs.includes(x.symbol) && !robot[x.symbol]?.active) },
                 ]
                   .filter((g) => g.items.length)
                   .map((g) => (
                     <div key={g.title} className="mb-1">
                       <p className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-brand-accent">{g.title}</p>
                       {g.items.map((x) => (
-                        <button
-                          key={x.symbol}
-                          type="button"
-                          onClick={() => choose(x.symbol)}
-                          className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left ${x.symbol === a.symbol ? "bg-brand-accent/10" : "hover:bg-brand-surface-2"}`}
-                        >
-                          {rowContent(x)}
-                        </button>
+                        <div key={x.symbol} className={`flex items-center gap-1 rounded-xl pl-1 ${x.symbol === a.symbol ? "bg-brand-accent/10" : "hover:bg-brand-surface-2"}`}>
+                          <FavStar on={favs.includes(x.symbol)} onToggle={() => toggleFav(x.symbol)} label={t(favs.includes(x.symbol) ? "favOff" : "favOn")} />
+                          <button type="button" onClick={() => choose(x.symbol)} className="flex min-w-0 flex-1 items-center justify-between gap-3 py-2.5 pr-3 text-left">
+                            {rowContent(x)}
+                          </button>
+                        </div>
                       ))}
                     </div>
                   ))}
@@ -273,18 +328,12 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
           {shown.map((x) => {
             const on = x.symbol === a.symbol;
             return (
-              <button
-                key={x.symbol}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                onClick={() => choose(x.symbol)}
-                className={`flex items-center justify-between gap-2 rounded-lg border-l-2 px-2.5 py-1.5 text-left transition-colors ${
-                  on ? "border-brand-accent bg-brand-accent/10" : "border-transparent hover:bg-brand-surface-2"
-                }`}
-              >
-                {rowContent(x)}
-              </button>
+              <div key={x.symbol} className={`flex items-center rounded-lg border-l-2 transition-colors ${on ? "border-brand-accent bg-brand-accent/10" : favs.includes(x.symbol) ? "border-amber-300/60 hover:bg-brand-surface-2" : "border-transparent hover:bg-brand-surface-2"}`}>
+                <FavStar on={favs.includes(x.symbol)} onToggle={() => toggleFav(x.symbol)} label={t(favs.includes(x.symbol) ? "favOff" : "favOn")} />
+                <button type="button" role="tab" aria-selected={on} onClick={() => choose(x.symbol)} className="flex min-w-0 flex-1 items-center justify-between gap-2 py-1.5 pr-2.5 text-left">
+                  {rowContent(x)}
+                </button>
+              </div>
             );
           })}
         </div>
@@ -295,7 +344,10 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
       <div className="flex min-w-0 flex-col gap-4 lg:order-2">
         <section className={`${card} !py-3 flex flex-wrap items-center justify-between gap-3`}>
           <div className="min-w-0">
-            <h2 className="font-display text-xl font-extrabold text-chrome">{assetName(a.symbol, locale)}</h2>
+            <h2 className="flex items-center gap-1 font-display text-xl font-extrabold text-chrome">
+              {assetName(a.symbol, locale)}
+              <FavStar big on={favs.includes(a.symbol)} onToggle={() => toggleFav(a.symbol)} label={t(favs.includes(a.symbol) ? "favOff" : "favOn")} />
+            </h2>
             <p className="font-mono text-xs text-brand-ink-dim">
               {a.pair} · {tm.rich("updated", { time: () => <LocalClock iso={a.updatedAt} now={now} /> })}
             </p>

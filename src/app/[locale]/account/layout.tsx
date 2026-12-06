@@ -315,6 +315,12 @@ export default async function AccountLayout({
       icon: "profile",
       group: gAc,
     },
+    // 2026-12-06: relatório das notificações ("Ver tudo" do sininho) - só pra quem tem o sininho (licença ativa)
+    ...(paid
+      ? ([
+          { href: `${base}/notifications`, label: t("nav.notifications"), icon: "bell", group: gAc },
+        ] as PanelNavItem[])
+      : []),
     {
       href: `${base}/affiliate`,
       label: t("nav.affiliate"),

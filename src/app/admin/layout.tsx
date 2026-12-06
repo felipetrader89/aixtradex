@@ -85,6 +85,7 @@ export default async function AdminLayout({
     { href: "/admin", label: "Centro de Comando", icon: "dashboard", exact: true, group: "Painel" },
     { href: "/admin/trades", label: "Operações ao vivo", icon: "live", group: "Painel" },
     { href: "/admin/visitors", label: "Visitas ao vivo", icon: "globe", group: "Painel" },
+    { href: "/admin/notifications", label: "Notificações", icon: "bell", group: "Painel" },
     { href: "/admin/orders", label: "Pedidos", icon: "orders", count: pending.n, group: "Vendas" },
     { href: "/admin/binance", label: "Recebimentos", icon: "receipts", count: unmatched.n, group: "Vendas" },
     { href: "/admin/licenses", label: "Licenças", icon: "licenses", group: "Vendas" },

@@ -17,9 +17,9 @@ export default function manifest(): MetadataRoute.Manifest {
     // deixa o site saber se o app já está instalado neste aparelho (navigator.getInstalledRelatedApps)
     related_applications: [{ platform: "webapp", url: "https://app.aixtradex.com/manifest.webmanifest" }],
     icons: [
-      { src: "/app/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/app/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/app/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/app/app-icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/app/app-icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/app/app-icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

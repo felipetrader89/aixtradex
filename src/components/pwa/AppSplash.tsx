@@ -58,13 +58,78 @@ export function AssembleName({ className, delay = 900 }: { className?: string; d
   );
 }
 
+// 2026-12-06 ABERTURA NOVA DO APP DO CLIENTE (pedido do Alesson: "com os efeitos de abertura do admin; lá é dourado, aqui verde neon").
+// Sequência (~2,8 s, só CSS, anima já no primeiro desenho):
+//  1. chão em grade verde neon correndo em perspectiva + velinhas de candle subindo (verdes e algumas vermelhas);
+//  2. o ícone novo chega em 25 pedaços girando em 3D e se monta;
+//  3. um anel neon se desenha em volta, gira e dá um pulso;
+//  4. "Ai X TradeX" cai letra por letra em verde neon; a frase aparece;
+//  5. Robô · Sinais · Mesa Pro · IA ligam um a um, a barra neon enche e a tela abre como zoom.
+const CS_GRID = 5;
+const CS_ICON = "/app/app-icon-512.png?v=1";
+const CS_PIECES = Array.from({ length: CS_GRID * CS_GRID }, (_, i) => {
+  const r = Math.floor(i / CS_GRID);
+  const c = i % CS_GRID;
+  const a = ((i * 137.5) % 360) * (Math.PI / 180);
+  const d = 120 + ((i * 61) % 110);
+  return { r, c, x: Math.round(Math.cos(a) * d), y: Math.round(Math.sin(a) * d), rx: ((i * 97) % 300) - 150, ry: ((i * 53) % 300) - 150, delay: 80 + ((i * 29) % 11) * 38 };
+});
+const CS_CANDLES = Array.from({ length: 14 }, (_, i) => ({ left: 3 + ((i * 67) % 94), delay: (i * 191) % 1900, dur: 1700 + ((i * 113) % 1300), h: 10 + ((i * 37) % 22), red: i % 4 === 3 }));
+const CS_WORD = ["A", "i", " ", "X", " ", "T", "r", "a", "d", "e", "X"];
+
 export function AppSplash() {
+  const t = useTranslations("Portal.app");
+  const checks = [t("splashCheck1"), t("splashCheck2"), t("splashCheck3"), t("splashCheck4")];
   return (
     <div className="app-splash" aria-hidden>
-      <AssembleIcon />
-      <AssembleName className="app-splash-name font-display" />
-      <p className="app-splash-tag">AI TRADING · METATRADER 4</p>
-      <span className="app-splash-bar" />
+      <div className="cs-floor" />
+      {CS_CANDLES.map((c, i) => (
+        <span key={i} className={`cs-candle${c.red ? " cs-red" : ""}`} style={{ left: `${c.left}%`, height: c.h, animationDelay: `${c.delay}ms`, animationDuration: `${c.dur}ms` }} />
+      ))}
+      <div className="cs-stage">
+        <span className="cs-ring" />
+        <div className="cs-icon">
+          {CS_PIECES.map((p, i) => (
+            <span
+              key={i}
+              className="cs-piece"
+              style={
+                {
+                  left: `${p.c * 20}%`,
+                  top: `${p.r * 20}%`,
+                  backgroundImage: `url(${CS_ICON})`,
+                  backgroundPosition: `${(p.c / (CS_GRID - 1)) * 100}% ${(p.r / (CS_GRID - 1)) * 100}%`,
+                  "--x": `${p.x}px`,
+                  "--y": `${p.y}px`,
+                  "--rx": `${p.rx}deg`,
+                  "--ry": `${p.ry}deg`,
+                  animationDelay: `${p.delay}ms`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={CS_ICON} alt="" className="cs-full" />
+          <span className="cs-shine" />
+        </div>
+      </div>
+      <p className="cs-word font-display">
+        {CS_WORD.map((ch, i) => (
+          <span key={i} className={i === 3 ? "cs-x" : undefined} style={{ animationDelay: `${1150 + i * 55}ms` }}>
+            {ch}
+          </span>
+        ))}
+      </p>
+      <p className="cs-tag">{t("splashTag")}</p>
+      <div className="cs-checks">
+        {checks.map((c, i) => (
+          <span key={c} style={{ animationDelay: `${1700 + i * 140}ms` }}>
+            <i>✓</i>
+            {c}
+          </span>
+        ))}
+      </div>
+      <span className="cs-bar" />
     </div>
   );
 }
@@ -131,7 +196,7 @@ export function PullRefresh() {
       <div className={`flex items-center gap-2.5 rounded-full border bg-brand-surface/95 py-1.5 pl-1.5 pr-4 shadow-2xl shadow-black/60 backdrop-blur ${ready ? "border-brand-accent/70" : "border-brand-hairline"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/app/icon-192.png"
+          src="/app/app-icon-192.png"
           alt=""
           width={36}
           height={36}

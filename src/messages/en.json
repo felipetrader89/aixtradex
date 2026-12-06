@@ -1389,7 +1389,8 @@
       "virtual": "Virtual account",
       "addons": "Add-ons",
       "backtest": "Backtest",
-      "newsCenter": "News Center"
+      "newsCenter": "News Center",
+      "notifications": "Notifications"
     },
     "menu": {
       "title": "Menu position",
@@ -2262,7 +2263,12 @@
       },
       "pull": "Pull to refresh",
       "release": "Release to refresh",
-      "refreshing": "Refreshing..."
+      "refreshing": "Refreshing...",
+      "splashTag": "AI TRADING · METATRADER 4",
+      "splashCheck1": "Robot",
+      "splashCheck2": "Signals",
+      "splashCheck3": "Pro Desk",
+      "splashCheck4": "AI"
     },
     "bell": {
       "label": "Trade alerts ({count} new)",
@@ -2307,7 +2313,16 @@
         "goal": "Daily goal",
         "news": "High-impact news",
         "analysis": "New analysis"
-      }
+      },
+      "tabs": {
+        "all": "All",
+        "trades": "Trades",
+        "signals": "Signals",
+        "notices": "Notices",
+        "affiliates": "Affiliates"
+      },
+      "seeAll": "See all",
+      "tabEmpty": "Nothing in this tab yet."
     },
     "control": {
       "running": "Robot trading",
@@ -2563,7 +2578,10 @@
       "cat_metal": "Metals",
       "cat_crypto": "Crypto",
       "cat_index": "Indices",
-      "cat_other": "Other"
+      "cat_other": "Other",
+      "cat_fav": "Favorites",
+      "favOn": "Add to favorites",
+      "favOff": "Remove from favorites"
     },
     "mmenu": {
       "title": "Mobile menu",
@@ -3562,6 +3580,43 @@
       "err_limit": "Up to 10 open orders per account.",
       "err_values": "Check the values.",
       "err_denied": "Pick one of your accounts at the top."
+    },
+    "notif": {
+      "title": "Notifications",
+      "intro": "Everything the bell told you, by period: trades, signals, notices and referrals.",
+      "period": "Period",
+      "type": "Type",
+      "accounts": "Accounts",
+      "p": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "week": "This week",
+        "month": "This month",
+        "30d": "30 days"
+      },
+      "c": {
+        "all": "All",
+        "trades": "Trades",
+        "signals": "Signals",
+        "notices": "Notices",
+        "affiliates": "Affiliates"
+      },
+      "s": {
+        "all": "All",
+        "real": "Real",
+        "demo": "Demo"
+      },
+      "resultHint": "Result of closed trades (robot + Ai X Signals) in the period.",
+      "wins": "in profit",
+      "losses": "in loss",
+      "rate": "Win rate",
+      "best": "Best trade:",
+      "account": "account",
+      "demo": "demo",
+      "real": "real",
+      "empty": "No notifications in this period.",
+      "dayTotal": "result",
+      "more": "Showing the {n} most recent of {total}. Pick a shorter period or a type to see the rest."
     }
   },
   "Claim": {

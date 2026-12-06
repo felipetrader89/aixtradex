@@ -8,6 +8,9 @@ import { ScreenFx } from "@/components/account/ScreenFx";
 import { playSound, preloadSounds, unlockAudio } from "@/lib/sound-player";
 import { SOUND_DEFAULT } from "@/lib/sound-catalog";
 import "flag-icons/css/flag-icons.min.css";
+import { TileBody, tileClass } from "@/components/ui/Tiles";
+import { TONE_STRIP } from "@/components/notifications/NotifCards";
+import type { NotifTone } from "@/lib/notification-report";
 
 // Sininho do admin: avisa (com som) quando cliente se cadastra, entra no portal, faz pedido, paga ou pede acesso.
 // 2026-11-30: também as operações fechadas de TODAS as contas (vitória/perda com o mesmo som e efeito de tela do cliente),
@@ -20,7 +23,17 @@ type Trade = { id: number; login: string; symbol: string; side: number; lots: nu
 type Visitor = { id: string; country: string | null; path: string | null; firstSeen: string; device: string | null };
 type Feed = { sounds?: { volume: number; map: Record<string, string> }; unread: number; seen: number; online: { email: string; name: string | null; lastSeenAt: string }[]; items: Item[]; trades: Trade[]; visitors: Visitor[] };
 type TradesMode = "all" | "real" | "off";
-type Tab = "all" | "sales" | "trades" | "clients" | "system";
+type Tab = "all" | "sales" | "trades" | "signals" | "clients" | "affiliates" | "system";
+const TABS: [Tab, string, string][] = [
+  ["all", "🔔", "Tudo"],
+  ["sales", "💵", "Vendas"],
+  ["trades", "💹", "Operações"],
+  ["signals", "📡", "Sinais"],
+  ["clients", "👥", "Clientes"],
+  ["affiliates", "🤝", "Afiliados"],
+  ["system", "🛠️", "Sistema"],
+];
+const TAB_KEY = "aix_admin_bell_tab";
 
 const POLL_MS = 15_000;
 const SOUND_KEY = "aix_admin_sound";
@@ -53,9 +66,37 @@ const KIND: Record<Kind, { icon: string; label: string; tone: string }> = {
   engine: { icon: "🚨", label: "Motor de sinais parado", tone: "text-red-300" },
   offline: { icon: "⚠️", label: "Robô de cliente parou", tone: "text-amber-300" },
 };
-const SALES: Kind[] = ["paid", "order", "claim", "ai", "payout", "commission"];
-const CLIENTS: Kind[] = ["trial", "signup", "online", "referral", "download", "offline"];
-const SYSTEM: Kind[] = ["engine", "ai", "offline", "signalNew"];
+// 2026-12-06: abas novas Sinais e Afiliados (pedido do Alesson) + cor da faixa de cada cartão
+const SALES: Kind[] = ["paid", "order"];
+const CLIENTS: Kind[] = ["trial", "signup", "online", "claim", "download"];
+const SIGNALS: Kind[] = ["signal", "signalNew"];
+const AFFILIATES: Kind[] = ["payout", "commission", "referral"];
+const SYSTEM: Kind[] = ["engine", "ai", "offline"];
+const inTab = (k: Kind, tab: Tab) =>
+  tab === "all" ||
+  (tab === "sales" && SALES.includes(k)) ||
+  (tab === "clients" && CLIENTS.includes(k)) ||
+  (tab === "signals" && SIGNALS.includes(k)) ||
+  (tab === "affiliates" && AFFILIATES.includes(k)) ||
+  (tab === "system" && SYSTEM.includes(k));
+const ACT_TONE: Record<Kind, NotifTone> = {
+  paid: "win",
+  order: "amber",
+  signup: "sky",
+  trial: "green",
+  claim: "violet",
+  online: "dim",
+  ai: "amber",
+  signal: "sky",
+  signalNew: "sky",
+  payout: "amber",
+  commission: "violet",
+  referral: "violet",
+  download: "dim",
+  engine: "red",
+  offline: "amber",
+};
+const actTone = (i: Item): NotifTone => (i.kind === "signal" ? (/· -\d/.test(i.detail ?? "") ? "loss" : /· \+\d/.test(i.detail ?? "") ? "win" : "sky") : ACT_TONE[i.kind]);
 // Quando chegam vários de uma vez, toca o som do mais importante.
 const PRIORITY: Kind[] = ["engine", "paid", "payout", "order", "commission", "offline", "ai", "trial", "signup", "referral", "claim", "signal", "signalNew", "download", "online"];
 
@@ -85,6 +126,7 @@ export function AdminBell() {
   const [open, setOpen] = useState(false);
   const [side, setSide] = useState(false);
   const [tab, setTab] = useState<Tab>("all");
+  const [snap, setSnap] = useState<{ a: number; t: number } | null>(null);
   const [sound, setSound] = useState(true);
   const [fxOn, setFxOn] = useState(true);
   const [mode, setMode] = useState<TradesMode>("all");
@@ -180,11 +222,13 @@ export function AdminBell() {
       const m = (localStorage.getItem(TRADES_KEY) as TradesMode | null) ?? "all";
       const seen = Number(localStorage.getItem(TRADE_SEEN_KEY) ?? 0);
       const vis = localStorage.getItem(VISITS_KEY) !== "off";
+      const savedTab = localStorage.getItem(TAB_KEY) as Tab | null;
       visitsRef.current = vis;
       soundRef.current = saved;
       fxRef.current = fxSaved;
       modeRef.current = ["all", "real", "off"].includes(m) ? m : "all";
       setTimeout(() => {
+        if (savedTab && TABS.some(([k]) => k === savedTab)) setTab(savedTab);
         setSound(saved);
         setFxOn(fxSaved);
         setMode(modeRef.current);
@@ -248,6 +292,7 @@ export function AdminBell() {
       setPos({ top: rect.bottom + 10, left });
     }
     setSide(window.matchMedia("(min-width: 1024px)").matches);
+    setSnap(next ? { a: feed?.seen ?? 0, t: tradeSeen } : null);
     setOpen(next);
     setToast(null);
     const newest = feed?.items[0]?.id ?? 0;
@@ -296,13 +341,18 @@ export function AdminBell() {
   }
 
   const onlineCount = feed?.online.length ?? 0;
-  const seenAct = feed?.seen ?? 0;
-  const rows: Row[] = [
-    ...(feed?.items ?? [])
-      .filter((i) => KIND[i.kind] && (tab === "all" || (tab === "sales" && SALES.includes(i.kind)) || (tab === "clients" && CLIENTS.includes(i.kind)) || (tab === "trades" && (i.kind === "signal" || i.kind === "signalNew")) || (tab === "system" && SYSTEM.includes(i.kind))))
-      .map((i): Row => ({ key: `a${i.id}`, at: i.createdAt, unread: i.id > seenAct, type: "act", item: i })),
-    ...(tab === "all" || tab === "trades" ? trades : []).map((t): Row => ({ key: `t${t.id}`, at: t.closeAt, unread: t.id > tradeSeen, type: "trade", trade: t })),
+  const seenAct = snap?.a ?? feed?.seen ?? 0;
+  const seenTrade = snap?.t ?? tradeSeen;
+  const allRows: Row[] = [
+    ...(feed?.items ?? []).filter((i) => KIND[i.kind]).map((i): Row => ({ key: `a${i.id}`, at: i.createdAt, unread: i.id > seenAct, type: "act", item: i })),
+    ...trades.map((t): Row => ({ key: `t${t.id}`, at: t.closeAt, unread: t.id > seenTrade, type: "trade", trade: t })),
   ].sort((a, b) => b.at.localeCompare(a.at));
+  const rowIn = (r: Row, k: Tab) => (r.type === "trade" ? k === "all" || k === "trades" : inTab(r.item.kind, k));
+  const rows = allRows.filter((r) => rowIn(r, tab));
+  const pickTab = (k: Tab) => {
+    setTab(k);
+    save(TAB_KEY, k);
+  };
   const todayNet = trades.filter((t) => now - new Date(t.closeAt).getTime() < 86_400_000).reduce((s, t) => s + t.net, 0);
   const chip = (on: boolean) => `rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${on ? "bg-brand-accent/15 text-brand-accent" : "bg-brand-surface-2 text-brand-ink-dim hover:text-brand-ink"}`;
 
@@ -338,25 +388,17 @@ export function AdminBell() {
         </div>
       </div>
 
-      <div className="flex gap-1 border-b border-brand-hairline px-3 py-2">
-        {(
-          [
-            ["all", "Tudo"],
-            ["sales", "Vendas"],
-            ["trades", "Operações"],
-            ["clients", "Clientes"],
-            ["system", "Sistema"],
-          ] as [Tab, string][]
-        ).map(([k, label]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setTab(k)}
-            className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-semibold ${tab === k ? "bg-brand-accent text-brand-bg" : "text-brand-ink-dim hover:bg-brand-surface-2 hover:text-brand-ink"}`}
-          >
-            {label}
-          </button>
-        ))}
+      {/* 2026-12-06: abas em quadrados (regra do Alesson) com o número de novas */}
+      <div className="grid grid-cols-4 gap-1 border-b border-brand-hairline px-2 py-2">
+        {TABS.map(([k, icon, label]) => {
+          const n = allRows.filter((r) => r.unread && rowIn(r, k)).length;
+          return (
+            <button key={k} type="button" onClick={() => pickTab(k)} className={`${tileClass(tab === k, "accent", true)} !min-h-[2.9rem]`}>
+              <TileBody icon={icon} label={label} />
+              {n > 0 && <span className="absolute -right-1 -top-1 min-w-[16px] rounded-full bg-red-500 px-1 text-center text-[9px] font-bold leading-4 text-white">{n > 99 ? "99+" : n}</span>}
+            </button>
+          );
+        })}
       </div>
 
       {(tab === "all" || tab === "clients") && (
@@ -409,7 +451,7 @@ export function AdminBell() {
         ) : (
           rows.slice(0, 60).map((r) =>
             r.type === "act" ? (
-              <li key={r.key} className={`flex gap-3 px-4 py-2.5 ${r.unread ? "bg-brand-accent/5" : ""}`}>
+              <li key={r.key} className={`mx-2 my-1 flex gap-3 rounded-xl border-l-4 px-3 py-2.5 ${TONE_STRIP[actTone(r.item)]} ${r.unread ? "ring-1 ring-inset ring-white/10" : ""}`}>
                 <span className="mt-0.5 text-base leading-none">{KIND[r.item.kind].icon}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-brand-ink">
@@ -418,11 +460,18 @@ export function AdminBell() {
                   {r.item.detail && <p className="truncate text-xs text-brand-ink-dim">{r.item.detail}</p>}
                   {r.item.email && !r.item.email.endsWith("@sem-email.invalid") && <p className="truncate text-[11px] text-brand-ink-dim">{r.item.email}</p>}
                 </div>
-                <span className="shrink-0 text-[11px] text-brand-ink-dim">{ago(r.at, now)}</span>
+                <span className="flex shrink-0 flex-col items-end gap-1 text-[11px] text-brand-ink-dim">
+                  {ago(r.at, now)}
+                  {r.unread && <span className="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.9)]" />}
+                </span>
               </li>
             ) : (
               <li key={r.key}>
-                <Link href={`/admin/trades?l=${r.trade.login}`} onClick={() => setOpen(false)} className={`flex gap-3 px-4 py-2.5 hover:bg-brand-surface-2 ${r.unread ? "bg-brand-accent/5" : ""}`}>
+                <Link
+                  href={`/admin/trades?l=${r.trade.login}`}
+                  onClick={() => setOpen(false)}
+                  className={`mx-2 my-1 flex gap-3 rounded-xl border-l-4 px-3 py-2.5 transition hover:brightness-125 ${TONE_STRIP[r.trade.net >= 0 ? "win" : "loss"]} ${r.unread ? "ring-1 ring-inset ring-white/10" : ""}`}
+                >
                   <span className="mt-0.5 text-base leading-none">{r.trade.net >= 0 ? "💰" : "🛡️"}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm text-brand-ink">
@@ -433,19 +482,25 @@ export function AdminBell() {
                       conta {r.trade.login} · <span className={r.trade.demo ? "text-amber-300" : "text-brand-accent"}>{r.trade.demo ? "demo" : "real"}</span>
                     </p>
                   </div>
-                  <span className="shrink-0 text-[11px] text-brand-ink-dim">{ago(r.at, now)}</span>
+                  <span className="flex shrink-0 flex-col items-end gap-1 text-[11px] text-brand-ink-dim">
+                    {ago(r.at, now)}
+                    {r.unread && <span className="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.9)]" />}
+                  </span>
                 </Link>
               </li>
             )
           )
         )}
       </ul>
-      <div className="grid grid-cols-2 border-t border-brand-hairline text-center text-xs font-semibold">
-        <Link href="/admin" onClick={() => setOpen(false)} className="border-r border-brand-hairline px-3 py-2.5 text-brand-accent hover:bg-brand-surface-2">
+      <div className="grid grid-cols-3 border-t border-brand-hairline text-center text-xs font-semibold">
+        <Link href="/admin" onClick={() => setOpen(false)} className="border-r border-brand-hairline px-2 py-2.5 text-brand-accent hover:bg-brand-surface-2">
           Centro de Comando
         </Link>
-        <Link href="/admin/trades" onClick={() => setOpen(false)} className="px-3 py-2.5 text-brand-accent hover:bg-brand-surface-2">
-          Operações ao vivo →
+        <Link href={`/admin/notifications${tab === "all" ? "" : `?c=${tab}`}`} onClick={() => setOpen(false)} className="border-r border-brand-hairline px-2 py-2.5 text-amber-200 hover:bg-brand-surface-2">
+          📋 Ver tudo →
+        </Link>
+        <Link href="/admin/trades" onClick={() => setOpen(false)} className="px-2 py-2.5 text-brand-accent hover:bg-brand-surface-2">
+          Operações ao vivo
         </Link>
       </div>
     </>
@@ -487,7 +542,7 @@ export function AdminBell() {
         <div
           ref={dropRef}
           style={{ top: pos.top, left: pos.left }}
-          className="animate-slide-down fixed z-[70] flex max-h-[80vh] w-[min(26rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-brand-hairline bg-brand-surface/95 shadow-2xl shadow-black/50 backdrop-blur"
+          className="animate-slide-down fixed z-[70] flex max-h-[80vh] w-[min(26rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border-2 border-amber-300/80 bg-brand-surface shadow-[0_0_40px_rgba(252,211,77,0.22)]"
         >
           {body}
         </div>

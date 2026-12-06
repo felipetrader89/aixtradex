@@ -638,9 +638,10 @@ html.panel-scroll.near-bar {
 @media (display-mode: standalone) {
   html { overscroll-behavior-y: contain; }
   .app-splash {
-    position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    background: radial-gradient(circle at 50% 42%, #06284a 0%, #010e20 60%);
-    animation: app-splash-out 0.55s ease 2.25s forwards;
+    position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    overflow: hidden; perspective: 900px;
+    background: radial-gradient(ellipse at 50% 38%, #063a2c 0%, #04182a 45%, #010812 100%);
+    animation: cs-out 0.6s cubic-bezier(0.6, 0, 0.8, 0.4) 2.75s forwards;
   }
 }
 @keyframes app-splash-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
@@ -1146,4 +1147,60 @@ html.panel-scroll.near-bar {
 }
 @media (prefers-reduced-motion: reduce) {
   [data-stack].stack-armed { opacity: 1; transform: none; }
+}
+
+/* 2026-12-06 ABERTURA NOVA DO APP DO CLIENTE (AppSplash): a mesma sequência da abertura dourada do admin, em VERDE NEON. */
+@keyframes cs-out { to { opacity: 0; transform: scale(1.35); filter: blur(6px); visibility: hidden; pointer-events: none; } }
+.cs-floor {
+  position: absolute; left: -50%; right: -50%; bottom: -10%; height: 55%;
+  background-image: linear-gradient(rgba(51, 214, 160, 0.38) 1px, transparent 1px), linear-gradient(90deg, rgba(51, 214, 160, 0.38) 1px, transparent 1px);
+  background-size: 48px 48px; transform: rotateX(72deg); transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, #000 10%, transparent 85%); -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+  animation: admin-floor 1.2s linear infinite, admin-fade-in 0.8s ease both;
+}
+/* velinhas de candle subindo (corpo + pavio) */
+.cs-candle {
+  position: absolute; bottom: -40px; width: 6px; border-radius: 1px; background: #33d6a0; box-shadow: 0 0 10px 2px rgba(51, 214, 160, 0.7);
+  animation: admin-spark linear infinite both; opacity: 0.9;
+}
+.cs-candle::before { content: ""; position: absolute; left: 50%; top: -7px; bottom: -7px; width: 1px; transform: translateX(-50%); background: inherit; z-index: -1; }
+.cs-candle.cs-red { background: #f87171; box-shadow: 0 0 10px 2px rgba(248, 113, 113, 0.6); }
+.cs-stage { position: relative; width: 132px; height: 132px; transform-style: preserve-3d; margin-bottom: 6px; }
+.cs-icon { position: absolute; inset: 0; transform-style: preserve-3d; }
+.cs-piece {
+  position: absolute; width: 20%; height: 20%; background-size: 500% 500%; backface-visibility: hidden;
+  animation: admin-piece 1s cubic-bezier(0.2, 0.85, 0.2, 1) both;
+}
+.cs-full { position: absolute; inset: 0; width: 100%; height: 100%; animation: admin-fade-in 0.25s ease 1.05s both; }
+.cs-shine {
+  position: absolute; inset: 0; border-radius: 26%; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(200, 255, 236, 0.75) 48%, transparent 66%); background-size: 250% 100%; background-position: 160% 0;
+  mix-blend-mode: screen; animation: admin-shine 0.9s ease 1.15s both;
+}
+.cs-ring {
+  position: absolute; inset: -14px; border-radius: 28%;
+  background: conic-gradient(from var(--cs-ang), #c8ffec, #33d6a0, #0b6b4f, #33d6a0, #c8ffec, #17a77c, #c8ffec);
+  padding: 3px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 8px rgba(51, 214, 160, 0.85));
+  animation: admin-ring-draw 0.7s ease 0.95s both, cs-ring-pulse 1.4s ease-out 1.6s both, cs-ring-spin 1.6s linear 0.95s infinite;
+}
+@property --cs-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes cs-ring-spin { to { --cs-ang: 360deg; } }
+@keyframes cs-ring-pulse { 0% { box-shadow: 0 0 0 0 rgba(51, 214, 160, 0.65); } 100% { box-shadow: 0 0 60px 30px rgba(51, 214, 160, 0); } }
+.cs-word { margin: 4px 0 0; font-size: 38px; font-weight: 900; letter-spacing: 0.04em; line-height: 1; white-space: pre; }
+.cs-word > span {
+  display: inline-block;
+  background: linear-gradient(180deg, #e6fff6 0%, #8cf5cf 35%, #22c08b 62%, #6cecc0 85%, #d4fff0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 10px rgba(51, 214, 160, 0.55));
+  animation: admin-letter 0.55s cubic-bezier(0.2, 1.4, 0.3, 1) both;
+}
+.cs-word > span.cs-x { background: none; color: #ffffff; -webkit-background-clip: border-box; background-clip: border-box; filter: drop-shadow(0 0 12px rgba(51, 214, 160, 0.95)); }
+.cs-tag { margin: 2px 0 0; font-size: 10px; letter-spacing: 0.36em; color: #5ff0bd; text-align: center; padding: 0 16px; animation: admin-up 0.5s ease 1.55s both; }
+.cs-checks { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; font-size: 11px; color: #c9d3dc; }
+.cs-checks > span { display: inline-flex; align-items: center; gap: 4px; animation: admin-up 0.4s ease both; }
+.cs-checks i { font-style: normal; color: #33d6a0; font-weight: 800; text-shadow: 0 0 8px rgba(51, 214, 160, 0.9); }
+.cs-bar { margin-top: 10px; width: 150px; height: 3px; border-radius: 9999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; position: relative; }
+.cs-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0b6b4f, #c8ffec, #33d6a0); transform-origin: left; animation: app-splash-load 2.6s ease-in-out both; box-shadow: 0 0 10px rgba(51, 214, 160, 0.9); }
+@media (prefers-reduced-motion: reduce) {
+  .cs-floor, .cs-candle, .cs-piece, .cs-shine, .cs-ring, .cs-word > span, .cs-tag, .cs-checks > span, .cs-bar::after { animation: none; }
 }

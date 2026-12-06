@@ -1389,7 +1389,8 @@
       "virtual": "Conta virtual",
       "addons": "Adicionais",
       "backtest": "Backtest",
-      "newsCenter": "Central de Notícias"
+      "newsCenter": "Central de Notícias",
+      "notifications": "Notificações"
     },
     "menu": {
       "title": "Posição do menu",
@@ -2262,7 +2263,12 @@
       },
       "pull": "Puxe para atualizar",
       "release": "Solte para atualizar",
-      "refreshing": "Atualizando..."
+      "refreshing": "Atualizando...",
+      "splashTag": "TRADING COM IA · METATRADER 4",
+      "splashCheck1": "Robô",
+      "splashCheck2": "Sinais",
+      "splashCheck3": "Mesa Pro",
+      "splashCheck4": "IA"
     },
     "bell": {
       "label": "Avisos de operações ({count} novos)",
@@ -2307,7 +2313,16 @@
         "goal": "Meta do dia",
         "news": "Notícia forte",
         "analysis": "Análise nova"
-      }
+      },
+      "tabs": {
+        "all": "Todas",
+        "trades": "Operações",
+        "signals": "Sinais",
+        "notices": "Avisos",
+        "affiliates": "Afiliados"
+      },
+      "seeAll": "Ver tudo",
+      "tabEmpty": "Nada nesta aba por enquanto."
     },
     "control": {
       "running": "Robô operando",
@@ -2563,7 +2578,10 @@
       "cat_metal": "Metais",
       "cat_crypto": "Cripto",
       "cat_index": "Índices",
-      "cat_other": "Outros"
+      "cat_other": "Outros",
+      "cat_fav": "Favoritos",
+      "favOn": "Favoritar este ativo",
+      "favOff": "Tirar dos favoritos"
     },
     "mmenu": {
       "title": "Menu no celular",
@@ -3562,6 +3580,43 @@
       "err_limit": "Máximo de 10 ordens abertas por conta.",
       "err_values": "Confira os valores.",
       "err_denied": "Escolha uma conta sua no topo."
+    },
+    "notif": {
+      "title": "Notificações",
+      "intro": "Tudo o que o sininho avisou, por período: operações, sinais, avisos e indicações.",
+      "period": "Período",
+      "type": "Tipo",
+      "accounts": "Contas",
+      "p": {
+        "today": "Hoje",
+        "yesterday": "Ontem",
+        "week": "Esta semana",
+        "month": "Este mês",
+        "30d": "30 dias"
+      },
+      "c": {
+        "all": "Todas",
+        "trades": "Operações",
+        "signals": "Sinais",
+        "notices": "Avisos",
+        "affiliates": "Afiliados"
+      },
+      "s": {
+        "all": "Todas",
+        "real": "Reais",
+        "demo": "Demo"
+      },
+      "resultHint": "Resultado das operações fechadas (robô + Ai X Signals) no período.",
+      "wins": "no lucro",
+      "losses": "na perda",
+      "rate": "Acerto",
+      "best": "Melhor operação:",
+      "account": "conta",
+      "demo": "demo",
+      "real": "real",
+      "empty": "Nenhuma notificação neste período.",
+      "dayTotal": "resultado",
+      "more": "Mostrando as {n} mais recentes de {total}. Escolha um período menor ou um tipo pra ver o resto."
     }
   },
   "Claim": {

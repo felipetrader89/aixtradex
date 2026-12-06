@@ -43,7 +43,7 @@ export function InstallApp() {
     <div className="animate-slide-down fixed inset-x-3 bottom-3 z-[80] mx-auto max-w-lg rounded-2xl border border-brand-accent/40 bg-brand-surface/95 p-3 shadow-2xl shadow-black/60 backdrop-blur sm:bottom-5">
       <div className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/app/icon-192.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl" />
+        <img src="/app/app-icon-192.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-brand-ink">{title}</p>
           <p className="text-xs leading-snug text-brand-ink-dim">{text}</p>

@@ -10,6 +10,9 @@ import { ScreenFx } from "@/components/account/ScreenFx";
 import { disablePush, enablePush, pushFlag, pushSupported } from "@/lib/push-client";
 import { playSound, preloadSounds, unlockAudio } from "@/lib/sound-player";
 import { CLIENT_EVENTS, GROUP_I18N, SOUNDS, SOUND_DEFAULT, SOUND_GROUPS, soundLabel } from "@/lib/sound-catalog";
+import { TileBody, tileClass } from "@/components/ui/Tiles";
+import { TONE_STRIP } from "@/components/notifications/NotifCards";
+import type { NotifTone } from "@/lib/notification-report";
 
 // Sininho do cliente: avisa quando uma operação fecha - com som de dinheiro no lucro e um tom grave e curto na perda.
 // Consulta /api/account/alerts a cada 20 s. Som e aviso no aparelho (notificação do sistema) podem ser ligados/desligados.
@@ -22,6 +25,25 @@ type PriceAlert = { id: number; symbol: string; price: number; direction: "above
 type Item = { id: number; login: string; symbol: string; side: number; net: number; currency: string | null; closeAt: string; grade: number | null; title: Record<string, string> | null };
 
 const POLL_MS = 20_000;
+const TAB_KEY = "aix_bell_tab";
+const BELL_TABS = ["all", "trades", "signals", "notices", "affiliates"] as const;
+type BellTab = (typeof BELL_TABS)[number];
+const TAB_ICON: Record<BellTab, string> = { all: "🔔", trades: "💹", signals: "📡", notices: "📣", affiliates: "🤝" };
+const NOTICE_CAT: Record<string, BellTab> = { signalNew: "signals", signalTarget: "signals", signalClosed: "signals", commission: "affiliates" };
+const NOTICE_LOOK: Record<string, [string, NotifTone]> = {
+  signalNew: ["🛰️", "sky"],
+  signalTarget: ["🎯", "green"],
+  signalClosed: ["📡", "sky"],
+  goal: ["🏆", "green"],
+  dayLoss: ["🛑", "red"],
+  offline: ["⚠️", "amber"],
+  news: ["📰", "amber"],
+  analysis: ["🧠", "violet"],
+  commission: ["🎁", "violet"],
+  license: ["🔑", "amber"],
+  update: ["⬆️", "sky"],
+};
+type BellRow = { key: string; cat: BellTab; tone: NotifTone; icon: string; title: string; body: string; at: string; href: string; unread: boolean; trade?: Item };
 const SOUND_KEY = "aix_trade_sound";
 const SEEN_KEY = "aix_trade_seen";
 const FX_KEY = "aix_trade_fx";
@@ -79,6 +101,9 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
   const [noticeSeen, setNoticeSeen] = useState(0);
   const lastNotice = useRef<number | null>(null);
   const [picker, setPicker] = useState(false);
+  const [tab, setTab] = useState<BellTab>("all");
+  // o que já tinha sido visto ANTES de abrir: com a caixa aberta as novas continuam marcadas (bolinha verde e número nas abas)
+  const [snap, setSnap] = useState<{ t: number; n: number; a: number } | null>(null);
   const [mine, setMine] = useState<Record<string, string>>({});
   const [alertSeen, setAlertSeen] = useState(0);
   const [alertToast, setAlertToast] = useState<PriceAlert | null>(null);
@@ -104,7 +129,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
       const title = i.net >= 0 ? t("winTitle", { symbol: i.symbol }) : t("lossTitle", { symbol: i.symbol });
       const body = `${money(i)} · ${t("account", { login: i.login })}`;
       navigator.serviceWorker?.ready
-        .then((reg) => reg.showNotification(title, { body, icon: "/app/icon-192.png", badge: "/app/icon-192.png", tag: `trades-${i.login}`, renotify: true, data: { url: roomHref } } as NotificationOptions))
+        .then((reg) => reg.showNotification(title, { body, icon: "/app/app-icon-192.png", badge: "/app/app-icon-192.png", tag: `trades-${i.login}`, renotify: true, data: { url: roomHref } } as NotificationOptions))
         .catch(() => {});
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -126,7 +151,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
           if (soundRef.current) playEv(top.kind);
           setRing((r) => r + 1);
           if (!pushRef.current && typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden)
-            navigator.serviceWorker?.ready.then((reg) => reg.showNotification(top.title, { body: top.body, icon: "/app/icon-192.png", badge: "/app/icon-192.png", tag: `notice-${top.id}`, data: { url: `/${locale}${top.href ?? "/account"}` } })).catch(() => {});
+            navigator.serviceWorker?.ready.then((reg) => reg.showNotification(top.title, { body: top.body, icon: "/app/app-icon-192.png", badge: "/app/app-icon-192.png", tag: `notice-${top.id}`, data: { url: `/${locale}${top.href ?? "/account"}` } })).catch(() => {});
         }
       }
       lastNotice.current = Math.max(lastNotice.current ?? 0, newestN);
@@ -180,7 +205,9 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
         const v = localStorage.getItem(MY_SOUND_KEY + ev);
         if (v) my[ev] = v;
       }
+      const savedTab = localStorage.getItem(TAB_KEY) as BellTab | null;
       setTimeout(() => {
+        if (savedTab && (BELL_TABS as readonly string[]).includes(savedTab)) setTab(savedTab);
         setSound(saved);
         setFxOn(fxSaved);
         setSeen(seenId);
@@ -252,6 +279,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
       setPos({ top: rect.bottom + 10, left });
     }
     setSide(window.matchMedia("(min-width: 1024px)").matches);
+    setSnap(next ? { t: seen, n: noticeSeen, a: alertSeen } : null);
     setOpen(next);
     setToast(null);
     setAlertToast(null);
@@ -325,6 +353,20 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
     await disablePush();
   }
 
+  // 2026-12-06: uma lista só (operações + avisos + alertas de preço), separada por abas
+  const rows: BellRow[] = [
+    ...items.map((i): BellRow => ({ key: `t${i.id}`, cat: "trades", tone: i.net >= 0 ? "win" : "loss", icon: i.net >= 0 ? "💰" : "🛡️", title: "", body: "", at: i.closeAt, href: i.symbol.startsWith("📡") ? `${homeHref}/signals` : roomHref, unread: i.id > (snap?.t ?? seen), trade: i })),
+    ...notices.map((n): BellRow => ({ key: `n${n.id}`, cat: NOTICE_CAT[n.kind] ?? "notices", tone: NOTICE_LOOK[n.kind]?.[1] ?? "dim", icon: NOTICE_LOOK[n.kind]?.[0] ?? "🔔", title: n.title, body: n.body, at: n.at, href: `/${locale}${n.href ?? "/account"}`, unread: n.id > (snap?.n ?? noticeSeen) })),
+    ...alerts.map((a): BellRow => ({ key: `a${a.id}`, cat: "notices", tone: "amber", icon: "🎯", title: t("alertHit", { symbol: a.symbol, price: pf.format(a.price) }), body: t(a.direction === "above" ? "alertUp" : "alertDown"), at: a.triggeredAt ?? new Date(0).toISOString(), href: `${toolsHref}#${a.symbol}`, unread: a.id > (snap?.a ?? alertSeen) })),
+  ].sort((x, y) => y.at.localeCompare(x.at));
+  const shown = tab === "all" ? rows : rows.filter((r) => r.cat === tab);
+  function pickTab(k: BellTab) {
+    setTab(k);
+    try {
+      localStorage.setItem(TAB_KEY, k);
+    } catch {}
+  }
+
   const panelBody = (
     <>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-hairline px-4 py-3 pr-12 lg:pr-12">
@@ -396,68 +438,66 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
               </div>
             </div>
           )}
-          {notices.length > 0 && (
-            <div className="max-h-[38vh] overflow-y-auto border-b border-brand-hairline py-1">
-              <p className="px-4 pt-2 text-[10px] font-semibold uppercase tracking-wide text-sky-300">{t("noticesTitle")}</p>
-              {notices.slice(0, 12).map((n) => (
-                <a key={`n-${n.id}`} href={`/${locale}${n.href ?? "/account"}`} className={`mx-2 my-1 flex gap-3 rounded-xl border-l-4 border-sky-400 px-3 py-2 transition hover:bg-brand-surface-2 ${n.id > noticeSeen ? "bg-sky-300/10" : "bg-brand-surface-2/40"}`}>
-                  <span className="min-w-0 flex-1 text-sm text-brand-ink">
-                    {n.title}
-                    <span className="block truncate text-[11px] text-brand-ink-dim">
-                      {n.body} · {time.format(new Date(n.at))}
-                    </span>
-                  </span>
-                </a>
-              ))}
-            </div>
-          )}
-          {alerts.length > 0 && (
-            <div className="border-b border-brand-hairline py-1">
-              <p className="px-4 pt-2 text-[10px] font-semibold uppercase tracking-wide text-amber-200">{t("alertsTitle")}</p>
-              {alerts.slice(0, 5).map((a) => (
-                <a key={`a-${a.id}`} href={`${toolsHref}#${a.symbol}`} className={`mx-2 my-1 flex gap-3 rounded-xl border-l-4 border-amber-300 px-3 py-2 transition hover:bg-brand-surface-2 ${a.id > alertSeen ? "bg-amber-300/10" : "bg-brand-surface-2/40"}`}>
-                  <span className="mt-0.5 text-base leading-none">🎯</span>
-                  <span className="min-w-0 flex-1 text-sm text-brand-ink">
-                    {t("alertHit", { symbol: a.symbol, price: pf.format(a.price) })}
-                    <span className="block text-[11px] text-brand-ink-dim">
-                      {t(a.direction === "above" ? "alertUp" : "alertDown")}
-                      {a.triggeredAt ? ` · ${time.format(new Date(a.triggeredAt))}` : ""}
-                    </span>
-                  </span>
-                </a>
-              ))}
-            </div>
-          )}
+          {/* 2026-12-06: abas em quadrados (Todas, Operações, Sinais, Avisos, Afiliados) com o número de novas em cada */}
+          <div className="grid grid-cols-5 gap-1 border-b border-brand-hairline px-2 py-2">
+            {BELL_TABS.map((k) => {
+              const n = rows.filter((r) => r.unread && (k === "all" || r.cat === k)).length;
+              return (
+                <button key={k} type="button" onClick={() => pickTab(k)} className={`${tileClass(tab === k, "accent", true)} !min-h-[2.9rem]`}>
+                  <TileBody icon={TAB_ICON[k]} label={t(`tabs.${k}`)} />
+                  {n > 0 && <span className="absolute -right-1 -top-1 min-w-[16px] rounded-full bg-red-500 px-1 text-center text-[9px] font-bold leading-4 text-white">{n > 9 ? "9+" : n}</span>}
+                </button>
+              );
+            })}
+          </div>
           <ul className="panel-scroll-area flex-1 overflow-y-auto py-1">
-            {items.length === 0 ? (
-              <li className="px-4 py-6 text-center text-xs text-brand-ink-dim">{t("empty")}</li>
+            {shown.length === 0 ? (
+              <li className="px-4 py-6 text-center text-xs text-brand-ink-dim">{tab === "all" ? t("empty") : t("tabEmpty")}</li>
             ) : (
-              items.map((i) => (
-                <li key={i.id}>
+              shown.slice(0, 40).map((r) => (
+                <li key={r.key}>
                   <a
-                    href={roomHref}
-                    className={`mx-2 my-1 flex gap-3 rounded-xl border-l-4 bg-brand-surface-2/40 px-3 py-2.5 transition hover:bg-brand-surface-2 ${i.net >= 0 ? "border-[#33D6A0]" : "border-red-400"}`}
+                    href={r.href}
+                    className={`mx-2 my-1 flex gap-3 rounded-xl border-l-4 px-3 py-2.5 transition hover:brightness-125 ${TONE_STRIP[r.tone]} ${r.unread ? "ring-1 ring-inset ring-white/10" : ""}`}
                   >
-                    <span className="mt-0.5 text-base leading-none">{i.net >= 0 ? "💰" : "🛡️"}</span>
+                    <span className="mt-0.5 text-base leading-none">{r.icon}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm text-brand-ink">
-                        <span className="font-mono font-semibold">{i.symbol}</span> · {t(i.side === 0 ? "buy" : "sell")} ·{" "}
-                        <span className={`font-mono font-bold ${i.net >= 0 ? "text-brand-accent" : "text-red-400"}`}>{money(i)}</span>
-                      </span>
-                      {i.title && <span className="block truncate text-xs text-brand-ink-dim">{i.title[locale] ?? i.title.pt}</span>}
-                      <span className="block text-[11px] text-brand-ink-dim">
-                        {t("account", { login: i.login })} · {time.format(new Date(i.closeAt))}
-                        {i.grade != null ? ` · ${t("grade", { grade: i.grade })}` : ""}
-                      </span>
+                      {r.trade ? (
+                        <>
+                          <span className="block text-sm text-brand-ink">
+                            <span className="font-mono font-semibold">{r.trade.symbol}</span> · {t(r.trade.side === 0 ? "buy" : "sell")} ·{" "}
+                            <span className={`font-mono font-bold ${r.trade.net >= 0 ? "text-brand-accent" : "text-red-400"}`}>{money(r.trade)}</span>
+                          </span>
+                          {r.trade.title && <span className="block truncate text-xs text-brand-ink-dim">{r.trade.title[locale] ?? r.trade.title.pt}</span>}
+                          <span className="block text-[11px] text-brand-ink-dim">
+                            {t("account", { login: r.trade.login })} · {time.format(new Date(r.at))}
+                            {r.trade.grade != null ? ` · ${t("grade", { grade: r.trade.grade })}` : ""}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="block text-sm text-brand-ink">{r.title}</span>
+                          <span className="block truncate text-[11px] text-brand-ink-dim">
+                            {r.body ? `${r.body} · ` : ""}
+                            {time.format(new Date(r.at))}
+                          </span>
+                        </>
+                      )}
                     </span>
+                    {r.unread && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#33D6A0] shadow-[0_0_8px_rgba(51,214,160,0.9)]" />}
                   </a>
                 </li>
               ))
             )}
           </ul>
-          <a href={toolsHref} className="border-t border-brand-hairline px-4 py-2.5 text-center text-xs font-semibold text-brand-accent hover:bg-brand-surface-2">
-            🎯 {t("alertsCreate")} →
-          </a>
+          <div className="grid grid-cols-2 border-t border-brand-hairline text-center text-xs font-semibold">
+            <a href={`${homeHref}/notifications${tab === "all" ? "" : `?c=${tab}`}`} className="border-r border-brand-hairline px-3 py-2.5 text-brand-accent hover:bg-brand-surface-2">
+              📋 {t("seeAll")} →
+            </a>
+            <a href={toolsHref} className="px-3 py-2.5 text-brand-accent hover:bg-brand-surface-2">
+              🎯 {t("alertsCreate")}
+            </a>
+          </div>
     </>
   );
 
