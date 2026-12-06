@@ -90,6 +90,21 @@ export async function runTrialNurture(now = Date.now()) {
       { kind: "button" as const, href: tx.href, label: tx.button },
       ...(tx.note ? [{ kind: "note" as const, html: esc(tx.note) }] : []),
     ];
+    // 2026-12-06 (lição do 1º dia): MARCA ANTES de enviar. Antes enviava e depois marcava; a marcação falhou e o mesmo email
+    // saiu a cada minuto (~6 cópias pra cada um). Agora: se a marcação falhar, não envia; se o envio falhar, fica sem esse email.
+    const mark = stage === "ended" ? ["nobot1", "nobot24", "started", "end12", "ended"] : stage === "end12" ? ["nobot1", "nobot24", "started", "end12"] : stage === "started" ? ["nobot1", "nobot24", "started"] : stage === "nobot24" ? ["nobot1", "nobot24"] : ["nobot1"];
+    const next = [...new Set([...(r.sent ?? []), ...mark])];
+    try {
+      const done = await db()
+        .update(schema.licenses)
+        .set({ trialMail: next })
+        .where(and(eq(schema.licenses.id, r.id), sql`not (${stage} = any(${schema.licenses.trialMail}))`))
+        .returning({ id: schema.licenses.id });
+      if (!done.length) continue; // outra rodada já marcou essa etapa
+    } catch (e) {
+      console.error("trial nurture mark", r.email, e);
+      continue;
+    }
     try {
       await sendEmail({
         to: r.email,
@@ -97,15 +112,9 @@ export async function runTrialNurture(now = Date.now()) {
         html: brandEmail({ lang, preheader: tx.p[0], eyebrow: lang === "pt" ? "Teste grátis · 3 dias" : lang === "es" ? "Prueba gratis · 3 días" : "Free trial · 3 days", title: tx.title, blocks }),
         text: `${tx.title}\n\n${tx.p.join("\n\n")}${tx.steps ? `\n\n${tx.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}` : ""}\n\n${tx.button}: ${tx.href}${tx.note ? `\n\n${tx.note}` : ""}`,
       });
-      // marca a etapa (e as anteriores que não fazem mais sentido)
-      const mark = stage === "ended" ? ["nobot1", "nobot24", "started", "end12", "ended"] : stage === "end12" ? ["nobot1", "nobot24", "started", "end12"] : stage === "started" ? ["nobot1", "nobot24", "started"] : stage === "nobot24" ? ["nobot1", "nobot24"] : ["nobot1"];
-      await db()
-        .update(schema.licenses)
-        .set({ trialMail: sql`array(select distinct unnest(${schema.licenses.trialMail} || ${mark}::text[]))` })
-        .where(and(eq(schema.licenses.id, r.id)));
       await logEvent("sistema", "trial.mail", `${stage} → ${r.email}`);
     } catch (e) {
-      console.error("trial nurture", r.email, e);
+      console.error("trial nurture send", r.email, e);
     }
   }
 }
