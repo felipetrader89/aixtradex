@@ -254,7 +254,16 @@ export async function setLicenseOwnerAction(form: FormData) {
       }
     }
   });
-  await done(form, admin.email, "license.owner", `${license.key} → ${email}`, `Licença ${license.key} agora é de ${email}. O cliente já pode entrar em Minha Conta com esse email.`);
+  // 2026-12-05: boas-vindas na hora, se marcado (Admin → Licenças)
+  let welcomeNote = "";
+  if (form.get("welcome") === "1") {
+    const { sendWelcome } = await import("@/lib/welcome");
+    const [w] = await sendWelcome([email]).catch((e) => [{ email, ok: false, error: String(e) }]);
+    welcomeNote = w?.ok ? " Email de boas-vindas enviado." : ` Boas-vindas NÃO enviado (${w?.error ?? "erro"}) - mande em Admin → Emails.`;
+    const { logEvent } = await import("@/lib/config");
+    if (w?.ok) await logEvent(admin.email, "email.welcome", `Boas-vindas: ${email} (na troca de dono da licença)`);
+  }
+  await done(form, admin.email, "license.owner", `${license.key} → ${email}`, `Licença ${license.key} agora é de ${email}. O cliente já pode entrar em Minha Conta com esse email.${welcomeNote}`);
 }
 
 export async function saveLicenseNotesAction(form: FormData) {

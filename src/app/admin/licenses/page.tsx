@@ -298,13 +298,18 @@ export default async function AdminLicenses({ searchParams }: Props) {
                           Contas
                         </button>
                       </form>
-                      <form action={setLicenseOwnerAction} className="flex gap-2">
+                      <form action={setLicenseOwnerAction} className="flex flex-wrap gap-2">
                         <input type="hidden" name="licenseId" value={license.id} />
                         <input type="hidden" name="back" value={back} />
                         <input name="email" type="email" required defaultValue={isPlaceholderEmail(user.email) ? "" : user.email} placeholder="Email do cliente" className={`${adminInput} min-w-0 flex-1`} />
                         <button type="submit" className={adminBtnGhost}>
                           Email
                         </button>
+                        {/* 2026-12-05: boas-vindas na hora (marcado quando o cliente ainda não tinha email) */}
+                        <label className="flex w-full items-center gap-2 text-[11px] text-brand-ink-dim">
+                          <input type="checkbox" name="welcome" value="1" defaultChecked={isPlaceholderEmail(user.email)} className="accent-[#33d6a0]" />
+                          Enviar o email de boas-vindas agora
+                        </label>
                       </form>
                       <form action={saveLicenseNotesAction} className="flex gap-2">
                         <input type="hidden" name="licenseId" value={license.id} />
