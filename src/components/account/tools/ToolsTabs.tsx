@@ -31,9 +31,9 @@ function Icon({ k, className }: { k: ToolTab; className: string }) {
 export async function ToolsTabs({ locale, active }: { locale: string; active: ToolTab }) {
   const t = await getTranslations("Portal.tools.tabs");
   const href = (path: string) => `/${locale}/account/tools${path}`;
-  // 2026-11-30: quadrados com ícone + nome no celular e no computador (no computador maiores, numa faixa de até 3xl)
+  // 2026-11-30: quadrados com ícone + nome no celular. 2026-12-06 (Alesson): no computador retângulo fino, ícone à esquerda + nome
   return (
-    <nav className="-mt-2 mb-6 grid max-w-3xl grid-cols-5 gap-1.5 lg:gap-2.5" aria-label={t("label")}>
+    <nav className="-mt-2 mb-5 grid max-w-3xl grid-cols-5 gap-1.5 lg:flex lg:max-w-none lg:flex-wrap lg:gap-1.5" aria-label={t("label")}>
       {TOOL_TABS.map((x) => {
         const on = x.key === active;
         return (
@@ -41,13 +41,13 @@ export async function ToolsTabs({ locale, active }: { locale: string; active: To
             key={x.key}
             href={href(x.path)}
             aria-current={on ? "page" : undefined}
-            className={`flex min-h-[3.6rem] flex-col items-center justify-center gap-1 rounded-xl border px-0.5 py-2 text-center text-[10.5px] leading-tight transition-colors lg:min-h-[4.6rem] lg:gap-1.5 lg:rounded-2xl lg:text-sm ${
+            className={`flex min-h-[3.6rem] flex-col items-center justify-center gap-1 rounded-xl border px-0.5 py-2 text-center text-[10.5px] leading-tight transition-colors lg:min-h-0 lg:flex-row lg:justify-start lg:gap-2 lg:rounded-lg lg:px-3 lg:py-2 lg:text-left lg:text-sm ${
               on
                 ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent shadow-[0_0_18px_rgba(51,214,160,0.18)]"
                 : "border-brand-hairline bg-brand-surface/70 text-brand-ink-dim hover:border-brand-accent/40 hover:text-brand-ink"
             }`}
           >
-            <Icon k={x.key} className="h-5 w-5 lg:h-6 lg:w-6" />
+            <Icon k={x.key} className="h-5 w-5 shrink-0 lg:h-4 lg:w-4" />
             <span className="max-w-full break-words">{t(x.key)}</span>
           </NextLink>
         );

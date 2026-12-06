@@ -44,7 +44,7 @@ export function CandleChart({ bars, digits, price, levels, emaLabel, ohlcLabels,
     return () => ro.disconnect();
   }, []);
   const small = W < 560;
-  const H = height ?? (small ? 300 : 380);
+  const H = height ?? (small ? 300 : 500); // 2026-12-06: computador 380 -> 500 (mais espaço pro gráfico)
   const PAD_R = small ? 118 : 168; // coluna dos preços e dos níveis
   const FS = small ? 10 : 11;
 

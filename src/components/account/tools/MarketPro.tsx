@@ -411,6 +411,22 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
         </section>
         )}
 
+        {/* 2026-12-06 (Alesson): alerta de preço logo abaixo do gráfico e acima do painel técnico (celular e computador) - é aqui
+            que entra o Operar Preço (Price Action) */}
+        <PriceAlerts
+          key={a.symbol}
+          symbol={a.symbol}
+          digits={a.digits}
+          price={a.price}
+          levels={[
+            ...(near.resistance != null ? [{ label: t("lvRes"), v: near.resistance }] : []),
+            ...(near.support != null ? [{ label: t("lvSup"), v: near.support }] : []),
+            ...(a.ind.pdh != null && a.ind.pdh !== near.resistance ? [{ label: t("lvPdh"), v: a.ind.pdh }] : []),
+            ...(a.ind.pdl != null && a.ind.pdl !== near.support ? [{ label: t("lvPdl"), v: a.ind.pdl }] : []),
+          ]}
+          items={alerts}
+          onChange={setAlerts}
+        />
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {/* painel técnico */}
           <section className={card}>
@@ -582,23 +598,7 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
         </div>
       </div>
 
-      {/* ===== DIREITA: alertas de preço e níveis ===== */}
-      <aside className="flex min-w-0 flex-col gap-4 lg:order-3 lg:col-start-2">
-        <PriceAlerts
-          key={a.symbol}
-          symbol={a.symbol}
-          digits={a.digits}
-          price={a.price}
-          levels={[
-            ...(near.resistance != null ? [{ label: t("lvRes"), v: near.resistance }] : []),
-            ...(near.support != null ? [{ label: t("lvSup"), v: near.support }] : []),
-            ...(a.ind.pdh != null && a.ind.pdh !== near.resistance ? [{ label: t("lvPdh"), v: a.ind.pdh }] : []),
-            ...(a.ind.pdl != null && a.ind.pdl !== near.support ? [{ label: t("lvPdl"), v: a.ind.pdl }] : []),
-          ]}
-          items={alerts}
-          onChange={setAlerts}
-        />
-      </aside>
+
     </div>
     </div>
   );
