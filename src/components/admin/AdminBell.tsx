@@ -498,7 +498,7 @@ export function AdminBell() {
         createPortal(
           <>
             <div className="fixed inset-0 z-[84] bg-black/40 backdrop-blur-[2px]" aria-hidden />
-            <div ref={drawerRef} role="dialog" aria-label="Notificações" className="bell-drawer fixed inset-y-0 right-0 z-[85] flex w-[28rem] max-w-[92vw] flex-col border-l border-brand-hairline bg-brand-surface shadow-2xl shadow-black/60">
+            <div ref={drawerRef} role="dialog" aria-label="Notificações" className="bell-drawer fixed inset-y-0 right-0 z-[85] flex w-[28rem] max-w-[92vw] flex-col border-l-2 border-amber-300 bg-brand-surface shadow-[-10px_0_50px_rgba(252,211,77,0.22)]">
               <button
                 type="button"
                 onClick={() => setOpen(false)}

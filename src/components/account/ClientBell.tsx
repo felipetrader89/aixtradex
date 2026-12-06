@@ -400,7 +400,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
             <div className="max-h-[38vh] overflow-y-auto border-b border-brand-hairline py-1">
               <p className="px-4 pt-2 text-[10px] font-semibold uppercase tracking-wide text-sky-300">{t("noticesTitle")}</p>
               {notices.slice(0, 12).map((n) => (
-                <a key={`n-${n.id}`} href={`/${locale}${n.href ?? "/account"}`} className={`flex gap-3 px-4 py-2 transition hover:bg-brand-surface-2 ${n.id > noticeSeen ? "bg-sky-300/5" : ""}`}>
+                <a key={`n-${n.id}`} href={`/${locale}${n.href ?? "/account"}`} className={`mx-2 my-1 flex gap-3 rounded-xl border-l-4 border-sky-400 px-3 py-2 transition hover:bg-brand-surface-2 ${n.id > noticeSeen ? "bg-sky-300/10" : "bg-brand-surface-2/40"}`}>
                   <span className="min-w-0 flex-1 text-sm text-brand-ink">
                     {n.title}
                     <span className="block truncate text-[11px] text-brand-ink-dim">
@@ -415,7 +415,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
             <div className="border-b border-brand-hairline py-1">
               <p className="px-4 pt-2 text-[10px] font-semibold uppercase tracking-wide text-amber-200">{t("alertsTitle")}</p>
               {alerts.slice(0, 5).map((a) => (
-                <a key={`a-${a.id}`} href={`${toolsHref}#${a.symbol}`} className={`flex gap-3 px-4 py-2 transition hover:bg-brand-surface-2 ${a.id > alertSeen ? "bg-amber-300/5" : ""}`}>
+                <a key={`a-${a.id}`} href={`${toolsHref}#${a.symbol}`} className={`mx-2 my-1 flex gap-3 rounded-xl border-l-4 border-amber-300 px-3 py-2 transition hover:bg-brand-surface-2 ${a.id > alertSeen ? "bg-amber-300/10" : "bg-brand-surface-2/40"}`}>
                   <span className="mt-0.5 text-base leading-none">🎯</span>
                   <span className="min-w-0 flex-1 text-sm text-brand-ink">
                     {t("alertHit", { symbol: a.symbol, price: pf.format(a.price) })}
@@ -434,7 +434,10 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
             ) : (
               items.map((i) => (
                 <li key={i.id}>
-                  <a href={roomHref} className="flex gap-3 px-4 py-2.5 transition hover:bg-brand-surface-2">
+                  <a
+                    href={roomHref}
+                    className={`mx-2 my-1 flex gap-3 rounded-xl border-l-4 bg-brand-surface-2/40 px-3 py-2.5 transition hover:bg-brand-surface-2 ${i.net >= 0 ? "border-[#33D6A0]" : "border-red-400"}`}
+                  >
                     <span className="mt-0.5 text-base leading-none">{i.net >= 0 ? "💰" : "🛡️"}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm text-brand-ink">
@@ -483,7 +486,7 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
         <div
           ref={dropRef}
           style={{ top: pos.top, left: pos.left }}
-          className="animate-slide-down fixed z-[70] flex max-h-[75vh] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-brand-hairline bg-brand-surface/95 shadow-2xl shadow-black/50 backdrop-blur"
+          className="animate-slide-down fixed z-[70] flex max-h-[75vh] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border-2 border-[#33D6A0]/80 bg-brand-surface shadow-[0_0_40px_rgba(51,214,160,0.25)]"
         >
           {panelBody}
         </div>
@@ -499,8 +502,10 @@ export function ClientBell({ roomHref, homeHref, toolsHref, login }: { roomHref:
               ref={drawerRef}
               role="dialog"
               aria-label={t("title")}
-              className="bell-drawer fixed inset-y-0 right-0 z-[85] flex w-[26rem] max-w-[92vw] flex-col border-l border-brand-hairline bg-brand-surface shadow-2xl shadow-black/60"
+              className="bell-drawer fixed inset-y-0 right-0 z-[85] flex w-[26rem] max-w-[92vw] flex-col border-l-2 border-[#33D6A0] bg-brand-surface shadow-[-10px_0_50px_rgba(51,214,160,0.28)]"
             >
+              {/* 2026-12-06: visual novo - borda verde neon (o admin é dourado) */}
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#33D6A0] to-transparent" aria-hidden />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
