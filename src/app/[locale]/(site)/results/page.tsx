@@ -55,7 +55,7 @@ export default async function ResultsPage({ params }: Props) {
               </Button>
             </div>
           </GlowCard>
-          <VerifiedSoon badge={t("verifiedBadge")} title={t("verifiedTitle")} body={t("verifiedBody")} />
+          <VerifiedSoon badge={t("verifiedBadge")} title={t("verifiedTitle")} body={t("verifiedBody")} href="/book" cta={t("bookCta")} />
         </div>
 
         <ResultsTabs

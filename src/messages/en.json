@@ -70,7 +70,8 @@
     "cta": "Telegram",
     "tools": "Tools",
     "signals": "Signals",
-    "roadmap": "Roadmap"
+    "roadmap": "Roadmap",
+    "book": "Ai X Book"
   },
   "Common": {
     "marketTicker": "Live market",
@@ -336,9 +337,10 @@
       "title": "Real screenshots, unedited",
       "intro": "Real accounts, mine and clients', straight from the MetaTrader 4 app.",
       "cta": "See all results",
-      "verifiedBadge": "Coming soon",
-      "verifiedTitle": "Real account verified on Myfxbook",
-      "verifiedBody": "At the v8 VIP launch, a real account will be verified on Myfxbook, with full history open for anyone to check."
+      "verifiedBadge": "Ai X Book",
+      "verifiedTitle": "Verified results, straight from the robot",
+      "verifiedBody": "The house accounts and the signals room with numbers sent by the robot itself, straight from the broker - wins and losses, no cherry-picked screenshots.",
+      "bookCta": "Open Ai X Book"
     },
     "world": {
       "eyebrow": "Global community",
@@ -939,9 +941,9 @@
       "A screenshot shows a moment, not the full history. That is why the next step is a verified real account.",
       "Day-to-day results are also shared in the Telegram group."
     ],
-    "verifiedBadge": "Coming soon",
-    "verifiedTitle": "Real account verified on Myfxbook",
-    "verifiedBody": "At the v8 VIP launch, a real account will be verified on Myfxbook, with full history open for anyone to check.",
+    "verifiedBadge": "Ai X Book",
+    "verifiedTitle": "Verified results, straight from the robot",
+    "verifiedBody": "The house accounts and the signals room with numbers sent by the robot itself, straight from the broker - wins and losses, no cherry-picked screenshots.",
     "telegramCta": "Follow on Telegram",
     "tabs": {
       "images": "Images",
@@ -949,7 +951,8 @@
     },
     "videosEmpty": "Coming soon: videos of the trades straight from the phone.",
     "showMore": "Show more",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "bookCta": "Open Ai X Book"
   },
   "Payment": {
     "auto": {
@@ -3345,7 +3348,7 @@
     "trialBanner": {
       "waitingTitle": "Your 3-day free trial is ready",
       "waitingBody": "The clock starts when the robot connects on demo account {login}. Download the robot, install it on MT4 and pick your strategies.",
-      "runningTitle": "Free trial: {left} left",
+      "runningTitle": "Your trial expires in {left}",
       "runningBody": "Demo account {login}. Like it? Subscribe and take the robot to a live account - your setup stays the same.",
       "endedTitle": "Your free trial has ended",
       "endedBody": "Thanks for trying! Subscribe to Monthly or Lifetime to continue - your strategies and settings are saved.",
@@ -3363,7 +3366,11 @@
       "step_strategy": "Pick your strategies",
       "step_strategyHint": "Up to 3 ready-made ones in Ai X Strategies, in one tap.",
       "step_signals": "Turn on the signals room",
-      "step_signalsHint": "The Connector executes the signals on your demo."
+      "step_signalsHint": "The Connector executes the signals on your demo.",
+      "doneTitle": "All set! Your trial is running",
+      "doneBody": "Robot connected, strategies picked and signals room on. Now just follow the trades live in the Trading Room and on the Dashboard.",
+      "doneRoom": "Open the Trading Room",
+      "doneClose": "Close"
     },
     "backtest": {
       "title": "Backtest",
@@ -3482,6 +3489,14 @@
       "inDays": "in {d} days",
       "released": "released {m} ago",
       "risk": "Educational plan, not investment advice. Strong news brings high spreads and price gaps."
+    },
+    "clock": {
+      "open": "Market open",
+      "opensIn": "Market opens in",
+      "crypto": "crypto open 24/7",
+      "monthlyTitle": "Your Monthly license expires in",
+      "monthlyBody": "Renew so the robot keeps trading without stopping - your strategies and settings stay the same.",
+      "renew": "Renew now"
     }
   },
   "Claim": {
@@ -4264,7 +4279,8 @@
         "cta": "Create my virtual account",
         "note": "Simulation with the room prices and targets, without spread, commission or slippage. Past results do not guarantee future results.",
         "setup": "Started with US$ {start} · {risk}% risk per signal"
-      }
+      },
+      "book": "See all results on Ai X Book"
     }
   },
   "Setup": {
@@ -4669,10 +4685,10 @@
       "t": "Updated live",
       "b": "Each account shows its last update time. A stopped account shows as stopped."
     },
-    "robotTitle": "House accounts with the robot",
+    "robotTitle": "The robot on the house accounts",
     "soonTitle": "House accounts are coming here soon",
     "soonBody": "We're setting up the house accounts (FP Markets, Exness, Tickmill and Vantage) on a 24/7 server. Meanwhile, follow the signals room trading live below.",
-    "signalsTitle": "Signals room (virtual account)",
+    "signalsTitle": "Every signal, no cherry-picking",
     "signalsIntro": "Every signal from the room executed automatically on the server, on a virtual account - no cherry-picking.",
     "demo": "Demo",
     "real": "Live",
@@ -4694,6 +4710,20 @@
     "buy": "Buy",
     "sell": "Sell",
     "cta": "Try 3 days free",
-    "risk": "Past results don't guarantee future results. Trading forex and gold involves risk of loss, including all of your capital. The curve is rebuilt from closed trades (deposits and withdrawals are not included)."
+    "risk": "Past results don't guarantee future results. Trading forex and gold involves risk of loss, including all of your capital. The curve is rebuilt from closed trades (deposits and withdrawals are not included).",
+    "factAccounts": "house accounts published",
+    "factSignals": "signals room (virtual account)",
+    "factTrades": "signals executed",
+    "factAuto": "sent by the robot, no typing",
+    "h4": {
+      "t": "You check it",
+      "b": "Try 3 days free and watch the same robot and room running on your demo account."
+    },
+    "robotEyebrow": "House accounts",
+    "signalsEyebrow": "Live signals room",
+    "ctaSignals": "See the signals room",
+    "ctaResults": "See client screenshots",
+    "endTitle": "Don't trust screenshots. Check it.",
+    "endBody": "Nothing here is cherry-picked: what the robot and the room do shows up exactly as it happened. Test it on your demo account and compare."
   }
 }

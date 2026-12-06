@@ -70,7 +70,8 @@
     "cta": "Telegram",
     "tools": "Ferramentas",
     "signals": "Sinais",
-    "roadmap": "Roadmap"
+    "roadmap": "Roadmap",
+    "book": "Ai X Book"
   },
   "Common": {
     "marketTicker": "Mercado em tempo real",
@@ -336,9 +337,10 @@
       "title": "Prints reais, sem edição",
       "intro": "Contas reais, minhas e de clientes, direto do app do MetaTrader 4.",
       "cta": "Ver todos os resultados",
-      "verifiedBadge": "Em breve",
-      "verifiedTitle": "Conta real verificada no Myfxbook",
-      "verifiedBody": "No lançamento da v8 VIP, uma conta real fica verificada no Myfxbook, com histórico completo e aberto pra qualquer um conferir."
+      "verifiedBadge": "Ai X Book",
+      "verifiedTitle": "Resultados verificados, direto do robô",
+      "verifiedBody": "As contas da casa e a sala de sinais com os números enviados pelo próprio robô, direto da corretora - ganhos e perdas, sem print escolhido a dedo.",
+      "bookCta": "Abrir o Ai X Book"
     },
     "world": {
       "eyebrow": "Comunidade global",
@@ -939,9 +941,9 @@
       "Um print mostra um momento, não o histórico completo. Por isso a próxima etapa é uma conta real verificada.",
       "Os resultados do dia a dia também são compartilhados no grupo do Telegram."
     ],
-    "verifiedBadge": "Em breve",
-    "verifiedTitle": "Conta real verificada no Myfxbook",
-    "verifiedBody": "No lançamento da v8 VIP, uma conta real fica verificada no Myfxbook, com histórico completo e aberto pra qualquer um conferir.",
+    "verifiedBadge": "Ai X Book",
+    "verifiedTitle": "Resultados verificados, direto do robô",
+    "verifiedBody": "As contas da casa e a sala de sinais com os números enviados pelo próprio robô, direto da corretora - ganhos e perdas, sem print escolhido a dedo.",
     "telegramCta": "Acompanhar no Telegram",
     "tabs": {
       "images": "Imagens",
@@ -949,7 +951,8 @@
     },
     "videosEmpty": "Em breve: vídeos das operações direto do celular.",
     "showMore": "Mostrar mais",
-    "showLess": "Mostrar menos"
+    "showLess": "Mostrar menos",
+    "bookCta": "Abrir o Ai X Book"
   },
   "Payment": {
     "auto": {
@@ -3345,7 +3348,7 @@
     "trialBanner": {
       "waitingTitle": "Seu teste grátis de 3 dias está pronto",
       "waitingBody": "O relógio começa quando o robô conectar na conta demo {login}. Baixe o robô, instale no MT4 e escolha suas estratégias.",
-      "runningTitle": "Teste grátis: faltam {left}",
+      "runningTitle": "Seu teste expira em {left}",
       "runningBody": "Conta demo {login}. Gostou? Assine e leve o robô pra conta real - o que você configurou continua igual.",
       "endedTitle": "Seu teste grátis terminou",
       "endedBody": "Obrigado por testar! Assine a Mensal ou a Vitalícia pra continuar - suas estratégias e ajustes ficam salvos.",
@@ -3363,7 +3366,11 @@
       "step_strategy": "Escolha suas estratégias",
       "step_strategyHint": "Até 3 prontas em Ai X Estratégias, com 1 toque.",
       "step_signals": "Ligue a sala de sinais",
-      "step_signalsHint": "O Connector executa os sinais na sua demo."
+      "step_signalsHint": "O Connector executa os sinais na sua demo.",
+      "doneTitle": "Tudo pronto! Seu teste está rodando",
+      "doneBody": "Robô conectado, estratégias escolhidas e sala de sinais ligada. Agora é acompanhar as operações ao vivo na Sala de Operações e na Dashboard.",
+      "doneRoom": "Abrir a Sala de Operações",
+      "doneClose": "Fechar"
     },
     "backtest": {
       "title": "Backtest",
@@ -3482,6 +3489,14 @@
       "inDays": "em {d} dias",
       "released": "saiu há {m}",
       "risk": "Plano educativo, não é recomendação de investimento. Notícia forte tem spread alto e pulos de preço."
+    },
+    "clock": {
+      "open": "Mercado aberto",
+      "opensIn": "Mercado abre em",
+      "crypto": "cripto aberto 24 h",
+      "monthlyTitle": "Sua licença Mensal vence em",
+      "monthlyBody": "Renove pra o robô continuar operando sem parar - suas estratégias e ajustes continuam iguais.",
+      "renew": "Renovar agora"
     }
   },
   "Claim": {
@@ -4264,7 +4279,8 @@
         "cta": "Criar a minha conta virtual",
         "note": "Simulação com os preços e alvos da sala, sem spread, comissão ou deslizamento. Resultado passado não garante resultado futuro.",
         "setup": "Começou com US$ {start} · risco de {risk}% por sinal"
-      }
+      },
+      "book": "Ver todos os resultados no Ai X Book"
     }
   },
   "Setup": {
@@ -4669,10 +4685,10 @@
       "t": "Atualizado ao vivo",
       "b": "Cada conta mostra a hora da última atualização. Conta parada aparece parada."
     },
-    "robotTitle": "Contas da casa com o robô",
+    "robotTitle": "O robô nas contas da casa",
     "soonTitle": "As contas da casa entram aqui em breve",
     "soonBody": "Estamos ligando as contas da casa (FP Markets, Exness, Tickmill e Vantage) num servidor 24 horas. Enquanto isso, acompanhe abaixo a sala de sinais operando ao vivo.",
-    "signalsTitle": "Sala de sinais (conta virtual)",
+    "signalsTitle": "Todos os sinais, sem escolher",
     "signalsIntro": "Todos os sinais da sala executados automaticamente no servidor, numa conta virtual - sem escolher quais entram.",
     "demo": "Demo",
     "real": "Real",
@@ -4694,6 +4710,20 @@
     "buy": "Compra",
     "sell": "Venda",
     "cta": "Testar 3 dias grátis",
-    "risk": "Resultados passados não garantem resultados futuros. Operar forex e ouro envolve risco de perda, inclusive de todo o capital. A curva é reconstruída pelas operações fechadas (depósitos e saques não entram)."
+    "risk": "Resultados passados não garantem resultados futuros. Operar forex e ouro envolve risco de perda, inclusive de todo o capital. A curva é reconstruída pelas operações fechadas (depósitos e saques não entram).",
+    "factAccounts": "contas da casa publicadas",
+    "factSignals": "sala de sinais (conta virtual)",
+    "factTrades": "sinais executados",
+    "factAuto": "enviado pelo robô, sem digitação",
+    "h4": {
+      "t": "Você confere",
+      "b": "Teste 3 dias grátis e veja o mesmo robô e a mesma sala rodando na sua conta demo."
+    },
+    "robotEyebrow": "Contas da casa",
+    "signalsEyebrow": "Sala de sinais ao vivo",
+    "ctaSignals": "Ver a sala de sinais",
+    "ctaResults": "Ver os prints dos clientes",
+    "endTitle": "Não acredite em print. Confira.",
+    "endBody": "Aqui nada é escolhido a dedo: o que o robô e a sala fazem aparece do jeito que aconteceu. Teste na sua conta demo e compare."
   }
 }

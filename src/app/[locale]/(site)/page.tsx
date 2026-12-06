@@ -387,6 +387,8 @@ export default async function HomePage({ params }: Props) {
             badge={t("results.verifiedBadge")}
             title={t("results.verifiedTitle")}
             body={t("results.verifiedBody")}
+            href="/book"
+            cta={t("results.bookCta")}
           />
           <div className="mt-8 text-center">
             <Button href="/results" variant="secondary">

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { fmtLeft, useNow } from "@/components/account/Countdown";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -18,16 +19,10 @@ export type TrialInfo = {
 // escolher estratégias → ligar sinais); depois mostra o relógio, e no fim o convite pra assinar.
 export function TrialBanner({ trial, buyHref, base }: { trial: TrialInfo; buyHref: string; base: string }) {
   const t = useTranslations("Portal.trialBanner");
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    const tick = () => setNow(Date.now());
-    tick();
-    const id = setInterval(tick, 30_000);
-    return () => clearInterval(id);
-  }, []);
+  // 2026-12-06: relógio com segundos (seu teste expira em 2d 03:12:45)
+  const now = useNow(1000);
   const left = trial.endsAt && now != null ? Math.max(0, new Date(trial.endsAt).getTime() - now) : null;
-  const h = left != null ? Math.floor(left / 3_600_000) : null;
-  const leftText = h == null ? "" : h >= 24 ? t("leftDays", { d: Math.floor(h / 24), h: h % 24 }) : t("leftHours", { h: Math.max(h, 0), m: Math.floor((left! % 3_600_000) / 60_000) });
+  const leftText = left == null ? "" : fmtLeft(left);
   const ended = trial.state === "ended";
   const s = trial.steps;
   const list = s
@@ -39,6 +34,22 @@ export function TrialBanner({ trial, buyHref, base }: { trial: TrialInfo; buyHre
       ]
     : [];
   const doneN = list.filter((x) => x.done).length;
+  const complete = list.length > 0 && doneN === list.length;
+  const doneKey = `aix_trial_done_${trial.login}`;
+  const [closedNow, setClosedNow] = useState(false);
+  const stored = useSyncExternalStore(
+    () => () => {},
+    () => {
+      try {
+        return localStorage.getItem(doneKey) === "1";
+      } catch {
+        return false;
+      }
+    },
+    () => true,
+  );
+  const hideDone = stored || closedNow;
+  const setHideDone = (v: boolean) => setClosedNow(v);
   const next = list.find((x) => !x.done);
   return (
     <section
@@ -60,6 +71,35 @@ export function TrialBanner({ trial, buyHref, base }: { trial: TrialInfo; buyHre
           {t("buy")}
         </NextLink>
       </div>
+
+      {/* 2026-12-06 (Alesson: "sempre fica faltando a página de concluído"): os 4 passos feitos = tela de concluído */}
+      {!ended && complete && !hideDone && (
+        <div className="celebrate-pop relative mt-4 overflow-hidden rounded-2xl border border-brand-accent/60 bg-brand-accent/10 p-5 text-center">
+          <span className="celebrate-shine" aria-hidden />
+          <p className="text-4xl" aria-hidden>
+            🎉
+          </p>
+          <p className="mt-2 font-display text-xl font-extrabold text-brand-ink">{t("doneTitle")}</p>
+          <p className="mx-auto mt-1 max-w-xl text-sm text-brand-ink-dim">{t("doneBody")}</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <NextLink href={`${base}/room`} className="rounded-xl bg-brand-accent px-4 py-2.5 text-sm font-extrabold text-brand-bg hover:brightness-110">
+              {t("doneRoom")}
+            </NextLink>
+            <button
+              type="button"
+              onClick={() => {
+                setHideDone(true);
+                try {
+                  localStorage.setItem(`aix_trial_done_${trial.login}`, "1");
+                } catch {}
+              }}
+              className="rounded-xl border border-brand-hairline px-4 py-2.5 text-sm font-semibold text-brand-ink"
+            >
+              {t("doneClose")}
+            </button>
+          </div>
+        </div>
+      )}
 
       {!ended && list.length > 0 && doneN < list.length && (
         <div className="mt-4 border-t border-brand-hairline pt-4">

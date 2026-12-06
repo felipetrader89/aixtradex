@@ -53,6 +53,7 @@ import { RobotUpdateBanner } from "@/components/account/RobotUpdateBanner";
 import { connectorUpdateFor, robotUpdateFor } from "@/lib/robot-update";
 import { PanelFeed } from "@/components/account/PanelFeed";
 import { TrialBanner, type TrialInfo } from "@/components/account/TrialBanner";
+import { ExpiryBanner, MarketClock } from "@/components/account/Countdown";
 import { WeekendBanner } from "@/components/account/WeekendBanner";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 
@@ -162,6 +163,11 @@ export default async function AccountLayout({
   // 2026-12-06 TESTE GRÁTIS: relógio do teste, aviso de conta real e o fim do teste (some quando houver licença paga ativa)
   const trialRow = rows.find((r) => r.license.freeTrial && r.licenseState === "active");
   const endedTrial = !trialRow && !rows.some((r) => !r.license.freeTrial && r.licenseState === "active") ? rows.find((r) => r.license.freeTrial) : undefined;
+  // 2026-12-06: licença Mensal vencendo em até 7 dias → relógio + Renovar (a que vence primeiro)
+  const monthlySoon = rows
+    .filter((r) => r.license.plan === "monthly" && r.licenseState === "active" && r.license.expiresAt && r.license.expiresAt.getTime() - Date.now() < 7 * 86_400_000)
+    .map((r) => r.license.expiresAt!.toISOString())
+    .sort()[0];
   const trialInfo: TrialInfo | null = trialRow
     ? {
         login: trialRow.account.login,
@@ -501,6 +507,8 @@ export default async function AccountLayout({
             defaultOpen={ui?.feedDesktop !== "closed"}
           />
         )}
+        <MarketClock />
+        {monthlySoon && <ExpiryBanner endsAt={monthlySoon} href={`${base}/licenses`} />}
         {trialInfo && <TrialBanner trial={trialInfo} buyHref={`/${locale}/products`} base={base} />}
         {update && <RobotUpdateBanner update={update} locale={locale} />}
         {sigUpdate && (
