@@ -184,11 +184,13 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
     <div className="flex flex-col gap-5">
     {/* 2026-12-02 (versão PRO): computador = cartões do ativo à esquerda e a lista de ativos à DIREITA na mesma altura
         (a lista rola por dentro); embaixo o gráfico de ponta a ponta, com tela cheia e as ordens abertas desenhadas. */}
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+    {/* 2026-12-06 (Alesson: "estilo spot da Binance"): ESQUERDA a lista compacta de ativos (tipo livro de ofertas), CENTRO o
+        ativo + gráfico grande + painel técnico e robô, DIREITA os alertas de preço e os níveis. Celular: seletor, centro, alertas. */}
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[230px_minmax(0,1fr)] 2xl:grid-cols-[240px_minmax(0,1fr)_320px]">
       {/* ===== LISTA DE ATIVOS =====
           Computador: lista na lateral direita. Celular (2026-11-30): um seletor com o ativo atual; tocando, abre a lista completa
           (pares do robô primeiro) - rolar de lado escondia ativos. */}
-      <aside className="relative min-w-0 lg:order-2">
+      <aside className="relative min-w-0 lg:sticky lg:top-24 lg:order-1 lg:self-start">
         <div ref={pickerRef} className="lg:hidden">
           <button
             type="button"
@@ -230,7 +232,12 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
             </>
           )}
         </div>
-        <div className="hidden flex-col gap-2 overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:flex" role="tablist" aria-label={t("watchlist")}>
+        <div className="hidden overflow-hidden rounded-2xl border border-brand-hairline bg-brand-surface/80 lg:block">
+          <p className="flex items-center justify-between border-b border-brand-hairline px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-ink-dim">
+            <span>{t("watchlist")}</span>
+            <span>{list.length}</span>
+          </p>
+        <div className="flex max-h-[calc(100vh-10rem)] flex-col gap-0.5 overflow-y-auto p-1.5" role="tablist" aria-label={t("watchlist")}>
           {list.map((x) => {
             const on = x.symbol === a.symbol;
             return (
@@ -240,8 +247,8 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
                 role="tab"
                 aria-selected={on}
                 onClick={() => choose(x.symbol)}
-                className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
-                  on ? "border-brand-accent/60 bg-brand-accent/10" : "border-brand-hairline bg-brand-surface/70 hover:border-brand-accent/30"
+                className={`flex items-center justify-between gap-2 rounded-lg border-l-2 px-2.5 py-1.5 text-left transition-colors ${
+                  on ? "border-brand-accent bg-brand-accent/10" : "border-transparent hover:bg-brand-surface-2"
                 }`}
               >
                 {rowContent(x)}
@@ -249,10 +256,11 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
             );
           })}
         </div>
+        </div>
       </aside>
 
       {/* ===== ATIVO ESCOLHIDO ===== */}
-      <div className="flex min-w-0 flex-col gap-5 lg:order-1">
+      <div className="flex min-w-0 flex-col gap-4 lg:order-2">
         <section className={`${card} flex flex-wrap items-center justify-between gap-4`}>
           <div className="min-w-0">
             <h2 className="font-display text-2xl font-extrabold text-chrome">{assetName(a.symbol, locale)}</h2>
@@ -278,22 +286,7 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
           </div>
         </section>
 
-        <PriceAlerts
-          key={a.symbol}
-          symbol={a.symbol}
-          digits={a.digits}
-          price={a.price}
-          levels={[
-            ...(near.resistance != null ? [{ label: t("lvRes"), v: near.resistance }] : []),
-            ...(near.support != null ? [{ label: t("lvSup"), v: near.support }] : []),
-            ...(a.ind.pdh != null && a.ind.pdh !== near.resistance ? [{ label: t("lvPdh"), v: a.ind.pdh }] : []),
-            ...(a.ind.pdl != null && a.ind.pdl !== near.support ? [{ label: t("lvPdl"), v: a.ind.pdl }] : []),
-          ]}
-          items={alerts}
-          onChange={setAlerts}
-        />
-      </div>
-    </div>
+
 
         {/* gráfico de ponta a ponta (tela cheia no botão). Tela cheia vai direto pro <body> (ToBody): dentro do painel, a animação
             de entrada prende o "fixed" no bloco e a tela cheia não abria (computador) ou ficava preta (celular). */}
@@ -569,6 +562,26 @@ export function MarketPro({ assets, account, now, alerts: initialAlerts = [] }: 
             )}
           </section>
         </div>
+      </div>
+
+      {/* ===== DIREITA: alertas de preço e níveis ===== */}
+      <aside className="flex min-w-0 flex-col gap-4 lg:col-span-2 lg:order-3 2xl:sticky 2xl:top-24 2xl:col-span-1 2xl:self-start">
+        <PriceAlerts
+          key={a.symbol}
+          symbol={a.symbol}
+          digits={a.digits}
+          price={a.price}
+          levels={[
+            ...(near.resistance != null ? [{ label: t("lvRes"), v: near.resistance }] : []),
+            ...(near.support != null ? [{ label: t("lvSup"), v: near.support }] : []),
+            ...(a.ind.pdh != null && a.ind.pdh !== near.resistance ? [{ label: t("lvPdh"), v: a.ind.pdh }] : []),
+            ...(a.ind.pdl != null && a.ind.pdl !== near.support ? [{ label: t("lvPdl"), v: a.ind.pdl }] : []),
+          ]}
+          items={alerts}
+          onChange={setAlerts}
+        />
+      </aside>
+    </div>
     </div>
   );
 }

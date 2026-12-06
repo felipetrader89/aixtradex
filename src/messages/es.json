@@ -3496,7 +3496,11 @@
       "inHours": "en {h} h {m} min",
       "inDays": "en {d} días",
       "released": "salió hace {m}",
-      "risk": "Plan educativo, no es recomendación de inversión. Las noticias fuertes traen spread alto y saltos de precio."
+      "risk": "Plan educativo, no es recomendación de inversión. Las noticias fuertes traen spread alto y saltos de precio.",
+      "operate": "Operar esta noticia",
+      "arming": "Armando...",
+      "operateHint": "Activa la estrategia de noticias para {ccy}: el robot arma compra y venta pendientes antes de esta y las próximas noticias fuertes de {ccy}, incluso con el filtro de noticias activo.",
+      "armed": "Armado: el robot pone las pendientes en {pair} {min} min antes"
     },
     "clock": {
       "open": "Mercado abierto",

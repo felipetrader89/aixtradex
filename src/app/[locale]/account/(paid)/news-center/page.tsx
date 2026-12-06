@@ -32,7 +32,7 @@ export default async function NewsCenterPage({ params }: Props) {
   let robot: RobotNews | null = null;
   if (login) {
     const [cfg, [sig]] = await Promise.all([getRobotConfig(PRODUCT.slug, login), db().select({ f: schema.signalSettings.newsFilter }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login))]);
-    robot = { filter: cfg.newsFilter, before: cfg.newsBefore, after: cfg.newsAfter, medium: cfg.newsMedium, strategyOn: Boolean(cfg.newsStrategy?.on), signalsFilter: sig ? sig.f : null };
+    robot = { filter: cfg.newsFilter, before: cfg.newsBefore, after: cfg.newsAfter, medium: cfg.newsMedium, strategyOn: Boolean(cfg.newsStrategy?.on), signalsFilter: sig ? sig.f : null, nsPairs: (cfg.newsStrategy?.pairs ?? {}) as Record<string, string>, armMin: cfg.newsStrategy?.armMin ?? 5 };
   }
   return (
     <div className="flex flex-col gap-5">

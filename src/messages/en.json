@@ -3496,7 +3496,11 @@
       "inHours": "in {h} h {m} min",
       "inDays": "in {d} days",
       "released": "released {m} ago",
-      "risk": "Educational plan, not investment advice. Strong news brings high spreads and price gaps."
+      "risk": "Educational plan, not investment advice. Strong news brings high spreads and price gaps.",
+      "operate": "Trade this news",
+      "arming": "Arming...",
+      "operateHint": "Turns on the news strategy for {ccy}: the robot sets pending buy and sell orders before this and the next strong {ccy} news, even with the news filter on.",
+      "armed": "Armed: the robot sets the pending orders on {pair} {min} min before"
     },
     "clock": {
       "open": "Market open",

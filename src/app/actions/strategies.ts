@@ -377,6 +377,19 @@ export async function saveNewsStrategyAction(login: string, raw: unknown) {
   return storeNews(login, () => cleanNewsStrategy(raw));
 }
 
+// 2026-12-06 (Central de Notícias, "operar esta notícia"): liga a estratégia de notícias e inclui a moeda da notícia com o par
+// padrão dela. O robô arma as pendentes em TODA notícia forte das moedas ligadas (antes desta e das próximas) e a estratégia
+// roda antes do filtro de notícias (o filtro continua pausando só as estratégias normais).
+export async function operateNewsAction(login: string, currency: string) {
+  const { NEWS_CURRENCIES, NEWS_PAIR_CHOICES } = await import("@/lib/robot-options");
+  if (!(NEWS_CURRENCIES as readonly string[]).includes(currency)) return { ok: false, error: "currency" };
+  const c = currency as (typeof NEWS_CURRENCIES)[number];
+  return storeNews(login, (prev) => {
+    const base = prev ?? NEWS_DEFAULT;
+    return { ...base, on: true, pairs: { ...base.pairs, [c]: base.pairs[c] ?? NEWS_PAIR_CHOICES[c][0] } };
+  });
+}
+
 export async function toggleNewsStrategyAction(login: string, on: boolean) {
   return storeNews(login, (prev) => ({ ...(prev ?? NEWS_DEFAULT), on }));
 }

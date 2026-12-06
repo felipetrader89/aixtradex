@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { operateNewsAction } from "@/app/actions/strategies";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { NewsEvent } from "@/lib/news-center";
 
 const FLAG: Record<string, string> = { USD: "🇺🇸", EUR: "🇪🇺", GBP: "🇬🇧", JPY: "🇯🇵", AUD: "🇦🇺", NZD: "🇳🇿", CAD: "🇨🇦", CHF: "🇨🇭", CNY: "🇨🇳" };
 
-export type RobotNews = { filter: boolean; before: number; after: number; medium: boolean; strategyOn: boolean; signalsFilter: boolean | null };
+export type RobotNews = { filter: boolean; before: number; after: number; medium: boolean; strategyOn: boolean; signalsFilter: boolean | null; nsPairs: Record<string, string>; armMin: number };
 
 // CENTRAL DE NOTÍCIAS COM IA (2026-12-06): linha do tempo das próximas notícias (horário local + contagem), o plano da IA em cada
 // notícia forte e o que o robô DESTA conta faz nela (pausa do filtro, estratégia de notícias, filtro dos sinais).
@@ -17,6 +19,17 @@ export function NewsCenter({ events, robot, login, base }: { events: NewsEvent[]
   const lang = locale === "en" || locale === "es" ? locale : "pt";
   const [now, setNow] = useState<number | null>(null);
   const [onlyHigh, setOnlyHigh] = useState(true);
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [busy, setBusy] = useState<string | null>(null);
+  const operate = (ccy: string) =>
+    start(async () => {
+      if (!login) return;
+      setBusy(ccy);
+      await operateNewsAction(login, ccy);
+      setBusy(null);
+      router.refresh();
+    });
   useEffect(() => {
     const tick = () => setNow(Date.now());
     tick();
@@ -142,6 +155,26 @@ export function NewsCenter({ events, robot, login, base }: { events: NewsEvent[]
                   ) : e.impact === "High" ? (
                     <p className="mt-3 text-xs text-brand-ink-dim">⏳ {t("preparing")}</p>
                   ) : null}
+                  {/* 2026-12-06: operar esta notícia com a estratégia de notícias do robô */}
+                  {e.impact === "High" && robot && login && (now == null || e.at > now) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-brand-hairline pt-3">
+                      {robot.strategyOn && robot.nsPairs[e.country] ? (
+                        <p className="text-xs font-semibold text-brand-accent">⚡ {t("armed", { pair: robot.nsPairs[e.country], min: robot.armMin })}</p>
+                      ) : ["USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD"].includes(e.country) ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled={pending}
+                            onClick={() => operate(e.country)}
+                            className="rounded-xl bg-amber-300 px-3.5 py-2 text-xs font-extrabold text-brand-bg shadow-[0_0_18px_rgba(252,211,77,0.3)] hover:brightness-110 disabled:opacity-50"
+                          >
+                            {busy === e.country ? t("arming") : `⚡ ${t("operate")}`}
+                          </button>
+                          <span className="text-[11px] text-brand-ink-dim">{t("operateHint", { ccy: e.country })}</span>
+                        </>
+                      ) : null}
+                    </div>
+                  )}
                 </li>
               );
             })}
