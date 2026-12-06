@@ -48,6 +48,8 @@ export async function POST(request: Request) {
     await adminWatch();
     // 2026-12-05: contas virtuais do Ai X Signals (executa os sinais da sala no servidor, sem MT4)
     await import("@/lib/virtual-signals").then((m) => m.syncVirtualAccounts()).catch((error) => console.error("virtual sync", error));
+    // 2026-12-06: emails automáticos do teste grátis (falta ligar o robô, começou, 12 h pro fim, terminou)
+    await import("@/lib/trial-nurture").then((m) => m.runTrialNurture()).catch((error) => console.error("trial nurture", error));
     return Response.json({ ...state, chains, expired, purged }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("cron binance", error);

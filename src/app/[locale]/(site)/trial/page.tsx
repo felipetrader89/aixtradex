@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { countryOf } from "@/lib/visits";
 import { TrialFlow } from "@/components/payment/TrialFlow";
+import { HouseVirtual, type HouseLabels } from "@/components/home/HouseVirtual";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -17,6 +18,7 @@ export default async function TrialPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Trial");
+  const tS = await getTranslations("SignalsPage");
   const ipCountry = countryOf((await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null);
   const items = ["i1", "i2", "i3", "i4", "i5", "i6"] as const;
   const rules = ["r1", "r2", "r3", "r4"] as const;
@@ -56,6 +58,13 @@ export default async function TrialPage({ params }: Props) {
         </div>
         <TrialFlow ipCountry={ipCountry} />
       </div>
+      {/* 2026-12-06: prova ao vivo - a sala de sinais operando na conta virtual da casa (mesma da página de Sinais) */}
+      <section className="mt-14">
+        <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-brand-accent">{t("proofEyebrow")}</p>
+        <h2 className="mx-auto mt-2 max-w-2xl text-center font-display text-2xl font-extrabold text-chrome sm:text-3xl">{t("proofTitle")}</h2>
+        <p className="mx-auto mt-2 mb-6 max-w-2xl text-center text-sm text-brand-ink-dim">{t("proofIntro")}</p>
+        <HouseVirtual locale={locale} labels={tS.raw("house.labels") as HouseLabels} />
+      </section>
     </div>
   );
 }

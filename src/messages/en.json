@@ -3350,8 +3350,18 @@
       "realWarn": "Account {login} is a LIVE account: the trial only works on demo. Use a demo account or subscribe to trade live.",
       "leftDays": "{d} d {h} h",
       "leftHours": "{h} h {m} min",
-      "download": "Download the robot",
-      "buy": "Subscribe now"
+      "buy": "Subscribe now",
+      "checkTitle": "Activate your trial in 4 steps",
+      "checkProgress": "{n} of {total}",
+      "doNow": "Do it now",
+      "step_download": "Download the robot",
+      "step_downloadHint": "Downloads → Current version (.ex4).",
+      "step_install": "Install it on MT4 and turn it on",
+      "step_installHint": "WebRequest allowed, robot on the gold M5 chart and AutoTrading on. The clock starts here.",
+      "step_strategy": "Pick your strategies",
+      "step_strategyHint": "Up to 3 ready-made ones in Ai X Strategies, in one tap.",
+      "step_signals": "Turn on the signals room",
+      "step_signalsHint": "The Connector executes the signals on your demo."
     }
   },
   "Claim": {
@@ -4512,6 +4522,9 @@
       "phoneUsed": "This phone was already used for a trial or a license.",
       "loginUsed": "This MT4 account already had a license or trial. Use another demo account."
     },
-    "emailLabel": "Email"
+    "emailLabel": "Email",
+    "proofEyebrow": "Live, unfiltered",
+    "proofTitle": "The signals room you'll test, trading right now",
+    "proofIntro": "The house virtual account executing every signal from the room on the server - wins and losses, with date and time."
   }
 }

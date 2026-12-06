@@ -132,6 +132,8 @@ export const licenses = pgTable(
     // 2026-12-06 TESTE GRÁTIS (lib/trial.ts): só em conta demo; o relógio de 72 h começa na 1ª conexão do robô
     freeTrial: boolean("free_trial").notNull().default(false),
     trialStartedAt: timestamp("trial_started_at", { withTimezone: true }),
+    // etapas dos emails automáticos do teste já enviadas (lib/trial-nurture.ts)
+    trialMail: text("trial_mail").array().notNull().default(sql`'{}'::text[]`),
     notes: text("notes"),
     createdAt: createdAt(),
   },

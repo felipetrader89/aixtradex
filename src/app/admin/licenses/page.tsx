@@ -15,6 +15,7 @@ import { Badge, Flash, Panel, adminBtn, adminBtnDanger, adminBtnGhost, adminInpu
 import { AdminTop } from "@/components/admin/AdminTop";
 import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
 import { LiveSearch } from "@/components/ui/LiveSearch";
+import { TrialFunnel } from "@/components/admin/TrialFunnel";
 
 type Props = { searchParams: Promise<{ q?: string; filter?: string; msg?: string }> };
 
@@ -125,6 +126,7 @@ export default async function AdminLicenses({ searchParams }: Props) {
     <div>
       <AdminTop icon="licenses" eyebrow="Vendas" title="Licenças" description="Licenças do Ai X PULSE RS: contas MT4 liberadas, vencimento e último contato do robô. Bloqueie, estenda ou troque contas." />
       <Flash msg={msg} />
+      <TrialFunnel />
       <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
         {kpis.map((k) => {
           const body = (

@@ -3350,8 +3350,18 @@
       "realWarn": "La cuenta {login} es una cuenta REAL: la prueba solo funciona en demo. Usa una cuenta demo o suscríbete para operar en real.",
       "leftDays": "{d} d {h} h",
       "leftHours": "{h} h {m} min",
-      "download": "Descargar el robot",
-      "buy": "Suscribirme ahora"
+      "buy": "Suscribirme ahora",
+      "checkTitle": "Activa tu prueba en 4 pasos",
+      "checkProgress": "{n} de {total}",
+      "doNow": "Hacerlo ahora",
+      "step_download": "Descarga el robot",
+      "step_downloadHint": "Descargas → versión Actual (.ex4).",
+      "step_install": "Instálalo en MT4 y actívalo",
+      "step_installHint": "WebRequest permitido, robot en el gráfico del oro M5 y AutoTrading activo. El reloj empieza aquí.",
+      "step_strategy": "Elige tus estrategias",
+      "step_strategyHint": "Hasta 3 listas en Ai X Estrategias, con 1 toque.",
+      "step_signals": "Activa la sala de señales",
+      "step_signalsHint": "El Connector ejecuta las señales en tu demo."
     }
   },
   "Claim": {
@@ -4512,6 +4522,9 @@
       "phoneUsed": "Este teléfono ya se usó en una prueba o una licencia.",
       "loginUsed": "Esta cuenta MT4 ya tuvo licencia o prueba. Usa otra cuenta demo."
     },
-    "emailLabel": "Email"
+    "emailLabel": "Email",
+    "proofEyebrow": "En vivo, sin filtro",
+    "proofTitle": "La sala de señales que vas a probar, operando ahora",
+    "proofIntro": "Cuenta virtual de la casa ejecutando todas las señales de la sala en el servidor - ganancias y pérdidas, con fecha y hora."
   }
 }

@@ -168,6 +168,7 @@ export default async function AccountLayout({
         state: trialRow.license.trialStartedAt ? "running" : "waiting",
         endsAt: trialRow.license.trialStartedAt ? (trialRow.license.expiresAt?.toISOString() ?? null) : null,
         real: Boolean(trialRow.account.lastServer && !isDemoServer(trialRow.account.lastServer)),
+        steps: await trialSteps(user.id, trialRow.account.login, Boolean(trialRow.account.lastCheckAt)),
       }
     : endedTrial
       ? { login: endedTrial.account.login, state: "ended", endsAt: null, real: false }
@@ -486,7 +487,7 @@ export default async function AccountLayout({
             defaultOpen={ui?.feedDesktop !== "closed"}
           />
         )}
-        {trialInfo && <TrialBanner trial={trialInfo} buyHref={`/${locale}/products`} downloadsHref={`${base}/downloads`} />}
+        {trialInfo && <TrialBanner trial={trialInfo} buyHref={`/${locale}/products`} base={base} />}
         {update && <RobotUpdateBanner update={update} locale={locale} />}
         {sigUpdate && (
           <RobotUpdateBanner update={sigUpdate} locale={locale} signals />
@@ -500,4 +501,14 @@ export default async function AccountLayout({
       <ScrollToTopButton />
     </>
   );
+}
+
+// 2026-12-06: passos do checklist do teste grátis (baixou o robô, robô conectou, escolheu estratégia, ligou os sinais)
+async function trialSteps(userId: string, login: string, connected: boolean) {
+  const [[dl], [rs], [ss]] = await Promise.all([
+    db().select({ n: count() }).from(schema.robotDownloads).where(eq(schema.robotDownloads.userId, userId)),
+    db().select({ updatedAt: schema.robotSettings.updatedAt }).from(schema.robotSettings).where(eq(schema.robotSettings.login, login)).limit(1),
+    db().select({ active: schema.signalSettings.active }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login)).limit(1),
+  ]);
+  return { download: (dl?.n ?? 0) > 0 || connected, connected, strategy: Boolean(rs), signals: Boolean(ss?.active) };
 }
