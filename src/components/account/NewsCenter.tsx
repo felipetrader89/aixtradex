@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { operateNewsAction } from "@/app/actions/strategies";
 import NextLink from "next/link";
@@ -13,6 +13,10 @@ export type RobotNews = { filter: boolean; before: number; after: number; medium
 
 // CENTRAL DE NOTÍCIAS COM IA (2026-12-06): linha do tempo das próximas notícias (horário local + contagem), o plano da IA em cada
 // notícia forte e o que o robô DESTA conta faz nela (pausa do filtro, estratégia de notícias, filtro dos sinais).
+const noSub = () => () => {};
+const localTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+const utcTz = () => "UTC";
+
 export function NewsCenter({ events, robot, login, base }: { events: NewsEvent[]; robot: RobotNews | null; login: string | null; base: string }) {
   const t = useTranslations("Portal.newsCenter");
   const locale = useLocale();
@@ -36,8 +40,10 @@ export function NewsCenter({ events, robot, login, base }: { events: NewsEvent[]
     const id = setInterval(tick, 30_000);
     return () => clearInterval(id);
   }, []);
-  const day = new Intl.DateTimeFormat(locale, { weekday: "long", day: "2-digit", month: "2-digit" });
-  const hour = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
+  // 2026-12-07: servidor em UTC, navegador troca pro fuso de quem vê depois de montar (antes: erro #418 de montagem)
+  const tz = useSyncExternalStore(noSub, localTz, utcTz);
+  const day = new Intl.DateTimeFormat(locale, { weekday: "long", day: "2-digit", month: "2-digit", timeZone: tz });
+  const hour = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: tz });
   const list = events.filter((e) => !onlyHigh || e.impact === "High");
   const groups: { label: string; items: NewsEvent[] }[] = [];
   for (const e of list) {
