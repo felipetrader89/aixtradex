@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, notInArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { SYMBOL_KEY } from "@/lib/robot-options";
+import { SYMBOL_KEY, slotFromField } from "@/lib/robot-options";
 import { reviewLiveEvent, type ReviewEvent } from "@/lib/trade-review";
 
 // v7.9.1: ordens abertas que o robô manda a cada 30 s (POST pos=1).
@@ -37,7 +37,7 @@ export function parsePositions(body: string) {
     const f = line.split(";");
     if (f.length < 10 || !SYMBOL_KEY.test(f[1])) continue;
     const p: Pos = {
-      slot: f[12] === "1" || f[12] === "2" || f[12] === "9" ? Number(f[12]) : 0, // v7.9.6: estratégia
+      slot: slotFromField(f[12]), // v7.9.6: estratégia (0-8, 9 notícias, 10, 11 Price Action)
       ticket: Number(f[0]),
       symbol: f[1],
       side: Number(f[2]),

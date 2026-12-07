@@ -7,6 +7,7 @@ import { isDemoServer } from "@/lib/panel";
 import { isoOf } from "@/lib/home-public";
 import { getRobotConfig } from "@/lib/robot-settings";
 import { slotBankMatch } from "@/lib/strategy-bank";
+import { NEWS_SLOT, PA_SLOT, slotKeyOfOffset } from "@/lib/robot-options";
 import { getAdminEmails } from "@/lib/config";
 
 // AVISOS DA HOME (2026-12-05, pedido do Alesson): "cliente de <país> lucrou +$X na estratégia Y / na sala de sinais em <ativo>".
@@ -71,10 +72,12 @@ export async function homeFeed(): Promise<FeedItem[]> {
   for (const r of robot) {
     if (!real(r.login)) continue;
     let strategy: L | null = null;
-    if (r.slot !== 9) {
+    if (r.slot === PA_SLOT) strategy = { pt: "Price Action", en: "Price Action", es: "Price Action" };
+    else if (r.slot !== NEWS_SLOT) {
       if (!strat.has(r.login)) strat.set(r.login, await getRobotConfig(PRODUCT.slug, r.login));
       const c = strat.get(r.login)!;
-      const grp = r.slot === 0 ? { symbols: c.symbols, pairs: c.pairs } : c.slots?.[String(r.slot + 1) as "2" | "3"];
+      const key = slotKeyOfOffset(r.slot);
+      const grp = key === "1" ? { symbols: c.symbols, pairs: c.pairs } : key ? c.slots?.[key] : null;
       const bank = grp?.symbols?.length ? slotBankMatch(grp.symbols, grp.pairs) : null;
       strategy = bank ? bank.name : null;
     }

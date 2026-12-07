@@ -60,7 +60,24 @@ const META: Record<string, { cls: AssetClass; pair: string; name?: L3 }> = {
   GER40: { cls: "index", pair: "GER40", name: { pt: "DAX", en: "DAX", es: "DAX" } },
   UK100: { cls: "index", pair: "UK100", name: { pt: "FTSE 100", en: "FTSE 100", es: "FTSE 100" } },
   JP225: { cls: "index", pair: "JP225", name: { pt: "Nikkei 225", en: "Nikkei 225", es: "Nikkei 225" } },
+  // 2026-12-07: o motor 1.7 manda mais ativos - LTC/SOL caíam em "moedas" e o petróleo também (regra dos 6 letras)
+  LTCUSD: { cls: "crypto", pair: "LTC/USD", name: { pt: "Litecoin", en: "Litecoin", es: "Litecoin" } },
+  SOLUSD: { cls: "crypto", pair: "SOL/USD", name: { pt: "Solana", en: "Solana", es: "Solana" } },
+  XRPUSD: { cls: "crypto", pair: "XRP/USD", name: { pt: "XRP", en: "XRP", es: "XRP" } },
+  XTIUSD: { cls: "other", pair: "WTI", name: { pt: "Petróleo WTI", en: "WTI Crude Oil", es: "Petróleo WTI" } },
+  XBRUSD: { cls: "other", pair: "Brent", name: { pt: "Petróleo Brent", en: "Brent Crude Oil", es: "Petróleo Brent" } },
+  USOIL: { cls: "other", pair: "WTI", name: { pt: "Petróleo WTI", en: "WTI Crude Oil", es: "Petróleo WTI" } },
+  UKOIL: { cls: "other", pair: "Brent", name: { pt: "Petróleo Brent", en: "Brent Crude Oil", es: "Petróleo Brent" } },
+  XNGUSD: { cls: "other", pair: "Gás natural", name: { pt: "Gás natural", en: "Natural Gas", es: "Gas natural" } },
+  DE30: { cls: "index", pair: "DE30", name: { pt: "DAX", en: "DAX", es: "DAX" } },
+  DE40: { cls: "index", pair: "DE40", name: { pt: "DAX", en: "DAX", es: "DAX" } },
+  US100: { cls: "index", pair: "US100", name: { pt: "Nasdaq 100", en: "Nasdaq 100", es: "Nasdaq 100" } },
+  XPTUSD: { cls: "metal", pair: "XPT/USD", name: { pt: "Platina", en: "Platinum", es: "Platino" } },
 };
+
+// mesmo ativo com outro nome de corretora: some quando o nome principal existe (DE30 = GER40, USOIL = XTIUSD...)
+const ALIAS_OF: Record<string, string> = { BTCUSDT: "BTCUSD", DE30: "GER40", DE40: "GER40", USOIL: "XTIUSD", UKOIL: "XBRUSD", US100: "USTEC", NAS100: "USTEC" };
+const CRYPTO_BASE = /^(BTC|ETH|LTC|SOL|XRP|BCH|ADA|DOT|DOGE|BNB|LINK|AVAX|TRX|XLM)/;
 
 const ORDER = ["XAUUSD", "BTCUSD", "EURUSD", "GBPUSD", "USDJPY", "XAGUSD", "ETHUSD", "US30", "GER40", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD"];
 
@@ -69,6 +86,9 @@ export const CLASS_ORDER: AssetClass[] = ["metal", "crypto", "fx", "index", "oth
 export function assetMeta(symbol: string) {
   const m = META[symbol];
   if (m) return m;
+  if (CRYPTO_BASE.test(symbol) && /USDT?$/.test(symbol)) return { cls: "crypto" as const, pair: symbol.replace(/(USDT?)$/, "/$1") };
+  if (/^X(AU|AG|PT|PD)[A-Z]{3}$/.test(symbol)) return { cls: "metal" as const, pair: `${symbol.slice(0, 3)}/${symbol.slice(3)}` };
+  if (/^X(TI|BR|NG)/.test(symbol)) return { cls: "other" as const, pair: symbol };
   if (/^[A-Z]{6}$/.test(symbol)) return { cls: "fx" as const, pair: `${symbol.slice(0, 3)}/${symbol.slice(3)}` };
   return { cls: "other" as const, pair: symbol };
 }
@@ -84,11 +104,22 @@ export const assetRank = (symbol: string) => {
   return i < 0 ? 100 : i;
 };
 
-// Nome base limpo (sem sufixo de corretora como ".r"). O BTCUSDT some quando já existe o BTCUSD.
+// Nome base limpo (sem sufixo de corretora como ".r"). Apelido some quando já existe o nome principal (BTCUSDT/BTCUSD, DE30/GER40...).
 export function publicSymbols(symbols: string[]) {
   const clean = symbols.filter((s) => /^[A-Z0-9]{3,8}$/.test(s));
   const set = new Set(clean);
-  return clean.filter((s) => !(s === "BTCUSDT" && set.has("BTCUSD"))).sort((a, b) => assetRank(a) - assetRank(b) || a.localeCompare(b));
+  return clean.filter((s) => !(ALIAS_OF[s] && set.has(ALIAS_OF[s]))).sort((a, b) => assetRank(a) - assetRank(b) || a.localeCompare(b));
+}
+
+// Ativo que parou de chegar (o robô que mandava saiu do gráfico): some quando está 30 h mais velho que o mais novo da mesma classe.
+// No fim de semana a classe inteira fica parada junto, então nada some por isso.
+export function freshSymbols<T extends { symbol: string; updatedAt: Date }>(rows: T[]) {
+  const newest = new Map<AssetClass, number>();
+  for (const r of rows) {
+    const c = assetMeta(r.symbol).cls;
+    newest.set(c, Math.max(newest.get(c) ?? 0, r.updatedAt.getTime()));
+  }
+  return rows.filter((r) => r.updatedAt.getTime() >= (newest.get(assetMeta(r.symbol).cls) ?? 0) - 30 * 3_600_000);
 }
 
 export const pick = (t: { pt: string; en?: string | null; es?: string | null }, locale: string) =>

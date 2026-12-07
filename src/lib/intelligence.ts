@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { SCAN_DAILY_DEFAULT, getAiSettings } from "@/lib/config";
-import { DEFAULT_PAIR, ROBOT_SYMBOLS, RSI_TIMEFRAMES, SYMBOL_KEY, type PairParams } from "@/lib/robot-options";
+import { DEFAULT_PAIR, ROBOT_SYMBOLS, RSI_TIMEFRAMES, SYMBOL_KEY, slotFromField, slotKeyOfOffset, type PairParams } from "@/lib/robot-options";
 import { parseScan, type ScanResult, type TradeLite } from "@/lib/intel-stats";
 
 // Ai X Intelligence (robô v7+): operações fechadas que o robô manda, histórico das configurações e estudos de velas.
@@ -33,7 +33,7 @@ export async function recordConfigHistory(product: string, login: string, params
 
 type StoredConfig = { pairs?: Record<string, Partial<PairParams>>; slots?: Record<string, { pairs?: Record<string, Partial<PairParams>> }> };
 // v7.9.6: estratégia da operação (último campo): 0 = 1ª, 1 = 2ª, 2 = 3ª, 9 = notícias
-const slotOf = (v: string | undefined) => (v === "1" || v === "2" || v === "9" ? Number(v) : 0);
+const slotOf = slotFromField;
 
 // ------------------------------------------------------------------ operações fechadas
 
@@ -121,7 +121,8 @@ export async function saveTrades(product: string, login: string, body: string) {
       if (h.createdAt.getTime() + 60_000 > at.getTime()) break;
       cfg = h.params as StoredConfig;
     }
-    const p = slot === 1 || slot === 2 ? cfg?.slots?.[String(slot + 1)]?.pairs?.[symbol] : cfg?.pairs?.[symbol];
+    const key = slotKeyOfOffset(slot);
+    const p = !key ? null : key === "1" ? cfg?.pairs?.[symbol] : cfg?.slots?.[key]?.pairs?.[symbol];
     return p ? { ...DEFAULT_PAIR, ...p } : null;
   };
   const rows = trades.map((t) => {
@@ -145,7 +146,7 @@ export async function saveTrades(product: string, login: string, body: string) {
       net: (t.profit + t.swap + t.commission).toFixed(2),
       comment: t.comment || null,
       eaVersion: version || null,
-      params: t.slot === 9 ? null : paramsAt(symbol, openAt, t.slot),
+      params: paramsAt(symbol, openAt, t.slot),
       slot: t.slot,
       mesa: t.mesa,
       mfe: t.mfe != null ? t.mfe.toFixed(2) : null,

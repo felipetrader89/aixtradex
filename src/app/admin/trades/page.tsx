@@ -33,10 +33,11 @@ const dur = (a: string, b: string) => {
   const m = Math.max(0, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60000));
   return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${Math.round(m / 1440)} d`;
 };
+const stratNo = (slot: number | null) => (slot === 10 ? 10 : (slot ?? 0) + 1);
 const stratName = (src: string, slot: number | null, sig: number | null) =>
-  src === "sig" ? (sig ? `Sinal #${sig}` : "Ai X Signals") : slot === 9 ? "Notícias" : `Estratégia ${(slot ?? 0) + 1}`;
+  src === "sig" ? (sig ? `Sinal #${sig}` : "Ai X Signals") : slot === 9 ? "Notícias" : slot === 11 ? "Price Action" : `Estratégia ${stratNo(slot)}`;
 const stratBadge = (src: string, slot: number | null) =>
-  src === "sig" ? { t: "SINAIS", c: "bg-sky-400/15 text-sky-300" } : slot === 9 ? { t: "NOTÍCIAS", c: "bg-violet-400/15 text-violet-300" } : { t: `E${(slot ?? 0) + 1}`, c: "bg-brand-accent/15 text-brand-accent" };
+  src === "sig" ? { t: "SINAIS", c: "bg-sky-400/15 text-sky-300" } : slot === 9 ? { t: "NOTÍCIAS", c: "bg-violet-400/15 text-violet-300" } : slot === 11 ? { t: "PA", c: "bg-amber-300/15 text-amber-200" } : { t: `E${stratNo(slot)}`, c: "bg-brand-accent/15 text-brand-accent" };
 
 export default async function AdminTrades({ searchParams }: Props) {
   const sp = await searchParams;

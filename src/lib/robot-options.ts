@@ -246,6 +246,14 @@ export type SlotSince = Partial<Record<"1" | SlotKey, string>>;
 export const ALL_SLOT_KEYS = ["1", ...SLOT_KEYS] as const;
 // número no robô: estratégias 1 a 9 = base+0..+8; a 10ª = base+10 (base+9 é a estratégia de notícias)
 export const slotOffsetOfKey = (k: string) => (k === "10" ? 10 : Number(k) - 1);
+// 2026-12-07: estratégia de cada ordem que o robô manda (Magic - base): 0-8 = estratégias 1-9, 9 = notícias, 10 = estratégia 10,
+// 11 = Price Action (v7.9.13). Antes só 1, 2 e 9 eram lidos e as estratégias 4-10 caíam na 1.
+export const NEWS_SLOT = 9;
+export const PA_SLOT = 11;
+export const slotFromField = (v: string | undefined) => {
+  const n = v === undefined || v === "" ? NaN : Number(v);
+  return Number.isInteger(n) && n >= 0 && n <= PA_SLOT ? n : 0;
+};
 export const slotKeyOfOffset = (off: number): "1" | SlotKey | null => (off >= 0 && off <= 8 ? (String(off + 1) as "1" | SlotKey) : off === 10 ? "10" : null);
 /** corta as estratégias além de n (licença sem o adicional ou robô antigo) */
 export function limitSlots<T extends { slots?: StrategySlots }>(c: T, n: number): T {

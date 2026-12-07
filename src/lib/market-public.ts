@@ -3,7 +3,7 @@ import { and, desc, eq, gt, gte, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { currentBias } from "@/lib/market-bias";
 import { PRODUCT } from "@/lib/plans";
-import { assetMeta, publicSymbols, type BiasKind, type MarketAsset, type MarketNews } from "@/lib/market-assets";
+import { assetMeta, freshSymbols, publicSymbols, type BiasKind, type MarketAsset, type MarketNews } from "@/lib/market-assets";
 
 // Dados das páginas públicas (2026-11-29): cotações e análise do dia saem do resumo de mercado que os robôs mandam a cada 15 min
 // (preço da corretora) + o viés do trader sênior IA; notícias saem da busca que o trader sênior já faz; vitórias saem das operações fechadas.
@@ -46,7 +46,7 @@ export function publicMarket(): Promise<MarketAsset[]> {
       .select()
       .from(schema.marketSnapshots)
       .where(gte(schema.marketSnapshots.updatedAt, new Date(Date.now() - 7 * 86_400_000)));
-    const bySymbol = new Map(rows.map((r) => [r.symbol, r]));
+    const bySymbol = new Map(freshSymbols(rows).map((r) => [r.symbol, r]));
     const symbols = publicSymbols([...bySymbol.keys()]);
     const bias = await currentBias(symbols);
     return symbols.flatMap((symbol): MarketAsset[] => {

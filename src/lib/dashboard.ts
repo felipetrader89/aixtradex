@@ -265,6 +265,8 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     if (sl?.symbols?.length) slotDefs.push({ slot: slotOffsetOfKey(k), name: sl.name ?? "", symbols: sl.symbols });
   }
   if (trades30.some((x) => x.slot === 9) || bySlot.some((r) => r.slot === 9)) slotDefs.push({ slot: 9, name: "", symbols: [] });
+  // Price Action (v7.9.13): aparece quando houve operação dele
+  if (trades30.some((x) => x.slot === 11) || bySlot.some((r) => r.slot === 11) || open.some((o) => o.slot === 11)) slotDefs.push({ slot: 11, name: "Price Action", symbols: [] });
   const slots: SlotSummary[] = slotDefs.map((d) => {
     const from = sinceOf(d.slot);
     const mine = trades30.filter((x) => (x.slot ?? 0) === d.slot && x.closeAt.getTime() >= from);
