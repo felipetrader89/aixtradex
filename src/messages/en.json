@@ -3579,7 +3579,8 @@
       "err_size": "Risk between 0.1% and 5%.",
       "err_limit": "Up to 10 open orders per account.",
       "err_values": "Check the values.",
-      "err_denied": "Pick one of your accounts at the top."
+      "err_denied": "Pick one of your accounts at the top.",
+      "tooClose": "Entry is very close to the current price: the broker may reject the pending order (minimum distance) or it may trigger right away. Pick a level further away."
     },
     "notif": {
       "title": "Notifications",

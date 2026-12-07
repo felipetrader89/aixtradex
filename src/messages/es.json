@@ -3579,7 +3579,8 @@
       "err_size": "Riesgo entre 0,1% y 5%.",
       "err_limit": "Máximo 10 órdenes abiertas por cuenta.",
       "err_values": "Revisa los valores.",
-      "err_denied": "Elige una cuenta tuya arriba."
+      "err_denied": "Elige una cuenta tuya arriba.",
+      "tooClose": "Entrada muy cerca del precio actual: el bróker puede rechazar la orden pendiente (distancia mínima) o puede activarse en el momento. Elige un nivel más lejano."
     },
     "notif": {
       "title": "Notificaciones",

@@ -3579,7 +3579,8 @@
       "err_size": "Risco entre 0,1% e 5%.",
       "err_limit": "Máximo de 10 ordens abertas por conta.",
       "err_values": "Confira os valores.",
-      "err_denied": "Escolha uma conta sua no topo."
+      "err_denied": "Escolha uma conta sua no topo.",
+      "tooClose": "Entrada muito perto do preço atual: a corretora pode recusar a ordem pendente (distância mínima) ou ela pode disparar na hora. Escolha um nível mais distante."
     },
     "notif": {
       "title": "Notificações",

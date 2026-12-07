@@ -136,6 +136,10 @@ export function PriceActionPanel({ login, symbol, digits, price, atr, levels }: 
               ),
             )}
           </div>
+          {/* 07/12: entrada colada no preço = a corretora recusa a pendente (distância mínima) ou ela dispara na hora */}
+          {Math.abs(fin.entry - price) < (atr && atr > 0 ? atr * 0.15 : price * 0.0005) && (
+            <p className="mb-3 rounded-xl border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-xs text-amber-100">⚠ {t("tooClose")}</p>
+          )}
 
           {/* 4. risco e validade */}
           <div className="mb-3 flex flex-wrap items-center gap-1.5">
