@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import type { PairParams } from "@/lib/robot-options";
+import { canonSymbol } from "@/lib/market-assets";
 
 // Ranking do painel do cliente (2026-11-30, pedido do Alesson): os pares que mais estão entregando e as configurações que mais estão dando
 // resultado, somando as operações de TODAS as contas que rodam o robô. Cada operação guarda a configuração do par na hora em que abriu
@@ -42,18 +43,32 @@ const pfSort = (a: RankStats, b: RankStats) => (b.pf ?? 99) - (a.pf ?? 99) || b.
 type Row = { symbol: string; n: number; wins: number; gw: string | null; gl: string | null; lots: string | null; net: string | null; accounts: number };
 
 export async function rankPairs(days: number): Promise<PairRank[]> {
-  const rows = await db().execute<Row>(sql`
+  // 2026-12-07: o mesmo ativo com nome de corretora diferente (US30c, BTCUSDT, XAUUSD.r) soma numa linha só (canonSymbol)
+  const rows = await db().execute<Omit<Row, "accounts"> & { logins: string[] }>(sql`
     select symbol, count(*)::int n, count(*) filter (where net > 0)::int wins,
            sum(net) filter (where net > 0)::text gw, sum(net) filter (where net < 0)::text gl,
-           sum(lots)::text lots, sum(net)::text net, count(distinct login)::int accounts
+           sum(lots)::text lots, sum(net)::text net, array_agg(distinct login) logins
     from robot_trades
     where product = ${PRODUCT.slug} and close_at > now() - make_interval(days => ${days})
-    group by symbol
-    having count(*) >= 10`);
-  return rows
-    .map((r) => {
-      const s = stats(r);
-      return { symbol: r.symbol, ...s, ok: qualifies(s) };
+    group by symbol`);
+  const merged = new Map<string, { n: number; wins: number; gw: number; gl: number; lots: number; net: number; logins: Set<string> }>();
+  for (const r of rows) {
+    const k = canonSymbol(r.symbol);
+    const m = merged.get(k) ?? { n: 0, wins: 0, gw: 0, gl: 0, lots: 0, net: 0, logins: new Set<string>() };
+    m.n += r.n;
+    m.wins += r.wins;
+    m.gw += Number(r.gw ?? 0);
+    m.gl += Number(r.gl ?? 0);
+    m.lots += Number(r.lots ?? 0);
+    m.net += Number(r.net ?? 0);
+    for (const l of r.logins ?? []) m.logins.add(l);
+    merged.set(k, m);
+  }
+  return [...merged.entries()]
+    .filter(([, m]) => m.n >= 10)
+    .map(([symbol, m]) => {
+      const s = stats({ n: m.n, wins: m.wins, gw: String(m.gw), gl: String(m.gl), lots: String(m.lots), net: String(m.net), accounts: m.logins.size });
+      return { symbol, ...s, ok: qualifies(s) };
     })
     .sort((a, b) => Number(b.ok) - Number(a.ok) || pfSort(a, b));
 }
@@ -101,7 +116,7 @@ export async function rankWatch(days: number): Promise<ConfigRank[]> {
     .map((r) => ({ symbol: r.symbol, fp: r.fp, params: r.params, ...stats(r) }))
     .filter((s) => !qualifies(s) && (s.pf === null || s.pf >= 1))
     .sort(pfSort)
-    .slice(0, 8);
+    .slice(0, 12);
 }
 
 // Ai X Signals por método (sinais encerrados no período): quantos, acerto e saldo em pips.

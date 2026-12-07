@@ -104,6 +104,14 @@ export const assetRank = (symbol: string) => {
   return i < 0 ? 100 : i;
 };
 
+// 2026-12-07: nome único do ativo entre corretoras - XAUUSD.r → XAUUSD, US30c/EURUSDm → US30/EURUSD, BTCUSDT → BTCUSD, DE40 → GER40.
+// Usado pra somar o mesmo ativo de contas diferentes (Ranking) e achar o par equivalente na corretora do cliente.
+export function canonSymbol(symbol: string) {
+  let x = symbol.trim().replace(/[._#-].*$/, "");
+  x = x.replace(/^([A-Z0-9]{4,})[a-z]+$/, "$1").toUpperCase();
+  return ALIAS_OF[x] ?? x;
+}
+
 // Nome base limpo (sem sufixo de corretora como ".r"). Apelido some quando já existe o nome principal (BTCUSDT/BTCUSD, DE30/GER40...).
 export function publicSymbols(symbols: string[]) {
   const clean = symbols.filter((s) => /^[A-Z0-9]{3,8}$/.test(s));

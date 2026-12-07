@@ -124,7 +124,13 @@ export async function copyRankedConfigAction(
   const ranked = await rankedParams(symbol, fp);
   if (!ranked) return { ok: false, error: "notFound" };
   const allowed = await allowedSymbolKeys(PRODUCT.slug, login);
-  if (!allowed.has(symbol)) return { ok: false, error: "pair" };
+  // 2026-12-07: a corretora do cliente pode chamar o ativo de outro jeito (US30 x US30c, BTCUSD x BTCUSDT) - usa o equivalente
+  if (!allowed.has(symbol)) {
+    const { canonSymbol } = await import("@/lib/market-assets");
+    const same = [...allowed].find((a) => canonSymbol(a) === canonSymbol(symbol));
+    if (!same) return { ok: false, error: "pair" };
+    symbol = same;
+  }
   const current = await getRobotConfig(PRODUCT.slug, login);
   const [stat] = await db()
     .select({ balance: schema.accountStats.balance })

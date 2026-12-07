@@ -202,3 +202,51 @@ export async function cryptoSignalsAction(login: string, mode: CryptoSignalMode)
 export async function enableCryptoSignalsAction(login: string, only: boolean): Promise<{ ok: boolean }> {
   return cryptoSignalsAction(login, only ? "only" : "add");
 }
+
+// 2026-12-07 (Alesson: "simplificar a sala de sinais"): passo a passo /account/signals/start e "Seguir esta conta" da conta virtual.
+// Liga a sala na conta MT4 copiando o que a conta virtual escolhida simula: gerenciamento dos alvos, risco %, mercados, máximo
+// aberto e a parcial - todos os métodos e ativos (como a virtual). A escada do stop e as proteções da conta não mudam (a virtual
+// não tem esses ajustes). "rec" = padrão recomendado do admin inteiro (Configurações → Ai X Signals).
+export type FollowSource = "house" | "rec" | number;
+const nearest = (list: readonly number[], v: number) => list.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+
+export async function followSignalsAction(login: string, source: FollowSource): Promise<{ ok: boolean; error?: "denied" | "notFound" }> {
+  const user = await getCurrentUser();
+  if (!user || !/^\d{4,12}$/.test(login) || !(await ownsLogin(user.id, login, user.isAdmin))) return { ok: false, error: "denied" };
+  const { SIGNAL_LISTS, SIGNAL_MARKETS, SIGNAL_MODE_LIST } = await import("@/lib/signal-options");
+  const defaults = signalRowValues(await getSignalDefaults());
+  const [row] = await db().select({ login: schema.signalSettings.login }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
+  let set: Partial<typeof defaults> & { methods: string[]; symbols: string[] };
+  let label: string;
+  if (source === "rec") {
+    set = { ...defaults, active: true, methods: [], symbols: [] };
+    label = "padrão recomendado";
+  } else {
+    const { publicVirtual } = await import("@/lib/virtual-signals");
+    const acc =
+      source === "house"
+        ? await publicVirtual()
+        : typeof source === "number" && Number.isInteger(source)
+          ? (await db().select().from(schema.virtualAccounts).where(and(eq(schema.virtualAccounts.id, source), eq(schema.virtualAccounts.userId, user.id))))[0]
+          : undefined;
+    if (!acc) return { ok: false, error: "notFound" };
+    const markets = SIGNAL_MARKETS.filter((m) => acc.markets.includes(m));
+    set = {
+      active: true,
+      mode: (SIGNAL_MODE_LIST as readonly string[]).includes(acc.mode) ? acc.mode : defaults.mode,
+      riskPct: String(nearest(SIGNAL_LISTS.riskPct.filter((x) => x > 0), Number(acc.riskPct))),
+      fixedLot: "0",
+      markets: markets.length ? markets : defaults.markets,
+      maxOpen: Math.min(20, Math.max(1, acc.maxOpen)),
+      partialPct: nearest(SIGNAL_LISTS.partialPct, acc.partialPct),
+      methods: [],
+      symbols: [],
+    };
+    label = source === "house" ? "conta da casa" : `conta virtual #${acc.id}`;
+  }
+  if (row) await db().update(schema.signalSettings).set({ ...set, updatedAt: new Date() }).where(eq(schema.signalSettings.login, login));
+  else await db().insert(schema.signalSettings).values({ login, userId: user.id, ...defaults, ...set });
+  await logEvent(user.email, "signals.follow", `${login}: sala ligada seguindo ${label} (${set.mode ?? defaults.mode}, risco ${set.riskPct ?? defaults.riskPct}%)`);
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}

@@ -8,8 +8,8 @@ import { PortalHeader } from "@/components/portal/ui";
 import { CopyRankedButton } from "@/components/portal/CopyRankedButton";
 import { RANK_MIN_PF, RANK_MIN_TRADES, rankConfigs, rankPairs, rankSignalMethods, rankWatch, type ConfigRank, type RankStats } from "@/lib/ranking";
 import type { PairParams } from "@/lib/robot-options";
-import { assetName } from "@/lib/market-assets";
-import { marketOf } from "@/lib/signals";
+import { assetName, canonSymbol } from "@/lib/market-assets";
+import { marketOf, signalBreakdown } from "@/lib/signals";
 import { STRATEGY_BANK, bankText } from "@/lib/strategy-bank";
 import { bankLiveStats } from "@/lib/strategy-bank-stats";
 import { ICON_MARKET, TileBody, tileClass } from "@/components/ui/Tiles";
@@ -38,7 +38,7 @@ export default async function RankingPage({ params, searchParams }: Props) {
   const t = await getTranslations("Portal.ranking");
   const days = PERIODS.includes(Number(d) as (typeof PERIODS)[number]) ? Number(d) : 30;
   const mk = (MARKETS as readonly string[]).includes(m ?? "") ? (m as (typeof MARKETS)[number]) : "all";
-  const [{ rows }, jar, pairs0, configs0, watch0, bank, methods] = await Promise.all([
+  const [{ rows }, jar, pairs0, configs0, watch0, bank, methods, brk] = await Promise.all([
     loadAccountsWithStats(user.id),
     cookies(),
     rankPairs(days),
@@ -46,8 +46,10 @@ export default async function RankingPage({ params, searchParams }: Props) {
     rankWatch(days),
     bankLiveStats(days),
     rankSignalMethods(days),
+    signalBreakdown(days),
   ]);
-  const inMk = (sym: string) => mk === "all" || marketOf(sym) === mk;
+  const inMk = (sym: string) => mk === "all" || marketOf(canonSymbol(sym)) === mk;
+  const sigSymbols = brk.bySymbol.filter((r) => r.symbol && inMk(r.symbol)).slice(0, 6);
   const pairs = pairs0.filter((p) => inMk(p.symbol));
   const configs = configs0.filter((c) => inMk(c.symbol));
   const watch = watch0.filter((c) => inMk(c.symbol));
@@ -82,17 +84,22 @@ export default async function RankingPage({ params, searchParams }: Props) {
   const best = pairs.find((p) => p.ok) ?? pairs[0];
   const bankList = STRATEGY_BANK.map((s) => ({ s, lv: bank[s.id] })).filter((x) => x.lv?.n).sort((a, b) => (b.lv!.pf ?? 99) - (a.lv!.pf ?? 99));
 
-  const configCard = (c: ConfigRank, i: number, podium: boolean) => (
+  // 2026-12-07: "em observação" também mostra os ajustes e deixa copiar (com aviso de testar numa demo antes) - antes só o pódio
+  // tinha o botão, e com 1 configuração aprovada parecia que o Ranking só servia pro ouro.
+  const configCard = (c: ConfigRank, i: number, kind: "podium" | "list" | "watch") => {
+    const podium = kind === "podium";
+    const watching = kind === "watch";
+    return (
     <li
       key={`${c.symbol}-${c.fp}`}
-      className={`spot flex flex-col gap-3 rounded-2xl p-4 sm:p-5 ${podium ? "pro-ring border border-brand-accent/50 bg-gradient-to-b from-brand-accent/10 to-brand-surface shadow-[0_0_30px_rgba(51,214,160,0.12)]" : "glow-border bg-brand-surface"}`}
+      className={`spot flex flex-col gap-3 rounded-2xl p-4 sm:p-5 ${podium ? "pro-ring border border-brand-accent/50 bg-gradient-to-b from-brand-accent/10 to-brand-surface shadow-[0_0_30px_rgba(51,214,160,0.12)]" : watching ? "border border-sky-400/30 bg-gradient-to-b from-sky-400/[0.06] to-brand-surface" : "glow-border bg-brand-surface"}`}
     >
       <div className="flex items-start justify-between gap-3">
         <p className="font-display text-base font-bold text-brand-ink">
-          <span className="mr-2 text-lg">{podium ? MEDAL[i] : <span className="text-brand-accent">#{i + 1}</span>}</span>
-          {assetName(c.symbol, locale)} <span className="font-mono text-xs text-brand-ink-dim">{c.symbol}</span>
+          <span className="mr-2 text-lg">{podium ? MEDAL[i] : watching ? "🔭" : <span className="text-brand-accent">#{i + 1}</span>}</span>
+          {assetName(canonSymbol(c.symbol), locale)} <span className="font-mono text-xs text-brand-ink-dim">{c.symbol}</span>
         </p>
-        <span className="shrink-0 rounded-full bg-brand-accent/10 px-2.5 py-0.5 text-xs font-bold text-brand-accent">{t("pf", { v: pfText(c) })}</span>
+        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${watching ? "bg-sky-400/10 text-sky-200" : "bg-brand-accent/10 text-brand-accent"}`}>{t("pf", { v: pfText(c) })}</span>
       </div>
       <dl className="grid grid-cols-4 gap-2 text-center text-xs">
         {[
@@ -107,9 +114,18 @@ export default async function RankingPage({ params, searchParams }: Props) {
           </div>
         ))}
       </dl>
-      <div className="h-1.5 overflow-hidden rounded-full bg-brand-hairline">
-        <div className="h-full rounded-full bg-gradient-to-r from-brand-accent-dark to-brand-accent" style={{ width: `${Math.min(100, c.winRate)}%` }} />
-      </div>
+      {watching ? (
+        <div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-brand-hairline">
+            <div className="h-full rounded-full bg-sky-400" style={{ width: `${Math.min(100, (c.n / RANK_MIN_TRADES) * 100)}%` }} />
+          </div>
+          <p className="mt-1 text-[10px] text-brand-ink-dim">{t("watchProgress", { n: Math.min(c.n, RANK_MIN_TRADES), of: RANK_MIN_TRADES })}</p>
+        </div>
+      ) : (
+        <div className="h-1.5 overflow-hidden rounded-full bg-brand-hairline">
+          <div className="h-full rounded-full bg-gradient-to-r from-brand-accent-dark to-brand-accent" style={{ width: `${Math.min(100, c.winRate)}%` }} />
+        </div>
+      )}
       <ul className="flex flex-wrap gap-1.5">
         {chips(c.params).map((x) => (
           <li key={x} className="rounded-full border border-brand-hairline px-2 py-0.5 text-[11px] text-brand-ink-dim">
@@ -117,9 +133,10 @@ export default async function RankingPage({ params, searchParams }: Props) {
           </li>
         ))}
       </ul>
-      <CopyRankedButton login={login} symbol={c.symbol} fp={c.fp} />
+      <CopyRankedButton login={login} symbol={c.symbol} fp={c.fp} watch={watching ? { n: c.n, of: RANK_MIN_TRADES } : undefined} />
     </li>
-  );
+    );
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -166,8 +183,8 @@ export default async function RankingPage({ params, searchParams }: Props) {
           <p className="mt-4 rounded-2xl border border-dashed border-brand-hairline p-5 text-sm text-brand-ink-dim">{t("configsEmpty", { n: RANK_MIN_TRADES, pf: nf(RANK_MIN_PF, 1) })}</p>
         ) : (
           <>
-            <ol className="mt-4 grid gap-3 lg:grid-cols-3">{configs.slice(0, 3).map((c, i) => configCard(c, i, true))}</ol>
-            {configs.length > 3 && <ol className="mt-3 grid gap-3 lg:grid-cols-2">{configs.slice(3).map((c, i) => configCard(c, i + 3, false))}</ol>}
+            <ol className="mt-4 grid gap-3 lg:grid-cols-3">{configs.slice(0, 3).map((c, i) => configCard(c, i, "podium"))}</ol>
+            {configs.length > 3 && <ol className="mt-3 grid gap-3 lg:grid-cols-2">{configs.slice(3).map((c, i) => configCard(c, i + 3, "list"))}</ol>}
           </>
         )}
       </section>
@@ -177,20 +194,7 @@ export default async function RankingPage({ params, searchParams }: Props) {
         <section>
           <h2 className="font-display text-lg font-bold text-chrome">🔭 {t("watchTitle")}</h2>
           <p className="mt-1 text-xs text-brand-ink-dim">{t("watchIntro", { n: RANK_MIN_TRADES })}</p>
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {watch.map((c) => (
-              <li key={`${c.symbol}-${c.fp}`} className="spot rounded-xl border border-brand-hairline bg-brand-surface p-3">
-                <p className="font-display text-sm font-bold text-brand-ink">{assetName(c.symbol, locale)}</p>
-                <p className="mt-0.5 text-[11px] text-brand-ink-dim">
-                  {t("pf", { v: pfText(c) })} · {nf(c.winRate, 0)}% · {money(c.per001)}
-                </p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-hairline">
-                  <div className="h-full rounded-full bg-sky-400" style={{ width: `${Math.min(100, (c.n / RANK_MIN_TRADES) * 100)}%` }} />
-                </div>
-                <p className="mt-1 text-[10px] text-brand-ink-dim">{t("watchProgress", { n: Math.min(c.n, RANK_MIN_TRADES), of: RANK_MIN_TRADES })}</p>
-              </li>
-            ))}
-          </ul>
+          <ol className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{watch.map((c, i) => configCard(c, i, "watch"))}</ol>
         </section>
       )}
 
@@ -225,13 +229,14 @@ export default async function RankingPage({ params, searchParams }: Props) {
         {/* Ai X Signals por método */}
         <section className="min-w-0 rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-base font-bold text-chrome">📡 {t("signalsTitle")}</h2>
+            <h2 className="font-display text-base font-bold text-chrome">📡 {t("signalsTitle2")}</h2>
             <NextLink href={`/${locale}/account/signals`} className="text-xs font-semibold text-brand-accent hover:underline">
               {t("signalsOpen")} →
             </NextLink>
           </div>
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-wide text-brand-accent">{t("sigByMethod")}</p>
           {methods.length ? (
-            <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
+            <ol className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
               {methods.map((x, i) => (
                 <li key={x.method} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2 px-3 py-2">
                   <span className="min-w-0 truncate text-sm font-semibold text-brand-ink">
@@ -250,6 +255,29 @@ export default async function RankingPage({ params, searchParams }: Props) {
             </ol>
           ) : (
             <p className="mt-3 text-sm text-brand-ink-dim">{t("signalsEmpty")}</p>
+          )}
+          <p className="mt-4 text-[11px] font-bold uppercase tracking-wide text-brand-accent">{t("sigBySymbol")}</p>
+          {sigSymbols.length ? (
+            <ol className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
+              {sigSymbols.map((x, i) => (
+                <li key={x.key} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2 px-3 py-2">
+                  <span className="min-w-0 truncate text-sm font-semibold text-brand-ink">
+                    <span className="mr-1.5 text-brand-accent">#{i + 1}</span>
+                    {assetName(canonSymbol(x.symbol ?? ""), locale)}
+                    {x.test && <span className="ml-1.5 rounded bg-amber-300/15 px-1 py-0.5 text-[9px] font-bold uppercase text-amber-200">{t("sigTest")}</span>}
+                  </span>
+                  <span className="shrink-0 font-mono text-xs text-brand-ink-dim">
+                    {x.signals} · {Math.round((x.wins / x.signals) * 100)}% ·{" "}
+                    <b className={x.pips >= 0 ? "text-brand-accent" : "text-red-300"}>
+                      {x.pips >= 0 ? "+" : ""}
+                      {Math.round(x.pips)} pips
+                    </b>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-2 text-sm text-brand-ink-dim">{t("signalsEmpty")}</p>
           )}
         </section>
       </div>

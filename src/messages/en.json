@@ -2418,7 +2418,7 @@
       "kApproved": "approved settings",
       "kBest": "best pair (factor)",
       "watchTitle": "Under watch",
-      "watchIntro": "Settings off to a good start that have not reached {n} trades yet (or have a factor between 1 and 1.2). When they do, they move to the podium.",
+      "watchIntro": "Setups with a good start that have not reached {n} trades yet (or have a profit factor between 1 and 1.2). You can test them now, ideally on a demo. Once they get there, they move up to the podium.",
       "watchProgress": "{n} of {of} trades",
       "bankTitle": "Ai X Strategies live",
       "bankOpen": "see all",
@@ -2432,7 +2432,13 @@
       "me_sweep": "Liquidity sweep",
       "me_impulse": "Momentum",
       "me_turtle": "Turtle",
-      "me_manual": "Manual"
+      "me_manual": "Manual",
+      "signalsTitle2": "Ai X Signals",
+      "sigByMethod": "By method",
+      "sigBySymbol": "By asset",
+      "sigTest": "testing",
+      "watchWarn": "Still under watch ({n} of {of} trades). Test it on a demo account before using it on a live account.",
+      "copyWatch": "Test on account {login}"
     },
     "tools": {
       "title": "Pro Desk",
@@ -2880,7 +2886,10 @@
       "allMethods": "All",
       "symbolsLabel": "Assets you want to follow",
       "symbolsHint": "Pick the assets or leave it on automatic (all from the markets turned on).",
-      "allSymbols": "Automatic"
+      "allSymbols": "Automatic",
+      "navStart": "Step-by-step setup",
+      "navStartSub": "3 steps",
+      "startLink": "Prefer 3 simple steps? Open the step-by-step setup"
     },
     "dash": {
       "balance": "Balance",
@@ -3343,7 +3352,9 @@
       "remove": "Delete account",
       "confirmRemove": "Delete this virtual account and all its history?",
       "disclaimer": "Simulation with the Signal Room prices and targets, without broker spread, commission or slippage. Past results do not guarantee future results.",
-      "tileSub": "no MT4"
+      "tileSub": "no MT4",
+      "follow": "Follow this account on my MT4",
+      "followSub": "Turns on the signal room on your MT4 account with this same management."
     },
     "addons": {
       "title": "Add-ons",
@@ -3618,6 +3629,68 @@
       "empty": "No notifications in this period.",
       "dayTotal": "result",
       "more": "Showing the {n} most recent of {total}. Pick a shorter period or a type to see the rest."
+    },
+    "sigStart": {
+      "title": "Turn on the signal room",
+      "intro": "In 3 steps: pick the MT4 account, choose how to follow the signals and install the Ai X Connector. After that, entries, targets and stops run on their own in your MT4.",
+      "noAccount": "Add an MT4 account first to turn on the signal room.",
+      "addAccount": "Add MT4 account",
+      "agoNow": "just now",
+      "agoMin": "{n} min ago",
+      "agoH": "{n} h ago",
+      "agoD": "{n} days ago",
+      "doneOn": "Signal room on for account {login}, following \"{name}\". Now just keep the Connector running in MT4.",
+      "error": "Could not save right now. Please try again.",
+      "lot": "fixed lot {v}",
+      "risk": "risk {v}%",
+      "statusTitle": "Account status",
+      "allReady": "All working",
+      "st1On": "Room on for this account",
+      "st1Off": "Room off",
+      "st1OffSub": "Choose how to follow below.",
+      "st2On": "Connector {v} connected",
+      "st2Old": "Connector {v} outdated",
+      "st2Off": "Connector not connected",
+      "st2Seen": "last connection {when}",
+      "st2Never": "has never connected yet",
+      "st3Open": "{n} order(s) open now",
+      "st3Wait": "Waiting for the next signal",
+      "st3Sub": "Every new signal goes into your MT4 on its own.",
+      "st3Pending": "Starts as soon as the steps above are done.",
+      "goRoom": "Signal room",
+      "goOrders": "My orders",
+      "change": "Change how to follow",
+      "custom": "Customize everything",
+      "customSub": "Targets, risk, markets, methods, assets and the 9 protections, one by one.",
+      "step1": "MT4 account",
+      "step2": "How do you want to follow the signals?",
+      "step2Hint": "Pick an account you have already seen trading. Your MT4 account will use the same management.",
+      "optStats": "{n} trades · {w}% win rate · max drawdown {dd}% · since {date}",
+      "optNew": "Just started, no closed trade yet.",
+      "recSub": "Ai X default management, with every protection on.",
+      "houseTitle": "House account (public)",
+      "recTitle": "Recommended default",
+      "virtualHint": "Want to compare first? Create up to 3 virtual accounts with different management and see which earns more, risk-free.",
+      "virtualOpen": "Open virtual accounts",
+      "confirm": "Turn on the room for account {login} following \"{name}\"?",
+      "keepNote": "Copies the target management, risk, markets and max open orders. Your account's stop ladder and protections stay as they are.",
+      "keepNoteRec": "Uses the management and protections recommended by Ai X.",
+      "apply": "Apply to this account",
+      "turnOn": "Turn on the room for this account",
+      "step3": "Install the Ai X Connector in MT4",
+      "step3Hint": "It executes the signals in your MT4. Install it once and leave it on the chart.",
+      "connOk": "Connector {v} connected. The next signals go into your account on their own.",
+      "connOld": "Your account runs Connector {v}. Download {nv} and replace the file in the Experts folder.",
+      "connWhat": "Opens, manages and closes the signal orders with the management you chose. It does not touch the robot's orders.",
+      "inst": {
+        "i1": "In MT4, open File > Open Data Folder > MQL4 > Experts and copy the downloaded file there.",
+        "i2": "Close and reopen MT4.",
+        "i3": "In Tools > Options > Expert Advisors, tick Allow WebRequest and add https://license.aixtradex.com",
+        "i4": "Drag the Ai X Connector onto any chart (just one) and turn on AutoTrading.",
+        "i5": "Done: this screen turns green on its own when the Connector connects."
+      },
+      "waiting": "Waiting for the Connector to connect... this screen refreshes on its own.",
+      "footer": "Signals are market analysis, not a promise of results. Start with low risk, ideally on a demo account, and watch the first trades."
     }
   },
   "Claim": {
@@ -4407,7 +4480,8 @@
         "note": "Simulation with the room prices and targets, without spread, commission or slippage. Past results do not guarantee future results.",
         "setup": "Started with US$ {start} · {risk}% risk per signal"
       },
-      "book": "See all results on Ai X Book"
+      "book": "See all results on Ai X Book",
+      "follow": "Follow this account on my MT4"
     }
   },
   "Setup": {

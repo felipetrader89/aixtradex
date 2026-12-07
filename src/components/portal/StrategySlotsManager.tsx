@@ -142,14 +142,16 @@ export function StrategySlotsManager({
           </div>
           <p className="text-sm text-brand-ink-dim">{t(signalsOn ? "sigTextOn" : "sigTextOff")}</p>
           <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => toggle(!signalsOn)}
-              className={`${btn} ${signalsOn ? "border border-red-400/40 text-red-300 hover:bg-red-500/10" : "bg-sky-400 text-brand-bg hover:brightness-110"}`}
-            >
-              {busy === "sig" ? t("saving") : signalsOn ? t("sigTurnOff") : t("sigTurnOn")}
-            </button>
+            {/* 2026-12-07: ligar = passo a passo (conta → como seguir → instalar o Connector); desligar continua aqui */}
+            {signalsOn ? (
+              <button type="button" disabled={pending} onClick={() => toggle(false)} className={`${btn} border border-red-400/40 text-red-300 hover:bg-red-500/10`}>
+                {busy === "sig" ? t("saving") : t("sigTurnOff")}
+              </button>
+            ) : (
+              <NextLink href={`${signalsHref.replace(/#.*$/, "")}/start`} className={`${btn} bg-sky-400 text-brand-bg hover:brightness-110`}>
+                {t("sigTurnOn")}
+              </NextLink>
+            )}
             <NextLink href={signalsHref} className={`${btn} border border-brand-hairline text-brand-ink hover:border-sky-400/50`}>
               {t("sigSetup")}
             </NextLink>

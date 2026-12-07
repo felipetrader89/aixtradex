@@ -2418,7 +2418,7 @@
       "kApproved": "configurações aprovadas",
       "kBest": "melhor par (fator)",
       "watchTitle": "Em observação",
-      "watchIntro": "Configurações com bom começo que ainda não chegaram a {n} operações (ou estão com fator entre 1 e 1,2). Quando chegarem, sobem pro pódio.",
+      "watchIntro": "Configurações com bom começo que ainda não chegaram a {n} operações (ou estão com fator entre 1 e 1,2). Dá pra testar agora, de preferência numa demo. Quando chegarem lá, sobem pro pódio.",
       "watchProgress": "{n} de {of} operações",
       "bankTitle": "Ai X Estratégias ao vivo",
       "bankOpen": "ver todas",
@@ -2432,7 +2432,13 @@
       "me_sweep": "Varredura de liquidez",
       "me_impulse": "Impulso",
       "me_turtle": "Tartaruga",
-      "me_manual": "Manual"
+      "me_manual": "Manual",
+      "signalsTitle2": "Ai X Signals",
+      "sigByMethod": "Por método",
+      "sigBySymbol": "Por ativo",
+      "sigTest": "em teste",
+      "watchWarn": "Ainda em observação ({n} de {of} operações). Teste numa conta demo antes de usar na conta real.",
+      "copyWatch": "Testar na conta {login}"
     },
     "tools": {
       "title": "Mesa Pro",
@@ -2880,7 +2886,10 @@
       "allMethods": "Todos",
       "symbolsLabel": "Ativos que você quer seguir",
       "symbolsHint": "Escolha os ativos ou deixe no automático (todos dos mercados ligados).",
-      "allSymbols": "Automático"
+      "allSymbols": "Automático",
+      "navStart": "Ativar passo a passo",
+      "navStartSub": "3 passos",
+      "startLink": "Prefere ligar em 3 passos simples? Abrir o passo a passo"
     },
     "dash": {
       "balance": "Saldo",
@@ -3343,7 +3352,9 @@
       "remove": "Apagar conta",
       "confirmRemove": "Apagar esta conta virtual e todo o histórico dela?",
       "disclaimer": "Simulação com os preços e os alvos da Sala de Sinais, sem spread, comissão ou deslizamento da corretora. Resultado passado não garante resultado futuro.",
-      "tileSub": "sem MT4"
+      "tileSub": "sem MT4",
+      "follow": "Seguir esta conta no meu MT4",
+      "followSub": "Liga a sala de sinais na sua conta MT4 com este mesmo gerenciamento."
     },
     "addons": {
       "title": "Adicionais",
@@ -3618,6 +3629,68 @@
       "empty": "Nenhuma notificação neste período.",
       "dayTotal": "resultado",
       "more": "Mostrando as {n} mais recentes de {total}. Escolha um período menor ou um tipo pra ver o resto."
+    },
+    "sigStart": {
+      "title": "Ativar a sala de sinais",
+      "intro": "Em 3 passos: escolha a conta MT4, escolha como seguir os sinais e instale o Ai X Connector. Depois disso as entradas, os alvos e o stop rodam sozinhos no seu MT4.",
+      "noAccount": "Cadastre primeiro uma conta MT4 pra ligar a sala de sinais.",
+      "addAccount": "Cadastrar conta MT4",
+      "agoNow": "agora mesmo",
+      "agoMin": "há {n} min",
+      "agoH": "há {n} h",
+      "agoD": "há {n} dias",
+      "doneOn": "Sala de sinais ligada na conta {login} seguindo \"{name}\". Falta só o Connector estar ligado no MT4.",
+      "error": "Não foi possível salvar agora. Tente de novo.",
+      "lot": "lote fixo {v}",
+      "risk": "risco {v}%",
+      "statusTitle": "Situação da conta",
+      "allReady": "Tudo funcionando",
+      "st1On": "Sala ligada nesta conta",
+      "st1Off": "Sala desligada",
+      "st1OffSub": "Escolha como seguir aqui embaixo.",
+      "st2On": "Connector {v} conectado",
+      "st2Old": "Connector {v} desatualizado",
+      "st2Off": "Connector não conectado",
+      "st2Seen": "última conexão {when}",
+      "st2Never": "ainda não conectou nenhuma vez",
+      "st3Open": "{n} ordem(ns) aberta(s) agora",
+      "st3Wait": "Aguardando o próximo sinal",
+      "st3Sub": "Cada sinal novo entra sozinho no seu MT4.",
+      "st3Pending": "Começa assim que os passos acima estiverem prontos.",
+      "goRoom": "Sala de sinais",
+      "goOrders": "Minhas ordens",
+      "change": "Trocar como seguir",
+      "custom": "Personalizar tudo",
+      "customSub": "Alvos, risco, mercados, métodos, ativos e as 9 proteções, um por um.",
+      "step1": "Conta MT4",
+      "step2": "Como você quer seguir os sinais?",
+      "step2Hint": "Escolha uma conta que você já viu operando. Sua conta MT4 passa a usar o mesmo gerenciamento dela.",
+      "optStats": "{n} operações · {w}% de acerto · maior queda {dd}% · desde {date}",
+      "optNew": "Começou agora, ainda sem operação encerrada.",
+      "recSub": "O gerenciamento padrão da Ai X, com todas as proteções ligadas.",
+      "houseTitle": "Conta da casa (pública)",
+      "recTitle": "Padrão recomendado",
+      "virtualHint": "Quer comparar antes? Crie até 3 contas virtuais com gerenciamentos diferentes e veja qual rende mais, sem arriscar nada.",
+      "virtualOpen": "Abrir as contas virtuais",
+      "confirm": "Ligar a sala na conta {login} seguindo \"{name}\"?",
+      "keepNote": "Copia o gerenciamento dos alvos, o risco, os mercados e o máximo de ordens abertas. A escada do stop e as proteções da sua conta continuam como estão.",
+      "keepNoteRec": "Usa o gerenciamento e as proteções recomendados pela Ai X.",
+      "apply": "Aplicar nesta conta",
+      "turnOn": "Ligar a sala nesta conta",
+      "step3": "Instale o Ai X Connector no MT4",
+      "step3Hint": "É ele que executa os sinais no seu MT4. Instala uma vez só e fica ligado no gráfico.",
+      "connOk": "Connector {v} conectado. Os próximos sinais entram sozinhos na sua conta.",
+      "connOld": "Sua conta está com o Connector {v}. Baixe o {nv} e troque o arquivo na pasta Experts.",
+      "connWhat": "Abre, administra e fecha as ordens dos sinais com o gerenciamento escolhido. Não mexe nas ordens do robô.",
+      "inst": {
+        "i1": "No MT4, abra Arquivo > Abrir pasta de dados > MQL4 > Experts e copie o arquivo baixado pra lá.",
+        "i2": "Feche e abra o MT4 de novo.",
+        "i3": "Em Ferramentas > Opções > Expert Advisors, marque Permitir WebRequest e adicione https://license.aixtradex.com",
+        "i4": "Arraste o Ai X Connector pra qualquer gráfico (um só) e ligue o AutoTrading.",
+        "i5": "Pronto: esta tela fica verde sozinha quando o Connector conectar."
+      },
+      "waiting": "Esperando o Connector conectar... esta tela se atualiza sozinha.",
+      "footer": "Os sinais são análise de mercado, não promessa de resultado. Comece com risco baixo, de preferência numa conta demo, e acompanhe as primeiras operações."
     }
   },
   "Claim": {
@@ -4407,7 +4480,8 @@
         "note": "Simulação com os preços e alvos da sala, sem spread, comissão ou deslizamento. Resultado passado não garante resultado futuro.",
         "setup": "Começou com US$ {start} · risco de {risk}% por sinal"
       },
-      "book": "Ver todos os resultados no Ai X Book"
+      "book": "Ver todos os resultados no Ai X Book",
+      "follow": "Seguir esta conta no meu MT4"
     }
   },
   "Setup": {

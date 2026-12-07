@@ -117,6 +117,14 @@ export default async function VirtualPage({ params, searchParams }: Props) {
                     </span>
                   ))}
                 </div>
+                {/* 2026-12-07 (Alesson): seguir as operações desta conta no MT4 de verdade (liga a sala com este gerenciamento) */}
+                <NextLink
+                  href={`/${locale}/account/signals/start?v=${acc.id}`}
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg shadow-[0_0_24px_rgba(51,214,160,0.25)] transition hover:brightness-110"
+                >
+                  📲 {t("follow")}
+                </NextLink>
+                <p className="mt-1.5 text-[11px] text-brand-ink-dim">{t("followSub")}</p>
               </div>
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-ink-dim">{t("curve")}</p>

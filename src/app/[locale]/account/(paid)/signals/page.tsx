@@ -115,12 +115,15 @@ export default async function SignalsPage({ params, searchParams }: Props) {
       <PortalHeader icon="room" title={t("title")} intro={t("intro")} />
 
       {/* atalhos (2026-12-05): grade de quadrados, parada no lugar (a barra flutuante que rolava de lado saiu - pedido do Alesson) */}
-      <nav className="grid grid-cols-3 gap-1.5 sm:grid-cols-5" aria-label={t("title")}>
+      <nav className="grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label={t("title")}>
+        {/* 2026-12-07: passo a passo pra ligar a sala (conta → como seguir → Connector) */}
+        <NextLink href={`/${locale}/account/signals/start`} className={`${tileClass(true)} ring-1 ring-brand-accent/50`}>
+          <TileBody icon="🚀" label={t("navStart")} sub={t("navStartSub")} />
+        </NextLink>
         {[
           ["#resultados", "📊", t("navResults")],
           ["#ranking", "🏆", t("navRanking")],
           ["#lista", "📋", t("navSignals")],
-          ["#connector", "⚙️", t("navSetup")],
         ].map(([href, icon, label]) => (
           <a key={href} href={href} className={tileClass(false)}>
             <TileBody icon={icon} label={label} />
@@ -130,6 +133,9 @@ export default async function SignalsPage({ params, searchParams }: Props) {
         <NextLink href={`/${locale}/account/signals/virtual`} className={`${tileClass(true, "sky")} ring-1 ring-sky-400/40`}>
           <TileBody icon="☁️" label={tv("title")} sub={tv("tileSub")} />
         </NextLink>
+        <a href="#connector" className={tileClass(false)}>
+          <TileBody icon="⚙️" label={t("navSetup")} />
+        </a>
       </nav>
 
       <section id="resultados" className="grid scroll-mt-32 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -265,6 +271,9 @@ export default async function SignalsPage({ params, searchParams }: Props) {
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold text-chrome">🔌 {t("connectorTitle")}</h2>
             <p className="mt-1 text-xs leading-relaxed text-brand-ink-dim">{t("connectorText")}</p>
+            <NextLink href={`/${locale}/account/signals/start`} className="mt-2 inline-block text-xs font-bold text-brand-accent hover:underline">
+              🚀 {t("startLink")} →
+            </NextLink>
           </div>
           {connector && (
             <a href={`/api/download/${connector.id}?lang=${lang}`} className="shrink-0 rounded-full bg-brand-accent px-5 py-2.5 text-center text-sm font-bold text-brand-bg hover:brightness-110">

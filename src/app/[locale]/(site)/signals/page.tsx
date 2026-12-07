@@ -48,7 +48,9 @@ export default async function SignalsPage({ params }: Props) {
           <SectionHeading eyebrow={t("house.eyebrow")} title={t("house.title")} intro={t("house.intro")} />
           <HouseVirtual locale={locale} labels={t.raw("house.labels") as HouseLabels} />
           {/* 2026-12-06: convite pro Ai X Book (resultados verificados) */}
-          <div className="mt-4 text-center">
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            {/* 2026-12-07: seguir a conta da casa no MT4 do cliente (o painel pede login e abre o passo a passo) */}
+            <Button href="/account/signals/start?v=house">📲 {t("house.follow")}</Button>
             <Button href="/book" variant="secondary">
               📒 {t("house.book")}
             </Button>
