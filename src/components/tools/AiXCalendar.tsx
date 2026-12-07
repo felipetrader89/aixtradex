@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -16,6 +16,10 @@ const IMPACT_STYLE: Record<string, string> = { High: "bg-red-500", Medium: "bg-a
 // Ai X CALENDAR (2026-12-06): o nosso calendário econômico (no lugar do widget de terceiros). Filtros rápidos (semana passada ...
 // mês) e por data, moeda e impacto; horário no fuso de quem vê; selo quando a IA tem o plano da notícia; 🔔 alerta por evento
 // (painel do cliente). Fonte: lib/calendar.ts.
+const noSub = () => () => {};
+const localTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+const utcTz = () => "UTC";
+
 export function AiXCalendar({ rows, range, date, alerts, basePath, newsHref }: { rows: CalRow[]; range: CalRange | null; date: string | null; alerts: Record<string, number> | null; basePath: string; newsHref?: string }) {
   const t = useTranslations("Calendar");
   const locale = useLocale();
@@ -25,8 +29,10 @@ export function AiXCalendar({ rows, range, date, alerts, basePath, newsHref }: {
   const [mine, setMine] = useState<Record<string, number>>(alerts ?? {});
   const [mins, setMins] = useState(15);
   const [pending, start] = useTransition();
-  const day = new Intl.DateTimeFormat(locale, { weekday: "long", day: "2-digit", month: "2-digit" });
-  const hour = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
+  // 2026-12-07: o servidor desenha em UTC e o navegador troca pro fuso de quem vê depois de montar (antes dava erro #418 de montagem)
+  const tz = useSyncExternalStore(noSub, localTz, utcTz);
+  const day = new Intl.DateTimeFormat(locale, { weekday: "long", day: "2-digit", month: "2-digit", timeZone: tz });
+  const hour = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: tz });
   const allCcy = useMemo(() => [...new Set(rows.map((r) => r.country))].sort(), [rows]);
   const list = rows.filter((r) => (!ccys.length || ccys.includes(r.country)) && (!imp.length || imp.includes(r.impact)));
   const groups: { label: string; items: CalRow[] }[] = [];
