@@ -2874,7 +2874,7 @@
       "tab_mgmt": "Gestión",
       "tab_prot": "Protecciones",
       "tab_markets": "Mercados",
-      "repReal": "Resultado real (1 orden, parciales en cada objetivo):",
+      "repReal": "Con parciales (1 orden, parte en cada objetivo):",
       "repRealHint": "El marcador cuenta el mayor objetivo alcanzado. Con el Connector, una parte igual cierra en cada objetivo y el resto sale donde cerró la señal (stop de la escalera) - este es el número de quien sigue. Antes de spread y comisión. Las señales en prueba no cuentan.",
       "testBadge": "en prueba",
       "testHint": "En prueba: la señal aparece en la sala con marcador abierto, pero el Connector no la ejecuta hasta que el motor demuestre resultado (divisas y el método barrido de liquidez).",
@@ -3817,6 +3817,7 @@
       "sumSkipped": "No entró",
       "sumTest": "En prueba",
       "realIn": "Resultado real · {p}",
+      "realTitle": "Resultado real en esta cuenta (en dinero)",
       "why": "Cada señal abajo muestra lo que pasó en esta cuenta. Cuentas con mercados, riesgo o gestión diferentes tienen resultados diferentes con las mismas señales.",
       "testLine": "En prueba (fuera del marcador): {n} señales · {pips} pips",
       "testHint": "Monedas y barrido están en prueba: aparecen en la sala, pero el Connector no los opera y no entran en el marcador."

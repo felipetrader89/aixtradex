@@ -2874,7 +2874,7 @@
       "tab_mgmt": "Management",
       "tab_prot": "Protections",
       "tab_markets": "Markets",
-      "repReal": "Real result (1 order, partials at each target):",
+      "repReal": "With partials (1 order, part at each target):",
       "repRealHint": "The scoreboard counts the highest target reached. With the Connector, an equal part closes at each target and the rest exits where the signal closed (ladder stop) - this is the number for followers. Before spread and commission. Signals in test are not counted.",
       "testBadge": "in test",
       "testHint": "In test: the signal shows in the room with an open scoreboard, but the Connector does not execute it until the engine proves results (currencies and the liquidity sweep method).",
@@ -3817,6 +3817,7 @@
       "sumSkipped": "Did not enter",
       "sumTest": "In testing",
       "realIn": "Real result · {p}",
+      "realTitle": "Real result on this account (in money)",
       "why": "Each signal below shows what happened on this account. Accounts with different markets, risk or management get different results from the same signals.",
       "testLine": "In testing (not in the score): {n} signals · {pips} pips",
       "testHint": "Currencies and sweep are in testing: they show in the room, but the Connector doesn't trade them and they're not in the score."

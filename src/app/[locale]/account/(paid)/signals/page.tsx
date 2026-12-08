@@ -205,16 +205,17 @@ export default async function SignalsPage({ params, searchParams }: Props) {
               </div>
             ))}
           </div>
+          {mineRes && <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-accent">{ta("realTitle")}</p>}
           {mineRes && (
-            <div className="mt-2 grid grid-cols-3 gap-2">
+            <div className="mt-1.5 grid grid-cols-3 gap-2">
               {([
                 [t("today"), mineRes.day],
                 [t("week"), mineRes.week],
                 [t("month"), mineRes.month],
               ] as const).map(([label, c]) => (
                 <div key={label} className="min-w-0 rounded-xl bg-brand-bg/40 px-3 py-2">
-                  <p className="truncate text-[10px] uppercase tracking-wide text-brand-ink-dim">{ta("realIn", { p: label })}</p>
-                  <p className={`truncate font-mono text-sm font-bold ${c.trades === 0 ? "text-brand-ink-dim" : c.profit >= 0 ? "text-brand-accent" : "text-red-300"}`}>{c.trades === 0 ? "-" : money(c)}</p>
+                  <p className="truncate text-[10px] uppercase tracking-wide text-brand-ink-dim">{label}</p>
+                  <p className={`truncate font-mono text-[13px] font-bold sm:text-sm ${c.trades === 0 ? "text-brand-ink-dim" : c.profit >= 0 ? "text-brand-accent" : "text-red-300"}`}>{c.trades === 0 ? "-" : money(c)}</p>
                   <p className="text-[10px] text-brand-ink-dim">{t("resLine", { n: c.trades, w: c.wins })}</p>
                 </div>
               ))}
