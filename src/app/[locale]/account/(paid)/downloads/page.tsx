@@ -92,7 +92,16 @@ export default async function DownloadsPage({ params }: Props) {
         ) : versions.length === 0 ? (
           <p className="text-sm text-brand-ink-dim">{t("downloadsEmpty")}</p>
         ) : (
-          list(versions, PRODUCT.name)
+          <>
+            {/* 2026-12-08 (revisão): só a versão Atual em destaque; as antigas ficam fechadas (cliente baixava versão velha por engano) */}
+            {list(versions.filter((v) => v.isCurrent).length ? versions.filter((v) => v.isCurrent) : versions.slice(0, 1), PRODUCT.name)}
+            {versions.some((v) => !v.isCurrent) && versions.some((v) => v.isCurrent) && (
+              <details className="mt-3 rounded-xl border border-brand-hairline px-3 py-2 [&_.btn-glow]:bg-brand-surface [&_.btn-glow]:text-brand-ink-dim">
+                <summary className="cursor-pointer text-xs font-semibold text-brand-ink-dim">{tp("downloads.older", { n: versions.filter((v) => !v.isCurrent).length })}</summary>
+                <div className="mt-3">{list(versions.filter((v) => !v.isCurrent), PRODUCT.name)}</div>
+              </details>
+            )}
+          </>
         )}
       </Card>
       {connector.length > 0 && (

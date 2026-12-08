@@ -2032,6 +2032,7 @@
       "title": "Descargas",
       "intro": "Descarga siempre la versión marcada como Actual. El botón principal ya trae el robot en tu idioma: panel, parámetros y avisos.",
       "otherLangs": "También en:",
+      "older": "Versiones anteriores ({n}) - no hace falta descargarlas, usa la Actual",
       "next": "¿Ya la descargaste? Ahora sigue la",
       "connTitle": "Ai X Signals RS (Ai X Connector)",
       "connIntro": "Recibe las señales de la sala directo en tu MT4, con tu propia gestión. Funciona solo: si solo quieres las señales, instala solo este, sin el robot. Ponlo en un gráfico aparte y permite WebRequest para https://license.aixtradex.com.",
