@@ -5,7 +5,7 @@ import { AccountPanels } from "@/components/portal/DashboardPanels";
 import type { AccountStats } from "@/lib/db/schema";
 import type { AccountLiveState } from "@/lib/account-stats";
 import { Card, StateBadge } from "@/components/portal/ui";
-import { GoalBar, LivePositionCard, type LivePosition, type ReviewItem } from "@/components/portal/insights";
+import { LivePositionCard, type LivePosition, type ReviewItem } from "@/components/portal/insights";
 import { RobotControls } from "@/components/portal/RobotControls";
 import type { RemoteState } from "@/lib/remote";
 
@@ -91,11 +91,11 @@ export function DashboardHero({
                 </div>
               )}
               <div className="rounded-xl bg-brand-surface-2/70 p-3.5">
-                <div className="mb-2 flex items-baseline justify-between gap-2">
+                {/* 2026-12-08: a barra da meta do dia saiu daqui - fica só no quadro Situação da conta (com a escolha de 1% a 10%) */}
+                <div className="flex items-baseline justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{t("hero.today")}</p>
                   <p className={`font-mono text-xl font-extrabold ${tone(today)}`}>{stats ? money(today, true) : "-"}</p>
                 </div>
-                {summary.goal ? <GoalBar goal={summary.goal} /> : <p className="text-xs text-brand-ink-dim">{t("hero.noData")}</p>}
               </div>
             </div>
           }
