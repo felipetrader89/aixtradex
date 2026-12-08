@@ -124,6 +124,9 @@ export async function syncVirtualAccounts() {
     for (const s of sigs) {
       if (have.has(s.id) || s.createdAt < acc.startedAt || s.status === "cancelled") continue;
       if (isTestSignal(s) || !acc.markets.includes(s.market)) continue;
+      // 2026-12-08: ativos e métodos escolhidos (lista vazia = todos)
+      if (acc.symbols?.length && !acc.symbols.includes(s.symbol)) continue;
+      if (acc.methods?.length && !acc.methods.includes(s.method ?? "")) continue;
       if (open >= acc.maxOpen) continue;
       const riskUsd = Math.max(0, balance) * (n(acc.riskPct) / 100);
       if (!(riskUsd > 0)) continue;

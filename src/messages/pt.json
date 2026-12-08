@@ -3387,7 +3387,22 @@
       "disclaimer": "Simulação com os preços e os alvos da Sala de Sinais, sem spread, comissão ou deslizamento da corretora. Resultado passado não garante resultado futuro.",
       "tileSub": "sem MT4",
       "follow": "Seguir esta conta no meu MT4",
-      "followSub": "Liga a sala de sinais na sua conta MT4 com este mesmo gerenciamento."
+      "followSub": "Liga a sala de sinais na sua conta MT4 com este mesmo gerenciamento.",
+      "editCfg": "Editar configurações",
+      "editHow": "Como salvar",
+      "keepHistory": "Manter o histórico",
+      "keepHistorySub": "vale pros próximos sinais",
+      "restartZero": "Recomeçar do zero",
+      "restartZeroSub": "apaga o histórico",
+      "saveKeep": "Salvar configurações",
+      "assets": "Ativos",
+      "assetsAll": "Todos os ativos dos mercados marcados. Toque pra escolher só alguns.",
+      "assetsSome": "{n} ativo(s) escolhido(s) - os outros ficam de fora.",
+      "all": "usar todos",
+      "methods": "Métodos",
+      "methodsAll": "Todos os métodos. Toque pra escolher só alguns.",
+      "methodsSome": "{n} método(s) escolhido(s).",
+      "houseNote": "Esta é a CONTA DA CASA: é ela que aparece pra todos na Sala de Sinais e na página pública. Quem tocar em 'Seguir esta conta' copia estas configurações (quem já segue fica com as de quando seguiu)."
     },
     "addons": {
       "title": "Adicionais",

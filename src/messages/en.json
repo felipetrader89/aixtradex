@@ -3387,7 +3387,22 @@
       "disclaimer": "Simulation with the Signal Room prices and targets, without broker spread, commission or slippage. Past results do not guarantee future results.",
       "tileSub": "no MT4",
       "follow": "Follow this account on my MT4",
-      "followSub": "Turns on the signal room on your MT4 account with this same management."
+      "followSub": "Turns on the signal room on your MT4 account with this same management.",
+      "editCfg": "Edit settings",
+      "editHow": "How to save",
+      "keepHistory": "Keep the history",
+      "keepHistorySub": "applies to the next signals",
+      "restartZero": "Start over",
+      "restartZeroSub": "deletes the history",
+      "saveKeep": "Save settings",
+      "assets": "Assets",
+      "assetsAll": "All assets of the selected markets. Tap to pick only some.",
+      "assetsSome": "{n} asset(s) selected - the others are left out.",
+      "all": "use all",
+      "methods": "Methods",
+      "methodsAll": "All methods. Tap to pick only some.",
+      "methodsSome": "{n} method(s) selected.",
+      "houseNote": "This is the HOUSE ACCOUNT: everyone sees it in the Signal Room and on the public page. Whoever taps 'Follow this account' copies these settings (current followers keep the ones from when they followed)."
     },
     "addons": {
       "title": "Add-ons",

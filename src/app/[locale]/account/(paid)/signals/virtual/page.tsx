@@ -6,7 +6,11 @@ import { PortalHeader } from "@/components/portal/ui";
 import { syncVirtualAccounts, virtualAccountsOf, virtualDetail, VIRTUAL_MAX_ACCOUNTS } from "@/lib/virtual-signals";
 import { targetsOf } from "@/lib/signals";
 import { CountUp, VirtualCurve } from "@/components/portal/VirtualCurve";
-import { VirtualControls, VirtualForm } from "@/components/portal/VirtualForm";
+import { VirtualControls, VirtualForm, type VirtualChoices } from "@/components/portal/VirtualForm";
+import { sql } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { symbolLabel } from "@/lib/robot-options";
+import { CONNECTOR_TEST_METHODS } from "@/lib/signal-options";
 import { ICON_MARKET, TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ a?: string; new?: string }> };
@@ -29,6 +33,14 @@ export default async function VirtualPage({ params, searchParams }: Props) {
   const accounts = await virtualAccountsOf(user.id);
   const acc = accounts.find((x) => String(x.id) === a) ?? accounts[0] ?? null;
   const showForm = !acc || isNew === "1";
+  // ativos e métodos que a sala publicou nos últimos 90 dias (pra escolher na conta virtual)
+  const tr = await getTranslations("Portal.ranking");
+  const seen = await db().execute<{ symbol: string; market: string; method: string | null }>(sql`
+    select distinct symbol, market, method from signals where created_at > now() - interval '90 days'`);
+  const choices: VirtualChoices = {
+    symbols: [...new Map(seen.map((r) => [r.symbol, { key: r.symbol, label: symbolLabel(r.symbol), market: r.market }])).values()].sort((a, b) => a.label.localeCompare(b.label)),
+    methods: [...new Set(seen.map((r) => r.method).filter((m): m is string => !!m && m !== "manual"))].map((m) => ({ key: m, label: tr.has(`me_${m}`) ? tr(`me_${m}`) : m, test: CONNECTOR_TEST_METHODS.includes(m) })),
+  };
   const d = acc && !showForm ? await virtualDetail(acc) : null;
   // resumo de todas (comparar gerenciamentos)
   const all = accounts.length > 1 && !showForm ? await Promise.all(accounts.map(async (x) => ({ acc: x, d: await virtualDetail(x) }))) : [];
@@ -84,7 +96,7 @@ export default async function VirtualPage({ params, searchParams }: Props) {
             </div>
           </div>
           <div className="rounded-3xl border border-brand-hairline bg-brand-surface/80 p-5">
-            <VirtualForm locale={locale} />
+            <VirtualForm locale={locale} choices={choices} />
           </div>
         </div>
       ) : acc && d ? (
@@ -131,6 +143,17 @@ export default async function VirtualPage({ params, searchParams }: Props) {
                 <VirtualCurve points={d.curve} start={Number(acc.startBalance)} locale={locale} />
               </div>
             </div>
+          </div>
+
+          {/* 2026-12-08 (Alesson: "não consigo ver o lugar pra editar"): editar logo abaixo do saldo (antes ficava no fim, depois do histórico) */}
+          <div id="editar" className="scroll-mt-24 flex flex-col gap-2">
+            {acc.isPublic && <p className="rounded-xl border border-amber-300/40 bg-amber-300/10 px-4 py-2.5 text-xs text-amber-100">🏠 {t("houseNote")}</p>}
+            <VirtualControls
+              locale={locale}
+              id={acc.id}
+              choices={choices}
+              initial={{ name: acc.name, balance: Number(acc.startBalance), riskPct: Number(acc.riskPct), mode: acc.mode, markets: acc.markets, maxOpen: acc.maxOpen, partialPct: acc.partialPct, symbols: acc.symbols, methods: acc.methods }}
+            />
           </div>
 
           {/* números */}
@@ -250,11 +273,6 @@ export default async function VirtualPage({ params, searchParams }: Props) {
             )}
           </section>
 
-          <VirtualControls
-            locale={locale}
-            id={acc.id}
-            initial={{ name: acc.name, balance: Number(acc.startBalance), riskPct: Number(acc.riskPct), mode: acc.mode, markets: acc.markets, maxOpen: acc.maxOpen, partialPct: acc.partialPct }}
-          />
           <p className="text-[11px] leading-relaxed text-brand-ink-dim">⚠️ {t("disclaimer")}</p>
         </div>
       ) : null}

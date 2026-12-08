@@ -928,6 +928,9 @@ export const virtualAccounts = pgTable(
     partialPct: integer("partial_pct").notNull().default(50),
     markets: text("markets").array().notNull(),
     maxOpen: integer("max_open").notNull().default(5),
+    // 2026-12-08 (Alesson: editar a conta da casa - ativos e métodos): vazio = todos
+    symbols: text("symbols").array().notNull().default(sql`'{}'::text[]`),
+    methods: text("methods").array().notNull().default(sql`'{}'::text[]`),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
     isPublic: boolean("is_public").notNull().default(false),
     active: boolean("active").notNull().default(true),
