@@ -50,6 +50,8 @@ export async function POST(request: Request) {
     await import("@/lib/virtual-signals").then((m) => m.syncVirtualAccounts()).catch((error) => console.error("virtual sync", error));
     // 2026-12-06: emails automáticos do teste grátis (falta ligar o robô, começou, 12 h pro fim, terminou)
     await import("@/lib/trial-nurture").then((m) => m.runTrialNurture()).catch((error) => console.error("trial nurture", error));
+    // 2026-12-08: emails do primeiro acesso (licença paga sem conta MT4 / robô nunca conectou) - 1, 3 e 7 dias, 48 h entre um e outro
+    await import("@/lib/onboarding-nudge").then((m) => m.runOnboardingNudge()).catch((error) => console.error("onboarding nudge", error));
     // 2026-12-06: Central de notícias - plano da IA pra cada notícia forte das próximas 72 h (até 2 por rodada)
     await import("@/lib/news-center").then((m) => m.ensureNewsBriefs(2)).catch((error) => console.error("news briefs", error));
     // 2026-12-06: Ai X Calendar - guarda os eventos (a cada 30 min)

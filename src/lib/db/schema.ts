@@ -134,6 +134,9 @@ export const licenses = pgTable(
     trialStartedAt: timestamp("trial_started_at", { withTimezone: true }),
     // etapas dos emails automáticos do teste já enviadas (lib/trial-nurture.ts)
     trialMail: text("trial_mail").array().notNull().default(sql`'{}'::text[]`),
+    // 2026-12-08: emails do primeiro acesso já enviados (lib/onboarding-nudge.ts) e quando saiu o último (boas-vindas também marca)
+    onboardMail: text("onboard_mail").array().notNull().default(sql`'{}'::text[]`),
+    onboardMailAt: timestamp("onboard_mail_at", { withTimezone: true }),
     notes: text("notes"),
     createdAt: createdAt(),
   },

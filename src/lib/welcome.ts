@@ -53,7 +53,7 @@ export async function sendWelcome(emails: string[], opts: { test?: string | null
       if (!test)
         await db()
           .update(schema.licenses)
-          .set({ notes: sql`coalesce(${schema.licenses.notes}, '') || ${` · boas-vindas (${lang}) enviado em ${new Date().toISOString().slice(0, 10)}`}` })
+          .set({ notes: sql`coalesce(${schema.licenses.notes}, '') || ${` · boas-vindas (${lang}) enviado em ${new Date().toISOString().slice(0, 10)}`}`, onboardMailAt: new Date() })
           .where(inArray(schema.licenses.id, lics.map((l) => l.id)));
       out.push({ email, ok: true, lang, plan });
     } catch (e) {
