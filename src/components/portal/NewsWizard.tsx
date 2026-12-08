@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { saveNewsStrategyAction, toggleNewsStrategyAction } from "@/app/actions/strategies";
 import type { NewsStrategy } from "@/lib/robot-options";
 import { TileBody, tileClass } from "@/components/ui/Tiles";
+import { useNow } from "@/components/account/Countdown";
 
 // ESTRATÉGIA DE NOTÍCIAS - PASSO A PASSO (2026-12-08). Ver src/app/[locale]/account/(paid)/news/page.tsx.
 export type NewsCur = {
@@ -23,7 +24,8 @@ const PROFILES: Record<Profile, Pick<NewsStrategy, "dist" | "stop" | "trailArm" 
   std: { dist: 120, stop: 240, trailArm: 120, trailDist: 90, medium: true },
   bold: { dist: 100, stop: 200, trailArm: 100, trailDist: 60, medium: true },
 };
-const FLAG: Record<string, string> = { USD: "🇺🇸", EUR: "🇪🇺", GBP: "🇬🇧", JPY: "🇯🇵", AUD: "🇦🇺", CAD: "🇨🇦", CHF: "🇨🇭", NZD: "🇳🇿" };
+// bandeira em emoji não aparece no Windows (sai "us", "eu") - símbolo da moeda
+const FLAG: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", JPY: "¥", AUD: "A$", CAD: "C$", CHF: "₣", NZD: "NZ$" };
 
 export function NewsWizard(p: {
   login: string;
@@ -53,7 +55,9 @@ export function NewsWizard(p: {
   const [pending, start] = useTransition();
   const sel = Object.keys(pairs);
   const curOf = (c: string) => p.currencies.find((x) => x.code === c);
-  const when = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  // data/hora no fuso do aparelho só depois de montar (no servidor sai vazio - senão o React acusa diferença na hidratação)
+  const mounted = useNow(60_000) != null;
+  const when = (iso: string) => (mounted ? new Intl.DateTimeFormat(locale, { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)) : "");
   const nextOfSel = sel
     .map((c) => curOf(c)?.next)
     .filter((x): x is NonNullable<NewsCur["next"]> => !!x)

@@ -105,7 +105,7 @@ export default async function SignalsStartPage({ params, searchParams }: Props) 
   const tr = await getTranslations("Portal.ranking");
   const brk = await signalBreakdown(30);
   const combos: StartCombo[] = brk.byPair
-    .filter((x) => !x.test && x.symbol && x.method && x.method !== "-" && x.signals >= 3)
+    .filter((x) => !x.test && x.symbol && x.method && x.method !== "-" && x.signals >= 3 && (x.wins / x.signals >= 0.5 || x.r > 0))
     .sort((a, b) => b.wins / b.signals - a.wins / a.signals || b.r - a.r)
     .slice(0, 12)
     .map((x) => ({

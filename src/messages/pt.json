@@ -3665,7 +3665,7 @@
     },
     "sigStart": {
       "title": "Ativar a sala de sinais",
-      "intro": "Em 3 passos: escolha a conta MT4, escolha como seguir os sinais e instale o Ai X Connector. Depois disso as entradas, os alvos e o stop rodam sozinhos no seu MT4.",
+      "intro": "Em 2 passos: escolha como seguir os sinais e instale o Ai X Connector. A conta é a do topo do painel. Depois disso as entradas, os alvos e o stop rodam sozinhos no seu MT4.",
       "noAccount": "Cadastre primeiro uma conta MT4 pra ligar a sala de sinais.",
       "addAccount": "Cadastrar conta MT4",
       "agoNow": "agora mesmo",

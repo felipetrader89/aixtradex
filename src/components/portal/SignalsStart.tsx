@@ -289,7 +289,7 @@ export function SignalsStart({
                 <span className="text-[11px] text-brand-ink-dim">
                   {o.stats
                     ? o.stats.trades > 0
-                      ? t("optStats", { n: o.stats.trades, w: Math.round(o.stats.winRate * 100), dd: (o.stats.maxDd * 100).toFixed(1), date: o.since ? new Date(o.since).toLocaleDateString(locale) : "-" })
+                      ? t("optStats", { n: o.stats.trades, w: Math.round(o.stats.winRate * 100), dd: (o.stats.maxDd * 100).toFixed(1), date: o.since ? new Date(o.since).toLocaleDateString(locale, { timeZone: "UTC" }) : "-" })
                       : t("optNew")
                     : t("recSub")}
                 </span>
@@ -354,7 +354,7 @@ export function SignalsStart({
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {(["tp1", "split123", "split12345", "partial3"] as const).map((m) => (
                     <button key={m} type="button" onClick={() => setCMode(m)} className={tileClass(cMode === m)}>
-                      <TileBody icon={m === "tp1" ? "🎯" : m === "partial3" ? "✂️" : "🪜"} label={tv(`modes.${m}`)} />
+                      <TileBody icon={m === "tp1" ? "🎯" : m === "partial3" ? "✂️" : m === "split123" ? "📈" : "🚀"} label={tv(`modes.${m}`)} />
                     </button>
                   ))}
                 </div>

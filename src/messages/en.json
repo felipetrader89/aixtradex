@@ -3665,7 +3665,7 @@
     },
     "sigStart": {
       "title": "Turn on the signal room",
-      "intro": "In 3 steps: pick the MT4 account, choose how to follow the signals and install the Ai X Connector. After that, entries, targets and stops run on their own in your MT4.",
+      "intro": "In 2 steps: choose how to follow the signals and install Ai X Connector. The account is the one at the top of the dashboard. After that, entries, targets and stop run on their own in your MT4.",
       "noAccount": "Add an MT4 account first to turn on the signal room.",
       "addAccount": "Add MT4 account",
       "agoNow": "just now",
