@@ -105,7 +105,7 @@ export function BankApply({
                 slot === k ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim"
               }`}
             >
-              {t("slotN", { n: k })}
+              {t("slotPick", { n: k })}
             </button>
           ))}
         </div>

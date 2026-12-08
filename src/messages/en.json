@@ -2736,6 +2736,7 @@
       "account": "MT4 account",
       "slot": "Which strategy on the account",
       "slotN": "Active on Strategy {n}",
+      "slotPick": "Strategy {n}",
       "pairsPick": "Pairs",
       "morePairs": "+ other pairs",
       "applyNote": "Your risk and lot stay as on the account. Each pair's daily goal becomes 1% and the limit 2%. The chosen pairs leave the account's other strategies (one pair runs one strategy).",

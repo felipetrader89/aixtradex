@@ -2736,6 +2736,7 @@
       "account": "Cuenta MT4",
       "slot": "En qué estrategia de la cuenta",
       "slotN": "Activa en la Estrategia {n}",
+      "slotPick": "Estrategia {n}",
       "pairsPick": "Pares",
       "morePairs": "+ otros pares",
       "applyNote": "Tu riesgo y lote siguen los de la cuenta. La meta del día de cada par queda en 1% y el límite en 2%. Los pares elegidos salen de las otras estrategias de la cuenta (un par usa una sola estrategia).",
