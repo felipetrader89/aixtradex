@@ -6,9 +6,10 @@ import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
 import { db, schema } from "@/lib/db";
-import { getSignalDefaults } from "@/lib/signals";
+import { getSignalDefaults, signalBreakdown } from "@/lib/signals";
+import { symbolLabel } from "@/lib/robot-options";
 import { publicVirtual, virtualAccountsOf, virtualDetail } from "@/lib/virtual-signals";
-import { SignalsStart, type FollowOption, type StartAccount } from "@/components/portal/SignalsStart";
+import { SignalsStart, type FollowOption, type StartAccount, type StartCombo } from "@/components/portal/SignalsStart";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ v?: string; login?: string }> };
 export const dynamic = "force-dynamic";
@@ -100,6 +101,21 @@ export default async function SignalsStartPage({ params, searchParams }: Props) 
   for (const acc of mine.filter((x) => x.active && x.id !== house?.id)) options.push(await fromVirtual(acc, `v${acc.id}`, acc.name, "🧪"));
   options.push({ key: "rec", icon: "⭐", title: t("recTitle"), mode: defaults.mode, riskPct: defaults.riskPct, markets: defaults.markets, maxOpen: defaults.maxOpen, since: null, stats: null });
   const pre = v === "house" ? "house" : v && /^\d+$/.test(v) ? `v${v}` : null;
+  // 2026-12-08: "Personalizar" no próprio passo a passo - ativo x método com mais acerto nos últimos 30 dias (sem os em teste)
+  const tr = await getTranslations("Portal.ranking");
+  const brk = await signalBreakdown(30);
+  const combos: StartCombo[] = brk.byPair
+    .filter((x) => !x.test && x.symbol && x.method && x.method !== "-" && x.signals >= 3)
+    .sort((a, b) => b.wins / b.signals - a.wins / a.signals || b.r - a.r)
+    .slice(0, 12)
+    .map((x) => ({
+      symbol: x.symbol!,
+      method: x.method!,
+      label: `${symbolLabel(x.symbol!)} · ${tr.has(`me_${x.method}`) ? tr(`me_${x.method}`) : x.method}`,
+      signals: x.signals,
+      winRate: x.wins / x.signals,
+      r: x.r,
+    }));
 
   return (
     <div className="flex flex-col gap-5">
@@ -108,6 +124,7 @@ export default async function SignalsStartPage({ params, searchParams }: Props) 
         accounts={accounts}
         login={login}
         options={options}
+        combos={combos}
         preselect={pre && options.some((o) => o.key === pre) ? pre : null}
         download={connector ? { href: `/api/download/${connector.id}?lang=${["pt", "en", "es"].includes(locale) ? locale : "en"}`, version: connector.version } : null}
         roomHref={`/${locale}/account/signals`}

@@ -3722,7 +3722,23 @@
         "i5": "Listo: esta pantalla se pone verde sola cuando el Connector se conecte."
       },
       "waiting": "Esperando que el Connector se conecte... esta pantalla se actualiza sola.",
-      "footer": "Las señales son análisis de mercado, no promesa de resultados. Empieza con riesgo bajo, de preferencia en una cuenta demo, y sigue las primeras operaciones."
+      "footer": "Las señales son análisis de mercado, no promesa de resultados. Empieza con riesgo bajo, de preferencia en una cuenta demo, y sigue las primeras operaciones.",
+      "customSub2": "Eliges los activos y métodos con más acierto, cómo salir en los objetivos y el riesgo.",
+      "customTitle": "Personalizado",
+      "cPick": "Qué seguir",
+      "cPickHint": "Activos y métodos de la sala con más acierto en los últimos 30 días. Los 3 mejores ya vienen marcados.",
+      "cStats": "{n} señales · {r}R",
+      "cNone": "Todavía no hay suficientes señales cerradas. Usa el Estándar recomendado por ahora.",
+      "cMode": "Cómo salir en los objetivos",
+      "cRisk": "Riesgo por señal",
+      "cRiskHint": "Cuánto del saldo arriesga cada señal hasta el stop. Empieza bajo en una cuenta real.",
+      "cKeep": "Las protecciones de la cuenta (pérdida del día, noticias, fin de semana...) quedan encendidas con los valores estándar.",
+      "cActivate": "Activar la sala con estas opciones",
+      "doneTitle": "¡Felicidades! Sala de Señales activada",
+      "doneText": "La cuenta {login} ahora sigue la sala ({name}).",
+      "doneLive": "El Ai X Connector ya está conectado: la próxima señal publicada entra sola en tu cuenta.",
+      "doneConn": "Falta solo el último paso: instalar el Ai X Connector en el MT4 (justo abajo). En cuanto se conecte, las señales entran solas.",
+      "doneClose": "Cerrar"
     },
     "status": {
       "title": "Estado de la cuenta",

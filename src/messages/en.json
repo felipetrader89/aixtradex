@@ -3722,7 +3722,23 @@
         "i5": "Done: this screen turns green on its own when the Connector connects."
       },
       "waiting": "Waiting for the Connector to connect... this screen refreshes on its own.",
-      "footer": "Signals are market analysis, not a promise of results. Start with low risk, ideally on a demo account, and watch the first trades."
+      "footer": "Signals are market analysis, not a promise of results. Start with low risk, ideally on a demo account, and watch the first trades.",
+      "customSub2": "You pick the assets and methods with the best win rate, how to exit at the targets and the risk.",
+      "customTitle": "Custom",
+      "cPick": "What to follow",
+      "cPickHint": "Room assets and methods with the best win rate in the last 30 days. The top 3 come pre-selected.",
+      "cStats": "{n} signals · {r}R",
+      "cNone": "Not enough closed signals yet. Use the Recommended default for now.",
+      "cMode": "How to exit at the targets",
+      "cRisk": "Risk per signal",
+      "cRiskHint": "How much of the balance each signal risks down to the stop. Start low on a live account.",
+      "cKeep": "Account protections (daily loss, news, weekend...) stay on with the defaults.",
+      "cActivate": "Activate the room with these choices",
+      "doneTitle": "Congratulations! Signal Room activated",
+      "doneText": "Account {login} now follows the room ({name}).",
+      "doneLive": "Ai X Connector is already connected: the next published signal goes into your account automatically.",
+      "doneConn": "Just one last step: install Ai X Connector in MT4 (right below). As soon as it connects, signals go in automatically.",
+      "doneClose": "Close"
     },
     "status": {
       "title": "Account status",

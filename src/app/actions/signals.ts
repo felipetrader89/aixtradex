@@ -280,3 +280,34 @@ export async function followSignalComboAction(login: string, symbol: string, met
   revalidatePath("/[locale]/account", "layout");
   return { ok: true };
 }
+
+// 2026-12-08 (Alesson: "Personalizar tudo" tem que continuar no passo a passo): liga a sala nesta conta com os ativos x métodos
+// que o cliente marcou (os de maior acerto dos últimos 30 dias), o gerenciamento dos alvos e o risco por sinal. Proteções = as do
+// admin (ou as que a conta já tinha). Combinação "em teste" (moedas / varredura) não entra.
+const START_MODES = ["tp1", "tp2", "tp3", "split12", "split123", "split12345", "partial3", "partial5"] as const;
+export async function followCustomSignalsAction(
+  login: string,
+  input: { combos: { symbol: string; method: string }[]; mode: string; riskPct: number; fixedLot: number },
+): Promise<{ ok: boolean; error?: "denied" | "invalid" }> {
+  const user = await getCurrentUser();
+  if (!user || !/^\d{4,12}$/.test(login) || !(await ownsLogin(user.id, login, user.isAdmin))) return { ok: false, error: "denied" };
+  const { isTestSignal, SIGNAL_LISTS } = await import("@/lib/signal-options");
+  const combos = (Array.isArray(input?.combos) ? input.combos : [])
+    .filter((c) => /^[A-Z0-9]{2,16}$/.test(c?.symbol ?? "") && /^[a-z]{2,16}$/.test(c?.method ?? ""))
+    .filter((c) => !isTestSignal({ market: marketOf(c.symbol), method: c.method }))
+    .slice(0, 30);
+  if (!combos.length || !(START_MODES as readonly string[]).includes(input.mode)) return { ok: false, error: "invalid" };
+  const riskPct = (SIGNAL_LISTS.riskPct as readonly number[]).includes(Number(input.riskPct)) ? Number(input.riskPct) : 0;
+  const fixedLot = (SIGNAL_LISTS.fixedLot as readonly number[]).includes(Number(input.fixedLot)) ? Number(input.fixedLot) : 0;
+  if (!riskPct && !fixedLot) return { ok: false, error: "invalid" };
+  const symbols = [...new Set(combos.map((c) => c.symbol))];
+  const methods = [...new Set(combos.map((c) => c.method))];
+  const markets = [...new Set(symbols.map(marketOf))];
+  const set = { active: true, mode: input.mode, riskPct: riskPct.toFixed(2), fixedLot: fixedLot.toFixed(2), markets, symbols, methods, updatedAt: new Date() };
+  const [row] = await db().select({ login: schema.signalSettings.login }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
+  if (row) await db().update(schema.signalSettings).set(set).where(eq(schema.signalSettings.login, login));
+  else await db().insert(schema.signalSettings).values({ login, userId: user.id, ...signalRowValues(await getSignalDefaults()), ...set });
+  await logEvent(user.email, "signals.follow", `${login}: personalizado - ${combos.map((c) => `${c.symbol}·${c.method}`).join(", ")} · ${input.mode} · ${fixedLot ? `lote ${fixedLot}` : `${riskPct}%`}`);
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}

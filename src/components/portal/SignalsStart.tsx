@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { followSignalsAction } from "@/app/actions/signals";
+import { followCustomSignalsAction, followSignalsAction } from "@/app/actions/signals";
 import { ICON_MARKET, TileBody, tileClass } from "@/components/ui/Tiles";
 
 export type StartAccount = {
@@ -21,6 +21,7 @@ export type StartAccount = {
   outdated: boolean;
   open: number; // ordens do Connector abertas agora
 };
+export type StartCombo = { symbol: string; method: string; label: string; signals: number; winRate: number; r: number };
 export type FollowOption = {
   key: string; // house | v<id> | rec
   icon: string;
@@ -67,6 +68,7 @@ export function SignalsStart({
   accounts,
   login: login0,
   options,
+  combos = [],
   preselect,
   download,
   roomHref,
@@ -78,6 +80,7 @@ export function SignalsStart({
   accounts: StartAccount[];
   login: string | null;
   options: FollowOption[];
+  combos?: StartCombo[];
   preselect: string | null;
   download: { href: string; version: string } | null;
   roomHref: string;
@@ -91,10 +94,16 @@ export function SignalsStart({
   const ts = useTranslations("Portal.signals");
   const locale = useLocale();
   const router = useRouter();
-  const [login, setLogin] = useState(login0);
+  // a conta é a do seletor do topo do painel (2026-12-08: o passo 'escolha a conta' saiu)
+  const login = login0;
   const [pick, setPick] = useState<string | null>(preselect ?? options[0]?.key ?? null);
   const [changing, setChanging] = useState(Boolean(preselect));
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
+  // personalizar no próprio passo a passo + tela de parabéns
+  const [picked, setPicked] = useState<string[]>(combos.slice(0, 3).map((c) => `${c.symbol}|${c.method}`));
+  const [cMode, setCMode] = useState("split123");
+  const [cRisk, setCRisk] = useState(0.5);
+  const [done, setDone] = useState<{ name: string; lines: string[] } | null>(null);
   const [pending, start] = useTransition();
   const acc = accounts.find((a) => a.login === login) ?? null;
   const live = acc?.seenMin != null && acc.seenMin <= 10;
@@ -130,8 +139,24 @@ export function SignalsStart({
       if (!chosen || !login) return;
       const src = chosen.key === "house" ? "house" : chosen.key === "rec" ? "rec" : Number(chosen.key.slice(1));
       const r = await followSignalsAction(login, src);
-      setFlash(r.ok ? { ok: true, text: t("doneOn", { login, name: chosen.title }) } : { ok: false, text: t("error") });
-      if (r.ok) setChanging(false);
+      if (r.ok) {
+        setChanging(false);
+        setFlash(null);
+        setDone({ name: chosen.title, lines: [`${tv(`modes.${chosen.mode}`)} · ${t("risk", { v: chosen.riskPct })}`, chosen.markets.map((m) => ICON_MARKET[m] ?? m).join(" ")] });
+      } else setFlash({ ok: false, text: t("error") });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      router.refresh();
+    });
+  const followCustom = () =>
+    start(async () => {
+      if (!login) return;
+      const list = combos.filter((c) => picked.includes(`${c.symbol}|${c.method}`));
+      const r = await followCustomSignalsAction(login, { combos: list.map((c) => ({ symbol: c.symbol, method: c.method })), mode: cMode, riskPct: cRisk, fixedLot: 0 });
+      if (r.ok) {
+        setChanging(false);
+        setFlash(null);
+        setDone({ name: t("customTitle"), lines: [list.map((c) => c.label).join(" · "), `${tv(`modes.${cMode}`)} · ${t("risk", { v: cRisk })}`] });
+      } else setFlash({ ok: false, text: t("error") });
       window.scrollTo({ top: 0, behavior: "smooth" });
       router.refresh();
     });
@@ -168,6 +193,32 @@ export function SignalsStart({
           {flash.ok ? "✅ " : "⚠️ "}
           {flash.text}
         </p>
+      )}
+
+      {done && (
+        <section className="flex flex-col items-center gap-3 rounded-2xl border border-brand-accent/50 bg-gradient-to-br from-brand-accent/15 via-brand-surface to-brand-surface p-6 text-center shadow-[0_0_40px_rgba(51,214,160,0.18)]">
+          <span className="text-5xl">🎉</span>
+          <h2 className="font-display text-2xl font-bold text-chrome">{t("doneTitle")}</h2>
+          <p className="max-w-xl text-sm text-brand-ink">{t("doneText", { login: acc.login, name: done.name })}</p>
+          <ul className="flex w-full max-w-xl flex-col gap-1.5 text-left text-xs">
+            {done.lines.filter(Boolean).map((l, i) => (
+              <li key={i} className="rounded-xl bg-brand-surface-2/60 px-3 py-2 text-brand-ink">
+                ✓ {l}
+              </li>
+            ))}
+          </ul>
+          <p className={`max-w-xl rounded-xl px-4 py-2 text-xs ${live && !acc.outdated ? "bg-brand-accent/10 text-brand-accent" : "bg-amber-300/10 text-amber-100"}`}>
+            {live && !acc.outdated ? t("doneLive") : t("doneConn")}
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <NextLink href={roomHref} className="rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg">
+              📡 {t("goRoom")}
+            </NextLink>
+            <button type="button" onClick={() => setDone(null)} className="rounded-full border border-brand-hairline px-5 py-2.5 text-sm font-semibold text-brand-ink">
+              {t("doneClose")}
+            </button>
+          </div>
+        </section>
       )}
 
       {/* situação real da conta */}
@@ -213,33 +264,10 @@ export function SignalsStart({
         )}
       </section>
 
-      {/* passo 1: conta */}
-      {accounts.length > 1 && (
-        <section className={card}>
-          <StepTitle n={1} title={t("step1")} done />
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-            {accounts.map((a) => (
-              <button
-                key={a.login}
-                type="button"
-                onClick={() => {
-                  setLogin(a.login);
-                  setFlash(null);
-                  setChanging(false);
-                }}
-                className={tileClass(a.login === login, "accent", true)}
-              >
-                <TileBody icon={a.active && a.seenMin != null && a.seenMin <= 10 ? "🟢" : a.active ? "🟡" : "⚪"} label={a.login} sub={a.demo ? "DEMO" : a.label.split(" · ")[1] ?? ""} />
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* passo 2: como seguir */}
       {showFollow && (
         <section className={card}>
-          <StepTitle n={accounts.length > 1 ? 2 : 1} title={t("step2")} />
+          <StepTitle n={1} title={t("step2")} />
           <p className="mt-1 text-xs text-brand-ink-dim">{t("step2Hint")}</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {options.map((o) => (
@@ -272,10 +300,15 @@ export function SignalsStart({
                 </span>
               </button>
             ))}
-            <NextLink href={customHref} className="flex flex-col justify-center gap-1 rounded-2xl border border-dashed border-brand-hairline p-4 text-left transition hover:border-brand-accent/40">
+            <button
+              type="button"
+              onClick={() => setPick("custom")}
+              aria-pressed={pick === "custom"}
+              className={`flex flex-col justify-center gap-1 rounded-2xl border p-4 text-left transition ${pick === "custom" ? "border-brand-accent bg-brand-accent/10 shadow-[0_0_24px_rgba(51,214,160,0.15)]" : "border-dashed border-brand-hairline hover:border-brand-accent/40"}`}
+            >
               <span className="font-display text-sm font-bold text-brand-ink">🛠️ {t("custom")}</span>
-              <span className="text-[11px] text-brand-ink-dim">{t("customSub")}</span>
-            </NextLink>
+              <span className="text-[11px] text-brand-ink-dim">{t("customSub2")}</span>
+            </button>
           </div>
           <p className="mt-3 text-[11px] text-brand-ink-dim">
             🧪 {t("virtualHint")}{" "}
@@ -283,6 +316,68 @@ export function SignalsStart({
               {t("virtualOpen")}
             </NextLink>
           </p>
+          {pick === "custom" && (
+            <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-brand-accent/30 bg-brand-accent/[0.05] p-4">
+              <div>
+                <p className="text-sm font-bold text-brand-ink">1 · {t("cPick")}</p>
+                <p className="text-[11px] text-brand-ink-dim">{t("cPickHint")}</p>
+                {combos.length ? (
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {combos.map((c) => {
+                      const k = `${c.symbol}|${c.method}`;
+                      const on = picked.includes(k);
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => setPicked((v) => (on ? v.filter((x) => x !== k) : [...v, k]))}
+                          className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left ${on ? "border-brand-accent bg-brand-accent/15" : "border-brand-hairline bg-brand-bg/40"}`}
+                        >
+                          <span className="min-w-0">
+                            <span className={`block truncate text-xs font-bold ${on ? "text-brand-accent" : "text-brand-ink"}`}>
+                              {on ? "✓ " : ""}
+                              {c.label}
+                            </span>
+                            <span className="block text-[10px] text-brand-ink-dim">{t("cStats", { n: c.signals, r: c.r.toLocaleString(locale, { maximumFractionDigits: 1 }) })}</span>
+                          </span>
+                          <span className="shrink-0 font-mono text-sm font-extrabold text-brand-accent">{Math.round(c.winRate * 100)}%</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs text-amber-100">{t("cNone")}</p>
+                )}
+              </div>
+              <div>
+                <p className="text-sm font-bold text-brand-ink">2 · {t("cMode")}</p>
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {(["tp1", "split123", "split12345", "partial3"] as const).map((m) => (
+                    <button key={m} type="button" onClick={() => setCMode(m)} className={tileClass(cMode === m)}>
+                      <TileBody icon={m === "tp1" ? "🎯" : m === "partial3" ? "✂️" : "🪜"} label={tv(`modes.${m}`)} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-brand-ink">3 · {t("cRisk")}</p>
+                <div className="mt-2 grid grid-cols-5 gap-2">
+                  {[0.25, 0.5, 1, 1.5, 2].map((v) => (
+                    <button key={v} type="button" onClick={() => setCRisk(v)} className={tileClass(cRisk === v)}>
+                      <TileBody icon={v <= 0.5 ? "🛡️" : v <= 1 ? "⚖️" : "🔥"} label={`${v.toLocaleString(locale)}%`} />
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1 text-[11px] text-brand-ink-dim">{t("cRiskHint")}</p>
+              </div>
+              <div className="flex flex-col gap-2 border-t border-brand-hairline pt-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-[11px] text-brand-ink-dim">{t("cKeep")}</p>
+                <button type="button" disabled={pending || !picked.length} onClick={followCustom} className="shrink-0 rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg transition hover:brightness-110 disabled:opacity-50">
+                  {pending ? "..." : `✅ ${t("cActivate")}`}
+                </button>
+              </div>
+            </div>
+          )}
           {chosen && (
             <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-brand-accent/30 bg-brand-accent/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs leading-relaxed text-brand-ink">
@@ -300,7 +395,7 @@ export function SignalsStart({
       {/* passo 3: Connector */}
       {acc.active && (
         <section className={card}>
-          <StepTitle n={accounts.length > 1 ? 3 : 2} title={t("step3")} done={live && !acc.outdated} />
+          <StepTitle n={2} title={t("step3")} done={live && !acc.outdated} />
           {live && !acc.outdated ? (
             <p className="mt-2 text-sm text-brand-ink">{t("connOk", { v: acc.connVersion ?? "" })}</p>
           ) : (
