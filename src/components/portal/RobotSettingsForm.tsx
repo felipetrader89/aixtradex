@@ -853,8 +853,8 @@ export function RobotSettingsForm({
                   aria-pressed={sel}
                   className="flex min-w-0 flex-1 flex-col items-start px-3 py-2.5 text-left"
                 >
-                  <span className={`truncate text-sm font-bold ${on ? "text-brand-accent" : "text-brand-ink-dim"}`}>{symbolLabel(s)}</span>
-                  <span className="truncate text-[11px] text-brand-ink-dim">
+                  <span className={`max-w-full truncate text-sm font-bold ${on ? "text-brand-accent" : "text-brand-ink-dim"}`}>{symbolLabel(s)}</span>
+                  <span className="max-w-full truncate text-[11px] text-brand-ink-dim">
                     {on ? t("pairSummary", { risk: pct(riskOf(sp)), goal: sp.goalPct ? `${pct(sp.goalPct)}%` : "-" }) : t("pairOff")}
                   </span>
                 </button>
