@@ -3736,7 +3736,7 @@
       "sigWait": "Signal room on - Connector missing",
       "sigWaitSub": "install the Ai X Connector on this account's MT4",
       "sigOff": "Signal room off",
-      "newsOn": "News active ({c})",
+      "newsOn": "News strategy active ({c})",
       "newsNext": "next: {c} {title} {when}",
       "newsNoNext": "no strong news for your currencies this week",
       "newsOld": "News on - old robot",

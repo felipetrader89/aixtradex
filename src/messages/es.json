@@ -3736,7 +3736,7 @@
       "sigWait": "Sala de señales encendida - falta el Connector",
       "sigWaitSub": "instale el Ai X Connector en el MT4 de esta cuenta",
       "sigOff": "Sala de señales apagada",
-      "newsOn": "Noticias activa ({c})",
+      "newsOn": "Estrategia de noticias activa ({c})",
       "newsNext": "próxima: {c} {title} {when}",
       "newsNoNext": "ninguna noticia fuerte de sus monedas esta semana",
       "newsOld": "Noticias encendida - robot antiguo",

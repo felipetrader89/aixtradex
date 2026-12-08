@@ -96,7 +96,7 @@ export function AccountStatusCard({ s, base }: { s: AccountStatus; base: string 
   for (const l of lines) l.next = l.key === nextKey;
 
   return (
-    <section className="rounded-2xl border border-brand-accent/40 bg-gradient-to-br from-brand-accent/[0.08] via-brand-surface to-brand-surface p-4 sm:p-5">
+    <section className="min-w-0 rounded-2xl border border-brand-accent/40 bg-gradient-to-br from-brand-accent/[0.08] via-brand-surface to-brand-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-accent">
           {t("title")} · <span className="font-mono text-brand-ink">{s.login}</span>
@@ -111,11 +111,11 @@ export function AccountStatusCard({ s, base }: { s: AccountStatus; base: string 
         </div>
       )}
 
-      <ul className="mt-3 grid gap-1.5">
+      <ul className="mt-3 grid grid-cols-1 gap-1.5">
         {lines.map((l) => (
           <li
             key={l.key}
-            className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+            className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-2.5 ${
               l.next ? "border-amber-300/70 bg-amber-300/10 shadow-[0_0_18px_rgba(252,211,77,0.15)]" : "border-brand-hairline bg-brand-bg/30"
             }`}
           >
