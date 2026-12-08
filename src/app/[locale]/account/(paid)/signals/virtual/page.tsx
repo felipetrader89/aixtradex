@@ -95,7 +95,7 @@ export default async function VirtualPage({ params, searchParams }: Props) {
             <div className="relative grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)]">
               <div>
                 <p className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-ink-dim">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-brand-accent" /> {acc.name} · {t("since", { date: acc.startedAt.toLocaleDateString(locale) })}
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-brand-accent" /> {acc.name} · {t("since", { date: d.since.toLocaleDateString(locale) })}
                 </p>
                 <p className="mt-3 text-xs text-brand-ink-dim">{t("balanceNow")}</p>
                 <CountUp value={d.balance} locale={locale} className="block font-display text-4xl font-extrabold tabular-nums text-chrome sm:text-5xl" />

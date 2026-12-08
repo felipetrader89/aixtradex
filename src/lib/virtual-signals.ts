@@ -165,7 +165,9 @@ export async function virtualDetail(acc: VAcc) {
   const priceOf = new Map(snaps.map((x) => [x.symbol, Number(/bid=([0-9.]+)/.exec(x.text)?.[1] ?? NaN)]));
   const start = n(acc.startBalance);
   let bal = start;
-  const curve: { t: number; v: number }[] = [{ t: acc.startedAt.getTime(), v: start }];
+  // 2026-12-08: a conta começa 30 dias pra trás (pra repetir os sinais antigos), mas a curva e o "desde" começam na 1ª operação
+  const firstAt = trades.length ? Math.min(...trades.map((x) => x.t.openedAt.getTime())) : acc.startedAt.getTime();
+  const curve: { t: number; v: number }[] = [{ t: firstAt, v: start }];
   let peak = start, maxDd = 0, wins = 0, grossWin = 0, grossLoss = 0, bestR = -Infinity, worstR = Infinity;
   for (const { t } of closed) {
     const p = n(t.pnl);
@@ -187,6 +189,7 @@ export async function virtualDetail(acc: VAcc) {
   });
   const flo = floating.reduce((a, x) => a + (x.pnl ?? 0), 0);
   return {
+    since: new Date(firstAt),
     balance: bal,
     equity: bal + flo,
     floating: flo,

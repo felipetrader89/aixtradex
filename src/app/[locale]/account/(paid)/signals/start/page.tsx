@@ -91,7 +91,7 @@ export default async function SignalsStartPage({ params, searchParams }: Props) 
       riskPct: Number(acc.riskPct),
       markets: acc.markets,
       maxOpen: acc.maxOpen,
-      since: acc.startedAt.toISOString(),
+      since: d.since.toISOString(),
       stats: { profitPct: d.profitPct, trades: d.trades, winRate: d.winRate, maxDd: d.maxDd },
     };
   };
