@@ -65,20 +65,33 @@ export const ROADMAP: RoadmapItem[] = [
       es: "Gráfico con los niveles de la IA, calculadoras con tu saldo, calendario, noticias, alertas de precio en el celular, trader sénior (IA) comentando cada operación y el ranking de las mejores configuraciones.",
     },
   },
+  {
+    icon: "🎯",
+    status: "done",
+    when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
+    title: { pt: "Situação da conta e meta do dia", en: "Account status and daily goal", es: "Situación de la cuenta y meta del día" },
+    body: {
+      pt: "No painel, uma bolinha verde em tudo que está funcionando (robô, estratégias, sinais, notícias) e a meta do dia da conta de 1% a 10%: bateu, robô e sinais fecham e a conta descansa até amanhã.",
+      en: "In the dashboard, a green dot on everything that's working (robot, strategies, signals, news) and an account daily goal from 1% to 10%: hit it, robot and signals close and the account rests until tomorrow.",
+      es: "En el panel, un punto verde en todo lo que funciona (robot, estrategias, señales, noticias) y la meta del día de la cuenta de 1% a 10%: al llegar, robot y señales cierran y la cuenta descansa hasta mañana.",
+    },
+  },
   // ===== EM CONSTRUÇÃO =====
   {
     icon: "📰",
-    status: "building",
+    status: "done",
+    when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
     title: { pt: "Estratégia de Notícias pelo site", en: "News Strategy from the site", es: "Estrategia de Noticias desde el sitio" },
     body: {
-      pt: "Opera as notícias fortes com duas ordens que se cancelam. Agora você liga, ajusta e remove pelo painel. Em teste nas contas demo, robô v7.9.11.",
-      en: "Trades strong news with two orders that cancel each other. Now you turn it on, adjust and remove it from the dashboard. In testing on demo accounts, robot v7.9.11.",
-      es: "Opera las noticias fuertes con dos órdenes que se cancelan. Ahora la enciendes, ajustas y quitas desde el panel. En prueba en cuentas demo, robot v7.9.11.",
+      pt: "Opera as notícias fortes com duas ordens que se cancelam. Você liga, ajusta e remove pelo painel, e cada notícia fica num diário: armou, abriu ou cancelou.",
+      en: "Trades strong news with two orders that cancel each other. You turn it on, adjust and remove it from the dashboard, and every event goes into a log: armed, opened or cancelled.",
+      es: "Opera las noticias fuertes con dos órdenes que se cancelan. La enciendes, ajustas y quitas desde el panel, y cada noticia queda en un diario: armó, abrió o canceló.",
     },
   },
   {
     icon: "📘",
-    status: "building",
+    status: "done",
+    when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
     title: { pt: "Ai X Book - resultados verificados", en: "Ai X Book - verified results", es: "Ai X Book - resultados verificados" },
     body: {
       pt: "Página pública de resultados no estilo Myfxbook, alimentada direto pelo robô: curva do saldo, rebaixamento, acerto, meses e cada operação.",
@@ -130,7 +143,8 @@ export const ROADMAP: RoadmapItem[] = [
   },
   {
     icon: "🧠",
-    status: "next",
+    status: "done",
+    when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
     title: { pt: "Central de Notícias com IA", en: "AI News Center", es: "Central de Noticias con IA" },
     body: {
       pt: "A IA lê o calendário, as notícias e o cenário, mostra os pares afetados e sugere a ordem - e o robô executa se você quiser.",

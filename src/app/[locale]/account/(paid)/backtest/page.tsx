@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
+import { currentRobotVersion, versionLabel } from "@/lib/robot-update";
 
 type Props = { params: Promise<{ locale: string }> };
 export const dynamic = "force-dynamic";
@@ -26,6 +27,9 @@ export default async function BacktestPage({ params }: Props) {
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.backtest");
+  // nome do arquivo da versão Atual no exemplo do testador (antes estava fixo "v7.9.12")
+  const cur = await currentRobotVersion();
+  const eaFile = `Ai X PULSE RS ${cur ? versionLabel(cur.version) : ""} ${locale.toUpperCase()}.ex4`.replace(/\s+/g, " ");
   const [{ rows }, jar] = await Promise.all([loadAccountsWithStats(user.id), cookies()]);
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
   const row = rows.find((r) => r.account.login === chosen) ?? rows[0];
@@ -87,7 +91,7 @@ export default async function BacktestPage({ params }: Props) {
             <div className="mb-2 flex items-center gap-2 border-b border-slate-400/50 pb-1.5 text-[11px] font-bold text-slate-600">{t("mock.window")}</div>
             <div className="grid grid-cols-[110px_1fr_auto] items-center gap-x-3 gap-y-2">
               <span>{t("mock.expert")}</span>
-              <span className="rounded border border-slate-400 bg-white px-2 py-1">Ai X PULSE RS v7.9.12 PT.ex4</span>
+              <span className="rounded border border-slate-400 bg-white px-2 py-1">{eaFile}</span>
               <span className="rounded border border-slate-400 bg-slate-100 px-2 py-1">{t("mock.props")}</span>
               <span>{t("mock.symbol")}</span>
               <span className="rounded border border-slate-400 bg-white px-2 py-1">XAUUSD, Gold</span>
