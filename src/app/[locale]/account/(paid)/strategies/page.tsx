@@ -18,7 +18,7 @@ import { db, schema } from "@/lib/db";
 import { eq, sql } from "drizzle-orm";
 import { ROBOT_SYMBOLS } from "@/lib/robot-options";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ slot?: string }> };
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -30,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const ORDER: Record<BankStatus, number> = { research: 0, demo: 1, new: 2 };
 
 // Banco de estratégias (2026-12-01): estratégias prontas pra aplicar com 1 toque na Estratégia 1, 2 ou 3 de uma conta.
-export default async function StrategyBankPage({ params }: Props) {
+export default async function StrategyBankPage({ params, searchParams }: Props) {
+  const sp = await searchParams;
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
@@ -56,6 +57,9 @@ export default async function StrategyBankPage({ params }: Props) {
         ...SLOT_KEYS.flatMap((k) => (cfg.slots?.[k]?.symbols?.length ? [{ slot: k, name: cfg.slots[k]!.name, symbols: cfg.slots[k]!.symbols, pairs: cfg.slots[k]!.pairs }] : [])),
       ]
     : [];
+  // 2026-12-08 (Alesson): lugares ocupados e o lugar escolhido no quadro de cima (?slot=N) - o formulário só oferece vagas
+  const occupied = groups.filter((g) => g.symbols.length).map((g) => g.slot);
+  const preferSlot = sp.slot && /^(10|[1-9])$/.test(sp.slot) && Number(sp.slot) <= maxSlots ? sp.slot : undefined;
   const activeOn: Record<string, { slot: string; symbols: string[] }[]> = {};
   for (const st of STRATEGY_BANK) {
     for (const g of groups) {
@@ -120,6 +124,11 @@ export default async function StrategyBankPage({ params }: Props) {
         />
       )}
 
+      {preferSlot && (
+        <p className="-mb-2 rounded-xl border border-brand-accent/50 bg-brand-accent/10 px-4 py-2.5 text-sm font-semibold text-brand-accent">
+          🎯 {t(occupied.includes(preferSlot) ? "pickingSwap" : "pickingFor", { n: preferSlot })}
+        </p>
+      )}
       <ul id="banco" className="grid scroll-mt-24 gap-4 lg:grid-cols-2">
         {list.map((s) => {
           const b = statusBadge(s.id, s.status);
@@ -160,6 +169,8 @@ export default async function StrategyBankPage({ params }: Props) {
                   suggested={s.symbols}
                   others={[...ROBOT_SYMBOLS].filter((x) => !s.symbols.includes(x))}
                   maxSlots={maxSlots}
+                  occupied={occupied}
+                  preferSlot={preferSlot}
                 />
               ) : (
                 <p className="text-xs text-amber-200">{t("noAccount")}</p>

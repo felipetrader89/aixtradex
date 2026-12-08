@@ -264,6 +264,8 @@ export async function applyPlan(opts: {
   const ordered = [...ROBOT_SYMBOLS.filter((s) => symbols.includes(s)), ...symbols.filter((s) => !isStandardSymbol(s))];
   const next: ConfigValues = {
     ...config,
+    // 2026-12-08: o lugar do Assistente ganha nome (antes ficava "Estratégia 1" no Dashboard e na Sala)
+    name1: "Assistente IA",
     symbols: ordered,
     dailyGoalPct: Number(plan.goalPct),
     dailyLossPct: Number(plan.lossPct),

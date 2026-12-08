@@ -50,6 +50,10 @@ export function SetupWizard(p: Props) {
   const [profile, setProfile] = useState<SetupProfile["key"] | null>(p.profiles.find((x) => x.key === "conservative")?.key ?? p.profiles[0]?.key ?? null);
   const [bankId, setBankId] = useState<string | null>(null);
   const [symbols, setSymbols] = useState<string[]>([]);
+  // 2026-12-08: lugar da estratégia - o primeiro vago (nunca vem marcado um ocupado)
+  const freeSlots = p.current.filter((c) => !c.name).map((c) => c.slot);
+  const [slot, setSlot] = useState<string | null>(freeSlots[0] ?? null);
+  const slotInfo = p.current.find((c) => c.slot === slot) ?? null;
   const [error, setError] = useState<SetupError | null>(null);
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
@@ -67,7 +71,7 @@ export function SetupWizard(p: Props) {
 
   const steps = [t("steps.account"), t("steps.use"), t("steps.profile"), signals && !robot ? t("steps.signals") : t("steps.strategy"), t("steps.review")];
   const canNext =
-    step === 1 ? true : step === 2 ? use !== null : step === 3 ? prof !== null : step === 4 ? (!robot || (strat !== null && symbols.length > 0)) : true;
+    step === 1 ? true : step === 2 ? use !== null : step === 3 ? prof !== null : step === 4 ? (!robot || (strat !== null && symbols.length > 0 && slot !== null)) : true;
 
   // troca de passo: volta pro topo do assistente (no celular o passo novo começava no meio da tela)
   function go(n: number) {
@@ -87,7 +91,7 @@ export function SetupWizard(p: Props) {
     if (!use || !prof) return;
     setError(null);
     start(async () => {
-      const r = await setupAccountAction(p.login, { robot, signals, profile: prof.key, bankId: robot ? bankId : null, symbols: robot ? symbols : [] }).catch(() => ({ ok: false as const, error: "config" as SetupError }));
+      const r = await setupAccountAction(p.login, { robot, signals, profile: prof.key, bankId: robot ? bankId : null, symbols: robot ? symbols : [], slot: slot ?? undefined }).catch(() => ({ ok: false as const, error: "config" as SetupError }));
       if (!r.ok) return setError(r.error);
       setDone(true);
       router.refresh();
@@ -326,6 +330,49 @@ export function SetupWizard(p: Props) {
                 {t("strategy.all", { n: ranked.length })}
               </button>
             )}
+            {strat && (
+              <div className="rounded-2xl border border-brand-accent/40 bg-brand-accent/5 p-4">
+                <p className="text-sm font-semibold text-brand-ink">📍 {t("where.title")}</p>
+                <p className="mt-1 text-xs text-brand-ink-dim">{freeSlots.length ? t("where.free") : t("where.full")}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {p.current.map((c) => {
+                    const busy = !!c.name;
+                    if (busy && freeSlots.length && slot !== c.slot) return null;
+                    const sel = slot === c.slot;
+                    return (
+                      <button
+                        key={c.slot}
+                        type="button"
+                        onClick={() => setSlot(c.slot)}
+                        className={`min-w-0 rounded-xl border px-3 py-2 text-left text-xs ${
+                          sel ? (busy ? "border-amber-300 bg-amber-300/15" : "border-brand-accent bg-brand-accent/15") : "border-brand-hairline bg-brand-surface-2/40"
+                        }`}
+                      >
+                        <b className={sel ? (busy ? "text-amber-200" : "text-brand-accent") : "text-brand-ink"}>{t("now.slot", { n: c.slot })}</b>
+                        <span className="block truncate text-[11px] text-brand-ink-dim">{busy ? `${t("where.replaces")} ${c.name}` : t("now.empty")}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {freeSlots.length > 0 && p.current.some((c) => c.name) && (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-[11px] text-brand-ink-dim">{t("where.swap")}</summary>
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {p.current
+                        .filter((c) => c.name)
+                        .map((c) => (
+                          <button key={c.slot} type="button" onClick={() => setSlot(c.slot)} className={`min-w-0 rounded-xl border px-3 py-2 text-left text-xs ${slot === c.slot ? "border-amber-300 bg-amber-300/15" : "border-brand-hairline"}`}>
+                            <b className="text-brand-ink">{t("now.slot", { n: c.slot })}</b>
+                            <span className="block truncate text-[11px] text-amber-200">
+                              {t("where.replaces")} {c.name}
+                            </span>
+                          </button>
+                        ))}
+                    </div>
+                  </details>
+                )}
+              </div>
+            )}
           </div>
         )}
         {step === 4 && !robot && prof && (
@@ -351,6 +398,11 @@ export function SetupWizard(p: Props) {
               {robot && strat && (
                 <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">
                   🤖 {t("review.robot", { name: strat.name, pairs: strat.symbols.filter((x) => symbols.includes(x.key)).map((x) => x.label).join(", ") })}
+                  {slot && (
+                    <span className={`mt-1 block text-xs font-semibold ${slotInfo?.name ? "text-amber-200" : "text-brand-accent"}`}>
+                      📍 {slotInfo?.name ? t("where.reviewSwap", { n: slot, name: slotInfo.name }) : t("where.reviewFree", { n: slot })}
+                    </span>
+                  )}
                 </li>
               )}
               {robot && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">🛡️ {t("review.limits", { goal: pct(prof.goal), loss: pct(prof.loss), risk: pct(prof.risk) })}</li>}

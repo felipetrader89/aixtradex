@@ -15,8 +15,14 @@ export function BankApply({
   others,
   maxSlots = 3,
   onApplied,
+  occupied,
+  preferSlot,
 }: {
   maxSlots?: number;
+  // 2026-12-08 (Alesson): lugares já ocupados nesta conta ("1".."10") e o lugar escolhido no quadro de cima (?slot=N).
+  // O formulário mostra só as vagas (ou só o lugar escolhido) - nunca vem marcado um lugar ocupado.
+  occupied?: string[];
+  preferSlot?: string;
   onApplied?: () => void; // 2026-12-06: o passo a passo de cripto atualiza a situação da conta depois de aplicar
   bankId: string;
   accounts: { login: string; label: string }[];
@@ -27,8 +33,14 @@ export function BankApply({
   const t = useTranslations("Portal.bank");
   const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const [login, setLogin] = useState(initialLogin);
-  const [slot, setSlot] = useState<string>("2");
+  // a conta é a do seletor do topo do painel (não pergunta de novo)
+  const login = initialLogin;
+  void accounts;
+  const all = Array.from({ length: maxSlots }, (_, i) => String(i + 1));
+  const busy = new Set(occupied ?? []);
+  const free = all.filter((k) => !busy.has(k));
+  const [slot, setSlot] = useState<string>(preferSlot ?? (occupied ? (free[0] ?? "1") : "2"));
+  const [showBusy, setShowBusy] = useState(false);
   const [pairs, setPairs] = useState<string[]>(suggested.slice(0, 3));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -59,6 +71,23 @@ export function BankApply({
     </button>
   );
 
+  function slotBtn(k: string, swap: boolean) {
+    return (
+      <button
+        key={k}
+        type="button"
+        onClick={() => setSlot(k)}
+        aria-pressed={slot === k}
+        className={`rounded-lg border px-2 py-1.5 text-xs font-semibold ${
+          slot === k ? (swap ? "border-amber-300 bg-amber-300/15 text-amber-200" : "border-brand-accent bg-brand-accent/15 text-brand-accent") : "border-brand-hairline text-brand-ink-dim"
+        }`}
+      >
+        {t("slotPick", { n: k })}
+        {swap && <span className="block text-[9px] font-normal opacity-80">{t("replaces")}</span>}
+      </button>
+    );
+  }
+
   function apply() {
     start(async () => {
       const r = await applyBankStrategyAction(login, bankId, slot as "1" | SlotKey, pairs);
@@ -76,40 +105,26 @@ export function BankApply({
 
   return (
     <div className="mt-1 flex flex-col gap-3 rounded-xl border border-brand-accent/40 bg-brand-bg/50 p-3">
-      {accounts.length > 1 && (
-        <label className="flex flex-col gap-1 text-xs text-brand-ink-dim">
-          {t("account")}
-          <select
-            value={login}
-            onChange={(e) => setLogin(e.target.value)}
-            className="w-full rounded-xl border border-brand-hairline bg-brand-surface-2 px-3 py-2 text-sm text-brand-ink"
-          >
-            {accounts.map((a) => (
-              <option key={a.login} value={a.login}>
-                {a.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div className="flex flex-col gap-1 text-xs text-brand-ink-dim">
-        {t("slot")}
-        <div className={`grid gap-1.5 ${maxSlots > 3 ? "grid-cols-5" : "grid-cols-3"}`}>
-          {Array.from({ length: maxSlots }, (_, i) => String(i + 1)).map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setSlot(k)}
-              aria-pressed={slot === k}
-              className={`rounded-lg border px-2 py-1.5 text-xs font-semibold ${
-                slot === k ? "border-brand-accent bg-brand-accent/15 text-brand-accent" : "border-brand-hairline text-brand-ink-dim"
-              }`}
-            >
-              {t("slotPick", { n: k })}
-            </button>
-          ))}
+      {preferSlot ? (
+        <p className="rounded-lg border border-brand-accent/40 bg-brand-accent/10 px-3 py-2 text-xs font-semibold text-brand-accent">
+          🎯 {t(busy.has(preferSlot) ? "goesToSwap" : "goesTo", { n: preferSlot })}
+        </p>
+      ) : (
+        <div className="flex flex-col gap-1 text-xs text-brand-ink-dim">
+          {occupied ? (free.length ? t("freeSlots") : t("noFree")) : t("slot")}
+          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+            {(occupied ? (free.length ? free : all) : all).map((k) => slotBtn(k, occupied ? !free.length : false))}
+          </div>
+          {occupied && free.length > 0 && busy.size > 0 && (
+            <>
+              <button type="button" onClick={() => setShowBusy((v) => !v)} className="self-start text-[11px] text-brand-ink-dim underline-offset-2 hover:underline">
+                {t("swapInstead")}
+              </button>
+              {showBusy && <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">{all.filter((k) => busy.has(k)).map((k) => slotBtn(k, true))}</div>}
+            </>
+          )}
         </div>
-      </div>
+      )}
       <div className="flex flex-col gap-1.5 text-xs text-brand-ink-dim">
         {t("pairsPick")}
         <div className="flex flex-wrap gap-1.5">{suggested.map(chip)}</div>

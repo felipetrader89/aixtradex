@@ -2746,6 +2746,14 @@
       "slot": "Which strategy on the account",
       "slotN": "Active on Strategy {n}",
       "slotPick": "Strategy {n}",
+      "pickingFor": "Pick the strategy below for Strategy {n} (free slot) and tap Use this strategy.",
+      "pickingSwap": "Pick the strategy below that will replace Strategy {n}.",
+      "goesTo": "Goes to Strategy {n}",
+      "goesToSwap": "Goes to Strategy {n} (replaces the current one)",
+      "freeSlots": "Free slots on this account",
+      "noFree": "All slots are in use. Choose which one to replace:",
+      "swapInstead": "Rather replace a strategy in use?",
+      "replaces": "replaces",
       "pairsPick": "Pairs",
       "morePairs": "+ other pairs",
       "applyNote": "Your risk and lot stay as on the account. Each pair's daily goal becomes 1% and the limit 2%. The chosen pairs leave the account's other strategies (one pair runs one strategy).",
@@ -4784,6 +4792,15 @@
       "room": "Trading Room",
       "signals": "Signals Room",
       "downloadConnector": "Download the Ai X Connector"
+    },
+    "where": {
+      "title": "Where to put this strategy",
+      "free": "It goes into a free slot - the strategies you already have stay as they are.",
+      "full": "All slots are in use. Choose which strategy will be replaced.",
+      "replaces": "replaces",
+      "swap": "Rather replace a strategy in use?",
+      "reviewFree": "Goes into Strategy {n} (free slot).",
+      "reviewSwap": "Replaces Strategy {n} ({name})."
     }
   },
   "Roadmap": {

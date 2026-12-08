@@ -92,7 +92,7 @@ export function StrategySlotsManager({
                 </>
               )}
               <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
-                <a href="#banco" className={`${btn} bg-brand-accent text-brand-bg hover:brightness-110`}>
+                <a href={`?slot=${s.slot}#banco`} className={`${btn} bg-brand-accent text-brand-bg hover:brightness-110`}>
                   {empty ? t("choose") : t("swap")}
                 </a>
                 {!empty && (

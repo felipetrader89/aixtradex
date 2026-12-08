@@ -97,6 +97,8 @@ function Dot({ warn }: { warn?: boolean }) {
 export function CryptoWizard({
   accounts,
   login,
+  occupied,
+  maxSlots,
   strategies,
   running,
   recent,
@@ -110,6 +112,8 @@ export function CryptoWizard({
 }: {
   accounts: { login: string; label: string }[];
   login: string | null;
+  occupied?: string[];
+  maxSlots?: number;
   strategies: Strat[];
   running: Sig[];
   recent: Sig[];
@@ -488,6 +492,8 @@ export function CryptoWizard({
                     initialLogin={login}
                     suggested={s.symbols}
                     others={s.others}
+                    occupied={occupied}
+                    maxSlots={maxSlots}
                     onApplied={() => weekendDays(true)}
                   />
                 </li>

@@ -2746,6 +2746,14 @@
       "slot": "Em qual estratégia da conta",
       "slotN": "Ativa na Estratégia {n}",
       "slotPick": "Estratégia {n}",
+      "pickingFor": "Escolha abaixo a estratégia pra Estratégia {n} (lugar vago) e toque em Usar esta estratégia.",
+      "pickingSwap": "Escolha abaixo a estratégia que vai entrar no lugar da Estratégia {n}.",
+      "goesTo": "Vai pra Estratégia {n}",
+      "goesToSwap": "Vai pra Estratégia {n} (substitui a atual)",
+      "freeSlots": "Lugares vagos nesta conta",
+      "noFree": "Todos os lugares estão ocupados. Escolha qual substituir:",
+      "swapInstead": "Prefere substituir uma estratégia em uso?",
+      "replaces": "substitui",
       "pairsPick": "Pares",
       "morePairs": "+ outros pares",
       "applyNote": "Seu risco e lote continuam os da conta. A meta do dia de cada par fica em 1% e o limite em 2%. Os pares escolhidos saem das outras estratégias da conta (um par roda uma estratégia só).",
@@ -4784,6 +4792,15 @@
       "room": "Sala de Operações",
       "signals": "Sala de Sinais",
       "downloadConnector": "Baixar o Ai X Connector"
+    },
+    "where": {
+      "title": "Onde colocar esta estratégia",
+      "free": "Ela entra num lugar vago - as estratégias que você já tem continuam como estão.",
+      "full": "Todos os lugares estão ocupados. Escolha qual estratégia vai ser substituída.",
+      "replaces": "substitui",
+      "swap": "Prefere substituir uma estratégia em uso?",
+      "reviewFree": "Entra na Estratégia {n} (lugar vago).",
+      "reviewSwap": "Substitui a Estratégia {n} ({name})."
     }
   },
   "Roadmap": {

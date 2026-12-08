@@ -77,6 +77,8 @@ export default async function CryptoWeekendPage({ params }: Props) {
       <CryptoWizard
         accounts={accounts}
         login={login}
+        occupied={slotList.filter((x) => x.symbols.length).map((x) => x.n)}
+        maxSlots={allowed ?? 3}
         strategies={strategies}
         running={crypto.filter((s) => RUN.includes(s.status)).map(view)}
         recent={crypto.filter((s) => !RUN.includes(s.status) && s.status !== "cancelled").slice(0, 6).map(view)}

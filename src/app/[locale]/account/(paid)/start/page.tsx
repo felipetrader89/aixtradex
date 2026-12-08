@@ -8,7 +8,7 @@ import { PRODUCT } from "@/lib/plans";
 import { db, schema } from "@/lib/db";
 import { getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
-import { PROFILE_LIMITS, RISK_PROFILES, hasValue, symbolLabel } from "@/lib/robot-options";
+import { PROFILE_LIMITS, RISK_PROFILES, SLOT_KEYS, hasValue, symbolLabel } from "@/lib/robot-options";
 import { STRATEGY_BANK, bankText, slotBankMatch, type BankStatus } from "@/lib/strategy-bank";
 import { bankLiveStats } from "@/lib/strategy-bank-stats";
 import { robotAtLeast } from "@/lib/robot-version";
@@ -72,9 +72,10 @@ export default async function StartPage({ params }: Props) {
   const now = new Date().getTime();
 
   // como a conta está agora (Estratégias 1-3 + sinais)
+  const maxSlots = await (await import("@/lib/addons")).allowedSlotsForLogin(login);
   const current = [
-    { slot: "1", symbols: config.symbols, name: config.symbols.length ? (slotBankMatch(config.symbols, config.pairs)?.name ?? null) : null },
-    ...(["2", "3"] as const).map((k) => {
+    { slot: "1", symbols: config.symbols, name: config.symbols.length ? (slotBankMatch(config.symbols, config.pairs)?.name ?? null) : null, saved: config.name1 },
+    ...SLOT_KEYS.filter((k) => Number(k) <= maxSlots || config.slots?.[k]?.symbols?.length).map((k) => {
       const sl = config.slots?.[k];
       return { slot: k, symbols: sl?.symbols ?? [], name: sl?.symbols?.length ? (slotBankMatch(sl.symbols, sl.pairs)?.name ?? null) : null, saved: sl?.name };
     }),

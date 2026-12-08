@@ -261,7 +261,10 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     const iso = key ? cfg.slotSince?.[key] : undefined;
     return iso ? Date.parse(iso) : 0;
   };
-  const slotDefs: { slot: number; name: string; symbols: string[] }[] = cfg.symbols?.length ? [{ slot: 0, name: cfg.name1 ?? "", symbols: cfg.symbols }] : [];
+  // 2026-12-08 (Alesson: "a Estratégia 1 não grava o nome"): sem nome salvo, usa a estratégia pronta reconhecida nos pares dela
+  const { slotBankMatch } = await import("@/lib/strategy-bank");
+  const name1 = cfg.name1 || (cfg.symbols?.length ? (slotBankMatch(cfg.symbols, cfg.pairs)?.name.pt ?? "") : "");
+  const slotDefs: { slot: number; name: string; symbols: string[] }[] = cfg.symbols?.length ? [{ slot: 0, name: name1, symbols: cfg.symbols }] : [];
   for (const k of SLOT_KEYS) {
     const sl = cfg.slots?.[k];
     if (sl?.symbols?.length) slotDefs.push({ slot: slotOffsetOfKey(k), name: sl.name ?? "", symbols: sl.symbols });

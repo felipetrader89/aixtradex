@@ -22,6 +22,9 @@ export type SetupInput = {
   profile: keyof typeof RISK_PROFILES;
   bankId?: string | null;
   symbols?: string[];
+  // 2026-12-08 (Alesson: "o Assistente sempre substitui a Estratégia 1"): em qual lugar a estratégia entra ("1".."10").
+  // A tela sugere o primeiro lugar vago; substituir um lugar ocupado só com escolha explícita.
+  slot?: string;
 };
 export type SetupError = "denied" | "invalid" | "notFound" | "symbols" | "robot" | "profile" | "config";
 
@@ -50,24 +53,40 @@ export async function setupAccountAction(login: string, input: SetupInput): Prom
     const symbols = [...new Set((input.symbols ?? []).map(String))].filter((s) => allowed.has(s)).slice(0, 12);
     if (!symbols.length) return { ok: false, error: "symbols" };
 
+    const slot = input.slot && (input.slot === "1" || (SLOT_KEYS as readonly string[]).includes(input.slot)) ? input.slot : "1";
+    const { allowedSlotsForLogin } = await import("@/lib/addons");
+    if (Number(slot) > (await allowedSlotsForLogin(login))) return { ok: false, error: "invalid" };
+    const { bankText } = await import("@/lib/strategy-bank");
+    const name = bankText(preset.name, "pt").slice(0, 40);
     const cfg = await getRobotConfig(PRODUCT.slug, login);
     const slots: StrategySlots = { ...(cfg.slots ?? {}) };
+    // os pares escolhidos saem das outras estratégias (um par roda uma estratégia só)
     for (const k of SLOT_KEYS) {
-      if (!slots[k]) continue;
+      if (!slots[k] || k === slot) continue;
       const left = slots[k]!.symbols.filter((s) => !symbols.includes(s));
       if (left.length) slots[k] = { ...slots[k]!, symbols: left };
       else delete slots[k];
     }
+    const parOf = (s: string): PairParams => ({ ...bankParams(preset, s), riskProfile: input.profile, riskPct: risk, fixedLot: 0, goalPct: limits.goal, lossPct: 0 });
     const pairs: Record<string, PairParams> = { ...cfg.pairs };
-    for (const s of symbols) {
-      pairs[s] = { ...bankParams(preset, s), riskProfile: input.profile, riskPct: risk, fixedLot: 0, goalPct: limits.goal, lossPct: 0 };
+    let mainSymbols = cfg.symbols;
+    let name1 = cfg.name1;
+    if (slot === "1") {
+      for (const s of symbols) pairs[s] = parOf(s);
+      mainSymbols = symbols;
+      name1 = name; // antes ficava sem nome e aparecia "Estratégia 1"
+    } else {
+      mainSymbols = cfg.symbols.filter((s) => !symbols.includes(s));
+      slots[slot as (typeof SLOT_KEYS)[number]] = { name, strategyId: null, symbols, pairs: Object.fromEntries(symbols.map((s) => [s, parOf(s)])) };
     }
-    const next: ConfigInput = { ...cfg, symbols, pairs, slots, dailyGoalPct: limits.goal, dailyLossPct: limits.loss };
+    const next: ConfigInput = { ...cfg, name1, symbols: mainSymbols, pairs, slots, dailyGoalPct: limits.goal, dailyLossPct: limits.loss };
     if (validateConfig(next, user.isAdmin, allowed)) return { ok: false, error: "config" };
     await saveRobotConfig(PRODUCT.slug, login, next, user.email, user.isAdmin, policy, true);
     // o plano antigo do Assistente (leitura de velas) não vale mais
-    const { detachPlan } = await import("@/lib/plan");
-    await detachPlan(PRODUCT.slug, login);
+    if (slot === "1") {
+      const { detachPlan } = await import("@/lib/plan");
+      await detachPlan(PRODUCT.slug, login);
+    }
   }
 
   if (input.signals) {

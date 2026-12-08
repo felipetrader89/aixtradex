@@ -2746,6 +2746,14 @@
       "slot": "En qué estrategia de la cuenta",
       "slotN": "Activa en la Estrategia {n}",
       "slotPick": "Estrategia {n}",
+      "pickingFor": "Elige abajo la estrategia para la Estrategia {n} (lugar libre) y toca Usar esta estrategia.",
+      "pickingSwap": "Elige abajo la estrategia que va a reemplazar a la Estrategia {n}.",
+      "goesTo": "Va a la Estrategia {n}",
+      "goesToSwap": "Va a la Estrategia {n} (reemplaza la actual)",
+      "freeSlots": "Lugares libres en esta cuenta",
+      "noFree": "Todos los lugares están ocupados. Elige cuál reemplazar:",
+      "swapInstead": "¿Prefieres reemplazar una estrategia en uso?",
+      "replaces": "reemplaza",
       "pairsPick": "Pares",
       "morePairs": "+ otros pares",
       "applyNote": "Tu riesgo y lote siguen los de la cuenta. La meta del día de cada par queda en 1% y el límite en 2%. Los pares elegidos salen de las otras estrategias de la cuenta (un par usa una sola estrategia).",
@@ -4784,6 +4792,15 @@
       "room": "Sala de Operaciones",
       "signals": "Sala de Señales",
       "downloadConnector": "Descargar el Ai X Connector"
+    },
+    "where": {
+      "title": "Dónde poner esta estrategia",
+      "free": "Entra en un lugar libre - las estrategias que ya tienes siguen como están.",
+      "full": "Todos los lugares están ocupados. Elige qué estrategia se va a reemplazar.",
+      "replaces": "reemplaza",
+      "swap": "¿Prefieres reemplazar una estrategia en uso?",
+      "reviewFree": "Entra en la Estrategia {n} (lugar libre).",
+      "reviewSwap": "Reemplaza la Estrategia {n} ({name})."
     }
   },
   "Roadmap": {
