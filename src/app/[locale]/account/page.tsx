@@ -5,7 +5,6 @@ import { DAY_MS, loadAccountsWithStats, loadOrders, paidAccess, requireCustomer 
 import { ProLocked } from "@/components/account/ProLocked";
 import { PRODUCT } from "@/lib/plans";
 import { Card, CardTitle, PortalHeader, StateBadge, resultTone } from "@/components/portal/ui";
-import { plansFor } from "@/lib/plan";
 import { db, schema } from "@/lib/db";
 import { inArray } from "drizzle-orm";
 import { cookies } from "next/headers";
@@ -15,6 +14,8 @@ import { DASH_PERIOD_COOKIE, PANEL_SLOT_COOKIE, slotFromCookie } from "@/lib/ui-
 import { symbolLabel } from "@/lib/robot-options";
 import { remoteState } from "@/lib/remote";
 import { DashboardHero } from "@/components/portal/DashboardHero";
+import { accountStatus } from "@/lib/account-status";
+import { AccountStatusCard } from "@/components/portal/AccountStatusCard";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -83,11 +84,6 @@ export default async function AccountOverview({ params }: Props) {
     .filter((d): d is Date => Boolean(d))
     .sort((a, b) => a.getTime() - b.getTime())[0];
   const running = rows.filter((r) => r.state === "running").length;
-  // Assistente: contas com plano ativo mostram o painel "Hoje"; as outras, o convite pra começar
-  const plans = await plansFor(
-    PRODUCT.slug,
-    rows.map((r) => r.account.login)
-  );
   // 2026-12-03: Ai X Signals de cada conta (coluna nova na tabela de contas)
   const sigRows = rows.length
     ? await db()
@@ -96,9 +92,9 @@ export default async function AccountOverview({ params }: Props) {
         .where(inArray(schema.signalSettings.login, rows.map((r) => r.account.login)))
     : [];
   const sigOf = new Map(sigRows.map((x) => [x.login, x]));
-  const unplanned = rows.filter((r) => plans.get(r.account.login)?.status !== "active");
-  const inProgress = unplanned.find((r) => plans.has(r.account.login));
-  const startLogin = (inProgress ?? unplanned[0])?.account.login;
+  // 2026-12-08: SITUAÇÃO DA CONTA no topo (o que está ligado + próximo passo + meta do dia da conta)
+  const heroSig = heroRow ? sigOf.get(heroRow.account.login) : undefined;
+  const status = heroRow ? await accountStatus(user.id, heroRow, heroSig ? { active: heroSig.active, lastSeenAt: heroSig.seen, connVersion: heroSig.v } : null) : null;
   const pending = orders.filter((o) => o.status === "pending");
 
   // Alertas: o que o cliente precisa fazer agora.
@@ -173,6 +169,8 @@ export default async function AccountOverview({ params }: Props) {
         </NextLink>
       )}
 
+      {status && <AccountStatusCard s={status} base={base} />}
+
       {heroRow && heroSummary && heroLive && heroRemote && heroExtra && (
         <DashboardHero
           login={heroRow.account.login}
@@ -204,30 +202,6 @@ export default async function AccountOverview({ params }: Props) {
         </ul>
       )}
 
-      {startLogin && (
-        <Card className="border-brand-accent/40">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-accent">{t("overview.plan.kicker")}</p>
-              <h2 className="mt-1 font-display text-xl font-extrabold text-chrome">{t("overview.plan.title")}</h2>
-              <p className="mt-1 text-sm text-brand-ink-dim">{t("overview.plan.text")}</p>
-              <ol className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-ink">
-                {(["account", "mode", "goal", "analyze", "review"] as const).map((k, i) => (
-                  <li key={k}>
-                    <span className="font-mono text-brand-accent">{i + 1}.</span> {t(`overview.plan.steps.${k}`)}
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <NextLink
-              href={`${base}/start?login=${startLogin}`}
-              className="rounded-xl bg-brand-accent px-5 py-3 text-sm font-bold text-brand-bg transition hover:brightness-110"
-            >
-              {inProgress ? t("overview.plan.continue") : t("overview.plan.start")} →
-            </NextLink>
-          </div>
-        </Card>
-      )}
 
       {heroRow && (
         <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">

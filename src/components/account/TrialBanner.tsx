@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { fmtLeft, useNow } from "@/components/account/Countdown";
 import NextLink from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 export type TrialInfo = {
@@ -51,6 +52,8 @@ export function TrialBanner({ trial, buyHref, base }: { trial: TrialInfo; buyHre
   const hideDone = stored || closedNow;
   const setHideDone = (v: boolean) => setClosedNow(v);
   const next = list.find((x) => !x.done);
+  // 2026-12-08: no Dashboard o passo a passo fica no quadro "Situação da conta" (um lugar só); a faixa mostra só o relógio
+  const onDash = /^\/[a-z]{2}\/account\/?$/.test(usePathname() ?? "");
   return (
     <section
       className={`mb-5 overflow-hidden rounded-2xl border p-4 sm:p-5 ${
@@ -101,7 +104,7 @@ export function TrialBanner({ trial, buyHref, base }: { trial: TrialInfo; buyHre
         </div>
       )}
 
-      {!ended && list.length > 0 && doneN < list.length && (
+      {!ended && !onDash && list.length > 0 && doneN < list.length && (
         <div className="mt-4 border-t border-brand-hairline pt-4">
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-accent">{t("checkTitle")}</p>

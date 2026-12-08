@@ -129,3 +129,38 @@ export async function rankSignalMethods(days: number): Promise<MethodRank[]> {
     group by 1`);
   return rows.map((r) => ({ method: r.method ?? "manual", n: r.n, wins: r.wins, pips: Number(r.pips ?? 0) })).sort((a, b) => b.pips - a.pips);
 }
+
+// 2026-12-08 (Alesson: "nos cards não mostra o placar de hoje, ontem, semana, mês"): resultado de cada configuração por período,
+// a cada 0,01 lote (mesma régua do ranking). Dia = dia UTC.
+export type PeriodStat = { n: number; per001: number };
+export type ConfigPeriods = { today: PeriodStat; yesterday: PeriodStat; week: PeriodStat; month: PeriodStat };
+export async function configPeriods(keys: { symbol: string; fp: string }[]): Promise<Map<string, ConfigPeriods>> {
+  const out = new Map<string, ConfigPeriods>();
+  if (!keys.length) return out;
+  const syms = [...new Set(keys.map((k) => k.symbol))];
+  const rows = await db().execute<{ symbol: string; fp: string; b: string; n: number; net: string | null; lots: string | null }>(sql`
+    with t as (
+      select symbol, md5((params - ${keysSql})::text) fp, net, lots, close_at
+      from robot_trades
+      where product = ${PRODUCT.slug} and params is not null and close_at > now() - interval '30 days'
+        and symbol in (${sql.join(syms.map((s) => sql`${s}`), sql`, `)})
+    )
+    select symbol, fp, b, count(*)::int n, sum(net)::text net, sum(lots)::text lots from (
+      select symbol, fp, net, lots, 'today' b from t where close_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'
+      union all select symbol, fp, net, lots, 'yesterday' from t where close_at >= (date_trunc('day', now() at time zone 'utc') - interval '1 day') at time zone 'utc'
+        and close_at < date_trunc('day', now() at time zone 'utc') at time zone 'utc'
+      union all select symbol, fp, net, lots, 'week' from t where close_at > now() - interval '7 days'
+      union all select symbol, fp, net, lots, 'month' from t
+    ) x group by symbol, fp, b`);
+  const want = new Set(keys.map((k) => `${k.symbol}|${k.fp}`));
+  const empty = (): ConfigPeriods => ({ today: { n: 0, per001: 0 }, yesterday: { n: 0, per001: 0 }, week: { n: 0, per001: 0 }, month: { n: 0, per001: 0 } });
+  for (const r of rows) {
+    const k = `${r.symbol}|${r.fp}`;
+    if (!want.has(k)) continue;
+    const cur = out.get(k) ?? empty();
+    const lots = Number(r.lots ?? 0);
+    cur[r.b as keyof ConfigPeriods] = { n: r.n, per001: lots > 0 ? (Number(r.net ?? 0) / lots) * 0.01 : 0 };
+    out.set(k, cur);
+  }
+  return out;
+}

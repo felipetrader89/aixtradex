@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PortalHeader } from "@/components/portal/ui";
 import { RobotSettingsForm } from "@/components/portal/RobotSettingsForm";
 import { NewsStrategyPanel } from "@/components/portal/NewsStrategyPanel";
+import { NewsActivity } from "@/components/portal/NewsActivity";
 import { RobotTabs } from "@/components/intel/RobotTabs";
 import { requireCustomer } from "@/lib/portal";
 import { canConfigure } from "@/lib/robot-access";
@@ -90,7 +91,10 @@ export default async function RobotSettingsPage({ params, searchParams }: Props)
           currency={stat?.currency || "USD"}
           backHref={`/${locale}/account/accounts/${login}`}
         />
-      ) : (
+      ) : null}
+      {/* 2026-12-08: o que a estratégia de notícias fez (próximas notícias + diário de cada uma) */}
+      {e === "news" && <NewsActivity login={login} ns={config.newsStrategy} ea={stat?.eaVersion ?? null} locale={locale} />}
+      {e === "news" ? null : (
       <RobotSettingsForm
         initialTab={tab}
         maxSlots={user.isAdmin ? 10 : await allowedSlotsForLogin(login)}

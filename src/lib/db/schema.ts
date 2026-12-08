@@ -1030,3 +1030,47 @@ export const priceOrders = pgTable(
   },
   (t) => [index("price_orders_login_idx").on(t.login, t.createdAt)]
 );
+
+// 2026-12-08 (pente fino dos sinais): o que o Ai X Connector 3.8 fez com CADA sinal em cada conta - entrou (OPEN) ou o motivo
+// de não entrar (MARKET, TEST, BEFORE, LATE, MOVED, PASSED, SPREAD, CURRENCY, MAXOPEN, MAXRISK, LOTMIN, NOSYM, NODATA, REFUSED,
+// BLOCKED, OFF, ACCGOAL, DAYGOAL, DAYLOSS, BREAKER, WEEKEND, ROLLOVER). Uma linha por conta e sinal (o último motivo vale;
+// OPEN nunca é trocado; "expirou" marca que o atraso máximo passou ainda esperando). Painel: lib/signal-audit.ts.
+export const connectorEvents = pgTable(
+  "connector_events",
+  {
+    login: text("login").notNull(),
+    signalId: integer("signal_id").notNull(),
+    code: text("code").notNull(),
+    detail: text("detail"),
+    expired: boolean("expired").notNull().default(false),
+    at: timestamp("at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ name: "connector_events_pk", columns: [t.login, t.signalId] }), index("connector_events_signal_idx").on(t.signalId)]
+);
+
+// 2026-12-08 (Alesson): META DO DIA DA CONTA - lucro da conta inteira (robô + sinais + notícias) no dia. Bateu = robô (v7.9.14+)
+// e Connector (3.8+) fecham as ordens deles e param até o dia seguinte. null = padrão (3% conta real, 5% demo). 0 = sem meta.
+export const accountPrefs = pgTable("account_prefs", {
+  login: text("login").primaryKey(),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  dayGoalPct: numeric("day_goal_pct", { precision: 5, scale: 2 }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// 2026-12-08: o que a ESTRATÉGIA DE NOTÍCIAS fez em cada conta (robô v7.9.14+, ?nev=1): armed = pôs as 2 pendentes,
+// cancel = apagou (não disparou a tempo / a outra abriu / desligada), open = uma ponta abriu, skip = não armou (motivo).
+export const newsEvents = pgTable(
+  "news_events",
+  {
+    id: serial("id").primaryKey(),
+    login: text("login").notNull(),
+    evtAt: timestamp("evt_at", { withTimezone: true }),
+    currency: text("currency"),
+    symbol: text("symbol"),
+    kind: text("kind").notNull(),
+    detail: text("detail"),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("news_events_login_idx").on(t.login, t.at)]
+);

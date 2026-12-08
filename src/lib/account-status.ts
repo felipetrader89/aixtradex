@@ -1,0 +1,87 @@
+import "server-only";
+import { count, eq } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+import { PRODUCT } from "@/lib/plans";
+import { isDemoServer } from "@/lib/panel";
+import { getRobotConfig } from "@/lib/robot-settings";
+import { SLOT_KEYS, symbolLabel } from "@/lib/robot-options";
+import { robotAtLeast } from "@/lib/robot-version";
+import { calendarEvents } from "@/lib/market-news";
+import { accountGoal } from "@/lib/signal-audit";
+import { lastNewsEvent } from "@/lib/news-events";
+import type { loadAccountsWithStats } from "@/lib/portal";
+
+type Row = Awaited<ReturnType<typeof loadAccountsWithStats>>["rows"][number];
+
+// SITUAÇÃO DA CONTA (2026-12-08, Alesson: "o cliente precisa saber o que está ativado na conta dele"). Um quadro no topo do
+// Dashboard, por conta: plano (teste grátis / mensal / vitalícia), robô baixado e conectado, estratégias ativas, sala de sinais,
+// estratégia de notícias e a META DO DIA DA CONTA - cada linha com a bolinha verde pulsando quando está funcionando e, no que
+// falta, o passo a passo certo (assistente de estratégias, ativar a sala de sinais...).
+export type AccountStatus = {
+  login: string;
+  company: string | null;
+  demo: boolean;
+  plan: { kind: string; trial: boolean; trialWaiting: boolean; endsAt: string | null; active: boolean };
+  setup: { downloaded: boolean; connected: boolean; online: boolean; ea: string | null };
+  strategies: { n: number; pairs: string[] };
+  signals: { active: boolean; online: boolean; version: string | null };
+  news: { on: boolean; currencies: string[]; robotOk: boolean; next: { title: string; country: string; at: string } | null; last: { kind: string; symbol: string | null; detail: string | null; at: string } | null };
+  goal: { pct: number; custom: boolean; today: number | null; robotOk: boolean; connOk: boolean };
+};
+
+export async function accountStatus(userId: string, row: Row, signal: { active: boolean; lastSeenAt: Date | null; connVersion: string | null } | null): Promise<AccountStatus> {
+  const login = row.account.login;
+  const server = row.stats?.server ?? row.account.lastServer ?? null;
+  const ea = row.stats?.eaVersion ?? row.account.lastEaVersion ?? null;
+  const now = Date.now();
+  const [cfg, [dl], goal, last, cal] = await Promise.all([
+    getRobotConfig(PRODUCT.slug, login),
+    db().select({ n: count() }).from(schema.robotDownloads).where(eq(schema.robotDownloads.userId, userId)),
+    accountGoal(login),
+    lastNewsEvent(login),
+    calendarEvents().catch(() => []),
+  ]);
+  const connected = Boolean(row.account.lastCheckAt) || Boolean(row.stats);
+  // estratégias com pares: a 1 + as extras (2..10)
+  const slots = [cfg.symbols, ...SLOT_KEYS.map((k) => cfg.slots?.[k]?.symbols ?? [])].filter((s) => s.length > 0);
+  const pairs = [...new Set(slots.flat())].map(symbolLabel);
+  const ns = cfg.newsStrategy;
+  const currencies = ns?.on ? Object.keys(ns.pairs) : [];
+  const next = currencies.length
+    ? cal
+        .filter((e) => currencies.includes(e.country) && (e.impact === "High" || (ns?.medium && e.impact === "Medium")) && new Date(e.date).getTime() > now)
+        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
+    : undefined;
+  const st = row.stats;
+  const today = st && Number(st.balanceDayStart) > 0 ? ((Number(st.equity) - Number(st.balanceDayStart)) / Number(st.balanceDayStart)) * 100 : null;
+  const connV = /^(\d+)\.(\d+)/.exec(signal?.connVersion ?? "");
+  return {
+    login,
+    company: row.stats?.company ?? null,
+    demo: isDemoServer(server),
+    plan: {
+      kind: row.license.freeTrial ? "trial" : row.license.plan,
+      trial: row.license.freeTrial,
+      trialWaiting: row.license.freeTrial && !row.license.trialStartedAt,
+      endsAt: row.license.expiresAt?.toISOString() ?? null,
+      active: row.licenseState === "active",
+    },
+    setup: { downloaded: (dl?.n ?? 0) > 0 || connected, connected, online: row.state === "running", ea },
+    strategies: { n: slots.length, pairs },
+    signals: { active: Boolean(signal?.active), online: Boolean(signal?.active && signal.lastSeenAt && now - signal.lastSeenAt.getTime() < 120_000), version: signal?.connVersion ?? null },
+    news: {
+      on: Boolean(ns?.on && currencies.length),
+      currencies,
+      robotOk: robotAtLeast(ea, [7, 9, 11]),
+      next: next ? { title: next.title, country: next.country, at: new Date(next.date).toISOString() } : null,
+      last: last ? { kind: last.kind, symbol: last.symbol, detail: last.detail, at: last.at.toISOString() } : null,
+    },
+    goal: {
+      pct: goal.pct,
+      custom: goal.custom,
+      today,
+      robotOk: robotAtLeast(ea, [7, 9, 14]),
+      connOk: !signal?.active || Boolean(connV && (Number(connV[1]) > 3 || (Number(connV[1]) === 3 && Number(connV[2]) >= 8))),
+    },
+  };
+}

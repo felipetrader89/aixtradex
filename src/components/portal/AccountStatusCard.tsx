@@ -1,0 +1,202 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import NextLink from "next/link";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { fmtLeft, useNow } from "@/components/account/Countdown";
+import { saveAccountGoalAction } from "@/app/actions/account-prefs";
+import type { AccountStatus } from "@/lib/account-status";
+
+type Tone = "on" | "warn" | "off" | "bad";
+
+// bolinha de status: verde pulsando = ligado e funcionando; amarela = ligado mas falta algo; cinza = desligado (opcional)
+export function StatusDot({ tone }: { tone: Tone }) {
+  const c = tone === "on" ? "bg-brand-accent" : tone === "warn" ? "bg-amber-300" : tone === "bad" ? "bg-red-400" : "bg-brand-ink-dim/50";
+  return (
+    <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
+      {tone === "on" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-accent opacity-60" />}
+      <span className={`relative inline-flex h-3 w-3 rounded-full ${c}`} />
+    </span>
+  );
+}
+
+// SITUAÇÃO DA CONTA (2026-12-08): o que está ligado nesta conta, numa olhada, e o próximo passo com o passo a passo certo.
+export function AccountStatusCard({ s, base }: { s: AccountStatus; base: string }) {
+  const t = useTranslations("Portal.status");
+  const locale = useLocale();
+  const now = useNow(1000);
+  const date = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric" });
+  const hm = new Intl.DateTimeFormat(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  const pf = (v: number, d = 1) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+
+  // passos obrigatórios: plano ativo, robô conectado, 1ª estratégia
+  const robotOk = s.setup.online;
+  const stratOk = s.strategies.n > 0;
+  const done = [s.plan.active, robotOk, stratOk].filter(Boolean).length;
+  const pct = Math.round((done / 3) * 100);
+
+  type Line = { key: string; tone: Tone; title: string; sub?: string; href?: string; cta?: string; next?: boolean };
+  const lines: Line[] = [];
+
+  // 1) plano
+  const left = s.plan.endsAt && now != null ? Math.max(0, new Date(s.plan.endsAt).getTime() - now) : null;
+  if (!s.plan.active) lines.push({ key: "plan", tone: "bad", title: t("planOff"), href: `${base}/licenses`, cta: t("renew") });
+  else if (s.plan.trial)
+    lines.push({
+      key: "plan",
+      tone: s.plan.trialWaiting ? "warn" : "on",
+      title: s.plan.trialWaiting ? t("trialWaiting") : t("trialOn"),
+      sub: s.plan.trialWaiting ? t("trialWaitingSub") : left != null ? t("trialLeft", { left: fmtLeft(left) }) : undefined,
+    });
+  else
+    lines.push({
+      key: "plan",
+      tone: "on",
+      title: t(s.plan.kind === "lifetime" ? "planLifetime" : s.plan.kind === "monthly" ? "planMonthly" : "planPass"),
+      sub: s.plan.endsAt ? t("planUntil", { date: date.format(new Date(s.plan.endsAt)) }) : t("planForever"),
+    });
+
+  // 2) robô
+  if (robotOk) lines.push({ key: "robot", tone: "on", title: t("robotOn"), sub: s.setup.ea ? s.setup.ea.match(/v[\d.]+/)?.[0] : undefined });
+  else if (s.setup.connected) lines.push({ key: "robot", tone: "warn", title: t("robotOffline"), sub: t("robotOfflineSub"), href: `${base}/guide`, cta: t("seeHow") });
+  else if (s.setup.downloaded) lines.push({ key: "robot", tone: "warn", title: t("robotInstall"), sub: t("robotInstallSub"), href: `${base}/guide`, cta: t("stepByStep") });
+  else lines.push({ key: "robot", tone: "warn", title: t("robotDownload"), sub: t("robotDownloadSub"), href: `${base}/downloads`, cta: t("download") });
+
+  // 3) estratégias
+  if (stratOk && robotOk)
+    lines.push({ key: "strat", tone: "on", title: t("stratOn", { n: s.strategies.n }), sub: s.strategies.pairs.slice(0, 6).join(" · "), href: `${base}/strategies`, cta: t("manage") });
+  else if (stratOk) lines.push({ key: "strat", tone: "warn", title: t("stratWaitRobot", { n: s.strategies.n }), sub: s.strategies.pairs.slice(0, 6).join(" · "), href: `${base}/strategies`, cta: t("manage") });
+  else lines.push({ key: "strat", tone: "warn", title: t("stratNone"), sub: t("stratNoneSub"), href: `${base}/start`, cta: t("stepByStep") });
+
+  // 4) sala de sinais (opcional)
+  if (s.signals.active && s.signals.online)
+    lines.push({ key: "sig", tone: "on", title: t("sigOn"), sub: `Ai X Connector ${s.signals.version ?? ""}`, href: `${base}/signals`, cta: t("seeSignals") });
+  else if (s.signals.active) lines.push({ key: "sig", tone: "warn", title: t("sigWait"), sub: t("sigWaitSub"), href: `${base}/signals/start`, cta: t("stepByStep") });
+  else lines.push({ key: "sig", tone: "off", title: t("sigOff"), sub: t("optional"), href: `${base}/signals/start`, cta: t("activate") });
+
+  // 5) notícias (opcional)
+  const lastTxt = s.news.last ? t(`nev_${s.news.last.kind}`, { sym: s.news.last.symbol ?? "", when: hm.format(new Date(s.news.last.at)) }) : null;
+  if (s.news.on && s.news.robotOk)
+    lines.push({
+      key: "news",
+      tone: "on",
+      title: t("newsOn", { c: s.news.currencies.join(", ") }),
+      sub: [s.news.next ? t("newsNext", { c: s.news.next.country, title: s.news.next.title, when: hm.format(new Date(s.news.next.at)) }) : t("newsNoNext"), lastTxt].filter(Boolean).join(" · "),
+      href: `${base}/accounts/${s.login}?e=news`,
+      cta: t("manage"),
+    });
+  else if (s.news.on) lines.push({ key: "news", tone: "warn", title: t("newsOld"), sub: t("newsOldSub"), href: `${base}/downloads`, cta: t("download") });
+  else lines.push({ key: "news", tone: "off", title: t("newsOff"), sub: t("optional"), href: `${base}/accounts/${s.login}?e=news`, cta: t("activate") });
+
+  const nextKey = !s.plan.active ? "plan" : !robotOk ? "robot" : !stratOk ? "strat" : null;
+  for (const l of lines) l.next = l.key === nextKey;
+
+  return (
+    <section className="rounded-2xl border border-brand-accent/40 bg-gradient-to-br from-brand-accent/[0.08] via-brand-surface to-brand-surface p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-accent">
+          {t("title")} · <span className="font-mono text-brand-ink">{s.login}</span>
+          {s.company ? <span className="font-normal normal-case tracking-normal text-brand-ink-dim"> · {s.company}</span> : null}
+          <span className={`ml-2 rounded px-1.5 py-0.5 text-[9px] ${s.demo ? "bg-sky-400/15 text-sky-200" : "bg-amber-300/15 text-amber-200"}`}>{s.demo ? "DEMO" : "REAL"}</span>
+        </p>
+        <p className={`text-xs font-bold ${pct === 100 ? "text-brand-accent" : "text-amber-200"}`}>{pct === 100 ? `✓ ${t("setupDone")}` : t("setupPct", { pct })}</p>
+      </div>
+      {pct < 100 && (
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-bg/60">
+          <div className="h-full rounded-full bg-gradient-to-r from-amber-300 to-brand-accent transition-all" style={{ width: `${pct}%` }} />
+        </div>
+      )}
+
+      <ul className="mt-3 grid gap-1.5">
+        {lines.map((l) => (
+          <li
+            key={l.key}
+            className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+              l.next ? "border-amber-300/70 bg-amber-300/10 shadow-[0_0_18px_rgba(252,211,77,0.15)]" : "border-brand-hairline bg-brand-bg/30"
+            }`}
+          >
+            <StatusDot tone={l.tone} />
+            <div className="min-w-0 flex-1">
+              <p className={`text-sm font-bold ${l.tone === "on" ? "text-brand-ink" : l.tone === "off" ? "text-brand-ink-dim" : "text-brand-ink"}`}>{l.title}</p>
+              {l.sub && <p className="truncate text-[11px] text-brand-ink-dim">{l.sub}</p>}
+            </div>
+            {l.href && l.cta && (
+              <NextLink
+                href={l.href}
+                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  l.next ? "bg-amber-300 text-brand-bg hover:brightness-110" : l.tone === "on" ? "text-brand-accent hover:underline" : "border border-brand-hairline text-brand-ink hover:border-brand-accent/60"
+                }`}
+              >
+                {l.next ? `${t("doNow")} →` : l.cta}
+              </NextLink>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <GoalBar s={s} pf={pf} />
+    </section>
+  );
+}
+
+function GoalBar({ s, pf }: { s: AccountStatus; pf: (v: number, d?: number) => string }) {
+  const t = useTranslations("Portal.status");
+  const router = useRouter();
+  const [goal, setGoal] = useState(s.goal.pct);
+  const [pending, start] = useTransition();
+  const today = s.goal.today;
+  const reached = today != null && goal > 0 && today >= goal;
+  const fill = today == null || goal <= 0 ? 0 : Math.max(0, Math.min(100, (today / goal) * 100));
+  const choose = (v: number) => {
+    setGoal(v);
+    start(async () => {
+      await saveAccountGoalAction(s.login, v);
+      router.refresh();
+    });
+  };
+  return (
+    <div className="mt-3 rounded-xl border border-brand-hairline bg-brand-bg/30 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm font-bold text-brand-ink">
+          <StatusDot tone={reached ? "on" : "warn"} />
+          {reached ? t("goalReached") : t("goalTitle")}
+        </p>
+        <p className="font-mono text-sm font-bold">
+          <span className={today == null ? "text-brand-ink-dim" : today >= 0 ? "text-brand-accent" : "text-red-300"}>
+            {today == null ? "-" : `${today >= 0 ? "+" : ""}${pf(today, 2)}%`}
+          </span>
+          <span className="text-brand-ink-dim"> / {goal}%</span>
+        </p>
+      </div>
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-brand-bg/70">
+        <div className={`h-full rounded-full transition-all ${reached ? "bg-brand-accent" : "bg-gradient-to-r from-brand-accent-dark to-brand-accent"}`} style={{ width: `${fill}%` }} />
+      </div>
+      <div className="mt-2.5 grid grid-cols-5 gap-1 sm:grid-cols-10" role="radiogroup" aria-label={t("goalTitle")}>
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={goal === v}
+            disabled={pending}
+            onClick={() => choose(v)}
+            className={`rounded-lg border py-1.5 text-xs font-bold transition ${
+              goal === v ? "border-brand-accent bg-brand-accent text-brand-bg" : "border-brand-hairline bg-brand-surface text-brand-ink hover:border-brand-accent/60"
+            }`}
+          >
+            {v}%
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] leading-relaxed text-brand-ink-dim">
+        {t("goalHint")} {!s.goal.custom && t("goalDefault", { pct: s.goal.pct, kind: s.demo ? "demo" : "real" })}
+      </p>
+      {(!s.goal.robotOk || !s.goal.connOk) && (
+        <p className="mt-1 text-[11px] font-semibold text-amber-200">
+          ⚠ {!s.goal.robotOk && t("goalNeedRobot")} {!s.goal.connOk && t("goalNeedConn")}
+        </p>
+      )}
+    </div>
+  );
+}

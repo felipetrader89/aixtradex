@@ -3,6 +3,7 @@ import { and, desc, eq, gte, inArray, isNull, or, sql, lt } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { licenseState } from "@/lib/licensing";
+import { isDemoServer } from "@/lib/panel";
 import { newsHit } from "@/lib/market-news";
 import { recordActivity } from "@/lib/activity";
 import { getSetting } from "@/lib/config";
@@ -209,7 +210,12 @@ export async function updateSignal(id: number, status: string, price: number) {
 }
 
 // ---------------------------------------------------------------- relatórios (pips) e lista
-export type Report = { signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number; tp4: number; tp5: number; real: number };
+export type Report = {
+  signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number; tp4: number; tp5: number; real: number;
+  // 2026-12-08 (pente fino): sinais EM TESTE (moedas e varredura) ficam FORA do placar - o Connector não executa, e o placar da sala
+  // somando eles não batia com nenhuma conta (sala +139 pips, contas no zero/negativo). Aparecem só nesta linha à parte.
+  test: { signals: number; closed: number; net: number };
+};
 // until (2026-12-05): fim do período, sem incluir (usado no "Ontem")
 // 2026-12-05 (Alesson): o RESULTADO conta no dia em que o sinal ENCERROU (antes contava no dia em que foi publicado - sinal de
 // sexta fechado no sábado dava 0 na sala e +pips no admin). "signals" = publicados no período; TP1..TP5 = alvos batidos no período.
@@ -229,8 +235,16 @@ export async function signalReport(since: Date, until?: Date): Promise<Report> {
         )
       )
     );
-  const rep: Report = { signals: 0, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0 };
+  const rep: Report = { signals: 0, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0, test: { signals: 0, closed: 0, net: 0 } };
   for (const s of full) {
+    if (isTestSignal(s)) {
+      if (inP(s.createdAt)) rep.test.signals++;
+      if (s.resultPips != null && inP(s.closedAt)) {
+        rep.test.closed++;
+        rep.test.net += Number(s.resultPips);
+      }
+      continue;
+    }
     if (inP(s.createdAt)) rep.signals++;
     if (inP(s.tp1At)) rep.tp1++;
     if (inP(s.tp2At)) rep.tp2++;
@@ -238,7 +252,7 @@ export async function signalReport(since: Date, until?: Date): Promise<Report> {
     if (inP(s.tp4At)) rep.tp4++;
     if (inP(s.tp5At)) rep.tp5++;
     if (s.resultPips == null || !inP(s.closedAt)) continue;
-    const real = isTestSignal(s) ? null : realPips(s); // real = o que o Connector executa (mercado em teste fica fora)
+    const real = realPips(s); // real = como o Connector executa (uma ordem, parciais iguais, resto na escada)
     if (real != null) rep.real += real;
     const r = Number(s.resultPips);
     rep.closed++;
@@ -299,11 +313,16 @@ export async function listSignals(limit = 60) {
 }
 
 // ---------------------------------------------------------------- Ai X Connector (GET assinado: &feed=1)
-export async function accountActive(login: string) {
+export async function accountActive(login: string, server?: string | null) {
   const lic = await accountLicense(login);
   if (!lic || licenseState(lic) !== "active") return false;
-  // 2026-12-06 teste grátis: o Connector só roda com a conta vista numa demo (servidor que o robô mandou)
-  if (lic.freeTrial) return (await import("@/lib/trial")).trialConnectorOk([lic.id], login);
+  // 2026-12-06 teste grátis: o Connector só roda com a conta vista numa demo (servidor que o robô mandou).
+  // 2026-12-08 Connector 3.8 manda o servidor (&server=): numa demo vale mesmo antes do robô e começa o relógio do teste.
+  if (lic.freeTrial) {
+    const trial = await import("@/lib/trial");
+    if (server && isDemoServer(server)) return !(await trial.trialGate(lic, server)).suspend;
+    return trial.trialConnectorOk([lic.id], login);
+  }
   return true;
 }
 // 2026-12-03: licença da conta (o Connector 3.4 mostra o plano e o vencimento no painel dele)
@@ -319,7 +338,7 @@ export async function accountLicense(login: string) {
 
 //   SET|ligado(0/1)|modo|stop na entrada depois do TP1(0/1)|risco %|lote fixo|mercados,...|máx abertos|atraso máx (min)|escada(0/1)|half/full
 //       |risco aberto máx %|moeda 1x (0/1)|perda do dia %|meta do dia %|disjuntor N|disjuntor min|spread máx % do stop|fim de semana (0/1)
-//       |virada 21-23h (0/1)|tempo máx (h)|parcial % no TP1     (0 = desligado)
+//       |virada 21-23h (0/1)|tempo máx (h)|parcial % no TP1|meta do dia da conta % (3.8+)     (0 = desligado)
 //   S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos desde a publicação|mercado|tp4|tp5|bloqueado(0/1)
 //   bloqueado = filtro de notícia da conta: sinal publicado perto de notícia (antes/depois) ou notícia chegando agora -> não abre.
 // Vão os sinais em andamento e os que fecharam nos últimos 15 min (o Connector fecha as sobras deles).
@@ -346,6 +365,8 @@ export async function connectorFeed(login: string, version?: string | null): Pro
     "SET", v.active ? 1 : 0, newConnector(ver ?? st?.connVersion) || !/^(split|partial)/.test(v.mode) ? v.mode : "tp3", v.breakEven ? 1 : 0, Number(v.riskPct).toFixed(2), Number(v.fixedLot).toFixed(2), v.markets.join(","), v.maxOpen, v.maxDelayMin,
     v.trail ? 1 : 0, v.trailMode === "be2" && !newConnector(ver ?? st?.connVersion) ? "full" : v.trailMode, Number(v.maxRiskPct).toFixed(2), v.currencyGuard ? 1 : 0, Number(v.dailyLossPct).toFixed(2), Number(v.dailyGoalPct).toFixed(2),
     v.cbLosses, v.cbMinutes, v.maxSpreadPct, v.weekendClose ? 1 : 0, v.avoidRollover ? 1 : 0, v.maxHoldHours, v.partialPct,
+    // 2026-12-08 Connector 3.8: meta do dia da CONTA inteira (robô + sinais), escolhida no Dashboard (padrão 3% real / 5% demo)
+    Number((await (await import("@/lib/signal-audit")).accountGoal(login)).pct).toFixed(2),
   ].join("|");
   const rows = await db()
     .select()

@@ -12,8 +12,11 @@ import { MARKETS, connectorResults, getSignalDefaults, listSignals, periodStarts
 import { SignalSettingsForm } from "@/components/portal/SignalSettingsForm";
 import { SignalList } from "@/components/portal/SignalList";
 import { ICON_MARKET, TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
+import { auditSummary, signalAudit, type SignalAudit } from "@/lib/signal-audit";
+import { SignalAuditChip } from "@/components/portal/SignalAuditChip";
+import { StatusDot } from "@/components/portal/AccountStatusCard";
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ m?: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ m?: string; login?: string }> };
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -28,7 +31,7 @@ const pick = (l: { pt: string; en: string; es: string } | null | undefined, loca
 // Ai X Signals (2026-12-01): sala de sinais (entrada, stop, TP1 a TP5 + análise, relatório em pips) e o Ai X Connector.
 export default async function SignalsPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { m } = await searchParams;
+  const { m, login: qLogin } = await searchParams;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.signals");
@@ -46,7 +49,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
     signalBreakdown(30),
   ]);
   const logins = rows.map((r) => r.account.login);
-  const chosen = jar.get(ACCOUNT_COOKIE)?.value;
+  const chosen = qLogin && logins.includes(qLogin) ? qLogin : jar.get(ACCOUNT_COOKIE)?.value;
   const login = (rows.find((r) => r.account.login === chosen) ?? rows[0])?.account.login ?? null;
   const settings = logins.length ? await db().select().from(schema.signalSettings).where(inArray(schema.signalSettings.login, logins)) : [];
   // resultado REAL do Connector em cada conta que tem ele configurado (2026-12-02)
@@ -66,6 +69,20 @@ export default async function SignalsPage({ params, searchParams }: Props) {
   const market = (MARKETS as readonly string[]).includes(m ?? "") ? m : null;
   const shown = list.filter((s) => !market || s.market === market);
   const nf = (n: number, d = 1) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+  // 2026-12-08 (pente fino): o que cada sinal fez NESTA conta (entrou + resultado, ou o motivo de não entrar)
+  const ta = await getTranslations("Portal.audit");
+  const todayList = list.filter((x) => x.createdAt >= per.day);
+  const auditAll: Map<number, SignalAudit> = login ? ((await signalAudit([login], [...new Map([...shown.slice(0, 80), ...todayList].map((x) => [x.id, x])).values()])).get(login) ?? new Map()) : new Map();
+  const audit = auditAll;
+  const mine = login ? settings.find((x) => x.login === login) : undefined;
+  const mineOnline = Boolean(mine?.active && mine.lastSeenAt && mine.lastSeenAt.getTime() > nowMs - 120_000);
+  const todayMap = new Map<number, SignalAudit>();
+  for (const x of todayList) {
+    const a = auditAll.get(x.id);
+    if (a) todayMap.set(x.id, a);
+  }
+  const sumToday = auditSummary(todayMap);
+  const mineRes = results.find((x) => x.login === login)?.r;
   const px = (v: string | null, d: number) => (v == null ? "-" : Number(v).toFixed(d));
   const when = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
@@ -91,6 +108,11 @@ export default async function SignalsPage({ params, searchParams }: Props) {
       <p className="text-[11px] text-brand-ink-dim">
         {r.closed ? t("repWin", { pct: Math.round((r.wins / r.closed) * 100) }) : t("repNone")} · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3} · TP4 {r.tp4} · TP5 {r.tp5}
       </p>
+      {r.test.signals + r.test.closed > 0 && (
+        <p className="text-[10px] text-amber-200/80" title={ta("testHint")}>
+          🧪 {ta("testLine", { n: r.test.signals, pips: `${r.test.net >= 0 ? "+" : ""}${nf(r.test.net)}` })}
+        </p>
+      )}
     </div>
   );
 
@@ -137,6 +159,70 @@ export default async function SignalsPage({ params, searchParams }: Props) {
           <TileBody icon="⚙️" label={t("navSetup")} />
         </a>
       </nav>
+
+      {login && (
+        <section id="nesta-conta" className="scroll-mt-32 rounded-2xl border border-sky-400/40 bg-gradient-to-br from-sky-400/[0.07] to-brand-surface p-4 sm:p-5">
+          {logins.length > 1 && (
+            <nav className={`mb-3 ${tileGrid(Math.max(3, Math.min(logins.length, 5)) as 3 | 4 | 5, 3)}`} aria-label={ta("pickAccount")}>
+              {logins.map((lg) => (
+                <NextLink key={lg} href={`/${locale}/account/signals?login=${lg}#nesta-conta`} scroll={false} aria-current={lg === login ? "page" : undefined} className={tileClass(lg === login, "sky", true)}>
+                  <TileBody icon="💻" label={lg} />
+                </NextLink>
+              ))}
+            </nav>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2 font-display text-base font-bold text-brand-ink">
+              <StatusDot tone={mineOnline ? "on" : mine?.active ? "warn" : "off"} />
+              {mineOnline ? ta("hdrOn") : mine?.active ? ta("hdrWait") : ta("hdrOff")} <span className="font-mono text-sm text-brand-ink-dim">{login}</span>
+            </p>
+            <NextLink href={`/${locale}/account/signals/start?login=${login}`} className="rounded-lg border border-brand-hairline px-3 py-1.5 text-xs font-bold text-brand-ink hover:border-brand-accent/60">
+              {mine?.active ? ta("adjust") : ta("activate")} →
+            </NextLink>
+          </div>
+          {mine?.active && (
+            <p className="mt-2 text-xs leading-relaxed text-brand-ink">
+              {ta("follows")} <b>{mine.markets.map((k) => t(`mk_${k}`)).join(" · ")}</b>
+              {" · "}
+              {Number(mine.riskPct) > 0 ? ta("risk", { v: nf(Number(mine.riskPct), 2) }) : ta("lot", { v: nf(Number(mine.fixedLot), 2) })}
+              {" · "}
+              {ta(mine.mode.startsWith("tp") ? "modeTp" : mine.mode.startsWith("partial") ? "modePartial" : "modeSplit", { n: mine.mode.replace(/\D/g, "").slice(-1) || "3" })}
+              {" · "}
+              {ta("maxOpen", { n: mine.maxOpen })}
+              {mine.connVersion ? ` · Connector ${mine.connVersion}` : ""}
+            </p>
+          )}
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[
+              [ta("sumSignals"), String(todayList.filter((x) => !isTestSignal(x)).length), ""],
+              [ta("sumEntered"), String(sumToday.entered), sumToday.entered ? "text-brand-accent" : ""],
+              [ta("sumSkipped"), String(sumToday.skipped), sumToday.skipped ? "text-amber-200" : ""],
+              [ta("sumTest"), String(sumToday.test), ""],
+            ].map(([k, v, c]) => (
+              <div key={k} className="rounded-xl bg-brand-bg/40 px-3 py-2">
+                <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{k}</p>
+                <p className={`font-display text-xl font-extrabold ${c || "text-brand-ink"}`}>{v}</p>
+              </div>
+            ))}
+          </div>
+          {mineRes && (
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {([
+                [t("today"), mineRes.day],
+                [t("week"), mineRes.week],
+                [t("month"), mineRes.month],
+              ] as const).map(([label, c]) => (
+                <div key={label} className="min-w-0 rounded-xl bg-brand-bg/40 px-3 py-2">
+                  <p className="truncate text-[10px] uppercase tracking-wide text-brand-ink-dim">{ta("realIn", { p: label })}</p>
+                  <p className={`truncate font-mono text-sm font-bold ${c.trades === 0 ? "text-brand-ink-dim" : c.profit >= 0 ? "text-brand-accent" : "text-red-300"}`}>{c.trades === 0 ? "-" : money(c)}</p>
+                  <p className="text-[10px] text-brand-ink-dim">{t("resLine", { n: c.trades, w: c.wins })}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-[11px] leading-relaxed text-brand-ink-dim">{ta("why")}</p>
+        </section>
+      )}
 
       <section id="resultados" className="grid scroll-mt-32 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {repCard(t("yesterday"), yesterday)}
@@ -254,6 +340,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
                     {nf(r)} pips
                   </p>
                 )}
+                {login && <SignalAuditChip a={audit.get(s.id)} locale={locale} />}
                 {s.analysis && (
                   <details>
                     <summary className="cursor-pointer text-xs font-semibold text-brand-accent">{t("analysis")}</summary>

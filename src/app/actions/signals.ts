@@ -250,3 +250,33 @@ export async function followSignalsAction(login: string, source: FollowSource): 
   revalidatePath("/[locale]/account", "layout");
   return { ok: true };
 }
+
+// 2026-12-08 (Ranking, Alesson: "opção de copiar pra conta e mostrar Seguindo"): seguir uma combinação ativo + método do
+// Ai X Signals na conta escolhida. Liga a sala (com o padrão se for a 1ª vez), liga o mercado do ativo e, se a conta escolheu
+// métodos/ativos (listas não vazias), acrescenta este método e este ativo. Lista vazia = já segue todos.
+export async function followSignalComboAction(login: string, symbol: string, method: string): Promise<{ ok: boolean; error?: "denied" | "test" }> {
+  const user = await getCurrentUser();
+  if (!user || !/^\d{4,12}$/.test(login) || !/^[A-Z0-9]{2,16}$/.test(symbol) || !/^[a-z]{2,16}$/.test(method) || !(await ownsLogin(user.id, login, user.isAdmin))) return { ok: false, error: "denied" };
+  const { isTestSignal } = await import("@/lib/signal-options");
+  const market = marketOf(symbol);
+  if (isTestSignal({ market, method })) return { ok: false, error: "test" };
+  const defaults = signalRowValues(await getSignalDefaults());
+  const [row] = await db().select().from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
+  if (!row) {
+    await db().insert(schema.signalSettings).values({ login, userId: user.id, ...defaults, active: true, markets: [...new Set([...defaults.markets, market])] });
+  } else {
+    await db()
+      .update(schema.signalSettings)
+      .set({
+        active: true,
+        markets: row.markets.includes(market) ? row.markets : [...row.markets, market],
+        methods: row.methods.length && !row.methods.includes(method) ? [...row.methods, method] : row.methods,
+        symbols: row.symbols.length && !row.symbols.includes(symbol) ? [...row.symbols, symbol] : row.symbols,
+        updatedAt: new Date(),
+      })
+      .where(eq(schema.signalSettings.login, login));
+  }
+  await logEvent(user.email, "signals.follow", `${login}: seguir ${symbol} · ${method} (Ranking)`);
+  revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}

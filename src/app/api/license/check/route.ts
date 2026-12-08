@@ -1,3 +1,4 @@
+import { accountGoal } from "@/lib/signal-audit";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { limitSlots } from "@/lib/robot-options";
 import { allowedSlotsForLogin } from "@/lib/addons";
@@ -81,6 +82,10 @@ export async function POST(request: Request) {
     }
     // 2026-12-03 Connector 3.4: ordens de sinal abertas agora nesta conta (Sala de Operações / Dashboard)
     if (params.get("connlive") === "1") return reply(`OK|${await saveConnectorLive(account, body)}`);
+    // 2026-12-08 Connector 3.8: o que ele fez com cada sinal nesta conta (entrou ou o motivo de não entrar)
+    if (params.get("connev") === "1") return reply(`OK|${await (await import("@/lib/signal-audit")).saveConnectorEvents(account, body)}`);
+    // 2026-12-08 robô v7.9.14: o que a estratégia de notícias fez (armou, apagou, abriu, não armou)
+    if (params.get("nev") === "1") return reply(`OK|${await (await import("@/lib/news-events")).saveNewsEvents(account, body)}`);
     if (params.get("symbols") === "1") return reply(`OK|${await saveBrokerSymbols(product, account, body)}`);
     if (params.get("snap") === "1") return reply(`OK|${await handleSnapshot(account, body)}`);
     const scanId = Number(params.get("scan"));
@@ -116,7 +121,7 @@ export async function GET(request: Request) {
     const expected = Buffer.from(sign(`${account}|${nonce}|feed`));
     if (fs.length !== expected.length || !timingSafeEqual(fs, expected)) return reply("ERROR|bad_signature", 403);
     try {
-      const ok = await accountActive(account);
+      const ok = await accountActive(account, params.get("server"));
       // 2026-12-03: Connector abaixo da versão do prazo (prazo vencido + trava) = ERR|UPDATE (não abre nada novo)
       const lines = !ok ? ["ERR|LICENSE"] : (await connectorBlocked(params.get("v"))) ? ["ERR|UPDATE"] : [`FEED|${Math.floor(Date.now() / 1000)}`, ...(await connectorFeed(account, params.get("v")))];
       const text = lines.join(String.fromCharCode(10));
@@ -132,7 +137,7 @@ export async function GET(request: Request) {
     const expected = Buffer.from(sign(`${account}|${nonce}|cfg`));
     if (cs.length !== expected.length || !timingSafeEqual(cs, expected)) return reply("ERROR|bad_signature", 403);
     try {
-      const cfg = configPayload(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await biasForConfig());
+      const cfg = configPayload(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await biasForConfig(), (await accountGoal(account)).pct);
       let body = params.get("cv") === cfg.slice(cfg.lastIndexOf(";ver=") + 5) ? "SAME" : `CFG|${cfg}|${sign(`${account}|${nonce}|${cfg}`)}`;
       // v7 (&sc=1): estudo de velas pendente pra esta conta → linha a mais "SCAN|id|pedido|assinatura".
       if (params.get("sc") === "1") {
@@ -200,7 +205,7 @@ CMD|${cmd.id}|${cmd.action}|${cmd.ticket}|${sign(`${account}|${nonce}|${cmd.id}|
     const sig = createHmac("sha256", secret).update(payload).digest("hex");
     let body = `${result.status}|${result.plan}|${expires}|${now}|${sig}`;
     if (params.get("cfg") === "1" && result.status !== "NOT_FOUND") {
-      const cfg = configPayload(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await biasForConfig());
+      const cfg = configPayload(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await biasForConfig(), (await accountGoal(account)).pct);
       body += `
 CFG|${cfg}|${sign(`${account}|${nonce}|${cfg}`)}`;
     }
