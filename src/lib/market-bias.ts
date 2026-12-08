@@ -145,12 +145,19 @@ async function activeSymbols() {
 export async function handleSnapshot(login: string, body: string) {
   const blocks = parseSnapshot(body);
   // guarda o resumo mais novo de cada ativo pras páginas públicas (Cotações, Análise do dia)
-  if (blocks.length)
-    await db()
-      .insert(schema.marketSnapshots)
-      .values(blocks.map((b) => ({ symbol: b.symbol, text: b.text.slice(0, 30000), sourceLogin: login, updatedAt: new Date() })))
-      .onConflictDoUpdate({ target: schema.marketSnapshots.symbol, set: { text: sql`excluded.text`, sourceLogin: sql`excluded.source_login`, updatedAt: sql`excluded.updated_at` } })
+  // 2026-12-08: vários robôs mandam o resumo no mesmo segundo (vela de 15 min) e cada um gravava os ativos numa ordem -> "deadlock
+  // detected" (46 falhas em 3 h). Agora: um ativo por linha só, sempre em ordem alfabética (mesma ordem de trava) e 1 nova tentativa.
+  if (blocks.length) {
+    const uniq = [...new Map(blocks.map((b) => [b.symbol, b])).values()].sort((a, b) => (a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0));
+    const save = () =>
+      db()
+        .insert(schema.marketSnapshots)
+        .values(uniq.map((b) => ({ symbol: b.symbol, text: b.text.slice(0, 30000), sourceLogin: login, updatedAt: new Date() })))
+        .onConflictDoUpdate({ target: schema.marketSnapshots.symbol, set: { text: sql`excluded.text`, sourceLogin: sql`excluded.source_login`, updatedAt: sql`excluded.updated_at` } });
+    await save()
+      .catch(() => new Promise((r) => setTimeout(r, 300 + Math.random() * 700)).then(save))
       .catch((error) => console.error("market snapshot save failed", error));
+  }
   // 2026-11-30: alertas de preço dos clientes (Mesa Pro) conferidos a cada resumo
   if (blocks.length)
     await import("@/lib/price-alerts")

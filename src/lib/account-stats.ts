@@ -60,7 +60,7 @@ export async function saveReport(input: {
   licenseStatus: string;
 }) {
   if (input.licenseStatus === "NOT_FOUND") return;
-  const report = await fixTruncatedHistory(input.login, input.report).catch(() => input.report);
+  const report = await fixTruncatedHistory(input.login, input.report).catch((e) => (console.error("fixTruncatedHistory", input.login, e), input.report));
   const values = {
     ...report,
     product: input.product,
@@ -92,14 +92,15 @@ async function fixTruncatedHistory(login: string, r: ParsedReport): Promise<Pars
   const weekStart = dayStart - ((bNow.getUTCDay() + 6) % 7) * 86_400_000; // segunda-feira
   const monthStart = Date.UTC(bNow.getUTCFullYear(), bNow.getUTCMonth(), 1) - gmt;
   const yStart = dayStart - 86_400_000;
-  const from = new Date(Math.min(weekStart, monthStart, yStart));
+  const ts = (ms: number) => new Date(ms).toISOString(); // data como texto + ::timestamptz (o driver não aceita Date em sql``)
+  const from = ts(Math.min(weekStart, monthStart, yStart));
   const [s] = await db().execute<{ y: string | null; w: string | null; m: string | null }>(sql`
     with t as (
-      select close_at, net v from robot_trades where login = ${login} and close_at >= ${from} and close_at < ${new Date(dayStart)}
-      union all select close_at, profit v from connector_trades where login = ${login} and close_at >= ${from} and close_at < ${new Date(dayStart)}
+      select close_at, net v from robot_trades where login = ${login} and close_at >= ${from}::timestamptz and close_at < ${ts(dayStart)}::timestamptz
+      union all select close_at, profit v from connector_trades where login = ${login} and close_at >= ${from}::timestamptz and close_at < ${ts(dayStart)}::timestamptz
     )
-    select sum(v) filter (where close_at >= ${new Date(yStart)})::text y, sum(v) filter (where close_at >= ${new Date(weekStart)})::text w,
-           sum(v) filter (where close_at >= ${new Date(monthStart)})::text m from t`);
+    select sum(v) filter (where close_at >= ${ts(yStart)}::timestamptz)::text y, sum(v) filter (where close_at >= ${ts(weekStart)}::timestamptz)::text w,
+           sum(v) filter (where close_at >= ${ts(monthStart)}::timestamptz)::text m from t`);
   const y = Number(s?.y ?? 0), w = Number(s?.w ?? 0), m = Number(s?.m ?? 0);
   if (!y && !w && !m) return r; // nada guardado antes de hoje: o número do robô vale
   const bal = Number(r.balance);
