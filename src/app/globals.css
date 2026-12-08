@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* 2026-12-08 (revisão do painel no celular): grade sem grid-cols-* vira UMA coluna que encolhe (minmax(0,1fr)). Sem isso a coluna
+   implícita cresce até o texto mais comprido (truncate/nowrap) e o cartão passa da tela - foi o caso da Situação da conta e das
+   Notificações. Fica na camada base: qualquer grid-cols-* (inclusive sm:/lg:) continua mandando. */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @theme {
   --color-brand-bg: #0b1929;
   --color-brand-surface: #122336;
