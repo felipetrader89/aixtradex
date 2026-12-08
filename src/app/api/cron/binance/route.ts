@@ -52,6 +52,9 @@ export async function POST(request: Request) {
     await import("@/lib/trial-nurture").then((m) => m.runTrialNurture()).catch((error) => console.error("trial nurture", error));
     // 2026-12-08: emails do primeiro acesso (licença paga sem conta MT4 / robô nunca conectou) - 1, 3 e 7 dias, 48 h entre um e outro
     await import("@/lib/onboarding-nudge").then((m) => m.runOnboardingNudge()).catch((error) => console.error("onboarding nudge", error));
+    // 2026-12-08: robô que conectou e parou (24 h de dia útil sem sinal) + email de versão nova do robô/Connector
+    await import("@/lib/offline-nudge").then((m) => m.runOfflineNudge()).catch((error) => console.error("offline nudge", error));
+    await import("@/lib/release-mail").then((m) => m.runReleaseMail()).catch((error) => console.error("release mail", error));
     // 2026-12-06: Central de notícias - plano da IA pra cada notícia forte das próximas 72 h (até 2 por rodada)
     await import("@/lib/news-center").then((m) => m.ensureNewsBriefs(2)).catch((error) => console.error("news briefs", error));
     // 2026-12-06: Ai X Calendar - guarda os eventos (a cada 30 min)
