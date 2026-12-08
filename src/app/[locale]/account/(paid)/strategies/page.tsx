@@ -119,7 +119,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
             on: cfg?.newsStrategy ? cfg.newsStrategy.on : null,
             viaChart: newsViaChart,
             pairs: Object.values(cfg?.newsStrategy?.pairs ?? {}),
-            href: `/${locale}/account/accounts/${login}?e=news`,
+            href: `/${locale}/account/news`,
           }}
         />
       )}

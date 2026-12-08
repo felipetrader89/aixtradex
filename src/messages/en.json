@@ -1398,7 +1398,8 @@
       "addons": "Add-ons",
       "backtest": "Backtest",
       "newsCenter": "News Center",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "newsStrategy": "News Strategy"
     },
     "menu": {
       "title": "Menu position",
@@ -3879,6 +3880,59 @@
       "skip_nosym": "the pair doesn't exist at this broker",
       "skip_noprice": "no price for the pair at the time",
       "skip_other": ""
+    },
+    "newsWiz": {
+      "title": "News Strategy",
+      "intro": "The robot places two orders before each strong news event (a buy above and a sell below). The one price triggers stays; the other is deleted. In 3 steps.",
+      "noAccount": "Register an MT4 account first (Licenses).",
+      "needRobot": "This account needs robot v7.9.11 or newer to trade the news. You can set it up now: it applies as soon as you update.",
+      "download": "Download the current version",
+      "s1": "Which news",
+      "s2": "How to trade",
+      "s3": "Review and activate",
+      "s1Hint": "Pick the currencies: the robot trades each one's strong news on the chosen pair. The numbers show how many are coming in the next 7 days.",
+      "week": "{h} high and {m} medium in the next 7 days",
+      "weekNone": "No strong news in the next 7 days",
+      "on": "on",
+      "add": "+ turn on",
+      "pairIn": "Trades on {pair}",
+      "s2Hint": "The farther the orders, the fewer false triggers (and the fewer trades).",
+      "prof": {
+        "safe": {
+          "title": "Conservative",
+          "text": "Orders farther from price and strong news only. Fewer trades, fewer scares."
+        },
+        "std": {
+          "title": "Standard",
+          "text": "The Ai X tested setup: balanced distance and stop, strong and medium news."
+        },
+        "bold": {
+          "title": "Aggressive",
+          "text": "Orders closer to price: catches more moves, but triggers for nothing more often."
+        }
+      },
+      "profNums": "orders at {d} pips · stop {s} pips",
+      "lotTitle": "Lot per order",
+      "lotHint": "On a live account, start with the smallest lot and watch a few events.",
+      "lotHintDemo": "Demo account: a good place to test before going live.",
+      "s3Hint": "Check before activating on account {login}:",
+      "reviewCur": "{cur} news → {pair}",
+      "reviewHow": "Places the orders 5 min before, deletes the one that didn't open 15 min after and holds for at most 60 min (with stop and trailing stop).",
+      "lot": "lot {v}",
+      "back": "Back",
+      "next": "Continue",
+      "cancel": "Cancel",
+      "activate": "Activate the news strategy",
+      "error": "Couldn't save. Make sure you picked at least one currency and try again.",
+      "doneTitle": "Congratulations! News strategy is on",
+      "doneText": "Account {login} will trade the next strong news of the chosen currencies.",
+      "doneNext": "Next: {title} · {when}",
+      "goDiary": "News log",
+      "goCenter": "News Center",
+      "onTitle": "News strategy on for account {login}",
+      "adjust": "Adjust",
+      "off": "Turn off",
+      "footer": "News moves fast and hard: there can be price gaps and high spread at that moment. Past results don't guarantee future results."
     }
   },
   "Claim": {

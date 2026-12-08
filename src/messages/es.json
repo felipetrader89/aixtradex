@@ -1398,7 +1398,8 @@
       "addons": "Adicionales",
       "backtest": "Backtest",
       "newsCenter": "Central de Noticias",
-      "notifications": "Notificaciones"
+      "notifications": "Notificaciones",
+      "newsStrategy": "Estrategia de Noticias"
     },
     "menu": {
       "title": "Posición del menú",
@@ -3879,6 +3880,59 @@
       "skip_nosym": "el par no existe en este bróker",
       "skip_noprice": "sin precio del par en ese momento",
       "skip_other": ""
+    },
+    "newsWiz": {
+      "title": "Estrategia de Noticias",
+      "intro": "El robot pone dos órdenes antes de cada noticia fuerte (una de compra arriba y una de venta abajo). La que el precio dispare queda; la otra se borra. En 3 pasos.",
+      "noAccount": "Registra primero una cuenta MT4 (Licencias).",
+      "needRobot": "Esta cuenta necesita el robot v7.9.11 o más nuevo para operar noticias. Puedes configurarlo ahora: vale en cuanto actualices.",
+      "download": "Descargar la versión actual",
+      "s1": "Qué noticias",
+      "s2": "Cómo operar",
+      "s3": "Revisar y activar",
+      "s1Hint": "Elige las monedas: el robot opera las noticias fuertes de cada una en el par indicado. Los números muestran cuántas vienen en los próximos 7 días.",
+      "week": "{h} fuertes y {m} medias en los próximos 7 días",
+      "weekNone": "Ninguna noticia fuerte en los próximos 7 días",
+      "on": "activa",
+      "add": "+ activar",
+      "pairIn": "Opera en {pair}",
+      "s2Hint": "Cuanto más lejos las órdenes, menos disparos falsos (y menos operaciones).",
+      "prof": {
+        "safe": {
+          "title": "Conservador",
+          "text": "Órdenes más lejos del precio y solo noticias fuertes. Menos operaciones, menos sustos."
+        },
+        "std": {
+          "title": "Estándar",
+          "text": "El ajuste probado por Ai X: distancia y stop equilibrados, noticias fuertes y medias."
+        },
+        "bold": {
+          "title": "Agresivo",
+          "text": "Órdenes más cerca del precio: agarra más movimientos, pero dispara más veces en vano."
+        }
+      },
+      "profNums": "órdenes a {d} pips · stop {s} pips",
+      "lotTitle": "Lote de cada orden",
+      "lotHint": "En una cuenta real, empieza con el menor lote y sigue algunas noticias.",
+      "lotHintDemo": "Cuenta demo: buen lugar para probar antes de pasar a real.",
+      "s3Hint": "Revisa antes de activar en la cuenta {login}:",
+      "reviewCur": "Noticias de {cur} → {pair}",
+      "reviewHow": "Pone las órdenes 5 min antes, borra la que no abrió 15 min después y mantiene como máximo 60 min (con stop y stop móvil).",
+      "lot": "lote {v}",
+      "back": "Volver",
+      "next": "Continuar",
+      "cancel": "Cancelar",
+      "activate": "Activar la estrategia de noticias",
+      "error": "No se pudo guardar. Revisa que elegiste al menos una moneda e intenta de nuevo.",
+      "doneTitle": "¡Felicidades! Estrategia de noticias activada",
+      "doneText": "La cuenta {login} va a operar las próximas noticias fuertes de las monedas elegidas.",
+      "doneNext": "Próxima: {title} · {when}",
+      "goDiary": "Diario de noticias",
+      "goCenter": "Central de Noticias",
+      "onTitle": "Estrategia de noticias activa en la cuenta {login}",
+      "adjust": "Ajustar",
+      "off": "Apagar",
+      "footer": "La noticia mueve fuerte y rápido: puede haber saltos de precio y spread alto en ese momento. Resultados pasados no garantizan resultados futuros."
     }
   },
   "Claim": {

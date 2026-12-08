@@ -86,11 +86,11 @@ export function AccountStatusCard({ s, base }: { s: AccountStatus; base: string 
       tone: "on",
       title: t("newsOn", { c: s.news.currencies.join(", ") }),
       sub: [s.news.next ? t("newsNext", { c: s.news.next.country, title: s.news.next.title, when: hm.format(new Date(s.news.next.at)) }) : t("newsNoNext"), lastTxt].filter(Boolean).join(" · "),
-      href: `${base}/accounts/${s.login}?e=news`,
+      href: `${base}/news`,
       cta: t("manage"),
     });
   else if (s.news.on) lines.push({ key: "news", tone: "warn", title: t("newsOld"), sub: t("newsOldSub"), href: `${base}/downloads`, cta: t("download") });
-  else lines.push({ key: "news", tone: "off", title: t("newsOff"), sub: t("optional"), href: `${base}/accounts/${s.login}?e=news`, cta: t("activate") });
+  else lines.push({ key: "news", tone: "off", title: t("newsOff"), sub: t("optional"), href: `${base}/news`, cta: t("activate") });
 
   const nextKey = !s.plan.active ? "plan" : !robotOk ? "robot" : !stratOk ? "strat" : null;
   for (const l of lines) l.next = l.key === nextKey;

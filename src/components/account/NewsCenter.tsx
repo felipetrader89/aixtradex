@@ -75,7 +75,7 @@ export function NewsCenter({ events, robot, login, base }: { events: NewsEvent[]
             <div className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3 text-xs">
               <p className="font-bold text-brand-ink">{robot.strategyOn ? `📰 ${t("stratOn")}` : `○ ${t("stratOff")}`}</p>
               <p className="mt-1 text-brand-ink-dim">{robot.strategyOn ? t("stratOnHint") : t("stratOffHint")}</p>
-              <NextLink href={`${base}/accounts/${login}?e=news`} className="mt-1 inline-block font-semibold text-brand-accent hover:underline">
+              <NextLink href={`${base}/news`} className="mt-1 inline-block font-semibold text-brand-accent hover:underline">
                 {robot.strategyOn ? t("adjust") : t("turnOn")} →
               </NextLink>
             </div>

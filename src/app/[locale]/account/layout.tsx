@@ -165,7 +165,7 @@ export default async function AccountLayout({
   const endedTrial = !trialRow && !rows.some((r) => !r.license.freeTrial && r.licenseState === "active") ? rows.find((r) => r.license.freeTrial) : undefined;
   // 2026-12-06: licença Mensal vencendo em até 7 dias → relógio + Renovar (a que vence primeiro)
   const monthlySoon = rows
-    .filter((r) => r.license.plan === "monthly" && r.licenseState === "active" && r.license.expiresAt && r.license.expiresAt.getTime() - Date.now() < 7 * 86_400_000)
+    .filter((r) => r.license.plan === "monthly" && r.licenseState === "active" && r.license.expiresAt && r.license.expiresAt.getTime() - new Date().getTime() < 7 * 86_400_000)
     .map((r) => r.license.expiresAt!.toISOString())
     .sort()[0];
   const trialInfo: TrialInfo | null = trialRow
@@ -260,6 +260,13 @@ export default async function AccountLayout({
             href: `${base}/start`,
             label: t("nav.start"),
             icon: "intel",
+            group: gSt,
+          },
+          // 2026-12-08: estratégia de notícias em passo a passo (antes só dentro do Configurar robô)
+          {
+            href: `${base}/news`,
+            label: t("nav.newsStrategy"),
+            icon: "globe",
             group: gSt,
           },
           {
