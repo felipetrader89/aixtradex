@@ -1,7 +1,13 @@
 import "server-only";
+import { CONNECTOR_TEST_MARKETS, CONNECTOR_TEST_METHODS } from "@/lib/signal-options";
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
+
+// 2026-12-08: o placar do admin conta só o que o Connector opera (sem moedas e varredura "em teste"), igual ao do cliente
+const NOT_TEST = sql.raw(
+  `not (coalesce(market, '') in (${CONNECTOR_TEST_MARKETS.map((m) => `'${m}'`).join(",") || "''"}) or coalesce(method, '') in (${CONNECTOR_TEST_METHODS.map((m) => `'${m}'`).join(",") || "''"}))`,
+);
 
 // CENTRO DE COMANDO v2 (2026-12-03, pedido do Alesson): cartões em linhas de 4 (vendas, pedidos, licenças, clientes, visitas,
 // operações, resultados, Ai X Signals, sistema), o filtro Contas reais / demo / tudo pras operações e os dois gráficos com
@@ -138,7 +144,7 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
         coalesce(sum(result_pips) filter (where closed_at >= ${uWeek}), 0)::float8 w_v, count(*) filter (where closed_at >= ${uWeek})::int w_n, count(*) filter (where closed_at >= ${uWeek} and result_pips > 0)::int w_w,
         coalesce(sum(result_pips) filter (where closed_at >= ${uMonth}), 0)::float8 m_v, count(*) filter (where closed_at >= ${uMonth})::int m_n, count(*) filter (where closed_at >= ${uMonth} and result_pips > 0)::int m_w,
         (select count(*)::int from signals where closed_at is null and status <> 'cancelled') running
-      from signals where result_pips is not null and status <> 'cancelled' and closed_at > now() - interval '40 days'`),
+      from signals where result_pips is not null and status <> 'cancelled' and closed_at > now() - interval '40 days' and ${NOT_TEST}`),
     q<{ k: string; v: number; n: number }>(sql`
       select ${revHourly ? sql`to_char(date_trunc('hour', paid_at at time zone ${TZ}), 'YYYY-MM-DD"T"HH24')` : sql`to_char(paid_at at time zone ${TZ}, 'YYYY-MM-DD')`} k,
              sum(amount_usd)::float8 v, count(*)::int n
@@ -193,7 +199,7 @@ export async function adminSparks(scope: Scope): Promise<Record<string, number[]
     daily(br, sql`select count(distinct visitor_id) from site_pageviews where ${brDayOf(sql`created_at`)}`),
     tradesDay("robot"),
     tradesDay("conn"),
-    daily(ut, sql`select sum(result_pips) from signals where status <> 'cancelled' and result_pips is not null and (closed_at at time zone 'UTC')::date = d`),
+    daily(ut, sql`select sum(result_pips) from signals where status <> 'cancelled' and result_pips is not null and ${NOT_TEST} and (closed_at at time zone 'UTC')::date = d`),
     daily(br, sql`select count(*) from affiliate_clicks where ${brDayOf(sql`created_at`)}`),
     daily(br, sql`select sum(cost_usd) from ai_usage where ${brDayOf(sql`created_at`)}`),
   ]);
