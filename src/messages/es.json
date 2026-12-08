@@ -1276,6 +1276,14 @@
         {
           "title": "Revisa el panel",
           "body": "El estado de la licencia aparece al pie del panel del robot. Si todo está bien, muestra el tipo de licencia (y el vencimiento, en la mensual). En pocos minutos la cuenta aparece como Activa en la página Cuentas MT4, aquí en el portal. Abajo está lo que significa cada mensaje."
+        },
+        {
+          "title": "Activa las estrategias y revisa la Situación de la cuenta",
+          "body": "En Ai X Estrategias, elige una estrategia lista en 1 toque (o arma la tuya en Configurar robot). Después abre el Dashboard: el cuadro Situación de la cuenta muestra un punto verde en todo lo que está funcionando, el próximo paso que falta y la meta del día de la cuenta (1% a 10%)."
+        },
+        {
+          "title": "(Opcional) Las señales de la sala en tu MT4",
+          "body": "¿Quieres las señales de Ai X Signals ejecutadas solas? Descarga el Ai X Connector en Descargas, ponlo en un segundo gráfico cualquiera (sirve el mismo WebRequest del paso 3) y activa la sala en Ai X Signals → Activar paso a paso. Funciona con o sin el robot."
         }
       ],
       "statusTitle": "Qué significa cada mensaje del panel",

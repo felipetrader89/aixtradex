@@ -1276,6 +1276,14 @@
         {
           "title": "Confira o painel",
           "body": "O status da licença aparece no rodapé do painel do robô. Se estiver tudo certo, mostra o tipo da licença (e o vencimento, na mensal). Em poucos minutos a conta aparece como Ativa na página Contas MT4, aqui no portal. Abaixo está o que cada mensagem quer dizer."
+        },
+        {
+          "title": "Ligue as estratégias e confira a Situação da conta",
+          "body": "Em Ai X Estratégias, escolha uma estratégia pronta com 1 toque (ou monte a sua em Configurar robô). Depois abra o Dashboard: o quadro Situação da conta mostra bolinha verde em tudo que está funcionando, o próximo passo que falta e a meta do dia da conta (1% a 10%)."
+        },
+        {
+          "title": "(Opcional) Sinais da sala no seu MT4",
+          "body": "Quer os sinais do Ai X Signals executados sozinhos? Baixe o Ai X Connector em Downloads, coloque num segundo gráfico qualquer (o mesmo WebRequest do passo 3 vale) e ative a sala em Ai X Signals → Ativar passo a passo. Funciona com ou sem o robô."
         }
       ],
       "statusTitle": "O que significa cada mensagem do painel",

@@ -1276,6 +1276,14 @@
         {
           "title": "Check the panel",
           "body": "The license status shows at the bottom of the robot's panel. If everything is fine, it shows the license type (and the expiry date, for monthly). Within a few minutes the account shows as Active on the MT4 Accounts page, here in the portal. Below is what each message means."
+        },
+        {
+          "title": "Turn on strategies and check the Account status",
+          "body": "In Ai X Strategies, pick a ready-made strategy in 1 tap (or build your own in Robot settings). Then open the Dashboard: the Account status box shows a green dot on everything that's working, the next step missing and the account daily goal (1% to 10%)."
+        },
+        {
+          "title": "(Optional) The room's signals on your MT4",
+          "body": "Want the Ai X Signals executed automatically? Download the Ai X Connector in Downloads, put it on a second chart (the same WebRequest from step 3 works) and activate the room in Ai X Signals → Step-by-step activation. It works with or without the robot."
         }
       ],
       "statusTitle": "What each panel message means",
