@@ -14,7 +14,7 @@ export async function GET() {
     start: Number(acc.startBalance),
     risk: Number(acc.riskPct),
     mode: acc.mode,
-    since: acc.startedAt.toISOString(),
+    since: d.since.toISOString(),
     balance: d.balance,
     profit: d.profit,
     profitPct: d.profitPct,
