@@ -57,7 +57,7 @@ export default async function RoadmapPage({ params }: Props) {
             </h2>
             <p className="text-sm text-brand-ink-dim">{t("story.hint")}</p>
           </div>
-          <ol className="relative flex flex-col gap-4 border-l-2 border-brand-accent/30 pl-6 sm:pl-8">
+          <ol className="relative ml-4 flex flex-col gap-4 border-l-2 border-brand-accent/30 pl-6 sm:ml-5 sm:pl-8">
             {ROADMAP_STORY.map((it) => (
               <li key={it.year} className="relative">
                 <span
