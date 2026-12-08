@@ -17,6 +17,8 @@ type Settings = typeof schema.signalSettings.$inferSelect;
 
 // códigos que significam "ainda esperando" (com o sinal aberto ele pode entrar depois)
 const WAITING = new Set(["MOVED", "PASSED", "SPREAD", "CURRENCY", "MAXOPEN", "MAXRISK", "NODATA", "NOPRICE", "BREAKER", "ROLLOVER", "WEEKEND", "REFUSED"]);
+// Connector 3.8 (motivo de cada sinal) entrou no ar nas demos em 08/12 13:24 UTC
+const AUDIT_SINCE = Date.UTC(2026, 11, 8, 13, 20);
 const CODES = new Set([...WAITING, "OPEN", "MARKET", "TEST", "BEFORE", "LATE", "LOTMIN", "NOSYM", "BLOCKED", "OFF", "ACCGOAL", "DAYGOAL", "DAYLOSS"]);
 
 // POST assinado ?connev=1 do Connector 3.8:  E|sinal|código|detalhe|hora (unix UTC)
@@ -155,8 +157,9 @@ async function one(
   }
   if (!st.lastSeenAt) return { ...base, kind: "off", code: "NEVER" };
   if (s.status === "open" && Date.now() - s.createdAt.getTime() < st.maxDelayMin * 60_000) return { ...base, kind: "wait", code: "PENDING" };
-  // Connector antigo não conta o motivo; o 3.8+ sem registro = não estava ligado quando o sinal saiu
-  if (verNum(st.connVersion) < 308) return { ...base, kind: "none", code: "NOINFO" };
+  // Connector antigo não conta o motivo (e sinal de antes da 3.8 entrar no ar não tem registro); o 3.8+ sem registro = não estava
+  // ligado quando o sinal saiu
+  if (verNum(st.connVersion) < 308 || s.createdAt.getTime() < AUDIT_SINCE) return { ...base, kind: "none", code: "NOINFO" };
   return { ...base, kind: "skip", code: "OFFLINE" };
 }
 

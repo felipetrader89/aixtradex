@@ -26,8 +26,11 @@ export function AccountStatusCard({ s, base }: { s: AccountStatus; base: string 
   const t = useTranslations("Portal.status");
   const locale = useLocale();
   const now = useNow(1000);
-  const date = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric" });
-  const hm = new Intl.DateTimeFormat(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  // datas e horas só no navegador (fuso do cliente; no servidor o fuso é UTC e o React acusa diferença na hidratação)
+  const dateF = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric" });
+  const hmF = new Intl.DateTimeFormat(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  const date = { format: (d: Date) => (now == null ? "" : dateF.format(d)) };
+  const hm = { format: (d: Date) => (now == null ? "" : hmF.format(d)) };
   const pf = (v: number, d = 1) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 
   // passos obrigatórios: plano ativo, robô conectado, 1ª estratégia

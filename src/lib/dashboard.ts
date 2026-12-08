@@ -35,7 +35,9 @@ export async function dayGoal(product: string, login: string, stats: AccountStat
   // plano do Assistente só manda na meta enquanto a Estratégia 1 usa os pares dele (2026-12-03)
   if (plan?.status === "active" && !(await dropStalePlan(product, login, cfg.symbols)))
     return { pct, goal: Number(plan.goalPct), loss: Number(plan.lossPct), base, fromPlan: true };
-  return { pct, goal: Number(cfg.dailyGoalPct) || 0, loss: Number(cfg.dailyLossPct) || 0, base, fromPlan: false };
+  // 2026-12-08: a meta da barra é a META DO DIA DA CONTA (a mesma do quadro "Situação da conta"); o limite de perda segue o do robô
+  const ag = await (await import("@/lib/signal-audit")).accountGoal(login);
+  return { pct, goal: ag.pct || Number(cfg.dailyGoalPct) || 0, loss: Number(cfg.dailyLossPct) || 0, base, fromPlan: false };
 }
 
 export async function accountSummary(product: string, login: string, stats: AccountStats | undefined): Promise<AccountSummary> {
