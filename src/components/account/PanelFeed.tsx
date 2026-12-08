@@ -88,13 +88,17 @@ export function PanelFeed({
         .then((r) => (r.ok ? r.json() : null))
         .then((d: { news?: News[] } | null) => {
           if (!alive || !d?.news) return;
+          // 2026-12-08: a mesma frase (ex.: "Índice do dólar caiu...") vinha em vários ativos seguidos - mostra uma vez só
+          const seen = new Set<string>();
           setNews(
-            d.news.map((n) => ({
-              key: `n${n.symbol}`,
-              pair: n.pair,
-              text: firstSentence(n.text[lang] ?? n.text.pt),
-              href: newsHref,
-            })),
+            d.news
+              .map((n) => ({
+                key: `n${n.symbol}`,
+                pair: n.pair,
+                text: firstSentence(n.text[lang] ?? n.text.pt),
+                href: newsHref,
+              }))
+              .filter((x) => (seen.has(x.text) ? false : (seen.add(x.text), true))),
           );
         })
         .catch(() => {});

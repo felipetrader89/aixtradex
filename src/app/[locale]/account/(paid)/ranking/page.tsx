@@ -1,3 +1,4 @@
+import { LocalClock } from "@/components/room/LocalTime";
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { cookies } from "next/headers";
@@ -128,7 +129,6 @@ export default async function RankingPage({ params, searchParams }: Props) {
   const following = (symbol: string, method: string) =>
     Boolean(sig?.active && sig.markets.includes(marketOf(symbol)) && (!sig.methods.length || sig.methods.includes(method)) && (!sig.symbols.length || sig.symbols.includes(symbol)));
   const combos = brk.byPair.filter((r) => r.symbol && r.method && inMk(r.symbol)).slice(0, 10);
-  const updated = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(new Date());
   const per = (x: PeriodStat) => (x.n ? money(x.per001) : "-");
   const totalTrades = pairs.reduce((a, p) => a + p.n, 0);
   const totalAccounts = Math.max(0, ...pairs.map((p) => p.accounts));
@@ -235,7 +235,11 @@ export default async function RankingPage({ params, searchParams }: Props) {
         </nav>
       </div>
 
-      <p className="-mt-3 text-[11px] text-brand-ink-dim">🔄 {t("live", { time: updated })}</p>
+      <p className="-mt-3 text-[11px] text-brand-ink-dim">
+        🔄 {t("live", { time: "§" }).split("§")[0]}
+        <LocalClock iso={new Date().toISOString()} now={new Date().getTime()} />
+        {t("live", { time: "§" }).split("§")[1]}
+      </p>
 
       {/* números gerais */}
       <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
