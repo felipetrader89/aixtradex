@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { DoneActions } from "@/components/ui/DoneActions";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -120,14 +121,13 @@ export function NewsWizard(p: {
             </li>
           </ul>
           {nextOfSel && <p className="rounded-xl bg-brand-accent/10 px-4 py-2 text-xs text-brand-accent">⏰ {t("doneNext", { title: nextOfSel.title, when: when(nextOfSel.at) })}</p>}
-          <div className="flex flex-wrap justify-center gap-2">
-            <NextLink href={p.links.diary} className={btn}>
-              📒 {t("goDiary")}
-            </NextLink>
-            <NextLink href={p.links.center} className={ghost}>
-              🧠 {t("goCenter")}
-            </NextLink>
-          </div>
+          <DoneActions
+            extra={
+              <NextLink href={p.links.diary} className={ghost}>
+                📒 {t("goDiary")}
+              </NextLink>
+            }
+          />
         </section>
       )}
 

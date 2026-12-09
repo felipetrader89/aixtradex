@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { DoneActions } from "@/components/ui/DoneActions";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -110,19 +111,15 @@ export function SetupWizard(p: Props) {
           <li className="rounded-xl bg-brand-surface-2/60 px-4 py-3">🛡️ {robot ? t("review.limits", { goal: pct(prof.goal), loss: pct(prof.loss), risk: pct(prof.risk) }) : t("review.signalRisk", { risk: pct(prof.risk) })}</li>
         </ul>
         <p className="max-w-xl text-xs text-brand-ink-dim">{signals && !p.connector.online ? t("done.connector") : t("done.next")}</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          <NextLink href={p.links.home} className={btn}>
-            {t("done.dashboard")}
-          </NextLink>
-          <NextLink href={signals && !robot ? p.links.signals : p.links.room} className={btnGhost}>
-            {signals && !robot ? t("done.signals") : t("done.room")}
-          </NextLink>
-          {signals && !p.connector.online && (
-            <NextLink href={p.links.downloads} className={btnGhost}>
-              {t("done.downloadConnector")}
-            </NextLink>
-          )}
-        </div>
+        <DoneActions
+          extra={
+            signals && !p.connector.online ? (
+              <NextLink href={p.links.downloads} className={btnGhost}>
+                {t("done.downloadConnector")}
+              </NextLink>
+            ) : null
+          }
+        />
       </section>
     );
   }

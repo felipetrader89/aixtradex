@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { DoneActions } from "@/components/ui/DoneActions";
 import type { SlotKey } from "@/lib/robot-options";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -142,6 +143,12 @@ export function BankApply({
           {t("cancel")}
         </button>
       </div>
+      {msg?.ok && (
+        <div className="rounded-xl border border-brand-accent/40 bg-brand-accent/10 p-3 text-center">
+          <p className="mb-2 text-sm font-bold text-brand-accent">🎉 {t("congrats")}</p>
+          <DoneActions small />
+        </div>
+      )}
       {msg && (
         <p className={`text-xs font-semibold ${msg.ok ? "text-brand-accent" : "text-red-300"}`}>
           {msg.text}{" "}

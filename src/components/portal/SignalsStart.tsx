@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { DoneActions } from "@/components/ui/DoneActions";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -210,14 +211,18 @@ export function SignalsStart({
           <p className={`max-w-xl rounded-xl px-4 py-2 text-xs ${live && !acc.outdated ? "bg-brand-accent/10 text-brand-accent" : "bg-amber-300/10 text-amber-100"}`}>
             {live && !acc.outdated ? t("doneLive") : t("doneConn")}
           </p>
-          <div className="flex flex-wrap justify-center gap-2">
-            <NextLink href={roomHref} className="rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg">
-              📡 {t("goRoom")}
-            </NextLink>
-            <button type="button" onClick={() => setDone(null)} className="rounded-full border border-brand-hairline px-5 py-2.5 text-sm font-semibold text-brand-ink">
-              {t("doneClose")}
-            </button>
-          </div>
+          <DoneActions
+            extra={
+              <>
+                <NextLink href={roomHref} className="rounded-full border border-brand-hairline px-5 py-2.5 text-sm font-semibold text-brand-ink">
+                  📡 {t("goRoom")}
+                </NextLink>
+                <button type="button" onClick={() => setDone(null)} className="rounded-full px-4 py-2.5 text-sm text-brand-ink-dim hover:text-brand-ink">
+                  {t("doneClose")}
+                </button>
+              </>
+            }
+          />
         </section>
       )}
 

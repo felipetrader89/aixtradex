@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { DoneActions } from "@/components/ui/DoneActions";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -280,6 +281,11 @@ export function CryptoWizard({
             {flash.ok ? "✓ " : "⚠ "}
             {flash.text}
           </p>
+        )}
+        {flash?.ok && flash.text !== t("doneRemoved") && (
+          <div className="mt-3">
+            <DoneActions small />
+          </div>
         )}
 
         <div className="mt-4 grid gap-3 md:grid-cols-2">

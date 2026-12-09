@@ -2771,7 +2771,8 @@
       "errRobot": "Esta estrategia necesita el robot v7.9.9 o más nuevo en esta cuenta. La versión llega a Descargas en cuanto se libere.",
       "needRobot": "Robot v7.9.9+",
       "activeTitle": "Activas ahora en la cuenta {login}",
-      "activeNone": "Ninguna estrategia lista activa en esta cuenta (o los ajustes se cambiaron a mano). Elige una abajo y aplícala con 1 toque."
+      "activeNone": "Ninguna estrategia lista activa en esta cuenta (o los ajustes se cambiaron a mano). Elige una abajo y aplícala con 1 toque.",
+      "congrats": "¡Felicidades! Estrategia activada"
     },
     "signals": {
       "title": "Ai X Signals",
