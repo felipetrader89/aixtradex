@@ -4,6 +4,7 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { recordActivity } from "@/lib/activity";
 import { PRODUCT, type PlanType } from "@/lib/plans";
+import { LAUNCH_ACCOUNT_PRICE, launchWindow, slotAddonPrice } from "@/lib/offers";
 
 // ADICIONAIS (2026-12-05, preços aprovados pelo Alesson):
 //  • estratégias por conta: Passe 3, Mensal 5, Vitalícia 5 (+ a estratégia de notícias e a Sala de Sinais à parte);
@@ -22,8 +23,14 @@ type License = typeof schema.licenses.$inferSelect;
 export const extraSlotsActive = (l: Pick<License, "extraSlots" | "extraSlotsUntil">, now = Date.now()) =>
   l.extraSlotsUntil && l.extraSlotsUntil.getTime() > now ? l.extraSlots : 0;
 /** quantas estratégias essa licença libera por conta agora */
-export const slotsFor = (l: Pick<License, "plan" | "extraSlots" | "extraSlotsUntil">, now = Date.now()) =>
-  Math.min(MAX_SLOTS, BASE_SLOTS[l.plan] + extraSlotsActive(l, now));
+export const slotsFor = (l: Pick<License, "plan" | "extraSlots" | "extraSlotsUntil" | "bonusSlots">, now = Date.now()) =>
+  Math.min(MAX_SLOTS, baseSlotsOf(l) + extraSlotsActive(l, now));
+/** estratégias que a licença tem sem pagar à parte: as do plano + o bônus que não vence (oferta de lançamento) */
+export const baseSlotsOf = (l: Pick<License, "plan" | "bonusSlots">) => Math.min(MAX_SLOTS, BASE_SLOTS[l.plan] + (l.bonusSlots ?? 0));
+/** preço de cada conta MT4 extra pra essa licença agora (Vitalícia na semana do lançamento = US$29) */
+export async function accountAddonPrice(plan: PlanType) {
+  return plan === "lifetime" && (await launchWindow()) ? LAUNCH_ACCOUNT_PRICE : ADDON_PRICE.account;
+}
 
 /** estratégias liberadas pra uma conta MT4 (a melhor licença ativa que tem a conta); sem licença = 3 */
 export async function slotsForLogin(login: string) {
@@ -57,13 +64,14 @@ export async function createAddonOrder(userId: string, licenseId: string, kind: 
   if (kind === "account") {
     if (l.plan === "trial") return { ok: false, error: "plan" };
     if (l.maxAccounts + qty > MAX_ACCOUNTS_PER_LICENSE) return { ok: false, error: "qty" };
-  } else if (BASE_SLOTS[l.plan] + qty > MAX_SLOTS) return { ok: false, error: "qty" };
+  } else if (baseSlotsOf(l) + qty > MAX_SLOTS) return { ok: false, error: "qty" };
   // um adicional pendente por licença e tipo (refazer = troca o anterior)
   await db()
     .update(schema.orders)
     .set({ status: "cancelled" })
     .where(and(eq(schema.orders.licenseId, l.id), eq(schema.orders.status, "pending"), eq(schema.orders.addon, kind)));
-  const price = ADDON_PRICE[kind] * qty;
+  // 2026-12-09: pacote de 5 estratégias = US$39; conta extra da Vitalícia na semana do lançamento = US$29
+  const price = kind === "slot" ? slotAddonPrice(qty) : (await accountAddonPrice(l.plan)) * qty;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const [o] = await db()
@@ -108,7 +116,7 @@ export async function applyAddon(tx: Tx, order: typeof schema.orders.$inferSelec
     const base = active === qty && l.extraSlotsUntil ? l.extraSlotsUntil.getTime() : now;
     await tx
       .update(schema.licenses)
-      .set({ extraSlots: Math.min(MAX_SLOTS - BASE_SLOTS[l.plan], qty), extraSlotsUntil: new Date(base + ADDON_DAYS * 86_400_000) })
+      .set({ extraSlots: Math.min(MAX_SLOTS - baseSlotsOf(l), qty), extraSlotsUntil: new Date(base + ADDON_DAYS * 86_400_000) })
       .where(eq(schema.licenses.id, l.id));
   } else if (order.addon === "account") {
     await tx

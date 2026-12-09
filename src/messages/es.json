@@ -1106,7 +1106,9 @@
         "recharge": "Esta cuenta ya tiene un pase: los días nuevos se suman al tiempo que queda.",
         "accountHint": "En cuanto se confirme el pago, tu licencia aparece en Mi Cuenta. Entra con el email {email}.",
         "senderNote": "Prefiere Binance Pay. Si pagas desde otra billetera o exchange, Binance pide el nombre completo, el país y el número fiscal (NIF/RFC o equivalente) de quien envió, y el pago solo se libera después de eso. Envía desde una cuenta a tu nombre y usa los mismos datos del pedido ({name}). Si el pago sale de la cuenta de otra persona, avísame por Telegram con su nombre."
-      }
+      },
+      "offerUpgrade": "Cliente de la Mensual: lo que pagaste en los últimos 3 meses ({credit}) ya se descontó de la Vitalicia.",
+      "offerTrial": "Oferta de la prueba gratis: US$20 menos en tu primera Mensual (hasta 48 h después del fin de la prueba)."
     },
     "backToPlans": "← Volver a Planes",
     "recommended": "Recomendado",
@@ -3468,7 +3470,7 @@
       "plan_lifetime": "Vitalicia",
       "plan_trial": "Pase",
       "slotTitle": "Estrategias extra",
-      "slotText": "Ejecuta más estrategias al mismo tiempo en cada cuenta - vale para todas las cuentas de la licencia. US$10 por estrategia cada 30 días, hasta 10 por cuenta.",
+      "slotText": "Ejecuta más estrategias al mismo tiempo en cada cuenta - vale para todas las cuentas de la licencia. US$10 por estrategia cada 30 días, o el paquete de 5 por US$39. Hasta 10 por cuenta.",
       "youHave": "Hoy: {n} estrategias por cuenta",
       "extraUntil": "{n} extra hasta {date}",
       "slotSoon": "Necesita el robot v7.9.12 o más nuevo en esta cuenta (Descargas).",
@@ -3489,7 +3491,10 @@
       "err_license": "Licencia no encontrada o vencida.",
       "err_plan": "Este adicional todavía no está disponible para esta licencia.",
       "err_qty": "Cantidad fuera del límite.",
-      "err_server": "No se pudo crear el pedido ahora. Intenta de nuevo en un momento."
+      "err_server": "No se pudo crear el pedido ahora. Intenta de nuevo en un momento.",
+      "packNote": "Paquete de {n} estrategias: {price} cada 30 días (sale más barato que una por una).",
+      "bonusForever": "+{n} de bono para siempre",
+      "accLaunch": "Semana del lanzamiento: {price} por cuenta (antes {regular}) hasta el {date}"
     },
     "trialBanner": {
       "waitingTitle": "Tu prueba gratis de 3 días está lista",
@@ -3516,7 +3521,8 @@
       "doneTitle": "¡Todo listo! Tu prueba está corriendo",
       "doneBody": "Robot conectado, estrategias elegidas y sala de señales activa. Ahora sigue las operaciones en vivo en la Sala de Operaciones y el Dashboard.",
       "doneRoom": "Abrir la Sala de Operaciones",
-      "doneClose": "Cerrar"
+      "doneClose": "Cerrar",
+      "endedOffer": "Suscríbete a la Mensual hasta 48 h después de la prueba: US$20 menos el 1er mes."
     },
     "backtest": {
       "title": "Backtest",
@@ -4018,6 +4024,16 @@
       "triggered": "se volvió la señal #{id}",
       "cancelled": "cancelado (volvió con fuerza)",
       "expired": "venció sin retesteo"
+    },
+    "upgrade": {
+      "kicker": "Para clientes de la Mensual",
+      "title": "Pásate a la Vitalicia por",
+      "body": "Lo que pagaste en la Mensual en los últimos 3 meses ({credit}) se vuelve descuento. Pagas una vez y no renuevas nunca más.",
+      "p1": "Sin mensualidad, para siempre",
+      "p2": "Hasta 5 cuentas MT4 (la Mensual tiene 2)",
+      "p3": "Tus cuentas pasan solas a la Vitalicia",
+      "bonus": "Bono del lanzamiento: +{n} estrategias extra para siempre",
+      "cta": "Quiero la Vitalicia"
     }
   },
   "Claim": {
@@ -4635,7 +4651,7 @@
     }
   },
   "Founder": {
-    "banner": "Oferta de lanzamiento: Vitalicia por {lifetime} (antes $997) y Mensual por {monthly} el 1.er mes",
+    "banner": "Oferta de lanzamiento: Vitalicia por {lifetime} (antes $997) + 3 estrategias de bono para siempre, y Mensual por {monthly} el 1.er mes",
     "bannerShort": "Lanzamiento: Vitalicia por {lifetime}",
     "endsIn": "Termina en",
     "startsIn": "Empieza en",
@@ -4651,7 +4667,8 @@
     "couponOk": "Cupón aplicado: ${off} menos.",
     "couponBad": "Cupón inválido o agotado.",
     "couponOnlyLifetime": "El cupón solo vale en la Licencia Vitalicia.",
-    "clientsOnly": "Solo clientes"
+    "clientsOnly": "Solo clientes",
+    "lifetimeBonus": "Bono del lanzamiento: +3 estrategias extra para siempre (8 por cuenta en vez de 5)."
   },
   "Phone": {
     "chooseCountry": "País del teléfono: {country}",

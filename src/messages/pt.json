@@ -1106,7 +1106,9 @@
         "recharge": "Essa conta já tem um passe: os dias novos somam ao tempo que falta.",
         "accountHint": "Assim que o pagamento for confirmado, sua licença aparece em Minha Conta. Entre com o email {email}.",
         "senderNote": "Prefira o Binance Pay. Pagando de outra carteira ou corretora, a Binance pede nome completo, país e número fiscal (CPF, NIF ou equivalente) de quem enviou, e o pagamento só é liberado depois disso. Envie de uma conta no seu nome e use os mesmos dados do pedido ({name}). Se o pagamento sair da conta de outra pessoa, me avise no Telegram com o nome dela."
-      }
+      },
+      "offerUpgrade": "Cliente da Mensal: o que você pagou nos últimos 3 meses ({credit}) já foi descontado da Vitalícia.",
+      "offerTrial": "Oferta do teste grátis: US$20 a menos na sua primeira Mensal (até 48 h depois do fim do teste)."
     },
     "backToPlans": "← Voltar pra Planos",
     "recommended": "Recomendado",
@@ -3468,7 +3470,7 @@
       "plan_lifetime": "Vitalícia",
       "plan_trial": "Passe",
       "slotTitle": "Estratégias extras",
-      "slotText": "Rode mais estratégias ao mesmo tempo em cada conta - vale pra todas as contas da licença. US$10 por estratégia a cada 30 dias, até 10 por conta.",
+      "slotText": "Rode mais estratégias ao mesmo tempo em cada conta - vale pra todas as contas da licença. US$10 por estratégia a cada 30 dias, ou o pacote de 5 por US$39. Até 10 por conta.",
       "youHave": "Hoje: {n} estratégias por conta",
       "extraUntil": "{n} extra(s) até {date}",
       "slotSoon": "Precisa do robô v7.9.12 ou mais novo nesta conta (Downloads).",
@@ -3489,7 +3491,10 @@
       "err_license": "Licença não encontrada ou vencida.",
       "err_plan": "Este adicional ainda não está disponível pra esta licença.",
       "err_qty": "Quantidade fora do limite.",
-      "err_server": "Não deu pra criar o pedido agora. Tente de novo em instantes."
+      "err_server": "Não deu pra criar o pedido agora. Tente de novo em instantes.",
+      "packNote": "Pacote de {n} estratégias: {price} a cada 30 dias (sai mais barato que uma por uma).",
+      "bonusForever": "+{n} de bônus pra sempre",
+      "accLaunch": "Semana do lançamento: {price} por conta (de {regular}) até {date}"
     },
     "trialBanner": {
       "waitingTitle": "Seu teste grátis de 3 dias está pronto",
@@ -3516,7 +3521,8 @@
       "doneTitle": "Tudo pronto! Seu teste está rodando",
       "doneBody": "Robô conectado, estratégias escolhidas e sala de sinais ligada. Agora é acompanhar as operações ao vivo na Sala de Operações e na Dashboard.",
       "doneRoom": "Abrir a Sala de Operações",
-      "doneClose": "Fechar"
+      "doneClose": "Fechar",
+      "endedOffer": "Assinando a Mensal em até 48 h depois do fim do teste: US$20 a menos no 1º mês."
     },
     "backtest": {
       "title": "Backtest",
@@ -4018,6 +4024,16 @@
       "triggered": "virou o sinal #{id}",
       "cancelled": "cancelado (voltou com força)",
       "expired": "expirou sem reteste"
+    },
+    "upgrade": {
+      "kicker": "Pra quem já é cliente da Mensal",
+      "title": "Passe pra Vitalícia por",
+      "body": "O que você pagou na Mensal nos últimos 3 meses ({credit}) vira desconto. Paga uma vez e nunca mais renova.",
+      "p1": "Sem mensalidade, pra sempre",
+      "p2": "Até 5 contas MT4 (a Mensal tem 2)",
+      "p3": "Suas contas passam sozinhas pra Vitalícia",
+      "bonus": "Bônus do lançamento: +{n} estratégias extras pra sempre",
+      "cta": "Quero a Vitalícia"
     }
   },
   "Claim": {
@@ -4635,7 +4651,7 @@
     }
   },
   "Founder": {
-    "banner": "Oferta de lançamento: Vitalícia por {lifetime} (de $997) e Mensal por {monthly} no 1º mês",
+    "banner": "Oferta de lançamento: Vitalícia por {lifetime} (de $997) + 3 estratégias de bônus pra sempre, e Mensal por {monthly} no 1º mês",
     "bannerShort": "Lançamento: Vitalícia por {lifetime}",
     "endsIn": "Termina em",
     "startsIn": "Começa em",
@@ -4651,7 +4667,8 @@
     "couponOk": "Cupom aplicado: menos ${off}.",
     "couponBad": "Cupom inválido ou esgotado.",
     "couponOnlyLifetime": "O cupom vale só na Licença Vitalícia.",
-    "clientsOnly": "Só pra clientes"
+    "clientsOnly": "Só pra clientes",
+    "lifetimeBonus": "Bônus do lançamento: +3 estratégias extras pra sempre (8 por conta em vez de 5)."
   },
   "Phone": {
     "chooseCountry": "País do telefone: {country}",

@@ -7,7 +7,8 @@ import { licenseState, passCredit, priceFor, swapsLeft } from "@/lib/licensing";
 import { loadLicenses, requireCustomer } from "@/lib/portal";
 import { PASS_DAYS, PASS_KEYS, PASS_PRICE_USD, PRODUCT } from "@/lib/plans";
 import { siteConfig } from "@/lib/site-config";
-import { founderRenewalPrice } from "@/lib/founder";
+import { founderRenewalPrice, founderState } from "@/lib/founder";
+import { LAUNCH_BONUS_SLOTS, upgradeCredit } from "@/lib/offers";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -42,9 +43,39 @@ export default async function LicensesPage({ params }: Props) {
       })
   );
 
+  // 2026-12-09: Mensal → Vitalícia com crédito do que pagou nos últimos 90 dias (até US$200); vale o menor preço
+  const upCredit = licenses.some((l) => l.plan === "monthly" && licenseState(l) === "active") ? await upgradeCredit(user.id).catch(() => 0) : 0;
+  const launch = upCredit > 0 ? await founderState(new Date().getTime(), user.id).catch(() => null) : null;
+  const lifeRegular = priceFor("lifetime", null);
+  const upPrice = upCredit > 0 ? Math.min(lifeRegular - upCredit, launch?.active ? launch.lifetime : Infinity) : 0;
+
   return (
     <div className="flex flex-col gap-5">
       <PortalHeader icon="licenses" title={tp("licenses.title")} intro={tp("licenses.intro")} />
+      {upCredit > 0 && (
+        <section className="relative overflow-hidden rounded-3xl border border-amber-300/40 bg-gradient-to-br from-amber-300/15 via-brand-surface to-brand-bg p-5 sm:p-6">
+          <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-amber-300/20 blur-3xl" />
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-200">♾️ {tp("upgrade.kicker")}</p>
+          <h2 className="mt-1 font-display text-2xl font-extrabold text-chrome">
+            {tp("upgrade.title")}{" "}
+            <span className="text-amber-200">${upPrice}</span>{" "}
+            <span className="text-base font-medium text-brand-ink-dim line-through">${lifeRegular}</span>
+          </h2>
+          <p className="mt-1 max-w-xl text-sm text-brand-ink-dim">{tp("upgrade.body", { credit: `$${upCredit}` })}</p>
+          <ul className="mt-3 grid gap-1.5 text-sm text-brand-ink sm:grid-cols-2">
+            <li>✓ {tp("upgrade.p1")}</li>
+            <li>✓ {tp("upgrade.p2")}</li>
+            <li>✓ {tp("upgrade.p3")}</li>
+            {launch?.active && <li className="font-semibold text-amber-200">🎁 {tp("upgrade.bonus", { n: LAUNCH_BONUS_SLOTS })}</li>}
+          </ul>
+          <NextLink
+            href={`/${locale}/payment?plan=licenseLifetime`}
+            className="mt-4 inline-flex rounded-xl bg-amber-300 px-5 py-2.5 text-sm font-extrabold text-brand-bg shadow-[0_0_24px_rgba(252,211,77,0.35)] transition hover:brightness-110"
+          >
+            {tp("upgrade.cta")} →
+          </NextLink>
+        </section>
+      )}
       {licenses.length === 0 ? (
         <Card className="text-center">
           <p className="text-sm text-brand-ink-dim">{t("empty")}</p>

@@ -4,7 +4,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireCustomer } from "@/lib/portal";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
-import { BASE_SLOTS, extraSlotsActive, slotsFor, slotsOnSale } from "@/lib/addons";
+import { ADDON_PRICE, accountAddonPrice, baseSlotsOf, extraSlotsActive, slotsFor, slotsOnSale } from "@/lib/addons";
+import { SLOT_PACK, launchWindow, slotAddonPrice } from "@/lib/offers";
 import { PortalHeader } from "@/components/portal/ui";
 import { AddonShop, type ShopLicense } from "@/components/portal/AddonShop";
 
@@ -34,7 +35,9 @@ export default async function AddonsPage({ params }: Props) {
         .where(inArray(schema.licenseAccounts.licenseId, lic.map((l) => l.id)))
         .groupBy(schema.licenseAccounts.licenseId)
     : [];
-  const onSale = await slotsOnSale();
+  const [onSale, launch, accLifetime] = await Promise.all([slotsOnSale(), launchWindow(), accountAddonPrice("lifetime")]);
+  // 2026-12-09: preço de cada quantidade de estratégias (o pacote de 5 sai por US$39) e conta extra da Vitalícia na semana do lançamento
+  const slotPrices = Array.from({ length: 10 }, (_, i) => slotAddonPrice(i + 1));
   const licenses: ShopLicense[] = lic
     .sort((a, b) => (a.plan === "lifetime" ? -1 : 1) - (b.plan === "lifetime" ? -1 : 1))
     .map((l) => ({
@@ -42,7 +45,8 @@ export default async function AddonsPage({ params }: Props) {
       key: l.key,
       plan: l.plan,
       slots: slotsFor(l),
-      baseSlots: BASE_SLOTS[l.plan],
+      baseSlots: baseSlotsOf(l),
+      bonusSlots: l.bonusSlots,
       extraSlots: extraSlotsActive(l),
       extraUntil: l.extraSlotsUntil && extraSlotsActive(l) ? l.extraSlotsUntil.toISOString() : null,
       maxAccounts: l.maxAccounts,
@@ -52,7 +56,16 @@ export default async function AddonsPage({ params }: Props) {
   return (
     <div>
       <PortalHeader icon="gift" title={t("title")} intro={t("intro")} />
-      <AddonShop locale={locale} licenses={licenses} slotsOnSale={onSale} />
+      <AddonShop
+        locale={locale}
+        licenses={licenses}
+        slotsOnSale={onSale}
+        slotPrices={slotPrices}
+        pack={SLOT_PACK}
+        accPrice={{ monthly: ADDON_PRICE.account, lifetime: accLifetime, trial: ADDON_PRICE.account }}
+        accRegular={ADDON_PRICE.account}
+        launchEnds={launch ? launch.endsAt : null}
+      />
     </div>
   );
 }

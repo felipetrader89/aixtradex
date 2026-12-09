@@ -7,6 +7,7 @@ import { findOrCreateUser } from "@/lib/auth";
 import { partnerBrokers } from "@/lib/site-config";
 import { recordActivity } from "@/lib/activity";
 import { founderPrice } from "@/lib/founder";
+import { LAUNCH_BONUS_SLOTS, NON_PASS_CREDIT_PROMOS, launchWindow, personalOffer } from "@/lib/offers";
 import {
   FREE_ACCOUNT_SWAPS,
   MONTHLY_DAYS,
@@ -68,7 +69,9 @@ export async function passCredit(userId: string) {
       and(
         eq(schema.orders.userId, userId),
         ne(schema.orders.status, "cancelled"),
-        gte(schema.orders.createdAt, new Date(Date.now() - 2 * PASS_CREDIT_DAYS * 86_400_000))
+        gte(schema.orders.createdAt, new Date(Date.now() - 2 * PASS_CREDIT_DAYS * 86_400_000)),
+        // crédito da Mensal → Vitalícia e desconto do fim do teste não gastam crédito de passe
+        sql`(${schema.orders.promo} is null or ${schema.orders.promo} not in (${sql.join(NON_PASS_CREDIT_PROMOS.map((p) => sql`${p}`), sql`, `)}))`
       )
     );
   return Math.max(0, Number(paid?.v ?? 0) - Number(used?.v ?? 0));
@@ -156,15 +159,29 @@ export async function createOrder(input: {
   // Oferta de fundador (compra nova de Mensal/Vitalícia): vale o menor preço entre o de fundador e o normal com desconto de corretora.
   const founder = await founderPrice(input.plan, price, input.coupon, licenseId, user.id);
   if (founder) price = founder.price;
+  let promo: string | null = founder ? founder.promo : null;
+  let couponUsed: string | null = founder?.coupon ?? null;
+  // 2026-12-09: ofertas pessoais (lib/offers.ts) - Mensal → Vitalícia com crédito, US$20 a menos no fim do teste. Vale o menor preço.
+  let offerCredit = 0;
+  if (!trial && !licenseId) {
+    const offer = await personalOffer(user.id, input.plan, priceFor(input.plan, broker));
+    if (offer && offer.price < price) {
+      price = offer.price;
+      promo = offer.promo;
+      couponUsed = null;
+      offerCredit = offer.credit;
+    }
+  }
   // 2026-12-05: renovação da Mensal cobra também as contas MT4 extras compradas (US$49 cada, todo mês)
   if (licenseId && input.plan === "monthly") {
     const [lic] = await db().select({ extra: schema.licenses.extraAccounts }).from(schema.licenses).where(eq(schema.licenses.id, licenseId));
     if (lic?.extra) price += lic.extra * 49;
   }
-  if (!trial && !licenseId) {
+  if (!trial && !licenseId && !offerCredit) {
     credit = Math.min(await passCredit(user.id), Math.floor(price * PASS_CREDIT_MAX_SHARE));
     price -= credit;
   }
+  if (offerCredit) credit = offerCredit;
   // 2026-11-30: o mesmo cliente refazendo o checkout não acumula pedidos pendentes (cada um prende um valor exato da Binance).
   // Pedido igual (plano, contas, valor) → devolve o mesmo; diferente → o pendente anterior de compra nova é cancelado.
   if (!licenseId) {
@@ -205,14 +222,14 @@ export async function createOrder(input: {
           licenseId,
           passDays,
           creditUsd: credit.toFixed(2),
-          promo: founder ? founder.promo : null,
-          coupon: founder?.coupon ?? null,
+          promo,
+          coupon: couponUsed,
         })
         .returning();
       await recordActivity(
         "order",
         user,
-        `${order.code} · ${planLabelPt(input.plan, passDays)} $${order.amountUsd}${licenseId ? (trial ? " · recarga" : " · renovação") : ""}${credit ? ` · crédito de passe $${credit}` : ""}${founder ? ` · ${founder.promo === "founder-renew" ? "oferta de lançamento" : "fundador"}${founder.coupon ? ` + cupom ${founder.coupon}` : ""}` : ""}`
+        `${order.code} · ${planLabelPt(input.plan, passDays)} $${order.amountUsd}${licenseId ? (trial ? " · recarga" : " · renovação") : ""}${promo === "upgrade-lifetime" ? ` · Mensal → Vitalícia (crédito $${credit})` : promo === "trial-20" ? " · fim do teste (-$20)" : credit ? ` · crédito de passe $${credit}` : ""}${founder && promo === founder.promo ? ` · ${founder.promo === "founder-renew" ? "oferta de lançamento" : "fundador"}${couponUsed ? ` + cupom ${couponUsed}` : ""}` : ""}`
       );
       return order;
     } catch (error) {
@@ -317,8 +334,11 @@ function approveOrderTx(orderId: string, payment: { method: string; ref?: string
     const taken = takenRows.map((r) => r.login);
     const logins = wanted.filter((l) => !taken.includes(l));
     const licenseId = randomUUID();
+    // 2026-12-09: Vitalícia pedida durante a oferta de lançamento = +3 estratégias pra sempre
+    const bonusSlots = order.plan === "lifetime" && (await launchWindow(order.createdAt.getTime())) ? LAUNCH_BONUS_SLOTS : 0;
     await tx.insert(schema.licenses).values({
       id: licenseId,
+      bonusSlots,
       key: newLicenseKey(),
       userId: order.userId,
       product: order.product,

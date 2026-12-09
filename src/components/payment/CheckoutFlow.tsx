@@ -15,7 +15,7 @@ import { CountryField } from "@/components/payment/CountryField";
 import { PhoneField } from "@/components/ui/PhoneField";
 import { getCountries } from "@/lib/countries";
 import { PaymentMethods } from "@/components/payment/PaymentMethods";
-import { checkCouponAction, createOrderAction, orderStatusAction } from "@/app/actions/checkout";
+import { checkCouponAction, createOrderAction, orderStatusAction, personalOfferAction } from "@/app/actions/checkout";
 import { useFounder } from "@/components/founder/useFounder";
 import type { PublicPaymentMethod } from "@/lib/payment-methods";
 
@@ -64,13 +64,27 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
     amount: string;
     credit: string | null;
     recharge: boolean;
+    offer?: "upgrade" | "trial" | null;
     createdAt?: string;
   } | null>(null);
+  // 2026-12-09: oferta pessoal de quem está logado (Mensal → Vitalícia com crédito / fim do teste grátis)
+  const [offer, setOffer] = useState<{ plan: string; price: number; kind: "upgrade" | "trial"; credit: number } | null>(null);
   const [paid, setPaid] = useState(false);
   const [orderError, setOrderError] = useState<{ text: string; claimHref?: string; reload?: boolean } | null>(null);
   const locale = useLocale();
   const [saving, startSaving] = useTransition();
   const topRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!plan || isPassKey(plan)) return;
+    let alive = true;
+    personalOfferAction(plan)
+      .then((o) => alive && setOffer(o ? { plan, ...o } : null))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [plan]);
 
   function goTo(next: Step) {
     setStep(next);
@@ -92,7 +106,8 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
   const discount = planPath && !isPass ? tProducts(`${planPath}.discount`) : "";
   const discountPrice = planPath && !isPass ? tProducts(`${planPath}.discountPrice`) : "";
   const founderValue = founderOn && founder ? (couponOk?.price ?? (isLifetime ? founder.lifetime : founder.monthly)) : null;
-  const listPrice = founderValue != null ? `$${founderValue}` : discountApplied ? discountPrice : fullPrice;
+  const myOffer = offer && offer.plan === plan && !isPass && (founderValue == null || offer.price < founderValue) ? offer : null;
+  const listPrice = myOffer ? `$${myOffer.price}` : founderValue != null ? `$${founderValue}` : discountApplied ? discountPrice : fullPrice;
   const period = planPath ? tProducts(`${planPath}.period`) : "";
   const maxAccounts = plan ? PLAN_ACCOUNTS[plan] : 0;
   // Ao trocar de vitalícia pra mensal, só as primeiras contas cabem no plano.
@@ -104,6 +119,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
   const orderCode = order?.key === orderKey ? order.code : "";
   const payAmount = order?.key === orderKey ? order.payAmount : null;
   const credit = order?.key === orderKey ? order.credit : null;
+  const orderOffer = order?.key === orderKey ? (order.offer ?? null) : null;
   const recharge = order?.key === orderKey && order.recharge;
   // Com crédito de passe de teste, o valor certo é o que o servidor calculou.
   const finalPrice = order?.key === orderKey ? `$${Number(order.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}` : listPrice;
@@ -154,7 +170,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
       // Se o banco falhar, o cliente segue mesmo assim: os dados vão na mensagem do Telegram.
       setOrder(
         result?.ok
-          ? { key: orderKey, code: result.code, payAmount: result.payAmount, amount: result.amount, credit: result.credit, recharge: result.recharge, createdAt: new Date().toISOString() }
+          ? { key: orderKey, code: result.code, payAmount: result.payAmount, amount: result.amount, credit: result.credit, recharge: result.recharge, offer: result.offer, createdAt: new Date().toISOString() }
           : null
       );
       goTo("payment");
@@ -219,7 +235,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
         {plan && (
           <>
             <p className="mt-4 font-display text-3xl font-extrabold text-chrome">
-              {(discountApplied || founderOn) && (
+              {(discountApplied || founderOn || myOffer || orderOffer) && (
                 <span className="mr-2 text-lg font-medium text-brand-ink-dim line-through">
                   {fullPrice}
                 </span>
@@ -238,9 +254,18 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
                 <p className="mx-auto mt-2 max-w-md text-xs text-brand-ink-dim">
                   {tFounder("checkoutNote")} {!isLifetime && tFounder("monthlyNote")}
                 </p>
+                {isLifetime && <p className="mx-auto mt-2 max-w-md text-xs font-semibold text-amber-200">🎁 {tFounder("lifetimeBonus")}</p>}
               </>
             )}
-            {credit && <p className="mt-1 text-xs font-semibold text-brand-accent">{tFlow("passCredit", { credit: `$${credit}` })}</p>}
+            {(orderOffer ?? myOffer?.kind) === "upgrade" ? (
+              <p className="mx-auto mt-2 max-w-md rounded-xl bg-brand-accent/10 px-3 py-1.5 text-xs font-semibold text-brand-accent">
+                ⭐ {tFlow("offerUpgrade", { credit: `$${credit ?? myOffer?.credit ?? 0}` })}
+              </p>
+            ) : (orderOffer ?? myOffer?.kind) === "trial" ? (
+              <p className="mx-auto mt-2 max-w-md rounded-xl bg-brand-accent/10 px-3 py-1.5 text-xs font-semibold text-brand-accent">🎁 {tFlow("offerTrial")}</p>
+            ) : (
+              credit && <p className="mt-1 text-xs font-semibold text-brand-accent">{tFlow("passCredit", { credit: `$${credit}` })}</p>
+            )}
             {isPass && <p className="mx-auto mt-2 max-w-md text-xs text-brand-ink-dim">{tFlow("passNote")}</p>}
           </>
         )}

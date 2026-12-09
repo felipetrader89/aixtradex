@@ -68,6 +68,8 @@ export function TrialBanner({ trial, buyHref, base }: { trial: TrialInfo; buyHre
           <p className="mt-0.5 text-xs leading-relaxed text-brand-ink-dim">
             {ended ? t("endedBody") : trial.state === "waiting" ? t("waitingBody", { login: trial.login }) : t("runningBody", { login: trial.login })}
           </p>
+          {/* 2026-12-09: oferta do fim do teste - US$20 a menos na 1ª Mensal até 48 h depois (lib/offers.ts) */}
+          {ended && <p className="mt-1.5 text-xs font-semibold text-brand-accent">💸 {t("endedOffer")}</p>}
           {trial.real && !ended && <p className="mt-1.5 text-xs font-semibold text-amber-300">⚠ {t("realWarn", { login: trial.login })}</p>}
         </div>
         <NextLink href={buyHref} className="shrink-0 self-start rounded-xl bg-brand-accent px-4 py-2.5 text-sm font-extrabold text-brand-bg shadow-[0_0_20px_rgba(51,214,160,0.3)] hover:brightness-110 sm:self-center">

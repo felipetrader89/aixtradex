@@ -129,6 +129,8 @@ export const licenses = pgTable(
     extraSlots: integer("extra_slots").notNull().default(0),
     extraSlotsUntil: timestamp("extra_slots_until", { withTimezone: true }),
     extraAccounts: integer("extra_accounts").notNull().default(0),
+    // 2026-12-09: estratégias de bônus que não vencem (Vitalícia comprada na oferta de lançamento = +3; lib/offers.ts)
+    bonusSlots: integer("bonus_slots").notNull().default(0),
     // 2026-12-06 TESTE GRÁTIS (lib/trial.ts): só em conta demo; o relógio de 72 h começa na 1ª conexão do robô
     freeTrial: boolean("free_trial").notNull().default(false),
     trialStartedAt: timestamp("trial_started_at", { withTimezone: true }),

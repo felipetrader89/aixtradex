@@ -8,14 +8,15 @@ import { cleanName, isValidFullName } from "@/lib/names";
 import { normalizePhone } from "@/lib/phone";
 import { isAutoPayActive } from "@/lib/config";
 import { db, schema } from "@/lib/db";
-import { cleanLogins, createOrder } from "@/lib/licensing";
+import { cleanLogins, createOrder, priceFor } from "@/lib/licensing";
+import { personalOffer } from "@/lib/offers";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { couponMatches, founderConfig, founderState } from "@/lib/founder";
 import { MIN_ACCOUNTS_LIFETIME, PASS_DAYS, PLAN_MAX_ACCOUNTS, PLAN_TYPE, PRODUCT, isPassKey, isPlanKey } from "@/lib/plans";
 
 // payAmount só vem quando a leitura automática da Binance está ligada; sem ela o checkout segue no fluxo manual (Telegram).
 export type CreateOrderResult =
-  | { ok: true; code: string; amount: string; payAmount: string | null; credit: string | null; recharge: boolean; founder: boolean; coupon: string | null }
+  | { ok: true; code: string; amount: string; payAmount: string | null; credit: string | null; recharge: boolean; founder: boolean; coupon: string | null; offer: "upgrade" | "trial" | null }
   | { ok: false; error: "plan" | "fields" | "phone" | "logins" | "loginsLifetime" | "inUse" | "legacy" | "limit" | "server"; logins?: string[] };
 
 // Contas MT4 que já estão na licença de OUTRO cliente (as do próprio cliente podem: recarga de passe ou passe → plano).
@@ -98,6 +99,7 @@ export async function createOrderAction(input: {
       recharge: plan === "trial" && Boolean(order.licenseId),
       founder: order.promo === "founder",
       coupon: order.coupon,
+      offer: order.promo === "upgrade-lifetime" ? "upgrade" : order.promo === "trial-20" ? "trial" : null,
     };
   } catch (error) {
     console.error("createOrderAction", error);
@@ -121,4 +123,14 @@ export async function checkCouponAction(code: string): Promise<{ ok: boolean; pr
   const [c, s] = await Promise.all([founderConfig(), founderState(Date.now(), me?.id)]);
   const ok = s.active && s.couponLeft > 0 && couponMatches(code, c);
   return { ok, price: ok ? Math.max(1, s.lifetime - c.couponOff) : null };
+}
+
+// 2026-12-09: oferta pessoal de quem está logado (Mensal → Vitalícia com crédito; US$20 a menos no fim do teste) pro checkout mostrar o preço certo.
+export async function personalOfferAction(planKey: string): Promise<{ price: number; kind: "upgrade" | "trial"; credit: number } | null> {
+  if (!isPlanKey(planKey) || isPassKey(planKey)) return null;
+  const me = await getCurrentUser();
+  if (!me) return null;
+  const plan = PLAN_TYPE[planKey];
+  const o = await personalOffer(me.id, plan, priceFor(plan, null)).catch(() => null);
+  return o ? { price: o.price, kind: o.promo === "upgrade-lifetime" ? "upgrade" : "trial", credit: o.credit } : null;
 }

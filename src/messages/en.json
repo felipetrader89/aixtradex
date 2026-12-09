@@ -1106,7 +1106,9 @@
         "recharge": "This account already has a pass: the new days add to the time left.",
         "accountHint": "As soon as the payment is confirmed, your license shows up in My Account. Sign in with {email}.",
         "senderNote": "Prefer Binance Pay. When you pay from another wallet or exchange, Binance asks for the sender's full name, country and tax number (NIF/TIN or equivalent), and the payment is only released after that. Send from an account in your own name and use the same details as the order ({name}). If the payment comes from someone else's account, tell me on Telegram with their name."
-      }
+      },
+      "offerUpgrade": "Monthly client: what you paid in the last 3 months ({credit}) is already taken off the Lifetime price.",
+      "offerTrial": "Free trial offer: US$20 off your first Monthly (up to 48 h after the trial ends)."
     },
     "backToPlans": "← Back to Plans",
     "recommended": "Recommended",
@@ -3468,7 +3470,7 @@
       "plan_lifetime": "Lifetime",
       "plan_trial": "Pass",
       "slotTitle": "Extra strategies",
-      "slotText": "Run more strategies at the same time on each account - valid for every account on the license. US$10 per strategy every 30 days, up to 10 per account.",
+      "slotText": "Run more strategies at the same time on each account - it counts for every account on the license. US$10 per strategy every 30 days, or the 5-pack for US$39. Up to 10 per account.",
       "youHave": "Now: {n} strategies per account",
       "extraUntil": "{n} extra until {date}",
       "slotSoon": "Needs robot v7.9.12 or newer on this account (Downloads).",
@@ -3489,7 +3491,10 @@
       "err_license": "License not found or expired.",
       "err_plan": "This add-on is not available for this license yet.",
       "err_qty": "Amount out of the limit.",
-      "err_server": "Could not create the order now. Try again in a moment."
+      "err_server": "Could not create the order now. Try again in a moment.",
+      "packNote": "{n}-strategy pack: {price} every 30 days (cheaper than one by one).",
+      "bonusForever": "+{n} bonus forever",
+      "accLaunch": "Launch week: {price} per account (was {regular}) until {date}"
     },
     "trialBanner": {
       "waitingTitle": "Your 3-day free trial is ready",
@@ -3516,7 +3521,8 @@
       "doneTitle": "All set! Your trial is running",
       "doneBody": "Robot connected, strategies picked and signals room on. Now just follow the trades live in the Trading Room and on the Dashboard.",
       "doneRoom": "Open the Trading Room",
-      "doneClose": "Close"
+      "doneClose": "Close",
+      "endedOffer": "Subscribe to the Monthly within 48 h after the trial: US$20 off the 1st month."
     },
     "backtest": {
       "title": "Backtest",
@@ -4018,6 +4024,16 @@
       "triggered": "became signal #{id}",
       "cancelled": "cancelled (came back hard)",
       "expired": "expired with no retest"
+    },
+    "upgrade": {
+      "kicker": "For Monthly clients",
+      "title": "Move to Lifetime for",
+      "body": "What you paid on the Monthly in the last 3 months ({credit}) becomes a discount. Pay once and never renew again.",
+      "p1": "No monthly fee, forever",
+      "p2": "Up to 5 MT4 accounts (Monthly has 2)",
+      "p3": "Your accounts move to the Lifetime on their own",
+      "bonus": "Launch bonus: +{n} extra strategies forever",
+      "cta": "I want the Lifetime"
     }
   },
   "Claim": {
@@ -4635,7 +4651,7 @@
     }
   },
   "Founder": {
-    "banner": "Launch offer: Lifetime for {lifetime} (was $997) and Monthly for {monthly} in the 1st month",
+    "banner": "Launch offer: Lifetime for {lifetime} (was $997) + 3 bonus strategies forever, and Monthly for {monthly} in the 1st month",
     "bannerShort": "Launch: Lifetime for {lifetime}",
     "endsIn": "Ends in",
     "startsIn": "Starts in",
@@ -4651,7 +4667,8 @@
     "couponOk": "Code applied: ${off} off.",
     "couponBad": "Invalid or sold-out code.",
     "couponOnlyLifetime": "The code only works on the Lifetime License.",
-    "clientsOnly": "Clients only"
+    "clientsOnly": "Clients only",
+    "lifetimeBonus": "Launch bonus: +3 extra strategies forever (8 per account instead of 5)."
   },
   "Phone": {
     "chooseCountry": "Phone country: {country}",

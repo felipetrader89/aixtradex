@@ -14,6 +14,7 @@ export type ShopLicense = {
   plan: "monthly" | "lifetime" | "trial";
   slots: number;
   baseSlots: number;
+  bonusSlots: number;
   extraSlots: number;
   extraUntil: string | null;
   maxAccounts: number;
@@ -40,7 +41,25 @@ function Meter({ total, filled, extra, max, color }: { total: number; filled: nu
   );
 }
 
-export function AddonShop({ locale, licenses, slotsOnSale }: { locale: string; licenses: ShopLicense[]; slotsOnSale: boolean }) {
+export function AddonShop({
+  locale,
+  licenses,
+  slotsOnSale,
+  slotPrices,
+  pack,
+  accPrice,
+  accRegular,
+  launchEnds,
+}: {
+  locale: string;
+  licenses: ShopLicense[];
+  slotsOnSale: boolean;
+  slotPrices: number[];
+  pack: { qty: number; price: number };
+  accPrice: Record<ShopLicense["plan"], number>;
+  accRegular: number;
+  launchEnds: string | null;
+}) {
   const t = useTranslations("Portal.addons");
   const router = useRouter();
   const [lid, setLid] = useState(licenses[0]?.id ?? "");
@@ -54,6 +73,9 @@ export function AddonShop({ locale, licenses, slotsOnSale }: { locale: string; l
   const slotRoom = Math.max(0, 10 - lic.baseSlots);
   const accRoom = Math.max(0, 20 - lic.maxAccounts);
   const canAcc = lic.plan !== "trial";
+  const sp = (q: number) => slotPrices[q - 1] ?? q * 10;
+  const ap = accPrice[lic.plan];
+  const accPromo = ap < accRegular;
   const buy = (kind: "slot" | "account", qty: number) =>
     start(async () => {
       setErr(null);
@@ -89,6 +111,7 @@ export function AddonShop({ locale, licenses, slotsOnSale }: { locale: string; l
           <p className="mt-3 text-xs text-brand-ink-dim">
             {t("youHave", { n: lic.slots })}
             {lic.extraSlots > 0 && lic.extraUntil && <span className="ml-1 text-sky-200">· {t("extraUntil", { n: lic.extraSlots, date: new Date(lic.extraUntil).toLocaleDateString(locale) })}</span>}
+            {lic.bonusSlots > 0 && <span className="ml-1 text-amber-200">· {t("bonusForever", { n: lic.bonusSlots })}</span>}
           </p>
           <div className="mt-2">
             <Meter total={lic.slots} filled={slotQty} extra={lic.slots - lic.baseSlots} max={10} color="#38bdf8" />
@@ -103,19 +126,23 @@ export function AddonShop({ locale, licenses, slotsOnSale }: { locale: string; l
               <div className={tileGrid(5, 3)}>
                 {Array.from({ length: slotRoom }, (_, i) => i + 1).map((q) => (
                   <button key={q} type="button" onClick={() => setSlotQty(q)} className={tileClass(slotQty === q, "sky", true)}>
-                    <TileBody label={`+${q}`} sub={money(q * 10)} />
+                    <TileBody label={q === pack.qty ? `+${q} ⭐` : `+${q}`} sub={money(sp(q))} />
                   </button>
                 ))}
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-bg/60 p-3">
                 <div>
                   <p className="text-xs text-brand-ink-dim">{t("total30")}</p>
-                  <p className="font-display text-2xl font-extrabold text-sky-200">{money(slotQty * 10)}</p>
+                  <p className="font-display text-2xl font-extrabold text-sky-200">
+                    {slotQty >= pack.qty && <span className="mr-2 text-sm font-medium text-brand-ink-dim line-through">{money(slotQty * 10)}</span>}
+                    {money(slotQty ? sp(slotQty) : 0)}
+                  </p>
                 </div>
                 <button type="button" disabled={!slotQty || pending} onClick={() => buy("slot", slotQty)} className="rounded-xl bg-sky-400 px-5 py-2.5 text-sm font-bold text-brand-bg shadow-[0_0_24px_rgba(56,189,248,0.4)] transition hover:brightness-110 disabled:opacity-40">
                   {t("buy")}
                 </button>
               </div>
+              {slotRoom >= pack.qty && <p className="mt-2 text-[11px] font-semibold text-sky-200">⭐ {t("packNote", { n: pack.qty, price: money(pack.price) })}</p>}
               <p className="mt-2 text-[11px] text-brand-ink-dim">{t("slotNote")}</p>
             </>
           )}
@@ -127,6 +154,11 @@ export function AddonShop({ locale, licenses, slotsOnSale }: { locale: string; l
           <p className="text-4xl">🖥️</p>
           <h2 className="mt-2 font-display text-xl font-extrabold text-chrome">{t("accTitle")}</h2>
           <p className="mt-1 text-sm text-brand-ink-dim">{lic.plan === "monthly" ? t("accTextMonthly") : t("accTextLifetime")}</p>
+          {accPromo && launchEnds && (
+            <p className="mt-2 inline-block rounded-full bg-amber-300/15 px-3 py-1 text-xs font-bold text-amber-200">
+              🔥 {t("accLaunch", { price: money(ap), regular: money(accRegular), date: new Date(launchEnds).toLocaleDateString(locale) })}
+            </p>
+          )}
           <p className="mt-3 text-xs text-brand-ink-dim">{t("accHave", { used: lic.usedAccounts, max: lic.maxAccounts })}</p>
           <div className="mt-2">
             <Meter total={lic.maxAccounts} filled={accQty} extra={lic.extraAccounts} max={20} color="#33d6a0" />
@@ -141,14 +173,17 @@ export function AddonShop({ locale, licenses, slotsOnSale }: { locale: string; l
               <div className={tileGrid(5, 3)}>
                 {Array.from({ length: Math.min(accRoom, 5) }, (_, i) => i + 1).map((q) => (
                   <button key={q} type="button" onClick={() => setAccQty(q)} className={tileClass(accQty === q, "accent", true)}>
-                    <TileBody label={`+${q}`} sub={money(q * 49)} />
+                    <TileBody label={`+${q}`} sub={money(q * ap)} />
                   </button>
                 ))}
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-bg/60 p-3">
                 <div>
                   <p className="text-xs text-brand-ink-dim">{lic.plan === "monthly" ? t("totalMonthly") : t("totalOnce")}</p>
-                  <p className="font-display text-2xl font-extrabold text-brand-accent">{money(accQty * 49)}</p>
+                  <p className="font-display text-2xl font-extrabold text-brand-accent">
+                    {accPromo && accQty > 0 && <span className="mr-2 text-sm font-medium text-brand-ink-dim line-through">{money(accQty * accRegular)}</span>}
+                    {money(accQty * ap)}
+                  </p>
                 </div>
                 <button type="button" disabled={!accQty || pending} onClick={() => buy("account", accQty)} className="rounded-xl bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg shadow-[0_0_24px_rgba(51,214,160,0.4)] transition hover:brightness-110 disabled:opacity-40">
                   {t("buy")}
