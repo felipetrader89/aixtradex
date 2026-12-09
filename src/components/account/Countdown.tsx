@@ -52,29 +52,44 @@ export function forexState(now: number) {
 // Pílula no topo do painel: seu horário + forex aberto/fechado e quanto falta pra abrir.
 // 2026-12-09 (Alesson): retângulo com cantos pouco arredondados. Na Dashboard o relógio vai pra mesma linha do aviso de vagas
 // (a página desenha <MarketClock inline />); o do topo do painel some só lá.
-export function MarketClock({ inline = false }: { inline?: boolean }) {
+// 2026-12-09 (Alesson): no celular o relógio fica numa faixa fina logo abaixo do seletor de conta (bar);
+// nas páginas (inline/padrão) ele some no celular quando a faixa do topo já mostra (hideMobile).
+export function MarketClock({ inline = false, bar = false, hideMobile = false }: { inline?: boolean; bar?: boolean; hideMobile?: boolean }) {
   const t = useTranslations("Portal.clock");
   const locale = useLocale();
   const now = useNow(1000);
   const pathname = usePathname() ?? "";
-  if (!inline && /\/account\/?$/.test(pathname)) return null;
-  if (now == null) return <div className={inline ? "h-8 w-40" : "mb-3 h-8"} />;
+  if (!inline && !bar && /\/account\/?$/.test(pathname)) return null;
+  const hm = hideMobile ? "hidden lg:flex" : "flex";
+  if (now == null) return <div className={bar ? "mt-1.5 h-[26px] lg:hidden" : inline ? `h-8 w-40 ${hideMobile ? "hidden lg:block" : ""}` : `mb-3 h-8 ${hideMobile ? "hidden lg:block" : ""}`} />;
   const st = forexState(now);
   const local = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now);
+  const status = st.open ? (
+    <span className="flex items-center gap-1.5 font-semibold text-brand-accent">
+      <span className="live-dot" aria-hidden /> {t("open")}
+    </span>
+  ) : (
+    <span className="font-semibold text-amber-200">
+      {t("opensIn")} <span className="font-mono">{fmtLeft(st.nextOpen - now)}</span>
+    </span>
+  );
+  const tone = st.open ? "border-brand-accent/40 bg-brand-accent/5" : "border-amber-400/40 bg-amber-400/5";
+  if (bar)
+    return (
+      <div className={`mt-1.5 flex items-center justify-between gap-2 rounded-md border px-3 py-1 text-[11px] lg:hidden ${tone}`}>
+        <span className="font-mono font-bold text-brand-ink">🕒 {local}</span>
+        <span className="flex min-w-0 items-center gap-1.5 truncate">
+          {status}
+          {!st.open && <span className="truncate text-brand-ink-dim">· {t("crypto")}</span>}
+        </span>
+      </div>
+    );
   return (
-    <div className={inline ? "flex" : "mb-3 flex justify-end"}>
-      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3.5 py-1.5 text-xs ${st.open ? "border-brand-accent/40 bg-brand-accent/5" : "border-amber-400/40 bg-amber-400/5"}`}>
+    <div className={inline ? hm : `mb-3 justify-end ${hm}`}>
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3.5 py-1.5 text-xs ${tone}`}>
         <span className="font-mono font-bold text-brand-ink">🕒 {local}</span>
         <span className="h-3 w-px bg-brand-hairline" />
-        {st.open ? (
-          <span className="flex items-center gap-1.5 font-semibold text-brand-accent">
-            <span className="live-dot" aria-hidden /> {t("open")}
-          </span>
-        ) : (
-          <span className="font-semibold text-amber-200">
-            {t("opensIn")} <span className="font-mono">{fmtLeft(st.nextOpen - now)}</span>
-          </span>
-        )}
+        {status}
         {!st.open && <span className="text-brand-ink-dim">· {t("crypto")}</span>}
       </div>
     </div>

@@ -401,6 +401,7 @@ export default async function AccountLayout({
         items={nav}
         account={
           selected && paid ? (
+            <>
             <AccountSwitcher
               accounts={switchAccounts}
               selected={selected}
@@ -415,6 +416,8 @@ export default async function AccountLayout({
                 offline: t("switcher.offline"),
               }}
             />
+              <MarketClock bar />
+            </>
           ) : undefined
         }
         initialPosition={parseMenuPosition(jar.get(MENU_COOKIE)?.value)}
@@ -520,7 +523,7 @@ export default async function AccountLayout({
             defaultOpen={ui?.feedDesktop !== "closed"}
           />
         )}
-        <MarketClock />
+        <MarketClock hideMobile={Boolean(selected && paid)} />
         {monthlySoon && <ExpiryBanner endsAt={monthlySoon} href={`${base}/licenses`} />}
         {trialInfo && <TrialBanner trial={trialInfo} buyHref={`/${locale}/products`} base={base} />}
         {update && <RobotUpdateBanner update={update} locale={locale} />}

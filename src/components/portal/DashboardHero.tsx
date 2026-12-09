@@ -1,4 +1,3 @@
-import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { AccountSummary, ActiveSummary, CurveMap, PeriodKey, SlotSummary, WholeSummary } from "@/lib/dashboard";
 import { AccountPanels } from "@/components/portal/DashboardPanels";
@@ -60,7 +59,8 @@ export function DashboardHero({
                 {t("hero.account")} <span className="font-mono font-semibold text-brand-ink">{login}</span>
                 {stats?.company ? ` · ${stats.company}` : ""}
               </p>
-              <StateBadge state={state} />
+              {/* 2026-12-09 (Alesson): "Ativa - operando" repetia o "Operando" dos controles; o selo só aparece quando há problema */}
+              {!(state === "running" && remote.capable) && <StateBadge state={state} />}
             </div>
           }
           whole={
@@ -113,12 +113,7 @@ export function DashboardHero({
             </div>
           }
           footer={
-            <>
-              <RobotControls login={login} state={remote} openOrders={stats?.openOrders ?? 0} />
-              <NextLink href={roomHref} className="self-start text-sm font-semibold text-brand-accent hover:underline">
-                {t("hero.room")} →
-              </NextLink>
-            </>
+            <RobotControls login={login} state={remote} openOrders={stats?.openOrders ?? 0} roomHref={roomHref} />
           }
         />
       </Card>

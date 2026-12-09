@@ -145,7 +145,7 @@ export default async function AccountOverview({ params }: Props) {
             💻 {t("overview.alerts.slotsShort", { count: freeSlots })} <span className="font-semibold text-brand-accent">{t("overview.actions.addShort")} →</span>
           </NextLink>
         )}
-        <MarketClock inline />
+        <MarketClock inline hideMobile={rows.length > 0 && active.length > 0} />
       </div>
       <PortalHeader icon="dashboard" title={t("overview.titleNoName")} intro={user.name ? `${t("overview.title", { name: user.name.split(" ")[0] })} ${t("overview.intro", { product: PRODUCT.name })}` : t("overview.intro", { product: PRODUCT.name })} />
 
@@ -196,16 +196,19 @@ export default async function AccountOverview({ params }: Props) {
 
 
       {heroRow && (
-        <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="stagger grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {tiles.map((k) => (
-            <div key={k.label} className="panel-card flex items-start gap-3 rounded-2xl border border-brand-hairline bg-brand-surface/80 p-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10 text-lg" aria-hidden>
-                {k.icon}
-              </span>
+            // 2026-12-09 (Alesson): ícone + título na mesma linha; número e explicação embaixo, de ponta a ponta do cartão
+            <div key={k.label} className="panel-card flex min-w-0 flex-col gap-2 rounded-2xl border border-brand-hairline bg-brand-surface/80 p-3.5">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-accent/10 text-base" aria-hidden>
+                  {k.icon}
+                </span>
+                <p className="min-w-0 text-[10px] font-semibold uppercase leading-tight tracking-wide text-brand-ink-dim">{k.label}</p>
+              </div>
               <div className="min-w-0">
-                <p className="text-[11px] uppercase tracking-wide text-brand-ink-dim">{k.label}</p>
-                <p className={`truncate font-display text-xl font-extrabold ${k.tone ?? "text-chrome"}`}>{k.value}</p>
-                <p className="text-[11px] leading-snug text-brand-ink-dim">{k.hint}</p>
+                <p className={`whitespace-nowrap font-display font-extrabold leading-tight ${k.value.length > 6 ? "text-lg" : "text-xl"} ${k.tone ?? "text-chrome"}`}>{k.value}</p>
+                <p className="mt-0.5 text-[11px] leading-snug text-brand-ink-dim">{k.hint}</p>
               </div>
             </div>
           ))}

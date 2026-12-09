@@ -2344,6 +2344,10 @@
       "tabEmpty": "Nothing in this tab yet."
     },
     "control": {
+      "runningShort": "Trading",
+      "pausedShort": "Paused",
+      "pauseShort": "Pause",
+      "follow": "Follow",
       "running": "Robot trading",
       "paused": "Robot paused",
       "sending": "sending to the robot...",

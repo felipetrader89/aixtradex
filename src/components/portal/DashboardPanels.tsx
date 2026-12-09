@@ -57,7 +57,8 @@ export function AccountPanels({
       <div className="flex flex-col gap-4 p-5 sm:p-6">
         {header}
         {/* 2026-12-02: grade de quadrados (ícone + nome), igual ao menu em grade - nada fica escondido no celular */}
-        {slots.length > 0 && (
+        {/* 2026-12-09 (Alesson): "Gerenciar estratégias" virou um quadradinho da grade (antes era um link embaixo) */}
+        {(
           <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 xl:grid-cols-6" role="tablist">
             {[-1, ...slots.map((s) => s.slot)].map((k) => {
               const s = slots.find((x) => x.slot === k);
@@ -86,11 +87,17 @@ export function AccountPanels({
                 </button>
               );
             })}
+            <NextLink
+              href={`/${locale}/account/strategies`}
+              className="flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-brand-accent/40 bg-brand-accent/5 px-1.5 py-2 text-center text-brand-accent transition hover:border-brand-accent hover:bg-brand-accent/10"
+            >
+              <span className="text-lg leading-none" aria-hidden>
+                ⚙️
+              </span>
+              <span className="line-clamp-2 break-words text-[11px] font-semibold leading-tight">{t("manage")}</span>
+            </NextLink>
           </div>
         )}
-        <NextLink href={`/${locale}/account/strategies`} className="-mt-2 self-end text-[11px] font-semibold text-brand-accent hover:underline">
-          ⚙ {t("manage")} →
-        </NextLink>
         {cur ? (
           <div className="flex flex-col gap-3">
             <div>

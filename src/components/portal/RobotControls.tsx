@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { robotCommandAction } from "@/app/actions/remote";
 import type { RemoteState } from "@/lib/remote";
 
 // Controle do robô pelo painel (robô v7.9.3+): pausar/retomar e fechar todas as ordens. O robô executa em até ~30 s.
-export function RobotControls({ login, state, openOrders }: { login: string; state: RemoteState; openOrders: number }) {
+// 2026-12-09 (Alesson): com roomHref = uma linha só no Dashboard: ● Operando | ⏸ Pausar | 📺 Acompanhar (Sala de Operações)
+export function RobotControls({ login, state, openOrders, roomHref }: { login: string; state: RemoteState; openOrders: number; roomHref?: string }) {
   const t = useTranslations("Portal.control");
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -24,6 +26,65 @@ export function RobotControls({ login, state, openOrders }: { login: string; sta
       router.refresh();
     });
   }
+
+  const closeBtn =
+    openOrders > 0 &&
+    (confirm ? (
+      <span className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs text-red-200">{t("confirm", { count: openOrders })}</span>
+        <button type="button" disabled={pending} onClick={() => send("closeall")} className="rounded-lg bg-red-500/80 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-50">
+          {t("yes")}
+        </button>
+        <button type="button" onClick={() => setConfirm(false)} className="rounded-lg border border-brand-hairline px-3 py-1.5 text-xs text-brand-ink-dim">
+          {t("no")}
+        </button>
+      </span>
+    ) : (
+      <button
+        type="button"
+        disabled={pending || closing}
+        onClick={() => setConfirm(true)}
+        className="self-start rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
+      >
+        ✕ {closing ? t("closing") : t("closeAll", { count: openOrders })}
+      </button>
+    ));
+
+  if (roomHref)
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-3 gap-1.5">
+          <span
+            className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold ${
+              state.paused ? "bg-amber-400/15 text-amber-300" : "bg-brand-accent/15 text-brand-accent"
+            }`}
+          >
+            <span className={`h-2 w-2 shrink-0 rounded-full ${state.paused ? "bg-amber-400" : "live-dot"}`} />
+            <span className="truncate">{state.pausePending ? t("sending") : state.paused ? t("pausedShort") : t("runningShort")}</span>
+          </span>
+          <button
+            type="button"
+            disabled={pending || !state.capable}
+            onClick={() => send(state.paused ? "resume" : "pause")}
+            className={`rounded-lg border px-2 py-2 text-xs font-semibold transition disabled:opacity-50 ${
+              state.paused ? "border-brand-accent/50 text-brand-accent hover:bg-brand-accent/10" : "border-amber-400/50 text-amber-200 hover:bg-amber-400/10"
+            }`}
+          >
+            {state.paused ? `▶ ${t("resume")}` : `⏸ ${t("pauseShort")}`}
+          </button>
+          <NextLink
+            href={roomHref}
+            className="flex items-center justify-center gap-1 rounded-lg border border-brand-accent/40 px-2 py-2 text-xs font-semibold text-brand-accent transition hover:bg-brand-accent/10"
+          >
+            📺 <span className="truncate">{t("follow")}</span>
+          </NextLink>
+        </div>
+        {closeBtn}
+        {!state.capable && <p className="text-[11px] text-amber-300">{t("needsUpdate")}</p>}
+        {state.paused && <p className="text-[11px] text-brand-ink-dim">{t("pausedHint")}</p>}
+        {error && <p className="text-[11px] text-red-300">{t("error")}</p>}
+      </div>
+    );
 
   return (
     <div className="flex flex-col gap-2">

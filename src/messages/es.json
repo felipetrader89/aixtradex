@@ -2344,6 +2344,10 @@
       "tabEmpty": "Nada en esta pestaña por ahora."
     },
     "control": {
+      "runningShort": "Operando",
+      "pausedShort": "En pausa",
+      "pauseShort": "Pausar",
+      "follow": "Seguir",
       "running": "Robot operando",
       "paused": "Robot en pausa",
       "sending": "enviando al robot...",
