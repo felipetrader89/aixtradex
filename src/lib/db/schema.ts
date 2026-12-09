@@ -1083,3 +1083,28 @@ export const newsEvents = pgTable(
   },
   (t) => [index("news_events_login_idx").on(t.login, t.at)]
 );
+
+// PLANOS ARMADOS (2026-12-09, pedido do Alesson: "a sala postava a análise antes: se perder esse suporte e confirmar no pullback,
+// entramos vendido"). O motor 1.8 publica o plano quando o ouro rompe um nível a favor do H4; vira sinal (método retest) quando o
+// reteste com rejeição acontece, ou é cancelado (voltou com força) / expira (não testou a tempo).
+export const signalPlans = pgTable(
+  "signal_plans",
+  {
+    id: serial("id").primaryKey(),
+    symbol: text("symbol").notNull(),
+    side: integer("side").notNull(), // 0 compra, 1 venda
+    level: numeric("level", { precision: 18, scale: 8 }).notNull(),
+    kind: text("kind").notNull(), // pd = máxima/mínima de ontem, h1 = das 20 velas de H1
+    digits: integer("digits").notNull().default(2),
+    tp1: numeric("tp1", { precision: 18, scale: 8 }),
+    tp2: numeric("tp2", { precision: 18, scale: 8 }),
+    tp3: numeric("tp3", { precision: 18, scale: 8 }),
+    text: jsonb("text").$type<{ pt: string; en: string; es: string }>().notNull(),
+    status: text("status").notNull().default("armed"), // armed | triggered | cancelled | expired
+    signalId: integer("signal_id"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("signal_plans_status_idx").on(t.status, t.createdAt)]
+);

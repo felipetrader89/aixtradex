@@ -2442,6 +2442,7 @@
       "me_sweep": "Barrido de liquidez",
       "me_impulse": "Impulso",
       "me_turtle": "Tortuga",
+      "me_retest": "Ruptura + retesteo",
       "me_manual": "Manual",
       "signalsTitle2": "Ai X Signals",
       "sigByMethod": "Por método",
@@ -2849,6 +2850,7 @@
       "me_sweep": "Barrido de liquidez",
       "me_impulse": "Impulso en la tendencia",
       "me_turtle": "Tortuga",
+      "me_retest": "Ruptura + retesteo",
       "me_manual": "Análisis del trader",
       "mk_all": "Todos",
       "mk_forex": "Divisas",
@@ -3038,6 +3040,7 @@
       "me_sweep": "Barrido",
       "me_impulse": "Impulso",
       "me_turtle": "Tortuga",
+      "me_retest": "Ruptura + retesteo",
       "me_manual": "Manual",
       "mineTitle": "Tus órdenes de señales abiertas ahora (cuenta {login})",
       "mineEmpty": "Ninguna orden de señal abierta en esta cuenta ahora. Aquí aparece lo que abra el Ai X Connector (se actualiza cada 30 segundos, Connector 3.4 o más nuevo).",
@@ -3982,6 +3985,21 @@
       "adjust": "Ajustar",
       "off": "Apagar",
       "footer": "La noticia mueve fuerte y rápido: puede haber saltos de precio y spread alto en ese momento. Resultados pasados no garantizan resultados futuros."
+    },
+    "plans": {
+      "title": "Planes armados",
+      "test": "en prueba",
+      "intro": "Análisis publicado ANTES de la entrada: el precio rompió un nivel importante y, si vuelve a él y lo rechaza (retesteo), la sala publica la señal. Por ahora solo en el oro, en horario de Nueva York. Sin retesteo a tiempo, el plan vence.",
+      "buy": "compra",
+      "sell": "venta",
+      "level": "nivel {v}",
+      "targets": "objetivos estimados",
+      "until": "vale hasta {t}",
+      "none": "Ningún plan armado ahora. Cuando el oro rompa un nivel a favor de la tendencia, el plan aparece aquí antes de la señal.",
+      "recent": "Últimos planes",
+      "triggered": "se volvió la señal #{id}",
+      "cancelled": "cancelado (volvió con fuerza)",
+      "expired": "venció sin retesteo"
     }
   },
   "Claim": {

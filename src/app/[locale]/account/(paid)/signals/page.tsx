@@ -15,6 +15,7 @@ import { ICON_MARKET, TileBody, tileClass, tileGrid } from "@/components/ui/Tile
 import { auditSummary, signalAudit, type SignalAudit } from "@/lib/signal-audit";
 import { SignalAuditChip } from "@/components/portal/SignalAuditChip";
 import { StatusDot } from "@/components/portal/AccountStatusCard";
+import { SignalPlans } from "@/components/portal/SignalPlans";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ m?: string; login?: string }> };
 export const dynamic = "force-dynamic";
@@ -224,6 +225,9 @@ export default async function SignalsPage({ params, searchParams }: Props) {
           <p className="mt-2 text-[11px] leading-relaxed text-brand-ink-dim">{ta("why")}</p>
         </section>
       )}
+
+      {/* 2026-12-09: planos armados (motor 1.8) - "se perder o nível e confirmar no pullback, entramos" */}
+      <SignalPlans locale={locale} />
 
       <section id="resultados" className="grid scroll-mt-32 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {repCard(t("yesterday"), yesterday)}

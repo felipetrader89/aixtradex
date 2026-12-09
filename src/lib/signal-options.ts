@@ -7,14 +7,15 @@ export const SIGNAL_MODE_LIST = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "
 export const SIGNAL_TRAIL_MODES = ["be2", "full", "half"] as const;
 export const SIGNAL_MARKETS = ["forex", "metals", "indices", "crypto", "stocks", "energy"] as const;
 // 2026-12-05: métodos do motor de sinais - o cliente escolhe quais seguir (vazio = todos)
-export const SIGNAL_METHODS = ["fimathe", "impulse", "turtle", "open", "sweep"] as const;
+export const SIGNAL_METHODS = ["fimathe", "impulse", "turtle", "open", "sweep", "retest"] as const;
 // 2026-12-04 (Alesson): mercados EM TESTE - o sinal aparece na sala (placar aberto), mas o Connector NÃO executa. Moedas: no teste
 // dos sinais reais (02-04/12) e na pesquisa de 2 anos nenhuma forma de saída deu lucro nos pares convencionais. Sai daqui quando o
 // motor provar resultado nelas.
 export const CONNECTOR_TEST_MARKETS: readonly string[] = ["forex"];
 export const isTestMarket = (m: string | null | undefined) => CONNECTOR_TEST_MARKETS.includes(m ?? "");
 // métodos EM TESTE (2026-12-04, Alesson): varredura de liquidez perdeu -35R em 4 meses na réplica do motor (ouro, BTC, GER40, US30)
-export const CONNECTOR_TEST_METHODS: readonly string[] = ["sweep"];
+// 2026-12-09: "retest" (rompimento + reteste, só ouro no horário de NY) entra em teste - histórico 2024-26: fator 1,10-1,45, pouco mais de 100 operações
+export const CONNECTOR_TEST_METHODS: readonly string[] = ["sweep", "retest"];
 export const isTestSignal = (s: { market?: string | null; method?: string | null }) =>
   isTestMarket(s.market) || CONNECTOR_TEST_METHODS.includes(s.method ?? "");
 

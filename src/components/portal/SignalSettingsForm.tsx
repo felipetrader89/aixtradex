@@ -41,7 +41,7 @@ type S = {
 };
 // 2026-12-05: métodos do motor que o cliente pode escolher seguir (vazio = todos)
 const METHODS = ["fimathe", "impulse", "turtle", "open", "sweep"] as const;
-const METHOD_ICON: Record<string, string> = { fimathe: "📐", impulse: "⚡", turtle: "🐢", open: "🔔", sweep: "🧹" };
+const METHOD_ICON: Record<string, string> = { fimathe: "📐", impulse: "⚡", turtle: "🐢", open: "🔔", sweep: "🧹", retest: "↩️" };
 const MODES = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345", "partial3", "partial5"] as const;
 // proteções extras (0 = desligado) - mesmas listas que o servidor aceita
 const PCT = [0, 1, 2, 3, 5, 8, 10];

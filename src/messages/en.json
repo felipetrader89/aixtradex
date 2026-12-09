@@ -2442,6 +2442,7 @@
       "me_sweep": "Liquidity sweep",
       "me_impulse": "Momentum",
       "me_turtle": "Turtle",
+      "me_retest": "Break and retest",
       "me_manual": "Manual",
       "signalsTitle2": "Ai X Signals",
       "sigByMethod": "By method",
@@ -2849,6 +2850,7 @@
       "me_sweep": "Liquidity sweep",
       "me_impulse": "Trend impulse",
       "me_turtle": "Turtle",
+      "me_retest": "Break and retest",
       "me_manual": "Trader analysis",
       "mk_all": "All",
       "mk_forex": "Forex",
@@ -3038,6 +3040,7 @@
       "me_sweep": "Sweep",
       "me_impulse": "Momentum",
       "me_turtle": "Turtle",
+      "me_retest": "Break and retest",
       "me_manual": "Manual",
       "mineTitle": "Your signal orders open now (account {login})",
       "mineEmpty": "No signal order open on this account right now. What the Ai X Connector opens shows up here (updates every 30 seconds, Connector 3.4 or newer).",
@@ -3982,6 +3985,21 @@
       "adjust": "Adjust",
       "off": "Turn off",
       "footer": "News moves fast and hard: there can be price gaps and high spread at that moment. Past results don't guarantee future results."
+    },
+    "plans": {
+      "title": "Armed plans",
+      "test": "in testing",
+      "intro": "Analysis posted BEFORE the entry: price broke an important level and, if it comes back to it and rejects (retest), the room posts the signal. Gold only for now, during New York hours. No retest in time, the plan expires.",
+      "buy": "buy",
+      "sell": "sell",
+      "level": "level {v}",
+      "targets": "estimated targets",
+      "until": "valid until {t}",
+      "none": "No armed plan right now. When gold breaks a level with the trend, the plan shows up here before the signal.",
+      "recent": "Latest plans",
+      "triggered": "became signal #{id}",
+      "cancelled": "cancelled (came back hard)",
+      "expired": "expired with no retest"
     }
   },
   "Claim": {

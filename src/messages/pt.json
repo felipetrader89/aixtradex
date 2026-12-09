@@ -2442,6 +2442,7 @@
       "me_sweep": "Varredura de liquidez",
       "me_impulse": "Impulso",
       "me_turtle": "Tartaruga",
+      "me_retest": "Rompimento + reteste",
       "me_manual": "Manual",
       "signalsTitle2": "Ai X Signals",
       "sigByMethod": "Por método",
@@ -2849,6 +2850,7 @@
       "me_sweep": "Varredura de liquidez",
       "me_impulse": "Impulso na tendência",
       "me_turtle": "Tartaruga",
+      "me_retest": "Rompimento + reteste",
       "me_manual": "Análise do trader",
       "mk_all": "Todos",
       "mk_forex": "Moedas",
@@ -3038,6 +3040,7 @@
       "me_sweep": "Varredura",
       "me_impulse": "Impulso",
       "me_turtle": "Tartaruga",
+      "me_retest": "Rompimento + reteste",
       "me_manual": "Manual",
       "mineTitle": "Suas ordens de sinais abertas agora (conta {login})",
       "mineEmpty": "Nenhuma ordem de sinal aberta nesta conta agora. Aparece aqui o que o Ai X Connector abrir (atualiza a cada 30 segundos, Connector 3.4 ou mais novo).",
@@ -3982,6 +3985,21 @@
       "adjust": "Ajustar",
       "off": "Desligar",
       "footer": "Notícia mexe forte e rápido: pode haver pulo de preço e spread alto na hora. Resultado passado não garante resultado futuro."
+    },
+    "plans": {
+      "title": "Planos armados",
+      "test": "em teste",
+      "intro": "Análise publicada ANTES da entrada: o preço rompeu um nível importante e, se voltar nele e rejeitar (reteste), a sala solta o sinal. Hoje só no ouro, no horário de Nova York. Sem reteste no prazo, o plano expira.",
+      "buy": "compra",
+      "sell": "venda",
+      "level": "nível {v}",
+      "targets": "alvos estimados",
+      "until": "vale até {t}",
+      "none": "Nenhum plano armado agora. Quando o ouro romper um nível a favor da tendência, o plano aparece aqui antes do sinal.",
+      "recent": "Últimos planos",
+      "triggered": "virou o sinal #{id}",
+      "cancelled": "cancelado (voltou com força)",
+      "expired": "expirou sem reteste"
     }
   },
   "Claim": {

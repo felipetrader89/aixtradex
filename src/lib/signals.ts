@@ -155,6 +155,44 @@ export async function engineCommand(login: string, body: string): Promise<string
         .values({ key: value.scope === 1 ? "signal_engine_hb_crypto" : "signal_engine_hb", value })
         .onConflictDoUpdate({ target: schema.settings.key, set: { value, updatedAt: new Date() } });
       out.push("OK|hb");
+    } else if (p[0] === "PLAN" && p.length >= 13) {
+      // motor 1.8 (2026-12-09): PLAN|ativo|lado|nível|tipo|expira_unix|tp1|tp2|tp3|dígitos|texto pt|en|es → "OK|id"
+      const [, symbol, side, level, kind, exp, t1, t2, t3, digits, pt, en, es] = p;
+      if (!/^[A-Z0-9._#-]{2,20}$/i.test(symbol) || !["0", "1"].includes(side) || !(Number(level) > 0) || !(Number(exp) > 0)) {
+        out.push("SKIP|bad");
+        continue;
+      }
+      const num = (v: string) => (Number.isFinite(Number(v)) && Number(v) > 0 ? v : null);
+      // um plano armado por ativo e lado (o motor reenviando não duplica)
+      await db()
+        .update(schema.signalPlans)
+        .set({ status: "cancelled", updatedAt: new Date() })
+        .where(and(eq(schema.signalPlans.symbol, symbol.toUpperCase()), eq(schema.signalPlans.status, "armed")));
+      const [row] = await db()
+        .insert(schema.signalPlans)
+        .values({
+          symbol: symbol.toUpperCase(),
+          side: Number(side),
+          level,
+          kind: kind.slice(0, 8),
+          digits: Math.min(8, Math.max(0, Number.parseInt(digits, 10) || 2)),
+          tp1: num(t1),
+          tp2: num(t2),
+          tp3: num(t3),
+          text: { pt: pt.slice(0, 700), en: (en || pt).slice(0, 700), es: (es || pt).slice(0, 700) },
+          expiresAt: new Date(Number(exp) * 1000),
+        })
+        .returning({ id: schema.signalPlans.id });
+      out.push(`OK|${row.id}`);
+    } else if (p[0] === "PLANX" && p.length >= 3) {
+      // PLANX|id|triggered|id_do_sinal  ou  PLANX|id|cancelled / expired
+      const st = ["triggered", "cancelled", "expired"].includes(p[2]) ? p[2] : null;
+      if (st)
+        await db()
+          .update(schema.signalPlans)
+          .set({ status: st, signalId: st === "triggered" && Number(p[3]) > 0 ? Number(p[3]) : null, updatedAt: new Date() })
+          .where(and(eq(schema.signalPlans.id, Number(p[1])), eq(schema.signalPlans.status, "armed")));
+      out.push("OK");
     } else if (p[0] === "UPD" && p.length >= 4) {
       await updateSignal(Number(p[1]), p[2], Number(p[3]));
       out.push("OK");
@@ -491,4 +529,20 @@ export async function connectorResults(login: string): Promise<{ day: ConnectorR
     return { trades: r.length, wins: r.filter((x) => Number(x.profit) > 0).length, profit: r.reduce((a, x) => a + Number(x.profit), 0), currency: r[0]?.cur ?? null };
   };
   return { day: sum(per.day), week: sum(per.week), month: sum(per.month) };
+}
+
+// PLANOS ARMADOS (motor 1.8): os vivos + os últimos resolvidos. Plano vencido que o motor não fechou vira "expired" aqui.
+export async function signalPlans(limit = 8) {
+  await db()
+    .update(schema.signalPlans)
+    .set({ status: "expired", updatedAt: new Date() })
+    .where(and(eq(schema.signalPlans.status, "armed"), sql`${schema.signalPlans.expiresAt} < now()`));
+  const live = await db().select().from(schema.signalPlans).where(eq(schema.signalPlans.status, "armed")).orderBy(desc(schema.signalPlans.createdAt));
+  const done = await db()
+    .select()
+    .from(schema.signalPlans)
+    .where(sql`${schema.signalPlans.status} <> 'armed'`)
+    .orderBy(desc(schema.signalPlans.updatedAt))
+    .limit(limit);
+  return { live, done };
 }

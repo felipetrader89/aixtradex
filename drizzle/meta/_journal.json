@@ -372,6 +372,13 @@
       "when": 1796630000000,
       "tag": "0052_virtual_trail_news",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796640000000,
+      "tag": "0053_signal_plans",
+      "breakpoints": true
     }
   ]
 }
