@@ -3920,7 +3920,7 @@
       "realIn": "Resultado real · {p}",
       "realTitle": "Resultado real nesta conta (em dinheiro)",
       "why": "Cada sinal abaixo mostra o que aconteceu nesta conta. Contas com mercados, risco ou gerenciamento diferentes têm resultados diferentes com os mesmos sinais.",
-      "testLine": "Em teste (fora do placar): {n} sinais · {pips} pips",
+      "testLine": "Em teste (fora do placar): {n} sinais · {pips}",
       "testHint": "Moedas e varredura estão em teste: aparecem na sala, mas o Connector não opera e não entram no placar."
     },
     "newsLog": {

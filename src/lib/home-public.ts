@@ -1,4 +1,5 @@
 import "server-only";
+import { fromPips } from "@/lib/score-unit";
 import { and, desc, gte, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { parsePhoneNumberFromString } from "libphonenumber-js/max";
@@ -54,6 +55,9 @@ export async function homePublic(): Promise<HomePublic> {
         status: schema.signals.status,
         pips: schema.signals.resultPips,
         closedAt: schema.signals.closedAt,
+        entry: schema.signals.entry,
+        sl: schema.signals.sl,
+        pip: schema.signals.pip,
       })
       .from(schema.signals)
       .where(and(sql`${schema.signals.status} <> 'cancelled'`, isNotNull(schema.signals.closedAt)))
@@ -81,7 +85,8 @@ export async function homePublic(): Promise<HomePublic> {
         symbol: r.symbol,
         side: r.side,
         status: r.status,
-        pips: Number(r.pips ?? 0),
+        // 2026-12-09: na unidade do placar escolhida no admin (o nome "pips" ficou pelo formato antigo)
+        pips: fromPips(Number(r.pips ?? 0), r, report.unit),
         closedAt: (r.closedAt ?? new Date()).toISOString(),
       })),
     },

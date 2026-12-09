@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fmtScore, unitSuffix } from "@/lib/score-unit";
 import { IconCheck } from "@/components/brand/icons";
 import { CountUp } from "./CountUp";
 import { loadHomeData, type HomeData } from "./homeData";
@@ -23,6 +24,7 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
   }, []);
 
   const rep = data?.report;
+  const unit = rep?.unit ?? "pips"; // 2026-12-09: unidade do placar (Admin → Ai X Signals)
   const has = !!rep && rep.closed > 0;
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const ago = (iso: string) => {
@@ -41,12 +43,12 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
         {has ? (
           <>
             <p className={`mt-3 font-display text-4xl font-extrabold sm:text-5xl ${rep!.net >= 0 ? "text-brand-accent" : "text-rose-400"}`}>
-              <CountUp value={rep!.net} locale={locale} decimals={0} prefix={rep!.net >= 0 ? "+" : ""} suffix=" pips" />
+              <CountUp value={Math.abs(rep!.net)} locale={locale} decimals={unit === "r" ? 1 : 0} prefix={`${rep!.net >= 0 ? "+" : "-"}${unit === "usd" ? "$" : ""}`} suffix={unit === "usd" ? "" : unit === "r" ? "R" : ` ${unitSuffix(unit)}`} />
             </p>
             <p className="mt-1 text-sm text-brand-ink-dim">{labels.net}</p>
             <div className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-              <Stat label={labels.won} value={`+${Math.round(rep!.won)}`} tone="ok" />
-              <Stat label={labels.lost} value={`-${Math.round(rep!.lost)}`} tone="bad" />
+              <Stat label={labels.won} value={fmtScore(rep!.won, unit, locale)} tone="ok" />
+              <Stat label={labels.lost} value={fmtScore(-rep!.lost, unit, locale)} tone="bad" />
               <Stat label={labels.closed} value={String(rep!.closed)} />
               <Stat label={labels.hit} value={`${Math.round((rep!.wins / rep!.closed) * 100)}%`} />
             </div>
@@ -85,8 +87,7 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
                   </p>
                 </div>
                 <span className={`shrink-0 font-mono text-sm font-bold ${s.pips >= 0 ? "text-brand-accent" : "text-rose-400"}`}>
-                  {s.pips >= 0 ? "+" : ""}
-                  {Math.round(s.pips)} pips
+                  {fmtScore(s.pips, unit, locale)}
                 </span>
               </li>
             ))}

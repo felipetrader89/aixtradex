@@ -3,7 +3,7 @@
 // Busca compartilhada de /api/public/home: estatísticas, vitrine do Ai X Signals e mapa usam o mesmo pedido (1 por minuto no máximo).
 export type HomeData = {
   signals: {
-    report: { signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number; tp4?: number; tp5?: number };
+    report: { unit?: import("@/lib/score-unit").ScoreUnit; signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number; tp4?: number; tp5?: number };
     recent: { id: number; symbol: string; side: number; status: string; pips: number; closedAt: string }[];
   } | null;
   clientCountries: string[];

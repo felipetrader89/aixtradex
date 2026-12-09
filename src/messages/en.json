@@ -3920,7 +3920,7 @@
       "realIn": "Real result · {p}",
       "realTitle": "Real result on this account (in money)",
       "why": "Each signal below shows what happened on this account. Accounts with different markets, risk or management get different results from the same signals.",
-      "testLine": "In testing (not in the score): {n} signals · {pips} pips",
+      "testLine": "In testing (not in the score): {n} signals · {pips}",
       "testHint": "Currencies and sweep are in testing: they show in the room, but the Connector doesn't trade them and they're not in the score."
     },
     "newsLog": {

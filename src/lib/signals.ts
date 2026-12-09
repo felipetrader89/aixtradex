@@ -7,6 +7,7 @@ import { isDemoServer } from "@/lib/panel";
 import { newsHit } from "@/lib/market-news";
 import { recordActivity } from "@/lib/activity";
 import { getSetting } from "@/lib/config";
+import { fromPips, SCORE_UNITS, type ScoreUnit } from "@/lib/score-unit";
 import { mergeSignalDefaults, type SignalValues, isTestSignal, isTestMarket, CONNECTOR_TEST_METHODS } from "@/lib/signal-options";
 
 // 2026-12-03: padrões do Ai X Signals definidos pelo admin (Configurações → Ai X Signals) por cima do padrão de fábrica.
@@ -248,7 +249,9 @@ export async function updateSignal(id: number, status: string, price: number) {
 }
 
 // ---------------------------------------------------------------- relatórios (pips) e lista
+// 2026-12-09: net/won/lost/real/test.net já vêm na UNIDADE DO PLACAR escolhida no admin (unit: R padrão, pips, pontos ou USD)
 export type Report = {
+  unit: ScoreUnit;
   signals: number; closed: number; won: number; lost: number; net: number; wins: number; losses: number; tp1: number; tp2: number; tp3: number; tp4: number; tp5: number; real: number;
   // 2026-12-08 (pente fino): sinais EM TESTE (moedas e varredura) ficam FORA do placar - o Connector não executa, e o placar da sala
   // somando eles não batia com nenhuma conta (sala +139 pips, contas no zero/negativo). Aparecem só nesta linha à parte.
@@ -257,6 +260,21 @@ export type Report = {
 // until (2026-12-05): fim do período, sem incluir (usado no "Ontem")
 // 2026-12-05 (Alesson): o RESULTADO conta no dia em que o sinal ENCERROU (antes contava no dia em que foi publicado - sinal de
 // sexta fechado no sábado dava 0 na sala e +pips no admin). "signals" = publicados no período; TP1..TP5 = alvos batidos no período.
+// unidade do placar (Admin → Configurações → Ai X Signals), memória de 60 s
+let unitMemo: { at: number; unit: ScoreUnit } | null = null;
+export async function getScoreUnit(): Promise<ScoreUnit> {
+  if (unitMemo && Date.now() - unitMemo.at < 60_000) return unitMemo.unit;
+  const v = (await getSetting("signals_unit").catch(() => null)) as { unit?: string } | null;
+  const unit = (SCORE_UNITS as string[]).includes(String(v?.unit)) ? (v!.unit as ScoreUnit) : "r";
+  unitMemo = { at: Date.now(), unit };
+  return unit;
+}
+export async function setScoreUnit(unit: ScoreUnit) {
+  const { setSetting } = await import("@/lib/config");
+  await setSetting("signals_unit", { unit });
+  unitMemo = { at: Date.now(), unit };
+}
+
 export async function signalReport(since: Date, until?: Date): Promise<Report> {
   const inP = (d: Date | null | undefined) => !!d && d.getTime() >= since.getTime() && (!until || d.getTime() < until.getTime());
   const full = await db()
@@ -273,13 +291,14 @@ export async function signalReport(since: Date, until?: Date): Promise<Report> {
         )
       )
     );
-  const rep: Report = { signals: 0, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0, test: { signals: 0, closed: 0, net: 0 } };
+  const unit = await getScoreUnit();
+  const rep: Report = { unit, signals: 0, closed: 0, won: 0, lost: 0, net: 0, wins: 0, losses: 0, tp1: 0, tp2: 0, tp3: 0, tp4: 0, tp5: 0, real: 0, test: { signals: 0, closed: 0, net: 0 } };
   for (const s of full) {
     if (isTestSignal(s)) {
       if (inP(s.createdAt)) rep.test.signals++;
       if (s.resultPips != null && inP(s.closedAt)) {
         rep.test.closed++;
-        rep.test.net += Number(s.resultPips);
+        rep.test.net += fromPips(Number(s.resultPips), s, unit);
       }
       continue;
     }
@@ -291,8 +310,8 @@ export async function signalReport(since: Date, until?: Date): Promise<Report> {
     if (inP(s.tp5At)) rep.tp5++;
     if (s.resultPips == null || !inP(s.closedAt)) continue;
     const real = realPips(s); // real = como o Connector executa (uma ordem, parciais iguais, resto na escada)
-    if (real != null) rep.real += real;
-    const r = Number(s.resultPips);
+    if (real != null) rep.real += fromPips(real, s, unit);
+    const r = fromPips(Number(s.resultPips), s, unit);
     rep.closed++;
     if (r > 0) {
       rep.won += r;

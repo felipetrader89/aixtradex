@@ -49,6 +49,7 @@ type SettingsMap = {
   chain: { tronKeyBox?: string; tronKeyHint?: string; savedAt?: string; savedBy?: string }; // chave do TronGrid (2026-11-30)
   chainWatch: import("@/lib/chain-watch").ChainWatchState;
   admins: AdminSettings;
+  signals_unit: { unit: "r" | "pips" | "pts" | "usd" }; // 2026-12-09: unidade do placar da sala (lib/score-unit.ts)
   ai: AiSettings;
   // 2026-11-29: chaves do aviso no aparelho (Web Push); a privada criptografada (src/lib/push.ts)
   push: { publicKey: string; privateBox: string; createdAt?: string };

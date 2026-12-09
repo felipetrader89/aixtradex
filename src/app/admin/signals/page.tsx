@@ -1,4 +1,5 @@
 import { desc, eq, sql } from "drizzle-orm";
+import { fmtScore } from "@/lib/score-unit";
 import { cookies } from "next/headers";
 import { PRODUCT } from "@/lib/plans";
 import { statsFor } from "@/lib/account-stats";
@@ -57,14 +58,13 @@ export default async function AdminSignals({ searchParams }: Props) {
     <div className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3 text-sm">
       <p className="text-[11px] uppercase tracking-wide text-brand-accent">{label}</p>
       <p className="font-display text-xl font-bold text-brand-ink">
-        {r.net >= 0 ? "+" : ""}
-        {r.net.toFixed(1)} pips
+        {fmtScore(r.net, r.unit, "pt")}
       </p>
       <p className="text-xs text-brand-ink">
-        Real (1 ordem, parciais iguais, resto onde o sinal fechou; sem os em teste): <b className={r.real >= 0 ? "text-brand-accent" : "text-red-300"}>{r.real >= 0 ? "+" : ""}{r.real.toFixed(1)} pips</b>
+        Real (1 ordem, parciais iguais, resto onde o sinal fechou; sem os em teste): <b className={r.real >= 0 ? "text-brand-accent" : "text-red-300"}>{fmtScore(r.real, r.unit, "pt")}</b>
       </p>
       <p className="text-xs text-brand-ink-dim">
-        +{r.won.toFixed(1)} / {r.lost > 0 ? `-${r.lost.toFixed(1)}` : "0,0"} · {r.signals} sinais · {r.closed ? Math.round((r.wins / r.closed) * 100) : 0}% · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3} · TP4 {r.tp4} · TP5 {r.tp5}
+        {fmtScore(r.won, r.unit, "pt")} / {fmtScore(-r.lost, r.unit, "pt")} · {r.signals} sinais · {r.closed ? Math.round((r.wins / r.closed) * 100) : 0}% · TP1 {r.tp1} · TP2 {r.tp2} · TP3 {r.tp3} · TP4 {r.tp4} · TP5 {r.tp5}
       </p>
     </div>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fromPips } from "@/lib/score-unit";
 import { isTestSignal } from "@/lib/signal-options";
 import NextLink from "next/link";
 import { cookies } from "next/headers";
@@ -127,7 +128,7 @@ export default async function RoomPage({ params, searchParams }: Props) {
       <RoomCommand
         slots={strategySlots}
         signals={sigList.filter((x) => RUNNING.includes(x.status)).map((x) => ({ id: x.id, symbol: x.symbol, side: x.side, status: x.status, method: x.method, entry: String(x.entry), digits: x.digits }))}
-        dayPips={{ net: sigDay.net, closed: sigDay.closed, wins: sigDay.wins, real: sigDay.real }}
+        dayPips={{ net: sigDay.net, closed: sigDay.closed, wins: sigDay.wins, real: sigDay.real, unit: sigDay.unit }}
         currency={cur}
         signalsHref={`/${locale}/account/signals`}
         strategiesHref={`/${locale}/account/strategies`}
@@ -181,7 +182,8 @@ export default async function RoomPage({ params, searchParams }: Props) {
             closed={sigList
               .filter((x) => x.resultPips != null && x.status !== "cancelled")
               .slice(0, 8)
-              .map((x) => ({ id: x.id, symbol: x.symbol, side: x.side, status: x.status, pips: Number(x.resultPips) }))}
+              .map((x) => ({ id: x.id, symbol: x.symbol, side: x.side, status: x.status, pips: fromPips(Number(x.resultPips), x, sigDay.unit) }))}
+            unit={sigDay.unit}
             signalsHref={`/${locale}/account/signals`}
             mine={mineOpen.map((o) => ({ ticket: o.ticket, signalId: o.signalId, symbol: o.symbol, side: o.side, lots: Number(o.lots), profit: Number(o.profit), currency: o.currency }))}
             login={login}

@@ -1,4 +1,5 @@
 import NextLink from "next/link";
+import { fmtScore, type ScoreUnit } from "@/lib/score-unit";
 import { useLocale, useTranslations } from "next-intl";
 import type { SlotSummary } from "@/lib/dashboard";
 import { symbolLabel } from "@/lib/robot-options";
@@ -18,7 +19,7 @@ export function RoomCommand({
 }: {
   slots: SlotSummary[];
   signals: RoomSignal[];
-  dayPips: { net: number; closed: number; wins: number; real?: number };
+  dayPips: { net: number; closed: number; wins: number; real?: number; unit?: ScoreUnit };
   currency: string | null;
   signalsHref: string;
   strategiesHref: string;
@@ -104,8 +105,7 @@ export function RoomCommand({
         <div className="flex items-center justify-between gap-3 px-4 pt-3">
           <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t("dayScore")}</p>
           <p className={`text-right font-mono text-lg font-extrabold ${tone(dayPips.net)}`}>
-            {dayPips.net >= 0 ? "+" : ""}
-            {Math.round(dayPips.net)} pips
+            {fmtScore(dayPips.net, dayPips.unit ?? "pips", locale)}
             <span className="block text-[11px] font-semibold text-brand-ink-dim sm:ml-2 sm:inline">
               {dayPips.closed ? t("closed", { n: dayPips.closed, w: dayPips.wins }) : ""}
             </span>

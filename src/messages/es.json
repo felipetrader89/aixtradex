@@ -3920,7 +3920,7 @@
       "realIn": "Resultado real · {p}",
       "realTitle": "Resultado real en esta cuenta (en dinero)",
       "why": "Cada señal abajo muestra lo que pasó en esta cuenta. Cuentas con mercados, riesgo o gestión diferentes tienen resultados diferentes con las mismas señales.",
-      "testLine": "En prueba (fuera del marcador): {n} señales · {pips} pips",
+      "testLine": "En prueba (fuera del marcador): {n} señales · {pips}",
       "testHint": "Monedas y barrido están en prueba: aparecen en la sala, pero el Connector no los opera y no entran en el marcador."
     },
     "newsLog": {

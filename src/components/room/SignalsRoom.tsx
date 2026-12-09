@@ -1,4 +1,5 @@
 import NextLink from "next/link";
+import { fmtScore, type ScoreUnit } from "@/lib/score-unit";
 import { useLocale, useTranslations } from "next-intl";
 import { DeskScene, shirtOf } from "@/components/room/TradingRoom";
 import { symbolLabel } from "@/lib/robot-options";
@@ -31,7 +32,9 @@ export function SignalsRoom({
   signalsHref,
   mine = [],
   login,
+  unit = "pips",
 }: {
+  unit?: ScoreUnit; // 2026-12-09: unidade do placar (Admin → Ai X Signals); "pips" do ClosedSig já vem convertido
   mine?: MineOpen[]; // 2026-12-03: ordens de sinal abertas AGORA nesta conta (Connector 3.4)
   login?: string;
   running: RoomSignalFull[];
@@ -45,7 +48,7 @@ export function SignalsRoom({
   const locale = useLocale();
   const when = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
   const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-400" : "text-brand-ink");
-  const pips = (v: number) => `${v > 0 ? "+" : ""}${Math.round(v)} pips`;
+  const pips = (v: number) => fmtScore(v, unit, locale);
   const board = (label: string, b: PipBoard) => (
     // celular: um embaixo do outro (nome à esquerda, valor à direita); computador: 3 lado a lado
     <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-400/30 bg-[#06111d]/80 px-3 py-2.5 shadow-[inset_0_0_20px_rgba(56,189,248,0.08)] sm:block sm:text-center">

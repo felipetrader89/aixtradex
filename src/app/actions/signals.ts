@@ -79,6 +79,20 @@ export async function saveSignalDefaultsAction(v: SignalSettingsInput): Promise<
   return { ok: true };
 }
 
+// Unidade do placar da Sala de Sinais (2026-12-09, Alesson: R padrão, com opção de Pips, Pontos ou USD).
+export async function saveScoreUnitAction(unit: string): Promise<{ ok: boolean }> {
+  const admin = await requireAdmin();
+  const { SCORE_UNITS } = await import("@/lib/score-unit");
+  if (!(SCORE_UNITS as string[]).includes(unit)) return { ok: false };
+  const { setScoreUnit } = await import("@/lib/signals");
+  await setScoreUnit(unit as import("@/lib/score-unit").ScoreUnit);
+  await logEvent(admin.email, "signals.unit", `placar em ${unit}`);
+  revalidatePath("/admin/settings/signals");
+  revalidatePath("/admin/signals");
+  revalidatePath("/[locale]", "layout");
+  return { ok: true };
+}
+
 // Aplicar os padrões em TODAS as contas que já têm o Ai X Signals configurado (mexe em conta de cliente: o admin confirma na tela).
 // O "ligado/desligado" de cada conta NÃO muda - só o gerenciamento e as proteções.
 export async function applySignalDefaultsToAllAction(confirmText: string, onlyReal = true): Promise<{ ok: boolean; n?: number; error?: string }> {

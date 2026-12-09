@@ -16,6 +16,8 @@ import { auditSummary, signalAudit, type SignalAudit } from "@/lib/signal-audit"
 import { SignalAuditChip } from "@/components/portal/SignalAuditChip";
 import { StatusDot } from "@/components/portal/AccountStatusCard";
 import { SignalPlans } from "@/components/portal/SignalPlans";
+import { fmtScore, fromPips, unitSuffix } from "@/lib/score-unit";
+import { getScoreUnit } from "@/lib/signals";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ m?: string; login?: string }> };
 export const dynamic = "force-dynamic";
@@ -69,6 +71,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
   const lang = ["pt", "en", "es"].includes(locale) ? locale : "en";
   const market = (MARKETS as readonly string[]).includes(m ?? "") ? m : null;
   const shown = list.filter((s) => !market || s.market === market);
+  const unit = await getScoreUnit();
   const nf = (n: number, d = 1) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
   // 2026-12-08 (pente fino): o que cada sinal fez NESTA conta (entrou + resultado, ou o motivo de não entrar)
   const ta = await getTranslations("Portal.audit");
@@ -91,18 +94,16 @@ export default async function SignalsPage({ params, searchParams }: Props) {
     <div className="flex min-w-0 flex-col gap-1 rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4">
       <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-accent">{label}</p>
       <p className={`font-display text-2xl font-bold ${r.net > 0 ? "text-brand-accent" : r.net < 0 ? "text-red-300" : "text-brand-ink"}`}>
-        {r.net >= 0 ? "+" : ""}
-        {nf(r.net)} <span className="text-sm font-semibold">pips</span>
+        {fmtScore(r.net, r.unit, locale).replace(/ ?(pips|pts|R)$/, "")} <span className="text-sm font-semibold">{r.unit === "usd" ? "" : unitSuffix(r.unit)}</span>
       </p>
       <p className="text-xs text-brand-ink-dim">
-        <span className="text-brand-accent">+{nf(r.won)}</span> · <span className="text-red-300">{r.lost > 0 ? `-${nf(r.lost)}` : nf(0)}</span> · {t("repSignals", { n: r.signals })}
+        <span className="text-brand-accent">{fmtScore(r.won, r.unit, locale)}</span> · <span className="text-red-300">{fmtScore(-r.lost, r.unit, locale)}</span> · {t("repSignals", { n: r.signals })}
       </p>
       {r.closed > 0 && (
         <p className="text-xs text-brand-ink" title={t("repRealHint")}>
           {t("repReal")}{" "}
           <b className={`font-mono ${r.real > 0 ? "text-brand-accent" : r.real < 0 ? "text-red-300" : "text-brand-ink"}`}>
-            {r.real >= 0 ? "+" : ""}
-            {nf(r.real)} pips
+            {fmtScore(r.real, r.unit, locale)}
           </b>
         </p>
       )}
@@ -111,7 +112,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
       </p>
       {r.test.signals + r.test.closed > 0 && (
         <p className="text-[10px] text-amber-200/80" title={ta("testHint")}>
-          🧪 {ta("testLine", { n: r.test.signals, pips: `${r.test.net >= 0 ? "+" : ""}${nf(r.test.net)}` })}
+          🧪 {ta("testLine", { n: r.test.signals, pips: fmtScore(r.test.net, r.unit, locale) })}
         </p>
       )}
     </div>
@@ -303,7 +304,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
         <SignalList first={8} more={t("showMore", { n: Math.max(0, shown.length - 8) })}>
           {shown.map((s) => {
             const buy = s.side === 0;
-            const r = s.resultPips == null ? null : Number(s.resultPips);
+            const r = s.resultPips == null ? null : fromPips(Number(s.resultPips), s, unit);
             return (
               <li key={s.id} className={`flex min-w-0 flex-col gap-2 rounded-2xl border bg-brand-surface/90 p-4 ${buy ? "border-brand-accent/30" : "border-red-400/30"}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -341,8 +342,7 @@ export default async function SignalsPage({ params, searchParams }: Props) {
                 </dl>
                 {r != null && (
                   <p className={`text-sm font-bold ${r > 0 ? "text-brand-accent" : r < 0 ? "text-red-300" : "text-brand-ink"}`}>
-                    {r >= 0 ? "+" : ""}
-                    {nf(r)} pips
+                    {fmtScore(r, unit, locale)}
                   </p>
                 )}
                 {login && <SignalAuditChip a={audit.get(s.id)} locale={locale} />}
