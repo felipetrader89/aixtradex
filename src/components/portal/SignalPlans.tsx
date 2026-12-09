@@ -7,7 +7,7 @@ import { symbolLabel } from "@/lib/robot-options";
 export async function SignalPlans({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "Portal.plans" });
   const { live, done } = await signalPlans(6);
-  if (!live.length && !done.length) return null;
+  // 2026-12-08 (Alesson não achou): o quadro aparece SEMPRE - sem plano, mostra o que é e quando aparece
   const lang = (locale === "en" || locale === "es" ? locale : "pt") as "pt" | "en" | "es";
   const px = (v: string | null, d: number) => (v == null ? "-" : Number(v).toLocaleString(locale, { minimumFractionDigits: d, maximumFractionDigits: d }));
   const hhmm = (d: Date) => new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(d) + " UTC";
@@ -17,7 +17,7 @@ export async function SignalPlans({ locale }: { locale: string }) {
     expired: "bg-brand-surface-2 text-brand-ink-dim",
   };
   return (
-    <section className="rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-400/10 via-brand-surface to-brand-surface p-4 sm:p-5">
+    <section id="planos" className="scroll-mt-32 rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-400/10 via-brand-surface to-brand-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 font-display text-base font-bold text-brand-ink">📋 {t("title")}</p>
         <span className="rounded-full bg-amber-300/15 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-200">{t("test")}</span>
