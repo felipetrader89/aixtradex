@@ -2730,7 +2730,7 @@
       "title": "Ai X Estrategias",
       "intro": "Estrategias listas para activar con un toque, cada una con su punto débil ya tratado. A medida que los clientes las usan, las más seguras y certeras suben con el sello de aprobada en vivo.",
       "buildTitle": "Arma la tuya",
-      "buildText": "¿Prefieres a tu manera? En Configurar robot ajustas cada par (gatillo, filtros, zonas, salidas y stop móvil), eliges la Estrategia 1, 2 o 3 y la guardas con nombre en Mis estrategias.",
+      "buildText": "¿Prefieres a tu manera? En Configurar robot ajustas cada par (gatillo, filtros, zonas, salidas y stop móvil), eliges en qué Estrategia corre y la guardas con nombre en Mis estrategias.",
       "buildBtn": "Armar mi estrategia",
       "statusLive": "✅ Aprobada en vivo",
       "statusResearch": "🔬 Aprobada en la investigación",
@@ -3059,7 +3059,7 @@
     },
     "slotsMgr": {
       "title": "Estrategias de esta cuenta ({login})",
-      "intro": "Cada cuenta tiene 3 lugares para estrategias del robot y el Ai X Signals. Cambia, quita o activa solo las señales, sin entrar en los ajustes.",
+      "intro": "Cada lugar ejecuta una estrategia del robot con sus pares. Aquí también están la estrategia de Noticias, el Price Action y el Ai X Signals. Cambia, quita o activa sin entrar en los ajustes.",
       "slot": "Estrategia {n}",
       "empty": "vacía",
       "on": "activa",
@@ -4803,7 +4803,7 @@
       "custom": "personalizada",
       "on": "activado",
       "off": "desactivado",
-      "hint": "Puedes rehacerlo cuando quieras: el asistente cambia solo la Estrategia 1 y activa las señales. Las Estrategias 2 y 3 no cambian."
+      "hint": "Puedes rehacerlo cuando quieras: la estrategia nueva entra en un lugar libre (o en el que elijas reemplazar). Las demás estrategias de la cuenta no cambian."
     },
     "account": {
       "noData": "el robot todavía no envió los datos de la cuenta",
@@ -4857,7 +4857,7 @@
       }
     },
     "strategy": {
-      "hint": "Estas son las estrategias que tu cuenta puede ejecutar (pares de tu bróker y versión de tu robot). Las aprobadas en vivo aparecen primero. Toca una para ver cómo entra y elegir los pares.",
+      "hint": "Estas son las estrategias que tu cuenta puede ejecutar. Las de mayor acierto en los últimos 30 días (todas las cuentas) aparecen primero. Toca una para ver cómo entra y elegir los pares.",
       "none": "Todavía no hay estrategias disponibles para esta cuenta. Revisa que tu robot esté actualizado en Descargas.",
       "pairs": "Pares (toca para activar o desactivar)",
       "aboveProfile": "por encima de tu perfil",

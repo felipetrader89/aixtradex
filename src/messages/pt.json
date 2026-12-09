@@ -2730,7 +2730,7 @@
       "title": "Ai X Estratégias",
       "intro": "Estratégias prontas pra ligar com 1 toque, cada uma com o ponto fraco já tratado. Conforme os clientes usam, as mais seguras e certeiras sobem com o selo de aprovada ao vivo.",
       "buildTitle": "Monte a sua",
-      "buildText": "Prefere do seu jeito? Em Configurar robô você ajusta cada par (gatilho, filtros, zonas, saídas e stop móvel), escolhe a Estratégia 1, 2 ou 3 e salva com nome em Minhas estratégias.",
+      "buildText": "Prefere do seu jeito? Em Configurar robô você ajusta cada par (gatilho, filtros, zonas, saídas e stop móvel), escolhe em qual Estratégia ele roda e salva com nome em Minhas estratégias.",
       "buildBtn": "Montar minha estratégia",
       "statusLive": "✅ Aprovada ao vivo",
       "statusResearch": "🔬 Aprovada na pesquisa",
@@ -3059,7 +3059,7 @@
     },
     "slotsMgr": {
       "title": "Estratégias desta conta ({login})",
-      "intro": "Cada conta tem 3 lugares pra estratégias do robô e o Ai X Signals. Troque, remova ou ligue só os sinais, sem precisar entrar nos ajustes.",
+      "intro": "Cada lugar roda uma estratégia do robô, com os seus pares. Aqui também ficam a estratégia de Notícias, o Price Action e o Ai X Signals. Troque, remova ou ligue, sem precisar entrar nos ajustes.",
       "slot": "Estratégia {n}",
       "empty": "vazia",
       "on": "ligada",
@@ -4803,7 +4803,7 @@
       "custom": "personalizada",
       "on": "ligado",
       "off": "desligado",
-      "hint": "Pode refazer quando quiser: o assistente troca só a Estratégia 1 e liga os sinais. As Estratégias 2 e 3 não mudam."
+      "hint": "Pode refazer quando quiser: a estratégia nova entra num lugar vago (ou no que você escolher substituir). As outras estratégias da conta não mudam."
     },
     "account": {
       "noData": "o robô ainda não mandou os dados da conta",
@@ -4857,7 +4857,7 @@
       }
     },
     "strategy": {
-      "hint": "Estas são as estratégias que a sua conta consegue rodar (pares da sua corretora e versão do seu robô). As aprovadas ao vivo aparecem primeiro. Toque numa pra ver como ela entra e escolher os pares.",
+      "hint": "Estas são as estratégias que a sua conta consegue rodar. As de maior acerto nos últimos 30 dias (todas as contas) aparecem primeiro. Toque numa pra ver como ela entra e escolher os pares.",
       "none": "Nenhuma estratégia disponível pra esta conta ainda. Confira se o robô está atualizado em Downloads.",
       "pairs": "Pares (toque pra ligar ou desligar)",
       "aboveProfile": "acima do seu perfil",

@@ -2730,7 +2730,7 @@
       "title": "Ai X Strategies",
       "intro": "Ready-made strategies you turn on with one tap, each with its weak point already handled. As clients use them, the safest and most accurate rise with the live-approved badge.",
       "buildTitle": "Build your own",
-      "buildText": "Prefer your own way? In Configure robot you set each pair (trigger, filters, zones, exits and trailing stop), pick Strategy 1, 2 or 3 and save it by name in My strategies.",
+      "buildText": "Prefer your own way? In Configure robot you set each pair (trigger, filters, zones, exits and trailing stop), pick which Strategy it runs in and save it by name in My strategies.",
       "buildBtn": "Build my strategy",
       "statusLive": "✅ Live-approved",
       "statusResearch": "🔬 Research-approved",
@@ -3059,7 +3059,7 @@
     },
     "slotsMgr": {
       "title": "Strategies on this account ({login})",
-      "intro": "Each account has 3 robot strategy slots plus Ai X Signals. Swap, remove or turn on only the signals, with no need to open the settings.",
+      "intro": "Each slot runs one robot strategy with its own pairs. The News strategy, Price Action and Ai X Signals are here too. Swap, remove or turn them on, with no need to open the settings.",
       "slot": "Strategy {n}",
       "empty": "empty",
       "on": "on",
@@ -4803,7 +4803,7 @@
       "custom": "custom",
       "on": "on",
       "off": "off",
-      "hint": "You can redo it anytime: the assistant only replaces Strategy 1 and turns the signals on. Strategies 2 and 3 don't change."
+      "hint": "You can redo it anytime: the new strategy goes into a free slot (or the one you choose to replace). The account's other strategies don't change."
     },
     "account": {
       "noData": "the robot hasn't sent the account data yet",
@@ -4857,7 +4857,7 @@
       }
     },
     "strategy": {
-      "hint": "These are the strategies your account can run (your broker's pairs and your robot version). Strategies approved live come first. Tap one to see how it enters and choose the pairs.",
+      "hint": "These are the strategies your account can run. The ones with the best win rate in the last 30 days (all accounts) come first. Tap one to see how it enters and choose the pairs.",
       "none": "No strategy available for this account yet. Check that your robot is up to date in Downloads.",
       "pairs": "Pairs (tap to turn on or off)",
       "aboveProfile": "above your profile",
