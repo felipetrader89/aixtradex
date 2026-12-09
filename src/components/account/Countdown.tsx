@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 
 // RELÓGIOS DO PAINEL (2026-12-06, pedido do Alesson).
 // useNow(1 s) + fmtLeft = "2d 03:12:45" / "03:12:45".
@@ -49,16 +50,20 @@ export function forexState(now: number) {
 }
 
 // Pílula no topo do painel: seu horário + forex aberto/fechado e quanto falta pra abrir.
-export function MarketClock() {
+// 2026-12-09 (Alesson): retângulo com cantos pouco arredondados. Na Dashboard o relógio vai pra mesma linha do aviso de vagas
+// (a página desenha <MarketClock inline />); o do topo do painel some só lá.
+export function MarketClock({ inline = false }: { inline?: boolean }) {
   const t = useTranslations("Portal.clock");
   const locale = useLocale();
   const now = useNow(1000);
-  if (now == null) return <div className="mb-3 h-8" />;
+  const pathname = usePathname() ?? "";
+  if (!inline && /\/account\/?$/.test(pathname)) return null;
+  if (now == null) return <div className={inline ? "h-8 w-40" : "mb-3 h-8"} />;
   const st = forexState(now);
   const local = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now);
   return (
-    <div className="mb-3 flex justify-end">
-      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border px-3.5 py-1.5 text-xs ${st.open ? "border-brand-accent/40 bg-brand-accent/5" : "border-amber-400/40 bg-amber-400/5"}`}>
+    <div className={inline ? "flex" : "mb-3 flex justify-end"}>
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3.5 py-1.5 text-xs ${st.open ? "border-brand-accent/40 bg-brand-accent/5" : "border-amber-400/40 bg-amber-400/5"}`}>
         <span className="font-mono font-bold text-brand-ink">🕒 {local}</span>
         <span className="h-3 w-px bg-brand-hairline" />
         {st.open ? (

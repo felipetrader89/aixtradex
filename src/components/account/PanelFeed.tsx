@@ -131,13 +131,34 @@ export function PanelFeed({
 
   // 2026-12-06: na Mesa Pro (/tools) a faixa some - o espaço é do gráfico
   if (pathname.includes("/account/tools")) return null;
+  // 2026-12-09 (Alesson: "limpar a Dashboard pra só o que interessa"): na Dashboard a faixa fica sempre na linha fina
+  const onDash = /\/account\/?$/.test(pathname);
+  // linha fina: notícias e análises misturadas passando da direita pra esquerda (para ao passar o mouse)
+  const ticker = [...news.slice(0, 6), ...anal.slice(0, 6)];
   const mixedBar = (
-    <div className="flex items-center justify-between gap-2 rounded-2xl border border-brand-hairline bg-gradient-to-r from-brand-surface-2/80 to-brand-surface/80 px-3 py-2">
-      <p className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-accent">
+    <div className="flex items-center justify-between gap-2 rounded-lg border border-brand-hairline bg-gradient-to-r from-brand-surface-2/80 to-brand-surface/80 px-3 py-1.5">
+      <p className="flex shrink-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-accent">
         <span aria-hidden>📡</span>
-        <span className="truncate">{t("mixed")}</span>
+        <span className="hidden sm:inline">{t("mixed")}</span>
         <span className="live-dot ml-1 shrink-0" aria-hidden />
       </p>
+      {ticker.length > 0 ? (
+        <div className="relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_4%,black_96%,transparent)]">
+          <div className="feed-x flex w-max gap-8 whitespace-nowrap text-[11px] text-brand-ink-dim hover:[animation-play-state:paused]">
+            {[0, 1].map((rep) =>
+              ticker.map((it, i) => (
+                <NextLink key={`${rep}-${it.key}-${i}`} href={it.href} className="inline-flex items-center gap-1.5 hover:text-brand-ink" aria-hidden={rep === 1}>
+                  <b className="font-mono text-brand-ink">{it.pair}</b>
+                  {it.tag && <span className={`rounded px-1 py-px text-[9px] font-bold ${TONE[it.tone ?? "none"] ?? TONE.none}`}>{it.tag}</span>}
+                  <span className="max-w-[28rem] truncate">{it.text}</span>
+                </NextLink>
+              )),
+            )}
+          </div>
+        </div>
+      ) : (
+        <span className="flex-1" />
+      )}
       <div className="flex shrink-0 items-center gap-3">
         <NextLink
           href={newsHref}
@@ -154,7 +175,7 @@ export function PanelFeed({
         <button
           type="button"
           onClick={() => writeFeed("1")}
-          className="hidden rounded-lg border border-brand-hairline px-2 py-0.5 text-[11px] font-semibold text-brand-ink-dim hover:border-brand-accent/60 hover:text-brand-accent md:inline"
+          className={`${onDash ? "hidden" : "hidden md:inline"} rounded-lg border border-brand-hairline px-2 py-0.5 text-[11px] font-semibold text-brand-ink-dim hover:border-brand-accent/60 hover:text-brand-accent`}
         >
           ▼ {t("show")}
         </button>
@@ -162,10 +183,10 @@ export function PanelFeed({
     </div>
   );
   return (
-    <div className="mb-5">
+    <div className="mb-4">
       <div className="md:hidden">{mixedBar}</div>
       <div className="hidden md:block">
-        {open && (news.length > 0 || anal.length > 0) ? (
+        {open && !onDash && (news.length > 0 || anal.length > 0) ? (
           <div className="relative">
             <button
               type="button"

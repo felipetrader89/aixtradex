@@ -1,6 +1,6 @@
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type { AccountSummary, ActiveSummary, CurveMap, PeriodKey, SlotSummary } from "@/lib/dashboard";
+import type { AccountSummary, ActiveSummary, CurveMap, PeriodKey, SlotSummary, WholeSummary } from "@/lib/dashboard";
 import { AccountPanels } from "@/components/portal/DashboardPanels";
 import type { AccountStats } from "@/lib/db/schema";
 import type { AccountLiveState } from "@/lib/account-stats";
@@ -34,7 +34,7 @@ export function DashboardHero({
   lastResult: number | null;
   roomHref: string;
   remote: RemoteState;
-  extra: { curves: CurveMap; slots: SlotSummary[]; active?: ActiveSummary };
+  extra: { curves: CurveMap; slots: SlotSummary[]; active?: ActiveSummary; whole?: WholeSummary };
   period: PeriodKey;
   tab?: number;
 }) {
@@ -43,7 +43,6 @@ export function DashboardHero({
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const cur = stats?.currency ?? null;
   const money = (v: number, signed = false) => `${v < 0 ? "-" : signed && v > 0 ? "+" : ""}${nf.format(Math.abs(v))}${cur ? ` ${cur}` : ""}`;
-  const today = Number(stats?.resultToday ?? 0);
   const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-400" : "text-brand-ink");
 
   return (
@@ -76,27 +75,32 @@ export function DashboardHero({
                   </p>
                 )}
               </div>
-              {/* 2026-12-03: resultado só do que está ATIVO na conta (estratégias de agora + sinais ligados) */}
-              {extra.active && extra.slots.length > 0 && (
+              {/* 2026-12-09 (Alesson): "Conta toda" = o RESULTADO REAL da conta (robô, todas as estratégias, + Connector).
+                  Embaixo, menor, só o que está ligado agora (desde que cada estratégia começou). Saiu o "Hoje" repetido. */}
+              {extra.whole && (
                 <div>
-                  <p className="mb-1.5 text-[11px] uppercase tracking-wide text-brand-ink-dim">{t("hero.activeTitle")}</p>
+                  <p className="mb-1.5 text-[11px] uppercase tracking-wide text-brand-ink-dim">{t("hero.wholeTitle")}</p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {([["d", extra.active.today], ["w", extra.active.week], ["m", extra.active.month]] as const).map(([k, v]) => (
+                    {([["d", extra.whole.today], ["w", extra.whole.week], ["m", extra.whole.month]] as const).map(([k, v]) => (
                       <div key={k} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2/70 px-3 py-2.5 sm:block">
                         <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t(`hero.active_${k}`)}</p>
                         <p className={`shrink-0 font-mono text-base font-extrabold ${tone(v)}`}>{money(v, true)}</p>
                       </div>
                     ))}
                   </div>
+                  <p className="mt-1.5 text-[11px] text-brand-ink-dim">
+                    {t("hero.wholeHint", { n: extra.whole.trades, w: extra.whole.trades ? Math.round((extra.whole.wins / extra.whole.trades) * 100) : 0 })}
+                  </p>
+                  {extra.active && extra.slots.length > 0 && (
+                    <p className="mt-1 text-[11px] text-brand-ink-dim">
+                      {t("hero.activeLine")}{" "}
+                      <span className={`font-mono font-semibold ${tone(extra.active.today)}`}>{money(extra.active.today, true)}</span> {t("hero.active_d").toLowerCase()} ·{" "}
+                      <span className={`font-mono font-semibold ${tone(extra.active.week)}`}>{money(extra.active.week, true)}</span> {t("hero.active_w").toLowerCase()} ·{" "}
+                      <span className={`font-mono font-semibold ${tone(extra.active.month)}`}>{money(extra.active.month, true)}</span> {t("hero.active_m").toLowerCase()}
+                    </p>
+                  )}
                 </div>
               )}
-              <div className="rounded-xl bg-brand-surface-2/70 p-3.5">
-                {/* 2026-12-08: a barra da meta do dia saiu daqui - fica só no quadro Situação da conta (com a escolha de 1% a 10%) */}
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{t("hero.today")}</p>
-                  <p className={`font-mono text-xl font-extrabold ${tone(today)}`}>{stats ? money(today, true) : "-"}</p>
-                </div>
-              </div>
             </div>
           }
           footer={

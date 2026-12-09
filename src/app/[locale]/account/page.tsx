@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
+import { MarketClock } from "@/components/account/Countdown";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DAY_MS, loadAccountsWithStats, loadOrders, paidAccess, requireCustomer } from "@/lib/portal";
 import { ProLocked } from "@/components/account/ProLocked";
@@ -79,11 +80,6 @@ export default async function AccountOverview({ params }: Props) {
     : [null, null, null, null];
   const now = new Date().getTime();
   const active = licenses.filter((l) => !l.expiresAt || l.expiresAt.getTime() > now).filter((l) => l.status === "active");
-  const nextExpiry = active
-    .map((l) => l.expiresAt)
-    .filter((d): d is Date => Boolean(d))
-    .sort((a, b) => a.getTime() - b.getTime())[0];
-  const running = rows.filter((r) => r.state === "running").length;
   // 2026-12-03: Ai X Signals de cada conta (coluna nova na tabela de contas)
   const sigRows = rows.length
     ? await db()
@@ -134,19 +130,23 @@ export default async function AccountOverview({ params }: Props) {
     },
     { icon: "📅", label: t("insights.stats.positiveDays"), value: sm?.days ? `${sm.positiveDays}/${sm.days}` : "-", hint: t("insights.stats.positiveDaysHint") },
     { icon: "🏆", label: t("insights.stats.bestPair"), value: sm?.bestPair ? symbolLabel(sm.bestPair.symbol) : "-", hint: sm?.bestPair ? money(sm.bestPair.net, heroCur, true) : t("insights.stats.none") },
-    { icon: "🔑", label: t("overview.kpis.activeLicenses"), value: String(active.length), hint: t("overview.kpis.licensesHint") },
-    { icon: "💻", label: t("overview.kpis.accounts"), value: String(rows.length), hint: freeSlots > 0 ? t("overview.kpis.slotsHint", { n: freeSlots }) : t("overview.kpis.noSlotsHint") },
-    { icon: "🟢", label: t("overview.kpis.running"), value: `${running}/${rows.length}`, hint: t("overview.kpis.runningHint"), tone: running ? "text-brand-accent" : undefined },
-    {
-      icon: "⏳",
-      label: t("overview.kpis.nextExpiry"),
-      value: nextExpiry ? date.format(nextExpiry) : active.length ? t("overview.kpis.lifetime") : "-",
-      hint: t("overview.kpis.expiryHint"),
-    },
+    // 2026-12-09 (Alesson: "limpar a Dashboard"): licenças, contas, operando e vencimento saíram (já estão na Situação da conta e na tabela)
   ];
 
   return (
     <div className="flex flex-col gap-6">
+      {/* 2026-12-09 (Alesson): relógio + aviso de vagas na mesma linha, retangulares, texto curto */}
+      <div className="-mb-3 flex flex-wrap items-center justify-end gap-2">
+        {freeSlots > 0 && rows.length > 0 && (
+          <NextLink
+            href={`${base}/licenses`}
+            className="inline-flex items-center gap-2 rounded-md border border-brand-accent/30 bg-brand-accent/5 px-3.5 py-1.5 text-xs text-brand-ink transition hover:border-brand-accent/60"
+          >
+            💻 {t("overview.alerts.slotsShort", { count: freeSlots })} <span className="font-semibold text-brand-accent">{t("overview.actions.addShort")} →</span>
+          </NextLink>
+        )}
+        <MarketClock inline />
+      </div>
       <PortalHeader icon="dashboard" title={t("overview.titleNoName")} intro={user.name ? `${t("overview.title", { name: user.name.split(" ")[0] })} ${t("overview.intro", { product: PRODUCT.name })}` : t("overview.intro", { product: PRODUCT.name })} />
 
       {/* 2026-12-04: licença ativa e NENHUMA conta MT4 (cliente antigo recém-cadastrado, licença criada pelo admin) - pede as contas logo no 1º acesso */}
@@ -160,14 +160,6 @@ export default async function AccountOverview({ params }: Props) {
         </section>
       )}
 
-      {freeSlots > 0 && rows.length > 0 && (
-        <NextLink
-          href={`${base}/licenses`}
-          className="-mt-3 inline-flex max-w-max items-center gap-2 self-end rounded-full border border-brand-accent/30 bg-brand-accent/5 px-3.5 py-1.5 text-xs text-brand-ink transition hover:border-brand-accent/60"
-        >
-          💻 {t("overview.alerts.emptySlot", { count: freeSlots })} <span className="font-semibold text-brand-accent">{t("overview.actions.addAccount")} →</span>
-        </NextLink>
-      )}
 
       {status && <AccountStatusCard s={status} base={base} />}
 

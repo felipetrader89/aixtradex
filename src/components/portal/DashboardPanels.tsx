@@ -96,6 +96,11 @@ export function AccountPanels({
             <div>
               <p className="text-[11px] uppercase tracking-wide text-brand-ink-dim">{cur.slot === SIGNALS ? t("signalsKind") : t("strategy")}</p>
               <p className="font-display text-2xl font-extrabold text-chrome">{nameOf(cur)}</p>
+              {cur.since && (
+                <p className="mt-0.5 text-[11px] text-amber-200">
+                  {t("since", { d: new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(cur.since) })}
+                </p>
+              )}
               {cur.slot === SIGNALS && (
                 <p className="mt-1 text-xs text-brand-ink-dim">
                   {t("signalsHint")}{" "}

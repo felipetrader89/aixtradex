@@ -1436,7 +1436,8 @@
         "autotradingOff": "Conta {login}: o AutoTrading está desligado no MT4, então o robô não opera.",
         "inactive": "Conta {login}: sem sinal do robô há mais de 15 minutos. Confira se o MT4/VPS está ligado.",
         "waiting": "Ainda não chegaram dados das suas contas. Instale a versão atual do robô pra ver saldo e resultados aqui.",
-        "emptySlot": "Você tem {count, plural, one {# vaga livre} other {# vagas livres}} pra cadastrar conta MT4."
+        "emptySlot": "Você tem {count, plural, one {# vaga livre} other {# vagas livres}} pra cadastrar conta MT4.",
+        "slotsShort": "{count, plural, one {1 vaga livre} other {# vagas livres}}"
       },
       "actions": {
         "renew": "Renovar",
@@ -1445,7 +1446,8 @@
         "seeAccounts": "Ver contas",
         "download": "Ir pra Downloads",
         "addAccount": "Cadastrar conta",
-        "seePlans": "Ver planos"
+        "seePlans": "Ver planos",
+        "addShort": "Add conta"
       },
       "accountsTitle": "Suas contas MT4",
       "seeAll": "Ver detalhes",
@@ -2217,7 +2219,10 @@
         "activeTitle": "Estratégias ativas nesta conta",
         "active_d": "Hoje",
         "active_w": "7 dias",
-        "active_m": "30 dias"
+        "active_m": "30 dias",
+        "wholeTitle": "Resultado da conta",
+        "wholeHint": "Tudo que fechou na conta: robô (todas as estratégias, inclusive as que já saíram) + Ai X Signals · {n} operações em 30 dias · {w}% no lucro.",
+        "activeLine": "Só as estratégias ligadas agora:"
       },
       "grade": "nota",
       "gradeHint": "Nota de 0 a 10 da decisão (entrada e condução), não só do resultado",
@@ -2962,7 +2967,8 @@
       "signalsSetup": "Configurar o Ai X Signals",
       "p_48h": "48h",
       "p_72h": "72h",
-      "manage": "Gerenciar estratégias"
+      "manage": "Gerenciar estratégias",
+      "since": "Contando desde {d} (quando entrou neste lugar)"
     },
     "feed": {
       "news": "Notícias de impacto",

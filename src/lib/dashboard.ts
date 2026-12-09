@@ -158,6 +158,7 @@ export type SlotSummary = {
   trades: number;
   winRate: number;
   open: number;
+  since?: number; // 2026-12-09: quando a estratégia começou nesse lugar (ms) - a tela mostra "desde DD/MM"
 };
 
 export const SIGNALS_SLOT = 100; // "estratégia" Ai X Signals (operações do Connector)
@@ -282,6 +283,7 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     );
     return {
       ...d,
+      since: from > now - 30 * 86_400_000 ? from : undefined,
       today: sum(dayStart),
       week: sum(weekStart),
       month: sum(0),
@@ -322,6 +324,20 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     },
     { today: 0, week: 0, month: 0, trades: 0, wins: 0, open: 0 }
   );
-  return { curves, slots, active };
+  // 2026-12-09 (Alesson: "Conta toda não está calculando bem"): o RESULTADO REAL da conta - tudo que o robô fechou (todas as
+  // estratégias, inclusive as que já saíram) + o Connector. "active" (acima) continua sendo só o que está ligado agora.
+  const robotSum = (since: number) => trades30.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.net), 0);
+  const conn30 = conn.filter((x) => x.closeAt.getTime() >= now - 30 * 86_400_000);
+  const connSum = (since: number) => conn30.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.profit), 0);
+  const allN = trades30.length + conn30.length;
+  const whole = {
+    today: robotSum(dayStart) + connSum(dayStart),
+    week: robotSum(weekStart) + connSum(weekStart),
+    month: robotSum(0) + connSum(0),
+    trades: allN,
+    wins: trades30.filter((x) => Number(x.net) > 0).length + conn30.filter((x) => Number(x.profit) > 0).length,
+  };
+  return { curves, slots, active, whole };
 }
 export type ActiveSummary = { today: number; week: number; month: number; trades: number; wins: number; open: number };
+export type WholeSummary = { today: number; week: number; month: number; trades: number; wins: number };

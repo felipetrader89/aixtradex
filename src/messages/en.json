@@ -1436,7 +1436,8 @@
         "autotradingOff": "Account {login}: AutoTrading is off in MT4, so the robot isn't trading.",
         "inactive": "Account {login}: no signal from the robot for over 15 minutes. Check that MT4/VPS is running.",
         "waiting": "No data from your accounts yet. Install the current robot version to see balance and results here.",
-        "emptySlot": "You have {count, plural, one {# free slot} other {# free slots}} to register an MT4 account."
+        "emptySlot": "You have {count, plural, one {# free slot} other {# free slots}} to register an MT4 account.",
+        "slotsShort": "{count, plural, one {1 free slot} other {# free slots}}"
       },
       "actions": {
         "renew": "Renew",
@@ -1445,7 +1446,8 @@
         "seeAccounts": "See accounts",
         "download": "Go to Downloads",
         "addAccount": "Add account",
-        "seePlans": "See plans"
+        "seePlans": "See plans",
+        "addShort": "Add account"
       },
       "accountsTitle": "Your MT4 accounts",
       "seeAll": "See details",
@@ -2217,7 +2219,10 @@
         "activeTitle": "Active strategies on this account",
         "active_d": "Today",
         "active_w": "7 days",
-        "active_m": "30 days"
+        "active_m": "30 days",
+        "wholeTitle": "Account result",
+        "wholeHint": "Everything closed on the account: robot (all strategies, including removed ones) + Ai X Signals · {n} trades in 30 days · {w}% in profit.",
+        "activeLine": "Only the strategies on now:"
       },
       "grade": "score",
       "gradeHint": "0 to 10 score of the decision (entry and management), not just the result",
@@ -2962,7 +2967,8 @@
       "signalsSetup": "Set up Ai X Signals",
       "p_48h": "48h",
       "p_72h": "72h",
-      "manage": "Manage strategies"
+      "manage": "Manage strategies",
+      "since": "Counting since {d} (when it took this slot)"
     },
     "feed": {
       "news": "High-impact news",

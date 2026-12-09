@@ -1436,7 +1436,8 @@
         "autotradingOff": "Cuenta {login}: el Trading Automático está desactivado en MT4, así que el robot no opera.",
         "inactive": "Cuenta {login}: sin señal del robot hace más de 15 minutos. Revisa que MT4/VPS esté encendido.",
         "waiting": "Todavía no llegaron datos de tus cuentas. Instala la versión actual del robot para ver saldo y resultados aquí.",
-        "emptySlot": "Tienes {count, plural, one {# espacio libre} other {# espacios libres}} para registrar una cuenta MT4."
+        "emptySlot": "Tienes {count, plural, one {# espacio libre} other {# espacios libres}} para registrar una cuenta MT4.",
+        "slotsShort": "{count, plural, one {1 lugar libre} other {# lugares libres}}"
       },
       "actions": {
         "renew": "Renovar",
@@ -1445,7 +1446,8 @@
         "seeAccounts": "Ver cuentas",
         "download": "Ir a Descargas",
         "addAccount": "Registrar cuenta",
-        "seePlans": "Ver planes"
+        "seePlans": "Ver planes",
+        "addShort": "Agregar cuenta"
       },
       "accountsTitle": "Tus cuentas MT4",
       "seeAll": "Ver detalles",
@@ -2217,7 +2219,10 @@
         "activeTitle": "Estrategias activas en esta cuenta",
         "active_d": "Hoy",
         "active_w": "7 días",
-        "active_m": "30 días"
+        "active_m": "30 días",
+        "wholeTitle": "Resultado de la cuenta",
+        "wholeHint": "Todo lo que se cerró en la cuenta: robot (todas las estrategias, incluso las que ya salieron) + Ai X Signals · {n} operaciones en 30 días · {w}% en ganancia.",
+        "activeLine": "Solo las estrategias activas ahora:"
       },
       "grade": "nota",
       "gradeHint": "Nota de 0 a 10 de la decisión (entrada y gestión), no solo del resultado",
@@ -2962,7 +2967,8 @@
       "signalsSetup": "Configurar Ai X Signals",
       "p_48h": "48h",
       "p_72h": "72h",
-      "manage": "Gestionar estrategias"
+      "manage": "Gestionar estrategias",
+      "since": "Contando desde {d} (cuando entró en este lugar)"
     },
     "feed": {
       "news": "Noticias de impacto",

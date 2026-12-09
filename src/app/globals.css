@@ -1213,3 +1213,11 @@ html.panel-scroll.near-bar {
 @media (prefers-reduced-motion: reduce) {
   .cs-floor, .cs-candle, .cs-piece, .cs-shine, .cs-ring, .cs-word > span, .cs-tag, .cs-checks > span, .cs-bar::after { animation: none; }
 }
+
+/* 2026-12-09: faixa fina de notícias/análises do painel - corre da direita pra esquerda (conteúdo repetido 2x = volta sem pulo) */
+@keyframes feed-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.feed-x { animation: feed-x 90s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .feed-x { animation: none; } }
