@@ -33,6 +33,7 @@ export default async function AccountOverview({ params }: Props) {
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal");
+  const tc = await getTranslations("Portal.control");
   const base = `/${locale}/account`;
 
   // Sem licença ativa (2026-11-30): a Visão geral vira o caminho da compra - pedido aguardando pagamento + o que o painel libera.
@@ -145,7 +146,7 @@ export default async function AccountOverview({ params }: Props) {
             💻 {t("overview.alerts.slotsShort", { count: freeSlots })} <span className="font-semibold text-brand-accent">{t("overview.actions.addShort")} →</span>
           </NextLink>
         )}
-        <MarketClock inline hideMobile={rows.length > 0 && active.length > 0} />
+        {!(rows.length > 0 && active.length > 0) && <MarketClock inline />}
       </div>
       <PortalHeader icon="dashboard" title={t("overview.titleNoName")} intro={user.name ? `${t("overview.title", { name: user.name.split(" ")[0] })} ${t("overview.intro", { product: PRODUCT.name })}` : t("overview.intro", { product: PRODUCT.name })} />
 
@@ -265,7 +266,14 @@ export default async function AccountOverview({ params }: Props) {
                         <p className="text-[11px] text-brand-ink-dim">{stats?.company ?? "-"}</p>
                       </td>
                       <td className="py-2.5 pr-3">
-                        <StateBadge state={state} />
+                        {/* 2026-12-09 (Alesson): só a bolinha pulsando + "Operando" (era "Ativa - operando") */}
+                        {state === "running" ? (
+                          <span className="inline-flex items-center gap-2 whitespace-nowrap pl-1 text-xs font-semibold text-brand-accent">
+                            <span className="live-dot shrink-0" aria-hidden /> {tc("runningShort")}
+                          </span>
+                        ) : (
+                          <StateBadge state={state} />
+                        )}
                       </td>
                       <td className="py-2.5 pr-3 font-mono text-xs text-brand-ink">{stats?.eaVersion ? (stats.eaVersion.match(/v[\d.]+/)?.[0] ?? "-") : "-"}</td>
                       <td className="py-2.5 pr-3 text-xs">

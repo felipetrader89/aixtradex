@@ -2365,7 +2365,8 @@
       "closingOne": "Cerrando en el robot...",
       "needsUpdate": "Para usar estos botones, actualiza el robot a la versión Actual (v7.9.3 o más nueva) en Descargas.",
       "pausedHint": "En pausa: el robot no abre órdenes nuevas, pero sigue cuidando las abiertas (stop, objetivo y salida). Reanuda cuando quieras.",
-      "error": "No se pudo enviar el comando. Inténtalo de nuevo."
+      "error": "No se pudo enviar el comando. Inténtalo de nuevo.",
+      "closeShort": "Cerrar {count, plural, one {orden abierta} other {# órdenes}}"
     },
     "strategies": {
       "title": "Mis estrategias",

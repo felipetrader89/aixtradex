@@ -2365,7 +2365,8 @@
       "closingOne": "Fechando no robô...",
       "needsUpdate": "Pra usar estes botões, atualize o robô pra versão Atual (v7.9.3 ou mais nova) em Downloads.",
       "pausedHint": "Pausado: o robô não abre ordem nova, mas continua cuidando das abertas (stop, alvo e saída). Retome quando quiser.",
-      "error": "Não deu pra enviar o comando. Tente de novo."
+      "error": "Não deu pra enviar o comando. Tente de novo.",
+      "closeShort": "Fechar {count, plural, one {ordem aberta} other {# ordens}}"
     },
     "strategies": {
       "title": "Minhas estratégias",

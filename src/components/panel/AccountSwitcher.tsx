@@ -66,26 +66,26 @@ export function AccountSwitcher({ accounts, selected, labels }: { accounts: Swit
   const tone = (demo: boolean) => (demo ? "text-orange-300" : "text-brand-accent");
 
   return (
-    <div ref={box} className="relative w-full lg:w-auto">
+    <div ref={box} className="relative w-full">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
         title={labels.choose}
-        className="flex w-full items-center gap-2.5 rounded-lg border border-brand-hairline bg-brand-surface/80 px-3 py-1.5 text-left transition hover:border-brand-accent/50 sm:gap-3 lg:w-auto lg:rounded-lg"
+        className="flex w-full items-center gap-2.5 rounded-lg border border-brand-hairline bg-brand-surface/80 px-3 py-1.5 text-left transition hover:border-brand-accent/50 sm:gap-3"
       >
         <span
           className={`h-2 w-2 shrink-0 rounded-full ${current.online ? "bg-brand-accent shadow-[0_0_8px_var(--color-brand-accent)]" : "bg-brand-ink-dim/50"}`}
           aria-label={current.online ? labels.online : labels.offline}
         />
         {/* 2026-12-09 (Alesson): no celular uma linha só e fina - número + DEMO/REAL + saldo (corretora e patrimônio saíram) */}
-        <span className="flex min-w-0 flex-1 items-center gap-2 leading-tight lg:flex-none lg:flex-col lg:items-start lg:gap-0">
+        <span className="flex min-w-0 flex-1 items-center gap-2 leading-tight">
           <span className="flex items-center gap-1.5">
             <span className="font-mono text-xs font-semibold text-brand-ink">{current.login}</span>
             <Badge demo={current.demo} labels={labels} />
           </span>
-          <span className={`ml-auto font-mono text-sm font-bold lg:ml-0 ${tone(current.demo)}`}>{money(current.balance, current.currency)}</span>
+          <span className={`ml-auto pl-2 font-mono text-sm font-bold ${tone(current.demo)}`}>{money(current.balance, current.currency)}</span>
         </span>
         {accounts.length > 1 && (
           <svg viewBox="0 0 20 20" className={`h-4 w-4 text-brand-ink-dim transition ${open ? "rotate-180" : ""}`} aria-hidden>
@@ -98,7 +98,7 @@ export function AccountSwitcher({ accounts, selected, labels }: { accounts: Swit
         <ul
           role="listbox"
           aria-label={labels.choose}
-          className="absolute left-0 right-0 z-[60] mt-2 max-h-80 overflow-y-auto lg:left-auto lg:w-72 rounded-xl border border-brand-hairline bg-brand-surface p-1 shadow-2xl shadow-black/40"
+          className="absolute left-0 right-0 z-[60] mt-2 max-h-80 min-w-72 overflow-y-auto lg:left-auto rounded-xl border border-brand-hairline bg-brand-surface p-1 shadow-2xl shadow-black/40"
         >
           {accounts.map((a) => (
             <li key={a.login} role="option" aria-selected={a.login === current.login}>

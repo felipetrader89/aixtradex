@@ -2365,7 +2365,8 @@
       "closingOne": "Closing on the robot...",
       "needsUpdate": "To use these buttons, update the robot to the Current version (v7.9.3 or newer) in Downloads.",
       "pausedHint": "Paused: the robot opens no new orders but keeps managing the open ones (stop, target and exit). Resume whenever you want.",
-      "error": "Couldn't send the command. Try again."
+      "error": "Couldn't send the command. Try again.",
+      "closeShort": "Close {count, plural, one {open order} other {# orders}}"
     },
     "strategies": {
       "title": "My strategies",

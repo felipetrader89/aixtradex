@@ -27,35 +27,13 @@ export function RobotControls({ login, state, openOrders, roomHref }: { login: s
     });
   }
 
-  const closeBtn =
-    openOrders > 0 &&
-    (confirm ? (
-      <span className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs text-red-200">{t("confirm", { count: openOrders })}</span>
-        <button type="button" disabled={pending} onClick={() => send("closeall")} className="rounded-lg bg-red-500/80 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-50">
-          {t("yes")}
-        </button>
-        <button type="button" onClick={() => setConfirm(false)} className="rounded-lg border border-brand-hairline px-3 py-1.5 text-xs text-brand-ink-dim">
-          {t("no")}
-        </button>
-      </span>
-    ) : (
-      <button
-        type="button"
-        disabled={pending || closing}
-        onClick={() => setConfirm(true)}
-        className="self-start rounded-lg border border-red-400/40 px-3 py-1.5 text-xs font-semibold text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
-      >
-        ✕ {closing ? t("closing") : t("closeAll", { count: openOrders })}
-      </button>
-    ));
-
   if (roomHref)
     return (
       <div className="flex flex-col gap-2">
-        <div className="grid grid-cols-3 gap-1.5">
+        {/* 2026-12-09 (Alesson): em cima Operando | Pausar; embaixo Acompanhar | Fechar ordem aberta */}
+        <div className="grid grid-cols-2 gap-1.5">
           <span
-            className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold ${
+            className={`flex items-center justify-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold ${
               state.paused ? "bg-amber-400/15 text-amber-300" : "bg-brand-accent/15 text-brand-accent"
             }`}
           >
@@ -74,12 +52,34 @@ export function RobotControls({ login, state, openOrders, roomHref }: { login: s
           </button>
           <NextLink
             href={roomHref}
-            className="flex items-center justify-center gap-1 rounded-lg border border-brand-accent/40 px-1 py-2 text-xs font-semibold text-brand-accent transition hover:bg-brand-accent/10"
+            className={`flex items-center justify-center gap-1.5 rounded-lg border border-brand-accent/40 px-2 py-2 text-xs font-semibold text-brand-accent transition hover:bg-brand-accent/10 ${
+              openOrders > 0 ? "" : "col-span-2"
+            }`}
           >
-            <span className="hidden sm:inline" aria-hidden>📺</span> <span className="truncate">{t("follow")}</span>
+            <span aria-hidden>📺</span> <span className="truncate">{t("follow")}</span>
           </NextLink>
+          {openOrders > 0 && !confirm && (
+            <button
+              type="button"
+              disabled={pending || closing || !state.capable}
+              onClick={() => setConfirm(true)}
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-red-400/40 px-2 py-2 text-xs font-semibold text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
+            >
+              <span aria-hidden>✖️</span> <span className="truncate">{closing ? t("closing") : t("closeShort", { count: openOrders })}</span>
+            </button>
+          )}
+          {openOrders > 0 && confirm && (
+            <span className="flex items-center justify-center gap-1.5">
+              <button type="button" disabled={pending} onClick={() => send("closeall")} className="flex-1 rounded-lg bg-red-500/80 px-2 py-2 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-50">
+                {t("yes")}
+              </button>
+              <button type="button" onClick={() => setConfirm(false)} className="flex-1 rounded-lg border border-brand-hairline px-2 py-2 text-xs text-brand-ink-dim">
+                {t("no")}
+              </button>
+            </span>
+          )}
         </div>
-        {closeBtn}
+        {openOrders > 0 && confirm && <p className="text-right text-[11px] text-red-200">{t("confirm", { count: openOrders })}</p>}
         {!state.capable && <p className="text-[11px] text-amber-300">{t("needsUpdate")}</p>}
         {state.paused && <p className="text-[11px] text-brand-ink-dim">{t("pausedHint")}</p>}
         {error && <p className="text-[11px] text-red-300">{t("error")}</p>}

@@ -52,8 +52,8 @@ export function forexState(now: number) {
 // Pílula no topo do painel: seu horário + forex aberto/fechado e quanto falta pra abrir.
 // 2026-12-09 (Alesson): retângulo com cantos pouco arredondados. Na Dashboard o relógio vai pra mesma linha do aviso de vagas
 // (a página desenha <MarketClock inline />); o do topo do painel some só lá.
-// 2026-12-09 (Alesson): no celular o relógio fica numa faixa fina logo abaixo do seletor de conta (bar);
-// nas páginas (inline/padrão) ele some no celular quando a faixa do topo já mostra (hideMobile).
+// 2026-12-09 (Alesson): o relógio fica numa faixa fina logo abaixo do seletor de conta (bar), no celular e no computador;
+// nas páginas (inline/padrão) ele só aparece quando o topo não tem o seletor de conta.
 export function MarketClock({ inline = false, bar = false, hideMobile = false }: { inline?: boolean; bar?: boolean; hideMobile?: boolean }) {
   const t = useTranslations("Portal.clock");
   const locale = useLocale();
@@ -61,7 +61,7 @@ export function MarketClock({ inline = false, bar = false, hideMobile = false }:
   const pathname = usePathname() ?? "";
   if (!inline && !bar && /\/account\/?$/.test(pathname)) return null;
   const hm = hideMobile ? "hidden lg:flex" : "flex";
-  if (now == null) return <div className={bar ? "mt-1.5 h-[26px] lg:hidden" : inline ? `h-8 w-40 ${hideMobile ? "hidden lg:block" : ""}` : `mb-3 h-8 ${hideMobile ? "hidden lg:block" : ""}`} />;
+  if (now == null) return <div className={bar ? "mt-1.5 h-[26px]" : inline ? `h-8 w-40 ${hideMobile ? "hidden lg:block" : ""}` : `mb-3 h-8 ${hideMobile ? "hidden lg:block" : ""}`} />;
   const st = forexState(now);
   const local = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now);
   const status = st.open ? (
@@ -76,9 +76,10 @@ export function MarketClock({ inline = false, bar = false, hideMobile = false }:
   const tone = st.open ? "border-brand-accent/40 bg-brand-accent/5" : "border-amber-400/40 bg-amber-400/5";
   if (bar)
     return (
-      <div className={`mt-1.5 flex items-center justify-between gap-2 rounded-md border px-3 py-1 text-[11px] lg:hidden ${tone}`}>
-        <span className="font-mono font-bold text-brand-ink">🕒 {local}</span>
-        <span className="flex min-w-0 items-center gap-1.5 truncate">
+      <div className={`mt-1.5 flex items-center justify-between gap-3 rounded-md border px-3 py-1 text-[11px] ${tone}`}>
+        <span className="shrink-0 font-mono font-bold text-brand-ink">🕒 {local}</span>
+        {/* sem overflow aqui: o brilho da bolinha (live-ping) passa da borda dela e era cortado */}
+        <span className="flex min-w-0 items-center gap-1.5 pl-2">
           {status}
           {!st.open && <span className="truncate text-brand-ink-dim">· {t("crypto")}</span>}
         </span>
