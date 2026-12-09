@@ -50,6 +50,7 @@ type SettingsMap = {
   chainWatch: import("@/lib/chain-watch").ChainWatchState;
   admins: AdminSettings;
   signals_unit: { unit: "r" | "pips" | "pts" | "usd" }; // 2026-12-09: unidade do placar da sala (lib/score-unit.ts)
+  upgrade_offer: { flat: number }; // 2026-12-09: crédito mínimo da Mensal → Vitalícia pra quem não tem pagamento no portal (lib/offers.ts)
   ai: AiSettings;
   // 2026-11-29: chaves do aviso no aparelho (Web Push); a privada criptografada (src/lib/push.ts)
   push: { publicKey: string; privateBox: string; createdAt?: string };

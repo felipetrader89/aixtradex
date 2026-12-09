@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, gte, gt, isNull, or, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { founderConfig } from "@/lib/founder";
+import { getSetting } from "@/lib/config";
 
 // OFERTAS PRA VENDER MAIS (2026-12-09, aprovadas pelo Alesson):
 //  1. MENSAL → VITALÍCIA COM CRÉDITO: o que o cliente pagou na Mensal nos últimos 90 dias vira desconto na Vitalícia
@@ -64,7 +65,9 @@ export async function upgradeCredit(userId: string) {
         gte(schema.orders.paidAt, new Date(Date.now() - UPGRADE_CREDIT_DAYS * 86_400_000))
       )
     );
-  return Math.min(UPGRADE_CREDIT_MAX, Math.floor(Number(paid?.v ?? 0)));
+  // clientes que vieram do sistema antigo ou de convite não têm pagamento no portal: crédito mínimo do admin (setting upgrade_offer.flat, padrão 0)
+  const flat = Number(((await getSetting("upgrade_offer").catch(() => null)) as { flat?: number } | null)?.flat ?? 0);
+  return Math.min(UPGRADE_CREDIT_MAX, Math.max(Math.floor(Number(paid?.v ?? 0)), Number.isFinite(flat) ? flat : 0));
 }
 
 /** teste grátis terminou há menos de 48 h (ou ainda está rodando) e o cliente nunca pagou um plano */
