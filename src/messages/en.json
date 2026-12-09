@@ -2772,7 +2772,15 @@
       "needRobot": "Robot v7.9.9+",
       "activeTitle": "Active now on account {login}",
       "activeNone": "No ready-made strategy active on this account (or its settings were changed by hand). Pick one below and apply it with one tap.",
-      "congrats": "Congratulations! Strategy activated"
+      "congrats": "Congratulations! Strategy activated",
+      "pToday": "Today",
+      "pYesterday": "Yesterday",
+      "p7": "7 days",
+      "p30": "30 days",
+      "pNone": "no trades",
+      "pHint": "All accounts running this strategy · values per 0.01 lot · % = win rate",
+      "details": "see details",
+      "hide": "close"
     },
     "signals": {
       "title": "Ai X Signals",

@@ -11,7 +11,7 @@ import { STRATEGY_BANK, bankMatchesPair, bankText, type BankStatus } from "@/lib
 import { getRobotConfig } from "@/lib/robot-settings";
 import { PRODUCT } from "@/lib/plans";
 import { symbolLabel, type PairParams } from "@/lib/robot-options";
-import { bankLiveStats } from "@/lib/strategy-bank-stats";
+import { bankLiveStats, bankPeriodStats, type BankPeriod } from "@/lib/strategy-bank-stats";
 import { BankApply } from "@/components/portal/BankApply";
 import { StrategySlotsManager } from "@/components/portal/StrategySlotsManager";
 import { db, schema } from "@/lib/db";
@@ -36,7 +36,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.bank");
-  const [{ rows }, jar, live] = await Promise.all([loadAccountsWithStats(user.id), cookies(), bankLiveStats(90)]);
+  const [{ rows }, jar, live, periods] = await Promise.all([loadAccountsWithStats(user.id), cookies(), bankLiveStats(90), bankPeriodStats()]);
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
   const accounts = rows.map((r) => ({ login: r.account.login, label: `${r.account.login}${r.stats?.company ? ` · ${r.stats.company}` : ""}` }));
   const login = (rows.find((r) => r.account.login === chosen) ?? rows[0])?.account.login ?? null;
@@ -82,9 +82,41 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
     : undefined;
   const signalsOn = Boolean(sig?.active);
   const nf = (n: number, d = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+  // 2026-12-08: acerto dos últimos 30 dias (todas as contas) - só conta com 5+ operações
+  const wr30 = (id: string) => {
+    const m = periods[id]?.month;
+    return m && m.n >= 5 ? m.wins / m.n : -1;
+  };
+  const money = (v: number) => `${v > 0 ? "+" : v < 0 ? "-" : ""}$${nf(Math.abs(v), 2)}`;
+  const periodRow = (id: string) => {
+    const p = periods[id];
+    const cell = (label: string, x?: BankPeriod) => (
+      <div key={label} className="min-w-0 rounded-lg bg-brand-bg/50 px-2 py-1.5 text-center">
+        <p className="text-[9px] font-bold uppercase tracking-wide text-brand-ink-dim">{label}</p>
+        <p className={`font-mono text-xs font-bold ${!x?.n ? "text-brand-ink-dim" : x.per001 >= 0 ? "text-brand-accent" : "text-red-300"}`}>{x?.n ? money(x.per001) : "-"}</p>
+        <p className="text-[9px] text-brand-ink-dim">{x?.n ? `${x.n} op · ${Math.round((x.wins / x.n) * 100)}%` : t("pNone")}</p>
+      </div>
+    );
+    return (
+      <div>
+        <div className="grid grid-cols-4 gap-1.5">
+          {cell(t("pToday"), p?.today)}
+          {cell(t("pYesterday"), p?.yesterday)}
+          {cell(t("p7"), p?.week)}
+          {cell(t("p30"), p?.month)}
+        </div>
+        <p className="mt-1 text-[10px] text-brand-ink-dim">{t("pHint")}</p>
+      </div>
+    );
+  };
   const approved = (id: string) => (live[id]?.n ?? 0) >= 30 && (live[id]?.pf === null || (live[id]?.pf ?? 0) >= 1.2);
   const list = [...STRATEGY_BANK].sort(
-    (a, b) => Number(!!activeOn[b.id]) - Number(!!activeOn[a.id]) || Number(approved(b.id)) - Number(approved(a.id)) || ORDER[a.status] - ORDER[b.status] || (live[b.id]?.pf ?? 0) - (live[a.id]?.pf ?? 0)
+    (a, b) =>
+      Number(!!activeOn[b.id]) - Number(!!activeOn[a.id]) ||
+      wr30(b.id) - wr30(a.id) ||
+      Number(approved(b.id)) - Number(approved(a.id)) ||
+      ORDER[a.status] - ORDER[b.status] ||
+      (live[b.id]?.pf ?? 0) - (live[a.id]?.pf ?? 0)
   );
   const statusBadge = (id: string, s: BankStatus) =>
     approved(id)
@@ -147,10 +179,25 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
           const b = statusBadge(s.id, s.status);
           const lv = live[s.id];
           return (
-            <li
-              key={s.id}
-              className={`spot flex min-w-0 flex-col gap-3 rounded-2xl border bg-brand-surface/90 p-4 sm:p-5 ${activeOn[s.id] ? "pro-ring border-brand-accent/60 shadow-[0_0_30px_rgba(51,214,160,0.12)]" : "border-brand-hairline"}`}
-            >
+            <li key={s.id} className="min-w-0">
+              {activeOn[s.id] ? (
+                <details className="spot group rounded-2xl border border-brand-accent/60 bg-brand-accent/[0.06] p-4 shadow-[0_0_30px_rgba(51,214,160,0.12)] sm:p-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block truncate font-display text-base font-bold text-brand-ink">{bankText(s.name, locale)}</span>
+                      <span className="mt-0.5 block text-xs font-bold text-brand-accent">
+                        ✓ {activeOn[s.id].map((on) => `${t("slotN", { n: on.slot })} · ${on.symbols.map(symbolLabel).join(", ")}`).join(" | ")}
+                      </span>
+                      {periods[s.id]?.month?.n ? (
+                        <span className="mt-0.5 block text-[11px] text-brand-ink-dim">
+                          {t("p30")}: {money(periods[s.id].month.per001)} · {periods[s.id].month.n} op · {Math.round((periods[s.id].month.wins / periods[s.id].month.n) * 100)}%
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="shrink-0 rounded-full border border-brand-accent/50 px-3 py-1 text-[11px] font-semibold text-brand-accent group-open:hidden">{t("details")} ▾</span>
+                    <span className="hidden shrink-0 rounded-full border border-brand-hairline px-3 py-1 text-[11px] font-semibold text-brand-ink-dim group-open:inline">{t("hide")} ▴</span>
+                  </summary>
+                  <div className="mt-3 flex flex-col gap-3 border-t border-brand-hairline pt-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 className="min-w-0 font-display text-lg font-bold text-brand-ink">{bankText(s.name, locale)}</h2>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${b.cls}`}>{b.text}</span>
@@ -171,6 +218,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
               <p className="text-sm leading-relaxed text-brand-ink">{bankText(s.how, locale)}</p>
               <p className="rounded-xl bg-brand-bg/50 px-3 py-2 text-xs leading-relaxed text-brand-ink-dim">🛡️ {bankText(s.weak, locale)}</p>
               {s.proof && <p className="text-xs text-brand-accent">📊 {bankText(s.proof, locale)}</p>}
+              {periodRow(s.id)}
               <p className="text-xs text-brand-ink-dim">
                 {lv?.n ? t("live", { n: lv.n, pct: nf(lv.winRate), pf: lv.pf === null ? "∞" : nf(lv.pf, 2), accounts: lv.accounts }) : t("liveNone")}
               </p>
@@ -187,6 +235,50 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
                 />
               ) : (
                 <p className="text-xs text-amber-200">{t("noAccount")}</p>
+              )}
+                  </div>
+                </details>
+              ) : (
+                <div className="spot flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h2 className="min-w-0 font-display text-lg font-bold text-brand-ink">{bankText(s.name, locale)}</h2>
+                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${b.cls}`}>{b.text}</span>
+              </div>
+              {activeOn[s.id] && (
+                <p className="rounded-xl bg-brand-accent/15 px-3 py-1.5 text-xs font-bold text-brand-accent">
+                  ✓ {activeOn[s.id].map((on) => `${t("slotN", { n: on.slot })} · ${on.symbols.map(symbolLabel).join(", ")}`).join(" | ")}
+                </p>
+              )}
+              <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-brand-ink-dim">
+                <span>
+                  {t("risk")}: <b className={riskCls[s.risk]}>{t(`risk_${s.risk}`)}</b>
+                </span>
+                <span>⏱ {s.tf}</span>
+                {/* 2026-12-08: selo "Robô v7.9.9+" saiu - desde 04/12 robô abaixo da v7.9.9 não roda mais (prazo com trava) */}
+                <span className="font-mono">{s.symbols.join(" · ")}</span>
+              </p>
+              <p className="text-sm leading-relaxed text-brand-ink">{bankText(s.how, locale)}</p>
+              <p className="rounded-xl bg-brand-bg/50 px-3 py-2 text-xs leading-relaxed text-brand-ink-dim">🛡️ {bankText(s.weak, locale)}</p>
+              {s.proof && <p className="text-xs text-brand-accent">📊 {bankText(s.proof, locale)}</p>}
+              {periodRow(s.id)}
+              <p className="text-xs text-brand-ink-dim">
+                {lv?.n ? t("live", { n: lv.n, pct: nf(lv.winRate), pf: lv.pf === null ? "∞" : nf(lv.pf, 2), accounts: lv.accounts }) : t("liveNone")}
+              </p>
+              {login ? (
+                <BankApply
+                  bankId={s.id}
+                  accounts={accounts}
+                  initialLogin={login}
+                  suggested={s.symbols}
+                  others={[...ROBOT_SYMBOLS].filter((x) => !s.symbols.includes(x))}
+                  maxSlots={maxSlots}
+                  occupied={occupied}
+                  preferSlot={preferSlot}
+                />
+              ) : (
+                <p className="text-xs text-amber-200">{t("noAccount")}</p>
+              )}
+                </div>
               )}
             </li>
           );

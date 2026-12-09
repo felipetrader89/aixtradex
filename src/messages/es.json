@@ -2772,7 +2772,15 @@
       "needRobot": "Robot v7.9.9+",
       "activeTitle": "Activas ahora en la cuenta {login}",
       "activeNone": "Ninguna estrategia lista activa en esta cuenta (o los ajustes se cambiaron a mano). Elige una abajo y aplícala con 1 toque.",
-      "congrats": "¡Felicidades! Estrategia activada"
+      "congrats": "¡Felicidades! Estrategia activada",
+      "pToday": "Hoy",
+      "pYesterday": "Ayer",
+      "p7": "7 días",
+      "p30": "30 días",
+      "pNone": "sin op.",
+      "pHint": "Todas las cuentas que usan esta estrategia · valores por cada 0,01 lote · % = acierto",
+      "details": "ver detalles",
+      "hide": "cerrar"
     },
     "signals": {
       "title": "Ai X Signals",
