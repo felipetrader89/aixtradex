@@ -4857,7 +4857,9 @@
         "medium": "risco médio",
         "high": "risco alto"
       },
-      "all": "Ver todas as {n} estratégias"
+      "all": "Ver todas as {n} estratégias",
+      "hit": "acerto",
+      "m30": "30 dias · {n} op · {v} a cada 0,01"
     },
     "signalsInfo": {
       "s1": "📡 Cada sinal da sala entra sozinho no seu MT4 pelo Ai X Connector, com entrada, stop e alvos.",

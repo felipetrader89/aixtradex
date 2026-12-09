@@ -22,6 +22,7 @@ export type SetupStrategy = {
   tf: string;
   symbols: { key: string; label: string }[];
   live: { n: number; winRate: number; pf: number | null } | null;
+  m30?: { n: number; winRate: number; per001: number } | null; // 2026-12-08: últimos 30 dias, todas as contas
 };
 type Use = "robot" | "signals" | "both";
 
@@ -46,7 +47,9 @@ export function SetupWizard(p: Props) {
   const t = useTranslations("Setup");
   const locale = useLocale();
   const router = useRouter();
-  const [step, setStep] = useState(1);
+  // 2026-12-08 (Alesson: "simplifique o passo a passo da estratégia"): o antigo passo 1 (sua conta) virou um quadro em cima do
+  // primeiro passo; ficam 4 passos visíveis (O que usar · Perfil · Estratégia · Revisar). Internamente os números seguem 2..5.
+  const [step, setStep] = useState(2);
   const [use, setUse] = useState<Use | null>(null);
   const [profile, setProfile] = useState<SetupProfile["key"] | null>(p.profiles.find((x) => x.key === "conservative")?.key ?? p.profiles[0]?.key ?? null);
   const [bankId, setBankId] = useState<string | null>(null);
@@ -70,7 +73,7 @@ export function SetupWizard(p: Props) {
   const connected = p.account.state === "running";
   const hasSomething = p.current.some((c) => c.name) || p.signalsOn;
 
-  const steps = [t("steps.account"), t("steps.use"), t("steps.profile"), signals && !robot ? t("steps.signals") : t("steps.strategy"), t("steps.review")];
+  const steps = [t("steps.use"), t("steps.profile"), signals && !robot ? t("steps.signals") : t("steps.strategy"), t("steps.review")];
   const canNext =
     step === 1 ? true : step === 2 ? use !== null : step === 3 ? prof !== null : step === 4 ? (!robot || (strat !== null && symbols.length > 0 && slot !== null)) : true;
 
@@ -81,7 +84,8 @@ export function SetupWizard(p: Props) {
   }
   // passo 4: as que cabem no perfil primeiro; 6 na tela e o resto em "ver todas"
   const fitsProfile = (s: SetupStrategy) => (prof ? p.fit[prof.key].includes(s.risk) : true);
-  const ranked = [...p.strategies].sort((a, b) => Number(fitsProfile(b)) - Number(fitsProfile(a)));
+  const wr = (x: SetupStrategy) => (x.m30 && x.m30.n >= 5 ? x.m30.winRate : -1);
+  const ranked = [...p.strategies].sort((a, b) => wr(b) - wr(a) || Number(fitsProfile(b)) - Number(fitsProfile(a)));
   const shown = showAll || ranked.length <= 6 ? ranked : ranked.slice(0, 6).concat(ranked.filter((s) => s.id === bankId && ranked.indexOf(s) >= 6));
 
   function pickStrategy(s: SetupStrategy) {
@@ -149,9 +153,9 @@ export function SetupWizard(p: Props) {
 
       <section ref={box} className="glow-border flex scroll-mt-24 flex-col gap-5 rounded-2xl bg-brand-surface p-4 sm:p-6">
         {/* trilha dos passos */}
-        <ol className="grid grid-cols-5 gap-1.5">
+        <ol className="grid grid-cols-4 gap-1.5">
           {steps.map((s, i) => {
-            const n = i + 1;
+            const n = i + 2;
             const state = n < step ? "done" : n === step ? "now" : "next";
             return (
               <li key={n} className="flex min-w-0 flex-col items-center gap-1 text-center">
@@ -160,7 +164,7 @@ export function SetupWizard(p: Props) {
                     state === "done" ? "bg-brand-accent text-brand-bg" : state === "now" ? "border-2 border-brand-accent text-brand-accent" : "border border-brand-hairline text-brand-ink-dim"
                   }`}
                 >
-                  {state === "done" ? "✓" : n}
+                  {state === "done" ? "✓" : n - 1}
                 </span>
                 <span className={`hidden w-full truncate text-[11px] sm:block ${state === "now" ? "font-semibold text-brand-ink" : "text-brand-ink-dim"}`}>{s}</span>
               </li>
@@ -168,12 +172,12 @@ export function SetupWizard(p: Props) {
           })}
         </ol>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-accent">{t("stepOf", { n: step, total: 5 })}</p>
-          <h2 className="mt-1 font-display text-xl font-bold text-brand-ink">{steps[step - 1]}</h2>
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-accent">{t("stepOf", { n: step - 1, total: 4 })}</p>
+          <h2 className="mt-1 font-display text-xl font-bold text-brand-ink">{steps[step - 2]}</h2>
         </div>
 
         {/* PASSO 1 - conta */}
-        {step === 1 && (
+        {step === 2 && (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-brand-surface-2/50 p-4">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${connected ? "bg-brand-accent shadow-[0_0_8px_var(--color-brand-accent)]" : "bg-amber-300"}`} />
@@ -293,6 +297,14 @@ export function SetupWizard(p: Props) {
                           {t(`strategy.risk.${s.risk}`)} · {s.tf}
                           {s.live && s.live.n >= 10 && ` · ${t("strategy.live", { n: s.live.n, win: nf(s.live.winRate), pf: s.live.pf == null ? "-" : nf(s.live.pf, 2) })}`}
                         </span>
+                        {s.m30 && s.m30.n >= 1 && (
+                          <span className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <span className={`rounded-full px-2 py-0.5 font-mono font-extrabold ${s.m30.winRate >= 0.6 ? "bg-brand-accent text-brand-bg" : s.m30.winRate >= 0.5 ? "bg-brand-accent/20 text-brand-accent" : "bg-amber-300/15 text-amber-200"}`}>
+                              {Math.round(s.m30.winRate * 100)}% {t("strategy.hit")}
+                            </span>
+                            <span className="text-brand-ink-dim">{t("strategy.m30", { n: s.m30.n, v: `${s.m30.per001 >= 0 ? "+" : "-"}$${nf(Math.abs(s.m30.per001), 2)}` })}</span>
+                          </span>
+                        )}
                         <span className={`text-xs leading-relaxed text-brand-ink-dim ${on ? "" : "line-clamp-2"}`}>{s.how}</span>
                         {on && s.proof && <span className="text-[11px] text-brand-accent">{s.proof}</span>}
                       </button>
@@ -413,7 +425,7 @@ export function SetupWizard(p: Props) {
 
         {/* navegação */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-hairline pt-4">
-          {step > 1 ? (
+          {step > 2 ? (
             <button type="button" onClick={() => go(step - 1)} className={btnGhost} disabled={pending}>
               ← {t("back")}
             </button>

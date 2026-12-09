@@ -10,7 +10,7 @@ import { getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { PROFILE_LIMITS, RISK_PROFILES, SLOT_KEYS, hasValue, symbolLabel } from "@/lib/robot-options";
 import { STRATEGY_BANK, bankText, slotBankMatch, type BankStatus } from "@/lib/strategy-bank";
-import { bankLiveStats } from "@/lib/strategy-bank-stats";
+import { bankLiveStats, bankPeriodStats } from "@/lib/strategy-bank-stats";
 import { robotAtLeast } from "@/lib/robot-version";
 import { ACCOUNT_COOKIE, isDemoServer } from "@/lib/panel";
 import { Card, PortalHeader } from "@/components/portal/ui";
@@ -58,10 +58,11 @@ export default async function StartPage({ params }: Props) {
   const row = rows.find((r) => r.account.login === chosen) ?? rows[0];
   const login = row.account.login;
   const product = PRODUCT.slug;
-  const [config, allowed, live, policy, [sig]] = await Promise.all([
+  const [config, allowed, live, periods, policy, [sig]] = await Promise.all([
     getRobotConfig(product, login),
     allowedSymbolKeys(product, login),
     bankLiveStats(90),
+    bankPeriodStats(),
     user.isAdmin ? Promise.resolve(null) : getRobotPolicy(),
     db()
       .select({ active: schema.signalSettings.active, seen: schema.signalSettings.lastSeenAt, v: schema.signalSettings.connVersion, risk: schema.signalSettings.riskPct })
@@ -91,11 +92,16 @@ export default async function StartPage({ params }: Props) {
     .map((p) => ({ key: p, risk: RISK_PROFILES[p], goal: PROFILE_LIMITS[p].goal, loss: PROFILE_LIMITS[p].loss }));
 
   // estratégias que esta conta consegue rodar (robô novo o bastante e pelo menos um par na corretora), as aprovadas ao vivo primeiro
+  const wr30 = (id: string) => {
+    const m = periods[id]?.month;
+    return m && m.n >= 5 ? m.wins / m.n : -1;
+  };
   const approved = (id: string) => (live[id]?.n ?? 0) >= 30 && (live[id]?.pf === null || (live[id]?.pf ?? 0) >= 1.2);
   const strategies: SetupStrategy[] = STRATEGY_BANK.filter((s) => !s.minRobot || robotAtLeast(ea, s.minRobot))
     .map((s) => ({ s, symbols: s.symbols.filter((x) => allowed.has(x)) }))
     .filter((x) => x.symbols.length > 0)
-    .sort((a, b) => Number(approved(b.s.id)) - Number(approved(a.s.id)) || ORDER[a.s.status] - ORDER[b.s.status] || (live[b.s.id]?.pf ?? 0) - (live[a.s.id]?.pf ?? 0))
+    // 2026-12-08 (Alesson): maior acerto dos últimos 30 dias primeiro (com 5+ operações), igual ao passo a passo dos sinais
+    .sort((a, b) => wr30(b.s.id) - wr30(a.s.id) || Number(approved(b.s.id)) - Number(approved(a.s.id)) || ORDER[a.s.status] - ORDER[b.s.status] || (live[b.s.id]?.pf ?? 0) - (live[a.s.id]?.pf ?? 0))
     .map(({ s, symbols }) => ({
       id: s.id,
       name: bankText(s.name, locale),
@@ -106,6 +112,7 @@ export default async function StartPage({ params }: Props) {
       tf: s.tf,
       symbols: symbols.map((k) => ({ key: k, label: symbolLabel(k) })),
       live: live[s.id] && live[s.id].n > 0 ? { n: live[s.id].n, winRate: live[s.id].winRate, pf: live[s.id].pf } : null,
+      m30: periods[s.id]?.month?.n ? { n: periods[s.id].month.n, winRate: periods[s.id].month.wins / periods[s.id].month.n, per001: periods[s.id].month.per001 } : null,
     }));
 
   return (
