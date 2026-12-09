@@ -6,11 +6,14 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { removeStrategySlotAction, toggleNewsStrategyAction, toggleSignalsAction } from "@/app/actions/strategies";
+import { cancelPriceOrderAction } from "@/app/actions/price-orders";
 import { symbolLabel } from "@/lib/robot-options";
 
 export type SlotView = { slot: string; name: string | null; symbols: string[] };
 // v7.9.11: estratégia de notícias (on null = nunca salva pelo portal; viaChart = operou notícias pelo gráfico do MT4)
 export type NewsView = { on: boolean | null; viaChart: boolean; pairs: string[]; href: string };
+// 2026-12-08 (Alesson: "o Price Action está ativo e não aparece em Gerenciar estratégias"): ordens do gráfico da Mesa Pro (Magic +11)
+export type PaView = { ids: number[]; symbols: string[]; trades30: number; net30: number; currency: string | null; href: string };
 
 // "Estratégias desta conta" (2026-12-02, Alesson: "como removo uma estratégia? quero só ativar os sinais"):
 // um cartão pra cada lugar da conta - Estratégia 1, 2, 3 e o Ai X Signals - com o que está rodando e botões simples:
@@ -22,7 +25,9 @@ export function StrategySlotsManager({
   adjustHref,
   signalsHref,
   news,
+  pa,
 }: {
+  pa?: PaView;
   login: string;
   slots: SlotView[];
   signalsOn: boolean;
@@ -64,6 +69,16 @@ export function StrategySlotsManager({
     });
   };
   const newsOn = news ? news.on === true || (news.on === null && news.viaChart) : false;
+  const cancelPa = () => {
+    if (!pa || !window.confirm(t("paConfirm", { n: pa.ids.length }))) return;
+    setBusy("pa");
+    start(async () => {
+      for (const id of pa.ids) await cancelPriceOrderAction(id, login).catch(() => null);
+      setMsg(t("paCancelled"));
+      setBusy(null);
+      router.refresh();
+    });
+  };
   const card = "flex flex-col gap-2 rounded-2xl border p-4";
   const btn = "rounded-full px-3 py-1.5 text-xs font-bold transition disabled:opacity-50";
   return (
@@ -72,7 +87,7 @@ export function StrategySlotsManager({
         <span className="live-dot" aria-hidden /> {t("title", { login })}
       </p>
       <p className="mt-1 text-xs text-brand-ink-dim">{t("intro")}</p>
-      <div className={`mt-3 grid gap-3 sm:grid-cols-2 ${news ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
+      <div className={`mt-3 grid gap-3 sm:grid-cols-2 ${news || pa ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
         {slots.map((s) => {
           const empty = s.symbols.length === 0;
           return (
@@ -129,6 +144,38 @@ export function StrategySlotsManager({
               </button>
               <NextLink href={news.href} className={`${btn} border border-brand-hairline text-brand-ink hover:border-amber-400/50`}>
                 {t("adjust")}
+              </NextLink>
+            </div>
+          </div>
+        )}
+        {pa && (
+          <div className={`${card} ${pa.ids.length ? "border-violet-400/50 bg-violet-400/5" : "border-dashed border-brand-hairline bg-brand-bg/30"}`}>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-violet-300">🎯 Price Action</p>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${pa.ids.length ? "bg-violet-400/20 text-violet-200" : "bg-brand-surface-2 text-brand-ink-dim"}`}>
+                {pa.ids.length ? t("paActive", { n: pa.ids.length }) : t("paIdle")}
+              </span>
+            </div>
+            <p className="text-sm text-brand-ink-dim">
+              {pa.ids.length ? t("paTextOn", { pairs: pa.symbols.map(symbolLabel).join(" · ") }) : t("paTextOff")}
+            </p>
+            {pa.trades30 > 0 && (
+              <p className="font-mono text-[11px] text-brand-ink-dim">
+                {t("pa30", { n: pa.trades30 })}{" "}
+                <b className={pa.net30 >= 0 ? "text-brand-accent" : "text-red-300"}>
+                  {pa.net30 >= 0 ? "+" : ""}
+                  {pa.net30.toFixed(2)} {pa.currency ?? ""}
+                </b>
+              </p>
+            )}
+            <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+              {pa.ids.length > 0 && (
+                <button type="button" disabled={pending} onClick={cancelPa} className={`${btn} border border-red-400/40 text-red-300 hover:bg-red-500/10`}>
+                  {busy === "pa" ? t("saving") : t("paCancel")}
+                </button>
+              )}
+              <NextLink href={pa.href} className={`${btn} ${pa.ids.length ? "border border-brand-hairline text-brand-ink hover:border-violet-400/50" : "bg-violet-400 text-brand-bg hover:brightness-110"}`}>
+                {pa.ids.length ? t("adjust") : t("paNew")}
               </NextLink>
             </div>
           </div>

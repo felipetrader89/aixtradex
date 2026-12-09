@@ -3082,7 +3082,16 @@
       "newsTextChart": "Encendida en los ajustes del gráfico del MT4. Toca Ajustar para controlarla desde el sitio.",
       "newsTurnOn": "Encender",
       "newsOnMsg": "Estrategia de Noticias encendida.",
-      "newsOffMsg": "Estrategia de Noticias apagada."
+      "newsOffMsg": "Estrategia de Noticias apagada.",
+      "paActive": "{n} orden(es) en el gráfico",
+      "paIdle": "sin órdenes ahora",
+      "paTextOn": "Órdenes puestas desde el gráfico de la Mesa Pro en {pairs}. El robot pone la orden, los 3 objetivos y el stop.",
+      "paTextOff": "Marcas el precio en el gráfico de la Mesa Pro (soporte, resistencia, máximo de ayer...) y el robot pone la orden con 3 objetivos.",
+      "pa30": "30 días: {n} operación(es) ·",
+      "paCancel": "Cancelar órdenes",
+      "paNew": "Crear en el gráfico",
+      "paConfirm": "¿Cancelar las {n} orden(es) de Price Action que todavía no abrieron?",
+      "paCancelled": "Órdenes de Price Action canceladas. El robot las borra del MT4 en hasta 30 segundos."
     },
     "updateSig": {
       "badge": "Actualización de Ai X Signals",

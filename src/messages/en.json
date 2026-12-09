@@ -3082,7 +3082,16 @@
       "newsTextChart": "On in the MT4 chart settings. Tap Adjust to control it from the site.",
       "newsTurnOn": "Turn on",
       "newsOnMsg": "News Strategy turned on.",
-      "newsOffMsg": "News Strategy turned off."
+      "newsOffMsg": "News Strategy turned off.",
+      "paActive": "{n} order(s) on the chart",
+      "paIdle": "no orders now",
+      "paTextOn": "Orders placed from the Pro Desk chart on {pairs}. The robot sets the order, the 3 targets and the stop.",
+      "paTextOff": "You mark the price on the Pro Desk chart (support, resistance, yesterday's high...) and the robot places the order with 3 targets.",
+      "pa30": "30 days: {n} trade(s) ·",
+      "paCancel": "Cancel orders",
+      "paNew": "Create on the chart",
+      "paConfirm": "Cancel the {n} Price Action order(s) that haven't opened yet?",
+      "paCancelled": "Price Action orders cancelled. The robot removes them from MT4 within 30 seconds."
     },
     "updateSig": {
       "badge": "Ai X Signals update",

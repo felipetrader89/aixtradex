@@ -3082,7 +3082,16 @@
       "newsTextChart": "Ligada nos ajustes do gráfico do MT4. Toque em Ajustar pra controlar pelo site.",
       "newsTurnOn": "Ligar",
       "newsOnMsg": "Estratégia de Notícias ligada.",
-      "newsOffMsg": "Estratégia de Notícias desligada."
+      "newsOffMsg": "Estratégia de Notícias desligada.",
+      "paActive": "{n} ordem(ns) no gráfico",
+      "paIdle": "sem ordens agora",
+      "paTextOn": "Ordens armadas pelo gráfico da Mesa Pro em {pairs}. O robô põe a ordem, os 3 alvos e o stop.",
+      "paTextOff": "Você marca o preço no gráfico da Mesa Pro (suporte, resistência, máxima de ontem...) e o robô põe a ordem com 3 alvos.",
+      "pa30": "30 dias: {n} operação(ões) ·",
+      "paCancel": "Cancelar ordens",
+      "paNew": "Criar no gráfico",
+      "paConfirm": "Cancelar as {n} ordem(ns) de Price Action que ainda não abriram?",
+      "paCancelled": "Ordens de Price Action canceladas. O robô apaga do MT4 em até 30 segundos."
     },
     "updateSig": {
       "badge": "Atualização do Ai X Signals",

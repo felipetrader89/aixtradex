@@ -68,6 +68,18 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
     }
   }
   const [sig] = login ? await db().select({ active: schema.signalSettings.active }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login)) : [];
+  // Price Action (ordens do gráfico da Mesa Pro, Magic +11): as vivas + o resultado de 30 dias
+  const paOrders = login
+    ? await db().execute<{ id: number; symbol: string }>(sql`select id, symbol from price_orders where login = ${login} and status in ('pending', 'sent') and (expires_at is null or expires_at > now()) order by id`)
+    : [];
+  const [paRes] = login
+    ? await db().execute<{ n: number; net: string | null; cur: string | null }>(sql`
+        select count(*)::int n, sum(net)::text net, (select currency from account_stats where login = ${login} limit 1) cur
+        from robot_trades where product = ${PRODUCT.slug} and login = ${login} and slot = 11 and close_at > now() - interval '30 days'`)
+    : [];
+  const pa = login && (paOrders.length || (paRes?.n ?? 0) > 0)
+    ? { ids: paOrders.map((o) => o.id), symbols: [...new Set(paOrders.map((o) => o.symbol))], trades30: paRes?.n ?? 0, net30: Number(paRes?.net ?? 0), currency: paRes?.cur ?? null, href: `/${locale}/account/tools` }
+    : undefined;
   const signalsOn = Boolean(sig?.active);
   const nf = (n: number, d = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
   const approved = (id: string) => (live[id]?.n ?? 0) >= 30 && (live[id]?.pf === null || (live[id]?.pf ?? 0) >= 1.2);
@@ -121,6 +133,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
             pairs: Object.values(cfg?.newsStrategy?.pairs ?? {}),
             href: `/${locale}/account/news`,
           }}
+          pa={pa}
         />
       )}
 
