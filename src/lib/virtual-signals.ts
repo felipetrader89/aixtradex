@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { isTestSignal } from "@/lib/signal-options";
 import { targetsOf } from "@/lib/signals";
+import { currenciesOf } from "@/lib/market-news";
 
 // CONTA VIRTUAL DO Ai X SIGNALS (2026-12-05, pedido do Alesson: "sala de sinais sem precisar de PC/notebook").
 // Roda inteira no servidor: cada sinal publicado DEPOIS que a conta virtual nasceu é "executado" com o gerenciamento que o
@@ -39,19 +40,30 @@ function levelOf(s: Sig) {
   return Math.max(k, st ? Number(st[1]) : 0);
 }
 
-// preço em que o resto da posição saiu
-function exitPrice(s: Sig, tps: number[], k: number) {
-  if (s.closePrice != null) return n(s.closePrice);
+// preço em que o resto da posição saiu. 2026-12-08: com escada própria (trail) - quando o sinal bateu k alvos e voltou no stop,
+// o stop da CONTA estava onde a escada dela manda (a sala usa meio canal):
+//   half = meio entre o alvo anterior (ou a entrada) e o último alvo · full = o alvo anterior (ou a entrada)
+//   be2  = no TP1 fica o stop original, no TP2 vai pra entrada, depois um alvo atrás
+function exitPrice(s: Sig, tps: number[], k: number, trail?: string) {
   if (k >= tps.length) return tps[tps.length - 1];
+  const stopped = s.status === "sl" || s.status === "be";
+  if (trail && stopped && k >= 1) {
+    const entry = n(s.entry);
+    const prev = k >= 2 ? tps[k - 2] : entry;
+    if (trail === "half") return (prev + tps[k - 1]) / 2;
+    if (trail === "full") return prev;
+    if (trail === "be2") return k === 1 ? n(s.sl) : k === 2 ? entry : tps[k - 2];
+  }
+  if (s.closePrice != null) return n(s.closePrice);
   return n(s.sl);
 }
 
 // Resultado em R de um sinal ENCERRADO pro gerenciamento escolhido (mesmas formas do Ai X Connector)
-export function outcomeR(s: Sig, mode: string, partialPct = 50) {
+export function outcomeR(s: Sig, mode: string, partialPct = 50, trail?: string) {
   const tps = targetsOf(s);
   if (!tps.length) return 0;
   const k = levelOf(s);
-  const out = exitPrice(s, tps, k);
+  const out = exitPrice(s, tps, k, trail);
   const part = (t: number) => {
     const i = Math.min(t, tps.length);
     return k >= i ? rAt(s, tps[i - 1]) : rAt(s, out);
@@ -87,6 +99,12 @@ export async function syncVirtualAccounts() {
   if (!accounts.length) return 0;
   const oldest = new Date(Math.min(...accounts.map((a) => a.startedAt.getTime())));
   const sigs = await db().select().from(schema.signals).where(gte(schema.signals.createdAt, oldest)).orderBy(asc(schema.signals.id));
+  const highNews = accounts.some((a) => a.newsFilter)
+    ? await db()
+        .select({ at: schema.calendarEvents.at, country: schema.calendarEvents.country })
+        .from(schema.calendarEvents)
+        .where(and(gte(schema.calendarEvents.at, new Date(oldest.getTime() - 3_600_000)), eq(schema.calendarEvents.impact, "High")))
+    : [];
   if (!sigs.length) return 0;
   const byId = new Map(sigs.map((s) => [s.id, s]));
   const trades = await db()
@@ -111,7 +129,7 @@ export async function syncVirtualAccounts() {
         changes++;
         continue;
       }
-      const r = outcomeR(s, acc.mode, acc.partialPct);
+      const r = outcomeR(s, acc.mode, acc.partialPct, acc.trailMode);
       const pnl = r * n(t.riskUsd);
       balance += pnl;
       await db()
@@ -120,6 +138,14 @@ export async function syncVirtualAccounts() {
         .where(eq(schema.virtualTrades.id, t.id));
       changes++;
     }
+    // 2026-12-08: filtro de notícia da conta (impacto alto da moeda do ativo, 30 min antes até 30 min depois do sinal)
+    const nearNews = (sg: Sig) => {
+      if (!acc.newsFilter) return false;
+      const cur = currenciesOf(sg.symbol);
+      if (!cur.size) cur.add("USD");
+      const t = sg.createdAt.getTime();
+      return highNews.some((e) => cur.has(e.country) && t >= e.at.getTime() - 30 * 60_000 && t <= e.at.getTime() + 30 * 60_000);
+    };
     // 2) abre os sinais novos (na ordem em que saíram), respeitando mercados e o máximo aberto
     for (const s of sigs) {
       if (have.has(s.id) || s.createdAt < acc.startedAt || s.status === "cancelled") continue;
@@ -127,6 +153,7 @@ export async function syncVirtualAccounts() {
       // 2026-12-08: ativos e métodos escolhidos (lista vazia = todos)
       if (acc.symbols?.length && !acc.symbols.includes(s.symbol)) continue;
       if (acc.methods?.length && !acc.methods.includes(s.method ?? "")) continue;
+      if (nearNews(s)) continue;
       if (open >= acc.maxOpen) continue;
       const riskUsd = Math.max(0, balance) * (n(acc.riskPct) / 100);
       if (!(riskUsd > 0)) continue;

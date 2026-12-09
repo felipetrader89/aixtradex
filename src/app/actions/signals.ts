@@ -242,6 +242,9 @@ export async function followSignalsAction(login: string, source: FollowSource): 
       // 2026-12-08: ativos e métodos escolhidos na conta virtual (vazio = todos)
       methods: acc.methods ?? [],
       symbols: acc.symbols ?? [],
+      trail: true,
+      trailMode: acc.trailMode ?? "half",
+      newsFilter: acc.newsFilter ?? true,
     };
     label = source === "house" ? "conta da casa" : `conta virtual #${acc.id}`;
   }

@@ -11,6 +11,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { symbolLabel } from "@/lib/robot-options";
 import { CONNECTOR_TEST_METHODS } from "@/lib/signal-options";
+import { signalBreakdown } from "@/lib/signals";
 import { ICON_MARKET, TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ a?: string; new?: string }> };
@@ -37,9 +38,23 @@ export default async function VirtualPage({ params, searchParams }: Props) {
   const tr = await getTranslations("Portal.ranking");
   const seen = await db().execute<{ symbol: string; market: string; method: string | null }>(sql`
     select distinct symbol, market, method from signals where created_at > now() - interval '90 days'`);
+  const brk = await signalBreakdown(30);
+  const symR = new Map(brk.bySymbol.map((x) => [x.symbol, x]));
+  const metR = new Map(brk.byMethod.map((x) => [x.method, x]));
+  const meLabel = (m: string) => (tr.has(`me_${m}`) ? tr(`me_${m}`) : m);
   const choices: VirtualChoices = {
-    symbols: [...new Map(seen.map((r) => [r.symbol, { key: r.symbol, label: symbolLabel(r.symbol), market: r.market }])).values()].sort((a, b) => a.label.localeCompare(b.label)),
-    methods: [...new Set(seen.map((r) => r.method).filter((m): m is string => !!m && m !== "manual"))].map((m) => ({ key: m, label: tr.has(`me_${m}`) ? tr(`me_${m}`) : m, test: CONNECTOR_TEST_METHODS.includes(m) })),
+    // ativos e métodos: os mais lucrativos (R dos últimos 30 dias) primeiro
+    symbols: [...new Map(seen.map((r) => [r.symbol, { key: r.symbol, label: symbolLabel(r.symbol), market: r.market, r: symR.get(r.symbol)?.r, n: symR.get(r.symbol)?.signals }])).values()].sort(
+      (a, b) => (b.r ?? -99) - (a.r ?? -99) || a.label.localeCompare(b.label),
+    ),
+    methods: [...new Set(seen.map((r) => r.method).filter((m): m is string => !!m && m !== "manual"))]
+      .map((m) => ({ key: m, label: meLabel(m), test: CONNECTOR_TEST_METHODS.includes(m), r: metR.get(m)?.r, n: metR.get(m)?.signals }))
+      .sort((a, b) => Number(a.test) - Number(b.test) || (b.r ?? -99) - (a.r ?? -99)),
+    top: brk.byPair
+      .filter((x) => !x.test && x.symbol && x.method && x.method !== "-" && x.signals >= 3 && x.r > 0)
+      .sort((a, b) => b.r - a.r)
+      .slice(0, 8)
+      .map((x) => ({ symbol: x.symbol!, method: x.method!, label: `${symbolLabel(x.symbol!)} · ${meLabel(x.method!)}`, n: x.signals, winRate: x.wins / x.signals, r: x.r })),
   };
   const d = acc && !showForm ? await virtualDetail(acc) : null;
   // resumo de todas (comparar gerenciamentos)
@@ -152,7 +167,7 @@ export default async function VirtualPage({ params, searchParams }: Props) {
               locale={locale}
               id={acc.id}
               choices={choices}
-              initial={{ name: acc.name, balance: Number(acc.startBalance), riskPct: Number(acc.riskPct), mode: acc.mode, markets: acc.markets, maxOpen: acc.maxOpen, partialPct: acc.partialPct, symbols: acc.symbols, methods: acc.methods }}
+              initial={{ name: acc.name, balance: Number(acc.startBalance), riskPct: Number(acc.riskPct), mode: acc.mode, markets: acc.markets, maxOpen: acc.maxOpen, partialPct: acc.partialPct, symbols: acc.symbols, methods: acc.methods, trailMode: acc.trailMode, newsFilter: acc.newsFilter }}
             />
           </div>
 

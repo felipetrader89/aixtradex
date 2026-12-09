@@ -33,7 +33,7 @@ async function calendar(): Promise<CalEvent[]> {
 }
 
 // Moedas que mexem com o ativo: as duas pontas do par; ouro, prata, cripto e índices americanos respondem ao dólar.
-function currenciesOf(symbol: string) {
+export function currenciesOf(symbol: string) {
   const s = symbol.toUpperCase();
   const set = new Set<string>();
   if (/^[A-Z]{6}$/.test(s)) {

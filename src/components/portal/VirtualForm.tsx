@@ -8,7 +8,12 @@ import { ICON_MARKET, TileBody, tileClass, tileGrid } from "@/components/ui/Tile
 
 // Criar / recomeçar a conta virtual do Ai X Signals (2026-12-05). Tudo em quadrados (regra do Alesson).
 // 2026-12-08: ativos e métodos (vazio = todos) e editar sem perder o histórico (vale pros próximos sinais).
-export type VirtualChoices = { symbols: { key: string; label: string; market: string }[]; methods: { key: string; label: string; test: boolean }[] };
+export type VirtualChoices = {
+  symbols: { key: string; label: string; market: string; r?: number; n?: number }[];
+  methods: { key: string; label: string; test: boolean; r?: number; n?: number }[];
+  // 2026-12-08: ativo x método mais lucrativos dos últimos 30 dias (R = resultado em vezes o risco)
+  top?: { symbol: string; method: string; label: string; n: number; winRate: number; r: number }[];
+};
 const BALANCES = [500, 1000, 5000, 10000, 50000];
 const RISKS = [0.25, 0.5, 1, 1.5, 2, 3];
 const MODES = ["split12345", "split123", "partial5", "partial3", "tp1", "tp2", "tp3", "tp5"];
@@ -31,7 +36,10 @@ export function VirtualForm({ locale, initial, accountId, onDone, choices }: { l
     from: initial?.from ?? "30d",
     symbols: initial?.symbols ?? [],
     methods: initial?.methods ?? [],
+    trailMode: initial?.trailMode ?? "half",
+    newsFilter: initial?.newsFilter ?? false,
   });
+  const fr = (r?: number) => (r == null ? "" : `${r >= 0 ? "+" : ""}${r.toFixed(1)}R`);
   // editar: manter o histórico (padrão) ou recomeçar do zero
   const [restart, setRestart] = useState(false);
   const showStart = !accountId || restart;
@@ -118,6 +126,36 @@ export function VirtualForm({ locale, initial, accountId, onDone, choices }: { l
       </div>
       <p className="mt-1.5 text-[11px] text-brand-ink-dim">{t("testNote")}</p>
 
+      {choices?.top && choices.top.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-brand-accent/30 bg-brand-accent/[0.06] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-accent">🏆 {t("topTitle")}</p>
+            <button
+              type="button"
+              onClick={() => {
+                const best = choices.top!.slice(0, 3);
+                setV((x) => ({ ...x, symbols: [...new Set(best.map((b) => b.symbol))], methods: [...new Set(best.map((b) => b.method))] }));
+              }}
+              className="rounded-full bg-brand-accent px-3 py-1 text-[11px] font-bold text-brand-bg hover:brightness-110"
+            >
+              {t("topUse")}
+            </button>
+          </div>
+          <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+            {choices.top.map((c, i) => (
+              <div key={c.symbol + c.method} className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-brand-bg/50 px-2.5 py-1.5 text-xs">
+                <span className="min-w-0 truncate text-brand-ink">
+                  <b className="text-brand-accent">{i + 1}.</b> {c.label}
+                </span>
+                <span className="shrink-0 font-mono text-[11px]">
+                  <b className={c.r >= 0 ? "text-brand-accent" : "text-red-300"}>{fr(c.r)}</b> · {Math.round(c.winRate * 100)}% · {c.n}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[10px] text-brand-ink-dim">{t("topHint")}</p>
+        </div>
+      )}
       {choices && choices.symbols.length > 0 && (
         <>
           {label(t("assets"))}
@@ -136,6 +174,7 @@ export function VirtualForm({ locale, initial, accountId, onDone, choices }: { l
                   >
                     {on ? "✓ " : ""}
                     {x.label}
+                    {x.n ? <span className={`ml-1 ${x.r != null && x.r >= 0 ? "text-brand-accent" : "text-red-300"}`}>{fr(x.r)}</span> : null}
                   </button>
                 );
               })}
@@ -156,13 +195,33 @@ export function VirtualForm({ locale, initial, accountId, onDone, choices }: { l
               const on = !!v.methods?.includes(x.key);
               return (
                 <button key={x.key} type="button" onClick={() => set("methods", on ? (v.methods ?? []).filter((k) => k !== x.key) : [...(v.methods ?? []), x.key])} className={tileClass(on, "accent", true)}>
-                  <TileBody icon="🧭" label={x.label} sub={x.test ? t("inTest") : undefined} />
+                  <TileBody icon="🧭" label={x.label} sub={x.test ? t("inTest") : x.n ? `${fr(x.r)} · ${x.n} ${t("sigShort")}` : undefined} />
                 </button>
               );
             })}
           </div>
         </>
       )}
+
+      {label(t("trail"))}
+      <div className={tileGrid(3, 3)}>
+        {(["half", "full", "be2"] as const).map((m) => (
+          <button key={m} type="button" onClick={() => set("trailMode", m)} className={tileClass(v.trailMode === m, "sky", true)}>
+            <TileBody icon={m === "half" ? "½" : m === "full" ? "🎯" : "🛡️"} label={t(`trail_${m}`)} />
+          </button>
+        ))}
+      </div>
+      <p className="mt-1.5 text-[11px] text-brand-ink-dim">{t(`trailHint_${v.trailMode ?? "half"}`)}</p>
+
+      {label(t("newsF"))}
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => set("newsFilter", true)} className={tileClass(!!v.newsFilter, "accent", true)}>
+          <TileBody icon="📰" label={t("newsOn")} sub={t("newsOnSub")} />
+        </button>
+        <button type="button" onClick={() => set("newsFilter", false)} className={tileClass(!v.newsFilter, "accent", true)}>
+          <TileBody icon="⚡" label={t("newsOff")} sub={t("newsOffSub")} />
+        </button>
+      </div>
 
       {label(t("maxOpen"))}
       <div className={tileGrid(6, 3)}>

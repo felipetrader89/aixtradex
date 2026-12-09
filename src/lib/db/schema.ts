@@ -931,6 +931,9 @@ export const virtualAccounts = pgTable(
     // 2026-12-08 (Alesson: editar a conta da casa - ativos e métodos): vazio = todos
     symbols: text("symbols").array().notNull().default(sql`'{}'::text[]`),
     methods: text("methods").array().notNull().default(sql`'{}'::text[]`),
+    // 2026-12-08: escada do stop (half = meio canal, full = um alvo atrás, be2 = zero a zero no TP2) e filtro de notícia
+    trailMode: text("trail_mode").notNull().default("half"),
+    newsFilter: boolean("news_filter").notNull().default(false),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
     isPublic: boolean("is_public").notNull().default(false),
     active: boolean("active").notNull().default(true),

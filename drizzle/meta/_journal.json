@@ -365,6 +365,13 @@
       "when": 1796620000000,
       "tag": "0051_virtual_filters",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796630000000,
+      "tag": "0052_virtual_trail_news",
+      "breakpoints": true
     }
   ]
 }
