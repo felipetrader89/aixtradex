@@ -74,9 +74,9 @@ export function RobotControls({ login, state, openOrders, roomHref }: { login: s
           </button>
           <NextLink
             href={roomHref}
-            className="flex items-center justify-center gap-1 rounded-lg border border-brand-accent/40 px-2 py-2 text-xs font-semibold text-brand-accent transition hover:bg-brand-accent/10"
+            className="flex items-center justify-center gap-1 rounded-lg border border-brand-accent/40 px-1 py-2 text-xs font-semibold text-brand-accent transition hover:bg-brand-accent/10"
           >
-            📺 <span className="truncate">{t("follow")}</span>
+            <span className="hidden sm:inline" aria-hidden>📺</span> <span className="truncate">{t("follow")}</span>
           </NextLink>
         </div>
         {closeBtn}
