@@ -143,15 +143,18 @@ export async function liveData(product: string, login: string) {
 // ---------------------------------------------------------------- Dashboard PRO (2026-12-02)
 // Curva do saldo em vários períodos (24 h = operação a operação; 7/30/90/365 dias = fim de cada dia) e o resultado de cada
 // estratégia da conta (Estratégia 1/2/3 pela coluna slot das operações; 9 = notícias). Depósito e saque não entram.
-export type PeriodKey = "24h" | "48h" | "72h" | "7d" | "30d" | "90d" | "365d";
-export const PERIOD_KEYS: PeriodKey[] = ["24h", "48h", "72h", "7d", "30d", "90d", "365d"];
-const HOURS: [PeriodKey, number][] = [["24h", 24], ["48h", 48], ["72h", 72]];
-const emptyCurves = (): Record<PeriodKey, BalancePoint[]> => ({ "24h": [], "48h": [], "72h": [], "7d": [], "30d": [], "90d": [], "365d": [] });
+// 2026-12-09 (Alesson: "o lado direito tem que bater com o esquerdo"): o gráfico usa os MESMOS períodos dos números da esquerda -
+// Hoje (00:00 de hoje), Esta semana (segunda 00:00), Este mês (dia 1º 00:00), no relógio da corretora - e soma robô + Connector.
+// (Antes era "últimas 24 h" e só robô: a FP mostrava +24,92 à direita e -57,40 à esquerda.)
+export type PeriodKey = "today" | "week" | "month" | "90d" | "365d";
+export const PERIOD_KEYS: PeriodKey[] = ["today", "week", "month", "90d", "365d"];
+const emptyCurves = (): Record<PeriodKey, BalancePoint[]> => ({ today: [], week: [], month: [], "90d": [], "365d": [] });
 export type BalancePoint = { t: number; balance: number };
 export type SlotSummary = {
   slot: number; // 0 = Estratégia 1, 1 = 2, 2 = 3, 9 = notícias
   name: string;
   symbols: string[];
+  yesterday: number;
   today: number;
   week: number;
   month: number;
@@ -168,21 +171,26 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
   const now = Date.now();
   const gmt = Number(stats?.brokerGmt ?? 0);
   const dayOf = (ms: number) => Math.floor((ms / 1000 + gmt) / 86400);
-  const [daily, last24, bySlot, trades30, open, cfg, conn, sigCfg] = await Promise.all([
+  // relógio da corretora: começo de ontem, hoje, da semana (segunda) e do mês
+  const todayD = stats ? brokerToday(stats.brokerGmt) : dayOf(now);
+  const dayStart = todayD * 86_400_000 - gmt * 1000;
+  const yStart = dayStart - 86_400_000;
+  const bd = new Date(todayD * 86_400_000);
+  const weekStart = dayStart - ((bd.getUTCDay() + 6) % 7) * 86_400_000;
+  const monthStart = Date.UTC(bd.getUTCFullYear(), bd.getUTCMonth(), 1) - gmt * 1000;
+  const from30 = now - 30 * 86_400_000;
+  const recentFrom = Math.min(monthStart, yStart, weekStart, from30);
+  const [daily, recent, bySlot, open, cfg, conn, sigCfg] = await Promise.all([
     dailyResultsFor(product, [login]),
     db()
       .select({ net: schema.robotTrades.net, closeAt: schema.robotTrades.closeAt, slot: schema.robotTrades.slot })
       .from(schema.robotTrades)
-      .where(and(eq(schema.robotTrades.product, product), eq(schema.robotTrades.login, login), gte(schema.robotTrades.closeAt, new Date(now - 72 * 3600_000))))
+      .where(and(eq(schema.robotTrades.product, product), eq(schema.robotTrades.login, login), gte(schema.robotTrades.closeAt, new Date(recentFrom))))
       .orderBy(asc(schema.robotTrades.closeAt)),
     db().execute<{ slot: number; d: number; net: number }>(sql`
       select coalesce(slot, 0)::int slot, floor((extract(epoch from close_at) + ${gmt}) / 86400)::int d, sum(net)::float8 net
       from robot_trades where product = ${product} and login = ${login} and close_at > now() - interval '366 days'
       group by 1, 2`),
-    db()
-      .select({ net: schema.robotTrades.net, closeAt: schema.robotTrades.closeAt, slot: schema.robotTrades.slot })
-      .from(schema.robotTrades)
-      .where(and(eq(schema.robotTrades.product, product), eq(schema.robotTrades.login, login), gte(schema.robotTrades.closeAt, new Date(now - 30 * 86_400_000)))),
     db()
       .select({ slot: schema.openPositions.slot })
       .from(schema.openPositions)
@@ -195,22 +203,28 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
       .orderBy(asc(schema.connectorTrades.closeAt)),
     db().select({ active: schema.signalSettings.active }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login)),
   ]);
-  const periods: [PeriodKey, number][] = [["7d", 7], ["30d", 30], ["90d", 90], ["365d", 365]];
-  const today = stats ? brokerToday(stats.brokerGmt) : dayOf(now);
+  const trades30 = recent.filter((x) => x.closeAt.getTime() >= from30);
+  const periods: [PeriodKey, number][] = [["90d", 90], ["365d", 365]];
+  const STARTS: [PeriodKey, number][] = [["today", dayStart], ["week", weekStart], ["month", monthStart]];
+  // Connector por dia (relógio da corretora) - entra no saldo da conta toda
+  const connDay = new Map<number, number>();
+  for (const x of conn) connDay.set(dayOf(x.closeAt.getTime()), (connDay.get(dayOf(x.closeAt.getTime())) ?? 0) + Number(x.profit));
   const curves: CurveMap = {};
-  // conta toda: saldo
+  // conta toda: SALDO (robô + Connector), operação por operação em Hoje/Semana/Mês, dia a dia em 90 dias / 1 ano
   const all = emptyCurves();
   if (stats) {
     const bal = Number(stats.balance);
-    // 24/48/72 h: do saldo de agora pra trás, operação por operação
-    for (const [key, h] of HOURS) {
-      const from = now - h * 3600_000;
-      const win = last24.filter((x) => x.closeAt.getTime() >= from);
-      let b = bal - win.reduce((a, x) => a + Number(x.net), 0);
+    const events = [
+      ...recent.map((x) => ({ t: x.closeAt.getTime(), net: Number(x.net) })),
+      ...conn.filter((x) => x.closeAt.getTime() >= recentFrom).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.profit) })),
+    ].sort((p, q) => p.t - q.t);
+    for (const [key, from] of STARTS) {
+      const win = events.filter((x) => x.t >= from);
+      let b = bal - win.reduce((acc, x) => acc + x.net, 0);
       all[key].push({ t: from, balance: b });
       for (const x of win) {
-        b += Number(x.net);
-        all[key].push({ t: x.closeAt.getTime(), balance: b });
+        b += x.net;
+        all[key].push({ t: x.t, balance: b });
       }
       all[key].push({ t: now, balance: bal });
     }
@@ -218,23 +232,22 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     for (const [key, n] of periods) {
       let v = bal;
       const pts: BalancePoint[] = [];
-      for (let d = today; d > today - n; d--) {
+      for (let d = todayD; d > todayD - n; d--) {
         pts.unshift({ t: d * 86_400_000, balance: v });
-        v -= byDay.get(d) ?? 0;
+        v -= (byDay.get(d) ?? 0) + (connDay.get(d) ?? 0);
       }
-      pts.unshift({ t: (today - n) * 86_400_000, balance: v });
+      pts.unshift({ t: (todayD - n) * 86_400_000, balance: v });
       all[key] = pts;
     }
   }
   curves.all = all;
   // estratégia: resultado acumulado a partir de 0 no começo do período
-  const cumulative = (dayNet: Map<number, number>, trades24: { t: number; net: number }[]) => {
+  const cumulative = (dayNet: Map<number, number>, trades: { t: number; net: number }[]) => {
     const out = emptyCurves();
-    for (const [key, h] of HOURS) {
-      const from = now - h * 3600_000;
+    for (const [key, from] of STARTS) {
       let c = 0;
       out[key].push({ t: from, balance: 0 });
-      for (const x of trades24.filter((y) => y.t >= from)) {
+      for (const x of trades.filter((y) => y.t >= from)) {
         c += x.net;
         out[key].push({ t: x.t, balance: c });
       }
@@ -242,8 +255,8 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     }
     for (const [key, n] of periods) {
       let v = 0;
-      const pts: BalancePoint[] = [{ t: (today - n) * 86_400_000, balance: 0 }];
-      for (let d = today - n + 1; d <= today; d++) {
+      const pts: BalancePoint[] = [{ t: (todayD - n) * 86_400_000, balance: 0 }];
+      for (let d = todayD - n + 1; d <= todayD; d++) {
         v += dayNet.get(d) ?? 0;
         pts.push({ t: d * 86_400_000, balance: v });
       }
@@ -253,8 +266,6 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
   };
   // 2026-12-05 (Alesson): "Hoje" = dia de HOJE no relógio da corretora (antes eram as últimas 24 h - no sábado aparecia o
   // resultado de sexta e a FP, que não opera no fim de semana, parecia ter ganho "hoje").
-  const dayStart = today * 86_400_000 - gmt * 1000;
-  const weekStart = now - 7 * 86_400_000;
   // 2026-12-03 (Alesson): só as estratégias ATIVAS na conta (lugar sem pares = removida, some do painel) e, em cada uma, só as
   // operações fechadas depois que ela começou (slotSince) - removeu e pôs outra no mesmo lugar = começa do zero.
   const sinceOf = (slot: number) => {
@@ -275,18 +286,20 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
   if (trades30.some((x) => x.slot === 11) || bySlot.some((r) => r.slot === 11) || open.some((o) => o.slot === 11)) slotDefs.push({ slot: 11, name: "Price Action", symbols: [] });
   const slots: SlotSummary[] = slotDefs.map((d) => {
     const from = sinceOf(d.slot);
-    const mine = trades30.filter((x) => (x.slot ?? 0) === d.slot && x.closeAt.getTime() >= from);
-    const sum = (since: number) => mine.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.net), 0);
+    const mineAll = recent.filter((x) => (x.slot ?? 0) === d.slot && x.closeAt.getTime() >= from);
+    const mine = mineAll.filter((x) => x.closeAt.getTime() >= from30);
+    const sum = (since: number, until = Infinity) => mineAll.filter((x) => x.closeAt.getTime() >= since && x.closeAt.getTime() < until).reduce((a, x) => a + Number(x.net), 0);
     curves[`s${d.slot}`] = cumulative(
       new Map(bySlot.filter((r) => r.slot === d.slot && r.d >= (from ? dayOf(from) : -Infinity)).map((r) => [r.d, Number(r.net)])),
-      last24.filter((x) => (x.slot ?? 0) === d.slot && x.closeAt.getTime() >= from).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.net) }))
+      mineAll.map((x) => ({ t: x.closeAt.getTime(), net: Number(x.net) }))
     );
     return {
       ...d,
-      since: from > now - 30 * 86_400_000 ? from : undefined,
+      since: from > from30 ? from : undefined,
+      yesterday: sum(yStart, dayStart),
       today: sum(dayStart),
       week: sum(weekStart),
-      month: sum(0),
+      month: sum(monthStart),
       trades: mine.length,
       winRate: mine.length ? mine.filter((x) => Number(x.net) > 0).length / mine.length : 0,
       open: open.filter((o) => (o.slot ?? 0) === d.slot).length,
@@ -298,18 +311,17 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
       .select({ n: sql<number>`count(*)::int` })
       .from(schema.connectorOpen)
       .where(and(eq(schema.connectorOpen.login, login), gte(schema.connectorOpen.updatedAt, new Date(now - 3 * 60_000))));
-    const dn = new Map<number, number>();
-    for (const x of conn) dn.set(dayOf(x.closeAt.getTime()), (dn.get(dayOf(x.closeAt.getTime())) ?? 0) + Number(x.profit));
-    curves[`s${SIGNALS_SLOT}`] = cumulative(dn, conn.filter((x) => x.closeAt.getTime() >= now - 72 * 3600_000).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.profit) })));
-    const m30 = conn.filter((x) => x.closeAt.getTime() >= now - 30 * 86_400_000);
-    const sum = (since: number) => m30.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.profit), 0);
+    curves[`s${SIGNALS_SLOT}`] = cumulative(connDay, conn.filter((x) => x.closeAt.getTime() >= recentFrom).map((x) => ({ t: x.closeAt.getTime(), net: Number(x.profit) })));
+    const m30 = conn.filter((x) => x.closeAt.getTime() >= from30);
+    const sum = (since: number, until = Infinity) => conn.filter((x) => x.closeAt.getTime() >= since && x.closeAt.getTime() < until).reduce((a, x) => a + Number(x.profit), 0);
     slots.push({
       slot: SIGNALS_SLOT,
       name: "Ai X Signals",
       symbols: [],
+      yesterday: sum(yStart, dayStart),
       today: sum(dayStart),
       week: sum(weekStart),
-      month: sum(0),
+      month: sum(monthStart),
       trades: m30.length,
       winRate: m30.length ? m30.filter((x) => Number(x.profit) > 0).length / m30.length : 0,
       open: openSig?.n ?? 0, // Connector 3.4 manda as abertas a cada 30 s
@@ -320,24 +332,42 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
     (a, s) => {
       const wins = Math.round(s.winRate * s.trades);
       const trades = a.trades + s.trades;
-      return { ...a, today: a.today + s.today, week: a.week + s.week, month: a.month + s.month, trades, wins: a.wins + wins, open: a.open + Math.max(0, s.open) };
+      return { ...a, yesterday: a.yesterday + s.yesterday, today: a.today + s.today, week: a.week + s.week, month: a.month + s.month, trades, wins: a.wins + wins, open: a.open + Math.max(0, s.open) };
     },
-    { today: 0, week: 0, month: 0, trades: 0, wins: 0, open: 0 }
+    { yesterday: 0, today: 0, week: 0, month: 0, trades: 0, wins: 0, open: 0 }
   );
   // 2026-12-09 (Alesson: "Conta toda não está calculando bem"): o RESULTADO REAL da conta - tudo que o robô fechou (todas as
   // estratégias, inclusive as que já saíram) + o Connector. "active" (acima) continua sendo só o que está ligado agora.
-  const robotSum = (since: number) => trades30.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.net), 0);
-  const conn30 = conn.filter((x) => x.closeAt.getTime() >= now - 30 * 86_400_000);
-  const connSum = (since: number) => conn30.filter((x) => x.closeAt.getTime() >= since).reduce((a, x) => a + Number(x.profit), 0);
+  const robotSum = (since: number, until = Infinity) => recent.filter((x) => x.closeAt.getTime() >= since && x.closeAt.getTime() < until).reduce((a, x) => a + Number(x.net), 0);
+  const conn30 = conn.filter((x) => x.closeAt.getTime() >= from30);
+  const connSum = (since: number, until = Infinity) => conn.filter((x) => x.closeAt.getTime() >= since && x.closeAt.getTime() < until).reduce((a, x) => a + Number(x.profit), 0);
   const allN = trades30.length + conn30.length;
+  const res = (since: number, until = Infinity) => robotSum(since, until) + connSum(since, until);
+  const bal = Number(stats?.balance ?? 0);
+  // % = resultado do período sobre o saldo no começo dele (saldo de agora - o que fechou desde então)
+  const pctOf = (v: number, since: number) => {
+    const base = bal - res(since);
+    return base > 0 ? (v / base) * 100 : null;
+  };
+  const yv = res(yStart, dayStart), tv = res(dayStart), wv = res(weekStart), mv = res(monthStart);
   const whole = {
-    today: robotSum(dayStart) + connSum(dayStart),
-    week: robotSum(weekStart) + connSum(weekStart),
-    month: robotSum(0) + connSum(0),
+    yesterday: yv,
+    today: tv,
+    week: wv,
+    month: mv,
+    pct: { yesterday: (() => { const base = bal - res(yStart); return base > 0 ? (yv / base) * 100 : null; })(), today: pctOf(tv, dayStart), week: pctOf(wv, weekStart), month: pctOf(mv, monthStart) },
     trades: allN,
     wins: trades30.filter((x) => Number(x.net) > 0).length + conn30.filter((x) => Number(x.profit) > 0).length,
   };
   return { curves, slots, active, whole };
 }
-export type ActiveSummary = { today: number; week: number; month: number; trades: number; wins: number; open: number };
-export type WholeSummary = { today: number; week: number; month: number; trades: number; wins: number };
+export type ActiveSummary = { yesterday: number; today: number; week: number; month: number; trades: number; wins: number; open: number };
+export type WholeSummary = {
+  yesterday: number;
+  today: number;
+  week: number;
+  month: number;
+  pct: { yesterday: number | null; today: number | null; week: number | null; month: number | null };
+  trades: number;
+  wins: number;
+};

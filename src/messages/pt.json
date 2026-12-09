@@ -2221,8 +2221,12 @@
         "active_w": "7 dias",
         "active_m": "30 dias",
         "wholeTitle": "Resultado da conta",
-        "wholeHint": "Tudo que fechou na conta: robô (todas as estratégias, inclusive as que já saíram) + Ai X Signals · {n} operações em 30 dias · {w}% no lucro.",
-        "activeLine": "Só as estratégias ligadas agora:"
+        "wholeHint": "Tudo que fechou na conta: robô (todas as estratégias, inclusive as que já saíram) + Ai X Signals. Dias de 00:00 a 23:59 no horário da corretora; semana desde segunda. Últimos 30 dias: {n} operações, {w}% no lucro.",
+        "activeLine": "Só as estratégias ligadas agora:",
+        "r_y": "Ontem",
+        "r_d": "Hoje",
+        "r_w": "Esta semana",
+        "r_m": "Este mês"
       },
       "grade": "nota",
       "gradeHint": "Nota de 0 a 10 da decisão (entrada e condução), não só do resultado",
@@ -2955,8 +2959,8 @@
       "wholeAccount": "Conta toda",
       "strategy": "Estratégia",
       "today": "Hoje",
-      "week": "7 dias",
-      "month": "30 dias",
+      "week": "Esta semana",
+      "month": "Este mês",
       "trades30": "operações (30 dias)",
       "winRate": "acerto",
       "openNow": "abertas agora",
@@ -2968,7 +2972,11 @@
       "p_48h": "48h",
       "p_72h": "72h",
       "manage": "Gerenciar estratégias",
-      "since": "Contando desde {d} (quando entrou neste lugar)"
+      "since": "Contando desde {d} (quando entrou neste lugar)",
+      "yesterday": "Ontem",
+      "p_today": "Hoje",
+      "p_week": "Semana",
+      "p_month": "Mês"
     },
     "feed": {
       "news": "Notícias de impacto",

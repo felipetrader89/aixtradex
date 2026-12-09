@@ -176,7 +176,7 @@ export default async function AccountOverview({ params }: Props) {
           roomHref={`${base}/room`}
           remote={heroRemote}
           extra={heroExtra}
-          period={(PERIOD_KEYS as string[]).includes(jar.get(DASH_PERIOD_COOKIE)?.value ?? "") ? (jar.get(DASH_PERIOD_COOKIE)!.value as PeriodKey) : "24h"}
+          period={(PERIOD_KEYS as string[]).includes(jar.get(DASH_PERIOD_COOKIE)?.value ?? "") ? (jar.get(DASH_PERIOD_COOKIE)!.value as PeriodKey) : "today"}
           tab={slotFromCookie(jar.get(PANEL_SLOT_COOKIE)?.value)}
         />
       )}

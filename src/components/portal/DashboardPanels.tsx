@@ -8,7 +8,7 @@ import { symbolLabel } from "@/lib/robot-options";
 
 import { DASH_PERIOD_COOKIE, PANEL_SLOT_COOKIE, SIGNALS_TAB as SIGNALS, saveChoice } from "@/lib/ui-prefs";
 
-const PERIODS: PeriodKey[] = ["24h", "48h", "72h", "7d", "30d", "90d", "365d"];
+const PERIODS: PeriodKey[] = ["today", "week", "month", "90d", "365d"];
 const tone = (v: number) => (v > 0 ? "text-brand-accent" : v < 0 ? "text-red-400" : "text-brand-ink");
 
 // Cartão da conta do Dashboard (2026-12-02, v2): a estratégia escolhida à ESQUERDA (Conta toda, Estratégia 1/2/3, Notícias,
@@ -21,7 +21,7 @@ export function AccountPanels({
   header,
   whole,
   footer,
-  initialPeriod = "24h",
+  initialPeriod = "today",
   initialTab = -1,
 }: {
   initialTab?: number;
@@ -120,9 +120,10 @@ export function AccountPanels({
               )}
             </div>
             {/* celular: um embaixo do outro (nome à esquerda, valor à direita); a partir do tablet: lado a lado */}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {([["today", cur.today], ["week", cur.week], ["month", cur.month]] as const).map(([k, v]) => (
-                <div key={k} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2/70 px-3 py-2.5 sm:block">
+            {/* 2026-12-09 (Alesson): Ontem / Hoje / Esta semana / Este mês (calendário da corretora); celular 2 em cima, 2 embaixo */}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {([["yesterday", cur.yesterday], ["today", cur.today], ["week", cur.week], ["month", cur.month]] as const).map(([k, v]) => (
+                <div key={k} className="rounded-xl bg-brand-surface-2/70 px-3 py-2.5">
                   <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t(k)}</p>
                   <p className={`shrink-0 font-mono text-base font-extrabold ${tone(v)}`}>{money(v)}</p>
                 </div>
@@ -188,7 +189,7 @@ function CurvePeriods({
   const [hover, setHover] = useState<number | null>(null);
   const pts = useMemo(() => curves[p] ?? [], [curves, p]);
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const when = new Intl.DateTimeFormat(locale, p.endsWith("h") ? { day: "2-digit", hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "short" });
+  const when = new Intl.DateTimeFormat(locale, p === "today" || p === "week" || p === "month" ? { day: "2-digit", hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "short" });
   const chart = useMemo(() => {
     if (pts.length < 2) return null;
     const vals = pts.map((x) => x.balance);
@@ -211,7 +212,7 @@ function CurvePeriods({
     <div className="flex h-full flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 truncate text-xs font-semibold uppercase tracking-wide text-brand-ink-dim">{title}</p>
-        <div className="grid w-full grid-cols-7 gap-1 sm:w-auto" role="tablist">
+        <div className="grid w-full grid-cols-5 gap-1 sm:w-auto" role="tablist">
           {PERIODS.map((k) => (
             <button
               key={k}

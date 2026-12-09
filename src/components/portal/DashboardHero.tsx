@@ -80,11 +80,20 @@ export function DashboardHero({
               {extra.whole && (
                 <div>
                   <p className="mb-1.5 text-[11px] uppercase tracking-wide text-brand-ink-dim">{t("hero.wholeTitle")}</p>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {([["d", extra.whole.today], ["w", extra.whole.week], ["m", extra.whole.month]] as const).map(([k, v]) => (
-                      <div key={k} className="flex items-center justify-between gap-3 rounded-xl bg-brand-surface-2/70 px-3 py-2.5 sm:block">
-                        <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t(`hero.active_${k}`)}</p>
-                        <p className={`shrink-0 font-mono text-base font-extrabold ${tone(v)}`}>{money(v, true)}</p>
+                  {/* 2026-12-09 (Alesson): Ontem / Hoje / Esta semana / Este mês, com %; celular: 2 em cima e 2 embaixo */}
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {(
+                      [
+                        ["y", extra.whole.yesterday, extra.whole.pct.yesterday],
+                        ["d", extra.whole.today, extra.whole.pct.today],
+                        ["w", extra.whole.week, extra.whole.pct.week],
+                        ["m", extra.whole.month, extra.whole.pct.month],
+                      ] as const
+                    ).map(([k, v, pc]) => (
+                      <div key={k} className="rounded-xl bg-brand-surface-2/70 px-3 py-2.5">
+                        <p className="text-[10px] uppercase tracking-wide text-brand-ink-dim">{t(`hero.r_${k}`)}</p>
+                        <p className={`font-mono text-base font-extrabold ${tone(v)}`}>{money(v, true)}</p>
+                        {pc != null && <p className={`font-mono text-[11px] font-semibold ${tone(v)}`}>{`${pc > 0 ? "+" : ""}${nf.format(pc)}%`}</p>}
                       </div>
                     ))}
                   </div>
@@ -94,9 +103,9 @@ export function DashboardHero({
                   {extra.active && extra.slots.length > 0 && (
                     <p className="mt-1 text-[11px] text-brand-ink-dim">
                       {t("hero.activeLine")}{" "}
-                      <span className={`font-mono font-semibold ${tone(extra.active.today)}`}>{money(extra.active.today, true)}</span> {t("hero.active_d").toLowerCase()} ·{" "}
-                      <span className={`font-mono font-semibold ${tone(extra.active.week)}`}>{money(extra.active.week, true)}</span> {t("hero.active_w").toLowerCase()} ·{" "}
-                      <span className={`font-mono font-semibold ${tone(extra.active.month)}`}>{money(extra.active.month, true)}</span> {t("hero.active_m").toLowerCase()}
+                      <span className={`font-mono font-semibold ${tone(extra.active.today)}`}>{money(extra.active.today, true)}</span> {t("hero.r_d").toLowerCase()} ·{" "}
+                      <span className={`font-mono font-semibold ${tone(extra.active.week)}`}>{money(extra.active.week, true)}</span> {t("hero.r_w").toLowerCase()} ·{" "}
+                      <span className={`font-mono font-semibold ${tone(extra.active.month)}`}>{money(extra.active.month, true)}</span> {t("hero.r_m").toLowerCase()}
                     </p>
                   )}
                 </div>

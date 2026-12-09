@@ -2221,8 +2221,12 @@
         "active_w": "7 days",
         "active_m": "30 days",
         "wholeTitle": "Account result",
-        "wholeHint": "Everything closed on the account: robot (all strategies, including removed ones) + Ai X Signals · {n} trades in 30 days · {w}% in profit.",
-        "activeLine": "Only the strategies on now:"
+        "wholeHint": "Everything closed on the account: robot (all strategies, including removed ones) + Ai X Signals. Days from 00:00 to 23:59 broker time; week since Monday. Last 30 days: {n} trades, {w}% in profit.",
+        "activeLine": "Only the strategies on now:",
+        "r_y": "Yesterday",
+        "r_d": "Today",
+        "r_w": "This week",
+        "r_m": "This month"
       },
       "grade": "score",
       "gradeHint": "0 to 10 score of the decision (entry and management), not just the result",
@@ -2955,8 +2959,8 @@
       "wholeAccount": "Whole account",
       "strategy": "Strategy",
       "today": "Today",
-      "week": "7 days",
-      "month": "30 days",
+      "week": "This week",
+      "month": "This month",
       "trades30": "trades (30 days)",
       "winRate": "win rate",
       "openNow": "open now",
@@ -2968,7 +2972,11 @@
       "p_48h": "48h",
       "p_72h": "72h",
       "manage": "Manage strategies",
-      "since": "Counting since {d} (when it took this slot)"
+      "since": "Counting since {d} (when it took this slot)",
+      "yesterday": "Yesterday",
+      "p_today": "Today",
+      "p_week": "Week",
+      "p_month": "Month"
     },
     "feed": {
       "news": "High-impact news",
