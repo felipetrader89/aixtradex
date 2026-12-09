@@ -4652,7 +4652,7 @@
   },
   "Founder": {
     "banner": "Oferta de lançamento: Vitalícia por {lifetime} (de $997) + 3 estratégias de bônus pra sempre, e Mensal por {monthly} no 1º mês",
-    "bannerShort": "Lançamento: Vitalícia por {lifetime}",
+    "bannerShort": "Lançamento: Vitalícia {lifetime} + 3 estratégias de bônus",
     "endsIn": "Termina em",
     "startsIn": "Começa em",
     "seatsLeft": "{n} vagas",

@@ -4652,7 +4652,7 @@
   },
   "Founder": {
     "banner": "Oferta de lanzamiento: Vitalicia por {lifetime} (antes $997) + 3 estrategias de bono para siempre, y Mensual por {monthly} el 1.er mes",
-    "bannerShort": "Lanzamiento: Vitalicia por {lifetime}",
+    "bannerShort": "Lanzamiento: Vitalicia {lifetime} + 3 estrategias de bono",
     "endsIn": "Termina en",
     "startsIn": "Empieza en",
     "seatsLeft": "{n} cupos",

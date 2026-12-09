@@ -4652,7 +4652,7 @@
   },
   "Founder": {
     "banner": "Launch offer: Lifetime for {lifetime} (was $997) + 3 bonus strategies forever, and Monthly for {monthly} in the 1st month",
-    "bannerShort": "Launch: Lifetime for {lifetime}",
+    "bannerShort": "Launch: Lifetime {lifetime} + 3 bonus strategies",
     "endsIn": "Ends in",
     "startsIn": "Starts in",
     "seatsLeft": "{n} spots",

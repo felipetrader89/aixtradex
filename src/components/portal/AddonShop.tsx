@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { buyAddonAction } from "@/app/actions/addons";
 import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
+import { useNow } from "@/components/account/Countdown";
 
 // LOJA DOS ADICIONAIS (2026-12-05): escolhe a licença, quantas estratégias/contas a mais, vê o total e compra.
 // O pedido cai em Pedidos com o valor exato pra pagar em USDT/USDC (igual aos planos).
@@ -67,6 +68,8 @@ export function AddonShop({
   const [accQty, setAccQty] = useState(0);
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
+  // datas só depois de montar (servidor em UTC x aparelho no fuso do cliente = erro de hidratação)
+  const now = useNow(60_000);
   const lic = licenses.find((l) => l.id === lid) ?? licenses[0];
   if (!lic) return <p className="text-sm text-brand-ink-dim">{t("noLicense")}</p>;
   const money = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
@@ -76,6 +79,7 @@ export function AddonShop({
   const sp = (q: number) => slotPrices[q - 1] ?? q * 10;
   const ap = accPrice[lic.plan];
   const accPromo = ap < accRegular;
+  const fmtDate = (iso: string) => (now == null ? "" : new Date(iso).toLocaleDateString(locale));
   const buy = (kind: "slot" | "account", qty: number) =>
     start(async () => {
       setErr(null);
@@ -110,7 +114,7 @@ export function AddonShop({
           <p className="mt-1 text-sm text-brand-ink-dim">{t("slotText")}</p>
           <p className="mt-3 text-xs text-brand-ink-dim">
             {t("youHave", { n: lic.slots })}
-            {lic.extraSlots > 0 && lic.extraUntil && <span className="ml-1 text-sky-200">· {t("extraUntil", { n: lic.extraSlots, date: new Date(lic.extraUntil).toLocaleDateString(locale) })}</span>}
+            {lic.extraSlots > 0 && lic.extraUntil && <span className="ml-1 text-sky-200">· {t("extraUntil", { n: lic.extraSlots, date: fmtDate(lic.extraUntil) })}</span>}
             {lic.bonusSlots > 0 && <span className="ml-1 text-amber-200">· {t("bonusForever", { n: lic.bonusSlots })}</span>}
           </p>
           <div className="mt-2">
@@ -156,7 +160,7 @@ export function AddonShop({
           <p className="mt-1 text-sm text-brand-ink-dim">{lic.plan === "monthly" ? t("accTextMonthly") : t("accTextLifetime")}</p>
           {accPromo && launchEnds && (
             <p className="mt-2 inline-block rounded-full bg-amber-300/15 px-3 py-1 text-xs font-bold text-amber-200">
-              🔥 {t("accLaunch", { price: money(ap), regular: money(accRegular), date: new Date(launchEnds).toLocaleDateString(locale) })}
+              🔥 {t("accLaunch", { price: money(ap), regular: money(accRegular), date: fmtDate(launchEnds) })}
             </p>
           )}
           <p className="mt-3 text-xs text-brand-ink-dim">{t("accHave", { used: lic.usedAccounts, max: lic.maxAccounts })}</p>
