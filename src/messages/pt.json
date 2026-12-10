@@ -3905,7 +3905,9 @@
       "lossHit": "Limite de perda da conta atingido - volta amanhã",
       "lossHint": "Soma tudo da conta (estratégias, sinais e notícias, fechado + aberto). Bateu o limite: o robô fecha as ordens dele e as do Ai X Connector e nada abre até amanhã.",
       "lossDefault": "Padrão -{pct}% (conta {kind}).",
-      "lossNeedRobot": "Precisa do robô v7.9.16 ou mais novo (Downloads)."
+      "lossNeedRobot": "Precisa do robô v7.9.16 ou mais novo (Downloads).",
+      "lossStrategy": "Cada estratégia também tem o próprio limite de perda do dia: {pct}% (quando uma bate, só ela para).",
+      "lossStrategyLink": "Ajustar em Configurar robô"
     },
     "audit": {
       "here": "Nesta conta:",

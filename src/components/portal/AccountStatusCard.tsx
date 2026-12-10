@@ -208,6 +208,7 @@ function GoalBar({ s, pf }: { s: AccountStatus; pf: (v: number, d?: number) => s
 // 2026-12-10 (Alesson): LIMITE DE PERDA DO DIA DA CONTA - espelho da meta: bateu, fecha o robô e o Connector e para até amanhã
 function LossBar({ s, pf }: { s: AccountStatus; pf: (v: number, d?: number) => string }) {
   const t = useTranslations("Portal.status");
+  const locale = useLocale();
   const router = useRouter();
   const [loss, setLoss] = useState(s.loss.pct);
   const [pending, start] = useTransition();
@@ -258,6 +259,15 @@ function LossBar({ s, pf }: { s: AccountStatus; pf: (v: number, d?: number) => s
       <p className="mt-2 text-[11px] leading-relaxed text-brand-ink-dim">
         {t("lossHint")} {!s.loss.custom && t("lossDefault", { pct: s.loss.pct, kind: s.demo ? "demo" : "real" })}
       </p>
+      {/* 2026-12-10 (Alesson: "pausou com 3% e eu tinha escolhido 10%"): o limite de CADA estratégia é outro - mostrar aqui */}
+      {s.loss.strategyPct > 0 && (
+        <p className="mt-1 text-[11px] leading-relaxed text-amber-200">
+          ⓘ {t("lossStrategy", { pct: pf(s.loss.strategyPct, s.loss.strategyPct % 1 ? 1 : 0) })}{" "}
+          <a href={`/${locale}/account/accounts/${s.login}`} className="font-semibold underline">
+            {t("lossStrategyLink")}
+          </a>
+        </p>
+      )}
       {!s.loss.robotOk && <p className="mt-1 text-[11px] font-semibold text-amber-200">⚠ {t("lossNeedRobot")}</p>}
     </div>
   );

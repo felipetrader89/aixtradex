@@ -3905,7 +3905,9 @@
       "lossHit": "Account loss limit hit - back tomorrow",
       "lossHint": "Adds up the whole account (strategies, signals and news, closed + open). When it hits the limit, the robot closes its orders and the Ai X Connector ones and nothing opens until tomorrow.",
       "lossDefault": "Default -{pct}% ({kind} account).",
-      "lossNeedRobot": "Needs robot v7.9.16 or newer (Downloads)."
+      "lossNeedRobot": "Needs robot v7.9.16 or newer (Downloads).",
+      "lossStrategy": "Each strategy also has its own daily loss limit: {pct}% (when one hits it, only that one stops).",
+      "lossStrategyLink": "Change it in Configure robot"
     },
     "audit": {
       "here": "This account:",
