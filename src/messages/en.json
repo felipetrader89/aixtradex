@@ -5005,7 +5005,8 @@
       "all": "See all {n} strategies",
       "hit": "win rate",
       "m30": "30 days · {n} trades · {v} per 0.01",
-      "alreadyIn": "Already added in Strategy {n}"
+      "alreadyIn": "Already added in Strategy {n}",
+      "fewTrades": "few trades"
     },
     "signalsInfo": {
       "s1": "📡 Each signal from the room goes into your MT4 on its own through the Ai X Connector, with entry, stop and targets.",
@@ -5025,7 +5026,8 @@
       "keep": "Strategy 1 is replaced by this one. Strategies 2 and 3 stay as they are (the chosen pairs leave them so they don't repeat).",
       "keepSignals": "The robot and your strategies stay as they are: only the signals are turned on.",
       "keepNew": "It goes into Strategy {n}, which is free. The account's other strategies stay exactly as they are (pairs and settings).",
-      "keepReplace": "Strategy {n} ({old}) is replaced by this one. The account's other strategies stay exactly as they are (pairs and settings)."
+      "keepReplace": "Strategy {n} ({old}) is replaced by this one. The account's other strategies stay exactly as they are (pairs and settings).",
+      "limitsKeep": "Risk of {risk} per trade. Each strategy's daily goal and loss limit stay as the account already uses."
     },
     "error": {
       "denied": "This account isn't available for you to configure.",

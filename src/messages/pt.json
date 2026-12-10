@@ -5005,7 +5005,8 @@
       "all": "Ver todas as {n} estratégias",
       "hit": "acerto",
       "m30": "30 dias · {n} op · {v} a cada 0,01",
-      "alreadyIn": "Já adicionada na Estratégia {n}"
+      "alreadyIn": "Já adicionada na Estratégia {n}",
+      "fewTrades": "poucas operações"
     },
     "signalsInfo": {
       "s1": "📡 Cada sinal da sala entra sozinho no seu MT4 pelo Ai X Connector, com entrada, stop e alvos.",
@@ -5025,7 +5026,8 @@
       "keep": "A Estratégia 1 é substituída por esta. As Estratégias 2 e 3 continuam como estão (os pares escolhidos saem delas pra não repetir).",
       "keepSignals": "O robô e as suas estratégias continuam como estão: só os sinais são ligados.",
       "keepNew": "Entra na Estratégia {n}, que está vaga. As outras estratégias da conta continuam exatamente como estão (pares e ajustes).",
-      "keepReplace": "A Estratégia {n} ({old}) é trocada por esta. As outras estratégias da conta continuam exatamente como estão (pares e ajustes)."
+      "keepReplace": "A Estratégia {n} ({old}) é trocada por esta. As outras estratégias da conta continuam exatamente como estão (pares e ajustes).",
+      "limitsKeep": "Risco de {risk} por operação. A meta e o limite de perda do dia de cada estratégia continuam os que a conta já usa."
     },
     "error": {
       "denied": "Esta conta não está liberada pra você configurar.",

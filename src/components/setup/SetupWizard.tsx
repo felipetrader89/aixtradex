@@ -93,6 +93,7 @@ export function SetupWizard(p: Props) {
   const fitsProfile = (s: SetupStrategy) => (prof ? p.fit[prof.key].includes(s.risk) : true);
   const wr = (x: SetupStrategy) => (x.m30 && x.m30.n >= 1 ? x.m30.winRate : -1);
   const isOn = (x: SetupStrategy) => Boolean(p.activeBank?.[x.id]);
+  const firstStrategy = !p.current.some((c) => c.name && c.slot !== slot);
   const ranked = [...p.strategies].sort(
     (a, b) => Number(isOn(b)) - Number(isOn(a)) || wr(b) - wr(a) || (b.m30?.n ?? 0) - (a.m30?.n ?? 0) || Number(fitsProfile(b)) - Number(fitsProfile(a)),
   );
@@ -123,7 +124,7 @@ export function SetupWizard(p: Props) {
         <ul className="flex w-full max-w-xl flex-col gap-2 text-left text-sm">
           {robot && strat && <li className="rounded-xl bg-brand-surface-2/60 px-4 py-3">🤖 {t("review.robot", { n: slot ?? "1", name: strat.name, pairs: strat.symbols.filter((x) => symbols.includes(x.key)).map((x) => x.label).join(", ") })}</li>}
           {signals && <li className="rounded-xl bg-brand-surface-2/60 px-4 py-3">📡 {t("review.signals", { risk: pct(prof.risk) })}</li>}
-          <li className="rounded-xl bg-brand-surface-2/60 px-4 py-3">🛡️ {robot ? t("review.limits", { goal: pct(prof.goal), loss: pct(prof.loss), risk: pct(prof.risk) }) : t("review.signalRisk", { risk: pct(prof.risk) })}</li>
+          <li className="rounded-xl bg-brand-surface-2/60 px-4 py-3">🛡️ {robot ? (firstStrategy ? t("review.limits", { goal: pct(prof.goal), loss: pct(prof.loss), risk: pct(prof.risk) }) : t("review.limitsKeep", { risk: pct(prof.risk) })) : t("review.signalRisk", { risk: pct(prof.risk) })}</li>
         </ul>
         <p className="max-w-xl text-xs text-brand-ink-dim">{signals && !p.connector.online ? t("done.connector") : t("done.next")}</p>
         <DoneActions
@@ -319,6 +320,7 @@ export function SetupWizard(p: Props) {
                             <span className={`rounded-full px-2 py-0.5 font-mono font-extrabold ${s.m30.winRate >= 0.6 ? "bg-brand-accent text-brand-bg" : s.m30.winRate >= 0.5 ? "bg-brand-accent/20 text-brand-accent" : "bg-amber-300/15 text-amber-200"}`}>
                               {Math.round(s.m30.winRate * 100)}% {t("strategy.hit")}
                             </span>
+                            {s.m30.n < 5 && <span className="rounded-full bg-amber-300/15 px-2 py-0.5 font-bold text-amber-200">⚠ {t("strategy.fewTrades")}</span>}
                             <span className="text-brand-ink-dim">{t("strategy.m30", { n: s.m30.n, v: `${s.m30.per001 >= 0 ? "+" : "-"}$${nf(Math.abs(s.m30.per001), 2)}` })}</span>
                           </span>
                         )}
@@ -431,7 +433,7 @@ export function SetupWizard(p: Props) {
                   )}
                 </li>
               )}
-              {robot && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">🛡️ {t("review.limits", { goal: pct(prof.goal), loss: pct(prof.loss), risk: pct(prof.risk) })}</li>}
+              {robot && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">🛡️ {(firstStrategy ? t("review.limits", { goal: pct(prof.goal), loss: pct(prof.loss), risk: pct(prof.risk) }) : t("review.limitsKeep", { risk: pct(prof.risk) }))}</li>}
               {robot && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">🧱 {t("review.protections")}</li>}
               {signals && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">📡 {t("review.signals", { risk: pct(prof.risk) })}</li>}
             </ul>
