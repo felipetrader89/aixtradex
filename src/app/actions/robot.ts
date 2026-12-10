@@ -85,7 +85,7 @@ export async function applyDefaultStrategyToAllAction(
   const { getDefaultStrategy, getRobotConfig, bankPairFor } = await import("@/lib/robot-settings");
   const { STRATEGY_BANK } = await import("@/lib/strategy-bank");
   const { robotAtLeast } = await import("@/lib/robot-version");
-  const { SLOT_KEYS, DEFAULT_PAIR } = await import("@/lib/robot-options");
+  const { DEFAULT_PAIR } = await import("@/lib/robot-options");
   const { db, schema } = await import("@/lib/db");
   const { eq } = await import("drizzle-orm");
   const def = await getDefaultStrategy();
@@ -117,13 +117,8 @@ export async function applyDefaultStrategyToAllAction(
     const sizingOf = (s: string) => cfg.pairs[s] ?? cfg.pairs[cfg.symbols[0]] ?? DEFAULT_PAIR;
     const pairs = { ...cfg.pairs };
     for (const s of symbols) pairs[s] = bankPairFor(def.bankId, s, sizingOf(s))!;
+    // 2026-12-10 (Alesson): a estratégia padrão troca SÓ a Estratégia 1 - as outras estratégias do cliente ficam intactas
     const slots = { ...(cfg.slots ?? {}) };
-    for (const k of SLOT_KEYS) {
-      if (!slots[k]) continue;
-      const left = slots[k]!.symbols.filter((s) => !symbols.includes(s));
-      if (left.length) slots[k] = { ...slots[k]!, symbols: left };
-      else delete slots[k];
-    }
     const input = { ...cfg, symbols, pairs, slots };
     if (validateConfig(input, false, allowed)) {
       skipped.push(`${a.login} (configuração inválida)`);
