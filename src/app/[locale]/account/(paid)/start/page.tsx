@@ -9,7 +9,7 @@ import { db, schema } from "@/lib/db";
 import { getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { PROFILE_LIMITS, RISK_PROFILES, SLOT_KEYS, hasValue, symbolLabel } from "@/lib/robot-options";
-import { STRATEGY_BANK, bankText, slotBankMatch, type BankStatus } from "@/lib/strategy-bank";
+import { STRATEGY_BANK, bankSlotsOf, bankText, slotBankMatch, type BankStatus } from "@/lib/strategy-bank";
 import { bankLiveStats, bankPeriodStats } from "@/lib/strategy-bank-stats";
 import { robotAtLeast } from "@/lib/robot-version";
 import { ACCOUNT_COOKIE, isDemoServer } from "@/lib/panel";
@@ -88,16 +88,7 @@ export default async function StartPage({ params, searchParams }: Props) {
   }));
 
   // 2026-12-10 (Alesson): estratégia já ativa em alguma vaga aparece marcada no passo a passo (não ativar a mesma 2x)
-  const activeBank: Record<string, string> = {};
-  for (const c of [
-    { slot: "1", symbols: config.symbols, pairs: config.pairs, saved: config.name1 },
-    ...SLOT_KEYS.filter((k) => config.slots?.[k]?.symbols?.length).map((k) => ({ slot: k as string, symbols: config.slots![k]!.symbols, pairs: config.slots![k]!.pairs, saved: config.slots![k]!.name })),
-  ]) {
-    if (!c.symbols.length) continue;
-    const nm = (c.saved ?? "").trim().toLowerCase();
-    const preset = STRATEGY_BANK.find((b) => nm && [b.name.pt, b.name.en, b.name.es].some((x) => x.toLowerCase() === nm)) ?? slotBankMatch(c.symbols, c.pairs);
-    if (preset && !activeBank[preset.id]) activeBank[preset.id] = c.slot;
-  }
+  const activeBank = bankSlotsOf(config);
 
   // perfis que o admin libera
   const profiles: SetupProfile[] = (Object.keys(RISK_PROFILES) as (keyof typeof RISK_PROFILES)[])

@@ -5017,13 +5017,15 @@
     },
     "review": {
       "intro": "Revisa lo que va a cambiar en la cuenta {login}:",
-      "robot": "Estrategia 1: {name} en {pairs}",
+      "robot": "Estrategia {n}: {name} en {pairs}",
       "limits": "Riesgo de {risk} por operación · meta del día {goal} · para el día con pérdida de {loss}",
       "signalRisk": "Riesgo de {risk} del saldo por señal",
       "protections": "Protecciones activadas: stop real en el bróker, disyuntor (3 pérdidas seguidas pausan el par 2 h), filtro de noticias y cierre antes del fin de semana",
       "signals": "Ai X Signals activado, con riesgo de {risk} del saldo por señal",
       "keep": "La Estrategia 1 se reemplaza por esta. Las Estrategias 2 y 3 siguen como están (los pares elegidos salen de ellas para no repetir).",
-      "keepSignals": "El robot y tus estrategias siguen como están: solo se activan las señales."
+      "keepSignals": "El robot y tus estrategias siguen como están: solo se activan las señales.",
+      "keepNew": "Entra en la Estrategia {n}, que está libre. Las demás estrategias de la cuenta siguen exactamente igual (pares y ajustes).",
+      "keepReplace": "La Estrategia {n} ({old}) se cambia por esta. Las demás estrategias de la cuenta siguen exactamente igual (pares y ajustes)."
     },
     "error": {
       "denied": "Esta cuenta no está habilitada para que la configures.",
@@ -5032,7 +5034,9 @@
       "symbols": "Elige al menos un par que tenga tu bróker.",
       "robot": "Esta estrategia necesita el robot más nuevo. Descarga la versión actual en Descargas.",
       "profile": "Este perfil no está habilitado.",
-      "config": "No se pudo guardar ahora. Inténtalo de nuevo."
+      "config": "No se pudo guardar ahora. Inténtalo de nuevo.",
+      "occupied": "Ese espacio ya tiene una estrategia. Elige un espacio libre o marca que quieres cambiar su estrategia.",
+      "duplicate": "Esa estrategia ya está activa en otro espacio de esta cuenta. Elige otra estrategia."
     },
     "done": {
       "title": "¡Listo! Tu cuenta está activa",

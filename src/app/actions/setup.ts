@@ -11,8 +11,8 @@ import { PROFILE_LIMITS, RISK_PROFILES, SLOT_KEYS, hasValue, type PairParams, ty
 
 // ASSISTENTE IA (refeito em 2026-12-03, pedido do Alesson): o cliente ativa a conta em 5 passos - conta, o que usar
 // (robô, sinais ou os dois), perfil de risco, estratégia pronta e revisar. Esta ação aplica tudo de uma vez:
-// - robô: a estratégia pronta vira a Estratégia 1 (substitui os pares dela), com o risco do perfil; os pares escolhidos saem
-//   das Estratégias 2/3; meta e limite de perda do dia da conta pelo perfil.
+// - robô: a estratégia pronta entra na VAGA escolhida (vaga vazia; ocupada só trocando de propósito), com o risco do perfil.
+//   As outras estratégias não mudam (2026-12-10). Meta e limite de perda do dia pelo perfil só na 1ª estratégia da conta.
 // - sinais: liga o Ai X Signals com os padrões do admin e o risco por sinal do perfil.
 // Não desliga nada que o cliente não escolheu (sinais escolhidos sem robô = a Estratégia 1 continua como está).
 
@@ -25,8 +25,9 @@ export type SetupInput = {
   // 2026-12-08 (Alesson: "o Assistente sempre substitui a Estratégia 1"): em qual lugar a estratégia entra ("1".."10").
   // A tela sugere o primeiro lugar vago; substituir um lugar ocupado só com escolha explícita.
   slot?: string;
+  replace?: boolean; // 2026-12-10: o cliente escolheu TROCAR a estratégia desta vaga (sem isso, vaga ocupada = erro)
 };
-export type SetupError = "denied" | "invalid" | "notFound" | "symbols" | "robot" | "profile" | "config";
+export type SetupError = "denied" | "invalid" | "notFound" | "symbols" | "robot" | "profile" | "config" | "occupied" | "duplicate";
 
 export async function setupAccountAction(login: string, input: SetupInput): Promise<{ ok: true } | { ok: false; error: SetupError }> {
   const user = await canConfigure(login);
@@ -53,29 +54,56 @@ export async function setupAccountAction(login: string, input: SetupInput): Prom
     const symbols = [...new Set((input.symbols ?? []).map(String))].filter((s) => allowed.has(s)).slice(0, 12);
     if (!symbols.length) return { ok: false, error: "symbols" };
 
-    const slot = input.slot && (input.slot === "1" || (SLOT_KEYS as readonly string[]).includes(input.slot)) ? input.slot : "1";
+    // 2026-12-10 (Alesson: "o coração do negócio, nem uma vírgula de falha"): REGRAS DA VAGA
+    // 1) a vaga é obrigatória (antes, sem vaga, caía na Estratégia 1 e a substituía);
+    // 2) vaga ocupada só é trocada com escolha explícita (replace) - e só ELA muda;
+    // 3) a mesma estratégia não entra em duas vagas;
+    // 4) as OUTRAS estratégias não mudam em nada: nem pares, nem ajustes, nem nome (antes a Estratégia 1 perdia os pares que a
+    //    nova também usava e podia ficar vazia = removida);
+    // 5) meta/limite de perda do dia de cada estratégia (perfil) só são definidos na 1ª estratégia da conta - depois ficam os de agora.
+    const slot = input.slot && (input.slot === "1" || (SLOT_KEYS as readonly string[]).includes(input.slot)) ? input.slot : null;
+    if (!slot) return { ok: false, error: "invalid" };
     const { allowedSlotsForLogin } = await import("@/lib/addons");
     if (Number(slot) > (await allowedSlotsForLogin(login))) return { ok: false, error: "invalid" };
-    const { bankText } = await import("@/lib/strategy-bank");
+    const { bankText, bankSlotsOf } = await import("@/lib/strategy-bank");
     const name = bankText(preset.name, "pt").slice(0, 40);
     const cfg = await getRobotConfig(PRODUCT.slug, login);
+    const occupied = slot === "1" ? cfg.symbols.length > 0 : Boolean(cfg.slots?.[slot as (typeof SLOT_KEYS)[number]]?.symbols?.length);
+    if (occupied && !input.replace) return { ok: false, error: "occupied" };
+    const inSlot = bankSlotsOf(cfg)[preset.id];
+    if (inSlot && inSlot !== slot) return { ok: false, error: "duplicate" };
+    // 1ª estratégia da conta = nenhuma OUTRA vaga tem estratégia
+    const otherActive = (slot !== "1" && cfg.symbols.length > 0) || SLOT_KEYS.some((k) => k !== slot && Boolean(cfg.slots?.[k]?.symbols?.length));
+    const firstStrategy = !otherActive;
     const slots: StrategySlots = { ...(cfg.slots ?? {}) };
-    // 2026-12-10 (Alesson): o mesmo par pode rodar em várias estratégias (robô v7.9.16) - não tira mais das outras
     const parOf = (s: string): PairParams => ({ ...bankParams(preset, s), riskProfile: input.profile, riskPct: risk, fixedLot: 0, goalPct: limits.goal, lossPct: 0 });
     const pairs: Record<string, PairParams> = { ...cfg.pairs };
-    let mainSymbols = cfg.symbols;
+    let mainSymbols = cfg.symbols; // as outras estratégias ficam exatamente como estão
     let name1 = cfg.name1;
     if (slot === "1") {
       for (const s of symbols) pairs[s] = parOf(s);
       mainSymbols = symbols;
-      name1 = name; // antes ficava sem nome e aparecia "Estratégia 1"
+      name1 = name;
     } else {
-      mainSymbols = cfg.symbols.filter((s) => !symbols.includes(s));
       slots[slot as (typeof SLOT_KEYS)[number]] = { name, strategyId: null, symbols, pairs: Object.fromEntries(symbols.map((s) => [s, parOf(s)])) };
     }
-    const next: ConfigInput = { ...cfg, name1, symbols: mainSymbols, pairs, slots, dailyGoalPct: limits.goal, dailyLossPct: limits.loss };
+    const next: ConfigInput = {
+      ...cfg,
+      name1,
+      symbols: mainSymbols,
+      pairs,
+      slots,
+      ...(firstStrategy ? { dailyGoalPct: limits.goal, dailyLossPct: limits.loss } : {}),
+    };
     if (validateConfig(next, user.isAdmin, allowed)) return { ok: false, error: "config" };
-    await saveRobotConfig(PRODUCT.slug, login, next, user.email, user.isAdmin, policy, true);
+    await saveRobotConfig(PRODUCT.slug, login, next, user.email, user.isAdmin, policy, true, false, undefined, occupied ? [slot] : []);
+    // conferência: as outras vagas continuam iguais (se algo mudar, o erro aparece no log)
+    const after = await getRobotConfig(PRODUCT.slug, login);
+    const lost = [
+      ...(slot !== "1" && cfg.symbols.join(",") !== after.symbols.join(",") ? ["1"] : []),
+      ...SLOT_KEYS.filter((k) => k !== slot && (cfg.slots?.[k]?.symbols ?? []).join(",") !== (after.slots?.[k]?.symbols ?? []).join(",")),
+    ];
+    if (lost.length) console.error("setupAccountAction: outras vagas mudaram", login, slot, lost);
     // o plano antigo do Assistente (leitura de velas) não vale mais
     if (slot === "1") {
       const { detachPlan } = await import("@/lib/plan");

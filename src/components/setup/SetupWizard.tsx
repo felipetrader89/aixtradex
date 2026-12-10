@@ -88,11 +88,16 @@ export function SetupWizard(p: Props) {
     setStep(n);
     requestAnimationFrame(() => box.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
-  // passo 4: as que cabem no perfil primeiro; 6 na tela e o resto em "ver todas"
+  // passo 4 (2026-12-10, Alesson): JÁ ATIVADAS em cima (pra ver o que já tem), depois da MAIS ACERTIVA pra menos (acerto dos
+  // últimos 30 dias que aparece no cartão; empate = mais operações), sem esconder nenhuma.
   const fitsProfile = (s: SetupStrategy) => (prof ? p.fit[prof.key].includes(s.risk) : true);
-  const wr = (x: SetupStrategy) => (x.m30 && x.m30.n >= 5 ? x.m30.winRate : -1);
-  const ranked = [...p.strategies].sort((a, b) => wr(b) - wr(a) || Number(fitsProfile(b)) - Number(fitsProfile(a)));
-  const shown = showAll || ranked.length <= 6 ? ranked : ranked.slice(0, 6).concat(ranked.filter((s) => s.id === bankId && ranked.indexOf(s) >= 6));
+  const wr = (x: SetupStrategy) => (x.m30 && x.m30.n >= 1 ? x.m30.winRate : -1);
+  const isOn = (x: SetupStrategy) => Boolean(p.activeBank?.[x.id]);
+  const ranked = [...p.strategies].sort(
+    (a, b) => Number(isOn(b)) - Number(isOn(a)) || wr(b) - wr(a) || (b.m30?.n ?? 0) - (a.m30?.n ?? 0) || Number(fitsProfile(b)) - Number(fitsProfile(a)),
+  );
+  const shown = ranked;
+  void showAll;
 
   function pickStrategy(s: SetupStrategy) {
     setBankId(s.id);
@@ -102,7 +107,7 @@ export function SetupWizard(p: Props) {
     if (!use || !prof) return;
     setError(null);
     start(async () => {
-      const r = await setupAccountAction(p.login, { robot, signals, profile: prof.key, bankId: robot ? bankId : null, symbols: robot ? symbols : [], slot: slot ?? undefined }).catch(() => ({ ok: false as const, error: "config" as SetupError }));
+      const r = await setupAccountAction(p.login, { robot, signals, profile: prof.key, bankId: robot ? bankId : null, symbols: robot ? symbols : [], slot: slot ?? undefined, replace: Boolean(slotInfo?.name) }).catch(() => ({ ok: false as const, error: "config" as SetupError }));
       if (!r.ok) return setError(r.error);
       setDone(true);
       router.refresh();
@@ -116,7 +121,7 @@ export function SetupWizard(p: Props) {
         <h2 className="font-display text-2xl font-bold text-chrome">{t("done.title")}</h2>
         <p className="max-w-xl text-sm text-brand-ink-dim">{t("done.text", { login: p.login })}</p>
         <ul className="flex w-full max-w-xl flex-col gap-2 text-left text-sm">
-          {robot && strat && <li className="rounded-xl bg-brand-surface-2/60 px-4 py-3">🤖 {t("review.robot", { name: strat.name, pairs: strat.symbols.filter((x) => symbols.includes(x.key)).map((x) => x.label).join(", ") })}</li>}
+          {robot && strat && <li className="rounded-xl bg-brand-surface-2/60 px-4 py-3">🤖 {t("review.robot", { n: slot ?? "1", name: strat.name, pairs: strat.symbols.filter((x) => symbols.includes(x.key)).map((x) => x.label).join(", ") })}</li>}
           {signals && <li className="rounded-xl bg-brand-surface-2/60 px-4 py-3">📡 {t("review.signals", { risk: pct(prof.risk) })}</li>}
           <li className="rounded-xl bg-brand-surface-2/60 px-4 py-3">🛡️ {robot ? t("review.limits", { goal: pct(prof.goal), loss: pct(prof.loss), risk: pct(prof.risk) }) : t("review.signalRisk", { risk: pct(prof.risk) })}</li>
         </ul>
@@ -418,7 +423,7 @@ export function SetupWizard(p: Props) {
             <ul className="flex flex-col gap-2">
               {robot && strat && (
                 <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">
-                  🤖 {t("review.robot", { name: strat.name, pairs: strat.symbols.filter((x) => symbols.includes(x.key)).map((x) => x.label).join(", ") })}
+                  🤖 {t("review.robot", { n: slot ?? "1", name: strat.name, pairs: strat.symbols.filter((x) => symbols.includes(x.key)).map((x) => x.label).join(", ") })}
                   {slot && (
                     <span className={`mt-1 block text-xs font-semibold ${slotInfo?.name ? "text-amber-200" : "text-brand-accent"}`}>
                       📍 {slotInfo?.name ? t("where.reviewSwap", { n: slot, name: slotInfo.name }) : t("where.reviewFree", { n: slot })}
@@ -430,7 +435,9 @@ export function SetupWizard(p: Props) {
               {robot && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">🧱 {t("review.protections")}</li>}
               {signals && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">📡 {t("review.signals", { risk: pct(prof.risk) })}</li>}
             </ul>
-            <p className="text-xs text-brand-ink-dim">{robot ? t("review.keep") : t("review.keepSignals")}</p>
+            <p className="text-xs text-brand-ink-dim">
+              {robot ? (slotInfo?.name ? t("review.keepReplace", { n: slot ?? "1", old: slotInfo.name }) : t("review.keepNew", { n: slot ?? "1" })) : t("review.keepSignals")}
+            </p>
             {error && <p className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-200">{t(`error.${error}`)}</p>}
           </div>
         )}

@@ -5017,13 +5017,15 @@
     },
     "review": {
       "intro": "Check what will change on account {login}:",
-      "robot": "Strategy 1: {name} on {pairs}",
+      "robot": "Strategy {n}: {name} on {pairs}",
       "limits": "Risk of {risk} per trade · daily target {goal} · stops the day at a loss of {loss}",
       "signalRisk": "Risk of {risk} of the balance per signal",
       "protections": "Protections on: real stop at the broker, circuit breaker (3 losses in a row pause the pair for 2 h), news filter and closing before the weekend",
       "signals": "Ai X Signals on, with a risk of {risk} of the balance per signal",
       "keep": "Strategy 1 is replaced by this one. Strategies 2 and 3 stay as they are (the chosen pairs leave them so they don't repeat).",
-      "keepSignals": "The robot and your strategies stay as they are: only the signals are turned on."
+      "keepSignals": "The robot and your strategies stay as they are: only the signals are turned on.",
+      "keepNew": "It goes into Strategy {n}, which is free. The account's other strategies stay exactly as they are (pairs and settings).",
+      "keepReplace": "Strategy {n} ({old}) is replaced by this one. The account's other strategies stay exactly as they are (pairs and settings)."
     },
     "error": {
       "denied": "This account isn't available for you to configure.",
@@ -5032,7 +5034,9 @@
       "symbols": "Choose at least one pair your broker has.",
       "robot": "This strategy needs the newest robot. Download the current version in Downloads.",
       "profile": "This profile isn't available.",
-      "config": "Couldn't save right now. Try again."
+      "config": "Couldn't save right now. Try again.",
+      "occupied": "That slot already has a strategy. Pick a free slot or choose to replace its strategy.",
+      "duplicate": "That strategy is already active in another slot on this account. Pick another strategy."
     },
     "done": {
       "title": "Done! Your account is active",

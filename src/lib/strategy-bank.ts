@@ -478,6 +478,29 @@ export function bankMatchesPair(s: BankStrategy, symbol: string, mine: PairParam
   const m = mine as unknown as Record<string, unknown>;
   return keys.length > 0 && keys.every((k) => JSON.stringify(m[k]) === JSON.stringify(want[k]));
 }
+// 2026-12-10 (Alesson: "isso é o coração do negócio"): estratégia do Ai X Estratégias -> vaga onde ela já está ativa na conta
+// (pelo nome salvo da vaga, em qualquer idioma, ou pelos ajustes dos pares). Usado no Assistente (marca "Já adicionada") e no
+// servidor (não deixa ativar a mesma estratégia em duas vagas).
+export function bankSlotsOf(cfg: {
+  symbols: string[];
+  pairs: Record<string, PairParams>;
+  name1?: string | null;
+  slots?: Partial<Record<string, { name?: string | null; symbols: string[]; pairs: Record<string, PairParams> }>>;
+}): Record<string, string> {
+  const out: Record<string, string> = {};
+  const tabs = [
+    { slot: "1", symbols: cfg.symbols, pairs: cfg.pairs, name: cfg.name1 },
+    ...Object.entries(cfg.slots ?? {}).map(([k, v]) => ({ slot: k, symbols: v?.symbols ?? [], pairs: v?.pairs ?? {}, name: v?.name })),
+  ];
+  for (const tb of tabs) {
+    if (!tb.symbols.length) continue;
+    const nm = (tb.name ?? "").trim().toLowerCase();
+    const preset = STRATEGY_BANK.find((b) => nm && [b.name.pt, b.name.en, b.name.es].some((x) => x.toLowerCase() === nm)) ?? slotBankMatch(tb.symbols, tb.pairs);
+    if (preset && !out[preset.id]) out[preset.id] = tb.slot;
+  }
+  return out;
+}
+
 export function slotBankMatch(symbols: string[], pairs: Record<string, PairParams>) {
   return STRATEGY_BANK.find((s) => symbols.some((sym) => bankMatchesPair(s, sym, pairs[sym]))) ?? null;
 }

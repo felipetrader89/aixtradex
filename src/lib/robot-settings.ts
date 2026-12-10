@@ -335,7 +335,8 @@ export async function saveRobotConfig(
   policy: RobotPolicy,
   editSlots = false,
   fromPlan = false,
-  news?: NewsStrategy // v7.9.11: só a tela da estratégia de notícias manda; sem = fica a que estava salva
+  news?: NewsStrategy, // v7.9.11: só a tela da estratégia de notícias manda; sem = fica a que estava salva
+  resetSince: string[] = [], // 2026-12-10: vagas cuja estratégia foi TROCADA (Assistente) - o painel conta do zero
 ) {
   const input = isAdmin ? raw : enforcePolicy(raw, policy);
   const [prev] = await db()
@@ -376,7 +377,7 @@ export async function saveRobotConfig(
     const now = k === "1" ? symbols : (slots?.[k]?.symbols ?? []);
     const before = k === "1" ? (prevParams?.symbols ?? []) : (prevParams?.slots?.[k]?.symbols ?? []);
     if (!now.length) delete slotSince[k];
-    else if (prevParams && !before.length) slotSince[k] = at.toISOString();
+    else if ((prevParams && !before.length) || resetSince.includes(k)) slotSince[k] = at.toISOString();
   }
   const params: StoredParams = {
     symbols,
