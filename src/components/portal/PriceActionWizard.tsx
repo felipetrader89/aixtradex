@@ -20,7 +20,7 @@ const MARKETS = [
   { key: "crypto", icon: "🪙" },
   { key: "other", icon: "🛢️" },
 ] as const;
-const LV_ICON: Record<string, string> = { pdh: "⬆️", pdl: "⬇️", pdo: "🔓", pdc: "🔒", pwh: "⏫", pwl: "⏬", res: "🧱", sup: "🛟" };
+const LV_ICON: Record<string, string> = { pdh: "⬆️", pdl: "⬇️", pdo: "🔓", pdc: "🔒", pwh: "⏫", pwl: "⏬", res: "🧱", sup: "🟢" };
 
 export function PriceActionWizard(p: { login: string; robotOk: boolean; assets: PaAsset[]; active: PaActive[]; max: number; links: { downloads: string; tools: string } }) {
   const t = useTranslations("Portal.paWiz");
