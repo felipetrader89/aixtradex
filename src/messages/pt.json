@@ -4995,7 +4995,8 @@
       },
       "all": "Ver todas as {n} estratégias",
       "hit": "acerto",
-      "m30": "30 dias · {n} op · {v} a cada 0,01"
+      "m30": "30 dias · {n} op · {v} a cada 0,01",
+      "alreadyIn": "Já adicionada na Estratégia {n}"
     },
     "signalsInfo": {
       "s1": "📡 Cada sinal da sala entra sozinho no seu MT4 pelo Ai X Connector, com entrada, stop e alvos.",

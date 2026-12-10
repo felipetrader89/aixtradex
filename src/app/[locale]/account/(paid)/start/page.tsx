@@ -87,6 +87,18 @@ export default async function StartPage({ params, searchParams }: Props) {
     pairs: c.symbols.map(symbolLabel).join(", "),
   }));
 
+  // 2026-12-10 (Alesson): estratégia já ativa em alguma vaga aparece marcada no passo a passo (não ativar a mesma 2x)
+  const activeBank: Record<string, string> = {};
+  for (const c of [
+    { slot: "1", symbols: config.symbols, pairs: config.pairs, saved: config.name1 },
+    ...SLOT_KEYS.filter((k) => config.slots?.[k]?.symbols?.length).map((k) => ({ slot: k as string, symbols: config.slots![k]!.symbols, pairs: config.slots![k]!.pairs, saved: config.slots![k]!.name })),
+  ]) {
+    if (!c.symbols.length) continue;
+    const nm = (c.saved ?? "").trim().toLowerCase();
+    const preset = STRATEGY_BANK.find((b) => nm && [b.name.pt, b.name.en, b.name.es].some((x) => x.toLowerCase() === nm)) ?? slotBankMatch(c.symbols, c.pairs);
+    if (preset && !activeBank[preset.id]) activeBank[preset.id] = c.slot;
+  }
+
   // perfis que o admin libera
   const profiles: SetupProfile[] = (Object.keys(RISK_PROFILES) as (keyof typeof RISK_PROFILES)[])
     .filter((p) => !policy || hasValue(policy.riskProfile.allow, p))
@@ -135,6 +147,7 @@ export default async function StartPage({ params, searchParams }: Props) {
         }}
         connector={{ active: Boolean(sig?.active), online: Boolean(sig?.seen && now - sig.seen.getTime() < 120_000), version: sig?.v ?? null }}
         current={current}
+        activeBank={activeBank}
         preferSlot={qSlot && /^(?:[1-9]|10)$/.test(qSlot) ? qSlot : undefined}
         preferBank={qBank && /^[a-z0-9-]{2,40}$/.test(qBank) ? qBank : undefined}
         signalsOn={Boolean(sig?.active)}

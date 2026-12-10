@@ -36,6 +36,7 @@ type Props = {
   fit: Record<SetupProfile["key"], readonly string[]>;
   strategies: SetupStrategy[];
   links: { downloads: string; guide: string; home: string; room: string; signals: string; bank: string; config: string };
+  activeBank?: Record<string, string>; // 2026-12-10: estratégia do Ai X Estratégias -> vaga onde já está ativa
   preferSlot?: string; // 2026-12-10: vaga escolhida em Gerenciar estratégias (Escolher/Trocar da Estratégia N)
   preferBank?: string; // 2026-12-10: estratégia escolhida no Ai X Estratégias ("Usar esta estratégia")
 };
@@ -52,7 +53,9 @@ export function SetupWizard(p: Props) {
   // 2026-12-08 (Alesson: "simplifique o passo a passo da estratégia"): o antigo passo 1 (sua conta) virou um quadro em cima do
   // primeiro passo; ficam 4 passos visíveis (O que usar · Perfil · Estratégia · Revisar). Internamente os números seguem 2..5.
   const [step, setStep] = useState(2);
-  const bank0 = p.preferBank ? (p.strategies.find((x) => x.id === p.preferBank) ?? null) : null;
+  const bank0Raw = p.preferBank ? (p.strategies.find((x) => x.id === p.preferBank) ?? null) : null;
+  // já ativa em OUTRA vaga = não vem marcada (o cliente vê o aviso na lista)
+  const bank0 = bank0Raw && (!p.activeBank?.[bank0Raw.id] || p.activeBank[bank0Raw.id] === p.preferSlot) ? bank0Raw : null;
   const [use, setUse] = useState<Use | null>(bank0 ? "robot" : null);
   const [profile, setProfile] = useState<SetupProfile["key"] | null>(p.profiles.find((x) => x.key === "conservative")?.key ?? p.profiles[0]?.key ?? null);
   const [bankId, setBankId] = useState<string | null>(bank0?.id ?? null);
@@ -281,10 +284,16 @@ export function SetupWizard(p: Props) {
               {shown.map((s) => {
                 const on = bankId === s.id;
                 const fits = fitsProfile(s);
+                // 2026-12-10 (Alesson): já ativa em outra vaga = cor diferente + "Já adicionada" e não dá pra escolher de novo
+                const usedIn = p.activeBank?.[s.id];
+                const used = Boolean(usedIn && usedIn !== slot);
                 return (
                   <li key={s.id} className="min-w-0">
-                    <div className={choice(on)}>
-                      <button type="button" onClick={() => pickStrategy(s)} className="flex w-full flex-col gap-1.5 text-left">
+                    <div className={used ? "flex w-full flex-col gap-1.5 rounded-2xl border border-dashed border-violet-400/50 bg-violet-400/5 p-4 text-left opacity-80" : choice(on)}>
+                      <button type="button" disabled={used} onClick={() => pickStrategy(s)} className="flex w-full flex-col gap-1.5 text-left disabled:cursor-not-allowed">
+                        {used && (
+                          <span className="self-start rounded-full bg-violet-400 px-2.5 py-0.5 text-[11px] font-extrabold text-brand-bg">✓ {t("strategy.alreadyIn", { n: usedIn! })}</span>
+                        )}
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="font-display text-base font-bold text-brand-ink">{s.name}</span>
                           <span
