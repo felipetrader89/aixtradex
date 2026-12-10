@@ -27,6 +27,7 @@ export type AccountStatus = {
   signals: { active: boolean; online: boolean; version: string | null };
   news: { on: boolean; currencies: string[]; robotOk: boolean; next: { title: string; country: string; at: string } | null; last: { kind: string; symbol: string | null; detail: string | null; at: string } | null };
   goal: { pct: number; custom: boolean; today: number | null; robotOk: boolean; connOk: boolean };
+  loss: { pct: number; custom: boolean; robotOk: boolean };
 };
 
 export async function accountStatus(userId: string, row: Row, signal: { active: boolean; lastSeenAt: Date | null; connVersion: string | null } | null): Promise<AccountStatus> {
@@ -83,5 +84,6 @@ export async function accountStatus(userId: string, row: Row, signal: { active: 
       robotOk: robotAtLeast(ea, [7, 9, 14]),
       connOk: !signal?.active || Boolean(connV && (Number(connV[1]) > 3 || (Number(connV[1]) === 3 && Number(connV[2]) >= 8))),
     },
+    loss: { pct: goal.lossPct, custom: goal.lossCustom, robotOk: robotAtLeast(ea, [7, 9, 16]) },
   };
 }

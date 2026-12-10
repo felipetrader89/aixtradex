@@ -60,13 +60,7 @@ export async function setupAccountAction(login: string, input: SetupInput): Prom
     const name = bankText(preset.name, "pt").slice(0, 40);
     const cfg = await getRobotConfig(PRODUCT.slug, login);
     const slots: StrategySlots = { ...(cfg.slots ?? {}) };
-    // os pares escolhidos saem das outras estratégias (um par roda uma estratégia só)
-    for (const k of SLOT_KEYS) {
-      if (!slots[k] || k === slot) continue;
-      const left = slots[k]!.symbols.filter((s) => !symbols.includes(s));
-      if (left.length) slots[k] = { ...slots[k]!, symbols: left };
-      else delete slots[k];
-    }
+    // 2026-12-10 (Alesson): o mesmo par pode rodar em várias estratégias (robô v7.9.16) - não tira mais das outras
     const parOf = (s: string): PairParams => ({ ...bankParams(preset, s), riskProfile: input.profile, riskPct: risk, fixedLot: 0, goalPct: limits.goal, lossPct: 0 });
     const pairs: Record<string, PairParams> = { ...cfg.pairs };
     let mainSymbols = cfg.symbols;

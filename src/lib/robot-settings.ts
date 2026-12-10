@@ -566,7 +566,7 @@ function newsPayload(ns: NewsStrategy | undefined) {
   ];
 }
 
-export function configPayload(c: ConfigValues, bias: Record<string, number> = {}, accountGoalPct?: number) {
+export function configPayload(c: ConfigValues, bias: Record<string, number> = {}, accountGoalPct?: number, accountLossPct?: number) {
   const first = c.pairs[c.symbols[0]] ?? DEFAULT_PAIR;
   const body = [
     `sym=${[...c.symbols, ...SLOT_KEYS.flatMap((k) => (c.slots?.[k]?.symbols ?? []).map((s) => `${s}~${k}`))].join(",")}`,
@@ -594,6 +594,8 @@ export function configPayload(c: ConfigValues, bias: Record<string, number> = {}
     ...newsPayload(c.newsStrategy),
     // v7.9.14 (2026-12-08): META DO DIA DA CONTA inteira (robô + sinais + notícias); robô antigo ignora a chave
     ...(accountGoalPct != null ? [`ag=${n(accountGoalPct)}`] : []),
+    // 2026-12-10: limite de perda do dia da conta (robô v7.9.16+; o antigo ignora a chave)
+    ...(accountLossPct != null ? [`aloss=${n(accountLossPct)}`] : []),
   ].join(";");
   return `${body};ver=${createHash("sha256").update(body).digest("hex").slice(0, 12)}`;
 }

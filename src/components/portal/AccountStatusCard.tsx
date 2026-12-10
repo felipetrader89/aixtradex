@@ -5,7 +5,7 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { fmtLeft, useNow } from "@/components/account/Countdown";
-import { saveAccountGoalAction } from "@/app/actions/account-prefs";
+import { saveAccountGoalAction, saveAccountLossAction } from "@/app/actions/account-prefs";
 import type { AccountStatus } from "@/lib/account-status";
 
 type Tone = "on" | "warn" | "off" | "bad";
@@ -139,6 +139,7 @@ export function AccountStatusCard({ s, base }: { s: AccountStatus; base: string 
       </ul>
 
       <GoalBar s={s} pf={pf} />
+      <LossBar s={s} pf={pf} />
     </section>
   );
 }
@@ -200,6 +201,64 @@ function GoalBar({ s, pf }: { s: AccountStatus; pf: (v: number, d?: number) => s
           ⚠ {!s.goal.robotOk && t("goalNeedRobot")} {!s.goal.connOk && t("goalNeedConn")}
         </p>
       )}
+    </div>
+  );
+}
+
+// 2026-12-10 (Alesson): LIMITE DE PERDA DO DIA DA CONTA - espelho da meta: bateu, fecha o robô e o Connector e para até amanhã
+function LossBar({ s, pf }: { s: AccountStatus; pf: (v: number, d?: number) => string }) {
+  const t = useTranslations("Portal.status");
+  const router = useRouter();
+  const [loss, setLoss] = useState(s.loss.pct);
+  const [pending, start] = useTransition();
+  const today = s.goal.today;
+  const hit = today != null && loss > 0 && today <= -loss;
+  const fill = today == null || today >= 0 || loss <= 0 ? 0 : Math.max(0, Math.min(100, (-today / loss) * 100));
+  const choose = (v: number) => {
+    setLoss(v);
+    start(async () => {
+      await saveAccountLossAction(s.login, v);
+      router.refresh();
+    });
+  };
+  return (
+    <div className="mt-2 rounded-xl border border-brand-hairline bg-brand-bg/30 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm font-bold text-brand-ink">
+          <StatusDot tone={hit ? "bad" : "warn"} />
+          {hit ? t("lossHit") : t("lossTitle")}
+        </p>
+        <p className="font-mono text-sm font-bold">
+          <span className={today == null ? "text-brand-ink-dim" : today >= 0 ? "text-brand-accent" : "text-red-300"}>
+            {today == null ? "-" : `${today >= 0 ? "+" : ""}${pf(today, 2)}%`}
+          </span>
+          <span className="text-brand-ink-dim"> / -{loss}%</span>
+        </p>
+      </div>
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-brand-bg/70">
+        <div className="h-full rounded-full bg-gradient-to-r from-red-500/70 to-red-400 transition-all" style={{ width: `${fill}%` }} />
+      </div>
+      <div className="mt-2.5 grid grid-cols-5 gap-1 sm:grid-cols-10" role="radiogroup" aria-label={t("lossTitle")}>
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={loss === v}
+            disabled={pending}
+            onClick={() => choose(v)}
+            className={`rounded-lg border py-1.5 text-xs font-bold transition ${
+              loss === v ? "border-red-400 bg-red-400 text-brand-bg" : "border-brand-hairline bg-brand-surface text-brand-ink hover:border-red-400/60"
+            }`}
+          >
+            -{v}%
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] leading-relaxed text-brand-ink-dim">
+        {t("lossHint")} {!s.loss.custom && t("lossDefault", { pct: s.loss.pct, kind: s.demo ? "demo" : "real" })}
+      </p>
+      {!s.loss.robotOk && <p className="mt-1 text-[11px] font-semibold text-amber-200">⚠ {t("lossNeedRobot")}</p>}
     </div>
   );
 }

@@ -282,16 +282,8 @@ export async function applyBankStrategyAction(
   const slots: StrategySlots = { ...(cfg.slots ?? {}) };
   let main = { symbols: [...cfg.symbols], pairs: { ...cfg.pairs } };
 
-  // tira os pares escolhidos das outras estratégias
-  for (const k of SLOT_KEYS) {
-    if (k === slot || !slots[k]) continue;
-    const left = slots[k]!.symbols.filter((s) => !symbols.includes(s));
-    if (left.length) slots[k] = { ...slots[k]!, symbols: left };
-    else delete slots[k];
-  }
+  // 2026-12-10 (Alesson): o mesmo par pode rodar em várias estratégias (robô v7.9.16) - não tira mais das outras
   if (slot !== "1") {
-    const leftMain = main.symbols.filter((s) => !symbols.includes(s));
-    if (leftMain.length) main = { ...main, symbols: leftMain };
     const sl = slots[slot as SlotKey];
     const name = bankText(preset.name, "pt").slice(0, 40);
     slots[slot as SlotKey] = {

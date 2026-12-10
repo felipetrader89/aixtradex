@@ -1069,6 +1069,7 @@ export const accountPrefs = pgTable("account_prefs", {
   login: text("login").primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
   dayGoalPct: numeric("day_goal_pct", { precision: 5, scale: 2 }),
+  dayLossPct: numeric("day_loss_pct", { precision: 5, scale: 2 }), // 2026-12-10: limite de perda do dia da conta (null = padrão)
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -57,8 +57,11 @@ export async function saveConnectorEvents(login: string, body: string): Promise<
 export const GOAL_CHOICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export const goalDefault = (demo: boolean) => (demo ? 5 : 3);
 
-export async function accountGoals(logins: string[]): Promise<Map<string, { pct: number; custom: boolean; demo: boolean }>> {
-  const out = new Map<string, { pct: number; custom: boolean; demo: boolean }>();
+export type AccountLimits = { pct: number; custom: boolean; demo: boolean; lossPct: number; lossCustom: boolean };
+// 2026-12-10: limite de perda do dia da conta - padrão igual ao da meta (3% real / 5% demo)
+export const lossDefault = (demo: boolean) => (demo ? 5 : 3);
+export async function accountGoals(logins: string[]): Promise<Map<string, AccountLimits>> {
+  const out = new Map<string, AccountLimits>();
   if (!logins.length) return out;
   const [prefs, stats, las] = await Promise.all([
     db().select().from(schema.accountPrefs).where(inArray(schema.accountPrefs.login, logins)),
@@ -70,7 +73,8 @@ export async function accountGoals(logins: string[]): Promise<Map<string, { pct:
     const demo = isDemoServer(server);
     const pref = prefs.find((p) => p.login === login);
     const custom = pref?.dayGoalPct != null;
-    out.set(login, { pct: custom ? Number(pref!.dayGoalPct) : goalDefault(demo), custom, demo });
+    const lossCustom = pref?.dayLossPct != null;
+    out.set(login, { pct: custom ? Number(pref!.dayGoalPct) : goalDefault(demo), custom, demo, lossPct: lossCustom ? Number(pref!.dayLossPct) : lossDefault(demo), lossCustom });
   }
   return out;
 }
