@@ -447,7 +447,7 @@ const n = (v: number) => String(Math.round(v * 100) / 100);
 const b = (v: boolean) => (v ? 1 : 0);
 
 // v7.5: viés do dia do trader sênior (IA) por par: 0 nenhum, 1 compra, 2 venda, 3 os dois, 4 não operar.
-function pairPayload(p: PairParams, bias = 0) {
+export function pairPayload(p: PairParams, bias = 0) {
   // v7.8: com a unidade em valor ou %, as chaves de pips vão 0 (automático): robô antigo nunca lê dinheiro como pip.
   const ue = EXIT_UNIT_CODE[p.exitUnit ?? "pips"] ?? 0;
   const um = EXIT_UNIT_CODE[p.mgmtUnit ?? "pips"] ?? 0;
