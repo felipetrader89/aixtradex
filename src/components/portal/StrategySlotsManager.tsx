@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import type { SlotKey } from "@/lib/robot-options";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { removeStrategySlotAction, toggleNewsStrategyAction, toggleSignalsAction } from "@/app/actions/strategies";
 import { cancelPriceOrderAction } from "@/app/actions/price-orders";
 import { symbolLabel } from "@/lib/robot-options";
@@ -36,6 +36,7 @@ export function StrategySlotsManager({
   news?: NewsView;
 }) {
   const t = useTranslations("Portal.slotsMgr");
+  const locale = useLocale();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
@@ -107,9 +108,10 @@ export function StrategySlotsManager({
                 </>
               )}
               <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
-                <a href={`?slot=${s.slot}#banco`} className={`${btn} bg-brand-accent text-brand-bg hover:brightness-110`}>
+                {/* 2026-12-10 (Alesson): toda vaga se ativa no passo a passo completo (Assistente) até o Parabéns */}
+                <NextLink href={`/${locale}/account/start?slot=${s.slot}`} className={`${btn} bg-brand-accent text-brand-bg hover:brightness-110`}>
                   {empty ? t("choose") : t("swap")}
-                </a>
+                </NextLink>
                 {!empty && (
                   <>
                     <NextLink href={s.slot === "1" ? adjustHref : `${adjustHref}?e=${s.slot}`} className={`${btn} border border-brand-hairline text-brand-ink hover:border-brand-accent/50`}>

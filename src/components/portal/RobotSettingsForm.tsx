@@ -455,7 +455,9 @@ export function RobotSettingsForm({
   maxSlots = 3,
   newsHref,
   newsOn = null,
+  bankTemplates = {},
 }: {
+  bankTemplates?: Record<string, Record<string, PairParams>>; // aba ("1".."10") -> receita do Ai X Estratégias por ativo
   login: string;
   initial: RobotFormValues;
   broker: BrokerCatalog | null;
@@ -535,8 +537,23 @@ export function RobotSettingsForm({
     setStatus(null);
   };
   const newPair = () => ({ ...defaultPair, zoneTfs: [...defaultPair.zoneTfs], zoneLines: [...defaultPair.zoneLines] });
+  // 2026-12-10 (Alesson): par NOVO na aba = receita da estratégia da aba (não o padrão genérico, nem os ajustes de outra estratégia).
+  // Estratégia do Ai X Estratégias -> os ajustes dela pra esse ativo + o tamanho da posição e a meta/limite dos outros pares da aba.
+  // Estratégia própria -> copia um par da mesma aba (saídas em pips só valem entre ativos parecidos: ouro x resto volta ao padrão).
+  const PIP_KEYS = ["beTrigger", "beOffset", "trailStart", "trailDistance", "trailStep", "profitPips", "lossPips"] as const;
+  const pairForTab = (sym: string, cur: { symbols: string[]; pairs: Record<string, PairParams> }): PairParams => {
+    const refSym = cur.symbols.find((x) => cur.pairs[x]);
+    const ref = refSym ? cur.pairs[refSym] : undefined;
+    const sizing = ref ? { riskProfile: ref.riskProfile, riskPct: ref.riskPct, fixedLot: ref.fixedLot, lotPer: ref.lotPer, goalPct: ref.goalPct, lossPct: ref.lossPct } : {};
+    const tpl = bankTemplates[active]?.[sym];
+    if (tpl) return { ...tpl, zoneTfs: [...tpl.zoneTfs], zoneLines: [...tpl.zoneLines], ...sizing };
+    if (!ref || !refSym) return newPair();
+    const copy: PairParams = { ...ref, zoneTfs: [...ref.zoneTfs], zoneLines: [...ref.zoneLines] };
+    if ((refSym === "XAUUSD") !== (sym === "XAUUSD")) for (const k of PIP_KEYS) (copy as Record<string, unknown>)[k] = defaultPair[k];
+    return copy;
+  };
   const setPair = (sym: string, patch: Partial<PairParams>) =>
-    updateCur((c) => ({ symbols: c.symbols, pairs: { ...c.pairs, [sym]: { ...(c.pairs[sym] ?? newPair()), ...patch } } }));
+    updateCur((c) => ({ symbols: c.symbols, pairs: { ...c.pairs, [sym]: { ...(c.pairs[sym] ?? pairForTab(sym, c)), ...patch } } }));
   const toggleSymbol = (s: string, on: boolean) => {
     if (on && !curSymbols.includes(s) && curSymbols.length >= MAX_SYMBOLS) {
       setStatus({ ok: false, text: t("maxSymbols", { n: MAX_SYMBOLS }) });
@@ -544,7 +561,7 @@ export function RobotSettingsForm({
     }
     updateCur((c) => {
       const list = on ? [...new Set([...symbols, s])].filter((x) => x === s || c.symbols.includes(x)) : c.symbols.filter((x) => x !== s);
-      const pairs = c.pairs[s] ? c.pairs : { ...c.pairs, [s]: newPair() };
+      const pairs = c.pairs[s] ? c.pairs : { ...c.pairs, [s]: pairForTab(s, c) };
       return { symbols: list, pairs };
     });
   };

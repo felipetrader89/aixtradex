@@ -47,15 +47,15 @@ export function BankApply({
   const [pending, start] = useTransition();
   const toggle = (s: string) => setPairs((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
 
+  // 2026-12-10 (Alesson): ativar estratégia = SEMPRE o passo a passo completo (Assistente) até o Parabéns, em qualquer vaga
   if (!open)
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
+      <NextLink
+        href={`/${locale}/account/start?bank=${bankId}${preferSlot ? `&slot=${preferSlot}` : ""}`}
         className="mt-1 self-start rounded-full bg-brand-accent px-5 py-2 text-sm font-bold text-brand-bg transition hover:brightness-110"
       >
         {t("apply")}
-      </button>
+      </NextLink>
     );
 
   const chip = (s: string) => (

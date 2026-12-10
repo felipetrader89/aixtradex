@@ -11,6 +11,8 @@ import { requireCustomer } from "@/lib/portal";
 import { canConfigure } from "@/lib/robot-access";
 import { PRODUCT } from "@/lib/plans";
 import { ROBOT_SYMBOLS, getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
+import { STRATEGY_BANK, bankParams, slotBankMatch } from "@/lib/strategy-bank";
+import { SLOT_KEYS, type PairParams } from "@/lib/robot-options";
 import { enforcePolicy, policyPair } from "@/lib/robot-options";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
 import { listStrategies } from "@/app/actions/strategies";
@@ -70,6 +72,19 @@ export default async function RobotSettingsPage({ params, searchParams }: Props)
   // Cliente sempre vê só o que o admin liberou (mesmo numa conta que um admin salvou); admin vê tudo.
   const formValues = user.isAdmin || !savedByAdmin ? values : enforcePolicy(values, policy);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" });
+  // 2026-12-10 (Alesson: "não pode interferir parâmetros de uma estratégia com outra"): par NOVO numa aba nasce com a receita
+  // da estratégia daquela aba (Ai X Estratégias, reconhecida pelo nome ou pelos ajustes dos pares dela), não com o padrão genérico.
+  const tabs: { key: string; name: string | null | undefined; symbols: string[]; pairs: Record<string, PairParams> }[] = [
+    { key: "1", name: config.name1, symbols: config.symbols, pairs: config.pairs },
+    ...SLOT_KEYS.filter((k) => config.slots?.[k]).map((k) => ({ key: k as string, name: config.slots![k]!.name, symbols: config.slots![k]!.symbols, pairs: config.slots![k]!.pairs })),
+  ];
+  const universe = [...new Set([...ROBOT_SYMBOLS, ...tabs.flatMap((x) => x.symbols)])];
+  const bankTemplates: Record<string, Record<string, PairParams>> = {};
+  for (const tb of tabs) {
+    const nm = (tb.name ?? "").trim().toLowerCase();
+    const preset = STRATEGY_BANK.find((b) => nm && [b.name.pt, b.name.en, b.name.es].some((x) => x.toLowerCase() === nm)) ?? slotBankMatch(tb.symbols, tb.pairs);
+    if (preset) bankTemplates[tb.key] = Object.fromEntries(universe.map((sym) => [sym, bankParams(preset, sym)]));
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -97,6 +112,7 @@ export default async function RobotSettingsPage({ params, searchParams }: Props)
       {e === "news" ? null : (
       <RobotSettingsForm
         initialTab={tab}
+        bankTemplates={bankTemplates}
         maxSlots={user.isAdmin ? 10 : await allowedSlotsForLogin(login)}
         newsHref={`/${locale}/account/accounts/${login}?e=news`}
         newsOn={config.newsStrategy?.on ?? null}

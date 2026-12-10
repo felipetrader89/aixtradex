@@ -36,6 +36,8 @@ type Props = {
   fit: Record<SetupProfile["key"], readonly string[]>;
   strategies: SetupStrategy[];
   links: { downloads: string; guide: string; home: string; room: string; signals: string; bank: string; config: string };
+  preferSlot?: string; // 2026-12-10: vaga escolhida em Gerenciar estratégias (Escolher/Trocar da Estratégia N)
+  preferBank?: string; // 2026-12-10: estratégia escolhida no Ai X Estratégias ("Usar esta estratégia")
 };
 
 const btn = "rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
@@ -50,13 +52,14 @@ export function SetupWizard(p: Props) {
   // 2026-12-08 (Alesson: "simplifique o passo a passo da estratégia"): o antigo passo 1 (sua conta) virou um quadro em cima do
   // primeiro passo; ficam 4 passos visíveis (O que usar · Perfil · Estratégia · Revisar). Internamente os números seguem 2..5.
   const [step, setStep] = useState(2);
-  const [use, setUse] = useState<Use | null>(null);
+  const bank0 = p.preferBank ? (p.strategies.find((x) => x.id === p.preferBank) ?? null) : null;
+  const [use, setUse] = useState<Use | null>(bank0 ? "robot" : null);
   const [profile, setProfile] = useState<SetupProfile["key"] | null>(p.profiles.find((x) => x.key === "conservative")?.key ?? p.profiles[0]?.key ?? null);
-  const [bankId, setBankId] = useState<string | null>(null);
-  const [symbols, setSymbols] = useState<string[]>([]);
+  const [bankId, setBankId] = useState<string | null>(bank0?.id ?? null);
+  const [symbols, setSymbols] = useState<string[]>(bank0 ? bank0.symbols.map((x) => x.key).slice(0, 4) : []);
   // 2026-12-08: lugar da estratégia - o primeiro vago (nunca vem marcado um ocupado)
   const freeSlots = p.current.filter((c) => !c.name).map((c) => c.slot);
-  const [slot, setSlot] = useState<string | null>(freeSlots[0] ?? null);
+  const [slot, setSlot] = useState<string | null>(p.preferSlot && p.current.some((c) => c.slot === p.preferSlot) ? p.preferSlot : (freeSlots[0] ?? null));
   const slotInfo = p.current.find((c) => c.slot === slot) ?? null;
   const [error, setError] = useState<SetupError | null>(null);
   const [done, setDone] = useState(false);

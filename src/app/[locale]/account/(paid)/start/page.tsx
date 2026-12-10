@@ -16,7 +16,7 @@ import { ACCOUNT_COOKIE, isDemoServer } from "@/lib/panel";
 import { Card, PortalHeader } from "@/components/portal/ui";
 import { SetupWizard, type SetupProfile, type SetupStrategy } from "@/components/setup/SetupWizard";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ slot?: string; bank?: string }> };
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -31,7 +31,8 @@ const RISK_FIT = { conservative: ["low"], moderate: ["low", "medium"], aggressiv
 // ASSISTENTE IA (refeito em 2026-12-03): ativar a conta escolhida no topo em 5 passos - conta, o que usar, perfil de risco,
 // estratégia e revisar. Aplica com setupAccountAction (src/app/actions/setup.ts). O assistente antigo (leitura de velas por par)
 // saiu da tela: a escolha agora é das estratégias prontas do Ai X Estratégias, com o resultado ao vivo de todas as contas.
-export default async function StartPage({ params }: Props) {
+export default async function StartPage({ params, searchParams }: Props) {
+  const { slot: qSlot, bank: qBank } = await searchParams;
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
@@ -134,6 +135,8 @@ export default async function StartPage({ params }: Props) {
         }}
         connector={{ active: Boolean(sig?.active), online: Boolean(sig?.seen && now - sig.seen.getTime() < 120_000), version: sig?.v ?? null }}
         current={current}
+        preferSlot={qSlot && /^(?:[1-9]|10)$/.test(qSlot) ? qSlot : undefined}
+        preferBank={qBank && /^[a-z0-9-]{2,40}$/.test(qBank) ? qBank : undefined}
         signalsOn={Boolean(sig?.active)}
         profiles={profiles}
         fit={RISK_FIT}
