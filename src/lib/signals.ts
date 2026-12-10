@@ -383,6 +383,11 @@ export async function accountActive(login: string, server?: string | null) {
   return true;
 }
 // 2026-12-03: licença da conta (o Connector 3.4 mostra o plano e o vencimento no painel dele)
+// 2026-12-10: plano Start não tem Ai X Signals (o Connector recebe "desligado" e as telas de sinais mostram o convite pra Mensal)
+export async function signalsAllowed(login: string) {
+  const l = await accountLicense(login);
+  return l?.tier !== "start";
+}
 export async function accountLicense(login: string) {
   const [row] = await db()
     .select({ license: schema.licenses })
@@ -416,10 +421,11 @@ export async function connectorFeed(login: string, version?: string | null): Pro
   }
   // 2026-12-03: conta sem configuração = os padrões do admin (Configurações → Ai X Signals), mas DESLIGADA até o cliente ligar
   const v = st ?? { ...(await getSignalDefaults()), active: false };
+  const lic0 = await accountLicense(login);
   const set = [
     // 2026-12-04: Connector antigo (< 3.6) abre UMA ORDEM POR PARTE e arredonda cada uma PRA CIMA até o lote mínimo (conta pequena
     // no ouro chegava a 5-9% de risco). Até o cliente atualizar, parciais vão como uma ordem só no TP3 (a menos ruim no teste).
-    "SET", v.active ? 1 : 0, newConnector(ver ?? st?.connVersion) || !/^(split|partial)/.test(v.mode) ? v.mode : "tp3", v.breakEven ? 1 : 0, Number(v.riskPct).toFixed(2), Number(v.fixedLot).toFixed(2), v.markets.join(","), v.maxOpen, v.maxDelayMin,
+    "SET", v.active && lic0?.tier !== "start" ? 1 : 0, newConnector(ver ?? st?.connVersion) || !/^(split|partial)/.test(v.mode) ? v.mode : "tp3", v.breakEven ? 1 : 0, Number(v.riskPct).toFixed(2), Number(v.fixedLot).toFixed(2), v.markets.join(","), v.maxOpen, v.maxDelayMin,
     v.trail ? 1 : 0, v.trailMode === "be2" && !newConnector(ver ?? st?.connVersion) ? "full" : v.trailMode, Number(v.maxRiskPct).toFixed(2), v.currencyGuard ? 1 : 0, Number(v.dailyLossPct).toFixed(2), Number(v.dailyGoalPct).toFixed(2),
     v.cbLosses, v.cbMinutes, v.maxSpreadPct, v.weekendClose ? 1 : 0, v.avoidRollover ? 1 : 0, v.maxHoldHours, v.partialPct,
     // 2026-12-08 Connector 3.8: meta do dia da CONTA inteira (robô + sinais), escolhida no Dashboard (padrão 3% real / 5% demo)

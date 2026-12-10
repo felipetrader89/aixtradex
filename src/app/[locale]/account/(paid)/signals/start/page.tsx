@@ -4,6 +4,7 @@ import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
+import { StartSignalsNotice } from "@/components/portal/StartSignalsNotice";
 import { PortalHeader } from "@/components/portal/ui";
 import { db, schema } from "@/lib/db";
 import { getSignalDefaults, signalBreakdown } from "@/lib/signals";
@@ -34,6 +35,7 @@ export default async function SignalsStartPage({ params, searchParams }: Props) 
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.sigStart");
+  const ts = await getTranslations("Portal.signals");
   const nowMs = new Date().getTime();
   const [{ rows }, jar, defaults, house, mine, [connector]] = await Promise.all([
     loadAccountsWithStats(user.id),
@@ -120,6 +122,9 @@ export default async function SignalsStartPage({ params, searchParams }: Props) 
   return (
     <div className="flex flex-col gap-5">
       <PortalHeader icon="room" title={t("title")} intro={t("intro")} />
+      {rows.length > 0 && rows.every((r) => r.license.tier === "start") && (
+        <StartSignalsNotice locale={locale} title={ts("startTitle")} body={ts("startBody")} cta={ts("startCta")} />
+      )}
       <SignalsStart
         accounts={accounts}
         login={login}

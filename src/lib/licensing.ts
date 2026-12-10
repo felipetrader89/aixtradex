@@ -15,6 +15,9 @@ import {
   PLAN_DISCOUNT_USD,
   PLAN_MAX_ACCOUNTS,
   PLAN_PRICE_USD,
+  START_ACCOUNTS,
+  START_PRICE_USD,
+  type PlanTier,
   PASS_CREDIT_DAYS,
   PASS_CREDIT_MAX_SHARE,
   PASS_PRICE_USD,
@@ -138,14 +141,21 @@ export async function createOrder(input: {
   locale?: string;
   passDays?: number;
   coupon?: string | null;
+  tier?: PlanTier;
 }) {
   const user = await findOrCreateUser(input.email, { name: input.name, country: input.country, phone: input.phone, track: true, fillOnly: true });
   const trial = input.plan === "trial";
   const broker = isPartnerBroker(input.broker) && !trial ? input.broker : null;
   const passDays = trial ? (passKeyByDays(input.passDays) ? input.passDays! : 1) : null;
-  let price = priceFor(input.plan, broker, passDays);
-  let credit = 0;
   let licenseId = input.licenseId;
+  // 2026-12-10 PLANO START: Mensal de US$49 sem desconto de corretora; renovação segue o tier da licença
+  let tier: PlanTier = input.plan === "monthly" && input.tier === "start" ? "start" : "full";
+  if (licenseId && input.plan === "monthly") {
+    const [lt] = await db().select({ tier: schema.licenses.tier }).from(schema.licenses).where(eq(schema.licenses.id, licenseId));
+    tier = lt?.tier === "start" ? "start" : "full";
+  }
+  let price = tier === "start" ? START_PRICE_USD : priceFor(input.plan, broker, passDays);
+  let credit = 0;
   if (trial && !licenseId && input.logins.length) {
     // Recarga: a mesma conta MT4 já tem um passe deste cliente → soma os dias nele.
     const [own] = await db()
@@ -164,7 +174,7 @@ export async function createOrder(input: {
   // 2026-12-09: ofertas pessoais (lib/offers.ts) - Mensal → Vitalícia com crédito, US$20 a menos no fim do teste. Vale o menor preço.
   let offerCredit = 0;
   if (!trial && !licenseId) {
-    const offer = await personalOffer(user.id, input.plan, priceFor(input.plan, broker));
+    const offer = await personalOffer(user.id, input.plan, priceFor(input.plan, broker), tier);
     if (offer && offer.price < price) {
       price = offer.price;
       promo = offer.promo;
@@ -175,7 +185,7 @@ export async function createOrder(input: {
   // 2026-12-05: renovação da Mensal cobra também as contas MT4 extras compradas (US$49 cada, todo mês)
   if (licenseId && input.plan === "monthly") {
     const [lic] = await db().select({ extra: schema.licenses.extraAccounts }).from(schema.licenses).where(eq(schema.licenses.id, licenseId));
-    if (lic?.extra) price += lic.extra * 49;
+    if (lic?.extra) price += lic.extra * (await import("@/lib/addons")).ACCOUNT_MONTHLY_PRICE;   // 2026-12-10: US$25 por conta extra
   }
   if (!trial && !licenseId && !offerCredit) {
     credit = Math.min(await passCredit(user.id), Math.floor(price * PASS_CREDIT_MAX_SHARE));
@@ -217,7 +227,8 @@ export async function createOrder(input: {
           amountUsd: price.toFixed(2),
           payAmount: await freePayAmount(price),
           locale: input.locale ?? null,
-          broker,
+          broker: tier === "start" ? null : broker,
+          tier,
           mt4Logins: input.logins,
           licenseId,
           passDays,
@@ -229,7 +240,7 @@ export async function createOrder(input: {
       await recordActivity(
         "order",
         user,
-        `${order.code} · ${planLabelPt(input.plan, passDays)} $${order.amountUsd}${licenseId ? (trial ? " · recarga" : " · renovação") : ""}${promo === "upgrade-lifetime" ? ` · Mensal → Vitalícia (crédito $${credit})` : promo === "trial-20" ? " · fim do teste (-$20)" : credit ? ` · crédito de passe $${credit}` : ""}${founder && promo === founder.promo ? ` · ${founder.promo === "founder-renew" ? "oferta de lançamento" : "fundador"}${couponUsed ? ` + cupom ${couponUsed}` : ""}` : ""}`
+        `${order.code} · ${planLabelPt(input.plan, passDays, tier)} $${order.amountUsd}${licenseId ? (trial ? " · recarga" : " · renovação") : ""}${promo === "upgrade-lifetime" ? ` · Mensal → Vitalícia (crédito $${credit})` : promo === "trial-20" ? " · fim do teste (-$20)" : credit ? ` · crédito de passe $${credit}` : ""}${founder && promo === founder.promo ? ` · ${founder.promo === "founder-renew" ? "oferta de lançamento" : "fundador"}${couponUsed ? ` + cupom ${couponUsed}` : ""}` : ""}`
       );
       return order;
     } catch (error) {
@@ -295,7 +306,7 @@ function approveOrderTx(orderId: string, payment: { method: string; ref?: string
       }
     }
 
-    const max = PLAN_MAX_ACCOUNTS[order.plan];
+    const max = order.tier === "start" ? START_ACCOUNTS : PLAN_MAX_ACCOUNTS[order.plan];
     const wanted = order.mt4Logins.slice(0, max);
     if (order.plan !== "trial" && wanted.length) {
       // Cliente subindo de plano com a mesma conta MT4: a conta sai da licença menor dele e entra na nova.
@@ -307,7 +318,11 @@ function approveOrderTx(orderId: string, payment: { method: string; ref?: string
         .where(
           and(
             eq(schema.licenses.userId, order.userId),
-            order.plan === "lifetime" ? inArray(schema.licenses.plan, ["trial", "monthly"]) : eq(schema.licenses.plan, "trial")
+            order.plan === "lifetime"
+              ? inArray(schema.licenses.plan, ["trial", "monthly"])
+              : order.tier === "full"
+                ? sql`(${schema.licenses.plan} = 'trial' or (${schema.licenses.plan} = 'monthly' and ${schema.licenses.tier} = 'start'))`   // Start → Mensal
+                : eq(schema.licenses.plan, "trial")
           )
         );
       if (smaller.length) {
@@ -343,6 +358,7 @@ function approveOrderTx(orderId: string, payment: { method: string; ref?: string
       userId: order.userId,
       product: order.product,
       plan: order.plan,
+      tier: order.tier,
       maxAccounts: max,
       broker: order.broker,
       expiresAt:

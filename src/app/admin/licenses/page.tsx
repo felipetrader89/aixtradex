@@ -194,7 +194,7 @@ export default async function AdminLicenses({ searchParams }: Props) {
                     <p className="flex flex-wrap items-center gap-2">
                       <span className="truncate text-sm font-semibold text-brand-ink">{user.name ?? "-"}</span>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${PLAN_CLS[license.plan] ?? "bg-brand-surface-2 text-brand-ink-dim"}`}>
-                        {license.freeTrial ? "Teste grátis" : (PLAN_LABEL[license.plan] ?? license.plan)}
+                        {license.freeTrial ? "Teste grátis" : license.tier === "start" ? "Start" : (PLAN_LABEL[license.plan] ?? license.plan)}
                       </span>
                       <Badge tone={state.tone}>{state.label}</Badge>
                     </p>

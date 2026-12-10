@@ -92,7 +92,8 @@ export async function trialOfferUntil(userId: string): Promise<Date | null> {
 export type PersonalOffer = { price: number; promo: "upgrade-lifetime" | "trial-20"; credit: number; until?: string };
 
 /** oferta pessoal pra uma compra NOVA de Mensal/Vitalícia (regular = preço normal com desconto de corretora, se tiver) */
-export async function personalOffer(userId: string, plan: "monthly" | "lifetime" | "trial", regular: number): Promise<PersonalOffer | null> {
+export async function personalOffer(userId: string, plan: "monthly" | "lifetime" | "trial", regular: number, tier: "full" | "start" = "full"): Promise<PersonalOffer | null> {
+  if (tier === "start") return null;   // o Start já é o preço de entrada
   if (plan === "lifetime") {
     const credit = await upgradeCredit(userId);
     return credit > 0 ? { price: Math.max(1, regular - credit), promo: "upgrade-lifetime", credit } : null;

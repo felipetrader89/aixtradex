@@ -5,7 +5,7 @@ import { PassRecharge, RenewButton } from "@/components/account/AccountActions";
 import { Card, PortalHeader } from "@/components/portal/ui";
 import { licenseState, passCredit, priceFor, swapsLeft } from "@/lib/licensing";
 import { loadLicenses, requireCustomer } from "@/lib/portal";
-import { PASS_DAYS, PASS_KEYS, PASS_PRICE_USD, PRODUCT } from "@/lib/plans";
+import { PASS_DAYS, PASS_KEYS, PASS_PRICE_USD, PRODUCT, START_PRICE_USD } from "@/lib/plans";
 import { siteConfig } from "@/lib/site-config";
 import { founderRenewalPrice, founderState } from "@/lib/founder";
 import { LAUNCH_BONUS_SLOTS, upgradeCredit } from "@/lib/offers";
@@ -36,7 +36,7 @@ export default async function LicensesPage({ params }: Props) {
   const renewPromo = new Map<string, number>();
   await Promise.all(
     licenses
-      .filter((l) => l.plan === "monthly")
+      .filter((l) => l.plan === "monthly" && l.tier !== "start")
       .map(async (l) => {
         const p = await founderRenewalPrice(l.id, priceFor("monthly", l.broker), user.id).catch(() => null);
         if (p != null) renewPromo.set(l.id, p);
@@ -92,7 +92,7 @@ export default async function LicensesPage({ params }: Props) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-lg font-bold text-chrome">{PRODUCT.name}</p>
-                  <p className="text-sm text-brand-ink-dim">{license.freeTrial ? t("plan.freeTrial") : t(`plan.${license.plan}`)}</p>
+                  <p className="text-sm text-brand-ink-dim">{license.freeTrial ? t("plan.freeTrial") : license.tier === "start" ? t("plan.start") : t(`plan.${license.plan}`)}</p>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATE_STYLE[state]}`}>{t(`status.${state}`)}</span>
               </div>
@@ -146,7 +146,7 @@ export default async function LicensesPage({ params }: Props) {
                 <div className="mt-5 border-t border-brand-hairline pt-5">
                   <RenewButton
                     licenseId={license.id}
-                    price={`$${renewPromo.get(license.id) ?? priceFor("monthly", license.broker)}`}
+                    price={`$${license.tier === "start" ? START_PRICE_USD : (renewPromo.get(license.id) ?? priceFor("monthly", license.broker))}`}
                     regular={renewPromo.has(license.id) ? `$${priceFor("monthly", license.broker)}` : undefined}
                   />
                 </div>

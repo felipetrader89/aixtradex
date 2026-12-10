@@ -14,6 +14,8 @@ import { cleanSignalValues, signalRowValues } from "@/lib/signal-options";
 
 async function ownsLogin(userId: string, login: string, isAdmin: boolean) {
   if (isAdmin) return true;
+  // 2026-12-10: conta no plano Start não liga o Ai X Signals
+  if (!(await (await import("@/lib/signals")).signalsAllowed(login))) return false;
   const [row] = await db()
     .select({ id: schema.licenseAccounts.id })
     .from(schema.licenseAccounts)

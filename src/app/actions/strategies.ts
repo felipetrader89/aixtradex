@@ -349,6 +349,7 @@ export async function removeStrategySlotAction(login: string, slot: "1" | SlotKe
 export async function toggleSignalsAction(login: string, on: boolean): Promise<{ ok: boolean }> {
   const user = await canConfigure(login);
   if (!user) return { ok: false };
+  if (on && !user.isAdmin && !(await (await import("@/lib/signals")).signalsAllowed(login))) return { ok: false };   // 2026-12-10: Start sem sinais
   const [row] = await db().select({ login: schema.signalSettings.login }).from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
   if (row) await db().update(schema.signalSettings).set({ active: on, updatedAt: new Date() }).where(eq(schema.signalSettings.login, login));
   else {

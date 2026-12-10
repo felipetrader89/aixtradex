@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { isTestSignal } from "@/lib/signal-options";
 import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
+import { StartSignalsNotice } from "@/components/portal/StartSignalsNotice";
 import { PortalHeader } from "@/components/portal/ui";
 import { db, schema } from "@/lib/db";
 import { MARKETS, connectorResults, getSignalDefaults, listSignals, periodStarts, signalBreakdown, signalReport, type BreakRow, type ConnectorResult, type Report } from "@/lib/signals";
@@ -137,6 +138,9 @@ export default async function SignalsPage({ params, searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <PortalHeader icon="room" title={t("title")} intro={t("intro")} />
+      {rows.find((r) => r.account.login === login)?.license.tier === "start" && (
+        <StartSignalsNotice locale={locale} title={t("startTitle")} body={t("startBody")} cta={t("startCta")} />
+      )}
 
       {/* atalhos (2026-12-05): grade de quadrados, parada no lugar (a barra flutuante que rolava de lado saiu - pedido do Alesson) */}
       <nav className="grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label={t("title")}>

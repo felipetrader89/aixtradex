@@ -190,7 +190,7 @@ export default async function AdminCustomer({ params, searchParams }: Props) {
                     <span className="font-mono font-semibold text-brand-ink">{l.key}</span>
                     <Badge tone={st === "active" ? "ok" : st === "expired" ? "warn" : "bad"}>{st === "active" ? "ativa" : st === "expired" ? "vencida" : "suspensa"}</Badge>
                     <span className="text-xs text-brand-ink-dim">
-                      {planLabelPt(l.plan)} · {accs.length}/{l.maxAccounts} conta(s) · {l.expiresAt ? `vence ${fmtDate(l.expiresAt)}` : "vitalícia"}
+                      {planLabelPt(l.plan, null, l.tier)} · {accs.length}/{l.maxAccounts} conta(s) · {l.expiresAt ? `vence ${fmtDate(l.expiresAt)}` : "vitalícia"}
                     </span>
                   </p>
                   <Link href={`/admin/licenses?q=${encodeURIComponent(l.key)}`} className="text-xs font-semibold text-brand-accent hover:underline">
@@ -282,7 +282,7 @@ export default async function AdminCustomer({ params, searchParams }: Props) {
                       </Link>
                       {o.promo && <span className="ml-1.5 text-[10px] text-amber-300">{o.promo === "founder-renew" ? "renovação fundador" : "fundador"}</span>}
                     </td>
-                    <td className="py-2 pr-3 text-xs">{planLabelPt(o.plan, o.passDays)}</td>
+                    <td className="py-2 pr-3 text-xs">{planLabelPt(o.plan, o.passDays, o.tier)}</td>
                     <td className="py-2 pr-3 font-mono text-xs">{usd(o.amountUsd)}</td>
                     <td className="py-2 pr-3">
                       <Badge tone={o.status === "paid" ? "ok" : o.status === "pending" ? "warn" : "muted"}>

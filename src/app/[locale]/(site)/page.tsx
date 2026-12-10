@@ -118,6 +118,15 @@ export default async function HomePage({ params }: Props) {
       note: t("plans.passNote"),
       href: "/trial",
     },
+    // 2026-12-10: plano Start (porta de entrada)
+    {
+      key: "start",
+      label: tProducts("license.start.label"),
+      price: tProducts("license.start.price"),
+      period: tProducts("license.start.period"),
+      note: tProducts("license.start.note"),
+      href: "/products#licenses",
+    },
     {
       key: "monthly",
       label: tProducts("license.oneMonth.label"),
@@ -406,7 +415,7 @@ export default async function HomePage({ params }: Props) {
             title={t("plans.title")}
             intro={t("plans.intro")}
           />
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {plans.map((plan) => (
               <Link
                 key={plan.key}
@@ -426,7 +435,7 @@ export default async function HomePage({ params }: Props) {
                   {plan.label}
                 </span>
                 <span className="mt-3 font-display text-3xl font-extrabold text-chrome">
-                  {plan.key === "pass" ? (
+                  {plan.key === "pass" || plan.key === "start" ? (
                     <>
                       {plan.from && (
                         <span className="mr-2 text-base font-medium text-brand-ink-dim">

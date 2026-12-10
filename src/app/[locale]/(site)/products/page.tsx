@@ -37,6 +37,17 @@ export default async function ProductsPage({ params }: Props) {
 
   // Links do checkout: não mudar (o /payment lê o ?plan=).
   const plans = [
+    // 2026-12-10 (Alesson): plano Start - a porta de entrada (US$49/mês, 1 conta, 3 estratégias, sem Ai X Signals)
+    {
+      label: t("license.start.label"),
+      price: t("license.start.price"),
+      period: t("license.start.period"),
+      note: t("license.start.note"),
+      discountNote: t("license.start.discountNote"),
+      ctaLabel: t("license.ctaStart"),
+      ctaHref: "/payment?plan=licenseStart",
+      Icon: IconCalendar,
+    },
     {
       label: t("license.oneMonth.label"),
       price: t("license.oneMonth.price"),
@@ -78,7 +89,7 @@ export default async function ProductsPage({ params }: Props) {
             {t("license.requirementsNote")}
           </p>
 
-          <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:items-stretch">
+          <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:items-stretch">
             {plans.map(({ label, price, period, originalPrice, badge, note, discountNote, ctaLabel, ctaHref, Icon, highlight }) => (
               <div key={label} className="flex flex-col gap-4">
                 <PricingCard
@@ -89,7 +100,7 @@ export default async function ProductsPage({ params }: Props) {
                   badge={badge}
                   note={note}
                   discountNote={discountNote}
-                  plan={ctaHref.includes("Lifetime") ? "lifetime" : "monthly"}
+                  plan={ctaHref.includes("Lifetime") ? "lifetime" : ctaHref.includes("Start") ? undefined : "monthly"}
                   className={highlight ? "!border-2 !border-brand-accent shadow-[0_0_40px_rgba(51,214,160,0.25)]" : ""}
                 />
                 <Link

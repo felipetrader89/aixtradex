@@ -72,6 +72,7 @@ export const orders = pgTable(
       .references(() => users.id),
     product: text("product").notNull(),
     plan: text("plan", { enum: ["monthly", "lifetime", "trial"] }).notNull(),
+    tier: text("tier", { enum: ["full", "start"] }).notNull().default("full"), // 2026-12-10: plano Start
     // Passe de teste: quantos dias esse pedido libera (1, 3 ou 7).
     passDays: integer("pass_days"),
     // Crédito de passes de teste descontado neste pedido (Mensal/Vitalícia).
@@ -131,6 +132,8 @@ export const licenses = pgTable(
     extraAccounts: integer("extra_accounts").notNull().default(0),
     // 2026-12-09: estratégias de bônus que não vencem (Vitalícia comprada na oferta de lançamento = +3; lib/offers.ts)
     bonusSlots: integer("bonus_slots").notNull().default(0),
+    // 2026-12-10: "start" = plano Start (Mensal de entrada, US$49: 1 conta MT4, 3 estratégias, sem Ai X Signals); "full" = o resto
+    tier: text("tier", { enum: ["full", "start"] }).notNull().default("full"),
     // 2026-12-06 TESTE GRÁTIS (lib/trial.ts): só em conta demo; o relógio de 72 h começa na 1ª conexão do robô
     freeTrial: boolean("free_trial").notNull().default(false),
     trialStartedAt: timestamp("trial_started_at", { withTimezone: true }),

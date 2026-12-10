@@ -505,7 +505,7 @@
       "creditNote": "Liked it? What you paid in passes over the last 7 days becomes a discount on the Monthly or Lifetime License (up to half the price)."
     },
     "license": {
-      "tag": "License - up to 2 accounts (monthly) or 2 to 5 accounts (lifetime)",
+      "tag": "License - Start (1 account), Monthly (up to 2 accounts) or Lifetime (2 to 5 accounts)",
       "description": "You get Ai X PULSE RS and install it directly on your MT4 accounts, with no account management by me. The monthly license covers up to 2 MT4 accounts and the lifetime license up to 5. You enter each account number at purchase and, if needed, can correct it once in My Account.",
       "requirementsNote": "Use a low-spread account (Raw, Zero or ECN) with a gold spread of up to 16 pts. In the 2024-2026 tests, higher costs cut the results sharply, so the system does not open trades when the spread is above the limit. This limit is for gold, for better performance on it; it does not apply to the other pairs, which each have their own limit.",
       "oneMonth": {
@@ -531,7 +531,17 @@
       "discountTitle": "Get up to $50 off your license",
       "discountBody": "Open your account through my link (or switch your account's IB code to mine) at FPMarkets, Tickmill, Vantage, or Exness: $30 OFF every month on the Monthly License and $50 OFF the Lifetime one. You choose this in the next step.",
       "ctaOneMonth": "Get the Monthly License",
-      "ctaLifetime": "Get the Lifetime License"
+      "ctaLifetime": "Get the Lifetime License",
+      "start": {
+        "label": "Start License",
+        "price": "$49",
+        "period": "/month",
+        "note": "1 MT4 account · 3 strategies per account · robot + Ai X Strategies (no Ai X Signals)",
+        "discount": "$0",
+        "discountPrice": "$49",
+        "discountNote": "Entry price - no partner broker discount"
+      },
+      "ctaStart": "Start with Start"
     },
     "faqCta": "Still unsure? See the FAQ",
     "pro": {
@@ -1108,7 +1118,8 @@
         "senderNote": "Prefer Binance Pay. When you pay from another wallet or exchange, Binance asks for the sender's full name, country and tax number (NIF/TIN or equivalent), and the payment is only released after that. Send from an account in your own name and use the same details as the order ({name}). If the payment comes from someone else's account, tell me on Telegram with their name."
       },
       "offerUpgrade": "Monthly client: what you paid in the last 3 months ({credit}) is already taken off the Lifetime price.",
-      "offerTrial": "Free trial offer: US$20 off your first Monthly (up to 48 h after the trial ends)."
+      "offerTrial": "Free trial offer: US$20 off your first Monthly (up to 48 h after the trial ends).",
+      "startNote": "Start: 1 MT4 account, 3 strategies per account, no Signals Room. When you want more, move to Monthly or Lifetime - your settings stay."
     },
     "backToPlans": "← Back to Plans",
     "recommended": "Recommended",
@@ -1186,7 +1197,8 @@
       "trial": "Trial pass",
       "monthly": "Monthly License",
       "lifetime": "Lifetime License",
-      "freeTrial": "Free trial (demo)"
+      "freeTrial": "Free trial (demo)",
+      "start": "Start"
     },
     "status": {
       "active": "Active",
@@ -2949,7 +2961,10 @@
       "allSymbols": "Automatic",
       "navStart": "Step-by-step setup",
       "navStartSub": "3 steps",
-      "startLink": "Prefer 3 simple steps? Open the step-by-step setup"
+      "startLink": "Prefer 3 simple steps? Open the step-by-step setup",
+      "startTitle": "Ai X Signals is not in the Start plan",
+      "startBody": "On Start you get the robot and Ai X Strategies on 1 account. The Signals Room with the Ai X Connector (signals executed on your account automatically) comes with Monthly and Lifetime.",
+      "startCta": "Move to Monthly"
     },
     "dash": {
       "balance": "Balance",
@@ -3480,7 +3495,7 @@
       "total30": "Total for 30 days",
       "slotNote": "The pack lasts 30 days. Buying the same amount again renews it; a different amount replaces the pack from today.",
       "accTitle": "Extra MT4 accounts",
-      "accTextMonthly": "Run the robot on more accounts with the same license. US$49 per account, added to every monthly renewal. Up to 20 accounts.",
+      "accTextMonthly": "Run the robot on more accounts with the same license. US$25 per account per month, added to the renewal. Up to 20 accounts.",
       "accTextLifetime": "Run the robot on more accounts with the same license. US$49 per account, one-time payment. Up to 20 accounts.",
       "accHave": "Now: {used} of {max} accounts in use",
       "accTrial": "Extra accounts are for Monthly and Lifetime. The trial pass is for 1 account.",
@@ -3495,7 +3510,9 @@
       "err_server": "Could not create the order now. Try again in a moment.",
       "packNote": "{n}-strategy pack: {price} every 30 days (cheaper than one by one).",
       "bonusForever": "+{n} bonus forever",
-      "accLaunch": "Launch week: {price} per account (was {regular}) until {date}"
+      "accLaunch": "Launch week: {price} per account (was {regular}) until {date}",
+      "plan_start": "Start",
+      "accStart": "Start is for 1 account. To run the robot on more accounts, move to Monthly (2 accounts) or Lifetime (up to 5)."
     },
     "trialBanner": {
       "waitingTitle": "Your 3-day free trial is ready",

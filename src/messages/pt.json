@@ -505,7 +505,7 @@
       "creditNote": "Gostou? O valor pago em passes nos últimos 7 dias vira desconto na Licença Mensal ou Vitalícia (até metade do preço)."
     },
     "license": {
-      "tag": "Licença - até 2 contas (mensal) ou de 2 a 5 contas (vitalícia)",
+      "tag": "Licença - Start (1 conta), Mensal (até 2 contas) ou Vitalícia (de 2 a 5 contas)",
       "description": "Você recebe o Ai X PULSE RS e instala direto nas suas contas MT4, sem que eu faça a gestão. A licença mensal libera até 2 contas MT4 e a vitalícia até 5. Você informa o número de cada conta na compra e, se precisar, pode corrigir 1 vez em Minha Conta.",
       "requirementsNote": "Use uma conta de spread baixo (Raw, Zero ou ECN), com spread de até 16 pts no ouro. Nos testes de 2024 a 2026, com custo maior o resultado cai muito. Por isso o sistema não abre operação quando o spread passa do limite. Esse limite é pro ouro, pra um melhor desempenho nele; não vale pros outros pares, que têm o limite próprio de cada um.",
       "oneMonth": {
@@ -531,7 +531,17 @@
       "discountTitle": "Ganhe até $50 de desconto na licença",
       "discountBody": "Abra sua conta pelo meu link (ou mude o Código IB da sua conta pro meu) na FPMarkets, Tickmill, Vantage ou Exness: $30 OFF todo mês na Licença Mensal e $50 OFF na Vitalícia. Você escolhe isso no próximo passo.",
       "ctaOneMonth": "Obter Licença Mensal",
-      "ctaLifetime": "Obter Licença Vitalícia"
+      "ctaLifetime": "Obter Licença Vitalícia",
+      "start": {
+        "label": "Licença Start",
+        "price": "$49",
+        "period": "/mês",
+        "note": "1 conta MT4 · 3 estratégias por conta · robô + Ai X Estratégias (sem Ai X Signals)",
+        "discount": "$0",
+        "discountPrice": "$49",
+        "discountNote": "Preço de entrada - sem desconto de corretora"
+      },
+      "ctaStart": "Começar com o Start"
     },
     "faqCta": "Ainda com dúvida? Veja as perguntas frequentes",
     "pro": {
@@ -1108,7 +1118,8 @@
         "senderNote": "Prefira o Binance Pay. Pagando de outra carteira ou corretora, a Binance pede nome completo, país e número fiscal (CPF, NIF ou equivalente) de quem enviou, e o pagamento só é liberado depois disso. Envie de uma conta no seu nome e use os mesmos dados do pedido ({name}). Se o pagamento sair da conta de outra pessoa, me avise no Telegram com o nome dela."
       },
       "offerUpgrade": "Cliente da Mensal: o que você pagou nos últimos 3 meses ({credit}) já foi descontado da Vitalícia.",
-      "offerTrial": "Oferta do teste grátis: US$20 a menos na sua primeira Mensal (até 48 h depois do fim do teste)."
+      "offerTrial": "Oferta do teste grátis: US$20 a menos na sua primeira Mensal (até 48 h depois do fim do teste).",
+      "startNote": "Start: 1 conta MT4, 3 estratégias por conta, sem a Sala de Sinais. Quando quiser mais, passe pra Mensal ou Vitalícia - suas configurações continuam."
     },
     "backToPlans": "← Voltar pra Planos",
     "recommended": "Recomendado",
@@ -1186,7 +1197,8 @@
       "trial": "Passe de teste",
       "monthly": "Licença Mensal",
       "lifetime": "Licença Vitalícia",
-      "freeTrial": "Teste grátis (demo)"
+      "freeTrial": "Teste grátis (demo)",
+      "start": "Start"
     },
     "status": {
       "active": "Ativa",
@@ -2949,7 +2961,10 @@
       "allSymbols": "Automático",
       "navStart": "Ativar passo a passo",
       "navStartSub": "3 passos",
-      "startLink": "Prefere ligar em 3 passos simples? Abrir o passo a passo"
+      "startLink": "Prefere ligar em 3 passos simples? Abrir o passo a passo",
+      "startTitle": "O Ai X Signals não está no plano Start",
+      "startBody": "No Start você tem o robô e as Ai X Estratégias em 1 conta. A Sala de Sinais com o Ai X Connector (sinais executados sozinhos na sua conta) vem na Mensal e na Vitalícia.",
+      "startCta": "Passar pra Mensal"
     },
     "dash": {
       "balance": "Saldo",
@@ -3480,7 +3495,7 @@
       "total30": "Total por 30 dias",
       "slotNote": "O pacote vale 30 dias. Comprar de novo a mesma quantidade renova; uma quantidade diferente troca o pacote a partir de hoje.",
       "accTitle": "Contas MT4 extras",
-      "accTextMonthly": "Coloque o robô em mais contas com a mesma licença. US$49 por conta, que entra na renovação de todo mês. Até 20 contas.",
+      "accTextMonthly": "Coloque o robô em mais contas com a mesma licença. US$25 por conta por mês, que entra na renovação. Até 20 contas.",
       "accTextLifetime": "Coloque o robô em mais contas com a mesma licença. US$49 por conta, pagamento único. Até 20 contas.",
       "accHave": "Hoje: {used} de {max} contas em uso",
       "accTrial": "Contas extras são pra Mensal e Vitalícia. O passe de teste é de 1 conta.",
@@ -3495,7 +3510,9 @@
       "err_server": "Não deu pra criar o pedido agora. Tente de novo em instantes.",
       "packNote": "Pacote de {n} estratégias: {price} a cada 30 dias (sai mais barato que uma por uma).",
       "bonusForever": "+{n} de bônus pra sempre",
-      "accLaunch": "Semana do lançamento: {price} por conta (de {regular}) até {date}"
+      "accLaunch": "Semana do lançamento: {price} por conta (de {regular}) até {date}",
+      "plan_start": "Start",
+      "accStart": "O Start é de 1 conta. Pra colocar o robô em mais contas, passe pra Mensal (2 contas) ou Vitalícia (até 5)."
     },
     "trialBanner": {
       "waitingTitle": "Seu teste grátis de 3 dias está pronto",

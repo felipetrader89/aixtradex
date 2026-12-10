@@ -39,7 +39,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
   const founder = useFounder();
 
   const [plan, setPlan] = useState<PlanKey | undefined>(initialPlan);
-  const [rawStep, setStep] = useState<Step>(isPassKey(initialPlan) ? "account" : "discount");
+  const [rawStep, setStep] = useState<Step>(isPassKey(initialPlan) || initialPlan === "licenseStart" ? "account" : "discount");
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<{ code: string; ok: boolean; price: number | null } | null>(null);
   const [checkingCoupon, startCoupon] = useTransition();
@@ -93,18 +93,21 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
 
   // Passe de teste: sem desconto de corretora, 1 conta MT4, vai direto pros dados da conta.
   const isPass = isPassKey(plan);
+  // 2026-12-10 PLANO START: preço de entrada (US$49) - sem desconto de corretora e sem a oferta de lançamento
+  const isStart = plan === "licenseStart";
+  const direct = isPass || isStart;
   // Oferta de fundador valendo (Mensal/Vitalícia): pula o desconto de corretora (não soma; o de fundador é sempre o maior).
-  const founderOn = Boolean(founder?.active) && Boolean(plan) && !isPass;
-  const step: Step = founderOn && (rawStep === "discount" || rawStep === "broker") ? "account" : rawStep;
+  const founderOn = Boolean(founder?.active) && Boolean(plan) && !direct;
+  const step: Step = (founderOn || direct) && (rawStep === "discount" || rawStep === "broker") ? "account" : rawStep;
   const isLifetime = plan === "licenseLifetime";
   const couponOk = founderOn && isLifetime && coupon?.ok ? coupon : null;
   const broker = partnerBrokers.find((b) => b.slug === brokerSlug);
-  const discountApplied = !isPass && !founderOn && wantsDiscount && Boolean(broker);
+  const discountApplied = !direct && !founderOn && wantsDiscount && Boolean(broker);
   const planPath = plan ? PLAN_PATH[plan] : undefined;
   const planLabel = planPath ? tProducts(`${planPath}.label`) : "";
   const fullPrice = planPath ? tProducts(`${planPath}.price`) : "";
-  const discount = planPath && !isPass ? tProducts(`${planPath}.discount`) : "";
-  const discountPrice = planPath && !isPass ? tProducts(`${planPath}.discountPrice`) : "";
+  const discount = planPath && !direct ? tProducts(`${planPath}.discount`) : "";
+  const discountPrice = planPath && !direct ? tProducts(`${planPath}.discountPrice`) : "";
   const founderValue = founderOn && founder ? (couponOk?.price ?? (isLifetime ? founder.lifetime : founder.monthly)) : null;
   const myOffer = offer && offer.plan === plan && !isPass && (founderValue == null || offer.price < founderValue) ? offer : null;
   const listPrice = myOffer ? `$${myOffer.price}` : founderValue != null ? `$${founderValue}` : discountApplied ? discountPrice : fullPrice;
@@ -191,17 +194,17 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
     : t("dmMessage", dmValues);
   const dmHref = `${siteConfig.telegramDmUrl}?text=${encodeURIComponent(dmText)}`;
 
-  const visibleSteps: readonly Step[] = isPass || founderOn
+  const visibleSteps: readonly Step[] = direct || founderOn
     ? STEPS.filter((s) => s === "account" || s === "payment")
     : wantsDiscount
       ? STEPS
       : STEPS.filter((s) => s !== "broker");
   const choose = (key: PlanKey) => {
     setPlan(key);
-    if (isPassKey(key)) {
+    if (isPassKey(key) || key === "licenseStart") {
       setWantsDiscount(false);
       setStep("account");
-    } else if (isPassKey(plan)) setStep("discount");
+    } else if (isPassKey(plan) || plan === "licenseStart") setStep("discount");
   };
   const chip = (key: PlanKey) =>
     plan === key
@@ -217,7 +220,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
           {plan ? t("planLabel") : tFlow("choosePlan")}
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
-          {(["licenseMonthly", "licenseLifetime"] as const).map((key) => (
+          {(["licenseStart", "licenseMonthly", "licenseLifetime"] as const).map((key) => (
             <button key={key} type="button" onClick={() => choose(key)} className={chip(key)}>
               {tProducts(`${PLAN_PATH[key]}.label`)}
             </button>
@@ -267,6 +270,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
               credit && <p className="mt-1 text-xs font-semibold text-brand-accent">{tFlow("passCredit", { credit: `$${credit}` })}</p>
             )}
             {isPass && <p className="mx-auto mt-2 max-w-md text-xs text-brand-ink-dim">{tFlow("passNote")}</p>}
+            {isStart && <p className="mx-auto mt-2 max-w-md text-xs text-brand-ink-dim">{tFlow("startNote")}</p>}
           </>
         )}
       </GlowCard>
@@ -521,8 +525,8 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
                   )}
                 </div>
               )}
-              <div className={`mt-6 flex items-center gap-3 ${isPass || founderOn ? "justify-end" : "justify-between"}`}>
-                {!isPass && !founderOn && (
+              <div className={`mt-6 flex items-center gap-3 ${direct || founderOn ? "justify-end" : "justify-between"}`}>
+                {!direct && !founderOn && (
                   <button type="button" className={backBtn} onClick={() => goTo(wantsDiscount ? "broker" : "discount")}>
                     {tFlow("back")}
                   </button>

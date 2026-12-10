@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireCustomer } from "@/lib/portal";
 import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
-import { ADDON_PRICE, accountAddonPrice, baseSlotsOf, extraSlotsActive, slotsFor, slotsOnSale } from "@/lib/addons";
+import { ACCOUNT_MONTHLY_PRICE, ADDON_PRICE, accountAddonPrice, baseSlotsOf, extraSlotsActive, slotsFor, slotsOnSale } from "@/lib/addons";
 import { SLOT_PACK, launchWindow, slotAddonPrice } from "@/lib/offers";
 import { PortalHeader } from "@/components/portal/ui";
 import { AddonShop, type ShopLicense } from "@/components/portal/AddonShop";
@@ -44,6 +44,7 @@ export default async function AddonsPage({ params }: Props) {
       id: l.id,
       key: l.key,
       plan: l.plan,
+      tier: l.tier,
       slots: slotsFor(l),
       baseSlots: baseSlotsOf(l),
       bonusSlots: l.bonusSlots,
@@ -62,8 +63,8 @@ export default async function AddonsPage({ params }: Props) {
         slotsOnSale={onSale}
         slotPrices={slotPrices}
         pack={SLOT_PACK}
-        accPrice={{ monthly: ADDON_PRICE.account, lifetime: accLifetime, trial: ADDON_PRICE.account }}
-        accRegular={ADDON_PRICE.account}
+        accPrice={{ monthly: ACCOUNT_MONTHLY_PRICE, lifetime: accLifetime, trial: ADDON_PRICE.account }}
+        accRegular={{ monthly: ACCOUNT_MONTHLY_PRICE, lifetime: ADDON_PRICE.account, trial: ADDON_PRICE.account }}
         launchEnds={launch ? launch.endsAt : null}
       />
     </div>

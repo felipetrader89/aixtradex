@@ -139,7 +139,7 @@ export async function notifyOrderPaid(orderId: string, via: string) {
       const adminLines = [
         `Pedido ${order.code} pago via ${via}.`,
         `Cliente: ${user.name ?? "-"} <${user.email}>`,
-        `Plano: ${planLabelPt(order.plan, order.passDays)}${order.licenseId && order.mt4Logins.length === 0 ? " (renovação)" : ""}${Number(order.creditUsd) > 0 ? ` · crédito de passe $${order.creditUsd}` : ""}`,
+        `Plano: ${planLabelPt(order.plan, order.passDays, order.tier)}${order.licenseId && order.mt4Logins.length === 0 ? " (renovação)" : ""}${Number(order.creditUsd) > 0 ? ` · crédito de passe $${order.creditUsd}` : ""}`,
         `Valor: ${order.payAmount ?? order.amountUsd} USD`,
         `Licença: ${license?.key ?? "-"} · contas ${accounts.map((a) => a.login).join(", ") || "-"}`,
         "",

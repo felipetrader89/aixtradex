@@ -13,6 +13,7 @@ export type ShopLicense = {
   id: string;
   key: string;
   plan: "monthly" | "lifetime" | "trial";
+  tier: "full" | "start";
   slots: number;
   baseSlots: number;
   bonusSlots: number;
@@ -58,7 +59,7 @@ export function AddonShop({
   slotPrices: number[];
   pack: { qty: number; price: number };
   accPrice: Record<ShopLicense["plan"], number>;
-  accRegular: number;
+  accRegular: Record<ShopLicense["plan"], number>;
   launchEnds: string | null;
 }) {
   const t = useTranslations("Portal.addons");
@@ -75,10 +76,11 @@ export function AddonShop({
   const money = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
   const slotRoom = Math.max(0, 10 - lic.baseSlots);
   const accRoom = Math.max(0, 20 - lic.maxAccounts);
-  const canAcc = lic.plan !== "trial";
+  const canAcc = lic.plan !== "trial" && lic.tier !== "start";
   const sp = (q: number) => slotPrices[q - 1] ?? q * 10;
   const ap = accPrice[lic.plan];
-  const accPromo = ap < accRegular;
+  const accReg = accRegular[lic.plan];
+  const accPromo = ap < accReg;
   const fmtDate = (iso: string) => (now == null ? "" : new Date(iso).toLocaleDateString(locale));
   const buy = (kind: "slot" | "account", qty: number) =>
     start(async () => {
@@ -98,7 +100,7 @@ export function AddonShop({
           <div className={tileGrid(4, 2)}>
             {licenses.map((l) => (
               <button key={l.id} type="button" onClick={() => { setLid(l.id); setSlotQty(l.extraSlots); setAccQty(0); }} className={tileClass(l.id === lic.id, "accent", true)}>
-                <TileBody icon={l.plan === "lifetime" ? "♾️" : l.plan === "monthly" ? "📅" : "🎫"} label={planName(l.plan)} sub={`${l.key.slice(0, 8)}…`} />
+                <TileBody icon={l.plan === "lifetime" ? "♾️" : l.plan === "monthly" ? "📅" : "🎫"} label={l.tier === "start" ? t("plan_start") : planName(l.plan)} sub={`${l.key.slice(0, 8)}…`} />
               </button>
             ))}
           </div>
@@ -160,7 +162,7 @@ export function AddonShop({
           <p className="mt-1 text-sm text-brand-ink-dim">{lic.plan === "monthly" ? t("accTextMonthly") : t("accTextLifetime")}</p>
           {accPromo && launchEnds && (
             <p className="mt-2 inline-block rounded-full bg-amber-300/15 px-3 py-1 text-xs font-bold text-amber-200">
-              🔥 {t("accLaunch", { price: money(ap), regular: money(accRegular), date: fmtDate(launchEnds) })}
+              🔥 {t("accLaunch", { price: money(ap), regular: money(accReg), date: fmtDate(launchEnds) })}
             </p>
           )}
           <p className="mt-3 text-xs text-brand-ink-dim">{t("accHave", { used: lic.usedAccounts, max: lic.maxAccounts })}</p>
@@ -168,7 +170,7 @@ export function AddonShop({
             <Meter total={lic.maxAccounts} filled={accQty} extra={lic.extraAccounts} max={20} color="#33d6a0" />
           </div>
           {!canAcc ? (
-            <p className="mt-4 text-xs text-brand-ink-dim">{t("accTrial")}</p>
+            <p className="mt-4 text-xs text-brand-ink-dim">{lic.tier === "start" ? t("accStart") : t("accTrial")}</p>
           ) : accRoom === 0 ? (
             <p className="mt-4 text-xs text-brand-ink-dim">{t("accMax")}</p>
           ) : (
@@ -185,7 +187,7 @@ export function AddonShop({
                 <div>
                   <p className="text-xs text-brand-ink-dim">{lic.plan === "monthly" ? t("totalMonthly") : t("totalOnce")}</p>
                   <p className="font-display text-2xl font-extrabold text-brand-accent">
-                    {accPromo && accQty > 0 && <span className="mr-2 text-sm font-medium text-brand-ink-dim line-through">{money(accQty * accRegular)}</span>}
+                    {accPromo && accQty > 0 && <span className="mr-2 text-sm font-medium text-brand-ink-dim line-through">{money(accQty * accReg)}</span>}
                     {money(accQty * ap)}
                   </p>
                 </div>

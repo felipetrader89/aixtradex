@@ -12,7 +12,7 @@ import { cleanLogins, createOrder, priceFor } from "@/lib/licensing";
 import { personalOffer } from "@/lib/offers";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { couponMatches, founderConfig, founderState } from "@/lib/founder";
-import { MIN_ACCOUNTS_LIFETIME, PASS_DAYS, PLAN_MAX_ACCOUNTS, PLAN_TYPE, PRODUCT, isPassKey, isPlanKey } from "@/lib/plans";
+import { MIN_ACCOUNTS_LIFETIME, PASS_DAYS, PLAN_ACCOUNTS, PLAN_TIER, PLAN_TYPE, PRODUCT, isPassKey, isPlanKey } from "@/lib/plans";
 
 // payAmount só vem quando a leitura automática da Binance está ligada; sem ela o checkout segue no fluxo manual (Telegram).
 export type CreateOrderResult =
@@ -54,7 +54,7 @@ export async function createOrderAction(input: {
   // 2026-12-01: telefone obrigatório, válido pro país (nem dígito a mais, nem a menos)
   const phone = normalizePhone(input.phone);
   if (!phone) return { ok: false, error: "phone" };
-  const cleaned = cleanLogins(input.logins, PLAN_MAX_ACCOUNTS[plan]);
+  const cleaned = cleanLogins(input.logins, PLAN_ACCOUNTS[input.planKey]);
   // Sem ID MT4 não tem pedido: é a conta que o pagamento licencia (o robô confere a licença pela conta).
   if ("error" in cleaned || cleaned.logins!.length === 0) return { ok: false, error: "logins" };
   // 2026-12-01 (Alesson): a Vitalícia exige pelo menos 2 contas MT4.
@@ -81,6 +81,7 @@ export async function createOrderAction(input: {
       locale: input.locale?.slice(0, 5),
       passDays: isPassKey(input.planKey) ? PASS_DAYS[input.planKey] : undefined,
       coupon: input.coupon?.slice(0, 30) ?? null,
+      tier: PLAN_TIER[input.planKey],
     });
     // 2026-12-05: veio pelo link de alguém (?ref=CODIGO, cookie de 30 dias) = fica ligado a quem indicou
     try {
@@ -131,6 +132,6 @@ export async function personalOfferAction(planKey: string): Promise<{ price: num
   const me = await getCurrentUser();
   if (!me) return null;
   const plan = PLAN_TYPE[planKey];
-  const o = await personalOffer(me.id, plan, priceFor(plan, null)).catch(() => null);
+  const o = await personalOffer(me.id, plan, priceFor(plan, null), PLAN_TIER[planKey]).catch(() => null);
   return o ? { price: o.price, kind: o.promo === "upgrade-lifetime" ? "upgrade" : "trial", credit: o.credit } : null;
 }
