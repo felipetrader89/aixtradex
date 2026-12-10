@@ -1413,7 +1413,8 @@
       "backtest": "Backtest",
       "newsCenter": "Central de Notícias",
       "notifications": "Notificações",
-      "newsStrategy": "Estratégia de Notícias"
+      "newsStrategy": "Estratégia de Notícias",
+      "priceAction": "Price Action"
     },
     "menu": {
       "title": "Posição do menu",
@@ -3718,7 +3719,8 @@
       "err_limit": "Máximo de 10 ordens abertas por conta.",
       "err_values": "Confira os valores.",
       "err_denied": "Escolha uma conta sua no topo.",
-      "tooClose": "Entrada muito perto do preço atual: a corretora pode recusar a ordem pendente (distância mínima) ou ela pode disparar na hora. Escolha um nível mais distante."
+      "tooClose": "Entrada muito perto do preço atual: a corretora pode recusar a ordem pendente (distância mínima) ou ela pode disparar na hora. Escolha um nível mais distante.",
+      "doneTitle": "Parabéns! Price Action ativado"
     },
     "notif": {
       "title": "Notificações",
@@ -4057,6 +4059,48 @@
       "p3": "Suas contas passam sozinhas pra Vitalícia",
       "bonus": "Bônus do lançamento: +{n} estratégias extras pra sempre",
       "cta": "Quero a Vitalícia"
+    },
+    "paWiz": {
+      "title": "Price Action",
+      "intro": "Ordem pendente num nível do preço (máxima/mínima de ontem, da semana, suporte ou resistência) - o robô coloca no seu MT4.",
+      "noAccount": "Cadastre uma conta MT4 primeiro (Contas MT4).",
+      "download": "Baixar o robô",
+      "s1": "Ativo",
+      "s2": "Nível",
+      "s3": "Proteção",
+      "s4": "Revisar",
+      "h1": "Em qual ativo?",
+      "p1": "Escolha o mercado e o ativo. Os que já têm ordem ativa aparecem marcados.",
+      "mk_metal": "Metais",
+      "mk_fx": "Moedas",
+      "mk_index": "Índices",
+      "mk_crypto": "Cripto",
+      "mk_other": "Energia",
+      "hasActive": "{n} ativa(s)",
+      "h2": "{name}: qual nível?",
+      "p2": "Preço agora: {price}. Escolha o nível e se quer a retração (o preço bate e volta) ou o rompimento (o preço passa do nível).",
+      "already": "Já ativa",
+      "at": "em",
+      "h3": "Stop, risco e validade",
+      "p3": "O stop fica além do nível, pela volatilidade (ATR). Os alvos seguem as regras dos sinais: 0,8R, 1,6R e 2,6R.",
+      "stopTight": "Curto",
+      "stopStd": "Padrão",
+      "stopWide": "Largo",
+      "ofBalance": "do saldo",
+      "h4": "Revisar e enviar",
+      "account": "Conta {login}",
+      "back": "Voltar",
+      "next": "Continuar",
+      "send": "Ativar no meu MT4",
+      "doneTitle": "Parabéns! Price Action ativado",
+      "doneText": "O robô coloca as ordens na conta {login} em até 30 segundos. No TP1 o stop das outras vai pra entrada.",
+      "another": "Ativar outro Price Action",
+      "activeTitle": "Price Action ativo na conta {login}",
+      "count": "{n} de {max}",
+      "activeNone": "Nenhuma ordem de Price Action ativa nesta conta.",
+      "full": "Esta conta já tem {max} ordens de Price Action ativas (o máximo). Cancele uma pra criar outra.",
+      "chartHint": "Prefere escolher olhando o gráfico?",
+      "chartLink": "Abrir na Mesa Pro"
     }
   },
   "Claim": {

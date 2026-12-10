@@ -78,7 +78,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
         from robot_trades where product = ${PRODUCT.slug} and login = ${login} and slot = 11 and close_at > now() - interval '30 days'`)
     : [];
   const pa = login && (paOrders.length || (paRes?.n ?? 0) > 0)
-    ? { ids: paOrders.map((o) => o.id), symbols: [...new Set(paOrders.map((o) => o.symbol))], trades30: paRes?.n ?? 0, net30: Number(paRes?.net ?? 0), currency: paRes?.cur ?? null, href: `/${locale}/account/tools` }
+    ? { ids: paOrders.map((o) => o.id), symbols: [...new Set(paOrders.map((o) => o.symbol))], trades30: paRes?.n ?? 0, net30: Number(paRes?.net ?? 0), currency: paRes?.cur ?? null, href: `/${locale}/account/price-action` }
     : undefined;
   const signalsOn = Boolean(sig?.active);
   const nf = (n: number, d = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);

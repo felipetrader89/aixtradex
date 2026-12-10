@@ -269,6 +269,13 @@ export default async function AccountLayout({
             icon: "globe",
             group: gSt,
           },
+          // 2026-12-10: Price Action em passo a passo (regra: toda estratégia se ativa num passo a passo com Parabéns)
+          {
+            href: `${base}/price-action`,
+            label: t("nav.priceAction"),
+            icon: "intel",
+            group: gSt,
+          },
           {
             href: `${base}/ranking`,
             label: t("nav.ranking"),

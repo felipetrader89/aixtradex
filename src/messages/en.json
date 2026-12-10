@@ -1413,7 +1413,8 @@
       "backtest": "Backtest",
       "newsCenter": "News Center",
       "notifications": "Notifications",
-      "newsStrategy": "News Strategy"
+      "newsStrategy": "News Strategy",
+      "priceAction": "Price Action"
     },
     "menu": {
       "title": "Menu position",
@@ -3718,7 +3719,8 @@
       "err_limit": "Up to 10 open orders per account.",
       "err_values": "Check the values.",
       "err_denied": "Pick one of your accounts at the top.",
-      "tooClose": "Entry is very close to the current price: the broker may reject the pending order (minimum distance) or it may trigger right away. Pick a level further away."
+      "tooClose": "Entry is very close to the current price: the broker may reject the pending order (minimum distance) or it may trigger right away. Pick a level further away.",
+      "doneTitle": "Congratulations! Price Action activated"
     },
     "notif": {
       "title": "Notifications",
@@ -4057,6 +4059,48 @@
       "p3": "Your accounts move to the Lifetime on their own",
       "bonus": "Launch bonus: +{n} extra strategies forever",
       "cta": "I want the Lifetime"
+    },
+    "paWiz": {
+      "title": "Price Action",
+      "intro": "Pending order at a price level (yesterday's high/low, the week's, support or resistance) - the robot places it on your MT4.",
+      "noAccount": "Add an MT4 account first (MT4 Accounts).",
+      "download": "Download the robot",
+      "s1": "Asset",
+      "s2": "Level",
+      "s3": "Protection",
+      "s4": "Review",
+      "h1": "Which asset?",
+      "p1": "Pick the market and the asset. The ones that already have an active order are marked.",
+      "mk_metal": "Metals",
+      "mk_fx": "Currencies",
+      "mk_index": "Indices",
+      "mk_crypto": "Crypto",
+      "mk_other": "Energy",
+      "hasActive": "{n} active",
+      "h2": "{name}: which level?",
+      "p2": "Price now: {price}. Pick the level and whether you want the pullback (price touches and comes back) or the breakout (price goes through the level).",
+      "already": "Already active",
+      "at": "at",
+      "h3": "Stop, risk and expiry",
+      "p3": "The stop sits beyond the level, by volatility (ATR). Targets follow the signal rules: 0.8R, 1.6R and 2.6R.",
+      "stopTight": "Tight",
+      "stopStd": "Standard",
+      "stopWide": "Wide",
+      "ofBalance": "of balance",
+      "h4": "Review and send",
+      "account": "Account {login}",
+      "back": "Back",
+      "next": "Continue",
+      "send": "Activate on my MT4",
+      "doneTitle": "Congratulations! Price Action activated",
+      "doneText": "The robot places the orders on account {login} within 30 seconds. At TP1 the stop of the others moves to entry.",
+      "another": "Activate another Price Action",
+      "activeTitle": "Price Action active on account {login}",
+      "count": "{n} of {max}",
+      "activeNone": "No active Price Action order on this account.",
+      "full": "This account already has {max} active Price Action orders (the maximum). Cancel one to create another.",
+      "chartHint": "Rather choose looking at the chart?",
+      "chartLink": "Open in Mesa Pro"
     }
   },
   "Claim": {

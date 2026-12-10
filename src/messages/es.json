@@ -1413,7 +1413,8 @@
       "backtest": "Backtest",
       "newsCenter": "Central de Noticias",
       "notifications": "Notificaciones",
-      "newsStrategy": "Estrategia de Noticias"
+      "newsStrategy": "Estrategia de Noticias",
+      "priceAction": "Price Action"
     },
     "menu": {
       "title": "Posición del menú",
@@ -3718,7 +3719,8 @@
       "err_limit": "Máximo 10 órdenes abiertas por cuenta.",
       "err_values": "Revisa los valores.",
       "err_denied": "Elige una cuenta tuya arriba.",
-      "tooClose": "Entrada muy cerca del precio actual: el bróker puede rechazar la orden pendiente (distancia mínima) o puede activarse en el momento. Elige un nivel más lejano."
+      "tooClose": "Entrada muy cerca del precio actual: el bróker puede rechazar la orden pendiente (distancia mínima) o puede activarse en el momento. Elige un nivel más lejano.",
+      "doneTitle": "¡Felicidades! Price Action activado"
     },
     "notif": {
       "title": "Notificaciones",
@@ -4057,6 +4059,48 @@
       "p3": "Tus cuentas pasan solas a la Vitalicia",
       "bonus": "Bono del lanzamiento: +{n} estrategias extra para siempre",
       "cta": "Quiero la Vitalicia"
+    },
+    "paWiz": {
+      "title": "Price Action",
+      "intro": "Orden pendiente en un nivel de precio (máximo/mínimo de ayer, de la semana, soporte o resistencia) - el robot la coloca en tu MT4.",
+      "noAccount": "Registra primero una cuenta MT4 (Cuentas MT4).",
+      "download": "Descargar el robot",
+      "s1": "Activo",
+      "s2": "Nivel",
+      "s3": "Protección",
+      "s4": "Revisar",
+      "h1": "¿En qué activo?",
+      "p1": "Elige el mercado y el activo. Los que ya tienen orden activa aparecen marcados.",
+      "mk_metal": "Metales",
+      "mk_fx": "Divisas",
+      "mk_index": "Índices",
+      "mk_crypto": "Cripto",
+      "mk_other": "Energía",
+      "hasActive": "{n} activa(s)",
+      "h2": "{name}: ¿qué nivel?",
+      "p2": "Precio ahora: {price}. Elige el nivel y si quieres el retroceso (el precio toca y vuelve) o la ruptura (el precio pasa el nivel).",
+      "already": "Ya activa",
+      "at": "en",
+      "h3": "Stop, riesgo y validez",
+      "p3": "El stop queda más allá del nivel, por la volatilidad (ATR). Los objetivos siguen las reglas de las señales: 0,8R, 1,6R y 2,6R.",
+      "stopTight": "Corto",
+      "stopStd": "Estándar",
+      "stopWide": "Amplio",
+      "ofBalance": "del saldo",
+      "h4": "Revisar y enviar",
+      "account": "Cuenta {login}",
+      "back": "Volver",
+      "next": "Continuar",
+      "send": "Activar en mi MT4",
+      "doneTitle": "¡Felicidades! Price Action activado",
+      "doneText": "El robot coloca las órdenes en la cuenta {login} en hasta 30 segundos. En el TP1 el stop de las demás va a la entrada.",
+      "another": "Activar otro Price Action",
+      "activeTitle": "Price Action activo en la cuenta {login}",
+      "count": "{n} de {max}",
+      "activeNone": "Ninguna orden de Price Action activa en esta cuenta.",
+      "full": "Esta cuenta ya tiene {max} órdenes de Price Action activas (el máximo). Cancela una para crear otra.",
+      "chartHint": "¿Prefieres elegir mirando el gráfico?",
+      "chartLink": "Abrir en la Mesa Pro"
     }
   },
   "Claim": {

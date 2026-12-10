@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { cancelPriceOrderAction, createPriceOrderAction, listPriceOrdersAction, type PriceOrderView } from "@/app/actions/price-orders";
+import { DoneActions } from "@/components/ui/DoneActions";
 
 export type PaLevel = { key: string; v: number };
 
@@ -162,7 +163,15 @@ export function PriceActionPanel({ login, symbol, digits, price, atr, levels }: 
           <p className="mt-2 text-[11px] text-brand-ink-dim">{t("howRobot")}</p>
         </>
       )}
-      {msg && <p className={`mt-3 rounded-xl px-3 py-2 text-xs font-semibold ${msg.ok ? "bg-brand-accent/15 text-brand-accent" : "bg-red-400/10 text-red-300"}`}>{msg.text}</p>}
+      {/* 2026-12-10 (regra do Alesson): toda estratégia ativada termina com Parabéns + confete + Dashboard/Sala de Operações */}
+      {msg?.ok && (
+        <div className="mt-3 flex flex-col items-center gap-2 rounded-xl border border-brand-accent/40 bg-brand-accent/10 p-3 text-center">
+          <p className="text-sm font-bold text-brand-accent">🎉 {t("doneTitle")}</p>
+          <p className="text-xs text-brand-ink">{msg.text}</p>
+          <DoneActions small />
+        </div>
+      )}
+      {msg && !msg.ok && <p className="mt-3 rounded-xl bg-red-400/10 px-3 py-2 text-xs font-semibold text-red-300">{msg.text}</p>}
 
       {orders.length > 0 && (
         <div className="mt-4 border-t border-brand-hairline pt-3">
