@@ -161,6 +161,7 @@ export type SlotSummary = {
   trades: number;
   winRate: number;
   open: number;
+  active?: boolean; // 2026-12-10 (Alesson): ligada agora (bolinha verde pulsando no Dashboard) x desligada (cinza)
   since?: number; // 2026-12-09: quando a estratégia começou nesse lugar (ms) - a tela mostra "desde DD/MM"
 };
 
@@ -283,7 +284,12 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
   }
   if (trades30.some((x) => x.slot === 9) || bySlot.some((r) => r.slot === 9)) slotDefs.push({ slot: 9, name: "", symbols: [] });
   // Price Action (v7.9.13): aparece quando houve operação dele
-  if (trades30.some((x) => x.slot === 11) || bySlot.some((r) => r.slot === 11) || open.some((o) => o.slot === 11)) slotDefs.push({ slot: 11, name: "Price Action", symbols: [] });
+  // 2026-12-10: Price Action ligado = ordem armada (pendente) ou posição aberta dele; aparece também só com ordem armada
+  const paPending = await db()
+    .execute<{ n: number }>(sql`select count(*)::int n from price_orders where login = ${login} and status in ('pending', 'sent') and (expires_at is null or expires_at > now())`)
+    .then((r) => Number(r[0]?.n ?? 0))
+    .catch(() => 0);
+  if (paPending > 0 || trades30.some((x) => x.slot === 11) || bySlot.some((r) => r.slot === 11) || open.some((o) => o.slot === 11)) slotDefs.push({ slot: 11, name: "Price Action", symbols: [] });
   const slots: SlotSummary[] = slotDefs.map((d) => {
     const from = sinceOf(d.slot);
     const mineAll = recent.filter((x) => (x.slot ?? 0) === d.slot && x.closeAt.getTime() >= from);
@@ -303,6 +309,12 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
       trades: mine.length,
       winRate: mine.length ? mine.filter((x) => Number(x.net) > 0).length / mine.length : 0,
       open: open.filter((o) => (o.slot ?? 0) === d.slot).length,
+      active:
+        d.slot === 11
+          ? paPending > 0 || open.some((o) => o.slot === 11)
+          : d.slot === 9
+            ? Boolean(cfg.newsStrategy?.on) || open.some((o) => o.slot === 9)
+            : true,
     };
   });
   // Ai X Signals (Connector) como estratégia da conta - 2026-12-03 (Alesson): só aparece quando está LIGADO nesta conta
@@ -325,6 +337,7 @@ export async function dashboardExtra(product: string, login: string, stats: Acco
       trades: m30.length,
       winRate: m30.length ? m30.filter((x) => Number(x.profit) > 0).length / m30.length : 0,
       open: openSig?.n ?? 0, // Connector 3.4 manda as abertas a cada 30 s
+      active: true,
     });
   }
   // "Conta toda" = soma só do que está ativo (as estratégias acima + sinais, se ligados)

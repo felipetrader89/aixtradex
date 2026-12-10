@@ -83,7 +83,13 @@ export function AccountPanels({
                     {icon}
                   </span>
                   <span className="line-clamp-2 break-words text-[11px] font-semibold leading-tight">{k === -1 ? t("wholeAccount") : nameOf(s!)}</span>
-                  {s && s.open > 0 && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand-accent" aria-hidden />}
+                  {/* 2026-12-10 (Alesson): bolinha verde pulsando = ligada; cinza = desligada; número = ordens abertas agora */}
+                  {s && (
+                    <span className="absolute right-1.5 top-1.5 flex items-center gap-1" aria-label={s.active === false ? t("off") : t("onNow")}>
+                      {s.open > 0 && <span className="font-mono text-[9px] font-bold text-brand-accent">{s.open}</span>}
+                      {s.active === false ? <span className="h-2 w-2 rounded-full bg-brand-ink-dim/50" /> : <span className="live-dot !h-2 !w-2" />}
+                    </span>
+                  )}
                 </button>
               );
             })}

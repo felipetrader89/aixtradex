@@ -77,8 +77,22 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
         select count(*)::int n, sum(net)::text net, (select currency from account_stats where login = ${login} limit 1) cur
         from robot_trades where product = ${PRODUCT.slug} and login = ${login} and slot = 11 and close_at > now() - interval '30 days'`)
     : [];
-  const pa = login && (paOrders.length || (paRes?.n ?? 0) > 0)
-    ? { ids: paOrders.map((o) => o.id), symbols: [...new Set(paOrders.map((o) => o.symbol))], trades30: paRes?.n ?? 0, net30: Number(paRes?.net ?? 0), currency: paRes?.cur ?? null, href: `/${locale}/account/price-action` }
+  // 2026-12-10 (Alesson): o cartão do Price Action aparece sempre; ligado = ordem armada ou posição aberta dele (igual ao Dashboard)
+  const [paOpen] = login
+    ? await db().execute<{ n: number; syms: string[] | null }>(sql`
+        select count(*)::int n, array_agg(distinct symbol) syms from open_positions
+        where product = ${PRODUCT.slug} and login = ${login} and slot = 11 and updated_at > now() - interval '3 minutes'`)
+    : [];
+  const pa = login
+    ? {
+        ids: paOrders.map((o) => o.id),
+        open: Number(paOpen?.n ?? 0),
+        symbols: [...new Set([...paOrders.map((o) => o.symbol), ...(paOpen?.syms ?? [])])],
+        trades30: paRes?.n ?? 0,
+        net30: Number(paRes?.net ?? 0),
+        currency: paRes?.cur ?? null,
+        href: `/${locale}/account/price-action`,
+      }
     : undefined;
   const signalsOn = Boolean(sig?.active);
   const nf = (n: number, d = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);

@@ -2999,7 +2999,9 @@
       "yesterday": "Yesterday",
       "p_today": "Today",
       "p_week": "Week",
-      "p_month": "Month"
+      "p_month": "Month",
+      "off": "off",
+      "onNow": "on"
     },
     "feed": {
       "news": "High-impact news",
@@ -3139,7 +3141,14 @@
       "paCancel": "Cancel orders",
       "paNew": "Create on the chart",
       "paConfirm": "Cancel the {n} Price Action order(s) that haven't opened yet?",
-      "paCancelled": "Price Action orders cancelled. The robot removes them from MT4 within 30 seconds."
+      "paCancelled": "Price Action orders cancelled. The robot removes them from MT4 within 30 seconds.",
+      "paOff": "off",
+      "paTextOn2": "{pending} armed order(s) and {open} open in {pairs}. The robot places the order, the 3 targets and the stop.",
+      "paTextOff2": "You pick the asset and the level (yesterday's high/low, the week's, support, resistance) in a step by step and the robot places the order with 3 targets.",
+      "paManage": "Manage",
+      "paDisable": "Turn off",
+      "paActivate": "Activate Price Action",
+      "paOpenOnly": "No armed order: the open positions keep their stop and targets."
     },
     "updateSig": {
       "badge": "Ai X Signals update",
