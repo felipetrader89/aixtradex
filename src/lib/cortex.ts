@@ -9,18 +9,61 @@ import { logAiUsage, MODEL_FOR } from "@/lib/ai-usage";
 // FICHA de cada estratégia (fundamento, ativos, horários, confluências, entrada/saída, gerenciamento, ponto fraco, fontes, provas do
 // laboratório e ao vivo, situação) + FONTES (link de vídeo/artigo, texto colado, PDF, pesquisa). Ao adicionar uma fonte, a IA lê,
 // extrai as regras e cria a ficha ("em estudo") ou completa a ficha da mesma estratégia. Nada vira estratégia ativa sem teste:
-// study (em estudo) -> lab (no laboratório) -> demo (nas demos) -> approved (aprovada) | rejected (descartada).
+// study (em estudo) -> lab (no laboratório) -> demo (nas demos) -> approved (aprovada); quem não passa vai pra tuning (em ajuste).
+// 2026-12-11 (Alesson: "nenhuma poderia ser descartada, às vezes um ajuste faz total diferença"): NÃO existe mais "descartada" -
+// a que não passa vai pra "em ajuste" e o laboratório testa variações (stop pela volatilidade, alvo 1:2 / 3:1, móvel em meio alvo,
+// tendência, horário, outro ativo) até achar a versão que se paga.
 
-export type CortexStatus = "study" | "lab" | "demo" | "approved" | "rejected";
-export const CORTEX_STATUS: CortexStatus[] = ["study", "lab", "demo", "approved", "rejected"];
+export type CortexStatus = "study" | "lab" | "tuning" | "demo" | "approved";
+export const CORTEX_STATUS: CortexStatus[] = ["study", "lab", "tuning", "demo", "approved"];
 export const STATUS_LABEL: Record<CortexStatus, string> = {
   study: "Em estudo",
   lab: "No laboratório",
+  tuning: "Em ajuste",
   demo: "Nas demos",
   approved: "Aprovada",
-  rejected: "Descartada",
 };
-export const STATUS_ICON: Record<CortexStatus, string> = { study: "📚", lab: "🧪", demo: "🖥️", approved: "✅", rejected: "⛔" };
+export const STATUS_ICON: Record<CortexStatus, string> = { study: "📚", lab: "🧪", tuning: "🔧", demo: "🖥️", approved: "✅" };
+// regras de avanço (mostradas na página do Cortex e usadas na avaliação automática ao vivo)
+export const ADVANCE_RULES: { st: CortexStatus; text: string }[] = [
+  { st: "study", text: "Regras incompletas. Avança quando entrada, stop, alvo, ativo e horário ficam objetivos (pela IA, com fontes, ou à mão)." },
+  { st: "lab", text: "Teste no histórico de 2024-26 em velas de 1 minuto, com custo, no ativo certo: AJUSTE em 2024-25 e PROVA em 2026 (dados que a estratégia nunca viu). Passa com resultado positivo no ajuste E na prova, 30+ operações na prova e fator 1,15+." },
+  { st: "tuning", text: "Não passou do jeito que está: o laboratório testa variações - stop pela volatilidade do dia, alvo 1:2 ou 3:1, stop móvel em meio alvo, filtro de tendência, horário, outro ativo. Nada é descartado." },
+  { st: "demo", text: "Passou no laboratório: vira motor no robô/sala, roda nas 3 demos e no testador do MT4 (todos os ticks). Avança sozinha com 30+ operações ao vivo e fator 1,2+." },
+  { st: "approved", text: "Liberada pros clientes (Ai X Estratégias / sala de sinais). O Diário do mercado acompanha todo dia; se cair pra fator abaixo de 0,9 em 30+ operações, volta sozinha pra Em ajuste." },
+];
+
+// 2026-12-11: avaliação AO VIVO automática (rotina de cada minuto, 1x por hora): ficha ligada a uma estratégia do Ai X Estratégias
+// (bankId) usa o resultado real de todas as contas nos últimos 30 dias.
+export async function cortexAutoAdvance(): Promise<string[]> {
+  const { bankLiveStats } = await import("@/lib/strategy-bank-stats");
+  const live = await bankLiveStats(30);
+  const rows = await db().select().from(schema.cortexStrategies);
+  const moved: string[] = [];
+  for (const r of rows) {
+    if (!r.bankId || (r.status !== "demo" && r.status !== "approved")) continue;
+    const l = live[r.bankId];
+    if (!l || l.n < 30 || l.pf == null) continue;
+    const to: CortexStatus | null = r.status === "demo" && l.pf >= 1.2 ? "approved" : l.pf < 0.9 ? "tuning" : null;
+    if (!to) continue;
+    const entry = {
+      at: new Date().toISOString(),
+      title: `Ao vivo, 30 dias (${l.accounts} conta(s)) - avaliação automática`,
+      where: "contas reais e demo",
+      trades: l.n,
+      winRate: Math.round(l.winRate * 10) / 10,
+      result: `fator ${l.pf.toFixed(2)}`,
+      verdict: to === "approved" ? ("pass" as const) : ("fail" as const),
+      note: to === "approved" ? "passou de Nas demos para Aprovada" : "voltou para Em ajuste",
+    };
+    await db()
+      .update(schema.cortexStrategies)
+      .set({ status: to, lab: [entry, ...(r.lab ?? [])], updatedAt: new Date() })
+      .where(eq(schema.cortexStrategies.id, r.id));
+    moved.push(`${r.name} -> ${STATUS_LABEL[to]}`);
+  }
+  return moved;
+}
 export type CortexFields = {
   name: string;
   method: string | null;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cortexList, cortexRecentSources, STATUS_ICON, STATUS_LABEL, CORTEX_STATUS, type CortexStatus } from "@/lib/cortex";
+import { cortexList, cortexRecentSources, STATUS_ICON, STATUS_LABEL, CORTEX_STATUS, ADVANCE_RULES, type CortexStatus } from "@/lib/cortex";
 import { Badge, Flash, PageHeader, Panel, fmtDateTime } from "@/components/admin/ui";
 import { CortexAdd } from "@/components/admin/CortexAdd";
 import { CortexNew } from "@/components/admin/CortexNew";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Ai X Cortex" };
 
 type Props = { searchParams: Promise<{ s?: string; a?: string; q?: string; msg?: string; err?: string }> };
-const TONE: Record<CortexStatus, "ok" | "warn" | "bad" | "muted"> = { study: "muted", lab: "warn", demo: "warn", approved: "ok", rejected: "bad" };
+const TONE: Record<CortexStatus, "ok" | "warn" | "bad" | "muted"> = { study: "muted", lab: "warn", tuning: "warn", demo: "warn", approved: "ok" };
 
 // Ai X CORTEX (2026-12-11): o cérebro da Ai X - cada estratégia com fundamento, regras, fontes e provas. Nada vira estratégia ativa
 // sem passar no teste (laboratório com custo, ajuste + prova, depois demos ao vivo).
@@ -55,6 +55,22 @@ export default async function CortexPage({ searchParams }: Props) {
           </Link>
         ))}
       </div>
+
+      <Panel title="🧭 Como uma estratégia avança">
+        <ol className="grid gap-2 md:grid-cols-5">
+          {ADVANCE_RULES.map((r, i) => (
+            <li key={r.st} className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3 text-xs text-brand-ink-dim">
+              <p className="mb-1 text-sm font-bold text-brand-ink">
+                {i + 1}. {STATUS_ICON[r.st]} {STATUS_LABEL[r.st]}
+              </p>
+              {r.text}
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-xs text-brand-ink-dim">
+          Quem faz o quê: a IA do Cortex lê as fontes e monta as regras; o laboratório (Claude, no computador da Ai X, em lote) testa no histórico e anota o resultado na ficha; o portal avalia sozinho o resultado ao vivo das estratégias nas demos e aprovadas (1x por hora) e move a situação. O Diário do mercado sugere lições que viram novos testes.
+        </p>
+      </Panel>
 
       <Panel title="➕ Adicionar ao Cortex">
         <CortexAdd />

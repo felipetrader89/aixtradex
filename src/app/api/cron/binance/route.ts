@@ -59,6 +59,10 @@ export async function POST(request: Request) {
     await import("@/lib/news-center").then((m) => m.ensureNewsBriefs(2)).catch((error) => console.error("news briefs", error));
     // 2026-12-06: Ai X Calendar - guarda os eventos (a cada 30 min)
     await import("@/lib/calendar").then((m) => m.syncCalendar()).catch((error) => console.error("calendar sync", error));
+    // 2026-12-11: limpeza - estratégia aprovada entra sozinha na Estratégia 1 quando o robô da conta chega na versão certa
+    await import("@/lib/auto-bank").then((m) => m.applyAutoBank()).catch((error) => console.error("auto bank", error));
+    // 2026-12-11: Ai X Cortex avalia o resultado ao vivo das estratégias (1x por hora) e move a situação (demo -> aprovada / em ajuste)
+    if (new Date().getUTCMinutes() === 7) await import("@/lib/cortex").then((m) => m.cortexAutoAdvance()).catch((error) => console.error("cortex advance", error));
     // 2026-12-11: Diário do mercado do Ai X Cortex (uma vez por dia, depois das 21:20 UTC)
     await import("@/lib/cortex-journal").then((m) => m.maybeRunJournal()).catch((error) => console.error("cortex journal", error));
     return Response.json({ ...state, chains, expired, purged }, { headers: { "Cache-Control": "no-store" } });

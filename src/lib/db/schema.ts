@@ -1124,7 +1124,7 @@ export const cortexStrategies = pgTable(
     id: serial("id").primaryKey(),
     slug: text("slug").notNull(),
     name: text("name").notNull(),
-    status: text("status", { enum: ["study", "lab", "demo", "approved", "rejected"] }).notNull().default("study"),
+    status: text("status", { enum: ["study", "lab", "tuning", "demo", "approved"] }).notNull().default("study"),
     method: text("method"),
     assets: text("assets").array().notNull().default(sql`'{}'::text[]`),
     timeframe: text("timeframe"),

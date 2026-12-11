@@ -10,9 +10,9 @@ import { TileBody, tileClass } from "@/components/ui/Tiles";
 const STATUS = [
   { k: "study", icon: "📚", label: "Em estudo" },
   { k: "lab", icon: "🧪", label: "No laboratório" },
+  { k: "tuning", icon: "🔧", label: "Em ajuste" },
   { k: "demo", icon: "🖥️", label: "Nas demos" },
   { k: "approved", icon: "✅", label: "Aprovada" },
-  { k: "rejected", icon: "⛔", label: "Descartada" },
 ] as const;
 const FIELDS: { k: string; label: string; rows: number }[] = [
   { k: "method", label: "Método (tendência, retração, rompimento, reversão...)", rows: 1 },
