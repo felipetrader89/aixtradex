@@ -112,12 +112,12 @@ export default async function AdminFiles({ searchParams }: Props) {
 
   return (
     <div>
-      <AdminTop icon="files" eyebrow="Robô e contas" title="Arquivos do robô" description="Versões do robô que o cliente baixa na Minha Conta. Só quem tem licença ativa consegue baixar." />
+      <AdminTop icon="files" eyebrow="Robô e contas" title="Arquivos do robô" description="Versões do robô que o cliente baixa na Minha Conta. Só quem tem licença ativa consegue baixar. Ficam só as 2 últimas versões do robô e do Connector (regra de 11/12): publicar uma nova apaga a 3ª." />
       <Flash msg={msg} />
       {sunset && (
         <p className="mb-4 rounded-xl border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">
           ⏳ Prazo do robô: em <b>{fmtDateTime(new Date(sunset.deadline))}</b> as versões abaixo da <b>{sunset.version}</b> são apagadas daqui e dos Downloads do
-          cliente; fica só a atual. <Link href="/admin/robot-updates" className="font-semibold underline">Mudar o prazo</Link>
+          cliente. <Link href="/admin/robot-updates" className="font-semibold underline">Mudar o prazo</Link>
         </p>
       )}
       <Panel title={`Enviar versão nova - ${PRODUCT.name}`} className="mb-6">

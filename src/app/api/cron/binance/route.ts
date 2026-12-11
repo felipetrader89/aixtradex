@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     const expired = await expireAbandonedOrders().catch((error) => (console.error("expire orders", error), 0));
     // prazo do robô vencido → apaga os arquivos das versões antigas (fica só a atual)
     const purged = await purgeOldRobotFiles().catch((error) => (console.error("purge robot files", error), [] as string[]));
-    if (purged.length) await logEvent("sistema", "robot.purge", `Prazo do robô vencido: arquivos apagados (${purged.join(", ")}). Fica só a versão atual pra baixar.`);
+    if (purged.length) await logEvent("sistema", "robot.purge", `Versões antigas apagadas (${purged.join(", ")}). Ficam só as 2 últimas de cada produto pra baixar.`);
     // 2026-12-05: avisos do cliente pra quem tem aviso no aparelho (chega com o painel fechado) + vigia do admin
     await refreshNoticesForPushUsers().catch((error) => console.error("notices cron", error));
     await adminWatch();

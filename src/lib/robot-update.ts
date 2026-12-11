@@ -161,7 +161,29 @@ export async function blockedBySunset(product: string, eaVersion: string | null 
 // dos Downloads do cliente; o histórico de download delas vai junto). Fica só a versão atual pra baixar. Roda na rotina de
 // cada minuto (/api/cron/binance); depois do prazo não acha mais nada pra apagar.
 export async function purgeOldRobotFiles(): Promise<string[]> {
-  return [...(await purgeBelow(PRODUCT.slug, await getRobotSunset(), isOutdated)), ...(await purgeBelow(CONNECTOR, await getConnectorSunset(), connOlder))];
+  return [
+    ...(await purgeBelow(PRODUCT.slug, await getRobotSunset(), isOutdated)),
+    ...(await purgeBelow(CONNECTOR, await getConnectorSunset(), connOlder)),
+    ...(await keepLatestVersions(PRODUCT.slug)),
+    ...(await keepLatestVersions(CONNECTOR)),
+  ];
+}
+
+// 2026-12-11 (Alesson: "deixe sempre as 2 últimas versões, isso vai ajudar a manter os clientes atualizando"): robô e Connector
+// ficam só com as 2 versões mais novas pra baixar (a atual sempre fica); as mais velhas são apagadas pela rotina de cada minuto -
+// publicar versão nova já tira a 3ª da lista.
+export const KEEP_VERSIONS = 2;
+async function keepLatestVersions(product: string): Promise<string[]> {
+  const rows = await db()
+    .select({ id: schema.productVersions.id, version: schema.productVersions.version, isCurrent: schema.productVersions.isCurrent })
+    .from(schema.productVersions)
+    .where(eq(schema.productVersions.product, product))
+    .orderBy(desc(schema.productVersions.createdAt), desc(schema.productVersions.id));
+  const keep = new Set(rows.slice(0, KEEP_VERSIONS).map((r) => r.id));
+  for (const r of rows) if (r.isCurrent) keep.add(r.id);
+  const gone = rows.filter((r) => !keep.has(r.id));
+  for (const v of gone) await db().delete(schema.productVersions).where(eq(schema.productVersions.id, v.id));
+  return gone.map((v) => `${product} ${v.version}`);
 }
 async function purgeBelow(product: string, sunset: RobotSunset | null, olderFn: (a: string, b: string) => boolean): Promise<string[]> {
   if (!sunset || Date.now() < new Date(sunset.deadline).getTime()) return [];
