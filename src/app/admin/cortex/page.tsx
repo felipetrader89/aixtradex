@@ -34,7 +34,11 @@ export default async function CortexPage({ searchParams }: Props) {
   };
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="🧠 Ai X Cortex" description="O cérebro da Ai X: cada estratégia com fundamento, ativos, horários, confluências, regras, fontes e provas. Nada vira estratégia ativa sem passar no teste." />
+      <PageHeader title="🧠 Ai X Cortex" description="O cérebro da Ai X: cada estratégia com fundamento, ativos, horários, confluências, regras, fontes e provas. Nada vira estratégia ativa sem passar no teste.">
+        <Link href="/admin/cortex/diario" className="rounded-xl border border-brand-accent/40 bg-brand-accent/10 px-3 py-2 text-sm font-semibold text-brand-accent hover:bg-brand-accent/20">
+          📓 Diário do mercado
+        </Link>
+      </PageHeader>
       <Flash msg={msg} err={err} />
 
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">

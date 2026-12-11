@@ -32,7 +32,15 @@ export async function POST(request: Request) {
     if (text.length < (kind === "research" ? 3 : 80)) return back("/admin/cortex?err=" + encodeURIComponent(kind === "research" ? "Escreva o nome da estratégia pra pesquisar." : "Cole o texto da estratégia (pelo menos algumas linhas)."));
   } else return back("/admin/cortex?err=" + encodeURIComponent("Escolha o tipo da fonte."));
 
-  const r = await cortexAddSource({ kind, url: url || undefined, text: text || undefined, pdfBase64, title, by: user.email });
+  const job = cortexAddSource({ kind, url: url || undefined, text: text || undefined, pdfBase64, title, by: user.email });
+  // 2026-12-11: pesquisa e vídeo vão fundo (até 20 buscas) e levam alguns minutos - rodam em segundo plano; a fonte aparece "lendo..."
+  if (kind === "research" || kind === "video") {
+    void job
+      .then((r) => logEvent(user.email, "cortex.source", `${kind} ${url || text.slice(0, 60)} -> ${r.ok ? `ficha ${r.strategyId}${r.created ? " (nova)" : ""}` : r.error}`))
+      .catch((error) => console.error("cortex source", error));
+    return back("/admin/cortex?msg=" + encodeURIComponent("Pesquisando a fundo (pode levar alguns minutos). Acompanhe em Últimas fontes - atualize a página."));
+  }
+  const r = await job;
   await logEvent(user.email, "cortex.source", `${kind} ${url || title || text.slice(0, 60)} -> ${r.ok ? `ficha ${r.strategyId}${r.created ? " (nova)" : ""}` : r.error}`).catch(() => null);
   if (!r.ok) return back("/admin/cortex?err=" + encodeURIComponent(`Não deu pra ler: ${r.error}`));
   return back(`/admin/cortex/${r.strategyId}?msg=` + encodeURIComponent(r.created ? "Ficha nova criada pela IA - confira e ajuste." : "Fonte adicionada e a ficha foi completada."));

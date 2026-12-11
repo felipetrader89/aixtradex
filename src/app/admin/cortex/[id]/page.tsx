@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cortexGet, STATUS_ICON, STATUS_LABEL } from "@/lib/cortex";
 import { Badge, Flash, PageHeader, Panel, fmtDateTime } from "@/components/admin/ui";
 import { CortexEditor, type CortexEditable } from "@/components/admin/CortexEditor";
+import { lessonsFor } from "@/lib/cortex-journal";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string; err?: string }> };
@@ -13,6 +14,7 @@ export default async function CortexStrategyPage({ params, searchParams }: Props
   const { msg, err } = await searchParams;
   const s = await cortexGet(Number(id));
   if (!s) notFound();
+  const lessons = await lessonsFor(s.slug);
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={`🧠 ${s.name}`} description={`${STATUS_ICON[s.status]} ${STATUS_LABEL[s.status]} · ${s.assets.join(" · ") || "ativos não informados"}`}>
@@ -59,6 +61,22 @@ export default async function CortexStrategyPage({ params, searchParams }: Props
           </div>
         )}
       </Panel>
+
+      {lessons.length > 0 && (
+        <Panel title={`💡 Lições do Diário do mercado (${lessons.length})`}>
+          <ul className="flex flex-col gap-2 text-sm">
+            {lessons.map((l, i) => (
+              <li key={i} className="rounded-xl border border-brand-hairline bg-brand-bg/40 p-3">
+                <p className="text-brand-ink">{l.text}</p>
+                {l.test && <p className="mt-1 text-xs text-brand-ink-dim">🧪 Testar: {l.test}</p>}
+                <p className="mt-1 text-[11px] text-brand-ink-dim">
+                  {l.day.split("-").reverse().join("/")} · {l.symbol}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       <Panel title="📋 Ficha da estratégia">
         <CortexEditor s={s as unknown as CortexEditable} />

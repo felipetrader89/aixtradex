@@ -88,9 +88,30 @@ Responda SOMENTE com um JSON:
  "fundamentals": "por que funciona (2-4 frases)", "confluences": "o que precisa estar presente antes de abrir (lista curta)",
  "entry": "gatilho exato de entrada", "exits": "stop, alvo(s), saída por tempo", "management": "risco por operação, parciais, stop móvel, regra 1:2 / 3:1",
  "weak": "quando falha e como o autor trata", "summary": "resumo da fonte em 3-5 frases", "title": "título da fonte",
- "testable": "o que o laboratório precisa testar (regras objetivas)"}`;
+ "testable": "o que o laboratório precisa testar (regras objetivas)",
+ "confidence": "o que está CONFIRMADO por 2+ fontes independentes, o que só 1 fonte diz e o que NÃO foi confirmado (com os números)",
+ "sources": [{"url": "...", "kind": "autor | aluno | código | livro | artigo | fórum | vídeo", "note": "o que essa fonte confirmou"}]}`;
 
-type Extracted = CortexFields & { match: string | null; summary: string; title: string; testable: string; notes: string };
+const RESEARCH_HOW = `Como pesquisar (faça como um pesquisador profissional, não desista na primeira busca):
+1. Fontes do PRÓPRIO AUTOR primeiro: vídeos dele no YouTube (leia título, descrição, capítulos e procure a TRANSCRIÇÃO - ex.: buscar
+   "transcrição"/"transcript" + título, sites de transcrição, legendas), lives, entrevistas e podcasts, posts e comentários dele em redes
+   sociais e fóruns, livro, site e aulas gratuitas. Curso pago não é o fim: o autor costuma explicar as regras em conteúdo aberto.
+2. Depois alunos e implementações: resumos detalhados, apostilas públicas, e CÓDIGO aberto (indicadores do TradingView em Pine Script,
+   robôs MQL4/MQL5 no GitHub/MQL5 Market com manual) - código mostra os números exatos.
+3. Busque no idioma do autor E em inglês/espanhol, com o nome do método + termos técnicos (ex.: "canal de referência", "zona neutra",
+   "projeção 50%", "região de congestão").
+4. Leia as páginas (web_fetch), não só os trechos da busca. Confirme cada número em 2+ fontes independentes; se divergirem, diga as versões.
+5. No campo "confidence" diga com honestidade o que ficou confirmado e o que não.`;
+
+type Extracted = CortexFields & {
+  match: string | null;
+  summary: string;
+  title: string;
+  testable: string;
+  notes: string;
+  confidence: string;
+  sources: { url: string; kind: string; note: string }[];
+};
 
 // 2026-12-11: o campo ativos aceita SÓ códigos conhecidos (par de moedas, metal, cripto, índice, petróleo) - a IA às vezes punha
 // frases ali e viravam "códigos" gigantes. Exportado pra limpar fichas antigas.
@@ -116,11 +137,11 @@ export async function cortexExtract(input: { kind: "video" | "article" | "text" 
   const list = input.existing.map((e) => `${e.slug}: ${e.name}`).join("\n") || "(nenhuma ainda)";
   const ask =
     input.kind === "video"
-      ? `Fonte: VÍDEO em ${input.url}. Busque e leia a página e o que estiver disponível sobre o conteúdo (descrição, capítulos, transcrição, matérias sobre o vídeo).${input.text ? `\nAnotações do admin: ${input.text}` : ""}`
+      ? `Fonte: VÍDEO em ${input.url}. Leia a página (título, descrição, capítulos) e busque a TRANSCRIÇÃO ou as legendas do vídeo e outros vídeos/posts do mesmo autor que expliquem as mesmas regras.${input.text ? `\nAnotações do admin: ${input.text}` : ""}\n\n${RESEARCH_HOW}`
       : input.kind === "article"
         ? `Fonte: ARTIGO em ${input.url}. Leia a página inteira.${input.text ? `\nAnotações do admin: ${input.text}` : ""}`
         : input.kind === "research"
-          ? `Pesquisa: ${input.text}. Busque as regras ORIGINAIS da estratégia (autor/fonte de referência) e como traders profissionais aplicam.`
+          ? `Pesquisa: ${input.text}. Busque as regras ORIGINAIS da estratégia (autor/fonte de referência) com os números exatos, e como traders profissionais aplicam.\n\n${RESEARCH_HOW}`
           : input.kind === "pdf"
             ? `Fonte: PDF anexado.${input.text ? `\nAnotações do admin: ${input.text}` : ""}`
             : `Fonte: TEXTO colado pelo admin:\n${(input.text ?? "").slice(0, 60000)}`;
@@ -129,16 +150,17 @@ export async function cortexExtract(input: { kind: "video" | "article" | "text" 
   content.push({ type: "text", text: `${ask}\n\nFichas que já existem no Cortex (slug: nome):\n${list}` });
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }];
   const web = input.kind === "video" || input.kind === "article" || input.kind === "research";
-  for (let round = 0; round < 4; round++) {
+  for (let round = 0; round < 10; round++) {
     const r = await client.beta.messages.create({
       model: MODEL_FOR.cortex,
-      max_tokens: 8000,
+      max_tokens: 12000,
       system: SYSTEM,
       ...(web
         ? {
             tools: [
-              { type: "web_search_20260209", name: "web_search", max_uses: 5 },
-              { type: "web_fetch_20260209", name: "web_fetch", max_uses: 4 },
+              // 2026-12-11: pesquisa funda (o Fimathe ficou incompleto com 5 buscas)
+              { type: "web_search_20260209", name: "web_search", max_uses: input.kind === "article" ? 4 : input.kind === "video" ? 12 : 20 },
+              { type: "web_fetch_20260209", name: "web_fetch", max_uses: input.kind === "article" ? 6 : 12 },
             ],
           }
         : {}),
@@ -177,10 +199,25 @@ export async function cortexExtract(input: { kind: "video" | "article" | "text" 
       title: str(j.title) ?? "",
       testable: str(j.testable) ?? "",
       notes: str((j as { notes?: unknown }).notes) ?? "",
+      confidence: str((j as { confidence?: unknown }).confidence) ?? "",
+      sources: Array.isArray((j as { sources?: unknown }).sources)
+        ? ((j as { sources: unknown[] }).sources as { url?: unknown; kind?: unknown; note?: unknown }[])
+            .filter((x) => x && typeof x.url === "string")
+            .slice(0, 20)
+            .map((x) => ({ url: String(x.url).slice(0, 500), kind: String(x.kind ?? "").slice(0, 30), note: String(x.note ?? "").slice(0, 300) }))
+        : [],
     };
   }
   throw new Error("A leitura demorou demais. Tente de novo.");
 }
+
+const researchNote = (x: Extracted) => {
+  if (!x.confidence && !x.sources.length) return "";
+  const d = new Date().toISOString().slice(0, 10).split("-").reverse().join("/");
+  return [`[${d}] CONFIANÇA: ${x.confidence || "-"}`, x.sources.length ? `Fontes: ${x.sources.map((f) => `${f.kind ? `(${f.kind}) ` : ""}${f.url}${f.note ? ` - ${f.note}` : ""}`).join(" | ")}` : ""]
+    .filter(Boolean)
+    .join("\n");
+};
 
 // Grava a fonte e cria/completa a ficha. Campos da ficha existente só são preenchidos onde estão vazios (o admin manda no texto).
 export async function cortexAddSource(input: { kind: "video" | "article" | "text" | "pdf" | "research"; url?: string; text?: string; pdfBase64?: string; title?: string; by: string }) {
@@ -210,6 +247,8 @@ export async function cortexAddSource(input: { kind: "video" | "article" | "text
       const fill: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(fields)) if (v && !(cur as Record<string, unknown>)[k]) fill[k] = v;
       const assets = [...new Set([...(cur?.assets ?? []), ...x.assets])];
+      const add = researchNote(x);
+      if (add) fill.notes = [cur?.notes, add].filter(Boolean).join("\n\n").slice(-12000);
       await db()
         .update(schema.cortexStrategies)
         .set({ ...fill, assets, updatedAt: new Date() })
@@ -219,7 +258,7 @@ export async function cortexAddSource(input: { kind: "video" | "article" | "text
       if (existing.some((e) => e.slug === slug)) slug = `${slug}-${Date.now() % 10000}`;
       const [row] = await db()
         .insert(schema.cortexStrategies)
-        .values({ slug, name: x.name.slice(0, 120), status: "study", assets: x.assets, ...fields, notes: [x.testable && `O que testar: ${x.testable}`, x.notes].filter(Boolean).join("\n\n") || null })
+        .values({ slug, name: x.name.slice(0, 120), status: "study", assets: x.assets, ...fields, notes: [x.testable && `O que testar: ${x.testable}`, x.notes, researchNote(x)].filter(Boolean).join("\n\n") || null })
         .returning({ id: schema.cortexStrategies.id });
       strategyId = row.id;
     }

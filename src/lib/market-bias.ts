@@ -239,8 +239,12 @@ async function readBias(apiKey: string, block: Block, login: string, trigger: Bi
   const settings = await getAiSettings();
   const withNews = settings.biasNews !== false;
   const [news, cal] = withNews ? await Promise.all([hotNews(apiKey, block.symbol), calendarFor(block.symbol)]) : [null, null];
+  // 2026-12-11: o que os últimos Diários do mercado (Ai X Cortex) aprenderam deste ativo
+  const journal = await import("@/lib/cortex-journal").then((m) => m.journalContext(block.symbol)).catch(() => "");
   const extra = [
     trigger.text,
+    journal ? `Diário do mercado dos últimos dias (Ai X Cortex - padrões e lições deste ativo; use como contexto, não como regra):
+${journal}` : "",
     last && trigger.kind !== "time"
       ? `Sua leitura anterior (${last.createdAt.toISOString().slice(0, 16)} UTC): ${last.bias}, confiança ${last.confidence}%. ${String((last.analysis as { pt?: string }).pt ?? "").slice(0, 400)}`
       : "",

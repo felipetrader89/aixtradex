@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -1159,4 +1160,26 @@ export const cortexSources = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("cortex_sources_strategy_idx").on(t.strategyId)],
+);
+
+// 2026-12-11 DIÁRIO DO MERCADO (Ai X Cortex): o dia de cada ativo lido pela IA no fim do dia - o que aconteceu, se o viés do trader
+// sênior acertou, por que cada operação/sinal deu certo ou errado, padrões e lições (lição = hipótese pro laboratório, não regra).
+export type CortexLesson = { text: string; strategy?: string | null; test?: string | null };
+export const cortexJournal = pgTable(
+  "cortex_journal",
+  {
+    id: serial("id").primaryKey(),
+    day: date("day", { mode: "string" }).notNull(),
+    symbol: text("symbol").notNull(),
+    status: text("status", { enum: ["pending", "done", "error"] }).notNull().default("pending"),
+    summary: text("summary"),
+    biasCheck: text("bias_check"),
+    tradesReview: text("trades_review"),
+    patterns: text("patterns"),
+    lessons: jsonb("lessons").$type<CortexLesson[]>().notNull().default([]),
+    stats: jsonb("stats").$type<Record<string, number | string>>().notNull().default({}),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("cortex_journal_day_symbol_uq").on(t.day, t.symbol), index("cortex_journal_symbol_idx").on(t.symbol, t.day)],
 );

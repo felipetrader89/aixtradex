@@ -67,3 +67,14 @@ export async function createCortexAction(name: string): Promise<{ ok: boolean; i
   revalidatePath("/admin/cortex", "layout");
   return { ok: true, id: row.id };
 }
+
+// 2026-12-11: Diário do mercado - admin pede agora (dia de hoje até este momento; à noite a rotina refaz com o dia inteiro)
+export async function runJournalAction(symbols?: string[]): Promise<{ ok: boolean; symbols: string[]; error?: string }> {
+  const admin = await requireAdmin();
+  const { runCortexJournal } = await import("@/lib/cortex-journal");
+  const list = await runCortexJournal({ force: true, symbols: symbols?.length ? symbols : undefined });
+  if (!list.length) return { ok: false, symbols: [], error: "Nada pra ler agora (já está lendo, ou sem resumo de mercado recente)." };
+  await logEvent(admin.email, "cortex.journal", `Diário do mercado pedido à mão: ${list.join(", ")}`);
+  revalidatePath("/admin/cortex/diario");
+  return { ok: true, symbols: list };
+}
