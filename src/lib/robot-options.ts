@@ -245,6 +245,9 @@ export type RobotConfig = {
   // v7.9.11: estratégia de notícias controlada pelo portal (sem = o robô segue o gráfico)
   newsStrategy?: NewsStrategy;
   name1?: string; // 2026-12-05: nome da Estratégia 1 (a 2 e a 3 guardam em slots[k].name)
+  // 2026-12-11 (Alesson): fechar as ordens sexta 20h UTC antes do fim de semana. Sem o campo = sim (como sempre foi).
+  // false = as ordens passam o fim de semana com o stop real (robô v7.9.20+, chave wk=0). Ordem nova na sexta 20h+ nunca abre.
+  weekendClose?: boolean;
   updatedAt: Date | null;
 };
 

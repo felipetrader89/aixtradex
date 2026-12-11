@@ -1932,6 +1932,8 @@
       "news": "Pausar nas notícias fortes",
       "newsHint": "Pausa antes e depois das notícias de alto impacto.",
       "newsMedium": "Também nas notícias de médio impacto",
+      "weekendClose": "Fechar ordens antes do fim de semana",
+      "weekendCloseHint": "Sexta 20h UTC (17h de Brasília) o robô fecha as ordens abertas (menos cripto) pra não pegar o salto de preço da abertura de segunda. Desligado: as ordens passam o fim de semana com o stop real na corretora. Ordem nova nunca abre de sexta 20h UTC até segunda. Precisa do robô v7.9.20 ou mais novo.",
       "newsBefore": "Pausar antes",
       "newsAfter": "Voltar depois",
       "minutes": "{n} min",

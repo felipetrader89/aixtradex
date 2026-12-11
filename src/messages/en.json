@@ -1932,6 +1932,8 @@
       "news": "Pause on strong news",
       "newsHint": "Pauses before and after high-impact news.",
       "newsMedium": "Also on medium-impact news",
+      "weekendClose": "Close orders before the weekend",
+      "weekendCloseHint": "Friday 20:00 UTC the robot closes open orders (except crypto) to avoid the Monday opening gap. Off: orders stay open over the weekend with the real stop at the broker. No new order opens from Friday 20:00 UTC until Monday. Needs robot v7.9.20 or newer.",
       "newsBefore": "Pause before",
       "newsAfter": "Resume after",
       "minutes": "{n} min",

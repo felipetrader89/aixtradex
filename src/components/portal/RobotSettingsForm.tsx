@@ -1664,6 +1664,18 @@ export function RobotSettingsForm({
         </div>
         )}
 
+        {/* 2026-12-11: só o admin vê até o robô v7.9.20 ser publicado pra todos (aí tirar o "policy === null") */}
+        {policy === null && anyShown("startHour", "endHour", "days") && (
+        <div className="rounded-xl bg-brand-surface-2/60 p-4">
+          <Toggle
+            checked={v.weekendClose !== false}
+            onChange={(x) => set("weekendClose", x)}
+            label={t("weekendClose")}
+            hint={t("weekendCloseHint")}
+          />
+        </div>
+        )}
+
         {anyShown("newsFilter", "newsMedium", "newsBefore", "newsAfter", "newsClose") && (
         <div className="flex flex-col gap-4 rounded-xl bg-brand-surface-2/60 p-4">
           {show("newsFilter") && (

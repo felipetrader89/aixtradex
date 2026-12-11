@@ -194,6 +194,8 @@ function toConfig(row: RobotSettings | undefined, policy: RobotPolicy, def: Defa
   else delete config.newsStrategy;
   if (typeof stored?.name1 === "string" && stored.name1.trim()) config.name1 = stored.name1.trim().slice(0, 40);
   else delete config.name1;
+  if (stored?.weekendClose === false) config.weekendClose = false;
+  else delete config.weekendClose;
   const admin = stored?.admin === true;
   return { ...(admin ? config : enforcePolicy(config, policy)), updatedAt: row.updatedAt, admin };
 }
@@ -405,6 +407,7 @@ export async function saveRobotConfig(
     ...(Object.keys(slotSince).length ? { slotSince } : {}),
     ...(symbols.length && typeof input.name1 === "string" && input.name1.trim() ? { name1: input.name1.trim().slice(0, 40) } : {}),
     ...(news ? { newsStrategy: cleanNewsStrategy(news) } : prevParams?.newsStrategy ? { newsStrategy: cleanNewsStrategy(prevParams.newsStrategy) } : {}),
+    ...(input.weekendClose === false ? { weekendClose: false } : {}),
     admin: isAdmin,
   };
   const first = pairs[symbols[0]] ?? DEFAULT_PAIR; // Estratégia 1 vazia (removida): campos antigos com o padrão
@@ -600,6 +603,8 @@ export function configPayload(c: ConfigValues, bias: Record<string, number> = {}
     `nb=${c.newsBefore}`,
     `na=${c.newsAfter}`,
     `nc=${c.newsClose}`,
+    // 2026-12-11: só vai quando a conta DESLIGOU o fechamento de sexta (robô v7.9.20+; o antigo ignora e segue fechando)
+    ...(c.weekendClose === false ? ["wk=0"] : []),
     ...[...new Set([...ROBOT_SYMBOLS, ...c.symbols])].map((s) => `p.${s}=${pairPayload(c.pairs[s] ?? DEFAULT_PAIR, bias[s] ?? 0)}`),
     // v7.9.6: pares das estratégias 2 e 3 ("XAUUSD~2"); robô antigo não acha esse nome na corretora e ignora
     ...SLOT_KEYS.flatMap((k) => (c.slots?.[k]?.symbols ?? []).map((s) => `p.${s}~${k}=${pairPayload(c.slots![k]!.pairs[s] ?? DEFAULT_PAIR, bias[s] ?? 0)}`)),

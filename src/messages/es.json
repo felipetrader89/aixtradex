@@ -1932,6 +1932,8 @@
       "news": "Pausar en noticias fuertes",
       "newsHint": "Pausa antes y después de las noticias de alto impacto.",
       "newsMedium": "También en noticias de impacto medio",
+      "weekendClose": "Cerrar órdenes antes del fin de semana",
+      "weekendCloseHint": "El viernes a las 20:00 UTC el robot cierra las órdenes abiertas (menos cripto) para evitar el salto de precio de la apertura del lunes. Apagado: las órdenes pasan el fin de semana con el stop real en el bróker. Nunca abre orden nueva desde el viernes 20:00 UTC hasta el lunes. Requiere el robot v7.9.20 o más nuevo.",
       "newsBefore": "Pausar antes",
       "newsAfter": "Volver después",
       "minutes": "{n} min",
