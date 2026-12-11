@@ -124,7 +124,7 @@ export type PairParams = {
   circuitMinutes: number; // v7.9.8: minutos de pausa depois da última perda
   pairStartHour: number; // v7.9.8: o par só abre ordem nova entre essas horas (UTC); 0-24 = o dia todo
   pairEndHour: number;
-  engine: number; // v7.9.9: motor de entrada (0 = RSI; 2 abertura, 3 Fimathe, 4 ciclos, 5 impulso, 6 tartaruga, 7 médias, 8 Bollinger, 9 varredura)
+  engine: number; // v7.9.9: motor de entrada (0 = RSI; 2 abertura, 3 Fimathe, 4 ciclos, 5 impulso, 6 tartaruga, 7 médias, 8 Bollinger, 9 varredura, 10 retração máx/mín de ontem - v7.9.18)
   engineP1: number; // ajustes do motor (src/lib/engines.ts)
   engineP2: number;
   engineP3: number;

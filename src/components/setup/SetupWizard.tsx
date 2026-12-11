@@ -23,6 +23,7 @@ export type SetupStrategy = {
   symbols: { key: string; label: string }[];
   live: { n: number; winRate: number; pf: number | null } | null;
   m30?: { n: number; winRate: number; per001: number } | null; // 2026-12-08: últimos 30 dias, todas as contas
+  featured?: boolean; // 2026-12-11: DESTAQUE (aprovada no teste)
 };
 type Use = "robot" | "signals" | "both";
 
@@ -95,7 +96,7 @@ export function SetupWizard(p: Props) {
   const isOn = (x: SetupStrategy) => Boolean(p.activeBank?.[x.id]);
   const firstStrategy = !p.current.some((c) => c.name && c.slot !== slot);
   const ranked = [...p.strategies].sort(
-    (a, b) => Number(isOn(b)) - Number(isOn(a)) || wr(b) - wr(a) || (b.m30?.n ?? 0) - (a.m30?.n ?? 0) || Number(fitsProfile(b)) - Number(fitsProfile(a)),
+    (a, b) => Number(isOn(b)) - Number(isOn(a)) || Number(!!b.featured) - Number(!!a.featured) || wr(b) - wr(a) || (b.m30?.n ?? 0) - (a.m30?.n ?? 0) || Number(fitsProfile(b)) - Number(fitsProfile(a)),
   );
   const shown = ranked;
   void showAll;
@@ -299,6 +300,9 @@ export function SetupWizard(p: Props) {
                       <button type="button" disabled={used} onClick={() => pickStrategy(s)} className="flex w-full flex-col gap-1.5 text-left disabled:cursor-not-allowed">
                         {used && (
                           <span className="self-start rounded-full bg-violet-400 px-2.5 py-0.5 text-[11px] font-extrabold text-brand-bg">✓ {t("strategy.alreadyIn", { n: usedIn! })}</span>
+                        )}
+                        {s.featured && !used && (
+                          <span className="self-start rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-extrabold text-brand-bg">⭐ {t("strategy.featured")}</span>
                         )}
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="font-display text-base font-bold text-brand-ink">{s.name}</span>

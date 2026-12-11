@@ -2810,7 +2810,8 @@
       "pNone": "sin op.",
       "pHint": "Todas las cuentas que usan esta estrategia · valores por cada 0,01 lote · % = acierto",
       "details": "ver detalles",
-      "hide": "cerrar"
+      "hide": "cerrar",
+      "featured": "Destacada"
     },
     "signals": {
       "title": "Ai X Signals",
@@ -5008,7 +5009,8 @@
       "hit": "acierto",
       "m30": "30 días · {n} op · {v} por cada 0,01",
       "alreadyIn": "Ya agregada en la Estrategia {n}",
-      "fewTrades": "pocas operaciones"
+      "fewTrades": "pocas operaciones",
+      "featured": "Destacada"
     },
     "signalsInfo": {
       "s1": "📡 Cada señal de la sala entra sola en tu MT4 a través del Ai X Connector, con entrada, stop y objetivos.",

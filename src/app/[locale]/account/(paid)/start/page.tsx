@@ -113,6 +113,7 @@ export default async function StartPage({ params, searchParams }: Props) {
       proof: s.proof ? bankText(s.proof, locale) : null,
       risk: s.risk,
       status: approved(s.id) ? "live" : s.status,
+      featured: Boolean(s.featured),
       tf: s.tf,
       symbols: symbols.map((k) => ({ key: k, label: symbolLabel(k) })),
       live: live[s.id] && live[s.id].n > 0 ? { n: live[s.id].n, winRate: live[s.id].winRate, pf: live[s.id].pf } : null,

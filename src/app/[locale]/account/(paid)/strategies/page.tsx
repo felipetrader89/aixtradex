@@ -127,6 +127,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
   const list = [...STRATEGY_BANK].sort(
     (a, b) =>
       Number(!!activeOn[b.id]) - Number(!!activeOn[a.id]) ||
+      Number(!!b.featured) - Number(!!a.featured) ||   // 2026-12-11: DESTAQUE (aprovada no teste) logo depois das ativas
       wr30(b.id) - wr30(a.id) ||
       Number(approved(b.id)) - Number(approved(a.id)) ||
       ORDER[a.status] - ORDER[b.status] ||
@@ -214,7 +215,10 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
                   <div className="mt-3 flex flex-col gap-3 border-t border-brand-hairline pt-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 className="min-w-0 font-display text-lg font-bold text-brand-ink">{bankText(s.name, locale)}</h2>
-                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${b.cls}`}>{b.text}</span>
+                <span className="flex shrink-0 flex-wrap justify-end gap-1">
+                  {s.featured && <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-extrabold text-brand-bg">⭐ {t("featured")}</span>}
+                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${b.cls}`}>{b.text}</span>
+                </span>
               </div>
               {activeOn[s.id] && (
                 <p className="rounded-xl bg-brand-accent/15 px-3 py-1.5 text-xs font-bold text-brand-accent">
@@ -256,7 +260,10 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
                 <div className="spot flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-brand-hairline bg-brand-surface/90 p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 className="min-w-0 font-display text-lg font-bold text-brand-ink">{bankText(s.name, locale)}</h2>
-                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${b.cls}`}>{b.text}</span>
+                <span className="flex shrink-0 flex-wrap justify-end gap-1">
+                  {s.featured && <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-extrabold text-brand-bg">⭐ {t("featured")}</span>}
+                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${b.cls}`}>{b.text}</span>
+                </span>
               </div>
               {activeOn[s.id] && (
                 <p className="rounded-xl bg-brand-accent/15 px-3 py-1.5 text-xs font-bold text-brand-accent">

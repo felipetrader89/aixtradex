@@ -142,6 +142,17 @@ export const ENGINES: EngineDef[] = [
     },
     params: [{ key: "engineP2", label: TF_L, options: tf([5, 15, 60]), def: 15 }],
   },
+  // 2026-12-11 (robô v7.9.18): ouro - retração na máxima/mínima de ontem a favor da tendência do D1 (aix-lab/research/pdhl_lab3.py)
+  {
+    id: 10,
+    name: { pt: "Retração na máxima/mínima de ontem", en: "Pullback at yesterday's high/low", es: "Retroceso en el máximo/mínimo de ayer" },
+    desc: {
+      pt: "Com o D1 em baixa, vende quando o preço toca a máxima de ontem; em alta, compra quando toca a mínima de ontem. Um sinal por dia, só perto do nível.",
+      en: "With D1 in a downtrend it sells when price touches yesterday's high; in an uptrend it buys when price touches yesterday's low. One signal a day, only near the level.",
+      es: "Con el D1 bajista vende cuando el precio toca el máximo de ayer; alcista, compra cuando toca el mínimo de ayer. Una señal por día, solo cerca del nivel.",
+    },
+    params: [{ key: "engineP1", label: { pt: "Média da tendência (D1)", en: "Trend average (D1)", es: "Media de la tendencia (D1)" }, options: [50, 100, 200].map((n) => ({ v: n, label: `EMA ${n}` })), def: 50 }],
+  },
 ];
 
 export const ENGINE_IDS = ENGINES.map((e) => e.id);
