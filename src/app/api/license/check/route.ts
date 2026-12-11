@@ -5,7 +5,20 @@ import { allowedSlotsForLogin } from "@/lib/addons";
 import { checkLicense } from "@/lib/licensing";
 import { parseReport, saveReport, validReportSignature } from "@/lib/account-stats";
 import { MT4_LOGIN, PRODUCT } from "@/lib/plans";
-import { configPayload, getRobotConfig } from "@/lib/robot-settings";
+import { configPayload, fitToRobot, getRobotConfig } from "@/lib/robot-settings";
+import { robotAtLeast } from "@/lib/robot-version";
+import { and, eq } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+
+// versão do robô que está rodando na conta: a que veio na chamada (&v=) ou a última que ele mandou no relatório
+async function runningVersion(product: string, login: string, v: string | null) {
+  if (v && /v\d+\.\d+/.test(v)) return v;
+  const [st] = await db()
+    .select({ v: schema.accountStats.eaVersion })
+    .from(schema.accountStats)
+    .where(and(eq(schema.accountStats.product, product), eq(schema.accountStats.login, login)));
+  return st?.v ?? null;
+}
 import { noteRobotLevel, pendingScan, saveTrades, scanReport } from "@/lib/intelligence";
 import { saveBrokerSymbols, symbolsRefreshPending } from "@/lib/broker-symbols";
 import { maybeAutoRun, planScanFinished } from "@/lib/plan";
@@ -138,7 +151,7 @@ export async function GET(request: Request) {
     if (cs.length !== expected.length || !timingSafeEqual(cs, expected)) return reply("ERROR|bad_signature", 403);
     try {
       const lim = await accountGoal(account);
-      const cfg = configPayload(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await biasForConfig(), lim.pct, lim.lossPct);
+      const cfg = configPayload(fitToRobot(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await runningVersion(product, account, params.get("v")), robotAtLeast), await biasForConfig(), lim.pct, lim.lossPct);
       let body = params.get("cv") === cfg.slice(cfg.lastIndexOf(";ver=") + 5) ? "SAME" : `CFG|${cfg}|${sign(`${account}|${nonce}|${cfg}`)}`;
       // v7 (&sc=1): estudo de velas pendente pra esta conta → linha a mais "SCAN|id|pedido|assinatura".
       if (params.get("sc") === "1") {
@@ -207,7 +220,7 @@ CMD|${cmd.id}|${cmd.action}|${cmd.ticket}|${sign(`${account}|${nonce}|${cmd.id}|
     let body = `${result.status}|${result.plan}|${expires}|${now}|${sig}`;
     if (params.get("cfg") === "1" && result.status !== "NOT_FOUND") {
       const lim = await accountGoal(account);
-      const cfg = configPayload(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await biasForConfig(), lim.pct, lim.lossPct);
+      const cfg = configPayload(fitToRobot(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await runningVersion(product, account, params.get("v")), robotAtLeast), await biasForConfig(), lim.pct, lim.lossPct);
       body += `
 CFG|${cfg}|${sign(`${account}|${nonce}|${cfg}`)}`;
     }

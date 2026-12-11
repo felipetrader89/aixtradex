@@ -615,4 +615,29 @@ export function configPayload(c: ConfigValues, bias: Record<string, number> = {}
   return `${body};ver=${createHash("sha256").update(body).digest("hex").slice(0, 12)}`;
 }
 
+// 2026-12-11 (ERRO REAL, 2 perdas no ouro nas demos): o robô v7.9.18 recebeu estratégias com motores 11/12 (que só existem no
+// v7.9.19), não reconheceu o motor, caiu no padrão e abriu 2 vendas na hora. Regra: o robô SÓ recebe o par de uma estratégia
+// se a versão dele tiver o motor e os filtros que ela usa; senão o par não vai (o robô não abre nada nele e segue cuidando
+// das ordens que já estão abertas). Versão desconhecida = manda tudo (1ª conexão).
+export function robotNeeds(p: PairParams | undefined): [number, number, number] | null {
+  if (!p) return null;
+  const en = p.engine ?? 0;
+  if (en >= 11 || (p.volStop ?? 0) > 0 || (p.trendTf ?? 0) > 0 || (p.adxMin ?? 0) > 0 || (p.maxHold ?? 0) > 0) return [7, 9, 19];
+  if (en === 10) return [7, 9, 18];
+  if (en >= 1) return [7, 9, 9];
+  return null;
+}
+
+export function fitToRobot(c: ConfigValues, version: string | null | undefined, atLeast: (v: string, min: number[]) => boolean): ConfigValues {
+  if (!version || !/v\d+\.\d+/.test(version)) return c;
+  const ok = (p: PairParams | undefined) => {
+    const need = robotNeeds(p);
+    return !need || atLeast(version, need);
+  };
+  const slots = c.slots
+    ? Object.fromEntries(Object.entries(c.slots).map(([k, sl]) => [k, sl ? { ...sl, symbols: sl.symbols.filter((s) => ok(sl.pairs[s])) } : sl]))
+    : c.slots;
+  return { ...c, symbols: c.symbols.filter((s) => ok(c.pairs[s])), slots: slots as ConfigValues["slots"] };
+}
+
 export { ROBOT_SYMBOLS, RISK_PROFILES, PCT_OPTIONS, MAX_POSITIONS };
