@@ -466,6 +466,9 @@ export const ENGINE_BANK: BankStrategy[] = [
 ];
 STRATEGY_BANK.push(...ENGINE_BANK);
 // 2026-12-11 (Alesson: "a estratégia do topo tem que estar rodando, já com o ativo em que deu resultado"): DESTAQUE no ouro.
+// 2026-12-11 tarde: o teste preciso no MT4 (ago-set/2026) mostrou o stop fixo de US$12 sendo pego em recuos de 13-14 que depois
+// iam ao alvo (ATR diário ~100). Agora o stop é 15% do ATR do D1 (engineP2 = 15, robô v7.9.18), alvo = metade, móvel em meio alvo:
+// laboratório M1 com custo 2024 53 op 67,9% +4,8R | 2025 37 op 81,1% +3,0R | 2026 44 op 84,1% +5,9R (pdhl_signal.py).
 // Teste no laboratório (M1 do ouro, com custo, 7-17 UTC, a favor da tendência do D1, stop fixo US$12 / alvo US$6, stop móvel em
 // meio alvo): 2024 57 op 75,4% +2,2R | 2025 37 op 81,1% +1,6R | 2026 44 op 77,3% +5,9R; no máximo 3 perdas seguidas.
 // Stop fixo calibrado pro ouro de 2026 (ATR diário ~US$100) - revisar todo mês junto com a volatilidade.
@@ -473,9 +476,9 @@ STRATEGY_BANK.unshift({
   id: "gold-pdhl",
   name: { pt: "Ouro: retração na máxima/mínima de ontem", en: "Gold: pullback at yesterday's high/low", es: "Oro: retroceso en el máximo/mínimo de ayer" },
   how: {
-    pt: "Com o dia (D1) em baixa, vende quando o ouro toca a máxima de ontem; em alta, compra quando toca a mínima de ontem. Só das 7h às 17h UTC (Londres e Nova York), um sinal por dia. Stop US$12, alvo US$6 por 0,01 e stop móvel que arma em meio alvo (vai pra entrada e segue o preço).",
-    en: "With the day (D1) in a downtrend it sells when gold touches yesterday's high; in an uptrend it buys when it touches yesterday's low. Only 7-17 UTC (London and New York), one signal a day. Stop US$12, target US$6 per 0.01 and a trailing stop that arms at half target (moves to entry and follows price).",
-    es: "Con el día (D1) bajista vende cuando el oro toca el máximo de ayer; alcista, compra cuando toca el mínimo de ayer. Solo de 7 a 17 UTC (Londres y Nueva York), una señal por día. Stop US$12, objetivo US$6 por 0,01 y stop móvil que se arma a mitad del objetivo (va a la entrada y sigue el precio).",
+    pt: "Com o dia (D1) em baixa, vende quando o ouro toca a máxima de ontem; em alta, compra quando toca a mínima de ontem. Só das 7h às 17h UTC (Londres e Nova York), um sinal por dia. Stop = 15% da volatilidade do dia (ATR diário; em 2026 cerca de US$15 por 0,01), alvo = metade do stop e stop móvel que arma em meio alvo (vai pra entrada e segue o preço).",
+    en: "With the day (D1) in a downtrend it sells when gold touches yesterday's high; in an uptrend it buys when it touches yesterday's low. Only 7-17 UTC (London and New York), one signal a day. Stop = 15% of the daily volatility (daily ATR; about US$15 per 0.01 in 2026), target = half the stop and a trailing stop that arms at half target (moves to entry and follows price).",
+    es: "Con el día (D1) bajista vende cuando el oro toca el máximo de ayer; alcista, compra cuando toca el mínimo de ayer. Solo de 7 a 17 UTC (Londres y Nueva York), una señal por día. Stop = 15% de la volatilidad del día (ATR diario; unos US$15 por 0,01 en 2026), objetivo = mitad del stop y stop móvil que se arma a mitad del objetivo (va a la entrada y sigue el precio).",
   },
   weak: {
     pt: "Ponto fraco: opera pouco (cerca de 4 vezes por mês) e um rompimento forte da máxima/mínima vira stop. Tratado com: só a favor da tendência, horário de liquidez, stop móvel em meio alvo e disjuntor.",
@@ -483,15 +486,15 @@ STRATEGY_BANK.unshift({
     es: "Punto débil: opera poco (unas 4 veces al mes) y una ruptura fuerte del máximo/mínimo se vuelve stop. Tratado con: solo a favor de la tendencia, horario de liquidez, stop móvil a mitad del objetivo y disyuntor.",
   },
   proof: {
-    pt: "Teste 2024-2026 no ouro, com custo: 75% a 81% de acerto em cada ano, positivo nos 3 anos, no máximo 3 perdas seguidas.",
-    en: "2024-2026 gold test, with costs: 75% to 81% win rate each year, positive in all 3 years, at most 3 losses in a row.",
-    es: "Prueba 2024-2026 en el oro, con costos: 75% a 81% de acierto cada año, positivo en los 3 años, como máximo 3 pérdidas seguidas.",
+    pt: "Teste 2024-2026 no ouro (velas de 1 minuto, com custo): 68% a 84% de acerto em cada ano, positivo nos 3 anos.",
+    en: "2024-2026 gold test (1-minute candles, with costs): 68% to 84% win rate each year, positive in all 3 years.",
+    es: "Prueba 2024-2026 en el oro (velas de 1 minuto, con costos): 68% a 84% de acierto cada año, positivo en los 3 años.",
   },
   status: "research",
   risk: "low",
   symbols: ["XAUUSD"],
   tf: "D1 + horário 7-17 UTC",
-  base: { ...ENGINE_BASE, atr: false, engine: 10, engineP1: 50, pairStartHour: 7, pairEndHour: 17, mesa: 0 },
+  base: { ...ENGINE_BASE, atr: false, engine: 10, engineP1: 50, engineP2: 15, pairStartHour: 7, pairEndHour: 17, mesa: 0 },
   gold: { ...trail(300, 300, 30), profitClose: true, profitPips: 600, lossClose: true, lossPips: 1200 },
   minRobot: [7, 9, 18],
   featured: true,

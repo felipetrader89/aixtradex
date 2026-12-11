@@ -151,7 +151,19 @@ export const ENGINES: EngineDef[] = [
       en: "With D1 in a downtrend it sells when price touches yesterday's high; in an uptrend it buys when price touches yesterday's low. One signal a day, only near the level.",
       es: "Con el D1 bajista vende cuando el precio toca el máximo de ayer; alcista, compra cuando toca el mínimo de ayer. Una señal por día, solo cerca del nivel.",
     },
-    params: [{ key: "engineP1", label: { pt: "Média da tendência (D1)", en: "Trend average (D1)", es: "Media de la tendencia (D1)" }, options: [50, 100, 200].map((n) => ({ v: n, label: `EMA ${n}` })), def: 50 }],
+    params: [
+      { key: "engineP1", label: { pt: "Média da tendência (D1)", en: "Trend average (D1)", es: "Media de la tendencia (D1)" }, options: [50, 100, 200].map((n) => ({ v: n, label: `EMA ${n}` })), def: 50 },
+      // 2026-12-11 (robô v7.9.18): stop = % do ATR diário, alvo = metade, móvel em meio alvo. 0 = usa o stop/alvo em pips do par.
+      {
+        key: "engineP2",
+        label: { pt: "Stop pela volatilidade do dia (ATR D1)", en: "Stop by daily volatility (D1 ATR)", es: "Stop por la volatilidad del día (ATR D1)" },
+        options: [
+          { v: 0, label: { pt: "Desligado (stop/alvo do par)", en: "Off (pair stop/target)", es: "Apagado (stop/objetivo del par)" } },
+          ...[10, 15, 20, 25].map((n) => ({ v: n, label: `${n}% ATR` })),
+        ],
+        def: 15,
+      },
+    ],
   },
 ];
 
