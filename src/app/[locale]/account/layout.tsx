@@ -250,6 +250,13 @@ export default async function AccountLayout({
             icon: "accounts",
             group: gOp,
           },
+          // 2026-12-11: histórico das operações com a origem de cada uma (estratégia, notícias, Price Action ou sinal)
+          {
+            href: `${base}/history`,
+            label: t("nav.history"),
+            icon: "accounts",
+            group: gOp,
+          },
           {
             href: `${base}/strategies`,
             label: t("nav.bank"),
