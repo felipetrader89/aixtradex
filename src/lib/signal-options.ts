@@ -7,7 +7,11 @@ export const SIGNAL_MODE_LIST = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "
 export const SIGNAL_TRAIL_MODES = ["be2", "full", "half"] as const;
 export const SIGNAL_MARKETS = ["forex", "metals", "indices", "crypto", "stocks", "energy"] as const;
 // 2026-12-05: métodos do motor de sinais - o cliente escolhe quais seguir (vazio = todos)
-export const SIGNAL_METHODS = ["fimathe", "impulse", "turtle", "open", "sweep", "retest"] as const;
+export const SIGNAL_METHODS = ["fimathe", "impulse", "turtle", "open", "sweep", "retest", "pdhl"] as const;
+// 2026-12-11 (Alesson: "a estratégia do ouro passa a ficar disponível na sala de sinais também"): "pdhl" = OURO na máxima/mínima de
+// ontem (motor de sinais 1.9): a favor da tendência do D1, 7-17h UTC, stop 0,15 ATR diário, alvo = metade do stop e STOP MÓVEL
+// armando em meio alvo (Connector 3.9 - sem o móvel o teste 2024-26 ficou no zero a zero). Metais seguem em teste, MENOS este método.
+export const MOVE_HALF_TARGET_METHODS: readonly string[] = ["pdhl"];
 // 2026-12-04 (Alesson): mercados EM TESTE - o sinal aparece na sala (placar aberto), mas o Connector NÃO executa. Moedas: no teste
 // dos sinais reais (02-04/12) e na pesquisa de 2 anos nenhuma forma de saída deu lucro nos pares convencionais. Sai daqui quando o
 // motor provar resultado nelas.
@@ -21,7 +25,7 @@ export const isTestMarket = (m: string | null | undefined) => CONNECTOR_TEST_MAR
 // 2026-12-11: só a TARTARUGA é executada; os outros métodos seguem na sala como "em teste" (ninguém opera) até provarem
 export const CONNECTOR_TEST_METHODS: readonly string[] = ["sweep", "retest", "impulse", "open", "fimathe"];
 export const isTestSignal = (s: { market?: string | null; method?: string | null }) =>
-  isTestMarket(s.market) || CONNECTOR_TEST_METHODS.includes(s.method ?? "");
+  (isTestMarket(s.market) && !MOVE_HALF_TARGET_METHODS.includes(s.method ?? "")) || CONNECTOR_TEST_METHODS.includes(s.method ?? "");
 
 export const SIGNAL_LISTS = {
   riskPct: [0, 0.25, 0.5, 1, 1.5, 2, 3],

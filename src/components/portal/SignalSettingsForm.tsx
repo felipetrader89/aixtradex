@@ -1,6 +1,6 @@
 "use client";
 
-import { isTestMarket } from "@/lib/signal-options";
+import { isTestMarket, CONNECTOR_TEST_METHODS } from "@/lib/signal-options";
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
@@ -40,8 +40,8 @@ type S = {
   online?: boolean;
 };
 // 2026-12-05: métodos do motor que o cliente pode escolher seguir (vazio = todos)
-const METHODS = ["fimathe", "impulse", "turtle", "open", "sweep"] as const;
-const METHOD_ICON: Record<string, string> = { fimathe: "📐", impulse: "⚡", turtle: "🐢", open: "🔔", sweep: "🧹", retest: "↩️" };
+const METHODS = ["turtle", "pdhl", "fimathe", "impulse", "open", "sweep"] as const;
+const METHOD_ICON: Record<string, string> = { fimathe: "📐", impulse: "⚡", turtle: "🐢", open: "🔔", sweep: "🧹", retest: "↩️", pdhl: "🥇" };
 const MODES = ["tp1", "tp2", "tp3", "tp4", "tp5", "split12", "split123", "split1234", "split12345", "partial3", "partial5"] as const;
 // proteções extras (0 = desligado) - mesmas listas que o servidor aceita
 const PCT = [0, 1, 2, 3, 5, 8, 10];
@@ -391,7 +391,7 @@ export function SignalSettingsForm({
               const on = Boolean(v.methods?.includes(m));
               return (
                 <button key={m} type="button" aria-pressed={on} onClick={() => set({ methods: on ? (v.methods ?? []).filter((x) => x !== m) : [...(v.methods ?? []), m] })} className={tileClass(on, "sky", true)}>
-                  <TileBody icon={METHOD_ICON[m]} label={t(`me_${m}`)} sub={m === "sweep" ? t("testBadge") : undefined} />
+                  <TileBody icon={METHOD_ICON[m]} label={t(`me_${m}`)} sub={CONNECTOR_TEST_METHODS.includes(m) ? t("testBadge") : undefined} />
                 </button>
               );
             })}

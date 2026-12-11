@@ -8,7 +8,7 @@ import { newsHit } from "@/lib/market-news";
 import { recordActivity } from "@/lib/activity";
 import { getSetting } from "@/lib/config";
 import { fromPips, SCORE_UNITS, type ScoreUnit } from "@/lib/score-unit";
-import { mergeSignalDefaults, type SignalValues, isTestSignal, isTestMarket, CONNECTOR_TEST_METHODS } from "@/lib/signal-options";
+import { mergeSignalDefaults, type SignalValues, isTestSignal, isTestMarket, CONNECTOR_TEST_METHODS, MOVE_HALF_TARGET_METHODS } from "@/lib/signal-options";
 
 // 2026-12-03: padrões do Ai X Signals definidos pelo admin (Configurações → Ai X Signals) por cima do padrão de fábrica.
 export async function getSignalDefaults(): Promise<SignalValues> {
@@ -401,14 +401,15 @@ export async function accountLicense(login: string) {
 //   SET|ligado(0/1)|modo|stop na entrada depois do TP1(0/1)|risco %|lote fixo|mercados,...|máx abertos|atraso máx (min)|escada(0/1)|half/full
 //       |risco aberto máx %|moeda 1x (0/1)|perda do dia %|meta do dia %|disjuntor N|disjuntor min|spread máx % do stop|fim de semana (0/1)
 //       |virada 21-23h (0/1)|tempo máx (h)|parcial % no TP1|meta do dia da conta % (3.8+)     (0 = desligado)
-//   S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos desde a publicação|mercado|tp4|tp5|bloqueado(0/1)
+//   S|id|ativo|lado|entrada|stop|tp1|tp2|tp3|status|segundos desde a publicação|mercado|tp4|tp5|bloqueado(0/1)|ht (3.9+: stop móvel em meio alvo)
 //   bloqueado = filtro de notícia da conta: sinal publicado perto de notícia (antes/depois) ou notícia chegando agora -> não abre.
 // Vão os sinais em andamento e os que fecharam nos últimos 15 min (o Connector fecha as sobras deles).
 // Connector 3.6+ entende a escada "be2"; versão antiga (ou desconhecida) recebe "full" (um alvo atrás), o mais parecido
-const newConnector = (v: string | null | undefined) => {
+const connectorAtLeast = (v: string | null | undefined, major: number, minor: number) => {
   const m = /^(\d+)\.(\d+)/.exec(v ?? "");
-  return !!m && (Number(m[1]) > 3 || (Number(m[1]) === 3 && Number(m[2]) >= 6));
+  return !!m && (Number(m[1]) > major || (Number(m[1]) === major && Number(m[2]) >= minor));
 };
+const newConnector = (v: string | null | undefined) => connectorAtLeast(v, 3, 6);
 export async function connectorFeed(login: string, version?: string | null): Promise<string[]> {
   const [st] = await db().select().from(schema.signalSettings).where(eq(schema.signalSettings.login, login));
   const ver = version ? version.replace(/^Connector/i, "").slice(0, 12) : null;
@@ -460,8 +461,11 @@ export async function connectorFeed(login: string, version?: string | null): Pro
     if (st && s.status === "open" && ((st.methods?.length && !st.methods.includes(s.method ?? "")) || (st.symbols?.length && !st.symbols.includes(s.symbol)))) blocked = 1;
     // mercado em teste (moedas): vai como "test" - todo Connector (2.0+) pula mercado que a conta não tem ligado, então não abre
     // ordem nova; as já abertas seguem cuidadas (a escada não depende do mercado)
-    const mk = isTestSignal(s) ? "test" : s.market;
-    lines.push(["S", s.id, s.symbol, s.side, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.status, Math.round((now - s.createdAt.getTime()) / 1000), mk, s.tp4 ?? 0, s.tp5 ?? 0, blocked].join("|"));
+    // 2026-12-11: método com STOP MÓVEL EM MEIO ALVO (ouro máx/mín de ontem) vai com "ht" no campo 16 - só o Connector 3.9+ sabe
+    // fazer; Connector mais velho recebe o sinal como "em teste" (não abre: sem o móvel a estratégia não se paga)
+    const ht = MOVE_HALF_TARGET_METHODS.includes(s.method ?? "");
+    const mk = isTestSignal(s) || (ht && !connectorAtLeast(ver ?? st?.connVersion, 3, 9)) ? "test" : s.market;
+    lines.push(["S", s.id, s.symbol, s.side, s.entry, s.sl, s.tp1, s.tp2, s.tp3, s.status, Math.round((now - s.createdAt.getTime()) / 1000), mk, s.tp4 ?? 0, s.tp5 ?? 0, blocked, ht ? "ht" : ""].join("|"));
   }
   return lines;
 }
