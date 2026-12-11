@@ -83,13 +83,31 @@ Cada estratégia tem o seu fundamento e o seu ativo: registre exatamente em quai
 Responda SOMENTE com um JSON:
 {"name": "nome curto da estratégia", "match": "slug de uma ficha existente se for A MESMA estratégia, senão null",
  "method": "tendência | retração | rompimento | reversão | faixa/range | notícias | smart money | scalp | outro",
- "assets": ["XAUUSD", "EURUSD", ...], "timeframe": "...", "sessions": "...",
+ "assets": ["XAUUSD", "EURUSD", ...] (SÓ os códigos dos ativos, ex. XAUUSD, EURUSD, US30, NAS100, BTCUSD - nada de frases aqui; observações sobre ativos vão no "notes"),
+ "timeframe": "...", "sessions": "...", "notes": "observações (ex.: ativos que a fonte não cita, adaptações nossas)",
  "fundamentals": "por que funciona (2-4 frases)", "confluences": "o que precisa estar presente antes de abrir (lista curta)",
  "entry": "gatilho exato de entrada", "exits": "stop, alvo(s), saída por tempo", "management": "risco por operação, parciais, stop móvel, regra 1:2 / 3:1",
  "weak": "quando falha e como o autor trata", "summary": "resumo da fonte em 3-5 frases", "title": "título da fonte",
  "testable": "o que o laboratório precisa testar (regras objetivas)"}`;
 
-type Extracted = CortexFields & { match: string | null; summary: string; title: string; testable: string };
+type Extracted = CortexFields & { match: string | null; summary: string; title: string; testable: string; notes: string };
+
+// 2026-12-11: o campo ativos aceita SÓ códigos conhecidos (par de moedas, metal, cripto, índice, petróleo) - a IA às vezes punha
+// frases ali e viravam "códigos" gigantes. Exportado pra limpar fichas antigas.
+const CCY = "EUR|USD|GBP|JPY|AUD|NZD|CAD|CHF|SEK|NOK|SGD|HKD|MXN|ZAR|TRY|PLN|CNH";
+const ASSET_RE = new RegExp(
+  `^((${CCY}|XAU|XAG|XPT|XPD)(${CCY})|(BTC|ETH|SOL|LTC|XRP|ADA|DOGE|BNB)(USD|USDT)?|US30|US100|NAS100|USTEC|US500|SPX500|GER40|DE40|GER30|UK100|FRA40|EU50|STOXX50|JP225|HK50|AUS200|XTIUSD|XBRUSD|USOIL|UKOIL|WTI|BRENT|NGAS|DXY)$`,
+);
+export function cleanAssets(list: unknown[]): string[] {
+  const out = new Set<string>();
+  for (const a of list)
+    for (const t of String(a).toUpperCase().split(/[^A-Z0-9]+/)) {
+      if (ASSET_RE.test(t)) out.add(t);
+      // colado sem espaço (ex.: "NAS100NQ", "US500ES"): pega o código conhecido do começo
+      else for (const k of ["NAS100", "US500", "US100", "US30", "SPX500", "GER40", "UK100", "JP225"]) if (t.startsWith(k)) out.add(k);
+    }
+  return [...out].slice(0, 20);
+}
 
 export async function cortexExtract(input: { kind: "video" | "article" | "text" | "pdf" | "research"; url?: string; text?: string; pdfBase64?: string; existing: { slug: string; name: string }[] }): Promise<Extracted> {
   const key = await getAiKey();
@@ -145,7 +163,8 @@ export async function cortexExtract(input: { kind: "video" | "article" | "text" 
       name: str(j.name) ?? "Estratégia sem nome",
       match: str(j.match),
       method: str(j.method),
-      assets: Array.isArray(j.assets) ? j.assets.map((a) => String(a).toUpperCase().replace(/[^A-Z0-9]/g, "")).filter(Boolean).slice(0, 20) : [],
+      // 2026-12-11: só códigos de ativo (3 a 10 letras/números); a IA às vezes punha frases aqui e virava um código gigante
+      assets: Array.isArray(j.assets) ? cleanAssets(j.assets) : [],
       timeframe: str(j.timeframe),
       sessions: str(j.sessions),
       fundamentals: str(j.fundamentals),
@@ -157,6 +176,7 @@ export async function cortexExtract(input: { kind: "video" | "article" | "text" 
       summary: str(j.summary) ?? "",
       title: str(j.title) ?? "",
       testable: str(j.testable) ?? "",
+      notes: str((j as { notes?: unknown }).notes) ?? "",
     };
   }
   throw new Error("A leitura demorou demais. Tente de novo.");
@@ -199,7 +219,7 @@ export async function cortexAddSource(input: { kind: "video" | "article" | "text
       if (existing.some((e) => e.slug === slug)) slug = `${slug}-${Date.now() % 10000}`;
       const [row] = await db()
         .insert(schema.cortexStrategies)
-        .values({ slug, name: x.name.slice(0, 120), status: "study", assets: x.assets, ...fields, notes: x.testable ? `O que testar: ${x.testable}` : null })
+        .values({ slug, name: x.name.slice(0, 120), status: "study", assets: x.assets, ...fields, notes: [x.testable && `O que testar: ${x.testable}`, x.notes].filter(Boolean).join("\n\n") || null })
         .returning({ id: schema.cortexStrategies.id });
       strategyId = row.id;
     }
