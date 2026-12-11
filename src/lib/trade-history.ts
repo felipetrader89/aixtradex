@@ -85,7 +85,8 @@ export async function tradeHistory(logins: string[], period: HistPeriod, limit =
     const origin: HistOrigin = t.slot === NEWS_SLOT ? "news" : t.slot === PA_SLOT ? "pa" : "robot";
     const slotKey = origin === "robot" ? slotKeyOfOffset(t.slot) : null;
     const nm = slotKey ? names.get(`${t.login}|${slotKey}`) : undefined;
-    const former = Boolean(nm && nm.since && t.openAt.getTime() < nm.since);
+    // vaga vazia hoje (estratégia removida) ou trocada depois da operação = "estratégia anterior"
+    const former = nm ? Boolean(nm.since && t.openAt.getTime() < nm.since) : Boolean(slotKey && slotKey !== "1");
     rows.push({
       key: `r${t.id}`,
       login: t.login,
