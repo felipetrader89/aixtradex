@@ -94,6 +94,8 @@ export default async function AdminLayout({
     { href: "/admin/accounts", label: "Contas MT4", icon: "accounts", group: "Clientes" },
     { href: "/admin/claims", label: "Pedidos de acesso", icon: "claims", count: claims.n, group: "Clientes" },
     { href: "/admin/emails", label: "Emails", icon: "mail", group: "Clientes" },
+    // 2026-12-11: Ai X Cortex - o cérebro da Ai X (fichas das estratégias, fontes e provas)
+    { href: "/admin/cortex", label: "Ai X Cortex", icon: "brain", group: "Robô e sinais" },
     { href: "/admin/signals", label: "Ai X Signals", icon: "signal", group: "Robô e sinais" },
     { href: "/admin/intelligence", label: "Ai X Intelligence", icon: "intel", group: "Robô e sinais" },
     { href: "/admin/files", label: "Arquivos do robô", icon: "files", group: "Robô e sinais" },

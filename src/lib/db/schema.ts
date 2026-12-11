@@ -1114,3 +1114,49 @@ export const signalPlans = pgTable(
   },
   (t) => [index("signal_plans_status_idx").on(t.status, t.createdAt)]
 );
+
+// 2026-12-11 Ai X CORTEX (o cérebro da Ai X): ficha de cada estratégia + as fontes de onde ela veio. Ver src/lib/cortex.ts.
+export type CortexLab = { at: string; title: string; where: string; trades: number; winRate: number; result: string; verdict: "pass" | "fail" | "info"; note?: string };
+export const cortexStrategies = pgTable(
+  "cortex_strategies",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    status: text("status", { enum: ["study", "lab", "demo", "approved", "rejected"] }).notNull().default("study"),
+    method: text("method"),
+    assets: text("assets").array().notNull().default(sql`'{}'::text[]`),
+    timeframe: text("timeframe"),
+    sessions: text("sessions"),
+    fundamentals: text("fundamentals"),
+    confluences: text("confluences"),
+    entry: text("entry"),
+    exits: text("exits"),
+    management: text("management"),
+    weak: text("weak"),
+    bankId: text("bank_id"),
+    signalMethod: text("signal_method"),
+    lab: jsonb("lab").$type<CortexLab[]>().notNull().default(sql`'[]'::jsonb`),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("cortex_strategies_slug_uq").on(t.slug)],
+);
+export const cortexSources = pgTable(
+  "cortex_sources",
+  {
+    id: serial("id").primaryKey(),
+    strategyId: integer("strategy_id").references(() => cortexStrategies.id, { onDelete: "set null" }),
+    kind: text("kind", { enum: ["video", "article", "pdf", "text", "research"] }).notNull(),
+    title: text("title"),
+    url: text("url"),
+    summary: text("summary"),
+    extracted: jsonb("extracted").$type<Record<string, unknown>>(),
+    status: text("status", { enum: ["pending", "done", "error"] }).notNull().default("pending"),
+    error: text("error"),
+    createdBy: text("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("cortex_sources_strategy_idx").on(t.strategyId)],
+);

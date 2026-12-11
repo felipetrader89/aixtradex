@@ -1,0 +1,216 @@
+import "server-only";
+import Anthropic from "@anthropic-ai/sdk";
+import { desc, eq, sql } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+import { getAiKey } from "@/lib/config";
+import { logAiUsage, MODEL_FOR } from "@/lib/ai-usage";
+
+// Ai X CORTEX (2026-12-11, pedido do Alesson: "o cérebro do negócio, onde eu vejo o que tem e acrescento de forma simples").
+// FICHA de cada estratégia (fundamento, ativos, horários, confluências, entrada/saída, gerenciamento, ponto fraco, fontes, provas do
+// laboratório e ao vivo, situação) + FONTES (link de vídeo/artigo, texto colado, PDF, pesquisa). Ao adicionar uma fonte, a IA lê,
+// extrai as regras e cria a ficha ("em estudo") ou completa a ficha da mesma estratégia. Nada vira estratégia ativa sem teste:
+// study (em estudo) -> lab (no laboratório) -> demo (nas demos) -> approved (aprovada) | rejected (descartada).
+
+export type CortexStatus = "study" | "lab" | "demo" | "approved" | "rejected";
+export const CORTEX_STATUS: CortexStatus[] = ["study", "lab", "demo", "approved", "rejected"];
+export const STATUS_LABEL: Record<CortexStatus, string> = {
+  study: "Em estudo",
+  lab: "No laboratório",
+  demo: "Nas demos",
+  approved: "Aprovada",
+  rejected: "Descartada",
+};
+export const STATUS_ICON: Record<CortexStatus, string> = { study: "📚", lab: "🧪", demo: "🖥️", approved: "✅", rejected: "⛔" };
+export type CortexFields = {
+  name: string;
+  method: string | null;
+  assets: string[];
+  timeframe: string | null;
+  sessions: string | null;
+  fundamentals: string | null;
+  confluences: string | null;
+  entry: string | null;
+  exits: string | null;
+  management: string | null;
+  weak: string | null;
+};
+export const FIELD_LABEL: Record<Exclude<keyof CortexFields, "name" | "assets">, string> = {
+  method: "Método",
+  timeframe: "Tempo gráfico",
+  sessions: "Horários / sessões",
+  fundamentals: "Fundamento (por que funciona)",
+  confluences: "Confluências obrigatórias antes de abrir",
+  entry: "Entrada",
+  exits: "Stop, alvo e saídas",
+  management: "Gerenciamento (risco, parciais, stop móvel)",
+  weak: "Ponto fraco e como tratar",
+};
+
+export const slugOf = (name: string) =>
+  name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 60) || `estrategia-${Date.now()}`;
+
+export async function cortexList() {
+  const rows = await db().select().from(schema.cortexStrategies).orderBy(desc(schema.cortexStrategies.updatedAt));
+  const counts = await db()
+    .select({ id: schema.cortexSources.strategyId, n: sql<number>`count(*)::int` })
+    .from(schema.cortexSources)
+    .groupBy(schema.cortexSources.strategyId);
+  return rows.map((r) => ({ ...r, sources: counts.find((c) => c.id === r.id)?.n ?? 0 }));
+}
+
+export async function cortexGet(id: number) {
+  const [row] = await db().select().from(schema.cortexStrategies).where(eq(schema.cortexStrategies.id, id));
+  if (!row) return null;
+  const sources = await db().select().from(schema.cortexSources).where(eq(schema.cortexSources.strategyId, id)).orderBy(desc(schema.cortexSources.createdAt));
+  return { ...row, sourcesList: sources };
+}
+
+export async function cortexRecentSources(limit = 20) {
+  return db().select().from(schema.cortexSources).orderBy(desc(schema.cortexSources.createdAt)).limit(limit);
+}
+
+// ---------------------------------------------------------------- leitura pela IA
+const SYSTEM = `Você é o pesquisador-chefe de uma mesa de traders profissionais (forex, ouro, índices, cripto). Sua tarefa é ler uma
+fonte (vídeo, artigo, PDF ou texto) sobre uma estratégia de trading e extrair as REGRAS de forma objetiva e testável, em português
+do Brasil, sem hype e sem inventar. Se a fonte não disser algo, escreva "não informado pela fonte" naquele campo.
+Cada estratégia tem o seu fundamento e o seu ativo: registre exatamente em quais ativos e horários o autor usa.
+Responda SOMENTE com um JSON:
+{"name": "nome curto da estratégia", "match": "slug de uma ficha existente se for A MESMA estratégia, senão null",
+ "method": "tendência | retração | rompimento | reversão | faixa/range | notícias | smart money | scalp | outro",
+ "assets": ["XAUUSD", "EURUSD", ...], "timeframe": "...", "sessions": "...",
+ "fundamentals": "por que funciona (2-4 frases)", "confluences": "o que precisa estar presente antes de abrir (lista curta)",
+ "entry": "gatilho exato de entrada", "exits": "stop, alvo(s), saída por tempo", "management": "risco por operação, parciais, stop móvel, regra 1:2 / 3:1",
+ "weak": "quando falha e como o autor trata", "summary": "resumo da fonte em 3-5 frases", "title": "título da fonte",
+ "testable": "o que o laboratório precisa testar (regras objetivas)"}`;
+
+type Extracted = CortexFields & { match: string | null; summary: string; title: string; testable: string };
+
+export async function cortexExtract(input: { kind: "video" | "article" | "text" | "pdf" | "research"; url?: string; text?: string; pdfBase64?: string; existing: { slug: string; name: string }[] }): Promise<Extracted> {
+  const key = await getAiKey();
+  if (!key) throw new Error("Sem chave de IA configurada (Admin → Configurações).");
+  const client = new Anthropic({ apiKey: key.key, timeout: 240_000, maxRetries: 1 });
+  const list = input.existing.map((e) => `${e.slug}: ${e.name}`).join("\n") || "(nenhuma ainda)";
+  const ask =
+    input.kind === "video"
+      ? `Fonte: VÍDEO em ${input.url}. Busque e leia a página e o que estiver disponível sobre o conteúdo (descrição, capítulos, transcrição, matérias sobre o vídeo).${input.text ? `\nAnotações do admin: ${input.text}` : ""}`
+      : input.kind === "article"
+        ? `Fonte: ARTIGO em ${input.url}. Leia a página inteira.${input.text ? `\nAnotações do admin: ${input.text}` : ""}`
+        : input.kind === "research"
+          ? `Pesquisa: ${input.text}. Busque as regras ORIGINAIS da estratégia (autor/fonte de referência) e como traders profissionais aplicam.`
+          : input.kind === "pdf"
+            ? `Fonte: PDF anexado.${input.text ? `\nAnotações do admin: ${input.text}` : ""}`
+            : `Fonte: TEXTO colado pelo admin:\n${(input.text ?? "").slice(0, 60000)}`;
+  const content: Anthropic.Beta.BetaContentBlockParam[] = [];
+  if (input.pdfBase64) content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: input.pdfBase64 } });
+  content.push({ type: "text", text: `${ask}\n\nFichas que já existem no Cortex (slug: nome):\n${list}` });
+  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }];
+  const web = input.kind === "video" || input.kind === "article" || input.kind === "research";
+  for (let round = 0; round < 4; round++) {
+    const r = await client.beta.messages.create({
+      model: MODEL_FOR.cortex,
+      max_tokens: 8000,
+      system: SYSTEM,
+      ...(web
+        ? {
+            tools: [
+              { type: "web_search_20260209", name: "web_search", max_uses: 5 },
+              { type: "web_fetch_20260209", name: "web_fetch", max_uses: 4 },
+            ],
+          }
+        : {}),
+      messages,
+    } as Anthropic.Beta.MessageCreateParamsNonStreaming);
+    await logAiUsage("cortex", r.model, r.usage);
+    if (r.stop_reason === "pause_turn") {
+      messages.push({ role: "assistant", content: r.content as Anthropic.Beta.BetaContentBlockParam[] });
+      continue;
+    }
+    if (r.stop_reason === "refusal") throw new Error("A IA recusou ler esta fonte.");
+    const text = r.content
+      .filter((b) => b.type === "text")
+      .map((b) => (b as { text: string }).text)
+      .join("")
+      .trim();
+    const m = text.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error("A IA não devolveu as regras (fonte sem conteúdo legível?).");
+    const j = JSON.parse(m[0]) as Partial<Extracted>;
+    const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 4000) : null);
+    return {
+      name: str(j.name) ?? "Estratégia sem nome",
+      match: str(j.match),
+      method: str(j.method),
+      assets: Array.isArray(j.assets) ? j.assets.map((a) => String(a).toUpperCase().replace(/[^A-Z0-9]/g, "")).filter(Boolean).slice(0, 20) : [],
+      timeframe: str(j.timeframe),
+      sessions: str(j.sessions),
+      fundamentals: str(j.fundamentals),
+      confluences: str(j.confluences),
+      entry: str(j.entry),
+      exits: str(j.exits),
+      management: str(j.management),
+      weak: str(j.weak),
+      summary: str(j.summary) ?? "",
+      title: str(j.title) ?? "",
+      testable: str(j.testable) ?? "",
+    };
+  }
+  throw new Error("A leitura demorou demais. Tente de novo.");
+}
+
+// Grava a fonte e cria/completa a ficha. Campos da ficha existente só são preenchidos onde estão vazios (o admin manda no texto).
+export async function cortexAddSource(input: { kind: "video" | "article" | "text" | "pdf" | "research"; url?: string; text?: string; pdfBase64?: string; title?: string; by: string }) {
+  const existing = await db().select({ id: schema.cortexStrategies.id, slug: schema.cortexStrategies.slug, name: schema.cortexStrategies.name }).from(schema.cortexStrategies);
+  const [src] = await db()
+    .insert(schema.cortexSources)
+    .values({ kind: input.kind, url: input.url ?? null, title: input.title ?? null, createdBy: input.by, status: "pending" })
+    .returning({ id: schema.cortexSources.id });
+  try {
+    const x = await cortexExtract({ ...input, existing });
+    const target = existing.find((e) => e.slug === x.match) ?? existing.find((e) => e.slug === slugOf(x.name));
+    let strategyId: number;
+    const fields = {
+      method: x.method,
+      timeframe: x.timeframe,
+      sessions: x.sessions,
+      fundamentals: x.fundamentals,
+      confluences: x.confluences,
+      entry: x.entry,
+      exits: x.exits,
+      management: x.management,
+      weak: x.weak,
+    };
+    if (target) {
+      strategyId = target.id;
+      const [cur] = await db().select().from(schema.cortexStrategies).where(eq(schema.cortexStrategies.id, target.id));
+      const fill: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(fields)) if (v && !(cur as Record<string, unknown>)[k]) fill[k] = v;
+      const assets = [...new Set([...(cur?.assets ?? []), ...x.assets])];
+      await db()
+        .update(schema.cortexStrategies)
+        .set({ ...fill, assets, updatedAt: new Date() })
+        .where(eq(schema.cortexStrategies.id, target.id));
+    } else {
+      let slug = slugOf(x.name);
+      if (existing.some((e) => e.slug === slug)) slug = `${slug}-${Date.now() % 10000}`;
+      const [row] = await db()
+        .insert(schema.cortexStrategies)
+        .values({ slug, name: x.name.slice(0, 120), status: "study", assets: x.assets, ...fields, notes: x.testable ? `O que testar: ${x.testable}` : null })
+        .returning({ id: schema.cortexStrategies.id });
+      strategyId = row.id;
+    }
+    await db()
+      .update(schema.cortexSources)
+      .set({ strategyId, status: "done", summary: x.summary, title: input.title || x.title || null, extracted: x as unknown as Record<string, unknown> })
+      .where(eq(schema.cortexSources.id, src.id));
+    return { ok: true as const, strategyId, created: !target };
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    await db().update(schema.cortexSources).set({ status: "error", error: msg.slice(0, 500) }).where(eq(schema.cortexSources.id, src.id));
+    return { ok: false as const, error: msg };
+  }
+}

@@ -37,6 +37,10 @@ const ICONS: Record<string, React.ReactNode> = {
     <path d="M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4Zm10-16v4h6V4h-6Z" />
   ),
   profile: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />,
+  // 2026-12-11: Ai X Cortex (cérebro)
+  brain: (
+    <path d="M9.5 3a3 3 0 0 0-3 3v.2A3 3 0 0 0 4 9.2a3 3 0 0 0 .6 4.8A3 3 0 0 0 7.5 18 3 3 0 0 0 12 19.5V4.5A2.5 2.5 0 0 0 9.5 3Zm5 0a3 3 0 0 1 3 3v.2a3 3 0 0 1 2.5 3 3 3 0 0 1-.6 4.8A3 3 0 0 1 16.5 18 3 3 0 0 1 12 19.5M12 8h-2m2 4h-3m3 4h-2m2-8h2m-2 4h3m-3 4h2" />
+  ),
   accounts: <path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-6" />,
   orders: (
     <path d="M7 4h10l1 4H6l1-4Zm-1 4h12v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V8Zm4 4h4" />

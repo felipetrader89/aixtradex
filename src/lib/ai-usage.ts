@@ -26,6 +26,7 @@ export const MODEL_FOR = {
   news: "claude-sonnet-5-5",
   review: "claude-sonnet-5-5",
   brief: "claude-sonnet-5-5", // 2026-12-06: Central de notícias (plano de cada notícia forte)
+  cortex: "claude-sonnet-5-5", // 2026-12-11: Ai X Cortex - lê vídeo/artigo/PDF e extrai as regras da estratégia (pedido do admin)
 } as const;
 export type AiFeature = keyof typeof MODEL_FOR;
 export const FEATURE_LABEL: Record<AiFeature, string> = {
@@ -34,6 +35,7 @@ export const FEATURE_LABEL: Record<AiFeature, string> = {
   review: "Comentarista das operações",
   analysis: "Assistente IA / leitura de velas",
   brief: "Central de notícias (plano de cada notícia)",
+  cortex: "Ai X Cortex (lê vídeos, artigos e PDFs de estratégias)",
 };
 
 export type AiBudget = { daily: number; alertPct: number };
@@ -65,7 +67,7 @@ export async function spentToday(fresh = false) {
 
 // Pode chamar a IA agora? Funções automáticas param quando o gasto do dia chega no limite (0 = sem limite).
 export async function aiAllowed(feature: AiFeature) {
-  if (feature === "analysis") return true; // pedida pelo próprio cliente/admin
+  if (feature === "analysis" || feature === "cortex") return true; // pedida pelo próprio cliente/admin
   const b = await aiBudget();
   if (b.daily <= 0) return true;
   return (await spentToday()) < b.daily;
