@@ -38,6 +38,9 @@ const trail = (start: number, dist: number, step: number): Partial<PairParams> =
 });
 const AUTO_EXITS: Partial<PairParams> = { ...trail(0, 0, 0), profitClose: true, profitPips: 0, lossClose: true, lossPips: 0 };
 
+// 2026-12-11 MESA DE ANÁLISE POR PADRÃO (pedido do Alesson + teste no laboratório, ouro 06/10-27/11, robô v7.9.16, RR mínimo 1,5):
+// liga onde melhorou (rigoroso na maioria, equilibrado no Impulso) e fica desligada onde piorou (Fimathe e aberturas de Londres/NY).
+// Resultado somado das 13 que operaram: desligada -12.547 / equilibrado -8.358 / rigoroso -5.951 (aix-lab/mesa/mesa_results.jsonl).
 export const STRATEGY_BANK: BankStrategy[] = [
   {
     id: "impulse-trend",
@@ -61,7 +64,7 @@ export const STRATEGY_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "US30", "GBPUSD"],
     tf: "M5 + M15",
-    base: { rsiZone: 2, rsiPeriod: 7, rsiTf: 5, breakout: true, pending: false, adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrTf: 5, atrPeriod: 14, atrBars: 200, atrMin: 1, atrMax: 3, zones: false, mesa: 0, htfRsi: 0, pairStartHour: 12, pairEndHour: 18, engine: 5, engineP1: 10, engineP2: 6 },
+    base: { rsiZone: 2, rsiPeriod: 7, rsiTf: 5, breakout: true, pending: false, adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrTf: 5, atrPeriod: 14, atrBars: 200, atrMin: 1, atrMax: 3, zones: false, mesa: 1, htfRsi: 0, pairStartHour: 12, pairEndHour: 18, engine: 5, engineP1: 10, engineP2: 6 },
     gold: { ...trail(150, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 750 },
     other: AUTO_EXITS,
   },
@@ -83,7 +86,7 @@ export const STRATEGY_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD"],
     tf: "M5",
-    base: { rsiZone: 7, rsiPeriod: 5, rsiTf: 5, breakout: false, pending: false, adx: true, adxTf: 5, adxPeriod: 14, adxLevel: 30, adxRising: true, atr: true, atrTf: 5, atrPeriod: 14, atrBars: 200, atrMin: 0.3, atrMax: 2, zones: false, mesa: 0 },
+    base: { rsiZone: 7, rsiPeriod: 5, rsiTf: 5, breakout: false, pending: false, adx: true, adxTf: 5, adxPeriod: 14, adxLevel: 30, adxRising: true, atr: true, atrTf: 5, atrPeriod: 14, atrBars: 200, atrMin: 0.3, atrMax: 2, zones: false, mesa: 2 },
     gold: { ...trail(250, 50, 25), profitClose: true, profitPips: 250, lossClose: true, lossPips: 500 },
     other: AUTO_EXITS,
   },
@@ -125,7 +128,7 @@ export const STRATEGY_BANK: BankStrategy[] = [
     risk: "low",
     symbols: ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY"],
     tf: "M5 + zonas M15-W1",
-    base: { rsiZone: 4, rsiPeriod: 14, rsiTf: 5, breakout: false, pending: false, adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrMin: 0.2, atrMax: 2, zones: true, zonesMode: 2, zoneTfs: [15, 60, 240, 1440, 10080], zoneLines: [60, 240, 1440], zoneCandles: 20, mesa: 0 },
+    base: { rsiZone: 4, rsiPeriod: 14, rsiTf: 5, breakout: false, pending: false, adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrMin: 0.2, atrMax: 2, zones: true, zonesMode: 2, zoneTfs: [15, 60, 240, 1440, 10080], zoneLines: [60, 240, 1440], zoneCandles: 20, mesa: 2 },
     gold: { ...trail(200, 80, 25), profitClose: true, profitPips: 400, lossClose: true, lossPips: 300 },
     other: AUTO_EXITS,
   },
@@ -146,7 +149,7 @@ export const STRATEGY_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "GBPUSD", "US30", "BTCUSD"],
     tf: "M15",
-    base: { rsiZone: 3, rsiPeriod: 9, rsiTf: 15, breakout: true, pending: false, adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 30, adxRising: true, atr: true, atrMin: 0.5, atrMax: 3, zones: true, zonesMode: 1, zoneTfs: [60, 240, 1440], zoneLines: [240, 1440], mesa: 0 },
+    base: { rsiZone: 3, rsiPeriod: 9, rsiTf: 15, breakout: true, pending: false, adx: true, adxTf: 15, adxPeriod: 14, adxLevel: 30, adxRising: true, atr: true, atrMin: 0.5, atrMax: 3, zones: true, zonesMode: 1, zoneTfs: [60, 240, 1440], zoneLines: [240, 1440], mesa: 2 },
     gold: { ...trail(200, 100, 25), profitClose: false, profitPips: 0, lossClose: true, lossPips: 600 },
     other: AUTO_EXITS,
   },
@@ -188,7 +191,7 @@ export const STRATEGY_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "USDJPY", "EURJPY", "US30"],
     tf: "M15 + H1",
-    base: { rsiZone: 3, rsiPeriod: 7, rsiTf: 15, breakout: false, pending: false, adx: true, adxTf: 60, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrMin: 0.3, atrMax: 2.5, zones: true, zonesMode: 1, zoneTfs: [240, 1440], zoneLines: [240, 1440], mesa: 0 },
+    base: { rsiZone: 3, rsiPeriod: 7, rsiTf: 15, breakout: false, pending: false, adx: true, adxTf: 60, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrMin: 0.3, atrMax: 2.5, zones: true, zonesMode: 1, zoneTfs: [240, 1440], zoneLines: [240, 1440], mesa: 2 },
     gold: { ...trail(250, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 700 },
     other: AUTO_EXITS,
   },
@@ -230,7 +233,7 @@ export const STRATEGY_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "AUDUSD"],
     tf: "H1",
-    base: { rsiZone: 4, rsiPeriod: 14, rsiTf: 60, breakout: false, pending: false, adx: true, adxTf: 240, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrTf: 60, atrMin: 0.2, atrMax: 2.5, zones: true, zonesMode: 2, zoneTfs: [240, 1440, 10080], zoneLines: [240, 1440, 10080], mesa: 0 },
+    base: { rsiZone: 4, rsiPeriod: 14, rsiTf: 60, breakout: false, pending: false, adx: true, adxTf: 240, adxPeriod: 14, adxLevel: 25, adxRising: true, atr: true, atrTf: 60, atrMin: 0.2, atrMax: 2.5, zones: true, zonesMode: 2, zoneTfs: [240, 1440, 10080], zoneLines: [240, 1440, 10080], mesa: 2 },
     gold: { ...trail(500, 200, 50), profitClose: true, profitPips: 1500, lossClose: true, lossPips: 1000 },
     other: AUTO_EXITS,
   },
@@ -300,7 +303,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "US30", "EURUSD", "GBPUSD"],
     tf: "M15 + H1",
-    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 3, engineP1: 20, engineP2: 15, engineP3: 50 },
+    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 3, engineP1: 20, engineP2: 15, engineP3: 50 , mesa: 0},
     gold: { ...trail(200, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 600 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -322,7 +325,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["GBPUSD", "EURUSD", "XAUUSD", "EURJPY"],
     tf: "M5",
-    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 2, engineP1: 7, engineP2: 30, engineP3: 1 },
+    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 2, engineP1: 7, engineP2: 30, engineP3: 1 , mesa: 0},
     gold: { ...trail(150, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 500 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -344,7 +347,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["US30", "US500", "USTEC", "XAUUSD"],
     tf: "M5",
-    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 2, engineP1: 13, engineP2: 30, engineP3: 1 },
+    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 2, engineP1: 13, engineP2: 30, engineP3: 1 , mesa: 0},
     gold: { ...trail(200, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 600 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -366,7 +369,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "GBPUSD", "USDJPY", "BTCUSD"],
     tf: "M15",
-    base: { ...ENGINE_BASE, engine: 4, engineP1: 8, engineP2: 15, engineP3: 6 },
+    base: { ...ENGINE_BASE, engine: 4, engineP1: 8, engineP2: 15, engineP3: 6 , mesa: 2},
     gold: { ...trail(150, 80, 25), profitClose: false, profitPips: 0, lossClose: true, lossPips: 400 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -388,7 +391,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "US30", "BTCUSD", "USDJPY"],
     tf: "H1",
-    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 6, engineP1: 20, engineP2: 60 },
+    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 6, engineP1: 20, engineP2: 60 , mesa: 2},
     gold: { ...trail(400, 250, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 900 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -410,7 +413,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "low",
     symbols: ["EURUSD", "GBPUSD", "XAUUSD", "AUDUSD"],
     tf: "M15",
-    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 7, engineP1: 9, engineP2: 21, engineP3: 15, atrMin: 0.5 },
+    base: { ...ENGINE_BASE, ...TREND_ADX, engine: 7, engineP1: 9, engineP2: 21, engineP3: 15, atrMin: 0.5 , mesa: 2},
     gold: { ...trail(200, 100, 50), profitClose: false, profitPips: 0, lossClose: true, lossPips: 500 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -454,7 +457,7 @@ export const ENGINE_BANK: BankStrategy[] = [
     risk: "medium",
     symbols: ["XAUUSD", "EURUSD", "GBPUSD", "US30"],
     tf: "M15 + D1",
-    base: { ...ENGINE_BASE, engine: 9, engineP2: 15 },
+    base: { ...ENGINE_BASE, engine: 9, engineP2: 15 , mesa: 2},
     gold: { ...trail(200, 100, 50), profitClose: true, profitPips: 800, lossClose: true, lossPips: 400 },
     other: AUTO_EXITS,
     minRobot: V799,
@@ -474,7 +477,8 @@ export function bankParams(s: BankStrategy, symbol: string): PairParams {
 export function bankMatchesPair(s: BankStrategy, symbol: string, mine: PairParams | undefined) {
   if (!mine) return false;
   const want = bankParams(s, symbol) as unknown as Record<string, unknown>;
-  const keys = Object.keys({ ...s.base, ...(symbol === "XAUUSD" ? (s.gold ?? s.other ?? {}) : (s.other ?? {})) });
+  // 2026-12-11: Mesa e risco/retorno mínimo não entram na comparação (o padrão mudou pelo teste da Mesa e o cliente pode ajustar)
+  const keys = Object.keys({ ...s.base, ...(symbol === "XAUUSD" ? (s.gold ?? s.other ?? {}) : (s.other ?? {})) }).filter((k) => k !== "mesa" && k !== "minRR");
   const m = mine as unknown as Record<string, unknown>;
   return keys.length > 0 && keys.every((k) => JSON.stringify(m[k]) === JSON.stringify(want[k]));
 }
