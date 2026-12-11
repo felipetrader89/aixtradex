@@ -5,7 +5,8 @@
 type L = { pt: string; en: string; es: string };
 export type EngineOption = { v: number; label: L | string };
 export type EngineParam = { key: "engineP1" | "engineP2" | "engineP3"; label: L; options: EngineOption[]; def: number };
-export type EngineDef = { id: number; name: L; desc: L; params: EngineParam[] };
+// adminOnly (2026-12-11): motor em teste nas demos - o cliente não vê no Configurar robô até ser aprovado (robô v7.9.19+)
+export type EngineDef = { id: number; name: L; desc: L; params: EngineParam[]; adminOnly?: boolean };
 
 const tf = (list: number[]): EngineOption[] => list.map((m) => ({ v: m, label: m >= 60 ? `H${m / 60}` : `M${m}` }));
 const TF_L: L = { pt: "Tempo gráfico", en: "Timeframe", es: "Temporalidad" };
@@ -164,6 +165,43 @@ export const ENGINES: EngineDef[] = [
         def: 15,
       },
     ],
+  },
+  // 2026-12-11 robô v7.9.19 - estratégias robustas do acelerador do Ai X Cortex (no ouro), em teste nas demos
+  {
+    id: 11,
+    adminOnly: true,
+    name: { pt: "London Breakout (faixa asiática)", en: "London Breakout (Asian range)", es: "London Breakout (rango asiático)" },
+    desc: {
+      pt: "Marca a faixa da sessão asiática (00h até o fim escolhido, UTC) e entra no 1º fechamento de vela de 15 min fora dela, até o horário limite. Um sinal por lado por dia.",
+      en: "Marks the Asian session range (00:00 to the chosen end, UTC) and enters on the first 15-min close outside it, until the cut-off hour. One signal per side per day.",
+      es: "Marca el rango de la sesión asiática (00h hasta el fin elegido, UTC) y entra en el 1er cierre de vela de 15 min fuera de él, hasta la hora límite. Una señal por lado por día.",
+    },
+    params: [
+      { key: "engineP1", label: { pt: "Fim da faixa (UTC)", en: "Range end (UTC)", es: "Fin del rango (UTC)" }, options: [6, 7, 8].map((n) => ({ v: n, label: `${n}h` })), def: 7 },
+      { key: "engineP2", label: { pt: "Entra até (UTC)", en: "Enter until (UTC)", es: "Entra hasta (UTC)" }, options: [10, 11, 12, 13].map((n) => ({ v: n, label: `${n}h` })), def: 12 },
+    ],
+  },
+  {
+    id: 12,
+    adminOnly: true,
+    name: { pt: "Ichimoku (rompimento da nuvem)", en: "Ichimoku (cloud breakout)", es: "Ichimoku (ruptura de la nube)" },
+    desc: {
+      pt: "Entra quando a vela fecha atravessando a nuvem do Ichimoku (9/26/52) com a Tenkan a favor da Kijun.",
+      en: "Enters when the candle closes through the Ichimoku cloud (9/26/52) with Tenkan on the right side of Kijun.",
+      es: "Entra cuando la vela cierra atravesando la nube del Ichimoku (9/26/52) con la Tenkan a favor de la Kijun.",
+    },
+    params: [{ key: "engineP1", label: { pt: "Tempo gráfico", en: "Timeframe", es: "Temporalidad" }, options: [{ v: 60, label: "H1" }, { v: 240, label: "H4" }], def: 60 }],
+  },
+  {
+    id: 13,
+    adminOnly: true,
+    name: { pt: "Bollinger Squeeze (compressão → rompimento)", en: "Bollinger Squeeze (compression → breakout)", es: "Bollinger Squeeze (compresión → ruptura)" },
+    desc: {
+      pt: "Depois de as bandas de Bollinger (20, 2) ficarem estreitas, entra quando a vela fecha fora da banda.",
+      en: "After the Bollinger bands (20, 2) get narrow, enters when the candle closes outside the band.",
+      es: "Después de que las bandas de Bollinger (20, 2) se estrechan, entra cuando la vela cierra fuera de la banda.",
+    },
+    params: [{ key: "engineP1", label: { pt: "Tempo gráfico", en: "Timeframe", es: "Temporalidad" }, options: [{ v: 60, label: "H1" }, { v: 240, label: "H4" }], def: 60 }],
   },
 ];
 

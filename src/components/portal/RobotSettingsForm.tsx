@@ -1086,7 +1086,7 @@ export function RobotSettingsForm({
                   className={field}
                   disabled={locked("engine")}
                 >
-                  {ENGINES.filter((en) => !policy || hasValue(policy.engine.allow, en.id) || en.id === (p.engine ?? 0)).map((en) => (
+                  {ENGINES.filter((en) => !policy || ((hasValue(policy.engine.allow, en.id) && !en.adminOnly) || en.id === (p.engine ?? 0))).map((en) => (
                     <option key={en.id} value={en.id}>
                       {engText(en.name, locale)}
                     </option>

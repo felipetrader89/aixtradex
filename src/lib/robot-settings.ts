@@ -11,6 +11,11 @@ import {
   ADX_LEVELS,
   CB_LOSSES,
   CB_MINUTES,
+  VOL_STOPS,
+  VOL_RATIOS,
+  TREND_TFS,
+  ADX_MINS,
+  MAX_HOLDS,
   SLOT_KEYS,
   type StrategySlot,
   type StrategySlots,
@@ -261,6 +266,8 @@ function validatePair(p: PairParams, isAdmin: boolean): ConfigError | null {
   // v7.9.9: motor de entrada
   if (!ENGINE_IDS.includes(p.engine ?? 0) || ![p.engineP1 ?? 0, p.engineP2 ?? 0, p.engineP3 ?? 0].every((v) => isInt(v, 0, 1000))) return "strategy";
   if (!isInt(p.pairStartHour ?? 0, 0, 23) || !isInt(p.pairEndHour ?? 24, 1, 24) || (p.pairStartHour ?? 0) === (p.pairEndHour ?? 24)) return "hours";
+  // v7.9.19
+  if (!inList(p.volStop ?? 0, VOL_STOPS) || !inList(p.volRatio ?? 1, VOL_RATIOS) || !inList(p.trendTf ?? 0, TREND_TFS) || !inList(p.adxMin ?? 0, ADX_MINS) || !inList(p.maxHold ?? 0, MAX_HOLDS)) return "strategy";
   const valueOk = (unit: ExitUnit, keys: readonly (keyof PairParams)[]) =>
     keys.every((k) => {
       const v = p[k] as unknown;
@@ -521,6 +528,13 @@ export function pairPayload(p: PairParams, bias = 0) {
     `ep1:${p.engineP1 ?? 0}`,
     `ep2:${p.engineP2 ?? 0}`,
     `ep3:${p.engineP3 ?? 0}`,
+    // v7.9.19 (o v7.9.18 ignora): saída pela volatilidade, tendência, ADX mínimo e horas máximas do par
+    `vs:${p.volStop ?? 0}`,
+    `vr:${Math.round((p.volRatio ?? 1) * 10)}`,
+    `vm:${p.volTrail ? 1 : 0}`,
+    `tg:${p.trendTf ?? 0}`,
+    `ad:${p.adxMin ?? 0}`,
+    `mh:${p.maxHold ?? 0}`,
   ].join(",");
 }
 

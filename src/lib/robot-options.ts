@@ -137,7 +137,19 @@ export type PairParams = {
   trailStartValue: number;
   trailDistanceValue: number;
   trailStepValue: number;
+  // v7.9.19 (o v7.9.18 ignora): régua do laboratório do Ai X Cortex - saída pela volatilidade em qualquer motor, tendência, ADX e tempo
+  volStop?: number; // stop = % do ATR(14) do D1 de ontem (0 = desligado: valem os pips/valores do par)
+  volRatio?: number; // alvo = N vezes o stop (0,5 / 1 / 2 / 3)
+  volTrail?: boolean; // stop móvel arma em meio alvo e segue a meio alvo
+  trendTf?: number; // tendência a favor: 0 desligado, 60 H1, 240 H4, 1440 D1 (EMA 50x200; D1 = fechamento x EMA 50)
+  adxMin?: number; // força mínima: ADX(14) do M15 (0 = desligado)
+  maxHold?: number; // horas máximas aberta (0 = o da conta, 3 h)
 };
+export const VOL_STOPS = [0, 10, 15, 25, 40];
+export const VOL_RATIOS = [0.5, 1, 2, 3];
+export const TREND_TFS = [0, 60, 240, 1440];
+export const ADX_MINS = [0, 20, 25];
+export const MAX_HOLDS = [0, 3, 6, 12, 24, 48];
 
 // Padrão de cada par = os parâmetros que o Alesson deixou no robô (conta demo 74033338).
 export const DEFAULT_PAIR: PairParams = {
@@ -397,7 +409,7 @@ export const ACCOUNT_DEFAULTS = {
 };
 
 const builtInDefault = (k: ParamKey): PolicyValue | PolicyValue[] =>
-  paramDef(k).scope === "pair" ? DEFAULT_PAIR[k as keyof PairParams] : ACCOUNT_DEFAULTS[k as keyof typeof ACCOUNT_DEFAULTS];
+  paramDef(k).scope === "pair" ? (DEFAULT_PAIR[k as keyof PairParams] as PolicyValue | PolicyValue[]) : ACCOUNT_DEFAULTS[k as keyof typeof ACCOUNT_DEFAULTS];
 
 const sameValue = (a: PolicyValue, b: PolicyValue) => a === b || (typeof a === "number" && typeof b === "number" && Math.abs(a - b) < 1e-9);
 export const hasValue = (list: readonly PolicyValue[], v: PolicyValue) => list.some((x) => sameValue(x, v));
