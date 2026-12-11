@@ -2936,8 +2936,8 @@
       "repReal": "Con parciales (1 orden, parte en cada objetivo):",
       "repRealHint": "El marcador cuenta el mayor objetivo alcanzado. Con el Connector, una parte igual cierra en cada objetivo y el resto sale donde cerró la señal (stop de la escalera) - este es el número de quien sigue. Antes de spread y comisión. Las señales en prueba no cuentan.",
       "testBadge": "en prueba",
-      "testHint": "En prueba: la señal aparece en la sala con marcador abierto, pero el Connector no la ejecuta hasta que el motor demuestre resultado (divisas y el método barrido de liquidez).",
-      "testMarketsNote": "Las divisas (EUR/USD, GBP/USD, USD/JPY...) están EN PRUEBA: aparecen en la sala, pero el Connector no abre órdenes en ellas por ahora, aunque estén encendidas aquí.",
+      "testHint": "Por ahora solo se opera la tortuga (ruptura); los demás métodos, metales y acciones están en prueba: aparecen en la sala, pero el Connector no los opera y no entran en el marcador.",
+      "testMarketsNote": "Metales y acciones están EN PRUEBA: aparecen en la sala, pero el Connector no abre órdenes en ellos por ahora, aunque estén activados aquí.",
       "trail_be2": "Break-even en TP2 (recomendado)",
       "trailEx_be2": "TP1 → el stop se queda · TP2 → stop a la entrada · TP3 → stop en TP1 · TP4 → en TP2. Deja respirar al precio al inicio (mejor resultado en la prueba de 4 meses)",
       "yesterday": "Ayer",
@@ -3086,7 +3086,7 @@
       "real": "real",
       "realHint": "Resultado de quien sigue con el Connector: una orden, una parte igual cerrada en cada objetivo y el resto donde cerró la señal (stop de la escalera). El número grande cuenta el mayor objetivo alcanzado. Las señales en prueba no cuentan.",
       "testBadge": "en prueba",
-      "testHint": "En prueba: la señal aparece en la sala con marcador abierto, pero el Connector no la ejecuta hasta que el motor demuestre resultado (divisas y el método barrido de liquidez)."
+      "testHint": "Por ahora solo se opera la tortuga (ruptura); los demás métodos, metales y acciones están en prueba: aparecen en la sala, pero el Connector no los opera y no entran en el marcador."
     },
     "roomWall": {
       "wall": "Pantalla de la sala",
@@ -3378,7 +3378,7 @@
       "partial": "Cuánto sale en TP1",
       "markets": "Mercados",
       "inTest": "en prueba",
-      "testNote": "Divisas y el método barrido están en prueba: aparecen en la sala, pero no entran en la cuenta virtual (igual que el Connector).",
+      "testNote": "Por ahora solo se ejecuta el método tortuga (ruptura); los demás métodos, metales y acciones quedan en prueba: aparecen en la sala, pero no entran en la cuenta virtual (igual que el Connector).",
       "maxOpen": "Máximo de señales abiertas al mismo tiempo",
       "from": "Empezar",
       "fromNow": "Ahora",
@@ -3918,7 +3918,7 @@
       "skipped": "No entró",
       "expired": "la señal pasó el tiempo de entrada",
       "c_OPEN": "Entró",
-      "c_TEST": "En prueba: solo en la sala (el Connector aún no opera monedas ni barrido)",
+      "c_TEST": "En prueba: solo en la sala (por ahora el Connector opera solo la tortuga, sin metales ni acciones)",
       "c_OFF": "sala de señales apagada en esta cuenta",
       "c_NEVER": "el Ai X Connector aún no se conectó en esta cuenta",
       "c_MARKET": "mercado apagado en esta cuenta ({d})",
@@ -3967,7 +3967,7 @@
       "realTitle": "Resultado real en esta cuenta (en dinero)",
       "why": "Cada señal abajo muestra lo que pasó en esta cuenta. Cuentas con mercados, riesgo o gestión diferentes tienen resultados diferentes con las mismas señales.",
       "testLine": "En prueba (fuera del marcador): {n} señales · {pips}",
-      "testHint": "Monedas y barrido están en prueba: aparecen en la sala, pero el Connector no los opera y no entran en el marcador."
+      "testHint": "Por ahora solo se opera la tortuga (ruptura); los demás métodos, metales y acciones están en prueba: aparecen en la sala, pero el Connector no los opera y no entran en el marcador."
     },
     "newsLog": {
       "nextTitle": "Próximas noticias que se armarán",
@@ -4889,7 +4889,7 @@
     "house": {
       "eyebrow": "Cuenta virtual de la casa",
       "title": "La sala operando sola, sin MT4",
-      "intro": "Cada señal de la sala ejecutada en el servidor con la gestión estándar: dividir del TP1 al TP5 y la escalera del stop. Divisas y barrido quedan fuera (en prueba), igual que el Connector.",
+      "intro": "Cada señal de la sala ejecutada en el servidor con la gestión por defecto. Por ahora solo entra la tortuga (ruptura); el resto queda en prueba, igual que el Connector.",
       "labels": {
         "balance": "Saldo",
         "since": "funcionando desde {date}",

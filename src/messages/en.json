@@ -2936,8 +2936,8 @@
       "repReal": "With partials (1 order, part at each target):",
       "repRealHint": "The scoreboard counts the highest target reached. With the Connector, an equal part closes at each target and the rest exits where the signal closed (ladder stop) - this is the number for followers. Before spread and commission. Signals in test are not counted.",
       "testBadge": "in test",
-      "testHint": "In test: the signal shows in the room with an open scoreboard, but the Connector does not execute it until the engine proves results (currencies and the liquidity sweep method).",
-      "testMarketsNote": "Currencies (EUR/USD, GBP/USD, USD/JPY...) are IN TEST: they show in the room, but the Connector won't open orders on them for now, even if turned on here.",
+      "testHint": "For now only the turtle (breakout) method is traded; the other methods, metals and stocks are in test: they show in the room, but the Connector doesn't trade them and they're not in the scoreboard.",
+      "testMarketsNote": "Metals and stocks are IN TEST: they show in the room, but the Connector doesn't open orders on them for now, even if turned on here.",
       "trail_be2": "Break-even at TP2 (recommended)",
       "trailEx_be2": "TP1 → stop stays · TP2 → stop to entry · TP3 → stop at TP1 · TP4 → at TP2. Lets price breathe early (best result in the 4-month test)",
       "yesterday": "Yesterday",
@@ -3086,7 +3086,7 @@
       "real": "real",
       "realHint": "Result for Connector users: one order, an equal part closed at each target and the rest where the signal closed (ladder stop). The big number counts the highest target reached. Signals in test are not counted.",
       "testBadge": "in test",
-      "testHint": "In test: the signal shows in the room with an open scoreboard, but the Connector does not execute it until the engine proves results (currencies and the liquidity sweep method)."
+      "testHint": "For now only the turtle (breakout) method is traded; the other methods, metals and stocks are in test: they show in the room, but the Connector doesn't trade them and they're not in the scoreboard."
     },
     "roomWall": {
       "wall": "Room wall",
@@ -3378,7 +3378,7 @@
       "partial": "How much closes at TP1",
       "markets": "Markets",
       "inTest": "in test",
-      "testNote": "Forex and the sweep method are in test: they show in the room but don't enter the virtual account (same as the Connector).",
+      "testNote": "For now only the turtle (breakout) method is executed; the other methods, metals and stocks are in test: they show in the room but don't enter the virtual account (same as the Connector).",
       "maxOpen": "Maximum signals open at the same time",
       "from": "Start",
       "fromNow": "Now",
@@ -3918,7 +3918,7 @@
       "skipped": "Did not enter",
       "expired": "the signal's entry time passed",
       "c_OPEN": "Entered",
-      "c_TEST": "In testing: room only (the Connector doesn't trade currencies or sweep yet)",
+      "c_TEST": "In test: room only (for now the Connector trades only the turtle method, except metals and stocks)",
       "c_OFF": "signal room off on this account",
       "c_NEVER": "the Ai X Connector hasn't connected on this account yet",
       "c_MARKET": "market turned off on this account ({d})",
@@ -3967,7 +3967,7 @@
       "realTitle": "Real result on this account (in money)",
       "why": "Each signal below shows what happened on this account. Accounts with different markets, risk or management get different results from the same signals.",
       "testLine": "In testing (not in the score): {n} signals · {pips}",
-      "testHint": "Currencies and sweep are in testing: they show in the room, but the Connector doesn't trade them and they're not in the score."
+      "testHint": "For now only the turtle (breakout) method is traded; the other methods, metals and stocks are in test: they show in the room, but the Connector doesn't trade them and they're not in the scoreboard."
     },
     "newsLog": {
       "nextTitle": "Upcoming news that will arm",
@@ -4889,7 +4889,7 @@
     "house": {
       "eyebrow": "House virtual account",
       "title": "The room trading on its own, no MT4",
-      "intro": "Every signal from the room executed on the server with the default management: split from TP1 to TP5 and the stop ladder. Forex and sweep stay out (in test), same as the Connector.",
+      "intro": "Each room signal executed on the server with the default management. For now only the turtle (breakout) enters; the rest stays in test, same as the Connector.",
       "labels": {
         "balance": "Balance",
         "since": "running since {date}",

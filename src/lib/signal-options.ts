@@ -11,11 +11,15 @@ export const SIGNAL_METHODS = ["fimathe", "impulse", "turtle", "open", "sweep", 
 // 2026-12-04 (Alesson): mercados EM TESTE - o sinal aparece na sala (placar aberto), mas o Connector NÃO executa. Moedas: no teste
 // dos sinais reais (02-04/12) e na pesquisa de 2 anos nenhuma forma de saída deu lucro nos pares convencionais. Sai daqui quando o
 // motor provar resultado nelas.
-export const CONNECTOR_TEST_MARKETS: readonly string[] = ["forex"];
+// 2026-12-11 (Alesson: "chega de perdas"): a sala executa só o que provou no teste dos 180 sinais reais (02-11/12, M5 da FP, com custo):
+// TARTARUGA com alvo único no TP1 = +7,4R, 68,6% de acerto, no máximo 3 perdas seguidas - o lucro veio das MOEDAS (+6,8R); metais
+// perderam e ações têm custo de ~50% do stop -> metais e ações ficam em teste; moedas SAEM do teste.
+export const CONNECTOR_TEST_MARKETS: readonly string[] = ["metals", "stocks"];
 export const isTestMarket = (m: string | null | undefined) => CONNECTOR_TEST_MARKETS.includes(m ?? "");
 // métodos EM TESTE (2026-12-04, Alesson): varredura de liquidez perdeu -35R em 4 meses na réplica do motor (ouro, BTC, GER40, US30)
 // 2026-12-09: "retest" (rompimento + reteste, só ouro no horário de NY) entra em teste - histórico 2024-26: fator 1,10-1,45, pouco mais de 100 operações
-export const CONNECTOR_TEST_METHODS: readonly string[] = ["sweep", "retest"];
+// 2026-12-11: só a TARTARUGA é executada; os outros métodos seguem na sala como "em teste" (ninguém opera) até provarem
+export const CONNECTOR_TEST_METHODS: readonly string[] = ["sweep", "retest", "impulse", "open", "fimathe"];
 export const isTestSignal = (s: { market?: string | null; method?: string | null }) =>
   isTestMarket(s.market) || CONNECTOR_TEST_METHODS.includes(s.method ?? "");
 
