@@ -6,7 +6,7 @@ type L = { pt: string; en: string; es: string };
 export type RoadmapStatus = "done" | "building" | "next" | "study";
 export type RoadmapItem = { icon: string; title: L; body: L; status: RoadmapStatus; when?: L };
 
-export const ROADMAP_UPDATED = "2026-12-05";
+export const ROADMAP_UPDATED = "2026-12-12";
 
 export const ROADMAP: RoadmapItem[] = [
   // ===== ENTREGUE =====
@@ -100,13 +100,35 @@ export const ROADMAP: RoadmapItem[] = [
     },
   },
   {
+    icon: "🧪",
+    status: "done",
+    when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
+    title: { pt: "Laboratório de estratégias", en: "Strategy lab", es: "Laboratorio de estrategias" },
+    body: {
+      pt: "Cada estratégia passa por 2 anos de velas de 1 minuto com custo, por uma prova em dados que ela não viu e pelo testador do MT4 antes de ir pras contas demo. Só depois entra no destaque.",
+      en: "Every strategy goes through 2 years of 1-minute candles with costs, a proof on data it never saw and the MT4 tester before going to the demo accounts. Only then is it featured.",
+      es: "Cada estrategia pasa por 2 años de velas de 1 minuto con costos, una prueba con datos que no vio y el probador de MT4 antes de ir a las cuentas demo. Solo después pasa a destacada.",
+    },
+  },
+  {
+    icon: "🎯",
+    status: "done",
+    when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
+    title: { pt: "Price Action e histórico das operações", en: "Price Action and trade history", es: "Price Action e historial de operaciones" },
+    body: {
+      pt: "Arme a sua própria ordem pelo painel (entrada, stop e alvos) e o robô executa. E o histórico mostra de onde veio cada operação: estratégia, Notícias, Price Action ou sinal.",
+      en: "Set up your own order from the dashboard (entry, stop and targets) and the robot executes it. And the history shows where each trade came from: strategy, News, Price Action or signal.",
+      es: "Arma tu propia orden desde el panel (entrada, stop y objetivos) y el robot la ejecuta. Y el historial muestra de dónde vino cada operación: estrategia, Noticias, Price Action o señal.",
+    },
+  },
+  {
     icon: "🌍",
     status: "building",
     title: { pt: "Mais mercados no Ai X Signals", en: "More markets in Ai X Signals", es: "Más mercados en Ai X Signals" },
     body: {
-      pt: "Moedas e o método de varredura de liquidez seguem em teste com placar aberto. Só entram no Connector quando provarem resultado.",
-      en: "Currencies and the liquidity sweep method stay in testing with an open scoreboard. They only go into the Connector once they prove results.",
-      es: "Divisas y el método de barrido de liquidez siguen en prueba con marcador abierto. Solo entran al Connector cuando demuestren resultado.",
+      pt: "A sala só publica métodos aprovados no teste: hoje, a Tartaruga nas moedas e o ouro na máxima/mínima de ontem. Ichimoku no Bitcoin, médias no petróleo e Bollinger no Nasdaq passaram no laboratório e no testador do MT4 e agora rodam nas nossas contas demo antes de entrar.",
+      en: "The room only publishes methods that passed testing: today, the Turtle on currencies and gold at yesterday's high/low. Ichimoku on Bitcoin, moving averages on oil and Bollinger on the Nasdaq passed the lab and the MT4 tester and now run on our demo accounts before going in.",
+      es: "La sala solo publica métodos aprobados en la prueba: hoy, la Tortuga en las divisas y el oro en el máximo/mínimo de ayer. Ichimoku en Bitcoin, medias en el petróleo y Bollinger en el Nasdaq pasaron el laboratorio y el probador de MT4 y ahora corren en nuestras cuentas demo antes de entrar.",
     },
   },
   // ===== PRÓXIMOS =====
@@ -115,9 +137,9 @@ export const ROADMAP: RoadmapItem[] = [
     status: "next",
     title: { pt: "Ai X PULSE RS v8 VIP", en: "Ai X PULSE RS v8 VIP", es: "Ai X PULSE RS v8 VIP" },
     body: {
-      pt: "A versão principal, fechada quando as estratégias estiverem maduras. Quem tem licença ativa recebe a atualização.",
-      en: "The main release, closed once the strategies are mature. Active license holders get the update.",
-      es: "La versión principal, cerrada cuando las estrategias estén maduras. Quien tiene licencia activa recibe la actualización.",
+      pt: "A versão principal, fechada quando as estratégias estiverem maduras - e já com a versão pro MetaTrader 5. Quem tem licença ativa recebe a atualização.",
+      en: "The main release, closed once the strategies are mature - and already with the MetaTrader 5 version. Active license holders get the update.",
+      es: "La versión principal, cerrada cuando las estrategias estén maduras - y ya con la versión para MetaTrader 5. Quien tiene licencia activa recibe la actualización.",
     },
   },
   {
@@ -155,12 +177,12 @@ export const ROADMAP: RoadmapItem[] = [
   // ===== EM ESTUDO =====
   {
     icon: "🖥️",
-    status: "study",
+    status: "next",
     title: { pt: "Versão MT5", en: "MT5 version", es: "Versión MT5" },
     body: {
-      pt: "Robô e Connector também no MetaTrader 5.",
-      en: "Robot and Connector on MetaTrader 5 too.",
-      es: "Robot y Connector también en MetaTrader 5.",
+      pt: "Robô e Connector também no MetaTrader 5, lançados junto com a v8. O testador do MT5, com ticks reais, vira a prova final de cada estratégia.",
+      en: "Robot and Connector on MetaTrader 5 too, launched together with v8. The MT5 tester, with real ticks, becomes the final proof of every strategy.",
+      es: "Robot y Connector también en MetaTrader 5, lanzados junto con la v8. El probador de MT5, con ticks reales, pasa a ser la prueba final de cada estrategia.",
     },
   },
   {

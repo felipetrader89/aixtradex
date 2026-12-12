@@ -30,7 +30,7 @@
     },
     "results": {
       "title": "Results",
-      "description": "Real screenshots of accounts trading with Ai X TradeX systems, straight from MetaTrader 4, unedited. Myfxbook-verified account coming soon."
+      "description": "Real screenshots of accounts running Ai X TradeX systems, straight from MetaTrader 4, unedited. Plus the Ai X Book, with numbers sent straight by the robot."
     },
     "tools": {
       "title": "Trader Tools",
@@ -50,7 +50,7 @@
     },
     "signals": {
       "title": "Ai X Signals RS - signal room with a verified scoreboard",
-      "description": "Forex, gold, indices, crypto and stock signals with entry, stop and up to 5 targets. Pip scoreboard verified by the system, stops included. Follow by hand or automate on MT4 with the Ai X Connector."
+      "description": "Signals with entry, stop, targets and the analysis of each one. Only methods that passed testing get in. Scoreboard checked by the system, stops included. Follow by hand or automate in MT4 with the Ai X Connector."
     },
     "roadmap": {
       "title": "Roadmap",
@@ -151,7 +151,7 @@
         {
           "name": "Ai X PULSE RS",
           "tag": "MT4 robot",
-          "body": "Trades on its own in your account, with up to 3 strategies at once, plus the News strategy, and 9 entry engines: RSI, Fimathe, market opens, cycles, momentum, Turtle, moving averages, Bollinger and liquidity sweep. Gold, currencies, indices and crypto."
+          "body": "Trades on its own in your account, with up to 5 strategies at once (up to 10 with add-ons), plus News and Price Action. A strategy is only featured after passing a test on data it never saw - today, gold at yesterday's high/low. The others keep testing on our demo accounts, with live results."
         },
         {
           "name": "Ai X Strategies",
@@ -161,7 +161,7 @@
         {
           "name": "Ai X Signals",
           "tag": "Ai X Pro",
-          "body": "A signal room for currencies, gold, indices, crypto and stocks: entry, stop, up to 5 targets (TP1 to TP5) and the analysis behind each signal. The stop moves up by itself at every target hit. Daily, weekly and monthly report in pips, with the wins and the losses."
+          "body": "Signal room with entry, stop, targets (up to TP5) and the analysis of each signal. It only publishes methods that passed testing - today, the Turtle breakout on currencies and the gold pullback at yesterday's high/low. Daily, weekly and monthly scoreboard, wins and losses."
         },
         {
           "name": "Ai X Connector",
@@ -185,11 +185,11 @@
     "signalsLive": {
       "eyebrow": "Ai X Signals live",
       "title": "A verified scoreboard, wins and losses",
-      "intro": "The signal room publishes entry, stop and up to 5 targets (TP1 to TP5). The system itself checks every signal against the broker's real price and adds up the pips, deleting nothing.",
+      "intro": "The signal room publishes entry, stop and up to 5 targets (TP1 to TP5). The system itself checks each signal at the broker's real price and adds up the result, deleting nothing.",
       "period": "Last 30 days",
-      "net": "net pips from closed signals",
-      "won": "pips won",
-      "lost": "pips lost",
+      "net": "net of closed signals",
+      "won": "won",
+      "lost": "lost",
       "closed": "closed signals",
       "hit": "win rate",
       "recent": "Latest closed signals",
@@ -208,7 +208,7 @@
       "proof": [
         "Every signal is time-stamped and checked by the system against the broker's real price",
         "A stop always counts as a loss",
-        "At every target hit the stop moves up by itself, from TP1 to TP5, and the scoreboard follows the same rule",
+        "Each target hit is marked on the spot, and the scoreboard follows the same rule for every signal",
         "An order that never opened does not count as a win",
         "Nothing is deleted or posted after the fact"
       ],
@@ -326,7 +326,7 @@
       "title": "Everything in one dashboard",
       "items": [
         "Live MT4 accounts: balance, results for today, this week and this month, and open trades",
-        "Robot settings: up to 3 strategies per account, each with its own pairs and settings, applied within 30 seconds",
+        "Robot setup: up to 5 strategies per account (up to 10 with add-ons), each with its own pairs and settings, applied within 30 seconds",
         "Pause, resume and close orders from the dashboard",
         "A notice for every trade and price alerts on the bell and on your phone, with the app installed",
         "New robot version notices, downloads, licenses, renewal and installation guide"
@@ -466,7 +466,7 @@
     "pulse": {
       "specs": {
         "platform": "Platform",
-        "platformValue": "MetaTrader 4 (MT5 coming soon)",
+        "platformValue": "MetaTrader 4 (MT5 together with v8)",
         "accountType": "Account type",
         "accountTypeValue": "Raw, Zero or ECN",
         "spread": "Maximum spread",
@@ -506,7 +506,7 @@
     },
     "license": {
       "tag": "License - Start (1 account), Monthly (up to 2 accounts) or Lifetime (2 to 5 accounts)",
-      "description": "You get Ai X PULSE RS and install it directly on your MT4 accounts, with no account management by me. The monthly license covers up to 2 MT4 accounts and the lifetime license up to 5. You enter each account number at purchase and, if needed, can correct it once in My Account.",
+      "description": "You get Ai X PULSE RS and install it straight on your MT4 accounts, with no account management from me. Start unlocks 1 MT4 account, Monthly up to 2 and Lifetime 2 to 5 - and you can add extra accounts in the dashboard. You enter each account number at purchase and, if needed, can correct it once in My Account.",
       "requirementsNote": "Use a low-spread account (Raw, Zero or ECN) with a gold spread of up to 16 pts. In the 2024-2026 tests, higher costs cut the results sharply, so the system does not open trades when the spread is above the limit. This limit is for gold, for better performance on it; it does not apply to the other pairs, which each have their own limit.",
       "oneMonth": {
         "label": "Monthly License",
@@ -597,7 +597,7 @@
       "items": [
         {
           "title": "Results as they are",
-          "body": "I show real, unedited screenshots. The Myfxbook-verified account arrives with the v8 VIP launch."
+          "body": "I show real, unedited screenshots, and the Ai X Book with numbers sent straight by the robot - wins and losses."
         },
         {
           "title": "Direct support",
@@ -669,7 +669,7 @@
       },
       {
         "q": "What are Ai X Signals and Ai X Connector?",
-        "a": "Ai X Signals is our signal room: entry, stop and up to 5 targets (TP1 to TP5) on gold, indices, crypto, stocks and currencies, with the analysis of each signal and an open scoreboard - wins and stops. The Ai X Connector executes those signals on its own in your MT4: one order per signal, a part closed at each target and the stop climbing like a ladder, with the risk you choose."
+        "a": "Ai X Signals is our signal room: entry, stop and up to 5 targets (TP1 to TP5), with the analysis of each signal and an open scoreboard - wins and stops. Only methods that passed testing get in: today, the Turtle breakout on currencies and the gold pullback at yesterday's high/low; other markets come in when a method passes. The Ai X Connector executes these signals on its own in your MT4: one order per signal, with the target, partials, stop ladder and risk you choose."
       },
       {
         "q": "Do I need trading experience?",
@@ -677,7 +677,7 @@
       },
       {
         "q": "Can I run several strategies on the same account?",
-        "a": "Yes. The robot runs up to 3 strategies at the same time on one account, plus the News strategy. In Ai X Strategies you turn on a ready strategy with 1 tap (Fimathe, London and New York opens, Turtle, moving averages, Bollinger and more) and follow each one's result separately on the dashboard."
+        "a": "Yes. The robot runs up to 5 strategies at once on the same account (3 on Start; up to 10 with US$10/month add-ons), plus News and Price Action. In Ai X Strategies you turn on a ready strategy with 1 tap and track each one's result separately in the dashboard. The featured one is gold at yesterday's high/low, approved in testing; the others (Fimathe, London and New York opens, Turtle, moving averages, Bollinger and more) are testing on our demo accounts and show live results."
       },
       {
         "q": "Is this an investment fund or account management?",
@@ -697,7 +697,7 @@
       },
       {
         "q": "Does it work on MT5?",
-        "a": "Not yet. Today it is MetaTrader 4 only. The MT5 version is coming soon."
+        "a": "Not yet. Today it's MetaTrader 4 only. v8 will ship with the MT5 version."
       },
       {
         "q": "How much do I need to start?",
@@ -721,11 +721,11 @@
       },
       {
         "q": "How does billing work?",
-        "a": "Monthly License: $99/month, up to 2 MT4 accounts. Lifetime License: $499 (from $997), one-time payment, 2 to 5 MT4 accounts. Payment is in USDT or USDC (Binance Pay or wallet)."
+        "a": "Start License: $49/month, 1 MT4 account and 3 strategies (no Ai X Signals). Monthly License: $99/month, up to 2 MT4 accounts (extra account $25/month). Lifetime License: $499 (was $997), one-time payment, 2 to 5 MT4 accounts (extra account $49, once). Payment is in USDT or USDC (Binance Pay or wallet)."
       },
       {
         "q": "How many accounts can I use with the license?",
-        "a": "The Monthly License covers up to 2 of your MT4 accounts, and the Lifetime License up to 5. You enter each account number at purchase; after that, you can change the accounts once in My Account, and further changes only through support. To use it on more accounts, you need another license."
+        "a": "Start unlocks 1 MT4 account, Monthly up to 2 and Lifetime 2 to 5. Need more? Add extra accounts in the dashboard (Add-ons): $25 a month on Monthly and $49 once on Lifetime, up to 20 accounts per license. You enter each account number at purchase; later you can swap accounts once in My Account, and further swaps only through support."
       },
       {
         "q": "How do I receive the system after payment?",
@@ -737,7 +737,7 @@
       },
       {
         "q": "Are the results verified?",
-        "a": "Today the results are real screenshots of my accounts and clients' accounts, on the Results page and in the Telegram group. At the v8 VIP launch, a real account will be verified on Myfxbook, with full, open history."
+        "a": "Yes. The Ai X Book shows the house accounts and the signal room with numbers sent straight by the robot - wins and losses, no hand-picked screenshots. The Results page and the Telegram group also show real screenshots of my accounts and clients' accounts."
       },
       {
         "q": "Is the result guaranteed?",
@@ -791,11 +791,11 @@
           "label": "for a change on the site to reach the robot"
         },
         {
-          "value": "3 + 1",
-          "label": "strategies on one account, plus the news one"
+          "value": "up to 10",
+          "label": "strategies on the same account, plus News and Price Action"
         },
         {
-          "value": "9",
+          "value": "10",
           "label": "entry engines to choose from"
         },
         {
@@ -820,7 +820,7 @@
         },
         {
           "title": "Pick your strategies",
-          "body": "Up to 3 Ai X Strategies with 1 tap each, the News one and Ai X Signals if you want."
+          "body": "Up to 5 Ai X Strategies (10 with add-ons) with 1 tap each, News, Price Action and Ai X Signals, if you want."
         },
         {
           "title": "Follow along",
@@ -838,8 +838,8 @@
           "title": "Ai X PULSE RS",
           "lead": "Trades on its own in your account with the strategies you choose.",
           "points": [
-            "Up to 3 strategies on one account, plus the News strategy",
-            "9 entry engines: RSI, Fimathe, market open, cycles, impulse, Turtle, moving averages, Bollinger and sweep",
+            "Up to 5 strategies on the same account (10 with add-ons), plus News and Price Action",
+            "10 entry engines: RSI, Fimathe, market opens, cycles, momentum, Turtle, moving averages, Bollinger, liquidity sweep and yesterday's high/low",
             "Gold, currencies, indices and crypto",
             "Each strategy has its own number: one doesn't touch the other"
           ]
@@ -852,8 +852,8 @@
           "points": [
             "Entry, stop and up to 5 targets, with the analysis of each signal",
             "A single order per signal, with partials at each target",
-            "The stop climbs like a ladder at each target hit",
-            "Scoreboard in pips with wins and stops, and the real result for followers"
+            "Optional stop ladder: the stop moves up at each target hit",
+            "Scoreboard with wins and stops, and the real result of those who follow"
           ]
         }
       ],
@@ -897,7 +897,7 @@
         },
         {
           "title": "Entry engines",
-          "body": "RSI, Fimathe, market open, cycles (squeeze and expansion), impulse, Turtle, moving average cross, Bollinger and liquidity sweep - each with its own settings."
+          "body": "RSI, Fimathe, market opens, cycles (compression and expansion), momentum, Turtle, moving-average cross, Bollinger, liquidity sweep and yesterday's high/low - each with its own settings."
         },
         {
           "title": "Filters",
@@ -926,7 +926,7 @@
     "specs": {
       "heading": "Specifications",
       "platform": "Platform",
-      "platformValue": "MetaTrader 4 (MT5 coming soon)",
+      "platformValue": "MetaTrader 4 (MT5 together with v8)",
       "chart": "Chart",
       "chartValue": "XAU/USD (trades the other pairs from it)",
       "accountType": "Account type",
@@ -4816,7 +4816,7 @@
   "SignalsPage": {
     "eyebrow": "Ai X Signals RS",
     "title": "A signal room with the full scoreboard",
-    "intro": "Entry, stop and up to 5 targets (TP1 to TP5) with the analysis behind each signal. The system itself checks everything against the real price and adds up the pips, wins and losses. Follow by hand or let the Ai X Connector execute in your MT4.",
+    "intro": "Entry, stop and up to 5 targets (TP1 to TP5) with the analysis of each signal. The system itself checks everything at the real price and adds up the result, wins and losses. Follow by hand or let the Ai X Connector execute it in your MT4.",
     "live": {
       "eyebrow": "Live",
       "title": "Last 30 days scoreboard",
@@ -4839,15 +4839,15 @@
           "body": "The room in your panel shows everything. With the Ai X Connector on MT4, the signal is executed on its own, within seconds, the way you set it up."
         },
         {
-          "title": "The stop moves up at every target",
-          "body": "A target is hit and the stop moves up by itself to protect what was already won. You choose to take everything at one target or split between them."
+          "title": "You choose how to exit",
+          "body": "Take everything at one target or split across them, with or without the stop ladder - the stop moving up at each target to protect what's already won."
         }
       ]
     },
     "ladder": {
       "eyebrow": "Stop ladder",
       "title": "From TP1 to TP5",
-      "intro": "Default: the stop stays put until TP2, then moves to the entry (break-even) and then follows one target behind. It never goes back.",
+      "intro": "Optional, turned on in the dashboard: the stop stays put until TP2, then moves to entry (breakeven) and then trails one target behind. It never moves back.",
       "items": [
         "TP1: the stop stays where it is (price can breathe)",
         "TP2: stop to entry - the trade can't turn into a loss",
@@ -4947,7 +4947,7 @@
     "house": {
       "eyebrow": "House virtual account",
       "title": "The room trading on its own, no MT4",
-      "intro": "Each room signal executed on the server with the default management. For now only the turtle (breakout) enters; the rest stays in test, same as the Connector.",
+      "intro": "Every signal from the room executed on the server with the default management. Only methods approved in testing get in; the rest stays in testing, same as the Connector.",
       "labels": {
         "balance": "Balance",
         "since": "running since {date}",
@@ -5246,8 +5246,8 @@
         "label": "free trial on a demo account"
       },
       {
-        "value": "3 + 1",
-        "label": "strategies + news on one account"
+        "value": "up to 10",
+        "label": "strategies on the same account, plus News and Price Action"
       },
       {
         "value": "USDT",
@@ -5282,8 +5282,8 @@
         "label": "order per signal, with partials"
       },
       {
-        "value": "24/7",
-        "label": "crypto on weekends too"
+        "value": "Tested",
+        "label": "only methods that passed testing enter the room"
       },
       {
         "value": "Open",
