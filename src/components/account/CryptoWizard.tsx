@@ -40,6 +40,14 @@ export type CryptoStatus = {
   connVersion: string | null;
 };
 type Path = "robot" | "signals" | "both";
+// 2026-12-12 (Alesson): a corretora da conta opera cripto? E no fim de semana? (lib/broker-crypto.ts)
+export type BrokerCryptoInfo = {
+  listed: boolean;
+  company: string | null;
+  crypto: string[];
+  total: number;
+  weekend: "yes" | "no" | "unknown";
+} | null;
 
 function Step({ n, title }: { n?: number; title: string }) {
   return (
@@ -106,6 +114,7 @@ export function CryptoWizard({
   signalsOn,
   cryptoOn,
   status,
+  broker,
   strategiesHref,
   signalsHref,
   manageHref,
@@ -121,6 +130,7 @@ export function CryptoWizard({
   signalsOn: boolean;
   cryptoOn: boolean;
   status: CryptoStatus;
+  broker?: BrokerCryptoInfo;
   strategiesHref: string;
   signalsHref: string;
   manageHref: string;
@@ -285,6 +295,49 @@ export function CryptoWizard({
         {flash?.ok && flash.text !== t("doneRemoved") && (
           <div className="mt-3">
             <DoneActions small />
+          </div>
+        )}
+
+        {/* CORRETORA: opera cripto? abre no fim de semana? */}
+        {broker && (
+          <div
+            className={`mt-4 flex items-start gap-3 rounded-2xl border p-4 ${!broker.listed ? "border-brand-hairline bg-brand-bg/40" : broker.total === 0 || broker.weekend === "no" ? "border-amber-400/50 bg-amber-400/10" : broker.weekend === "yes" ? "border-brand-accent/50 bg-brand-accent/10" : "border-brand-hairline bg-brand-bg/40"}`}
+          >
+            {broker.listed && broker.total > 0 && broker.weekend === "yes" ? (
+              <Check />
+            ) : (
+              <Dot warn={broker.listed && (broker.total === 0 || broker.weekend === "no")} />
+            )}
+            <div className="min-w-0">
+              <p className="font-display text-base font-bold text-brand-ink">
+                🏦{" "}
+                {!broker.listed
+                  ? t("brokerUnknownTitle")
+                  : broker.total === 0
+                    ? t("brokerNoTitle")
+                    : t("brokerYesTitle", { n: broker.total })}
+              </p>
+              {broker.company && (
+                <p className="text-[11px] uppercase tracking-wide text-brand-ink-dim">{broker.company}</p>
+              )}
+              {broker.listed && broker.total > 0 && (
+                <p className="mt-1 font-mono text-xs text-brand-accent">
+                  {broker.crypto.join(" · ")}
+                  {broker.total > broker.crypto.length ? ` +${broker.total - broker.crypto.length}` : ""}
+                </p>
+              )}
+              <p className="mt-1 text-xs text-brand-ink-dim">
+                {!broker.listed
+                  ? t("brokerUnknownHint")
+                  : broker.total === 0
+                    ? t("brokerNoHint")
+                    : broker.weekend === "yes"
+                      ? t("brokerWeekendYes")
+                      : broker.weekend === "no"
+                        ? t("brokerWeekendNo")
+                        : t("brokerWeekendUnknown")}
+              </p>
+            </div>
           </div>
         )}
 

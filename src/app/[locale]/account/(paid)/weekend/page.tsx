@@ -13,6 +13,7 @@ import { getRobotConfig } from "@/lib/robot-settings";
 import { PRODUCT } from "@/lib/plans";
 import { SLOT_KEYS } from "@/lib/robot-options";
 import { allowedSlotsForLogin } from "@/lib/addons";
+import { brokerCryptoFor } from "@/lib/broker-crypto";
 
 type Props = { params: Promise<{ locale: string }> };
 export const dynamic = "force-dynamic";
@@ -38,9 +39,9 @@ export default async function CryptoWeekendPage({ params }: Props) {
   const accounts = rows.map((r) => ({ login: r.account.login, label: `${r.account.login}${r.stats?.company ? ` · ${r.stats.company}` : ""}` }));
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;
   const login = (rows.find((r) => r.account.login === chosen) ?? rows[0])?.account.login ?? null;
-  const [[settings], cfg, allowed] = login
-    ? await Promise.all([db().select().from(schema.signalSettings).where(eq(schema.signalSettings.login, login)), getRobotConfig(PRODUCT.slug, login), allowedSlotsForLogin(login)])
-    : [[], null, 0];
+  const [[settings], cfg, allowed, broker] = login
+    ? await Promise.all([db().select().from(schema.signalSettings).where(eq(schema.signalSettings.login, login)), getRobotConfig(PRODUCT.slug, login), allowedSlotsForLogin(login), brokerCryptoFor(PRODUCT.slug, login)])
+    : [[], null, 0, null];
   // 2026-12-06 (Alesson): o passo a passo mostra a situação REAL da conta - o que já está ligado aparece com ✓ e só oferece ajustar.
   const row = rows.find((r) => r.account.login === login);
   const slotList = cfg
@@ -82,6 +83,7 @@ export default async function CryptoWeekendPage({ params }: Props) {
         strategies={strategies}
         running={crypto.filter((s) => RUN.includes(s.status)).map(view)}
         recent={crypto.filter((s) => !RUN.includes(s.status) && s.status !== "cancelled").slice(0, 6).map(view)}
+        broker={broker}
         signalsOn={Boolean(settings?.active)}
         cryptoOn={Boolean(settings?.active && markets.includes("crypto"))}
         status={{
