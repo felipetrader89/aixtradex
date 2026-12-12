@@ -161,7 +161,12 @@ export function CryptoWizard({
   const robotGood = robotDaysOk && status.robotState === "running";
   const sigReady = cryptoOn;
   const sigGood = sigReady && connLive;
+  // corretora sem cripto ou sem cripto no fim de semana: nada abre - não pode dizer "tudo pronto"
+  const brokerBlocks = Boolean(
+    broker?.listed && (broker.total === 0 || broker.weekend === "no"),
+  );
   const allReady =
+    !brokerBlocks &&
     (robotOn || sigReady) && (!robotOn || robotGood) && (!sigReady || sigGood);
   const nothingOn = !robotOn && !sigReady;
   const showRobot = path === "robot" || path === "both";
