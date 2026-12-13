@@ -113,7 +113,7 @@ export default async function CortexPage({ searchParams }: Props) {
                     <p className="text-[11px] text-brand-ink-dim">
                       {x.method ?? "método não informado"} · {x.timeframe ?? "-"}
                     </p>
-                    {x.assets.length > 0 && <p className="font-mono text-[11px] text-brand-accent">{x.assets.slice(0, 8).join(" · ")}</p>}
+                    {x.assets.length > 0 && <p className="font-mono text-[11px] text-brand-accent">{x.assets.join(" · ")} <span className="text-brand-ink-dim">({x.assets.length})</span></p>}
                     {x.fundamentals && <p className="line-clamp-2 text-xs text-brand-ink-dim">{x.fundamentals}</p>}
                     <p className="mt-auto pt-1 text-[11px] text-brand-ink-dim">
                       📎 {x.sources} fonte(s)
