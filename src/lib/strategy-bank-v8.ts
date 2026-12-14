@@ -1,4 +1,4 @@
-// GERADO por aix-lab/v8/make_bank.py em 2026-12-14 04:52 - não editar à mão.
+// GERADO por aix-lab/v8/make_bank.py em 2026-12-14 08:52 - não editar à mão.
 // v8 (robô v7.9.22): as estratégias aprovadas no Ai X Cortex com a configuração aprovada de CADA ativo (laboratório 2024-2026
 // com custo, ajuste 2024-25 + prova 2026, os 3 anos positivos). Receita = chaves do robô (ea/AiXTradeX_Recipes.mqh).
 import type { PairParams } from "@/lib/robot-options";
@@ -7003,6 +7003,77 @@ export const V8_BANK: V8Entry[] = [
   "room": false
  },
  {
+  "id": "v8-asian-range",
+  "cortex": "asian-range-faixa-de-toquio-fade-das-bordas-e-sweep-fakeout-",
+  "replaces": null,
+  "name": {
+   "pt": "Varredura da caixa da Ásia",
+   "en": "Asian box sweep",
+   "es": "Barrido de la caja de Asia"
+  },
+  "how": {
+   "pt": "Marca a caixa da madrugada (sessão da Ásia); na abertura de Londres, se o preço passa da borda e a vela fecha de volta dentro, entra contra a varredura.",
+   "en": "Marks the overnight box (Asian session); at the London open, if price goes past the edge and the candle closes back inside, enters against the sweep.",
+   "es": "Marca la caja de la madrugada (sesión de Asia); en la apertura de Londres, si el precio pasa del borde y la vela cierra de vuelta adentro, entra contra el barrido."
+  },
+  "weak": {
+   "pt": "A mais fraca das aprovadas. Tratado com: só nos ativos aprovados, uma por dia e saída no mesmo dia.",
+   "en": "The weakest of the approved ones. Handled with: only the approved assets, one a day and a same-day exit.",
+   "es": "La más débil de las aprobadas. Tratado con: solo los activos aprobados, una por día y salida el mismo día."
+  },
+  "proof": {
+   "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 2 ativos aprovados. Melhores por mês: EURUSD M15 6,8 op +1,6R, US30 M30 3,9 op +1,6R.",
+   "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 2 approved assets. Best per month: EURUSD M15 6.8 op +1.6R, US30 M30 3.9 op +1.6R.",
+   "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 2 activos aprobados. Mejores por mes: EURUSD M15 6,8 op +1,6R, US30 M30 3,9 op +1,6R."
+  },
+  "perSymbol": {
+   "US30": {
+    "engine": 25,
+    "trendTf": 1440,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 24,
+    "direction": 0,
+    "recipe": {
+     "et": 30,
+     "e4": 0,
+     "e5": 6,
+     "e6": 12,
+     "e7": 1,
+     "e8": 0,
+     "hh": 25,
+     "gc": 17,
+     "tl": 0,
+     "sk": 0,
+     "tk": 20,
+     "tm": 1
+    }
+   },
+   "EURUSD": {
+    "engine": 25,
+    "trendTf": 0,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 24,
+    "direction": 0,
+    "recipe": {
+     "et": 15,
+     "e4": 22,
+     "e5": 5,
+     "e6": 10,
+     "e7": 2,
+     "e8": 4,
+     "hh": 10,
+     "gc": 14,
+     "tl": 0,
+     "sk": 0,
+     "tk": 0
+    }
+   }
+  },
+  "room": false
+ },
+ {
   "id": "v8-orb-nova-york",
   "cortex": "orb-nova-york-rompimento-do-range-de-abertura-crabel-aplicad",
   "replaces": null,
@@ -7221,6 +7292,225 @@ export const V8_BANK: V8Entry[] = [
      "sk": 10,
      "tk": 20,
      "tl": 1
+    }
+   }
+  },
+  "room": false
+ },
+ {
+  "id": "v8-supply-demand",
+  "cortex": "supply-demand-zonas-frescas-sam-seiden-odds-enhancers-com-re",
+  "replaces": null,
+  "name": {
+   "pt": "Oferta e demanda",
+   "en": "Supply and demand",
+   "es": "Oferta y demanda"
+  },
+  "how": {
+   "pt": "Marca as zonas de onde o preço saiu com força (base de velas pequenas + saída forte) e entra no primeiro retorno à zona.",
+   "en": "Marks the zones price left with strength (a base of small candles + a strong move out) and enters on the first return to the zone.",
+   "es": "Marca las zonas de donde el precio salió con fuerza (base de velas pequeñas + salida fuerte) y entra en el primer regreso a la zona."
+  },
+  "weak": {
+   "pt": "Zona que não segura. Tratado com: stop largo pela volatilidade (a zona é área de entrada, não de stop) e só o primeiro toque.",
+   "en": "Zones that don't hold. Handled with: a wide volatility stop (the zone is an entry area, not a stop) and only the first touch.",
+   "es": "Zonas que no sostienen. Tratado con: stop amplio por la volatilidad (la zona es área de entrada, no de stop) y solo el primer toque."
+  },
+  "proof": {
+   "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 11 ativos aprovados. Melhores por mês: XAUUSD M5 11,6 op +3,1R, EURUSD H1 6,7 op +2,0R, GBPUSD M30 3,6 op +2,0R.",
+   "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 11 approved assets. Best per month: XAUUSD M5 11.6 op +3.1R, EURUSD H1 6.7 op +2.0R, GBPUSD M30 3.6 op +2.0R.",
+   "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 11 activos aprobados. Mejores por mes: XAUUSD M5 11,6 op +3,1R, EURUSD H1 6,7 op +2,0R, GBPUSD M30 3,6 op +2,0R."
+  },
+  "perSymbol": {
+   "XAUUSD": {
+    "engine": 24,
+    "trendTf": 0,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 24,
+    "direction": 0,
+    "recipe": {
+     "et": 5,
+     "e4": 25,
+     "e6": 2,
+     "e7": 1,
+     "sk": 30,
+     "tk": 50,
+     "tl": 0
+    }
+   },
+   "EURUSD": {
+    "engine": 24,
+    "trendTf": 0,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 48,
+    "direction": 0,
+    "recipe": {
+     "et": 60,
+     "e4": 15,
+     "e6": 0,
+     "e7": 3,
+     "sk": 20,
+     "tk": 50,
+     "tl": 0
+    }
+   },
+   "USDJPY": {
+    "engine": 24,
+    "trendTf": 1440,
+    "pairStartHour": 7,
+    "pairEndHour": 20,
+    "maxHold": 24,
+    "direction": 0,
+    "recipe": {
+     "et": 30,
+     "e4": 15,
+     "e6": 2,
+     "e7": 0,
+     "tm": 1,
+     "sk": 10,
+     "tk": 50,
+     "tl": 1
+    }
+   },
+   "US500": {
+    "engine": 24,
+    "trendTf": 240,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 24,
+    "direction": 0,
+    "recipe": {
+     "et": 5,
+     "e4": 25,
+     "e6": 1,
+     "e7": 1,
+     "tm": 1,
+     "sk": 30,
+     "tk": 30,
+     "tl": 1
+    }
+   },
+   "GER40": {
+    "engine": 24,
+    "trendTf": 0,
+    "pairStartHour": 7,
+    "pairEndHour": 20,
+    "maxHold": 48,
+    "direction": 0,
+    "recipe": {
+     "et": 60,
+     "e4": 15,
+     "e6": 0,
+     "e7": 0,
+     "sk": 10,
+     "tk": 30,
+     "tl": 0
+    }
+   },
+   "US30": {
+    "engine": 24,
+    "trendTf": 0,
+    "pairStartHour": 7,
+    "pairEndHour": 20,
+    "maxHold": 24,
+    "direction": 0,
+    "recipe": {
+     "et": 15,
+     "e4": 25,
+     "e6": 0,
+     "e7": 3,
+     "sk": 30,
+     "tk": 30,
+     "tl": 1
+    }
+   },
+   "NAS100": {
+    "engine": 24,
+    "trendTf": 1440,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 24,
+    "direction": 0,
+    "recipe": {
+     "et": 5,
+     "e4": 25,
+     "e6": 1,
+     "e7": 1,
+     "tm": 1,
+     "sk": 30,
+     "tk": 10,
+     "tl": 0
+    }
+   },
+   "GBPJPY": {
+    "engine": 24,
+    "trendTf": 0,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 24,
+    "direction": 0,
+    "recipe": {
+     "et": 15,
+     "e4": 25,
+     "e6": 1,
+     "e7": 1,
+     "sk": 30,
+     "tk": 20,
+     "tl": 0
+    }
+   },
+   "AUDUSD": {
+    "engine": 24,
+    "trendTf": 240,
+    "pairStartHour": 7,
+    "pairEndHour": 20,
+    "maxHold": 24,
+    "direction": 0,
+    "recipe": {
+     "et": 30,
+     "e4": 15,
+     "e6": 1,
+     "e7": 0,
+     "tm": 1,
+     "sk": 20,
+     "tk": 50,
+     "tl": 0
+    }
+   },
+   "GBPUSD": {
+    "engine": 24,
+    "trendTf": 0,
+    "pairStartHour": 7,
+    "pairEndHour": 20,
+    "maxHold": 24,
+    "direction": 0,
+    "recipe": {
+     "et": 30,
+     "e4": 25,
+     "e6": 2,
+     "e7": 0,
+     "sk": 10,
+     "tk": 50,
+     "tl": 1
+    }
+   },
+   "EURJPY": {
+    "engine": 24,
+    "trendTf": 0,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 48,
+    "direction": 0,
+    "recipe": {
+     "et": 60,
+     "e4": 15,
+     "e6": 1,
+     "e7": 3,
+     "sk": 20,
+     "tk": 50,
+     "tl": 0
     }
    }
   },

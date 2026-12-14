@@ -13,9 +13,9 @@ const rpm = (cardKey: string, sym: string) => {
 };
 
 const ACCOUNTS: Record<string, { broker: "fp" | "exness"; cards: string[] }> = {
-  "4962145": { broker: "fp", cards: ["impulse-trend", "fimathe", "open-london", "turtle", "ma-cross", "ichimoku", "bollinger-squeeze", "lta-ltb", "fibonacci-retracao", "gold-pdhl", "zone-breakout", "orb-nova-york", "smart-money-ict"] },
+  "4962145": { broker: "fp", cards: ["impulse-trend", "fimathe", "open-london", "turtle", "ma-cross", "ichimoku", "bollinger-squeeze", "lta-ltb", "fibonacci-retracao", "gold-pdhl", "zone-breakout", "orb-nova-york", "smart-money-ict", "asian-range"] },
   "74033338": { broker: "exness", cards: ["rsi-extreme-gold", "zone-reversal", "trend-pullback", "mesa-confluence", "swing-h1", "bollinger", "liquidity-sweep", "cycles-squeeze", "macd", "sinais-fimathe", "sinais-tartaruga", "sinais-impulso", "london-breakout"] },
-  "74034980": { broker: "exness", cards: ["index-scalper", "open-newyork", "sinais-abertura", "sinais-varredura", "crypto-momentum", "correlacao-pares", "grade-tendencia", "ima-topos-fundos", "estocastico-extremos", "fractais", "parabolico-sar", "buy-dips-index"] },
+  "74034980": { broker: "exness", cards: ["index-scalper", "open-newyork", "sinais-abertura", "sinais-varredura", "crypto-momentum", "correlacao-pares", "grade-tendencia", "ima-topos-fundos", "estocastico-extremos", "fractais", "parabolico-sar", "buy-dips-index", "supply-demand"] },
 };
 const NAMES: Record<string, Record<string, string>> = { fp: { NAS100: "US100" }, exness: { NAS100: "USTEC", GER40: "DE30", XTIUSD: "USOIL" } };
 // famílias que não operam o mesmo par na mesma conta (travas aprovadas pelo Alesson)
