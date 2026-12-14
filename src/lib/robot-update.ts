@@ -164,8 +164,8 @@ export async function purgeOldRobotFiles(): Promise<string[]> {
   return [
     ...(await purgeBelow(PRODUCT.slug, await getRobotSunset(), isOutdated)),
     ...(await purgeBelow(CONNECTOR, await getConnectorSunset(), connOlder)),
-    ...(await keepLatestVersions(PRODUCT.slug)),
-    ...(await keepLatestVersions(CONNECTOR)),
+    ...(await keepLatestVersions(PRODUCT.slug, KEEP_ROBOT_VERSIONS)),
+    ...(await keepLatestVersions(CONNECTOR, KEEP_VERSIONS)),
   ];
 }
 
@@ -173,13 +173,16 @@ export async function purgeOldRobotFiles(): Promise<string[]> {
 // ficam só com as 2 versões mais novas pra baixar (a atual sempre fica); as mais velhas são apagadas pela rotina de cada minuto -
 // publicar versão nova já tira a 3ª da lista.
 export const KEEP_VERSIONS = 2;
-async function keepLatestVersions(product: string): Promise<string[]> {
+// 2026-12-14 (Alesson: "deixando apenas essa última versão, pra não ter o risco dos clientes baixar e ter perdas"): o ROBÔ fica só
+// com a versão ATUAL pra baixar; o Connector continua com as 2 últimas.
+export const KEEP_ROBOT_VERSIONS = 1;
+async function keepLatestVersions(product: string, n: number): Promise<string[]> {
   const rows = await db()
     .select({ id: schema.productVersions.id, version: schema.productVersions.version, isCurrent: schema.productVersions.isCurrent })
     .from(schema.productVersions)
     .where(eq(schema.productVersions.product, product))
     .orderBy(desc(schema.productVersions.createdAt), desc(schema.productVersions.id));
-  const keep = new Set(rows.slice(0, KEEP_VERSIONS).map((r) => r.id));
+  const keep = new Set(rows.slice(0, n).map((r) => r.id));
   for (const r of rows) if (r.isCurrent) keep.add(r.id);
   const gone = rows.filter((r) => !keep.has(r.id));
   for (const v of gone) await db().delete(schema.productVersions).where(eq(schema.productVersions.id, v.id));
