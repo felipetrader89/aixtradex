@@ -13,7 +13,7 @@ const rpm = (cardKey: string, sym: string) => {
 };
 
 const ACCOUNTS: Record<string, { broker: "fp" | "exness"; cards: string[] }> = {
-  "4962145": { broker: "fp", cards: ["impulse-trend", "fimathe", "open-london", "turtle", "ma-cross", "ichimoku", "bollinger-squeeze", "lta-ltb", "fibonacci-retracao", "gold-pdhl", "zone-breakout", "orb-nova-york"] },
+  "4962145": { broker: "fp", cards: ["impulse-trend", "fimathe", "open-london", "turtle", "ma-cross", "ichimoku", "bollinger-squeeze", "lta-ltb", "fibonacci-retracao", "gold-pdhl", "zone-breakout", "orb-nova-york", "smart-money-ict"] },
   "74033338": { broker: "exness", cards: ["rsi-extreme-gold", "zone-reversal", "trend-pullback", "mesa-confluence", "swing-h1", "bollinger", "liquidity-sweep", "cycles-squeeze", "macd", "sinais-fimathe", "sinais-tartaruga", "sinais-impulso", "london-breakout"] },
   "74034980": { broker: "exness", cards: ["index-scalper", "open-newyork", "sinais-abertura", "sinais-varredura", "crypto-momentum", "correlacao-pares", "grade-tendencia", "ima-topos-fundos", "estocastico-extremos", "fractais", "parabolico-sar", "buy-dips-index"] },
 };
@@ -27,7 +27,7 @@ const FAMILIES: string[][] = [
   ["turtle", "sinais-tartaruga", "fractais"],
   ["fimathe", "sinais-fimathe"],
   ["impulse-trend", "sinais-impulso"],
-  ["liquidity-sweep", "sinais-varredura", "gold-pdhl"],
+  ["liquidity-sweep", "sinais-varredura", "gold-pdhl", "smart-money-ict"],
   ["open-london", "sinais-abertura", "london-breakout"],
 ];
 

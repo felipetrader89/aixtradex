@@ -1,4 +1,4 @@
-// GERADO por aix-lab/v8/make_bank.py em 2026-12-14 04:42 - não editar à mão.
+// GERADO por aix-lab/v8/make_bank.py em 2026-12-14 04:52 - não editar à mão.
 // v8 (robô v7.9.22): as estratégias aprovadas no Ai X Cortex com a configuração aprovada de CADA ativo (laboratório 2024-2026
 // com custo, ajuste 2024-25 + prova 2026, os 3 anos positivos). Receita = chaves do robô (ea/AiXTradeX_Recipes.mqh).
 import type { PairParams } from "@/lib/robot-options";
@@ -6629,6 +6629,139 @@ export const V8_BANK: V8Entry[] = [
    }
   },
   "room": true
+ },
+ {
+  "id": "v8-smart-money-ict",
+  "cortex": "smart-money-ict-varredura-de-liquidez-mss-fvg-order-block-mo",
+  "replaces": null,
+  "name": {
+   "pt": "Smart Money: varredura e quebra de estrutura",
+   "en": "Smart Money: sweep and structure shift",
+   "es": "Smart Money: barrido y quiebre de estructura"
+  },
+  "how": {
+   "pt": "Varre a liquidez (mínima/máxima de ontem ou da caixa da Ásia), fecha de volta, quebra a estrutura com uma vela de deslocamento e deixa um vazio: entra a mercado.",
+   "en": "Sweeps liquidity (yesterday's or the Asian box low/high), closes back, breaks structure with a displacement candle and leaves a gap: enters at market.",
+   "es": "Barre la liquidez (mínimo/máximo de ayer o de la caja de Asia), cierra de vuelta, quiebra la estructura con una vela de desplazamiento y deja un vacío: entra a mercado."
+  },
+  "weak": {
+   "pt": "Raro e fraco fora do US30. Tratado com: só os ativos aprovados e uma entrada por lado por dia.",
+   "en": "Rare and weak outside US30. Handled with: only the approved assets and one entry per side per day.",
+   "es": "Raro y débil fuera del US30. Tratado con: solo los activos aprobados y una entrada por lado por día."
+  },
+  "proof": {
+   "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 6 ativos aprovados. Melhores por mês: US30 M30 4,4 op +2,3R, EURJPY M30 4,3 op +1,4R, NAS100 M5 2,8 op +1,2R.",
+   "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 6 approved assets. Best per month: US30 M30 4.4 op +2.3R, EURJPY M30 4.3 op +1.4R, NAS100 M5 2.8 op +1.2R.",
+   "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 6 activos aprobados. Mejores por mes: US30 M30 4,4 op +2,3R, EURJPY M30 4,3 op +1,4R, NAS100 M5 2,8 op +1,2R."
+  },
+  "perSymbol": {
+   "US30": {
+    "engine": 29,
+    "trendTf": 240,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 8,
+    "direction": 0,
+    "recipe": {
+     "et": 30,
+     "e4": 1,
+     "e6": 0,
+     "e7": 0,
+     "tm": 1,
+     "sk": 10,
+     "tk": 50,
+     "tl": 0
+    }
+   },
+   "US500": {
+    "engine": 29,
+    "trendTf": 0,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 8,
+    "direction": 0,
+    "recipe": {
+     "et": 30,
+     "e4": 0,
+     "e6": 0,
+     "e7": 0,
+     "sk": 30,
+     "tk": 30,
+     "tl": 0
+    }
+   },
+   "EURJPY": {
+    "engine": 29,
+    "trendTf": 0,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 8,
+    "direction": 0,
+    "recipe": {
+     "et": 30,
+     "e4": 1,
+     "e6": 1,
+     "e7": 0,
+     "sk": 10,
+     "tk": 50,
+     "tl": 1
+    }
+   },
+   "NAS100": {
+    "engine": 29,
+    "trendTf": 1440,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 8,
+    "direction": 0,
+    "recipe": {
+     "et": 5,
+     "e4": 1,
+     "e6": 0,
+     "e7": 3,
+     "tm": 1,
+     "sk": 10,
+     "tk": 50,
+     "tl": 0
+    }
+   },
+   "EURUSD": {
+    "engine": 29,
+    "trendTf": 1440,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 8,
+    "direction": 0,
+    "recipe": {
+     "et": 5,
+     "e4": 0,
+     "e6": 0,
+     "e7": 0,
+     "tm": 1,
+     "sk": 20,
+     "tk": 30,
+     "tl": 1
+    }
+   },
+   "GER40": {
+    "engine": 29,
+    "trendTf": 0,
+    "pairStartHour": 0,
+    "pairEndHour": 24,
+    "maxHold": 16,
+    "direction": 0,
+    "recipe": {
+     "et": 60,
+     "e4": 1,
+     "e6": 1,
+     "e7": 0,
+     "sk": 20,
+     "tk": 20,
+     "tl": 1
+    }
+   }
+  },
+  "room": false
  },
  {
   "id": "v8-london-breakout",
