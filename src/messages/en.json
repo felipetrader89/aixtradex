@@ -1457,6 +1457,7 @@
     "logout": "Sign out",
     "signedInAs": "Signed in as",
     "overview": {
+      "refer": { "tag": "Refer and earn", "title": "Earn {pct}% from every friend who subscribes through your link", "body": "On the Monthly plan you earn every month while the subscription stays active. Withdraw in USDT.", "cta": "Get my link" },
       "title": "Hi, {name}!",
       "titleNoName": "Dashboard",
       "intro": "Summary of your {product} licenses and MT4 accounts.",

@@ -1457,6 +1457,7 @@
     "logout": "Salir",
     "signedInAs": "Conectado como",
     "overview": {
+      "refer": { "tag": "Recomienda y gana", "title": "Gana {pct}% de cada amigo que se suscriba con tu enlace", "body": "En el Mensual recibes cada mes, mientras la suscripción siga activa. Retiro en USDT.", "cta": "Obtener mi enlace" },
       "title": "¡Hola, {name}!",
       "titleNoName": "Dashboard",
       "intro": "Resumen de tus licencias de {product} y de tus cuentas MT4.",

@@ -134,6 +134,10 @@ export default async function AccountOverview({ params }: Props) {
     // 2026-12-09 (Alesson: "limpar a Dashboard"): licenças, contas, operando e vencimento saíram (já estão na Situação da conta e na tabela)
   ];
 
+  const { getAffiliateConfig } = await import("@/lib/affiliates");
+  const aff = await getAffiliateConfig().catch(() => null);
+  const referPct = aff?.enabled ? (aff.levels[0] ?? 0) : 0;
+
   return (
     <div className="flex flex-col gap-6">
       {/* 2026-12-09 (Alesson): relógio + aviso de vagas na mesma linha, retangulares, texto curto */}
@@ -180,6 +184,27 @@ export default async function AccountOverview({ params }: Props) {
           period={(PERIOD_KEYS as string[]).includes(jar.get(DASH_PERIOD_COOKIE)?.value ?? "") ? (jar.get(DASH_PERIOD_COOKIE)!.value as PeriodKey) : "today"}
           tab={slotFromCookie(jar.get(PANEL_SLOT_COOKIE)?.value)}
         />
+      )}
+
+      {/* 2026-12-14 (Alesson): faixa curta "Indique e ganhe" - só pra lembrar que indicar rende; o link fica em /account/affiliate */}
+      {referPct > 0 && (
+        <NextLink
+          href={`${base}/affiliate`}
+          className="spot group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-amber-300/40 bg-gradient-to-r from-amber-300/[0.12] via-brand-surface to-brand-surface px-4 py-3 transition hover:border-amber-300/70 sm:gap-4 sm:px-5"
+        >
+          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-300/15 text-xl" aria-hidden>
+            <span className="absolute inset-0 animate-ping rounded-xl bg-amber-300/20 [animation-duration:2.4s]" />
+            🎁
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">{t("overview.refer.tag")}</span>
+            <span className="block text-sm font-bold leading-snug text-brand-ink">{t("overview.refer.title", { pct: referPct })}</span>
+            <span className="hidden text-xs text-brand-ink-dim sm:block">{t("overview.refer.body")}</span>
+          </span>
+          <span className="shrink-0 rounded-full bg-amber-300 px-3 py-1.5 text-xs font-extrabold text-brand-bg transition group-hover:translate-x-0.5 sm:px-4">
+            {t("overview.refer.cta")} →
+          </span>
+        </NextLink>
       )}
 
       {alerts.length > 0 && (

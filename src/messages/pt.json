@@ -1457,6 +1457,7 @@
     "logout": "Sair",
     "signedInAs": "Conectado como",
     "overview": {
+      "refer": { "tag": "Indique e ganhe", "title": "Ganhe {pct}% de cada amigo que assinar pelo seu link", "body": "Na Mensal você recebe todo mês, enquanto a assinatura estiver ativa. Saque em USDT.", "cta": "Pegar meu link" },
       "title": "Olá, {name}!",
       "titleNoName": "Dashboard",
       "intro": "Resumo das suas licenças do {product} e das suas contas MT4.",
