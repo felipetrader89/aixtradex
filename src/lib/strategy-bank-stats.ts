@@ -9,14 +9,16 @@ import { STRATEGY_BANK, bankParams } from "@/lib/strategy-bank";
 // (mesma impressão digital do ranking = parâmetros sem o tamanho da posição), nos últimos N dias.
 export type BankLive = { n: number; winRate: number; pf: number | null; accounts: number };
 
+// impressão digital de cada estratégia: nas antigas, ouro e outros pares (as saídas mudam); nas v8, CADA ativo aprovado (receita própria)
+const bankVariants = () =>
+  STRATEGY_BANK.flatMap((s) =>
+    (s.perSymbol ? Object.keys(s.perSymbol) : ["XAUUSD", "EURUSD"]).map((sym) => ({ id: s.id, json: JSON.stringify(bankParams(s, sym)) }))
+  );
 const keysSql = sql.raw(`array[${SIZING_KEYS.map((k) => `'${k}'`).join(",")}]`);
 
 export async function bankLiveStats(days = 90): Promise<Record<string, BankLive>> {
   // impressão digital de cada estratégia no ouro e nos outros pares (as saídas mudam)
-  const variants = STRATEGY_BANK.flatMap((s) => [
-    { id: s.id, json: JSON.stringify(bankParams(s, "XAUUSD")) },
-    { id: s.id, json: JSON.stringify(bankParams(s, "EURUSD")) },
-  ]);
+  const variants = bankVariants();
   const fps = await db().execute<{ i: number; fp: string }>(sql`
     select (ord - 1)::int i, md5((x::jsonb - ${keysSql})::text) fp
     from unnest(${sql.raw(`array[${variants.map((v) => `'${v.json.replace(/'/g, "''")}'`).join(",")}]`)}::text[]) with ordinality as t(x, ord)`);
@@ -51,10 +53,7 @@ export async function bankLiveStats(days = 90): Promise<Record<string, BankLive>
 export type BankPeriod = { n: number; wins: number; per001: number };
 export type BankPeriods = { today: BankPeriod; yesterday: BankPeriod; week: BankPeriod; month: BankPeriod };
 export async function bankPeriodStats(): Promise<Record<string, BankPeriods>> {
-  const variants = STRATEGY_BANK.flatMap((s) => [
-    { id: s.id, json: JSON.stringify(bankParams(s, "XAUUSD")) },
-    { id: s.id, json: JSON.stringify(bankParams(s, "EURUSD")) },
-  ]);
+  const variants = bankVariants();
   const fps = await db().execute<{ i: number; fp: string }>(sql`
     select (ord - 1)::int i, md5((x::jsonb - ${keysSql})::text) fp
     from unnest(${sql.raw(`array[${variants.map((v) => `'${v.json.replace(/'/g, "''")}'`).join(",")}]`)}::text[]) with ordinality as t(x, ord)`);
