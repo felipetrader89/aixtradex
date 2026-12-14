@@ -36,7 +36,8 @@ for (const s of v8) {
       (p.engine ?? 0) < 14 && `motor ${p.engine} (<14)`,
       engineDef(p.engine).id !== p.engine && `motor ${p.engine} fora da lista`,
       !p.recipe || !Object.keys(p.recipe).length ? "sem receita" : null,
-      !(p.recipe?.sk ?? 0) && "sem stop (sk)",
+      // stop: sk x ATR, ou o motor manda o preço (17 com e7 bit1 = além da vela do rompimento; 25 Ásia sempre; 15 grade = stop da cesta)
+      !(p.recipe?.sk ?? 0) && !(p.engine === 17 && ((p.recipe?.e7 ?? 0) & 1)) && p.engine !== 25 && p.engine !== 15 && "sem stop",
       line.length > 1500 && `linha longa ${line.length}`,
     ].filter(Boolean);
     if (probs.length) { bad++; console.log(`FALHA ${s.id} ${sym}: ${probs.join(" | ")}`); }
