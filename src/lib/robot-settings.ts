@@ -301,7 +301,7 @@ export function validateConfig(input: ConfigInput, isAdmin: boolean, allowedKeys
   if (!input.pairs || typeof input.pairs !== "object" || Object.keys(input.pairs).length > MAX_PAIR_KEYS) return "strategy";
   if (!inList(input.dailyGoalPct, PCT_OPTIONS)) return "goal";
   if (!inList(input.dailyLossPct, PCT_OPTIONS)) return "loss";
-  if (!isInt(input.maxPositions, 1, MAX_POSITIONS)) return "positions";
+  if (!isInt(input.maxPositions, 1, isAdmin ? MAX_POSITIONS_ADMIN : MAX_POSITIONS)) return "positions";   // v8: admin até 300 (robô v7.9.22)
   if (!inList(input.ddPct, DD_OPTIONS)) return "dd";
   if (!isInt(input.startHour, 0, 23) || !isInt(input.endHour, 1, 24) || input.endHour <= input.startHour) return "hours";
   if (!Array.isArray(input.days) || !input.days.length || input.days.some((d) => !isInt(d, 0, 6))) return "days";
@@ -656,4 +656,5 @@ export function fitToRobot(c: ConfigValues, version: string | null | undefined, 
   return { ...c, symbols: c.symbols.filter((s) => ok(c.pairs[s])), slots: slots as ConfigValues["slots"] };
 }
 
+export const MAX_POSITIONS_ADMIN = 300;
 export { ROBOT_SYMBOLS, RISK_PROFILES, PCT_OPTIONS, MAX_POSITIONS };
