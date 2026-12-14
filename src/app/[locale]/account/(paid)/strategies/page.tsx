@@ -7,7 +7,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
-import { STRATEGY_BANK, bankMatchesPair, bankText, type BankStatus } from "@/lib/strategy-bank";
+import { STRATEGY_BANK, bankForRobot, bankMatchesPair, bankText, type BankStatus } from "@/lib/strategy-bank";
+import { robotAtLeast } from "@/lib/robot-version";
 import { getRobotConfig } from "@/lib/robot-settings";
 import { PRODUCT } from "@/lib/plans";
 import { symbolLabel, type PairParams } from "@/lib/robot-options";
@@ -59,7 +60,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
     : [];
   // 2026-12-08 (Alesson): lugares ocupados e o lugar escolhido no quadro de cima (?slot=N) - o formulário só oferece vagas
   const occupied = groups.filter((g) => g.symbols.length).map((g) => g.slot);
-  const preferSlot = sp.slot && /^(10|[1-9])$/.test(sp.slot) && Number(sp.slot) <= maxSlots ? sp.slot : undefined;
+  const preferSlot = sp.slot && /^([1-9]|[1-4][0-9]|50)$/.test(sp.slot) && Number(sp.slot) <= maxSlots ? sp.slot : undefined;
   const activeOn: Record<string, { slot: string; symbols: string[] }[]> = {};
   for (const st of STRATEGY_BANK) {
     for (const g of groups) {
@@ -124,7 +125,10 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
     );
   };
   const approved = (id: string) => (live[id]?.n ?? 0) >= 30 && (live[id]?.pf === null || (live[id]?.pf ?? 0) >= 1.2);
-  const list = [...STRATEGY_BANK].sort(
+  // v8 (2026-12-14): conta com robô v7.9.22+ vê as estratégias v8 (configuração aprovada por ativo) no lugar das antigas que elas substituem
+  const acctRow = rows.find((r) => r.account.login === login);
+  const eaV = acctRow?.stats?.eaVersion ?? acctRow?.account.lastEaVersion ?? null;
+  const list = [...bankForRobot(robotAtLeast(eaV, [7, 9, 22]))].sort(
     (a, b) =>
       Number(!!activeOn[b.id]) - Number(!!activeOn[a.id]) ||
       Number(!!b.featured) - Number(!!a.featured) ||   // 2026-12-11: DESTAQUE (aprovada no teste) logo depois das ativas

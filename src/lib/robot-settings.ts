@@ -16,6 +16,8 @@ import {
   TREND_TFS,
   ADX_MINS,
   MAX_HOLDS,
+  RECIPE_KEYS,
+  maxHoldOk,
   SLOT_KEYS,
   type StrategySlot,
   type StrategySlots,
@@ -269,7 +271,13 @@ function validatePair(p: PairParams, isAdmin: boolean): ConfigError | null {
   if (!ENGINE_IDS.includes(p.engine ?? 0) || ![p.engineP1 ?? 0, p.engineP2 ?? 0, p.engineP3 ?? 0].every((v) => isInt(v, 0, 1000))) return "strategy";
   if (!isInt(p.pairStartHour ?? 0, 0, 23) || !isInt(p.pairEndHour ?? 24, 1, 24) || (p.pairStartHour ?? 0) === (p.pairEndHour ?? 24)) return "hours";
   // v7.9.19
-  if (!inList(p.volStop ?? 0, VOL_STOPS) || !inList(p.volRatio ?? 1, VOL_RATIOS) || !inList(p.trendTf ?? 0, TREND_TFS) || !inList(p.adxMin ?? 0, ADX_MINS) || !inList(p.maxHold ?? 0, MAX_HOLDS)) return "strategy";
+  if (!inList(p.volStop ?? 0, VOL_STOPS) || !inList(p.volRatio ?? 1, VOL_RATIOS) || !inList(p.trendTf ?? 0, TREND_TFS) || !inList(p.adxMin ?? 0, ADX_MINS)) return "strategy";
+  // v7.9.22 (v8): receita da régua dos laboratórios - só chaves conhecidas, inteiros dentro do limite; com receita o tempo máximo vai de 1 a 240 h
+  if (p.recipe !== undefined) {
+    if (!p.recipe || typeof p.recipe !== "object" || Array.isArray(p.recipe)) return "strategy";
+    for (const [k, v] of Object.entries(p.recipe)) if (!(k in RECIPE_KEYS) || !isInt(v, 0, RECIPE_KEYS[k])) return "strategy";
+    if (!maxHoldOk(p.maxHold ?? 0)) return "strategy";
+  } else if (!inList(p.maxHold ?? 0, MAX_HOLDS)) return "strategy";
   const valueOk = (unit: ExitUnit, keys: readonly (keyof PairParams)[]) =>
     keys.every((k) => {
       const v = p[k] as unknown;
@@ -538,6 +546,8 @@ export function pairPayload(p: PairParams, bias = 0) {
     `tg:${p.trendTf ?? 0}`,
     `ad:${p.adxMin ?? 0}`,
     `mh:${p.maxHold ?? 0}`,
+    // v7.9.22 (o v7.9.21 ignora): receita da régua dos laboratórios (motores 14+)
+    ...Object.entries(p.recipe ?? {}).filter(([k, v]) => k in RECIPE_KEYS && Number.isInteger(v)).map(([k, v]) => `${k}:${v}`),
   ].join(",");
 }
 
@@ -627,6 +637,7 @@ export function configPayload(c: ConfigValues, bias: Record<string, number> = {}
 export function robotNeeds(p: PairParams | undefined): [number, number, number] | null {
   if (!p) return null;
   const en = p.engine ?? 0;
+  if (en >= 14 || (p.recipe && Object.keys(p.recipe).length > 0)) return [7, 9, 22];   // v8: motores e receita da régua dos laboratórios
   if (en >= 11 || (p.volStop ?? 0) > 0 || (p.trendTf ?? 0) > 0 || (p.adxMin ?? 0) > 0 || (p.maxHold ?? 0) > 0) return [7, 9, 19];
   if (en === 10) return [7, 9, 18];
   if (en >= 1) return [7, 9, 9];

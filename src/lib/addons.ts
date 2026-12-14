@@ -146,12 +146,38 @@ export async function slotsOnSale() {
 }
 
 // Estratégias que uma conta pode usar AGORA: o que a licença libera, mas só 3 enquanto o robô dela for anterior ao v7.9.12.
+// 2026-12-14 (Alesson, versão final v8): as contas dele (licença de um e-mail de administrador) ficam ILIMITADAS = 50 estratégias,
+// pra rodar as 40 estratégias aprovadas nas demos. Robô abaixo da v7.9.22 entende no máximo 10 (o v7.9.12-21) ou 3.
+export const ADMIN_SLOTS = 50;
+const V8_ROBOT = [7, 9, 22];
+async function loginIsAdmin(login: string) {
+  const { getAdminEmails } = await import("@/lib/config");
+  const admins = (await getAdminEmails()).all;
+  if (!admins.length) return false;
+  const rows = await db()
+    .select({ e: schema.users.email })
+    .from(schema.licenseAccounts)
+    .innerJoin(schema.licenses, eq(schema.licenses.id, schema.licenseAccounts.licenseId))
+    .innerJoin(schema.users, eq(schema.users.id, schema.licenses.userId))
+    .where(and(eq(schema.licenseAccounts.product, PRODUCT.slug), eq(schema.licenseAccounts.login, login)));
+  return rows.some((r) => admins.includes((r.e ?? "").trim().toLowerCase()));
+}
 export async function allowedSlotsForLogin(login: string) {
-  const [byLicense, [st]] = await Promise.all([
+  const [byLicense, [st], admin] = await Promise.all([
     slotsForLogin(login),
     db().select({ v: schema.accountStats.eaVersion }).from(schema.accountStats).where(and(eq(schema.accountStats.product, PRODUCT.slug), eq(schema.accountStats.login, login))),
+    loginIsAdmin(login),
   ]);
-  return robotSupportsSlots(st?.v) ? byLicense : Math.min(3, byLicense);
+  const lim = admin ? ADMIN_SLOTS : byLicense;
+  if (!robotSupportsSlots(st?.v)) return Math.min(3, lim);
+  return robotAtLeastV(st?.v, V8_ROBOT) ? lim : Math.min(MAX_SLOTS, lim);
+}
+function robotAtLeastV(version: string | null | undefined, min: number[]) {
+  const m = /(\d+)\.(\d+)(?:\.(\d+))?/.exec(version ?? "");
+  if (!m) return false;
+  const v = [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)];
+  for (let i = 0; i < 3; i++) if (v[i] !== min[i]) return v[i] > min[i];
+  return true;
 }
 export function robotSupportsSlots(version: string | null | undefined) {
   const m = /(\d+)\.(\d+)(?:\.(\d+))?/.exec(version ?? "");

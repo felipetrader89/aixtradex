@@ -1,4 +1,5 @@
 import { DEFAULT_PAIR, type PairParams } from "@/lib/robot-options";
+import { V8_BANK } from "@/lib/strategy-bank-v8";
 
 // BANCO DE ESTRATÉGIAS (2026-12-01, pedido do Alesson pro lançamento): estratégias prontas, montadas só com os parâmetros que o robô
 // já entende, pra o cliente aplicar com 1 toque na Estratégia 1, 2 ou 3 de uma conta. Cada uma diz como entra, o ponto fraco e
@@ -26,6 +27,11 @@ export type BankStrategy = {
   other?: Partial<PairParams>; // saídas nos outros pares
   minRobot?: [number, number, number]; // robô mínimo (motores de entrada = v7.9.9); conta com robô mais velho não aplica
   featured?: boolean; // 2026-12-11: DESTAQUE (aprovada no teste com dados que o ajuste não viu) - aparece primeiro e com selo
+  // v8 (2026-12-14, robô v7.9.22): configuração aprovada no laboratório POR ATIVO (receita da régua); substitui a estratégia antigas "replaces"
+  perSymbol?: Record<string, Partial<PairParams>>;
+  v8?: boolean;
+  replaces?: string | null;
+  room?: boolean; // regras da Sala de Sinais rodando no robô (demos)
 };
 
 const trail = (start: number, dist: number, step: number): Partial<PairParams> => ({
@@ -500,8 +506,45 @@ STRATEGY_BANK.unshift({
   featured: true,
 });
 
+// v8: as estratégias aprovadas do Ai X Cortex (lib/strategy-bank-v8.ts, gerado do laboratório) entram no banco. Só aparecem pra conta
+// com robô v7.9.22+ (minRobot); nessa conta as antigas que elas substituem (e o Extremo 90, reprovado) saem da lista.
+const V8_MIN: [number, number, number] = [7, 9, 22];
+// tudo que a régua não usa fica desligado: só o motor, os filtros e a saída da receita decidem (igual ao laboratório)
+const V8_BASE: Partial<PairParams> = {
+  adx: false, zones: false, mesa: 0, htfRsi: 0, pending: false, atr: false, breakEven: false, trailing: false, profitClose: false, lossClose: false,
+  recovery: false, breakout: false, rsiZone: 0, circuitLosses: 0, volStop: 0, adxMin: 0, engineP1: 0, engineP2: 0, engineP3: 0,
+};
+for (const v of V8_BANK)
+  STRATEGY_BANK.push({
+    id: v.id,
+    name: v.name,
+    how: v.how,
+    weak: v.weak,
+    proof: v.proof,
+    status: "research",
+    risk: "medium",
+    symbols: Object.keys(v.perSymbol),
+    tf: "M1-H1",
+    base: {},
+    perSymbol: v.perSymbol,
+    minRobot: V8_MIN,
+    v8: true,
+    replaces: v.replaces,
+    room: v.room,
+  });
+const REPLACED = new Set([...V8_BANK.map((v) => v.replaces).filter(Boolean), "extreme-90"] as string[]);
+/** lista do banco pra uma conta: robô v8 vê as v8 (e não as antigas substituídas); robô antigo vê só as antigas */
+export function bankForRobot(isV8: boolean) {
+  return STRATEGY_BANK.filter((s) => (s.v8 ? isV8 : !(isV8 && REPLACED.has(s.id))));
+}
+const sortRecipe = (r: Record<string, number> | undefined) => JSON.stringify(Object.keys(r ?? {}).sort().map((k) => [k, r![k]]));
+
 // Parâmetros completos da estratégia pra um par (sem o tamanho da posição, que continua o da conta).
 export function bankParams(s: BankStrategy, symbol: string): PairParams {
+  if (s.perSymbol) {
+    const one = s.perSymbol[symbol] ?? s.perSymbol[Object.keys(s.perSymbol)[0]];
+    return { ...DEFAULT_PAIR, zoneTfs: [...DEFAULT_PAIR.zoneTfs], zoneLines: [...DEFAULT_PAIR.zoneLines], ...V8_BASE, ...one, recipe: { ...(one?.recipe ?? {}) } };
+  }
   const exits = symbol === "XAUUSD" ? (s.gold ?? s.other ?? {}) : (s.other ?? {});
   // v7.9.8: todas com disjuntor (3 perdas seguidas = pausa de 2 h no par); a estratégia pode trocar
   return { ...DEFAULT_PAIR, zoneTfs: [...DEFAULT_PAIR.zoneTfs], zoneLines: [...DEFAULT_PAIR.zoneLines], circuitLosses: 3, circuitMinutes: 120, ...s.base, ...exits };
@@ -511,6 +554,10 @@ export function bankParams(s: BankStrategy, symbol: string): PairParams {
 // não entram na comparação). Usado no Ai X Estratégias ("ativa agora") e no nome da estratégia que vai pro painel do robô.
 export function bankMatchesPair(s: BankStrategy, symbol: string, mine: PairParams | undefined) {
   if (!mine) return false;
+  if (s.perSymbol) {
+    const want = s.perSymbol[symbol];
+    return !!want && mine.engine === want.engine && sortRecipe(mine.recipe) === sortRecipe(want.recipe);
+  }
   const want = bankParams(s, symbol) as unknown as Record<string, unknown>;
   // 2026-12-11: Mesa e risco/retorno mínimo não entram na comparação (o padrão mudou pelo teste da Mesa e o cliente pode ajustar)
   const keys = Object.keys({ ...s.base, ...(symbol === "XAUUSD" ? (s.gold ?? s.other ?? {}) : (s.other ?? {})) }).filter((k) => k !== "mesa" && k !== "minRR");

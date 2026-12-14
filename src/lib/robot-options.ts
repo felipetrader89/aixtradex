@@ -144,12 +144,23 @@ export type PairParams = {
   trendTf?: number; // tendência a favor: 0 desligado, 60 H1, 240 H4, 1440 D1 (EMA 50x200; D1 = fechamento x EMA 50)
   adxMin?: number; // força mínima: ADX(14) do M15 (0 = desligado)
   maxHold?: number; // horas máximas aberta (0 = o da conta, 3 h)
+  // v7.9.22 (= v8; o v7.9.21 ignora): RECEITA da régua dos laboratórios do Ai X Cortex (motores 14+, ea/AiXTradeX_Recipes.mqh).
+  // Chaves do robô -> valor inteiro (tempo de entrada, ajustes do motor, filtros ADX/ATR/níveis/dias, stop K x ATR, alvo R, móvel, grade).
+  // Vem pronta das estratégias aprovadas (lib/strategy-bank-v8.ts); o cliente não edita campo por campo.
+  recipe?: Record<string, number>;
+};
+// chaves da receita (AIX_PC_KEYS 69-93 do robô v7.9.22) e o maior valor aceito em cada uma
+export const RECIPE_KEYS: Record<string, number> = {
+  et: 1440, e4: 1500, e5: 1500, e6: 100, tm: 13, aa: 1440, ap: 100, av: 100, am: 7, qa: 4, qt: 1440, qn: 300, qx: 300,
+  lz: 2, lk: 31, ld: 100, dw: 127, sk: 100, tk: 200, tl: 1, hh: 100, e7: 9999, e8: 9999, gh: 2424, gc: 240,
 };
 export const VOL_STOPS = [0, 10, 15, 25, 40];
 export const VOL_RATIOS = [0.5, 1, 2, 3];
-export const TREND_TFS = [0, 60, 240, 1440];
+export const TREND_TFS = [0, 5, 15, 60, 240, 1440]; // 5 e 15: tempo maior das receitas v8 (tartaruga/Fibonacci/máx-mín de ontem)
 export const ADX_MINS = [0, 20, 25];
 export const MAX_HOLDS = [0, 3, 6, 12, 24, 48];
+// v8: as receitas usam a janela do laboratório (1 a 240 h); o formulário do cliente segue com MAX_HOLDS
+export const maxHoldOk = (v: number) => Number.isInteger(v) && v >= 0 && v <= 240;
 
 // Padrão de cada par = os parâmetros que o Alesson deixou no robô (conta demo 74033338).
 export const DEFAULT_PAIR: PairParams = {
@@ -255,21 +266,30 @@ export type RobotConfig = {
 // O robô usa o número mágico base+1 e base+2; meta e limite do dia continuam da conta toda.
 export type StrategySlot = { name: string; strategyId: number | null; symbols: string[]; pairs: Record<string, PairParams> };
 // 2026-12-05 (adicionais): até 10 estratégias por conta - robô v7.9.12. Quantas cada conta usa = lib/addons.ts (allowedSlotsForLogin).
-export const SLOT_KEYS = ["2", "3", "4", "5", "6", "7", "8", "9", "10"] as const;
+// 2026-12-14 (v8, robô v7.9.22): até 50 estratégias por conta (as contas do admin ficam ilimitadas = 50; clientes pelo plano).
+export const SLOT_KEYS = [
+  "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26",
+  "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50",
+] as const;
 export type SlotKey = (typeof SLOT_KEYS)[number];
 export type SlotSince = Partial<Record<"1" | SlotKey, string>>;
 export const ALL_SLOT_KEYS = ["1", ...SLOT_KEYS] as const;
-// número no robô: estratégias 1 a 9 = base+0..+8; a 10ª = base+10 (base+9 é a estratégia de notícias)
-export const slotOffsetOfKey = (k: string) => (k === "10" ? 10 : Number(k) - 1);
+// número no robô: estratégias 1 a 9 = base+0..+8; a 10ª = base+10 (base+9 é a estratégia de notícias); 11ª a 50ª = base+12..+51
+// (base+11 é o Price Action) - robô v7.9.22
+export const slotOffsetOfKey = (k: string) => {
+  const n = Number(k);
+  return n === 10 ? 10 : n >= 11 ? n + 1 : n - 1;
+};
 // 2026-12-07: estratégia de cada ordem que o robô manda (Magic - base): 0-8 = estratégias 1-9, 9 = notícias, 10 = estratégia 10,
 // 11 = Price Action (v7.9.13). Antes só 1, 2 e 9 eram lidos e as estratégias 4-10 caíam na 1.
 export const NEWS_SLOT = 9;
 export const PA_SLOT = 11;
 export const slotFromField = (v: string | undefined) => {
   const n = v === undefined || v === "" ? NaN : Number(v);
-  return Number.isInteger(n) && n >= 0 && n <= PA_SLOT ? n : 0;
+  return Number.isInteger(n) && n >= 0 && n <= 51 ? n : 0;
 };
-export const slotKeyOfOffset = (off: number): "1" | SlotKey | null => (off >= 0 && off <= 8 ? (String(off + 1) as "1" | SlotKey) : off === 10 ? "10" : null);
+export const slotKeyOfOffset = (off: number): "1" | SlotKey | null =>
+  off >= 0 && off <= 8 ? (String(off + 1) as "1" | SlotKey) : off === 10 ? "10" : off >= 12 && off <= 51 ? (String(off - 1) as SlotKey) : null;
 /** corta as estratégias além de n (licença sem o adicional ou robô antigo) */
 export function limitSlots<T extends { slots?: StrategySlots }>(c: T, n: number): T {
   if (!c.slots) return c;

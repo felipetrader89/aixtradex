@@ -9,7 +9,7 @@ import { db, schema } from "@/lib/db";
 import { getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { PROFILE_LIMITS, RISK_PROFILES, SLOT_KEYS, hasValue, symbolLabel } from "@/lib/robot-options";
-import { STRATEGY_BANK, bankSlotsOf, bankText, slotBankMatch, type BankStatus } from "@/lib/strategy-bank";
+import { STRATEGY_BANK, bankForRobot, bankSlotsOf, bankText, slotBankMatch, type BankStatus } from "@/lib/strategy-bank";
 import { bankLiveStats, bankPeriodStats } from "@/lib/strategy-bank-stats";
 import { robotAtLeast } from "@/lib/robot-version";
 import { ACCOUNT_COOKIE, isDemoServer } from "@/lib/panel";
@@ -101,7 +101,7 @@ export default async function StartPage({ params, searchParams }: Props) {
     return m && m.n >= 5 ? m.wins / m.n : -1;
   };
   const approved = (id: string) => (live[id]?.n ?? 0) >= 30 && (live[id]?.pf === null || (live[id]?.pf ?? 0) >= 1.2);
-  const strategies: SetupStrategy[] = STRATEGY_BANK.filter((s) => !s.minRobot || robotAtLeast(ea, s.minRobot))
+  const strategies: SetupStrategy[] = bankForRobot(robotAtLeast(ea, [7, 9, 22])).filter((s) => !s.minRobot || robotAtLeast(ea, s.minRobot))
     .map((s) => ({ s, symbols: s.symbols.filter((x) => allowed.has(x)) }))
     .filter((x) => x.symbols.length > 0)
     // 2026-12-08 (Alesson): maior acerto dos últimos 30 dias primeiro (com 5+ operações), igual ao passo a passo dos sinais
@@ -140,7 +140,7 @@ export default async function StartPage({ params, searchParams }: Props) {
         connector={{ active: Boolean(sig?.active), online: Boolean(sig?.seen && now - sig.seen.getTime() < 120_000), version: sig?.v ?? null }}
         current={current}
         activeBank={activeBank}
-        preferSlot={qSlot && /^(?:[1-9]|10)$/.test(qSlot) ? qSlot : undefined}
+        preferSlot={qSlot && /^(?:[1-9]|[1-4][0-9]|50)$/.test(qSlot) ? qSlot : undefined}
         preferBank={qBank && /^[a-z0-9-]{2,40}$/.test(qBank) ? qBank : undefined}
         signalsOn={Boolean(sig?.active)}
         profiles={profiles}

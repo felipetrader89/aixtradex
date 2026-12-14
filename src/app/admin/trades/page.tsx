@@ -8,6 +8,7 @@ import { AdminTop } from "@/components/admin/AdminTop";
 import { CookieChoice } from "@/components/admin/CookieChoice";
 import { DayBars } from "@/components/admin/DayBars";
 import { SCOPE_COOKIE, parseScope } from "@/lib/admin-kpis";
+import { slotKeyOfOffset } from "@/lib/robot-options";
 
 // OPERAÇÕES AO VIVO (admin) - v2 de 2026-12-03 (Alesson: "está completamente desatualizada").
 // Junta o robô (robot_trades / open_positions, com a estratégia E1/E2/E3/Notícias da conta) e o Ai X Signals
@@ -33,7 +34,7 @@ const dur = (a: string, b: string) => {
   const m = Math.max(0, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60000));
   return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${Math.round(m / 1440)} d`;
 };
-const stratNo = (slot: number | null) => (slot === 10 ? 10 : (slot ?? 0) + 1);
+const stratNo = (slot: number | null) => Number(slotKeyOfOffset(slot ?? 0) ?? (slot ?? 0) + 1);   // v8: estratégias 11-50 = base+12..51
 const stratName = (src: string, slot: number | null, sig: number | null) =>
   src === "sig" ? (sig ? `Sinal #${sig}` : "Ai X Signals") : slot === 9 ? "Notícias" : slot === 11 ? "Price Action" : `Estratégia ${stratNo(slot)}`;
 const stratBadge = (src: string, slot: number | null) =>
