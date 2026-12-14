@@ -96,14 +96,29 @@ export async function setupAccountAction(login: string, input: SetupInput): Prom
       ...(firstStrategy ? { dailyGoalPct: limits.goal, dailyLossPct: limits.loss } : {}),
     };
     if (validateConfig(next, user.isAdmin, allowed)) return { ok: false, error: "config" };
+    // configuração gravada ANTES (como está no banco) - se a conferência abaixo falhar, volta exatamente pra ela
+    const where = and(eq(schema.robotSettings.product, PRODUCT.slug), eq(schema.robotSettings.login, login));
+    const [before] = await db().select({ params: schema.robotSettings.params, updatedBy: schema.robotSettings.updatedBy }).from(schema.robotSettings).where(where);
     await saveRobotConfig(PRODUCT.slug, login, next, user.email, user.isAdmin, policy, true, false, undefined, occupied ? [slot] : []);
-    // conferência: as outras vagas continuam iguais (se algo mudar, o erro aparece no log)
+    // conferência: a vaga escolhida ficou com a estratégia nova e as OUTRAS continuam iguais
+    // 2026-12-14: antes só ia pro log - numa conta v8 o teto de 10 vagas do admin apagou as estratégias 11-13 e o passo a passo
+    // terminou em "Pronto!". Agora qualquer diferença desfaz a gravação e devolve erro.
     const after = await getRobotConfig(PRODUCT.slug, login);
+    const got = slot === "1" ? after.symbols : (after.slots?.[slot as (typeof SLOT_KEYS)[number]]?.symbols ?? []);
     const lost = [
+      ...(got.join(",") !== symbols.join(",") ? [`${slot} (nova)`] : []),
       ...(slot !== "1" && cfg.symbols.join(",") !== after.symbols.join(",") ? ["1"] : []),
       ...SLOT_KEYS.filter((k) => k !== slot && (cfg.slots?.[k]?.symbols ?? []).join(",") !== (after.slots?.[k]?.symbols ?? []).join(",")),
     ];
-    if (lost.length) console.error("setupAccountAction: outras vagas mudaram", login, slot, lost);
+    if (lost.length) {
+      console.error("setupAccountAction: conferência falhou - desfeito", login, slot, lost);
+      if (before) {
+        await db().update(schema.robotSettings).set({ params: before.params, updatedBy: before.updatedBy, updatedAt: new Date() }).where(where);
+        const { recordConfigHistory } = await import("@/lib/intelligence");
+        await recordConfigHistory(PRODUCT.slug, login, before.params);
+      }
+      return { ok: false, error: "config" };
+    }
     // o plano antigo do Assistente (leitura de velas) não vale mais
     if (slot === "1") {
       const { detachPlan } = await import("@/lib/plan");

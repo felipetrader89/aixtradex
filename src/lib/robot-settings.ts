@@ -371,7 +371,9 @@ export async function saveRobotConfig(
   const pairs = Object.fromEntries(pairKeys(symbols, input.pairs).map((s) => [s, norm(input.pairs[s])])) as Record<string, PairParams>;
   let slots: StrategySlots | undefined = keepSlots;
   const { allowedSlotsForLogin } = await import("@/lib/addons");
-  const allowed = isAdmin ? 10 : await allowedSlotsForLogin(login);
+  // 2026-12-14 (v8): o admin tinha teto fixo de 10 - salvar (Configurar robô ou Assistente) APAGAVA as estratégias 11+ das contas
+  // com até 50 vagas. Agora vale o limite da conta (licença do admin = 50 com robô v8), e o admin nunca fica abaixo de 10.
+  const allowed = Math.max(isAdmin ? 10 : 0, await allowedSlotsForLogin(login));
   if (editSlots) {
     slots = {};
     for (const k of SLOT_KEYS) {
