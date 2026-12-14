@@ -199,6 +199,7 @@
         "special": "Specialists"
       },
       "assets": "{n} approved assets",
+      "asset1": "1 approved asset",
       "best": "Best:",
       "perMonth": "/mo",
       "grid": "gold, own management",

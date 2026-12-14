@@ -16,7 +16,7 @@ type Data = { live: boolean; total: number; assets: number; configs: number; str
 export type V8Labels = {
   eyebrow: string; title: string; intro: string;
   mStrategies: string; mAssets: string; mConfigs: string; mYears: string;
-  all: string; families: Record<Fam, string>; assets: string; best: string; perMonth: string; grid: string;
+  all: string; families: Record<Fam, string>; assets: string; asset1: string; best: string; perMonth: string; grid: string;
   showAll: string; showLess: string; note: string; ctaPrimary: string; ctaSecondary: string;
 };
 
@@ -64,7 +64,7 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
         @keyframes v8scan { 0% { top: -10%; opacity: 0; } 10% { opacity: .9; } 90% { opacity: .9; } 100% { top: 105%; opacity: 0; } }
         .v8-tile { opacity: 0; }
         .v8-on .v8-tile { animation: v8in .5s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: var(--d); }
-        .v8-scan { position: absolute; left: 0; right: 0; height: 70px; pointer-events: none; top: -10%;
+        .v8-scan { position: absolute; left: 0; right: 0; height: 70px; pointer-events: none; top: -10%; opacity: 0;
           background: linear-gradient(180deg, transparent, rgba(51,214,160,.14) 45%, rgba(51,214,160,.55) 50%, rgba(51,214,160,.14) 55%, transparent); }
         .v8-on .v8-scan { animation: v8scan 2.2s ease-in-out .15s 1 forwards; }
         @media (prefers-reduced-motion: reduce) { .v8-tile { opacity: 1; } .v8-on .v8-tile, .v8-on .v8-scan { animation: none; } .v8-scan { display: none; } }
@@ -105,7 +105,7 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
             {list.map((s, i) => (
               <li
                 key={s.id}
-                className={`v8-tile ${!open && i >= 8 ? "hidden sm:block" : ""}`}
+                className={`v8-tile ${open ? "" : i >= 12 ? "hidden" : i >= 8 ? "hidden sm:block" : ""}`}
                 style={{ ["--d" as string]: `${Math.min(i, 24) * 45}ms` }}
               >
                 <div className="hover-card relative h-full min-w-0 overflow-hidden rounded-xl border border-brand-hairline bg-brand-surface/80 p-3 sm:p-4">
@@ -117,12 +117,11 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
                   <h3 className="mt-1 line-clamp-2 break-words font-display text-[13px] font-bold leading-tight text-brand-ink sm:text-[15px]">
                     {s.name[lang].replace(/\//g, "/" + String.fromCharCode(8203))}
                   </h3>
-                  <p className="mt-1.5 text-[11px] text-brand-ink-dim">{labels.assets.replace("{n}", String(s.assets))}</p>
+                  <p className="mt-1.5 text-[11px] text-brand-ink-dim">{s.assets === 1 ? labels.asset1 : labels.assets.replace("{n}", String(s.assets))}</p>
                   {s.best && (
-                    <p className="mt-1 truncate font-mono text-[11px] font-semibold text-brand-accent sm:text-xs">
-                      {s.best.rpm != null
-                        ? `${labels.best} ${symLabel(s.best.sym)} ${s.best.tf} · +${nf(s.best.rpm)}R${labels.perMonth}`
-                        : `${symLabel(s.best.sym)} · ${labels.grid}`}
+                    <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 font-mono text-[11px] sm:text-xs">
+                      <span className="text-brand-ink-dim">{s.best.rpm != null ? `${labels.best} ${symLabel(s.best.sym)} ${s.best.tf}` : symLabel(s.best.sym)}</span>
+                      <span className="font-bold text-brand-accent">{s.best.rpm != null ? `+${nf(s.best.rpm)}R${labels.perMonth}` : labels.grid}</span>
                     </p>
                   )}
                 </div>
@@ -131,7 +130,7 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
           </ul>
         </div>
         {list.length > 8 && (
-          <div className="mt-3 text-center sm:hidden">
+          <div className={`mt-4 text-center ${list.length > 12 || open ? "" : "sm:hidden"}`}>
             <button type="button" onClick={() => setOpen((v) => !v)} className="rounded-full border border-brand-accent/40 px-5 py-2 text-xs font-semibold text-brand-ink hover:border-brand-accent">
               {open ? labels.showLess : labels.showAll.replace("{n}", String(list.length))}
             </button>
