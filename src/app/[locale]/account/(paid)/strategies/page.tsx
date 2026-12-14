@@ -216,6 +216,8 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
           }}
           pa={pa}
           locked={lockedSlot}
+          newsLock={tierNow && !TT[tierNow].news ? tpl("name_vip") : undefined}
+          paLock={tierNow && !TT[tierNow].pa ? tpl("name_pro") : undefined}
         />
       )}
 

@@ -27,7 +27,12 @@ export function StrategySlotsManager({
   news,
   pa,
   locked,
+  newsLock,
+  paLock,
 }: {
+  // 2026-12-14 planos: Notícias (VIP) e Price Action (Pro) fora do plano = cadeado no lugar do "Ligar" (nome do plano que libera)
+  newsLock?: string;
+  paLock?: string;
   // 2026-12-14 planos: a próxima vaga com cadeado + o plano que libera (vitrine trancada)
   locked?: { slot: string; plan: string; href: string };
   pa?: PaView;
@@ -149,6 +154,11 @@ export function StrategySlotsManager({
             </div>
             <p className="text-sm text-brand-ink-dim">{news.on === null && news.viaChart ? t("newsTextChart") : newsOn && news.pairs.length ? t("newsTextOn", { pairs: news.pairs.map(symbolLabel).join(" · ") }) : t("newsTextOff")}</p>
             <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+              {newsLock && !newsOn ? (
+                <NextLink href={`/${locale}/account/plans?f=news`} className={`${btn} bg-amber-300 text-brand-bg hover:brightness-110`}>
+                  🔒 {t("lockedCta", { plan: newsLock })}
+                </NextLink>
+              ) : (
               <button
                 type="button"
                 disabled={pending}
@@ -157,6 +167,7 @@ export function StrategySlotsManager({
               >
                 {busy === "news" ? t("saving") : newsOn ? t("remove") : t("newsTurnOn")}
               </button>
+              )}
               <NextLink href={news.href} className={`${btn} border border-brand-hairline text-brand-ink hover:border-amber-400/50`}>
                 {t("adjust")}
               </NextLink>
@@ -199,6 +210,10 @@ export function StrategySlotsManager({
                     </button>
                   )}
                 </>
+              ) : paLock ? (
+                <NextLink href={`/${locale}/account/plans?f=pa`} className={`${btn} bg-amber-300 text-brand-bg hover:brightness-110`}>
+                  🔒 {t("lockedCta", { plan: paLock })}
+                </NextLink>
               ) : (
                 <NextLink href={pa.href} className={`${btn} bg-violet-400 text-brand-bg hover:brightness-110`}>
                   {t("paActivate")}
