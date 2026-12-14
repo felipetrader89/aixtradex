@@ -92,7 +92,8 @@ export function StackDeck() {
       };
       layout();
       const ro = new ResizeObserver(() => {
-        const changed = cards.some((c, i) => Math.abs(c.offsetHeight - (heights[i] ?? 0)) > 2);
+        // 2026-12-14: cartão que nasce escondido e aparece depois (vitrine da v8, carregada no navegador) também refaz o baralho
+        const changed = cards.some((c, i) => Math.abs(c.offsetHeight - (heights[i] ?? 0)) > 2) || all.filter((c) => c.offsetHeight > 0).length !== cards.length;
         if (!changed || pending) return;
         pending = requestAnimationFrame(() => {
           pending = 0;

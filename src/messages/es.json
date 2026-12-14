@@ -182,6 +182,32 @@
       "proNote": "Ai X Pro ya viene incluido en la Licencia Mensual y en el Pase de prueba. En la Vitalicia, 3 meses incluidos y después opcional por $49/mes. El robot funciona con o sin él.",
       "cta": "Ver planes"
     },
+    "v8": {
+      "eyebrow": "Ai X Estrategias · v8",
+      "title": "{n} estrategias aprobadas en el laboratorio",
+      "intro": "Cada estrategia se probó de 2024 a 2026 con costos de bróker, activo por activo, y solo entró la configuración que cerró los 3 años en positivo. Las reglas del robot se verificaron contra el laboratorio en el probador del MT4. Tú eliges las estrategias y el robot las opera todas juntas en tu cuenta.",
+      "mStrategies": "estrategias",
+      "mAssets": "activos",
+      "mConfigs": "configuraciones aprobadas",
+      "mYears": "años de prueba con costos",
+      "all": "Todas",
+      "families": {
+        "trend": "Tendencia",
+        "breakout": "Ruptura",
+        "reversal": "Reversión",
+        "liquidity": "Liquidez",
+        "special": "Especialistas"
+      },
+      "assets": "{n} activos aprobados",
+      "best": "Mejor:",
+      "perMonth": "/mes",
+      "grid": "oro, gestión propia",
+      "showAll": "Ver las {n}",
+      "showLess": "Mostrar menos",
+      "note": "R = el monto que arriesgas en cada operación. Cifras del laboratorio 2024-2026 con costos, en el mejor activo de cada estrategia. Resultados pasados no garantizan resultados futuros; el trading implica riesgo.",
+      "ctaPrimary": "Probar gratis 3 días",
+      "ctaSecondary": "Ver los planes"
+    },
     "signalsLive": {
       "eyebrow": "Ai X Signals en vivo",
       "title": "Marcador verificado, con ganancias y pérdidas",

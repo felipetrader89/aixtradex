@@ -182,6 +182,32 @@
       "proNote": "O Ai X Pro já vem incluído na Licença Mensal e no Passe de teste. Na Vitalícia, 3 meses incluídos e depois opcional por $49/mês. O robô funciona com ou sem ele.",
       "cta": "Ver planos"
     },
+    "v8": {
+      "eyebrow": "Ai X Estratégias · v8",
+      "title": "{n} estratégias aprovadas no laboratório",
+      "intro": "Cada estratégia foi testada de 2024 a 2026 com custo de corretora, ativo por ativo, e só entrou a configuração que fechou os 3 anos no positivo. As regras do robô foram conferidas contra o laboratório no testador do MT4. Você escolhe as estratégias e o robô opera todas juntas na sua conta.",
+      "mStrategies": "estratégias",
+      "mAssets": "ativos",
+      "mConfigs": "configurações aprovadas",
+      "mYears": "anos de teste com custo",
+      "all": "Todas",
+      "families": {
+        "trend": "Tendência",
+        "breakout": "Rompimento",
+        "reversal": "Reversão",
+        "liquidity": "Liquidez",
+        "special": "Especialistas"
+      },
+      "assets": "{n} ativos aprovados",
+      "best": "Melhor:",
+      "perMonth": "/mês",
+      "grid": "ouro, gestão própria",
+      "showAll": "Ver todas as {n}",
+      "showLess": "Mostrar menos",
+      "note": "R = o valor que você arrisca em cada operação. Números do laboratório 2024-2026 com custo, no melhor ativo de cada estratégia. Resultado passado não garante resultado futuro; trading envolve risco.",
+      "ctaPrimary": "Testar grátis por 3 dias",
+      "ctaSecondary": "Ver os planos"
+    },
     "signalsLive": {
       "eyebrow": "Ai X Signals ao vivo",
       "title": "Placar conferido, com ganhos e perdas",

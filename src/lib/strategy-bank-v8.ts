@@ -1,9 +1,9 @@
-// GERADO por aix-lab/v8/make_bank.py em 2026-12-14 09:40 - não editar à mão.
+// GERADO por aix-lab/v8/make_bank.py em 2026-12-14 09:47 - não editar à mão.
 // v8 (robô v7.9.22): as estratégias aprovadas no Ai X Cortex com a configuração aprovada de CADA ativo (laboratório 2024-2026
 // com custo, ajuste 2024-25 + prova 2026, os 3 anos positivos). Receita = chaves do robô (ea/AiXTradeX_Recipes.mqh).
 import type { PairParams } from "@/lib/robot-options";
 type L = { pt: string; en: string; es: string };
-export type V8Entry = { id: string; cortex: string; replaces: string | null; room: boolean; name: L; how: L; weak: L; proof: L; perSymbol: Record<string, Partial<PairParams>> };
+export type V8Entry = { id: string; cortex: string; replaces: string | null; room: boolean; name: L; how: L; weak: L; proof: L; stats?: { assets: number; opm: number | null; best: { sym: string; tf: string; rpm: number | null; opm: number | null } }; perSymbol: Record<string, Partial<PairParams>> };
 export const V8_BANK: V8Entry[] = [
  {
   "id": "v8-gold-pdhl",
@@ -28,6 +28,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 11 ativos aprovados. Melhores por mês: XAUUSD M5 10,1 op +2,8R, GER40 M30 6,2 op +1,9R, US30 M30 5,5 op +1,6R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 11 approved assets. Best per month: XAUUSD M5 10.1 op +2.8R, GER40 M30 6.2 op +1.9R, US30 M30 5.5 op +1.6R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 11 activos aprobados. Mejores por mes: XAUUSD M5 10,1 op +2,8R, GER40 M30 6,2 op +1,9R, US30 M30 5,5 op +1,6R."
+  },
+  "stats": {
+   "assets": 11,
+   "opm": 52.9,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M5",
+    "rpm": 2.8,
+    "opm": 10.1
+   }
   },
   "perSymbol": {
    "XAUUSD": {
@@ -251,6 +261,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 14 ativos aprovados. Melhores por mês: XAUUSD M30 15,0 op +4,8R, US30 M30 11,1 op +4,3R, NAS100 M1 8,8 op +3,5R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 14 approved assets. Best per month: XAUUSD M30 15.0 op +4.8R, US30 M30 11.1 op +4.3R, NAS100 M1 8.8 op +3.5R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 14 activos aprobados. Mejores por mes: XAUUSD M30 15,0 op +4,8R, US30 M30 11,1 op +4,3R, NAS100 M1 8,8 op +3,5R."
+  },
+  "stats": {
+   "assets": 14,
+   "opm": 105.8,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M30",
+    "rpm": 4.8,
+    "opm": 15.0
+   }
   },
   "perSymbol": {
    "XAUUSD": {
@@ -594,6 +614,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 8 approved assets. Best per month: GBPJPY M1 4.6 op +2.5R, US30 M30 6.5 op +2.0R, BTCUSD H1 3.5 op +1.5R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 8 activos aprobados. Mejores por mes: GBPJPY M1 4,6 op +2,5R, US30 M30 6,5 op +2,0R, BTCUSD H1 3,5 op +1,5R."
   },
+  "stats": {
+   "assets": 8,
+   "opm": 34.7,
+   "best": {
+    "sym": "GBPJPY",
+    "tf": "M1",
+    "rpm": 2.5,
+    "opm": 4.6
+   }
+  },
   "perSymbol": {
    "US30": {
     "engine": 20,
@@ -808,6 +838,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 16 ativos aprovados. Melhores por mês: US30 M5 32,9 op +4,4R, GER40 M30 25,2 op +3,3R, XAUUSD H1 15,7 op +2,9R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 16 approved assets. Best per month: US30 M5 32.9 op +4.4R, GER40 M30 25.2 op +3.3R, XAUUSD H1 15.7 op +2.9R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 16 activos aprobados. Mejores por mes: US30 M5 32,9 op +4,4R, GER40 M30 25,2 op +3,3R, XAUUSD H1 15,7 op +2,9R."
+  },
+  "stats": {
+   "assets": 16,
+   "opm": 180.5,
+   "best": {
+    "sym": "US30",
+    "tf": "M5",
+    "rpm": 4.4,
+    "opm": 32.9
+   }
   },
   "perSymbol": {
    "US30": {
@@ -1196,6 +1236,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 14 approved assets. Best per month: US500 M30 10.6 op +2.9R, NAS100 M15 12.6 op +2.4R, US30 M1 7.9 op +2.3R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 14 activos aprobados. Mejores por mes: US500 M30 10,6 op +2,9R, NAS100 M15 12,6 op +2,4R, US30 M1 7,9 op +2,3R."
   },
+  "stats": {
+   "assets": 14,
+   "opm": 105.2,
+   "best": {
+    "sym": "US500",
+    "tf": "M30",
+    "rpm": 2.9,
+    "opm": 10.6
+   }
+  },
   "perSymbol": {
    "US500": {
     "engine": 20,
@@ -1581,6 +1631,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 14 approved assets. Best per month: GER40 M30 8.6 op +3.0R, NAS100 M5 6.9 op +2.5R, USDJPY H1 5.3 op +2.4R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 14 activos aprobados. Mejores por mes: GER40 M30 8,6 op +3,0R, NAS100 M5 6,9 op +2,5R, USDJPY H1 5,3 op +2,4R."
   },
+  "stats": {
+   "assets": 14,
+   "opm": 86.9,
+   "best": {
+    "sym": "GER40",
+    "tf": "M30",
+    "rpm": 3.0,
+    "opm": 8.6
+   }
+  },
   "perSymbol": {
    "XAUUSD": {
     "engine": 20,
@@ -1944,6 +2004,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 14 approved assets. Best per month: XAUUSD M5 17.1 op +2.5R, BTCUSD M5 7.3 op +2.2R, GER40 M5 5.7 op +2.2R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 14 activos aprobados. Mejores por mes: XAUUSD M5 17,1 op +2,5R, BTCUSD M5 7,3 op +2,2R, GER40 M5 5,7 op +2,2R."
   },
+  "stats": {
+   "assets": 14,
+   "opm": 90.2,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M5",
+    "rpm": 2.5,
+    "opm": 17.1
+   }
+  },
   "perSymbol": {
    "BTCUSD": {
     "engine": 20,
@@ -2280,6 +2350,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 13 ativos aprovados. Melhores por mês: XAUUSD M5 15,8 op +5,8R, XTIUSD M5 11,2 op +2,3R, US30 M15 9,0 op +2,3R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 13 approved assets. Best per month: XAUUSD M5 15.8 op +5.8R, XTIUSD M5 11.2 op +2.3R, US30 M15 9.0 op +2.3R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 13 activos aprobados. Mejores por mes: XAUUSD M5 15,8 op +5,8R, XTIUSD M5 11,2 op +2,3R, US30 M15 9,0 op +2,3R."
+  },
+  "stats": {
+   "assets": 13,
+   "opm": 85.0,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M5",
+    "rpm": 5.8,
+    "opm": 15.8
+   }
   },
   "perSymbol": {
    "XAUUSD": {
@@ -2624,6 +2704,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 16 ativos aprovados. Melhores por mês: NAS100 H1 13,1 op +5,0R, US500 H1 10,5 op +3,6R, XAUUSD M30 9,3 op +3,4R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 16 approved assets. Best per month: NAS100 H1 13.1 op +5.0R, US500 H1 10.5 op +3.6R, XAUUSD M30 9.3 op +3.4R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 16 activos aprobados. Mejores por mes: NAS100 H1 13,1 op +5,0R, US500 H1 10,5 op +3,6R, XAUUSD M30 9,3 op +3,4R."
+  },
+  "stats": {
+   "assets": 16,
+   "opm": 108.7,
+   "best": {
+    "sym": "NAS100",
+    "tf": "H1",
+    "rpm": 5.0,
+    "opm": 13.1
+   }
   },
   "perSymbol": {
    "NAS100": {
@@ -3014,6 +3104,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 5 approved assets. Best per month: US500 M30 6.7 op +2.2R, XAUUSD M30 9.5 op +1.9R, NAS100 H1 8.4 op +1.9R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 5 activos aprobados. Mejores por mes: US500 M30 6,7 op +2,2R, XAUUSD M30 9,5 op +1,9R, NAS100 H1 8,4 op +1,9R."
   },
+  "stats": {
+   "assets": 5,
+   "opm": 35.1,
+   "best": {
+    "sym": "US500",
+    "tf": "M30",
+    "rpm": 2.2,
+    "opm": 6.7
+   }
+  },
   "perSymbol": {
    "US500": {
     "engine": 20,
@@ -3149,6 +3249,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 2 approved assets. Best per month: ETHUSD M30 11.8 op +3.2R, BTCUSD M30 11.8 op +2.8R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 2 activos aprobados. Mejores por mes: ETHUSD M30 11,8 op +3,2R, BTCUSD M30 11,8 op +2,8R."
   },
+  "stats": {
+   "assets": 2,
+   "opm": 23.6,
+   "best": {
+    "sym": "ETHUSD",
+    "tf": "M30",
+    "rpm": 3.2,
+    "opm": 11.8
+   }
+  },
   "perSymbol": {
    "ETHUSD": {
     "engine": 20,
@@ -3223,6 +3333,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 15 ativos aprovados. Melhores por mês: XAUUSD M30 11,0 op +4,7R, BTCUSD M15 6,7 op +2,6R, US30 H1 6,3 op +2,1R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 15 approved assets. Best per month: XAUUSD M30 11.0 op +4.7R, BTCUSD M15 6.7 op +2.6R, US30 H1 6.3 op +2.1R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 15 activos aprobados. Mejores por mes: XAUUSD M30 11,0 op +4,7R, BTCUSD M15 6,7 op +2,6R, US30 H1 6,3 op +2,1R."
+  },
+  "stats": {
+   "assets": 15,
+   "opm": 79.3,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M30",
+    "rpm": 4.7,
+    "opm": 11.0
+   }
   },
   "perSymbol": {
    "XAUUSD": {
@@ -3583,6 +3703,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 12 approved assets. Best per month: GER40 M30 5.3 op +2.9R, EURUSD M5 9.7 op +2.8R, XAUUSD M30 12.6 op +2.7R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 12 activos aprobados. Mejores por mes: GER40 M30 5,3 op +2,9R, EURUSD M5 9,7 op +2,8R, XAUUSD M30 12,6 op +2,7R."
   },
+  "stats": {
+   "assets": 12,
+   "opm": 86.5,
+   "best": {
+    "sym": "GER40",
+    "tf": "M30",
+    "rpm": 2.9,
+    "opm": 5.3
+   }
+  },
   "perSymbol": {
    "XAUUSD": {
     "engine": 26,
@@ -3898,6 +4028,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 12 approved assets. Best per month: US500 M15 11.8 op +2.1R, BTCUSD M1 3.5 op +1.9R, NAS100 M5 6.9 op +1.6R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 12 activos aprobados. Mejores por mes: US500 M15 11,8 op +2,1R, BTCUSD M1 3,5 op +1,9R, NAS100 M5 6,9 op +1,6R."
   },
+  "stats": {
+   "assets": 12,
+   "opm": 67.1,
+   "best": {
+    "sym": "US500",
+    "tf": "M15",
+    "rpm": 2.1,
+    "opm": 11.8
+   }
+  },
   "perSymbol": {
    "GER40": {
     "engine": 26,
@@ -4160,6 +4300,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 14 ativos aprovados. Melhores por mês: US30 M30 8,8 op +4,7R, BTCUSD M1 4,6 op +2,6R, NAS100 M15 8,3 op +2,5R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 14 approved assets. Best per month: US30 M30 8.8 op +4.7R, BTCUSD M1 4.6 op +2.6R, NAS100 M15 8.3 op +2.5R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 14 activos aprobados. Mejores por mes: US30 M30 8,8 op +4,7R, BTCUSD M1 4,6 op +2,6R, NAS100 M15 8,3 op +2,5R."
+  },
+  "stats": {
+   "assets": 14,
+   "opm": 80.7,
+   "best": {
+    "sym": "US30",
+    "tf": "M30",
+    "rpm": 4.7,
+    "opm": 8.8
+   }
   },
   "perSymbol": {
    "BTCUSD": {
@@ -4441,6 +4591,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 9 approved assets. Best per month: XAUUSD M30 15.2 op +2.7R, GER40 H1 6.5 op +2.5R, XAGUSD M5 7.5 op +1.2R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 9 activos aprobados. Mejores por mes: XAUUSD M30 15,2 op +2,7R, GER40 H1 6,5 op +2,5R, XAGUSD M5 7,5 op +1,2R."
   },
+  "stats": {
+   "assets": 9,
+   "opm": 75.7,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M30",
+    "rpm": 2.7,
+    "opm": 15.2
+   }
+  },
   "perSymbol": {
    "XAUUSD": {
     "engine": 38,
@@ -4647,6 +4807,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 15 ativos aprovados. Melhores por mês: XAUUSD M15 6,2 op +2,6R, USDCHF M30 4,2 op +2,3R, US500 M15 5,5 op +1,9R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 15 approved assets. Best per month: XAUUSD M15 6.2 op +2.6R, USDCHF M30 4.2 op +2.3R, US500 M15 5.5 op +1.9R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 15 activos aprobados. Mejores por mes: XAUUSD M15 6,2 op +2,6R, USDCHF M30 4,2 op +2,3R, US500 M15 5,5 op +1,9R."
+  },
+  "stats": {
+   "assets": 15,
+   "opm": 73.3,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M15",
+    "rpm": 2.6,
+    "opm": 6.2
+   }
   },
   "perSymbol": {
    "XAUUSD": {
@@ -5014,6 +5184,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 14 approved assets. Best per month: US30 M5 8.5 op +3.4R, NAS100 M1 10.8 op +2.6R, GBPJPY M15 11.5 op +2.6R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 14 activos aprobados. Mejores por mes: US30 M5 8,5 op +3,4R, NAS100 M1 10,8 op +2,6R, GBPJPY M15 11,5 op +2,6R."
   },
+  "stats": {
+   "assets": 14,
+   "opm": 90.6,
+   "best": {
+    "sym": "US30",
+    "tf": "M5",
+    "rpm": 3.4,
+    "opm": 8.5
+   }
+  },
   "perSymbol": {
    "US500": {
     "engine": 34,
@@ -5367,6 +5547,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 10 approved assets. Best per month: US30 H1 8.7 op +2.7R, BTCUSD H1 4.1 op +1.8R, US500 M1 3.6 op +1.3R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 10 activos aprobados. Mejores por mes: US30 H1 8,7 op +2,7R, BTCUSD H1 4,1 op +1,8R, US500 M1 3,6 op +1,3R."
   },
+  "stats": {
+   "assets": 10,
+   "opm": 48.3,
+   "best": {
+    "sym": "US30",
+    "tf": "H1",
+    "rpm": 2.7,
+    "opm": 8.7
+   }
+  },
   "perSymbol": {
    "US30": {
     "engine": 35,
@@ -5576,6 +5766,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 6 approved assets. Best per month: XAUUSD M15 13.1 op +2.5R, GER40 M15 15.4 op +2.1R, GBPUSD H1 11.2 op +0.9R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 6 activos aprobados. Mejores por mes: XAUUSD M15 13,1 op +2,5R, GER40 M15 15,4 op +2,1R, GBPUSD H1 11,2 op +0,9R."
   },
+  "stats": {
+   "assets": 6,
+   "opm": 64.4,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M15",
+    "rpm": 2.5,
+    "opm": 13.1
+   }
+  },
   "perSymbol": {
    "XAUUSD": {
     "engine": 38,
@@ -5731,6 +5931,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 9 ativos aprovados. Melhores por mês: XAUUSD M30 7,6 op +3,0R, GER40 H1 4,9 op +1,8R, USDJPY H1 3,3 op +1,8R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 9 approved assets. Best per month: XAUUSD M30 7.6 op +3.0R, GER40 H1 4.9 op +1.8R, USDJPY H1 3.3 op +1.8R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 9 activos aprobados. Mejores por mes: XAUUSD M30 7,6 op +3,0R, GER40 H1 4,9 op +1,8R, USDJPY H1 3,3 op +1,8R."
+  },
+  "stats": {
+   "assets": 9,
+   "opm": 61.5,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M30",
+    "rpm": 3.0,
+    "opm": 7.6
+   }
   },
   "perSymbol": {
    "XAUUSD": {
@@ -5985,6 +6195,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 4 approved assets. Best per month: US30 M15 4.8 op +1.3R, US500 M30 3.3 op +1.0R, EURJPY M15 2.9 op +0.6R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 4 activos aprobados. Mejores por mes: US30 M15 4,8 op +1,3R, US500 M30 3,3 op +1,0R, EURJPY M15 2,9 op +0,6R."
   },
+  "stats": {
+   "assets": 4,
+   "opm": 17.2,
+   "best": {
+    "sym": "US30",
+    "tf": "M15",
+    "rpm": 1.3,
+    "opm": 4.8
+   }
+  },
   "perSymbol": {
    "US30": {
     "engine": 35,
@@ -6097,6 +6317,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 12 ativos aprovados. Melhores por mês: XAUUSD M15 6,5 op +2,7R, GBPUSD M15 4,9 op +2,2R, NAS100 M15 4,4 op +1,9R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 12 approved assets. Best per month: XAUUSD M15 6.5 op +2.7R, GBPUSD M15 4.9 op +2.2R, NAS100 M15 4.4 op +1.9R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 12 activos aprobados. Mejores por mes: XAUUSD M15 6,5 op +2,7R, GBPUSD M15 4,9 op +2,2R, NAS100 M15 4,4 op +1,9R."
+  },
+  "stats": {
+   "assets": 12,
+   "opm": 58.1,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M15",
+    "rpm": 2.7,
+    "opm": 6.5
+   }
   },
   "perSymbol": {
    "XAUUSD": {
@@ -6438,6 +6668,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 8 approved assets. Best per month: XAUUSD H1 4.4 op +2.5R, US30 M5 5.1 op +1.8R, GER40 H1 4.2 op +1.4R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 8 activos aprobados. Mejores por mes: XAUUSD H1 4,4 op +2,5R, US30 M5 5,1 op +1,8R, GER40 H1 4,2 op +1,4R."
   },
+  "stats": {
+   "assets": 8,
+   "opm": 36.0,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "H1",
+    "rpm": 2.5,
+    "opm": 4.4
+   }
+  },
   "perSymbol": {
    "XAUUSD": {
     "engine": 37,
@@ -6654,6 +6894,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 6 approved assets. Best per month: US30 M30 4.4 op +2.3R, EURJPY M30 4.3 op +1.4R, NAS100 M5 2.8 op +1.2R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 6 activos aprobados. Mejores por mes: US30 M30 4,4 op +2,3R, EURJPY M30 4,3 op +1,4R, NAS100 M5 2,8 op +1,2R."
   },
+  "stats": {
+   "assets": 6,
+   "opm": 23.0,
+   "best": {
+    "sym": "US30",
+    "tf": "M30",
+    "rpm": 2.3,
+    "opm": 4.4
+   }
+  },
   "perSymbol": {
    "US30": {
     "engine": 29,
@@ -6786,6 +7036,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 9 ativos aprovados. Melhores por mês: XAUUSD M15 9,4 op +2,9R, BTCUSD M1 4,0 op +2,9R, USDJPY M15 13,9 op +2,5R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 9 approved assets. Best per month: XAUUSD M15 9.4 op +2.9R, BTCUSD M1 4.0 op +2.9R, USDJPY M15 13.9 op +2.5R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 9 activos aprobados. Mejores por mes: XAUUSD M15 9,4 op +2,9R, BTCUSD M1 4,0 op +2,9R, USDJPY M15 13,9 op +2,5R."
+  },
+  "stats": {
+   "assets": 9,
+   "opm": 62.5,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M15",
+    "rpm": 2.9,
+    "opm": 9.4
+   }
   },
   "perSymbol": {
    "XAUUSD": {
@@ -7026,6 +7286,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 2 approved assets. Best per month: EURUSD M15 6.8 op +1.6R, US30 M30 3.9 op +1.6R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 2 activos aprobados. Mejores por mes: EURUSD M15 6,8 op +1,6R, US30 M30 3,9 op +1,6R."
   },
+  "stats": {
+   "assets": 2,
+   "opm": 10.7,
+   "best": {
+    "sym": "EURUSD",
+    "tf": "M15",
+    "rpm": 1.6,
+    "opm": 6.8
+   }
+  },
   "perSymbol": {
    "US30": {
     "engine": 25,
@@ -7096,6 +7366,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 10 ativos aprovados. Melhores por mês: XAUUSD M5 15,9 op +2,6R, US500 M15 11,8 op +2,1R, BTCUSD M1 3,5 op +1,9R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 10 approved assets. Best per month: XAUUSD M5 15.9 op +2.6R, US500 M15 11.8 op +2.1R, BTCUSD M1 3.5 op +1.9R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 10 activos aprobados. Mejores por mes: XAUUSD M5 15,9 op +2,6R, US500 M15 11,8 op +2,1R, BTCUSD M1 3,5 op +1,9R."
+  },
+  "stats": {
+   "assets": 10,
+   "opm": 70.8,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M5",
+    "rpm": 2.6,
+    "opm": 15.9
+   }
   },
   "perSymbol": {
    "GBPUSD": {
@@ -7321,6 +7601,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 11 approved assets. Best per month: XAUUSD M5 11.6 op +3.1R, EURUSD H1 6.7 op +2.0R, GBPUSD M30 3.6 op +2.0R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 11 activos aprobados. Mejores por mes: XAUUSD M5 11,6 op +3,1R, EURUSD H1 6,7 op +2,0R, GBPUSD M30 3,6 op +2,0R."
   },
+  "stats": {
+   "assets": 11,
+   "opm": 59.1,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M5",
+    "rpm": 3.1,
+    "opm": 11.6
+   }
+  },
   "perSymbol": {
    "XAUUSD": {
     "engine": 24,
@@ -7539,6 +7829,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 12 ativos aprovados. Melhores por mês: XAUUSD M30 8,1 op +3,0R, NAS100 M15 8,7 op +1,9R, GER40 M30 3,8 op +1,8R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 12 approved assets. Best per month: XAUUSD M30 8.1 op +3.0R, NAS100 M15 8.7 op +1.9R, GER40 M30 3.8 op +1.8R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 12 activos aprobados. Mejores por mes: XAUUSD M30 8,1 op +3,0R, NAS100 M15 8,7 op +1,9R, GER40 M30 3,8 op +1,8R."
+  },
+  "stats": {
+   "assets": 12,
+   "opm": 61.3,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M30",
+    "rpm": 3.0,
+    "opm": 8.1
+   }
   },
   "perSymbol": {
    "XAUUSD": {
@@ -7795,6 +8095,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 15 ativos aprovados. Melhores por mês: BTCUSD M15 8,9 op +3,6R, NAS100 M30 9,5 op +3,0R, XAUUSD M30 6,6 op +3,0R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 15 approved assets. Best per month: BTCUSD M15 8.9 op +3.6R, NAS100 M30 9.5 op +3.0R, XAUUSD M30 6.6 op +3.0R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 15 activos aprobados. Mejores por mes: BTCUSD M15 8,9 op +3,6R, NAS100 M30 9,5 op +3,0R, XAUUSD M30 6,6 op +3,0R."
+  },
+  "stats": {
+   "assets": 15,
+   "opm": 84.4,
+   "best": {
+    "sym": "BTCUSD",
+    "tf": "M15",
+    "rpm": 3.6,
+    "opm": 8.9
+   }
   },
   "perSymbol": {
    "NAS100": {
@@ -8099,6 +8409,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 15 ativos aprovados. Melhores por mês: NAS100 M15 17,6 op +3,2R, GER40 M15 13,5 op +2,8R, US30 M5 12,5 op +2,4R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 15 approved assets. Best per month: NAS100 M15 17.6 op +3.2R, GER40 M15 13.5 op +2.8R, US30 M5 12.5 op +2.4R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 15 activos aprobados. Mejores por mes: NAS100 M15 17,6 op +3,2R, GER40 M15 13,5 op +2,8R, US30 M5 12,5 op +2,4R."
+  },
+  "stats": {
+   "assets": 15,
+   "opm": 101.6,
+   "best": {
+    "sym": "NAS100",
+    "tf": "M15",
+    "rpm": 3.2,
+    "opm": 17.6
+   }
   },
   "perSymbol": {
    "US30": {
@@ -8438,6 +8758,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 14 approved assets. Best per month: XAUUSD H1 9.2 op +5.1R, US30 M5 17.1 op +3.4R, AUDUSD M5 7.7 op +2.3R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 14 activos aprobados. Mejores por mes: XAUUSD H1 9,2 op +5,1R, US30 M5 17,1 op +3,4R, AUDUSD M5 7,7 op +2,3R."
   },
+  "stats": {
+   "assets": 14,
+   "opm": 88.4,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "H1",
+    "rpm": 5.1,
+    "opm": 9.2
+   }
+  },
   "perSymbol": {
    "XAUUSD": {
     "engine": 16,
@@ -8741,6 +9071,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 11 approved assets. Best per month: NAS100 M1 4.7 op +4.1R, GER40 M5 12.6 op +3.6R, US30 M30 12.9 op +2.8R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 11 activos aprobados. Mejores por mes: NAS100 M1 4,7 op +4,1R, GER40 M5 12,6 op +3,6R, US30 M30 12,9 op +2,8R."
   },
+  "stats": {
+   "assets": 11,
+   "opm": 71.7,
+   "best": {
+    "sym": "NAS100",
+    "tf": "M1",
+    "rpm": 4.1,
+    "opm": 4.7
+   }
+  },
   "perSymbol": {
    "US30": {
     "engine": 17,
@@ -8982,6 +9322,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 14 ativos aprovados. Melhores por mês: US30 M5 14,2 op +3,8R, GBPJPY M30 9,5 op +2,7R, USDJPY M30 12,8 op +2,5R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 14 approved assets. Best per month: US30 M5 14.2 op +3.8R, GBPJPY M30 9.5 op +2.7R, USDJPY M30 12.8 op +2.5R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 14 activos aprobados. Mejores por mes: US30 M5 14,2 op +3,8R, GBPJPY M30 9,5 op +2,7R, USDJPY M30 12,8 op +2,5R."
+  },
+  "stats": {
+   "assets": 14,
+   "opm": 97.0,
+   "best": {
+    "sym": "US30",
+    "tf": "M5",
+    "rpm": 3.8,
+    "opm": 14.2
+   }
   },
   "perSymbol": {
    "US30": {
@@ -9326,6 +9676,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 13 approved assets. Best per month: XAUUSD H1 14.5 op +5.7R, BTCUSD M5 7.9 op +2.7R, US30 M30 9.0 op +2.6R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 13 activos aprobados. Mejores por mes: XAUUSD H1 14,5 op +5,7R, BTCUSD M5 7,9 op +2,7R, US30 M30 9,0 op +2,6R."
   },
+  "stats": {
+   "assets": 13,
+   "opm": 89.2,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "H1",
+    "rpm": 5.7,
+    "opm": 14.5
+   }
+  },
   "perSymbol": {
    "XAUUSD": {
     "engine": 19,
@@ -9624,6 +9984,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 7 approved assets. Best per month: XAUUSD M30 14.0 op +6.0R, GER40 H1 10.6 op +3.5R, US30 H1 8.5 op +2.6R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 7 activos aprobados. Mejores por mes: XAUUSD M30 14,0 op +6,0R, GER40 H1 10,6 op +3,5R, US30 H1 8,5 op +2,6R."
   },
+  "stats": {
+   "assets": 7,
+   "opm": 51.6,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M30",
+    "rpm": 6.0,
+    "opm": 14.0
+   }
+  },
   "perSymbol": {
    "GER40": {
     "engine": 21,
@@ -9793,6 +10163,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 com custo (ajuste 2024-25 + prova 2026, os 3 anos positivos): 8 ativos aprovados. Melhores por mês: XAUUSD H1 8,1 op +3,1R, US30 M30 10,2 op +2,8R, BTCUSD M30 13,2 op +2,4R.",
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 8 approved assets. Best per month: XAUUSD H1 8.1 op +3.1R, US30 M30 10.2 op +2.8R, BTCUSD M30 13.2 op +2.4R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 8 activos aprobados. Mejores por mes: XAUUSD H1 8,1 op +3,1R, US30 M30 10,2 op +2,8R, BTCUSD M30 13,2 op +2,4R."
+  },
+  "stats": {
+   "assets": 8,
+   "opm": 63.1,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "H1",
+    "rpm": 3.1,
+    "opm": 8.1
+   }
   },
   "perSymbol": {
    "XAUUSD": {
@@ -9979,6 +10359,16 @@ export const V8_BANK: V8Entry[] = [
    "en": "2024-2026 lab with costs (fit 2024-25 + 2026 proof, all 3 years positive): 6 approved assets. Best per month: XAUUSD M30 9.7 op +5.3R, US500 M5 4.4 op +2.3R, EURUSD M30 8.2 op +2.1R.",
    "es": "Laboratorio 2024-2026 con costos (ajuste 2024-25 + prueba 2026, los 3 años positivos): 6 activos aprobados. Mejores por mes: XAUUSD M30 9,7 op +5,3R, US500 M5 4,4 op +2,3R, EURUSD M30 8,2 op +2,1R."
   },
+  "stats": {
+   "assets": 6,
+   "opm": 33.8,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M30",
+    "rpm": 5.3,
+    "opm": 9.7
+   }
+  },
   "perSymbol": {
    "XAUUSD": {
     "engine": 23,
@@ -10110,6 +10500,16 @@ export const V8_BANK: V8Entry[] = [
    "pt": "Laboratório 2024-2026 no ouro: prova 2026 com 94% de acerto e fator 1,38; queda máxima 1,6R.",
    "en": "2024-2026 gold lab: 2026 proof with 94% win rate and profit factor 1.38; max drawdown 1.6R.",
    "es": "Laboratorio 2024-2026 en el oro: prueba 2026 con 94% de acierto y factor 1,38; caída máxima 1,6R."
+  },
+  "stats": {
+   "assets": 1,
+   "opm": null,
+   "best": {
+    "sym": "XAUUSD",
+    "tf": "M1",
+    "rpm": null,
+    "opm": null
+   }
   },
   "perSymbol": {
    "XAUUSD": {

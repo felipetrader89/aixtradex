@@ -182,6 +182,32 @@
       "proNote": "Ai X Pro is already included in the Monthly License and the Trial Pass. On the Lifetime License, 3 months are included, then it is optional at $49/month. The robot works with or without it.",
       "cta": "See plans"
     },
+    "v8": {
+      "eyebrow": "Ai X Strategies · v8",
+      "title": "{n} lab-approved strategies",
+      "intro": "Every strategy was tested from 2024 to 2026 with broker costs, asset by asset, and only the settings that closed all 3 years positive made it in. The robot's rules were checked against the lab in the MT4 strategy tester. You pick the strategies and the robot runs them all together on your account.",
+      "mStrategies": "strategies",
+      "mAssets": "assets",
+      "mConfigs": "approved settings",
+      "mYears": "years tested with costs",
+      "all": "All",
+      "families": {
+        "trend": "Trend",
+        "breakout": "Breakout",
+        "reversal": "Reversal",
+        "liquidity": "Liquidity",
+        "special": "Specialists"
+      },
+      "assets": "{n} approved assets",
+      "best": "Best:",
+      "perMonth": "/mo",
+      "grid": "gold, own management",
+      "showAll": "See all {n}",
+      "showLess": "Show less",
+      "note": "R = the amount you risk on each trade. Lab figures for 2024-2026 with costs, on each strategy's best asset. Past results do not guarantee future results; trading involves risk.",
+      "ctaPrimary": "Try free for 3 days",
+      "ctaSecondary": "See the plans"
+    },
     "signalsLive": {
       "eyebrow": "Ai X Signals live",
       "title": "A verified scoreboard, wins and losses",

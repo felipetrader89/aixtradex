@@ -45,6 +45,7 @@ import { WorldMap } from "@/components/home/WorldMap";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
 import { StackDeck } from "@/components/home/StackDeck";
 import { HomeToasts, type ToastLabels } from "@/components/home/HomeToasts";
+import { V8Library, type V8Labels } from "@/components/home/V8Library";
 import type { CSSProperties } from "react";
 
 // atraso da cascata de cada cartão (efeito ao rolar, 2026-12-02)
@@ -231,6 +232,9 @@ export default async function HomePage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {/* v8 (2026-12-14): biblioteca das estratégias aprovadas no laboratório - aparece sozinha quando a v8 for a versão atual */}
+      <V8Library locale={locale} labels={t.raw("v8") as V8Labels} />
 
       {/* Ai X Signals ao vivo: placar dos últimos 30 dias e últimos sinais encerrados (2026-12-02) */}
       <section data-stack className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
