@@ -5111,6 +5111,7 @@
       "limits": "Riesgo de {risk} por operación · meta del día {goal} · para el día con pérdida de {loss}",
       "signalRisk": "Riesgo de {risk} del saldo por señal",
       "protections": "Protecciones activadas: stop real en el bróker, disyuntor (3 pérdidas seguidas pausan el par 2 h), filtro de noticias y cierre antes del fin de semana",
+      "protectionsV8": "Protecciones: stop y objetivo reales en el bróker en cada orden, como en el laboratorio. El filtro de noticias y el cierre antes del fin de semana siguen los de la cuenta.",
       "signals": "Ai X Signals activado, con riesgo de {risk} del saldo por señal",
       "keep": "La Estrategia 1 se reemplaza por esta. Las Estrategias 2 y 3 siguen como están (los pares elegidos salen de ellas para no repetir).",
       "keepSignals": "El robot y tus estrategias siguen como están: solo se activan las señales.",

@@ -438,7 +438,7 @@ export function SetupWizard(p: Props) {
                 </li>
               )}
               {robot && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">🛡️ {(firstStrategy ? t("review.limits", { goal: pct(prof.goal), loss: pct(prof.loss), risk: pct(prof.risk) }) : t("review.limitsKeep", { risk: pct(prof.risk) }))}</li>}
-              {robot && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">🧱 {t("review.protections")}</li>}
+              {robot && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">🧱 {t(bankId?.startsWith("v8-") ? "review.protectionsV8" : "review.protections")}</li>}
               {signals && <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">📡 {t("review.signals", { risk: pct(prof.risk) })}</li>}
             </ul>
             <p className="text-xs text-brand-ink-dim">

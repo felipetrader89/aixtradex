@@ -5111,6 +5111,7 @@
       "limits": "Risco de {risk} por operação · meta do dia {goal} · para o dia com perda de {loss}",
       "signalRisk": "Risco de {risk} do saldo por sinal",
       "protections": "Proteções ligadas: stop real na corretora, disjuntor (3 perdas seguidas pausam o par por 2 h), filtro de notícia e fechamento antes do fim de semana",
+      "protectionsV8": "Proteções: stop e alvo reais na corretora em cada ordem, como no laboratório. O filtro de notícia e o fechamento antes do fim de semana seguem os da conta.",
       "signals": "Ai X Signals ligado, com risco de {risk} do saldo por sinal",
       "keep": "A Estratégia 1 é substituída por esta. As Estratégias 2 e 3 continuam como estão (os pares escolhidos saem delas pra não repetir).",
       "keepSignals": "O robô e as suas estratégias continuam como estão: só os sinais são ligados.",
