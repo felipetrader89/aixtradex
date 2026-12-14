@@ -105,10 +105,12 @@ export async function setupAccountAction(login: string, input: SetupInput): Prom
     // terminou em "Pronto!". Agora qualquer diferença desfaz a gravação e devolve erro.
     const after = await getRobotConfig(PRODUCT.slug, login);
     const got = slot === "1" ? after.symbols : (after.slots?.[slot as (typeof SLOT_KEYS)[number]]?.symbols ?? []);
+    // conjunto de ativos (a gravação põe os 8 pares padrão na frente - a ordem muda, o conteúdo não)
+    const same = (a: string[] = [], b: string[] = []) => [...a].sort().join(",") === [...b].sort().join(",");
     const lost = [
-      ...(got.join(",") !== symbols.join(",") ? [`${slot} (nova)`] : []),
-      ...(slot !== "1" && cfg.symbols.join(",") !== after.symbols.join(",") ? ["1"] : []),
-      ...SLOT_KEYS.filter((k) => k !== slot && (cfg.slots?.[k]?.symbols ?? []).join(",") !== (after.slots?.[k]?.symbols ?? []).join(",")),
+      ...(!same(got, symbols) ? [`${slot} (nova)`] : []),
+      ...(slot !== "1" && !same(cfg.symbols, after.symbols) ? ["1"] : []),
+      ...SLOT_KEYS.filter((k) => k !== slot && !same(cfg.slots?.[k]?.symbols, after.slots?.[k]?.symbols)),
     ];
     if (lost.length) {
       console.error("setupAccountAction: conferência falhou - desfeito", login, slot, lost);
