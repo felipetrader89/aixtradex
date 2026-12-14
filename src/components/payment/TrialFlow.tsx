@@ -26,15 +26,33 @@ export function TrialFlow({ ipCountry }: { ipCountry: string | null }) {
   const phoneCountry = useMemo(() => getCountries(locale).find((c) => c.name === country)?.code ?? ipCountry ?? null, [locale, country, ipCountry]);
   const input: TrialInput = { name, email, country, phone, login, locale };
   const field = "w-full rounded-xl border border-brand-hairline bg-brand-bg px-4 py-3 text-sm text-brand-ink outline-none transition focus:border-brand-accent";
-  const ready = isValidFullName(name) && /\S+@\S+\.\S{2,}/.test(email) && country && phone && /^\d{4,12}$/.test(login);
+  // 2026-12-14 (cliente da Ucrânia e de Israel paravam aqui): o botão ficava APAGADO sem dizer o que faltava (ex.: só o primeiro
+  // nome). Agora ele sempre funciona: com algo faltando, marca o campo em vermelho e diz o que corrigir.
+  const bad = {
+    name: !isValidFullName(name),
+    email: !/\S+@\S+\.\S{2,}/.test(email),
+    country: !country,
+    phone: !phone,
+    login: !/^\d{4,12}$/.test(login),
+  };
+  const [tried, setTried] = useState(false);
+  const show = (k: keyof typeof bad) => tried && bad[k];
+  const fixMsg = (k: keyof typeof bad) => (show(k) ? <span className="text-[11px] font-semibold text-red-300">⚠ {t(`fix.${k}`)}</span> : null);
+  const red = (k: keyof typeof bad) => (show(k) ? " !border-red-400/70" : "");
 
-  const send = () =>
+  const send = () => {
+    if (Object.values(bad).some(Boolean)) {
+      setTried(true);
+      setErr(t("fix.title"));
+      return;
+    }
     start(async () => {
       setErr(null);
       const r = await startTrialAction(input);
       if (r.ok) setStep(2);
       else setErr(t(`err.${r.error}`));
     });
+  };
   const confirm = () =>
     start(async () => {
       setErr(null);
@@ -44,7 +62,8 @@ export function TrialFlow({ ipCountry }: { ipCountry: string | null }) {
     });
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-brand-accent/40 bg-gradient-to-b from-brand-surface-2 to-brand-surface p-5 shadow-[0_0_60px_rgba(51,214,160,0.12)] sm:p-7">
+    // translate="no": a tradução automática do navegador (russo, hebraico, chinês...) mexe nos textos e quebra o React ao clicar
+    <div translate="no" className="notranslate relative overflow-hidden rounded-3xl border border-brand-accent/40 bg-gradient-to-b from-brand-surface-2 to-brand-surface p-5 shadow-[0_0_60px_rgba(51,214,160,0.12)] sm:p-7">
       <div className="mb-5 flex items-center gap-2 text-xs font-semibold">
         {[1, 2].map((n) => (
           <span key={n} className={`flex items-center gap-2 ${step >= n ? "text-brand-accent" : "text-brand-ink-dim"}`}>
@@ -59,29 +78,34 @@ export function TrialFlow({ ipCountry }: { ipCountry: string | null }) {
         <div className="flex flex-col gap-3">
           <label className="flex flex-col gap-1.5 text-xs text-brand-ink-dim">
             {t("name")}
-            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={t("namePh")} className={field} />
+            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={t("namePh")} className={field + red("name")} />
+            {fixMsg("name")}
           </label>
           <label className="flex flex-col gap-1.5 text-xs text-brand-ink-dim">
             {t("emailLabel")}
-            <input value={email} onChange={(e) => setEmail(e.target.value.replace(/\s/g, "").toLowerCase())} inputMode="email" autoComplete="email" placeholder="voce@email.com" className={field} />
+            <input value={email} onChange={(e) => setEmail(e.target.value.replace(/\s/g, "").toLowerCase())} inputMode="email" autoComplete="email" placeholder="voce@email.com" className={field + red("email")} />
+            {fixMsg("email")}
           </label>
           <div className="flex flex-col gap-1.5 text-xs text-brand-ink-dim">
             {t("country")}
             <CountryField value={country} onSave={setCountry} />
+            {fixMsg("country")}
           </div>
           <div className="flex flex-col gap-1.5 text-xs text-brand-ink-dim">
             {t("phone")}
             <PhoneField value={phone} onChange={setPhone} defaultCountry={phoneCountry} />
+            {fixMsg("phone")}
           </div>
           <label className="flex flex-col gap-1.5 text-xs text-brand-ink-dim">
             {t("login")}
-            <input value={login} onChange={(e) => setLogin(e.target.value.replace(/\D/g, "").slice(0, 12))} inputMode="numeric" placeholder="12345678" className={`${field} font-mono`} />
+            <input value={login} onChange={(e) => setLogin(e.target.value.replace(/\D/g, "").slice(0, 12))} inputMode="numeric" placeholder="12345678" className={`${field} font-mono${red("login")}`} />
+            {fixMsg("login")}
             <span className="text-[11px] leading-snug">{t("loginHint")}</span>
           </label>
           {err && <p className="rounded-xl bg-red-400/10 px-3 py-2 text-xs font-semibold text-red-300">⚠ {err}</p>}
           <button
             type="button"
-            disabled={!ready || pending}
+            disabled={pending}
             onClick={send}
             className="mt-1 rounded-xl bg-brand-accent px-5 py-3.5 text-sm font-extrabold text-brand-bg shadow-[0_0_24px_rgba(51,214,160,0.35)] transition hover:brightness-110 disabled:opacity-40 disabled:shadow-none"
           >

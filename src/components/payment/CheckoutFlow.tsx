@@ -216,7 +216,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
   const currentIndex = visibleSteps.indexOf(step);
 
   return (
-    <div ref={topRef} className="scroll-mt-24">
+    <div ref={topRef} translate="no" className="notranslate scroll-mt-24">
       {/* Plano selecionado */}
       <GlowCard className="mb-6 text-center">
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-accent">

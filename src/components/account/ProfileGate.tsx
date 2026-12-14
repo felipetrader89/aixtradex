@@ -55,7 +55,7 @@ export function ProfileGate({
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-brand-bg px-4 py-10">
-      <div className="w-full max-w-md">
+      <div translate="no" className="notranslate w-full max-w-md">
         <div className="mb-6 flex justify-center">{brand}</div>
         <form onSubmit={submit} className="panel-card rounded-2xl border border-brand-hairline bg-brand-surface/90 p-6 shadow-2xl backdrop-blur-sm">
           <h1 className="text-center font-display text-2xl font-extrabold text-chrome">{t("title")}</h1>

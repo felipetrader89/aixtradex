@@ -5,12 +5,13 @@
 export const NAME_MAX = 80;
 
 export function cleanName(raw: string | null | undefined) {
-  return (raw ?? "").normalize("NFC").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
+  // 2026-12-14: apóstrofos de celular/hebraico (’ ‘ ʼ ´ ` ׳ ״) viram ' - antes "O’Brien" travava o formulário
+  return (raw ?? "").normalize("NFC").replace(/[’‘ʼ´`׳]/g, "'").replace(/״/g, '"').replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
 }
 
 export function isValidFullName(raw: string | null | undefined) {
   const s = cleanName(raw);
-  if (!/^[\p{L}\p{M}' .\-]+$/u.test(s)) return false;
+  if (!/^[\p{L}\p{M}'". \-]+$/u.test(s)) return false;
   // chinês, japonês e coreano escrevem o nome inteiro sem espaço: basta ter 2+ caracteres
   if (/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s)) return (s.match(/\p{L}/gu) ?? []).length >= 2;
   if (s.length < 5) return false;

@@ -47,6 +47,7 @@ export function LoginForm({ next }: { next?: string }) {
   }
 
   return (
+    <div translate="no" className="notranslate">
     <GlowCard className="mx-auto max-w-md">
       {stage === "email" ? (
         <form
@@ -131,5 +132,6 @@ export function LoginForm({ next }: { next?: string }) {
         </p>
       )}
     </GlowCard>
+    </div>
   );
 }

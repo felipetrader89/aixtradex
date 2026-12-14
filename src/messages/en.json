@@ -5540,7 +5540,15 @@
     "emailLabel": "Email",
     "proofEyebrow": "Live, unfiltered",
     "proofTitle": "The signals room you'll use, trading right now",
-    "proofIntro": "The house virtual account executing every signal from the room on the server - wins and losses, with date and time."
+    "proofIntro": "The house virtual account executing every signal from the room on the server - wins and losses, with date and time.",
+    "fix": {
+      "title": "Please fix the fields marked in red.",
+      "name": "Enter your first and last name (e.g. Maria Silva).",
+      "email": "Check the email (e.g. you@gmail.com).",
+      "country": "Choose your country.",
+      "phone": "Enter the phone with area code, in the chosen country's format.",
+      "login": "The MT4 demo account number has digits only (4 to 12)."
+    }
   },
   "Book": {
     "metaTitle": "Ai X Book - verified results",

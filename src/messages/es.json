@@ -5540,7 +5540,15 @@
     "emailLabel": "Email",
     "proofEyebrow": "En vivo, sin filtro",
     "proofTitle": "La sala de señales que vas a usar, operando ahora",
-    "proofIntro": "Cuenta virtual de la casa ejecutando todas las señales de la sala en el servidor - ganancias y pérdidas, con fecha y hora."
+    "proofIntro": "Cuenta virtual de la casa ejecutando todas las señales de la sala en el servidor - ganancias y pérdidas, con fecha y hora.",
+    "fix": {
+      "title": "Falta corregir los campos marcados en rojo.",
+      "name": "Escribe nombre y apellido (ej.: María Silva).",
+      "email": "Revisa el email (ej.: tu@gmail.com).",
+      "country": "Elige tu país.",
+      "phone": "Escribe el teléfono con código de área, en el formato del país elegido.",
+      "login": "El número de la cuenta MT4 demo tiene solo números (4 a 12)."
+    }
   },
   "Book": {
     "metaTitle": "Ai X Book - resultados verificados",
