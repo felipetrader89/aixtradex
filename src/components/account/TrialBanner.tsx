@@ -8,7 +8,9 @@ import { useTranslations } from "next-intl";
 
 export type TrialInfo = {
   login: string;
-  state: "waiting" | "running" | "ended";
+  // 2026-12-14 plano grátis sem prazo: waiting = robô ainda não conectou; week1 = 1ª semana (preço especial, endsAt = fim dela);
+  // free = depois da 1ª semana. "ended" só sobra pra licença antiga.
+  state: "waiting" | "week1" | "free" | "running" | "ended";
   endsAt: string | null;
   real: boolean;
   // 2026-12-06: checklist "Ative seu teste" (cada passo se marca sozinho)
@@ -25,6 +27,7 @@ export function TrialBanner({ trial, buyHref, base }: { trial: TrialInfo; buyHre
   const left = trial.endsAt && now != null ? Math.max(0, new Date(trial.endsAt).getTime() - now) : null;
   const leftText = left == null ? "" : fmtLeft(left);
   const ended = trial.state === "ended";
+  const week1 = trial.state === "week1" && left != null && left > 0;
   const s = trial.steps;
   const list = s
     ? [
@@ -63,17 +66,15 @@ export function TrialBanner({ trial, buyHref, base }: { trial: TrialInfo; buyHre
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="font-display text-base font-extrabold text-brand-ink">
-            🎁 {ended ? t("endedTitle") : trial.state === "waiting" ? t("waitingTitle") : t("runningTitle", { left: leftText })}
+            🎁 {ended ? t("endedTitle") : trial.state === "waiting" ? t("waitingTitle") : week1 ? t("week1Title", { left: leftText }) : t("freeTitle")}
           </p>
           <p className="mt-0.5 text-xs leading-relaxed text-brand-ink-dim">
-            {ended ? t("endedBody") : trial.state === "waiting" ? t("waitingBody", { login: trial.login }) : t("runningBody", { login: trial.login })}
+            {ended ? t("endedBody") : trial.state === "waiting" ? t("waitingBody", { login: trial.login }) : week1 ? t("week1Body") : t("freeBody", { login: trial.login })}
           </p>
-          {/* 2026-12-09: oferta do fim do teste - US$20 a menos na 1ª Mensal até 48 h depois (lib/offers.ts) */}
-          {ended && <p className="mt-1.5 text-xs font-semibold text-brand-accent">💸 {t("endedOffer")}</p>}
           {trial.real && !ended && <p className="mt-1.5 text-xs font-semibold text-amber-300">⚠ {t("realWarn", { login: trial.login })}</p>}
         </div>
         <NextLink href={buyHref} className="shrink-0 self-start rounded-xl bg-brand-accent px-4 py-2.5 text-sm font-extrabold text-brand-bg shadow-[0_0_20px_rgba(51,214,160,0.3)] hover:brightness-110 sm:self-center">
-          {t("buy")}
+          {week1 ? t("week1Buy") : t("buy")}
         </NextLink>
       </div>
 

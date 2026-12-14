@@ -36,6 +36,12 @@ export async function listPriceOrdersAction(login: string) {
 export async function createPriceOrderAction(input: Omit<NewPriceOrder, "userId">): Promise<{ ok: boolean; error?: string }> {
   const user = await canConfigure(input.login);
   if (!user) return { ok: false, error: "denied" };
+  // 2026-12-14 planos: Price Action só no Pro, VIP e Vitalícia
+  if (!user.isAdmin) {
+    const { loginTier } = await import("@/lib/signals");
+    const { TIERS } = await import("@/lib/plans");
+    if (!TIERS[await loginTier(input.login)].pa) return { ok: false, error: "plan" };
+  }
   if (!user.isAdmin) {
     const [st] = await db()
       .select({ v: schema.accountStats.eaVersion })

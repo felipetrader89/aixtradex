@@ -8,7 +8,7 @@ import { GlowCard } from "@/components/brand/GlowCard";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Link } from "@/i18n/navigation";
 import { siteConfig, partnerBrokers } from "@/lib/site-config";
-import { PASS_KEYS, PLAN_ACCOUNTS, PLAN_PATH, isPassKey, type PlanKey, MIN_ACCOUNTS_LIFETIME } from "@/lib/plans";
+import { PLAN_ACCOUNTS, PLAN_PATH, isPassKey, type PlanKey, MIN_ACCOUNTS_LIFETIME } from "@/lib/plans";
 import { AccountIdSlots } from "@/components/payment/AccountIdSlots";
 import { InlineField } from "@/components/payment/InlineField";
 import { CountryField } from "@/components/payment/CountryField";
@@ -31,7 +31,9 @@ const secondaryBtn =
   "inline-flex items-center justify-center gap-2 rounded-full border border-brand-accent/40 px-6 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-accent hover:text-brand-accent";
 const backBtn = "text-sm text-brand-ink-dim transition-colors hover:text-brand-accent";
 
-export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?: PlanKey; methods: PublicPaymentMethod[]; ipCountry?: string | null }) {
+// 2026-12-14 (planos novos): o checkout só abre logado (o site de fora não tem preço) e já vem preenchido com o cadastro e a conta demo do grátis
+export type CheckoutPrefill = { name: string; email: string; country: string; phone: string; logins: string[] };
+export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { initialPlan?: PlanKey; methods: PublicPaymentMethod[]; ipCountry?: string | null; prefill?: CheckoutPrefill }) {
   const t = useTranslations("Payment");
   const tFlow = useTranslations("Payment.flow");
   const tProducts = useTranslations("Products");
@@ -39,17 +41,18 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
   const founder = useFounder();
 
   const [plan, setPlan] = useState<PlanKey | undefined>(initialPlan);
-  const [rawStep, setStep] = useState<Step>(isPassKey(initialPlan) || initialPlan === "licenseStart" ? "account" : "discount");
+  const isDirect = (k?: PlanKey) => isPassKey(k) || k === "licenseStart" || k === "licensePro";
+  const [rawStep, setStep] = useState<Step>(isDirect(initialPlan) ? "account" : "discount");
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<{ code: string; ok: boolean; price: number | null } | null>(null);
   const [checkingCoupon, startCoupon] = useTransition();
   const [wantsDiscount, setWantsDiscount] = useState(false);
   const [brokerSlug, setBrokerSlug] = useState<BrokerSlug | undefined>();
-  const [accountIds, setAccountIds] = useState<string[]>([]);
-  const [customerName, setCustomerName] = useState("");
-  const [customerCountry, setCustomerCountry] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
+  const [accountIds, setAccountIds] = useState<string[]>(prefill?.logins ?? []);
+  const [customerName, setCustomerName] = useState(prefill?.name ?? "");
+  const [customerCountry, setCustomerCountry] = useState(prefill?.country ?? "");
+  const [customerEmail, setCustomerEmail] = useState(prefill?.email ?? "");
+  const [customerPhone, setCustomerPhone] = useState(prefill?.phone ?? "");
   const locale0 = useLocale();
   // país do telefone: o escolhido no cadastro; antes disso, o do acesso (IP)
   const phoneCountry = useMemo(
@@ -64,11 +67,11 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
     amount: string;
     credit: string | null;
     recharge: boolean;
-    offer?: "upgrade" | "trial" | null;
+    offer?: "upgrade" | "trial" | "week1" | null;
     createdAt?: string;
   } | null>(null);
   // 2026-12-09: oferta pessoal de quem está logado (Mensal → Vitalícia com crédito / fim do teste grátis)
-  const [offer, setOffer] = useState<{ plan: string; price: number; kind: "upgrade" | "trial"; credit: number } | null>(null);
+  const [offer, setOffer] = useState<{ plan: string; price: number; kind: "upgrade" | "trial" | "week1"; credit: number; until?: string } | null>(null);
   const [paid, setPaid] = useState(false);
   const [orderError, setOrderError] = useState<{ text: string; claimHref?: string; reload?: boolean } | null>(null);
   const locale = useLocale();
@@ -94,7 +97,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
   // Passe de teste: sem desconto de corretora, 1 conta MT4, vai direto pros dados da conta.
   const isPass = isPassKey(plan);
   // 2026-12-10 PLANO START: preço de entrada (US$49) - sem desconto de corretora e sem a oferta de lançamento
-  const isStart = plan === "licenseStart";
+  const isStart = plan === "licenseStart" || plan === "licensePro";   // Start e Pro: preço de entrada, sem desconto de corretora
   const direct = isPass || isStart;
   // Oferta de fundador valendo (Mensal/Vitalícia): pula o desconto de corretora (não soma; o de fundador é sempre o maior).
   const founderOn = Boolean(founder?.active) && Boolean(plan) && !direct;
@@ -201,10 +204,10 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
       : STEPS.filter((s) => s !== "broker");
   const choose = (key: PlanKey) => {
     setPlan(key);
-    if (isPassKey(key) || key === "licenseStart") {
+    if (isDirect(key)) {
       setWantsDiscount(false);
       setStep("account");
-    } else if (isPassKey(plan) || plan === "licenseStart") setStep("discount");
+    } else if (isDirect(plan)) setStep("discount");
   };
   const chip = (key: PlanKey) =>
     plan === key
@@ -220,18 +223,10 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
           {plan ? t("planLabel") : tFlow("choosePlan")}
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
-          {(["licenseStart", "licenseMonthly", "licenseLifetime"] as const).map((key) => (
+          {/* 2026-12-14: Start, Pro, VIP e Vitalícia (os passes saíram - o plano grátis toma o lugar) */}
+          {(["licenseStart", "licensePro", "licenseMonthly", "licenseLifetime"] as const).map((key) => (
             <button key={key} type="button" onClick={() => choose(key)} className={chip(key)}>
               {tProducts(`${PLAN_PATH[key]}.label`)}
-            </button>
-          ))}
-        </div>
-        <p className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{tFlow("passTitle")}</p>
-        <div className="mt-2 flex flex-wrap justify-center gap-2">
-          {/* 2026-12-06: os passes de 1 e 3 dias saíram (teste grátis no lugar); fica o de 7 dias pra testar em conta real */}
-          {PASS_KEYS.filter((k) => k === "pass7").map((key) => (
-            <button key={key} type="button" onClick={() => choose(key)} className={chip(key)}>
-              {tProducts(`${PLAN_PATH[key]}.label`)} · {tProducts(`${PLAN_PATH[key]}.price`)}
             </button>
           ))}
         </div>
@@ -264,6 +259,8 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
               <p className="mx-auto mt-2 max-w-md rounded-xl bg-brand-accent/10 px-3 py-1.5 text-xs font-semibold text-brand-accent">
                 ⭐ {tFlow("offerUpgrade", { credit: `$${credit ?? myOffer?.credit ?? 0}` })}
               </p>
+            ) : (orderOffer ?? myOffer?.kind) === "week1" ? (
+              <p className="mx-auto mt-2 max-w-md rounded-xl bg-amber-300/15 px-3 py-1.5 text-xs font-bold text-amber-200">⏳ {tFlow(isLifetime ? "offerWeek1Life" : "offerWeek1")}</p>
             ) : (orderOffer ?? myOffer?.kind) === "trial" ? (
               <p className="mx-auto mt-2 max-w-md rounded-xl bg-brand-accent/10 px-3 py-1.5 text-xs font-semibold text-brand-accent">🎁 {tFlow("offerTrial")}</p>
             ) : (
@@ -607,9 +604,9 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry }: { initialPlan?
       )}
 
       <div className="mt-8 text-center">
-        <Link href="/products" className="text-sm text-brand-ink-dim hover:text-brand-accent">
+        <a href={`/${locale}/account/plans`} className="text-sm text-brand-ink-dim hover:text-brand-accent">
           {t("backToPlans")}
-        </Link>
+        </a>
       </div>
     </div>
   );

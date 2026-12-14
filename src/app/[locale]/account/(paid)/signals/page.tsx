@@ -135,11 +135,15 @@ export default async function SignalsPage({ params, searchParams }: Props) {
     return <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${map[st] ?? map.closed}`}>{t(`st_${st}`)}</span>;
   };
 
+  // 2026-12-14 planos: quantos sinais por dia a conta escolhida recebe (-1 = sala completa)
+  const tierNowS = login ? await (await import("@/lib/signals")).loginTier(login) : null;
+  const capNow = tierNowS ? (await import("@/lib/plans")).TIERS[tierNowS].signalsDay : -1;
+
   return (
     <div className="flex flex-col gap-6">
       <PortalHeader icon="room" title={t("title")} intro={t("intro")} />
-      {rows.find((r) => r.account.login === login)?.license.tier === "start" && (
-        <StartSignalsNotice locale={locale} title={t("startTitle")} body={t("startBody")} cta={t("startCta")} />
+      {capNow >= 0 && (
+        <StartSignalsNotice locale={locale} title={t("capTitle", { n: capNow })} body={t(tierNowS === "free" ? "capBodyFree" : "capBody")} cta={t("startCta")} />
       )}
 
       {/* atalhos (2026-12-05): grade de quadrados, parada no lugar (a barra flutuante que rolava de lado saiu - pedido do Alesson) */}

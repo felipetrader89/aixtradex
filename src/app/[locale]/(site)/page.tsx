@@ -8,7 +8,6 @@ import { PanelMockup } from "@/components/sections/PanelMockup";
 import { MarketTicker } from "@/components/sections/MarketTicker";
 import { LiveWins } from "@/components/sections/LiveWins";
 import { HeroLive } from "@/components/sections/HeroLive";
-import { FounderPrice } from "@/components/founder/FounderPrice";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { ProfilesSection } from "@/components/sections/ProfilesSection";
 import { StepList, type Step } from "@/components/sections/StepList";
@@ -84,7 +83,7 @@ export default async function HomePage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("Home");
   const tRisk = await getTranslations("Risk");
-  const tProducts = await getTranslations("Products");
+
   const tProfiles = await getTranslations("Profiles");
   const benefits = t.raw("benefits.items") as Item[];
   const steps = t.raw("how.items") as Step[];
@@ -98,55 +97,9 @@ export default async function HomePage({ params }: Props) {
   const sl = t.raw("signalsLive") as SignalsLiveLabels & { eyebrow: string; title: string; intro: string; cta: string };
   const term = t.raw("terminal") as AiTerminalLabels;
 
-  // Resumo das licenças: preços vêm das mesmas chaves que o checkout usa (Products.license.*).
-  const plans: {
-    key: string;
-    label: string;
-    price: string;
-    period: string;
-    from?: string;
-    originalPrice?: string;
-    note: string;
-    href: string;
-    highlight?: boolean;
-  }[] = [
-    {
-      key: "pass",
-      label: t("plans.passLabel"),
-      price: t("plans.passPrice"),
-      from: t("plans.passFrom"),
-      period: "",
-      note: t("plans.passNote"),
-      href: "/trial",
-    },
-    // 2026-12-10: plano Start (porta de entrada)
-    {
-      key: "start",
-      label: tProducts("license.start.label"),
-      price: tProducts("license.start.price"),
-      period: tProducts("license.start.period"),
-      note: tProducts("license.start.note"),
-      href: "/products#licenses",
-    },
-    {
-      key: "monthly",
-      label: tProducts("license.oneMonth.label"),
-      price: tProducts("license.oneMonth.price"),
-      period: tProducts("license.oneMonth.period"),
-      note: tProducts("license.oneMonth.note"),
-      href: "/products#licenses",
-    },
-    {
-      key: "lifetime",
-      label: tProducts("license.lifetime.label"),
-      price: tProducts("license.lifetime.price"),
-      period: tProducts("license.lifetime.period"),
-      originalPrice: tProducts("license.lifetime.originalPrice"),
-      note: tProducts("license.lifetime.note"),
-      href: "/products#licenses",
-      highlight: true,
-    },
-  ];
+  // 2026-12-14 (Alesson): a Home não mostra preço nem oferta - todo botão leva pro plano grátis (/trial)
+  const freeSteps = t.raw("free.steps") as { t: string; d: string }[];
+  const freeGets = t.raw("free.gets") as string[];
 
   return (
     <>
@@ -155,9 +108,9 @@ export default async function HomePage({ params }: Props) {
         title={t("hero.title")}
         subtitle={t("hero.subtitle")}
         ctaPrimary={t("hero.ctaPrimary")}
-        ctaPrimaryHref="/products"
+        ctaPrimaryHref="/trial"
         ctaSecondary={t("hero.ctaSecondary")}
-        ctaSecondaryHref="/trial"
+        ctaSecondaryHref="/how-it-works"
         ctaTertiary={t("hero.ctaTertiary")}
         ctaTertiaryHref={siteConfig.telegramUrl}
         trust={trust}
@@ -226,7 +179,7 @@ export default async function HomePage({ params }: Props) {
           </div>
           <div className="mx-auto mt-6 flex max-w-3xl flex-col items-center gap-4 text-center">
             <p className="text-sm text-brand-ink-dim">{t("ecosystem.proNote")}</p>
-            <Button href="/products" variant="secondary">
+            <Button href="/trial" variant="secondary">
               {t("ecosystem.cta")}
             </Button>
           </div>
@@ -364,7 +317,7 @@ export default async function HomePage({ params }: Props) {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">{tProfiles("eyebrow")}</p>
           <h2 className="mt-2 font-display text-xl font-extrabold uppercase text-chrome">{tProfiles("title")}</h2>
           <p className="mt-2 text-sm text-brand-ink-dim">{tProfiles("intro")}</p>
-          <Link href="/products#profiles" className="mt-4 inline-block text-sm font-semibold text-brand-accent hover:underline">
+          <Link href="/how-it-works" className="mt-4 inline-block text-sm font-semibold text-brand-accent hover:underline">
             {tProfiles("seeAll")} →
           </Link>
         </div>
@@ -411,86 +364,39 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* Licenças (resumo) */}
-      <section data-stack className="band px-4 py-10 sm:px-6 sm:py-20">
-        <div className="mx-auto max-w-5xl">
-          <SectionHeading
-            eyebrow={t("plans.eyebrow")}
-            title={t("plans.title")}
-            intro={t("plans.intro")}
-          />
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {plans.map((plan) => (
-              <Link
-                key={plan.key}
-                href={plan.href}
-                className={`hover-card relative flex flex-col rounded-2xl bg-brand-surface p-6 ${
-                  plan.highlight
-                    ? "border-2 border-brand-accent shadow-[0_0_40px_rgba(51,214,160,0.2)]"
-                    : "glow-border"
-                }`}
-              >
-                {plan.highlight && (
-                  <span className="absolute -top-3 left-6 rounded-full bg-brand-accent px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand-bg">
-                    {t("plans.popular")}
-                  </span>
-                )}
-                <span className="font-display text-base font-bold text-brand-accent">
-                  {plan.label}
+      {/* 2026-12-14 COMECE GRÁTIS (no lugar da tabela de preços - os planos ficam dentro do painel) */}
+      <section data-stack className="band relative overflow-hidden px-4 py-10 sm:px-6 sm:py-20">
+        <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-64 w-2/3 rounded-full bg-brand-accent/10 blur-3xl" aria-hidden />
+        <div className="relative mx-auto max-w-5xl">
+          <SectionHeading eyebrow={t("free.eyebrow")} title={t("free.title")} intro={t("free.intro")} />
+          <ol className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+            {freeSteps.map((st, i) => (
+              <li key={st.t} data-reveal style={delay(i)} className="glow-border relative flex items-start gap-3 rounded-2xl bg-brand-surface/90 p-4 sm:flex-col sm:p-6">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-accent to-brand-accent-dark font-display text-lg font-extrabold text-brand-bg shadow-[0_0_20px_rgba(51,214,160,0.35)]">
+                  {i + 1}
                 </span>
-                <span className="mt-3 font-display text-3xl font-extrabold text-chrome">
-                  {plan.key === "pass" || plan.key === "start" ? (
-                    <>
-                      {plan.from && (
-                        <span className="mr-2 text-base font-medium text-brand-ink-dim">
-                          {plan.from}
-                        </span>
-                      )}
-                      {plan.originalPrice && (
-                        <span className="mr-2 text-base font-medium text-brand-ink-dim line-through">
-                          {plan.originalPrice}
-                        </span>
-                      )}
-                      {plan.price}
-                      <span className="text-base font-medium text-brand-ink-dim">
-                        {plan.period}
-                      </span>
-                    </>
-                  ) : (
-                    <FounderPrice
-                      plan={plan.key === "lifetime" ? "lifetime" : "monthly"}
-                      regular={plan.originalPrice ?? plan.price}
-                      period={plan.period}
-                    >
-                      {plan.from && (
-                        <span className="mr-2 text-base font-medium text-brand-ink-dim">
-                          {plan.from}
-                        </span>
-                      )}
-                      {plan.originalPrice && (
-                        <span className="mr-2 text-base font-medium text-brand-ink-dim line-through">
-                          {plan.originalPrice}
-                        </span>
-                      )}
-                      {plan.price}
-                      <span className="text-base font-medium text-brand-ink-dim">
-                        {plan.period}
-                      </span>
-                    </FounderPrice>
-                  )}
+                <span className="min-w-0">
+                  <span className="block font-display text-base font-bold text-chrome sm:text-lg">{st.t}</span>
+                  <span className="mt-1 block text-sm text-brand-ink-dim">{st.d}</span>
                 </span>
-                <span className="mt-2 text-sm text-brand-ink-dim">
-                  {plan.note}
-                </span>
-              </Link>
+              </li>
             ))}
+          </ol>
+          <div className="mt-5 rounded-2xl border border-brand-accent/40 bg-brand-accent/[0.06] p-4 sm:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">{t("free.getsTitle")}</p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {freeGets.map((g) => (
+                <li key={g} className="flex items-start gap-2 text-sm text-brand-ink">
+                  <span className="mt-0.5 text-brand-accent">✓</span>
+                  <span>{g}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-brand-ink-dim">{t("free.more")}</p>
           </div>
-          <p className="mt-5 text-center text-sm text-brand-ink-dim">
-            {t("plans.ibNote")}
-          </p>
-          <p className="mt-2 text-center text-sm text-brand-ink-dim">{t("plans.payNote")}</p>
-          <div className="mt-8 text-center">
-            <Button href="/products">{t("plans.cta")}</Button>
+          <div className="mt-8 flex flex-col items-center gap-2 text-center">
+            <Button href="/trial">{t("free.cta")}</Button>
+            <p className="text-xs text-brand-ink-dim">{t("free.note")}</p>
           </div>
         </div>
       </section>

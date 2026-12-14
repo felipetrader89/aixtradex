@@ -6,6 +6,9 @@ import { PRODUCT } from "@/lib/plans";
 import { isDemoServer } from "@/lib/panel";
 import type { License } from "@/lib/db/schema";
 
+// 2026-12-14 PLANO GRÁTIS (aprovado pelo Alesson): o teste de 3 dias virou o "Comece grátis" SEM PRAZO - 1 conta demo, 1 estratégia
+// (troca quando quiser), 1 sinal por dia; os limites ficam em TIERS.free (lib/plans.ts). trial_started_at = 1ª conexão do robô na
+// demo = começo da "1ª semana" (oferta dentro do painel, lib/offers.ts). Abaixo, a regra original do teste (o que ainda vale):
 // TESTE GRÁTIS DE 3 DIAS (2026-12-06, aprovado pelo Alesson no lugar dos passes de 1 e 3 dias):
 // - só em CONTA DEMO: o robô numa conta real recebe SUSPENDED (e o Connector ERR|LICENSE) - quem quer conta real assina;
 // - o relógio começa na 1ª vez que o robô conecta numa demo (quem demora pra instalar não perde o teste), mas o teste acaba
@@ -60,9 +63,8 @@ export async function createFreeTrial(userId: string, login: string) {
       plan: "trial",
       maxAccounts: 1,
       freeTrial: true,
-      // ainda não começou: vale até 7 dias depois do cadastro; na 1ª conexão do robô numa demo vira agora + 72 h
-      expiresAt: new Date(Date.now() + TRIAL_MAX_DAYS * 86_400_000),
-      notes: `Teste grátis 3 dias (só demo) · conta ${login}`,
+      expiresAt: null,   // 2026-12-14: plano grátis sem prazo
+      notes: `Plano grátis (só demo) · conta ${login}`,
     });
     await tx.insert(schema.licenseAccounts).values({ licenseId: id, product: PRODUCT.slug, login });
   });
@@ -74,11 +76,9 @@ export async function trialGate(license: License, server: string | null | undefi
   if (!license.freeTrial) return { suspend: false, expiresAt: license.expiresAt };
   if (!isDemoServer(server)) return { suspend: true, expiresAt: license.expiresAt };
   if (license.trialStartedAt) return { suspend: false, expiresAt: license.expiresAt };
-  const now = Date.now();
-  const cap = license.createdAt.getTime() + TRIAL_MAX_DAYS * 86_400_000;
-  const expiresAt = new Date(Math.min(now + TRIAL_HOURS * 3_600_000, cap));
-  await db().update(schema.licenses).set({ trialStartedAt: new Date(now), expiresAt }).where(and(eq(schema.licenses.id, license.id), sql`${schema.licenses.trialStartedAt} is null`));
-  return { suspend: false, expiresAt };
+  // 2026-12-14 plano grátis: sem prazo - a 1ª conexão só marca o começo da 1ª semana
+  await db().update(schema.licenses).set({ trialStartedAt: new Date() }).where(and(eq(schema.licenses.id, license.id), sql`${schema.licenses.trialStartedAt} is null`));
+  return { suspend: false, expiresAt: license.expiresAt };
 }
 
 // Connector numa licença de teste grátis: só com a conta vista numa demo (o servidor vem da checagem do robô).

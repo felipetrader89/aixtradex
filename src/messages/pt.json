@@ -18,7 +18,7 @@
     },
     "faq": {
       "title": "Perguntas Frequentes",
-      "description": "Dúvidas sobre o Ai X PULSE RS: como a IA funciona, perfis de risco, corretoras, depósito, requisitos, cobrança, passe de teste e como começar."
+      "description": "Dúvidas sobre o Ai X PULSE RS: como a IA funciona, perfis de risco, corretoras, depósito, requisitos, plano grátis e como começar."
     },
     "blog": {
       "title": "Blog",
@@ -60,7 +60,7 @@
   "Nav": {
     "account": "Minha conta",
     "home": "Início",
-    "products": "Planos",
+    "products": "Comece grátis",
     "results": "Resultados",
     "about": "Sobre",
     "faq": "FAQ",
@@ -123,8 +123,8 @@
     "hero": {
       "title": "Inteligência artificial de trading na sua conta MT4",
       "subtitle": "O Ai X PULSE RS opera sozinho no seu MetaTrader 4, com meta, limite de perda e proteção em cada ordem. No painel você ainda tem a sala de sinais, estratégias prontas e ferramentas com IA. O dinheiro continua na sua corretora.",
-      "ctaPrimary": "Começar agora",
-      "ctaSecondary": "Teste grátis 3 dias",
+      "ctaPrimary": "Comece grátis",
+      "ctaSecondary": "Como funciona",
       "ctaTertiary": "Entrar no grupo do Telegram",
       "eyebrow": "Trading forex com inteligência artificial",
       "trust": [
@@ -179,8 +179,8 @@
           "body": "Um analista por par acompanhando o gráfico, o trader sênior (IA) comentando cada operação e o ranking das configurações que mais dão resultado entre os clientes."
         }
       ],
-      "proNote": "O Ai X Pro já vem incluído na Licença Mensal e no Passe de teste. Na Vitalícia, 3 meses incluídos e depois opcional por $49/mês. O robô funciona com ou sem ele.",
-      "cta": "Ver planos"
+      "proNote": "Comece grátis numa conta demo com 1 estratégia. Quando quiser mais estratégias, mais sinais ou a conta real, é só subir de plano pelo painel.",
+      "cta": "Comece grátis"
     },
     "v8": {
       "eyebrow": "Ai X Estratégias · v8",
@@ -206,8 +206,8 @@
       "showAll": "Ver todas as {n}",
       "showLess": "Mostrar menos",
       "note": "R = o valor que você arrisca em cada operação. Números do laboratório 2024-2026 com custo, no melhor ativo de cada estratégia. Resultado passado não garante resultado futuro; trading envolve risco.",
-      "ctaPrimary": "Testar grátis por 3 dias",
-      "ctaSecondary": "Ver os planos"
+      "ctaPrimary": "Comece grátis",
+      "ctaSecondary": "Como funciona"
     },
     "signalsLive": {
       "eyebrow": "Ai X Signals ao vivo",
@@ -400,9 +400,9 @@
       "body": "Funciona em qualquer corretora com MT4, numa conta Raw, Zero ou ECN. Nas parceiras, abrindo conta pelo meu link ou mudando o Código IB pro meu, você ganha desconto na licença."
     },
     "finalCta": {
-      "title": "Pronto pra testar na sua conta?",
-      "body": "Comece com 3 dias grátis numa conta demo. Sem cartão, sem compromisso.",
-      "primary": "Começar o teste grátis",
+      "title": "Pronto pra ver na sua conta?",
+      "body": "Comece grátis numa conta demo. Sem cartão e sem prazo pra acabar.",
+      "primary": "Comece grátis",
       "secondary": "Falar comigo no Telegram"
     },
     "mockup": {
@@ -472,6 +472,37 @@
       "mute": "Desligar o som",
       "unmute": "Ligar o som",
       "close": "Fechar"
+    },
+    "free": {
+      "eyebrow": "Comece grátis",
+      "title": "Sem cartão. Sem prazo.",
+      "intro": "O robô opera na sua conta demo e você acompanha o resultado ao vivo, de graça.",
+      "steps": [
+        {
+          "t": "Cadastro",
+          "d": "Email, nome, celular e país."
+        },
+        {
+          "t": "Sua conta demo MT4",
+          "d": "Só o número da conta. Abre em 2 minutos em qualquer corretora."
+        },
+        {
+          "t": "Escolha a estratégia",
+          "d": "1 das 40 aprovadas no laboratório. O robô começa a operar."
+        }
+      ],
+      "getsTitle": "O que você usa grátis",
+      "gets": [
+        "Robô Ai X PULSE RS no seu MT4",
+        "1 estratégia ativa, troca quando quiser",
+        "1 sinal por dia do Ai X Signals",
+        "Resultado ao vivo no painel e no celular",
+        "Stop real na corretora em toda ordem",
+        "Conta demo: sem risco pro seu dinheiro"
+      ],
+      "more": "Gostou do resultado? Pelo painel você leva o robô pra conta real e libera mais estratégias e mais sinais.",
+      "cta": "Comece grátis agora",
+      "note": "Licença sem gestão de conta. Resultado passado não garante resultado futuro."
     }
   },
   "Products": {
@@ -536,21 +567,21 @@
       "description": "Você recebe o Ai X PULSE RS e instala direto nas suas contas MT4, sem que eu faça a gestão. A Start libera 1 conta MT4, a Mensal até 2 e a Vitalícia de 2 a 5 - e dá pra somar contas extras no painel. Você informa o número de cada conta na compra e, se precisar, pode corrigir 1 vez em Minha Conta.",
       "requirementsNote": "Use uma conta de spread baixo (Raw, Zero ou ECN), com spread de até 16 pts no ouro. Nos testes de 2024 a 2026, com custo maior o resultado cai muito. Por isso o sistema não abre operação quando o spread passa do limite. Esse limite é pro ouro, pra um melhor desempenho nele; não vale pros outros pares, que têm o limite próprio de cada um.",
       "oneMonth": {
-        "label": "Licença Mensal",
+        "label": "Plano VIP",
         "price": "$99",
         "period": "/mês",
-        "note": "Até 2 contas MT4 · Ai X Pro incluído",
+        "note": "5 contas MT4 · 5 estratégias · sala de sinais completa · Price Action · Notícias",
         "discount": "$30",
         "discountPrice": "$69",
         "discountNote": "ou $69/mês com desconto de corretora parceira"
       },
       "lifetime": {
-        "label": "Licença Vitalícia",
+        "label": "Vitalícia",
         "price": "$499",
         "period": "",
         "originalPrice": "$997",
         "badge": "50% OFF",
-        "note": "Pagamento único: robô e licença para sempre - de 2 a 5 contas MT4 · Ai X Pro incluído por 3 meses",
+        "note": "Pagamento único · 5 contas MT4 · 10 estratégias · tudo liberado",
         "discount": "$50",
         "discountPrice": "$449",
         "discountNote": "ou $449 com desconto de corretora parceira"
@@ -560,15 +591,24 @@
       "ctaOneMonth": "Obter Licença Mensal",
       "ctaLifetime": "Obter Licença Vitalícia",
       "start": {
-        "label": "Licença Start",
+        "label": "Plano Start",
+        "price": "$29",
+        "period": "/mês",
+        "note": "2 contas MT4 · 2 estratégias · 2 sinais por dia",
+        "discount": "$0",
+        "discountPrice": "$29",
+        "discountNote": "Preço de entrada - sem desconto de corretora"
+      },
+      "ctaStart": "Começar com o Start",
+      "pro": {
+        "label": "Plano Pro",
         "price": "$49",
         "period": "/mês",
-        "note": "1 conta MT4 · 3 estratégias por conta · robô + Ai X Estratégias (sem Ai X Signals)",
+        "note": "3 contas MT4 · 3 estratégias · 5 sinais por dia · Mesa Pro · Price Action",
         "discount": "$0",
         "discountPrice": "$49",
         "discountNote": "Preço de entrada - sem desconto de corretora"
-      },
-      "ctaStart": "Começar com o Start"
+      }
     },
     "faqCta": "Ainda com dúvida? Veja as perguntas frequentes",
     "pro": {
@@ -638,7 +678,7 @@
     },
     "brokers": {
       "title": "Corretoras parceiras",
-      "body": "O Ai X PULSE RS funciona em qualquer corretora com MetaTrader 4, numa conta de spread baixo (Raw, Zero ou ECN), com spread de até 16 pts no ouro. Nas corretoras parceiras abaixo você ganha desconto na licença, abrindo conta pelo meu link ou mudando o Código IB da sua conta pro meu: $30 por mês na Licença Mensal e $50 na Vitalícia. Isso não é indicação de investimento.",
+      "body": "O Ai X PULSE RS funciona em qualquer corretora com MetaTrader 4, numa conta de spread baixo (Raw, Zero ou ECN), com spread de até 16 pts no ouro. Nas corretoras parceiras abaixo você ganha desconto no plano, abrindo conta pelo meu link ou mudando o Código IB da sua conta pro meu. Isso não é indicação de investimento.",
       "comingSoon": "Mais corretoras em breve"
     },
     "closing": {
@@ -704,7 +744,7 @@
       },
       {
         "q": "Posso usar várias estratégias na mesma conta?",
-        "a": "Sim. O robô roda até 5 estratégias ao mesmo tempo na mesma conta (3 na Start; até 10 com adicionais de US$10 por mês cada), mais Notícias e Price Action. Em Ai X Estratégias você liga uma estratégia pronta com 1 toque e acompanha o resultado de cada uma separado no painel. A de destaque é a do ouro na máxima/mínima de ontem, aprovada no teste; as outras (Fimathe, aberturas de Londres e Nova York, Tartaruga, médias, Bollinger e mais) estão em teste nas nossas contas demo e mostram o resultado ao vivo."
+        "a": "Sim. O robô roda várias estratégias ao mesmo tempo na mesma conta: 1 no plano grátis, 2 no Start, 3 no Pro, 5 no VIP e 10 na Vitalícia. Em Ai X Estratégias você liga uma das 40 estratégias aprovadas no laboratório com 1 toque e acompanha o resultado de cada uma separado no painel."
       },
       {
         "q": "É fundo de investimento ou gestão de conta?",
@@ -720,7 +760,7 @@
       },
       {
         "q": "Quais corretoras são compatíveis?",
-        "a": "Qualquer corretora com MetaTrader 4, numa conta de spread baixo (Raw, Zero ou ECN), com spread de até 16 pts no ouro. Se você abrir conta pelo meu link (ou mudar o Código IB pro meu) numa corretora parceira - FPMarkets, Tickmill, Vantage ou Exness - ganha $30 de desconto por mês na Licença Mensal ou $50 na Vitalícia."
+        "a": "Qualquer corretora com MetaTrader 4, numa conta de spread baixo (Raw, Zero ou ECN), com spread de até 16 pts no ouro. Se você abrir conta pelo meu link (ou mudar o Código IB pro meu) numa corretora parceira - FPMarkets, Tickmill, Vantage ou Exness - ganha desconto no plano."
       },
       {
         "q": "Funciona no MT5?",
@@ -743,23 +783,23 @@
         "a": "MetaTrader 4, conta Raw, Zero ou ECN, spread de até 16 pts no ouro, alavancagem 1:500 recomendada. O sistema fica no gráfico do ouro (XAU/USD) e opera o ouro e os pares que você escolher (os principais pares forex ou outros ativos da sua corretora). A configuração do portal é lida a cada 30 segundos, e as contas enviam saldo e resultados pro painel a cada 5 minutos. Disponível em português, inglês e espanhol."
       },
       {
-        "q": "Posso testar antes de assinar?",
-        "a": "Pode. O teste grátis libera o robô, a sala de sinais e o painel completo por 3 dias numa conta demo MT4, sem cartão - os 3 dias começam quando o robô conecta. Pra testar numa conta real antes de assinar, existe o Passe de 7 dias (US$49) dentro do painel, e o valor vira desconto na Mensal ou na Vitalícia."
+        "q": "Posso começar grátis?",
+        "a": "Pode. O plano grátis libera o robô numa conta demo MT4 com 1 estratégia (troca quando quiser) e 1 sinal por dia, sem cartão e sem prazo. Quando quiser a conta real, mais estratégias ou mais sinais, os planos ficam dentro do painel."
       },
       {
-        "q": "Como funciona a cobrança?",
-        "a": "Licença Start: $49/mês, 1 conta MT4 e 3 estratégias (sem Ai X Signals). Licença Mensal: $99/mês, até 2 contas MT4 (conta extra $25/mês). Licença Vitalícia: $499 (de $997), pagamento único, de 2 a 5 contas MT4 (conta extra $49, uma vez). O pagamento é em USDT ou USDC (Binance Pay ou carteira)."
+        "q": "Como funciona o pagamento?",
+        "a": "Você começa grátis. Os planos pagos ficam dentro do painel, com os preços e o que cada um libera. O pagamento é em USDT ou USDC (Binance Pay ou carteira) e a licença é liberada em minutos."
       },
       {
         "q": "Quantas contas posso usar com a licença?",
-        "a": "A Start libera 1 conta MT4, a Mensal até 2 e a Vitalícia de 2 a 5. Precisa de mais? Some contas extras no painel (Adicionais): $25 por mês na Mensal e $49 uma vez na Vitalícia, até 20 contas por licença. Você informa o número de cada conta na compra; depois, dá pra trocar as contas 1 vez em Minha Conta, e outras trocas só pelo suporte."
+        "a": "Depende do plano: 1 conta demo no grátis e de 2 a 5 contas MT4 nos planos pagos, com contas extras no painel (Adicionais). Você informa o número de cada conta e, depois, pode trocar 1 vez em Minha Conta; outras trocas pelo suporte."
       },
       {
         "q": "Como recebo o sistema depois do pagamento?",
         "a": "Assim que o pagamento é confirmado, você recebe um email e a licença aparece em Minha Conta (você entra com o email da compra, por código, sem senha). Lá você baixa o Ai X PULSE RS e segue o guia de instalação no MT4."
       },
       {
-        "q": "O que acontece se a Licença Mensal vencer?",
+        "q": "O que acontece se o plano mensal vencer?",
         "a": "O sistema para de abrir operações novas, mas continua administrando as que já estão abertas. A renovação é feita em Minha Conta e, com o pagamento confirmado, ele volta a operar sozinho em até 5 minutos."
       },
       {
@@ -772,7 +812,7 @@
       },
       {
         "q": "Tem programa de indicação?",
-        "a": "Sim. Em Minha Conta → Indique e ganhe você tem um link próprio. Quem você indicar e comprar a Licença Mensal ou Vitalícia gera comissão: 20% no nível 1 (até 30% com bônus por indicados ativos), 5% no nível 2 e 2% no nível 3. Na Mensal a comissão se repete todo mês que o indicado renovar. Saque em USDT a partir de US$ 50."
+        "a": "Sim. Em Minha Conta → Indique e ganhe você tem um link próprio. Quem você indicar e assinar um plano gera comissão: 20% no nível 1 (até 30% com bônus por indicados ativos), 5% no nível 2 e 2% no nível 3. Nos planos mensais a comissão se repete todo mês que o indicado renovar. Saque em USDT a partir de US$ 50."
       },
       {
         "q": "Como faço pra começar?",
@@ -830,7 +870,7 @@
           "label": "proteções em cada operação"
         }
       ],
-      "cta": "Ver planos",
+      "cta": "Comece grátis",
       "cta2": "Ver resultados"
     },
     "steps": {
@@ -839,7 +879,7 @@
       "items": [
         {
           "title": "Escolha a licença",
-          "body": "Teste grátis de 3 dias numa conta demo, ou direto a Mensal ou a Vitalícia. Pagando em USDT ou USDC, libera em minutos."
+          "body": "Comece grátis numa conta demo, sem cartão e sem prazo. Quando quiser a conta real, escolha um plano no painel e pague em USDT ou USDC - libera em minutos."
         },
         {
           "title": "Instale no MT4",
@@ -947,8 +987,8 @@
     },
     "cta": {
       "title": "Quer ver na sua conta?",
-      "body": "Teste 3 dias grátis numa conta demo ou escolha a licença. Se tiver dúvida, fala comigo antes.",
-      "button": "Ver planos"
+      "body": "Comece grátis numa conta demo, sem cartão e sem prazo. Se tiver dúvida, fala comigo antes.",
+      "button": "Comece grátis"
     },
     "specs": {
       "heading": "Especificações",
@@ -1146,9 +1186,11 @@
       },
       "offerUpgrade": "Cliente da Mensal: o que você pagou nos últimos 3 meses ({credit}) já foi descontado da Vitalícia.",
       "offerTrial": "Oferta do teste grátis: US$20 a menos na sua primeira Mensal (até 48 h depois do fim do teste).",
-      "startNote": "Start: 1 conta MT4, 3 estratégias por conta, sem a Sala de Sinais. Quando quiser mais, passe pra Mensal ou Vitalícia - suas configurações continuam."
+      "startNote": "Start e Pro: preço de entrada, sem desconto de corretora. Quando quiser mais, suba de plano - suas configurações continuam.",
+      "offerWeek1": "Preço da sua 1ª semana: vale no 1º mês.",
+      "offerWeek1Life": "Preço da sua 1ª semana na Vitalícia."
     },
-    "backToPlans": "← Voltar pra Planos",
+    "backToPlans": "← Voltar pros planos",
     "recommended": "Recomendado",
     "payHint": "Entre contas Binance: confirma na hora e sem formulário de identificação.",
     "box": {
@@ -1222,10 +1264,11 @@
     "seePlans": "Ver planos",
     "plan": {
       "trial": "Passe de teste",
-      "monthly": "Licença Mensal",
-      "lifetime": "Licença Vitalícia",
-      "freeTrial": "Teste grátis (demo)",
-      "start": "Start"
+      "monthly": "Plano VIP",
+      "lifetime": "Vitalícia",
+      "freeTrial": "Plano grátis (demo)",
+      "start": "Plano Start",
+      "pro": "Plano Pro"
     },
     "status": {
       "active": "Ativa",
@@ -1382,7 +1425,9 @@
     },
     "renewPromo": "Oferta de lançamento: renove por {price} (de {regular}).",
     "addonSlot": "+{n} estratégia(s) extra(s) · 30 dias",
-    "addonAccount": "+{n} conta(s) MT4 extra(s)"
+    "addonAccount": "+{n} conta(s) MT4 extra(s)",
+    "freeUpgradeTitle": "Quer mais estratégias, mais sinais ou a conta real?",
+    "freeUpgradeCta": "Ver os planos"
   },
   "Emails": {
     "paid": {
@@ -1442,7 +1487,8 @@
       "notifications": "Notificações",
       "newsStrategy": "Estratégia de Notícias",
       "priceAction": "Price Action",
-      "history": "Histórico das operações"
+      "history": "Histórico das operações",
+      "plans": "Planos"
     },
     "menu": {
       "title": "Posição do menu",
@@ -1457,7 +1503,12 @@
     "logout": "Sair",
     "signedInAs": "Conectado como",
     "overview": {
-      "refer": { "tag": "Indique e ganhe", "title": "Ganhe {pct}% de cada amigo que assinar pelo seu link", "body": "Na Mensal você recebe todo mês, enquanto a assinatura estiver ativa. Saque em USDT.", "cta": "Pegar meu link" },
+      "refer": {
+        "tag": "Indique e ganhe",
+        "title": "Ganhe {pct}% de cada amigo que assinar pelo seu link",
+        "body": "Na Mensal você recebe todo mês, enquanto a assinatura estiver ativa. Saque em USDT.",
+        "cta": "Pegar meu link"
+      },
       "title": "Olá, {name}!",
       "titleNoName": "Dashboard",
       "intro": "Resumo das suas licenças do {product} e das suas contas MT4.",
@@ -2742,13 +2793,13 @@
     },
     "locked": {
       "badge": "Exclusivo para licenciados",
-      "title": "Libere com qualquer licença do Ai X PULSE RS",
-      "body": "Essa área faz parte do painel completo. Vale pra Licença Mensal, Vitalícia ou o teste grátis de 3 dias.",
+      "title": "Libere com o plano grátis ou um dos planos",
+      "body": "Essa área faz parte do painel. Comece grátis numa conta demo ou escolha um plano.",
       "expiredTitle": "Sua licença venceu",
       "expiredBody": "Renove pra voltar a usar essa área e todo o painel completo.",
       "plans": "Ver planos",
       "renew": "Renovar licença",
-      "trial": "Teste grátis 3 dias",
+      "trial": "Comece grátis",
       "free": "As ferramentas básicas continuam grátis no site:",
       "freeLink": "abrir ferramentas",
       "panel": {
@@ -3002,7 +3053,10 @@
       "startLink": "Prefere ligar em 3 passos simples? Abrir o passo a passo",
       "startTitle": "O Ai X Signals não está no plano Start",
       "startBody": "No Start você tem o robô e as Ai X Estratégias em 1 conta. A Sala de Sinais com o Ai X Connector (sinais executados sozinhos na sua conta) vem na Mensal e na Vitalícia.",
-      "startCta": "Passar pra Mensal"
+      "startCta": "Ver planos com mais sinais",
+      "capTitle": "{n, plural, one {Seu plano recebe # sinal por dia} other {Seu plano recebe # sinais por dia}}",
+      "capBodyFree": "No grátis vai o sinal do método de maior acerto da sala, com saída única no TP3. Os outros sinais do dia aparecem aqui, mas o Connector não abre.",
+      "capBody": "Os primeiros sinais do dia (dentro dos seus métodos e ativos) vão pro Connector. Quer a sala completa? No VIP e na Vitalícia não tem limite."
     },
     "dash": {
       "balance": "Saldo",
@@ -3186,7 +3240,9 @@
       "paManage": "Gerenciar",
       "paDisable": "Desativar",
       "paActivate": "Ativar Price Action",
-      "paOpenOnly": "Sem ordem armada: as posições abertas seguem com o stop e os alvos delas."
+      "paOpenOnly": "Sem ordem armada: as posições abertas seguem com o stop e os alvos delas.",
+      "lockedText": "Rode mais uma estratégia ao mesmo tempo com o plano {plan}.",
+      "lockedCta": "Liberar no {plan}"
     },
     "updateSig": {
       "badge": "Atualização do Ai X Signals",
@@ -3538,7 +3594,7 @@
       "intro": "Mais estratégias rodando ao mesmo tempo e mais contas MT4 na mesma licença.",
       "noLicense": "Você precisa de uma licença ativa pra comprar adicionais.",
       "pickLicense": "Para qual licença?",
-      "plan_monthly": "Mensal",
+      "plan_monthly": "VIP",
       "plan_lifetime": "Vitalícia",
       "plan_trial": "Passe",
       "slotTitle": "Estratégias extras",
@@ -3554,7 +3610,7 @@
       "accTextMonthly": "Coloque o robô em mais contas com a mesma licença. US$25 por conta por mês, que entra na renovação. Até 20 contas.",
       "accTextLifetime": "Coloque o robô em mais contas com a mesma licença. US$49 por conta, pagamento único. Até 20 contas.",
       "accHave": "Hoje: {used} de {max} contas em uso",
-      "accTrial": "Contas extras são pra Mensal e Vitalícia. O passe de teste é de 1 conta.",
+      "accTrial": "Contas extras são pros planos pagos. O plano grátis é de 1 conta demo.",
       "accMax": "Você já está no máximo de 20 contas nesta licença.",
       "totalMonthly": "Total (também nas próximas renovações)",
       "totalOnce": "Total (pagamento único)",
@@ -3568,35 +3624,41 @@
       "bonusForever": "+{n} de bônus pra sempre",
       "accLaunch": "Semana do lançamento: {price} por conta (de {regular}) até {date}",
       "plan_start": "Start",
-      "accStart": "O Start é de 1 conta. Pra colocar o robô em mais contas, passe pra Mensal (2 contas) ou Vitalícia (até 5)."
+      "accStart": "O Start é de 1 conta. Pra colocar o robô em mais contas, passe pra Mensal (2 contas) ou Vitalícia (até 5).",
+      "plan_pro": "Pro"
     },
     "trialBanner": {
-      "waitingTitle": "Seu teste grátis de 3 dias está pronto",
-      "waitingBody": "O relógio começa quando o robô conectar na conta demo {login}. Baixe o robô, instale no MT4 e escolha suas estratégias.",
+      "waitingTitle": "Seu plano grátis está pronto",
+      "waitingBody": "Ligue o robô na conta demo {login} e escolha 1 das 40 estratégias aprovadas. O grátis não tem prazo.",
       "runningTitle": "Seu teste expira em {left}",
       "runningBody": "Conta demo {login}. Gostou? Assine e leve o robô pra conta real - o que você configurou continua igual.",
       "endedTitle": "Seu teste grátis terminou",
       "endedBody": "Obrigado por testar! Assine a Mensal ou a Vitalícia pra continuar - suas estratégias e ajustes ficam salvos.",
-      "realWarn": "A conta {login} está numa conta REAL: o teste só funciona em demo. Use uma conta demo ou assine pra operar na real.",
+      "realWarn": "A conta {login} é REAL: o plano grátis funciona só em conta demo. Use uma demo ou assine um plano pra operar na real.",
       "leftDays": "{d} d {h} h",
       "leftHours": "{h} h {m} min",
-      "buy": "Assinar agora",
-      "checkTitle": "Ative seu teste em 4 passos",
+      "buy": "Ver planos",
+      "checkTitle": "Ative o seu plano grátis em 4 passos",
       "checkProgress": "{n} de {total}",
       "doNow": "Fazer agora",
       "step_download": "Baixe o robô",
       "step_downloadHint": "Downloads → versão Atual (.ex4).",
       "step_install": "Instale no MT4 e ligue",
-      "step_installHint": "WebRequest liberado, robô no gráfico do ouro M5 e AutoTrading ligado. O relógio começa aqui.",
-      "step_strategy": "Escolha suas estratégias",
-      "step_strategyHint": "Até 3 prontas em Ai X Estratégias, com 1 toque.",
+      "step_installHint": "WebRequest liberado, robô no gráfico do ouro M5 e AutoTrading ligado. Aqui começa a sua 1ª semana.",
+      "step_strategy": "Escolha sua estratégia",
+      "step_strategyHint": "1 das 40 aprovadas em Ai X Estratégias, com 1 toque. Troca quando quiser.",
       "step_signals": "Ligue a sala de sinais",
-      "step_signalsHint": "O Connector executa os sinais na sua demo.",
-      "doneTitle": "Tudo pronto! Seu teste está rodando",
-      "doneBody": "Robô conectado, estratégias escolhidas e sala de sinais ligada. Agora é acompanhar as operações ao vivo na Sala de Operações e na Dashboard.",
+      "step_signalsHint": "O Connector executa o sinal do dia na sua demo.",
+      "doneTitle": "Tudo pronto! Seu plano grátis está rodando",
+      "doneBody": "Robô conectado, estratégia escolhida e sinais ligados. Agora é acompanhar as operações ao vivo na Sala de Operações e na Dashboard.",
       "doneRoom": "Abrir a Sala de Operações",
       "doneClose": "Fechar",
-      "endedOffer": "Assinando a Mensal em até 48 h depois do fim do teste: US$20 a menos no 1º mês."
+      "endedOffer": "Assinando a Mensal em até 48 h depois do fim do teste: US$20 a menos no 1º mês.",
+      "week1Title": "1ª semana: preço especial termina em {left}",
+      "week1Body": "Start $19, Pro $29 e VIP $69 no 1º mês, e a Vitalícia $399 - só nos 7 dias desde que o robô conectou.",
+      "week1Buy": "Ver os preços",
+      "freeTitle": "Você está no plano grátis",
+      "freeBody": "Conta demo {login}, 1 estratégia e 1 sinal por dia, sem prazo. Quer mais estratégias, mais sinais ou a conta real? Veja os planos."
     },
     "backtest": {
       "title": "Backtest",
@@ -4202,6 +4264,86 @@
       "empty": "Nenhuma operação fechada nesse filtro.",
       "noAccount": "Você ainda não tem conta MT4 ligada.",
       "mixed": "moedas diferentes"
+    },
+    "tierLock": {
+      "badge": "Plano {plan}",
+      "plan_pro": "Pro",
+      "plan_vip": "VIP",
+      "cta": "Liberar com o {plan}",
+      "title_mesa": "A Mesa Pro faz parte do plano Pro",
+      "body_mesa": "Gráfico de cada ativo com os níveis da IA, painel técnico, calculadoras, sessões, calendário e notícias - tudo num lugar.",
+      "items_mesa": [
+        "Gráfico de velas de todos os ativos da sua corretora",
+        "Níveis da IA e painel técnico",
+        "Calculadoras, sessões e calendário econômico",
+        "Alertas de preço no celular"
+      ],
+      "title_pa": "O Price Action faz parte do plano Pro",
+      "body_pa": "Você marca a entrada, o stop e os alvos no gráfico e o robô executa na sua conta, com o stop real na corretora.",
+      "items_pa": [
+        "Ordem pendente direto no gráfico",
+        "Até 3 alvos e stop real na corretora",
+        "O robô cuida da ordem sozinho"
+      ],
+      "title_news": "A estratégia de notícias faz parte do plano VIP",
+      "body_news": "O robô arma as ordens antes das notícias fortes das moedas que você escolher e cuida da saída sozinho.",
+      "items_news": [
+        "Ordens armadas antes da notícia",
+        "Stop e saída automáticos",
+        "Você escolhe as moedas e o tamanho"
+      ]
+    },
+    "plansPage": {
+      "title": "Planos",
+      "intro": "Comece grátis e suba quando quiser - o que você configurou continua igual.",
+      "w1Tag": "1ª semana",
+      "w1Title": "Preço especial da sua 1ª semana",
+      "w1Body": "1º mês do Start $19, do Pro $29 e do VIP $69, e a Vitalícia $399. Depois volta o preço normal.",
+      "w1Ends": "Termina em",
+      "free": "Plano grátis",
+      "yourPlan": "Seu plano",
+      "accDemo": "1 conta demo",
+      "accounts": "{n, plural, one {# conta MT4} other {# contas MT4}}",
+      "slots": "{n, plural, one {# estratégia por vez} other {# estratégias ao mesmo tempo}}",
+      "signalsAll": "Sala de sinais completa",
+      "signalsFree": "1 sinal por dia (o de maior acerto)",
+      "signalsDay": "{n} sinais por dia",
+      "mesa": "Mesa Pro e ferramentas",
+      "pa": "Price Action",
+      "news": "Estratégia de notícias",
+      "name_start": "Start",
+      "name_pro": "Pro",
+      "name_vip": "VIP",
+      "name_lifetime": "Vitalícia",
+      "pitch_start": "Sua demo + 1 conta real",
+      "pitch_pro": "Mais estratégias, sinais e a Mesa Pro",
+      "pitch_vip": "Tudo liberado, todo mês",
+      "pitch_lifetime": "Tudo liberado, pagamento único",
+      "popular": "Mais escolhido",
+      "once": "uma vez",
+      "perMonth": "/mês",
+      "w1FirstMonth": "No 1º mês. Depois ${price}/mês.",
+      "ib": "Ou ${off} a menos com corretora parceira",
+      "current": "Plano atual",
+      "included": "Já incluído no seu plano",
+      "upgrade": "Mudar pro {plan}",
+      "choose": "Assinar o {plan}",
+      "addonsTitle": "Adicionais",
+      "addonSlot": "+1 estratégia: ${price}/mês",
+      "addonAccount": "+1 conta MT4: ${price}/mês (na Vitalícia, ${life} uma vez)",
+      "addonsNote": "Os adicionais ficam em Estratégias → Adicionais, depois de assinar um plano.",
+      "footer": "Pagamento em USDT ou USDC, liberado em minutos. Licença sem gestão de conta: o dinheiro fica na sua corretora."
+    },
+    "upsell": {
+      "resTag": "Sua demo hoje: +{pct}%",
+      "resTitle": "Numa conta real de $500, isso seria {value} hoje",
+      "resBody": "Leve o robô pra conta real a partir do plano Start. Resultado de demo não garante o da conta real.",
+      "resCta": "Ligar na conta real",
+      "sigTag": "Ai X Signals hoje",
+      "sigTitle": "Hoje a sala deu {total} sinais, você recebeu {got}",
+      "sigBody": "Os planos Pro, VIP e Vitalícia recebem mais sinais por dia.",
+      "sigBodyPro": "No VIP e na Vitalícia você recebe a sala completa.",
+      "sigCta": "Ver planos"
     }
   },
   "Claim": {
@@ -4530,7 +4672,7 @@
       "title": "Quer que uma IA faça isso por você?",
       "body": "O Ai X PULSE RS calcula o lote pelo risco, respeita horário e spread e para na meta ou no limite do dia, direto na sua conta MT4.",
       "button": "Conhecer o Ai X PULSE RS",
-      "secondary": "Teste grátis 3 dias"
+      "secondary": "Comece grátis"
     },
     "calculator": {
       "metaTitle": "Calculadora de Lote e Valor do Pip",
@@ -4788,7 +4930,7 @@
       "techPro": "A leitura completa da IA deste ativo fica na Mesa Pro",
       "proTitle": "Mais ativos e a leitura completa estão na Mesa Pro",
       "proBody": "Dentro do painel, a Mesa Pro mostra todos os ativos da sua corretora com gráfico de velas, os níveis da IA, painel técnico, calendário, notícias e alertas de preço no celular.",
-      "proCta": "Conhecer a Mesa Pro"
+      "proCta": "Comece grátis"
     },
     "news": {
       "metaTitle": "Notícias do Mercado: Ouro, Bitcoin e Forex Hoje",
@@ -4945,10 +5087,10 @@
     "start": {
       "eyebrow": "Como começar",
       "title": "Com ou sem o robô",
-      "intro": "O Ai X Signals faz parte da licença da Ai X TradeX. Quem quer só os sinais instala só o Ai X Connector, na mesma conta MT4 cadastrada na licença. Incluído na Licença Mensal e no Passe de teste; na Vitalícia, os 3 primeiros meses vêm incluídos.",
-      "buy": "Comprar a licença",
-      "plans": "Ver os planos",
-      "note": "Comece pelo teste grátis de 3 dias numa conta demo se quiser ver a sala funcionando antes."
+      "intro": "O Ai X Signals faz parte do painel da Ai X TradeX. Quem quer só os sinais instala só o Ai X Connector, na mesma conta MT4 cadastrada. No plano grátis você já recebe 1 sinal por dia na sua conta demo.",
+      "buy": "Comece grátis",
+      "plans": "Como funciona",
+      "note": "Sem cartão e sem prazo: veja a sala funcionando na sua conta demo."
     },
     "faq": {
       "eyebrow": "Perguntas",
@@ -5178,8 +5320,8 @@
     },
     "cta": {
       "title": "Quer participar do que vem?",
-      "body": "Quem está com a licença ativa recebe cada entrega. E se você tem uma ideia, me conta no grupo.",
-      "plans": "Ver planos",
+      "body": "Quem está no painel recebe cada entrega - inclusive no plano grátis. E se você tem uma ideia, me conta no grupo.",
+      "plans": "Comece grátis",
       "idea": "Mandar uma ideia"
     },
     "updated": "Atualizado em {date}. Sem datas prometidas: a ordem é de prioridade e cada item só sai quando estiver testado.",
@@ -5197,7 +5339,7 @@
       "signals": "Sinais",
       "results": "Resultados",
       "tools": "Ferramentas",
-      "plans": "Planos",
+      "plans": "Comece grátis",
       "company": "Sobre"
     },
     "group": {
@@ -5222,8 +5364,8 @@
       "d": "O que já saiu e o que vem por aí"
     },
     "plans": {
-      "t": "Planos e preços",
-      "d": "Teste grátis, Mensal ou Vitalícia"
+      "t": "Comece grátis",
+      "d": "Na sua conta demo, sem cartão e sem prazo"
     },
     "analysis": {
       "t": "Análise do dia com IA",
@@ -5265,7 +5407,7 @@
       "t": "Aviso de risco",
       "d": "Trading tem risco - leia antes"
     },
-    "promoProduct": "Teste grátis por 3 dias numa conta demo",
+    "promoProduct": "Comece grátis numa conta demo, sem prazo",
     "promoTools": "Ver todas as ferramentas",
     "book": {
       "t": "Ai X Book",
@@ -5339,48 +5481,48 @@
     ]
   },
   "Trial": {
-    "metaTitle": "Teste grátis 3 dias - Ai X TradeX",
-    "metaDescription": "Teste o Ai X PULSE RS, a sala de sinais e o painel completo por 3 dias, de graça, numa conta demo MT4. Sem cartão.",
-    "eyebrow": "Teste grátis · 3 dias",
-    "title": "Veja a inteligência artificial operando na sua conta demo. 3 dias, de graça.",
-    "subtitle": "O mesmo robô, a mesma sala de sinais e o mesmo painel dos clientes. Sem cartão, sem pagamento. Gostou, assina e leva pra conta real.",
-    "includesTitle": "O que o teste libera",
+    "metaTitle": "Comece grátis - Ai X TradeX",
+    "metaDescription": "Coloque o robô Ai X PULSE RS pra operar na sua conta demo MT4 com 1 das 40 estratégias aprovadas no laboratório. Grátis, sem cartão e sem prazo.",
+    "eyebrow": "Comece grátis · sem prazo",
+    "title": "Veja a inteligência artificial operando na sua conta demo. De graça.",
+    "subtitle": "O mesmo robô e o mesmo painel dos clientes. Sem cartão e sem prazo pra acabar. Gostou, leva pra conta real pelo painel.",
+    "includesTitle": "O que você usa grátis",
     "i1": "Ai X PULSE RS operando sozinho no seu MT4 (conta demo)",
-    "i2": "Até 3 estratégias prontas das Ai X Estratégias, aplicadas com 1 toque",
-    "i3": "Ai X Signals: a sala de sinais ao vivo com entrada, stop e alvos",
-    "i4": "Ai X Connector executando os sinais na sua demo",
-    "i5": "Painel completo: Dashboard, Sala de Operações, Mesa Pro e Ranking",
-    "i6": "Análise do trader sênior IA e notícias de impacto",
+    "i2": "1 das 40 estratégias aprovadas no laboratório, troca quando quiser",
+    "i3": "Ai X Signals: 1 sinal por dia, o do método de maior acerto da sala",
+    "i4": "Ai X Connector executando o sinal na sua demo",
+    "i5": "Painel com Dashboard, Sala de Operações e Ranking",
+    "i6": "Stop real na corretora em toda ordem",
     "rulesTitle": "Como funciona",
-    "r1": "Vale só em conta DEMO. Pra operar em conta real, é só assinar a Mensal ou a Vitalícia.",
-    "r2": "Os 3 dias começam quando o robô conecta pela primeira vez - instale com calma.",
-    "r3": "1 teste por pessoa: email, telefone e conta MT4 que nunca tiveram licença.",
-    "r4": "1 conta MT4 demo. Estratégias extras e contas extras ficam pros planos pagos.",
+    "r1": "Vale só em conta DEMO. Pra operar em conta real, escolha um plano dentro do painel.",
+    "r2": "Não tem prazo. Quando o robô conectar, começa a sua 1ª semana, com os planos mais baratos.",
+    "r3": "1 por pessoa: email, telefone e conta MT4 que nunca tiveram licença.",
+    "r4": "1 conta MT4 demo e 1 estratégia por vez. Mais estratégias, sinais e contas ficam nos planos.",
     "step1": "Seus dados",
     "step2": "Código no email",
     "name": "Nome e sobrenome",
     "namePh": "Ex.: Maria Silva",
     "email": {
-      "subject": "Seu teste grátis de 3 dias está ativo 🎁",
-      "eyebrow": "Teste grátis · 3 dias",
+      "subject": "Seu plano grátis está ativo 🎁",
+      "eyebrow": "Plano grátis",
       "hello": "Bem-vindo, {name}!",
-      "intro": "Seu teste do Ai X PULSE RS está pronto. Os 3 dias começam quando o robô conectar pela primeira vez na sua conta demo.",
+      "intro": "Seu plano grátis do Ai X PULSE RS está pronto, sem prazo pra acabar. Quando o robô conectar na sua conta demo, começa a sua 1ª semana.",
       "s1": "Entre no painel e baixe o robô em Downloads.",
       "s2": "Instale no MT4 da sua conta demo (o guia Comece mostra passo a passo).",
-      "s3": "Escolha até 3 estratégias prontas em Ai X Estratégias e ligue a sala de sinais.",
-      "rules": "O teste vale só em conta demo. Pra levar pra conta real, assine a Mensal ou a Vitalícia no painel.",
+      "s3": "Escolha 1 das 40 estratégias aprovadas em Ai X Estratégias e ligue o Ai X Connector.",
+      "rules": "O plano grátis vale só em conta demo. Pra levar pra conta real, escolha um plano no painel.",
       "button": "Abrir meu painel",
-      "key": "Sua licença de teste: {key}"
+      "key": "Sua licença grátis: {key}"
     },
     "country": "País",
     "phone": "WhatsApp / telefone",
     "login": "Número da sua conta MT4 DEMO",
     "loginHint": "Abra uma conta demo na sua corretora (de preferência Raw/Zero/ECN) e cole o número aqui.",
-    "cta": "Quero meu teste grátis de 3 dias",
+    "cta": "Quero começar grátis",
     "sending": "Enviando o código...",
-    "noCard": "Sem cartão. Sem pagamento. Cancelar não precisa - termina sozinho.",
-    "codeSent": "Mandamos um código de 6 números para {email}. Digite aqui pra ativar o teste (olhe também o spam).",
-    "activate": "Ativar meu teste",
+    "noCard": "Sem cartão. Sem pagamento. Sem prazo pra acabar.",
+    "codeSent": "Mandamos um código de 6 números para {email}. Digite aqui pra ativar o plano grátis (olhe também o spam).",
+    "activate": "Ativar meu plano grátis",
     "activating": "Ativando...",
     "back": "Corrigir dados",
     "resend": "Mandar outro código",
@@ -5391,13 +5533,13 @@
       "limit": "Muitas tentativas. Espere um pouco e tente de novo.",
       "code": "Código errado ou vencido. Confira o email ou peça outro.",
       "server": "Não deu certo agora. Tente de novo em instantes.",
-      "email": "Esse email já usou o teste ou já tem licença. Entre no painel pelo Login.",
-      "phoneUsed": "Esse telefone já foi usado num teste ou numa licença.",
-      "loginUsed": "Essa conta MT4 já teve licença ou teste. Use outra conta demo."
+      "email": "Esse email já usou o plano grátis ou já tem licença. Entre no painel pelo Login.",
+      "phoneUsed": "Esse telefone já foi usado no plano grátis ou numa licença.",
+      "loginUsed": "Essa conta MT4 já teve licença ou plano grátis. Use outra conta demo."
     },
     "emailLabel": "Email",
     "proofEyebrow": "Ao vivo, sem filtro",
-    "proofTitle": "A sala de sinais que você vai testar, operando agora",
+    "proofTitle": "A sala de sinais que você vai usar, operando agora",
     "proofIntro": "Conta virtual da casa executando todos os sinais da sala no servidor - ganhos e perdas, com data e hora."
   },
   "Book": {
@@ -5442,7 +5584,7 @@
     "result": "Resultado",
     "buy": "Compra",
     "sell": "Venda",
-    "cta": "Testar 3 dias grátis",
+    "cta": "Comece grátis",
     "risk": "Resultados passados não garantem resultados futuros. Operar forex e ouro envolve risco de perda, inclusive de todo o capital. A curva é reconstruída pelas operações fechadas (depósitos e saques não entram).",
     "factAccounts": "contas da casa publicadas",
     "factSignals": "sala de sinais (conta virtual)",
@@ -5450,7 +5592,7 @@
     "factAuto": "enviado pelo robô, sem digitação",
     "h4": {
       "t": "Você confere",
-      "b": "Teste 3 dias grátis e veja o mesmo robô e a mesma sala rodando na sua conta demo."
+      "b": "Comece grátis e veja o mesmo robô e a mesma sala rodando na sua conta demo."
     },
     "robotEyebrow": "Contas da casa",
     "signalsEyebrow": "Sala de sinais ao vivo",

@@ -26,7 +26,10 @@ export function StrategySlotsManager({
   signalsHref,
   news,
   pa,
+  locked,
 }: {
+  // 2026-12-14 planos: a próxima vaga com cadeado + o plano que libera (vitrine trancada)
+  locked?: { slot: string; plan: string; href: string };
   pa?: PaView;
   login: string;
   slots: SlotView[];
@@ -126,6 +129,16 @@ export function StrategySlotsManager({
             </div>
           );
         })}
+        {locked && (
+          <NextLink href={locked.href} className={`${card} group border-dashed border-amber-300/50 bg-amber-300/[0.05] transition hover:border-amber-300`}>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-amber-200">🔒 {t("slot", { n: locked.slot })}</p>
+              <span className="rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">{locked.plan}</span>
+            </div>
+            <p className="text-sm text-brand-ink-dim">{t("lockedText", { plan: locked.plan })}</p>
+            <span className={`${btn} mt-auto self-start bg-amber-300 text-brand-bg group-hover:brightness-110`}>{t("lockedCta", { plan: locked.plan })} →</span>
+          </NextLink>
+        )}
         {news && (
           <div className={`${card} ${newsOn ? "border-amber-400/50 bg-amber-400/5" : "border-dashed border-brand-hairline bg-brand-bg/30"}`}>
             <div className="flex items-center justify-between gap-2">

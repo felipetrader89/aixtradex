@@ -96,7 +96,7 @@ export default async function HowItWorksPage({ params }: Props) {
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button href="/products" variant="neon">
+            <Button href="/trial" variant="neon">
               {t("hero.cta")}
             </Button>
             <Button href="/results" variant="secondary">
@@ -258,7 +258,7 @@ export default async function HowItWorksPage({ params }: Props) {
         <GlowCard className="flex flex-col items-center gap-4 text-center">
           <h2 className="font-display text-2xl font-bold uppercase text-chrome">{t("cta.title")}</h2>
           <p className="max-w-md text-brand-ink-dim">{t("cta.body")}</p>
-          <Button href="/products">{t("cta.button")}</Button>
+          <Button href="/trial">{t("cta.button")}</Button>
         </GlowCard>
       </div>
     </>

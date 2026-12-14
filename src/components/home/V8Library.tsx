@@ -143,7 +143,7 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
         <p className="mx-auto mt-6 max-w-3xl text-center text-[11px] leading-relaxed text-brand-ink-dim sm:text-xs">{labels.note}</p>
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button href="/trial" variant="primary">{labels.ctaPrimary}</Button>
-          <Button href="/products" variant="secondary">{labels.ctaSecondary}</Button>
+          <Button href="/how-it-works" variant="secondary">{labels.ctaSecondary}</Button>
         </div>
       </div>
     </section>

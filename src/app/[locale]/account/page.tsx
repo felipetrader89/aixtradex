@@ -17,6 +17,7 @@ import { remoteState } from "@/lib/remote";
 import { DashboardHero } from "@/components/portal/DashboardHero";
 import { accountStatus } from "@/lib/account-status";
 import { AccountStatusCard } from "@/components/portal/AccountStatusCard";
+import { UpsellCards } from "@/components/account/UpsellCards";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -134,6 +135,7 @@ export default async function AccountOverview({ params }: Props) {
     // 2026-12-09 (Alesson: "limpar a Dashboard"): licenças, contas, operando e vencimento saíram (já estão na Situação da conta e na tabela)
   ];
 
+  const tierNow = await (await import("@/lib/entitlements")).userTier(user);
   const { getAffiliateConfig } = await import("@/lib/affiliates");
   const aff = await getAffiliateConfig().catch(() => null);
   const referPct = aff?.enabled ? (aff.levels[0] ?? 0) : 0;
@@ -167,6 +169,14 @@ export default async function AccountOverview({ params }: Props) {
 
 
       {status && <AccountStatusCard s={status} base={base} />}
+
+      {/* 2026-12-14 planos novos: gatilhos da 1ª semana (resultado da demo grátis, sinais do dia x limite do plano) */}
+      <UpsellCards
+        locale={locale}
+        tier={tierNow}
+        login={heroRow?.account.login ?? null}
+        stats={heroRow?.stats ? { balance: Number(heroRow.stats.balance), resultToday: Number(heroRow.stats.resultToday), currency: heroRow.stats.currency ?? null } : null}
+      />
 
       {heroRow && heroSummary && heroLive && heroRemote && heroExtra && (
         <DashboardHero

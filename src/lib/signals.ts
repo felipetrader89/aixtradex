@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, gte, inArray, isNull, or, sql, lt } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { PRODUCT } from "@/lib/plans";
+import { PRODUCT, TIERS, tierOf, type TierKey } from "@/lib/plans";
 import { licenseState } from "@/lib/licensing";
 import { isDemoServer } from "@/lib/panel";
 import { newsHit } from "@/lib/market-news";
@@ -384,9 +384,59 @@ export async function accountActive(login: string, server?: string | null) {
 }
 // 2026-12-03: licença da conta (o Connector 3.4 mostra o plano e o vencimento no painel dele)
 // 2026-12-10: plano Start não tem Ai X Signals (o Connector recebe "desligado" e as telas de sinais mostram o convite pra Mensal)
+// 2026-12-14 (planos novos): todo plano tem sinais - o que muda é QUANTOS por dia (TIERS.signalsDay, limitado no feed do Connector)
 export async function signalsAllowed(login: string) {
+  return Boolean(login);
+}
+/** plano da conta MT4 pros limites (conta do admin = sem limite) */
+export async function loginTier(login: string): Promise<TierKey> {
+  const { loginIsAdmin } = await import("@/lib/addons");
+  if (await loginIsAdmin(login).catch(() => false)) return "lifetime";
   const l = await accountLicense(login);
-  return l?.tier !== "start";
+  return l ? tierOf(l) : "free";
+}
+// método de MAIOR ACERTO da sala nos últimos 30 dias (o plano grátis recebe só o sinal dele) - guardado por 1 h
+let bestCache: { at: number; method: string | null } | null = null;
+export async function bestSignalMethod(): Promise<string | null> {
+  if (bestCache && Date.now() - bestCache.at < 3_600_000) return bestCache.method;
+  const rows = await db()
+    .select({ method: schema.signals.method, market: schema.signals.market, pips: schema.signals.resultPips, status: schema.signals.status })
+    .from(schema.signals)
+    .where(and(gte(schema.signals.createdAt, new Date(Date.now() - 30 * 86_400_000)), inArray(schema.signals.status, ["tp1", "tp2", "tp3", "be", "sl", "closed"])));
+  const by = new Map<string, { n: number; w: number }>();
+  for (const r of rows) {
+    if (!r.method || isTestSignal(r)) continue;
+    const x = by.get(r.method) ?? { n: 0, w: 0 };
+    x.n++;
+    if (Number(r.pips ?? 0) > 0) x.w++;
+    by.set(r.method, x);
+  }
+  const list = [...by].filter(([, x]) => x.n >= 5).sort((a, b) => b[1].w / b[1].n - a[1].w / a[1].n || b[1].n - a[1].n);
+  const method = list[0]?.[0] ?? [...by].sort((a, b) => b[1].n - a[1].n)[0]?.[0] ?? null;
+  bestCache = { at: Date.now(), method };
+  return method;
+}
+/** ids dos sinais de HOJE (UTC) que esta conta recebe pelo plano (null = sem limite) */
+export async function allowedSignalIds(login: string, prefs?: { methods?: string[] | null; symbols?: string[] | null } | null, tierIn?: TierKey): Promise<Set<number> | null> {
+  const tier = tierIn ?? (await loginTier(login));
+  const cap = TIERS[tier].signalsDay;
+  if (cap < 0) return null;
+  const best = tier === "free" ? await bestSignalMethod() : null;
+  const day = new Date();
+  day.setUTCHours(0, 0, 0, 0);
+  const today = await db()
+    .select({ id: schema.signals.id, method: schema.signals.method, market: schema.signals.market, symbol: schema.signals.symbol })
+    .from(schema.signals)
+    .where(and(gte(schema.signals.createdAt, day), sql`${schema.signals.status} <> 'cancelled'`))
+    .orderBy(schema.signals.id);
+  const ok = today.filter(
+    (s) =>
+      !isTestSignal(s) &&
+      (!best || s.method === best) &&
+      (!prefs?.methods?.length || prefs.methods.includes(s.method ?? "")) &&
+      (!prefs?.symbols?.length || prefs.symbols.includes(s.symbol))
+  );
+  return new Set(ok.slice(0, cap).map((s) => s.id));
 }
 export async function accountLicense(login: string) {
   const [row] = await db()
@@ -422,7 +472,9 @@ export async function connectorFeed(login: string, version?: string | null): Pro
   }
   // 2026-12-03: conta sem configuração = os padrões do admin (Configurações → Ai X Signals), mas DESLIGADA até o cliente ligar
   const v = st ?? { ...(await getSignalDefaults()), active: false };
-  const lic0 = await accountLicense(login);
+  // 2026-12-14 planos: quantos sinais por dia (Grátis 1 do método de maior acerto, Start 2, Pro 5) e o grátis fecha tudo no TP3
+  const tier = await loginTier(login);
+  const allowedIds = await allowedSignalIds(login, st, tier);
   // 2026-12-10: limite de perda do dia da CONTA batido (fechado hoje + aberto agora, pelo último envio do robô) = não abre sinal novo
   const lossHit = await (async () => {
     const [stt] = await db().select().from(schema.accountStats).where(eq(schema.accountStats.login, login));
@@ -435,7 +487,7 @@ export async function connectorFeed(login: string, version?: string | null): Pro
   const set = [
     // 2026-12-04: Connector antigo (< 3.6) abre UMA ORDEM POR PARTE e arredonda cada uma PRA CIMA até o lote mínimo (conta pequena
     // no ouro chegava a 5-9% de risco). Até o cliente atualizar, parciais vão como uma ordem só no TP3 (a menos ruim no teste).
-    "SET", v.active && lic0?.tier !== "start" && !lossHit ? 1 : 0, newConnector(ver ?? st?.connVersion) || !/^(split|partial)/.test(v.mode) ? v.mode : "tp3", v.breakEven ? 1 : 0, Number(v.riskPct).toFixed(2), Number(v.fixedLot).toFixed(2), v.markets.join(","), v.maxOpen, v.maxDelayMin,
+    "SET", v.active && !lossHit ? 1 : 0, tier === "free" ? "tp3" : newConnector(ver ?? st?.connVersion) || !/^(split|partial)/.test(v.mode) ? v.mode : "tp3", v.breakEven ? 1 : 0, Number(v.riskPct).toFixed(2), Number(v.fixedLot).toFixed(2), v.markets.join(","), v.maxOpen, v.maxDelayMin,
     v.trail ? 1 : 0, v.trailMode === "be2" && !newConnector(ver ?? st?.connVersion) ? "full" : v.trailMode, Number(v.maxRiskPct).toFixed(2), v.currencyGuard ? 1 : 0, Number(v.dailyLossPct).toFixed(2), Number(v.dailyGoalPct).toFixed(2),
     v.cbLosses, v.cbMinutes, v.maxSpreadPct, v.weekendClose ? 1 : 0, v.avoidRollover ? 1 : 0, v.maxHoldHours, v.partialPct,
     // 2026-12-08 Connector 3.8: meta do dia da CONTA inteira (robô + sinais), escolhida no Dashboard (padrão 3% real / 5% demo)
@@ -460,6 +512,8 @@ export async function connectorFeed(login: string, version?: string | null): Pro
     }
     // 2026-12-05: métodos e ativos escolhidos pelo cliente (vazio = todos) - o resto vai como "não abrir" (vale em todo Connector 3.x)
     if (st && s.status === "open" && ((st.methods?.length && !st.methods.includes(s.method ?? "")) || (st.symbols?.length && !st.symbols.includes(s.symbol)))) blocked = 1;
+    // 2026-12-14: além do limite de sinais por dia do plano = não abre (as já abertas seguem cuidadas)
+    if (allowedIds && s.status === "open" && !allowedIds.has(s.id)) blocked = 1;
     // mercado em teste (moedas): vai como "test" - todo Connector (2.0+) pula mercado que a conta não tem ligado, então não abre
     // ordem nova; as já abertas seguem cuidadas (a escada não depende do mercado)
     // 2026-12-11: método com STOP MÓVEL EM MEIO ALVO (ouro máx/mín de ontem) vai com "ht" no campo 16 - só o Connector 3.9+ sabe

@@ -1,6 +1,8 @@
 // pass1/pass3/pass7 = passe de teste (1, 3 ou 7 dias, 1 conta MT4, sem desconto de corretora).
 // licenseStart (2026-12-10) = plano Start: é uma Mensal (plan "monthly") com tier "start" - US$49, 1 conta MT4, 3 estratégias, sem Ai X Signals.
-export const PLAN_KEYS = ["licenseStart", "licenseMonthly", "licenseLifetime", "pass1", "pass3", "pass7"] as const;
+// 2026-12-14 PLANOS NOVOS (aprovados pelo Alesson): Grátis (teste sem prazo, só demo) -> Start $29 -> Pro $49 -> VIP $99 (a antiga
+// Mensal, plan "monthly" tier "full") -> Vitalícia $499. Os limites de cada um ficam em TIERS (lá embaixo) - fonte única.
+export const PLAN_KEYS = ["licenseStart", "licensePro", "licenseMonthly", "licenseLifetime", "pass1", "pass3", "pass7"] as const;
 export const PASS_KEYS = ["pass1", "pass3", "pass7"] as const;
 export type PassKey = (typeof PASS_KEYS)[number];
 export const isPassKey = (k: string | undefined): k is PassKey => PASS_KEYS.includes(k as PassKey);
@@ -8,6 +10,7 @@ export type PlanKey = (typeof PLAN_KEYS)[number];
 
 export const PLAN_PATH: Record<PlanKey, string> = {
   licenseStart: "license.start",
+  licensePro: "license.pro",
   licenseMonthly: "license.oneMonth",
   licenseLifetime: "license.lifetime",
   pass1: "pass.d1",
@@ -16,8 +19,9 @@ export const PLAN_PATH: Record<PlanKey, string> = {
 };
 
 export const PLAN_ACCOUNTS: Record<PlanKey, number> = {
-  licenseStart: 1,
-  licenseMonthly: 2,
+  licenseStart: 2,
+  licensePro: 3,
+  licenseMonthly: 5,
   licenseLifetime: 5,
   pass1: 1,
   pass3: 1,
@@ -35,6 +39,7 @@ export type PlanType = "monthly" | "lifetime" | "trial";
 
 export const PLAN_TYPE: Record<PlanKey, PlanType> = {
   licenseStart: "monthly",
+  licensePro: "monthly",
   licenseMonthly: "monthly",
   licenseLifetime: "lifetime",
   pass1: "trial",
@@ -51,13 +56,44 @@ export const PLAN_KEY_BY_TYPE: Record<PlanType, PlanKey> = {
 // Valores em USD usados pelo servidor (o navegador não decide preço).
 export const PLAN_PRICE_USD: Record<PlanType, number> = { monthly: 99, lifetime: 499, trial: 10 };
 export const PLAN_DISCOUNT_USD: Record<PlanType, number> = { monthly: 30, lifetime: 50, trial: 0 };
-export const PLAN_MAX_ACCOUNTS: Record<PlanType, number> = { monthly: 2, lifetime: 5, trial: 1 };
-// 2026-12-10 PLANO START
-export type PlanTier = "full" | "start";
-export const PLAN_TIER: Record<PlanKey, PlanTier> = { licenseStart: "start", licenseMonthly: "full", licenseLifetime: "full", pass1: "full", pass3: "full", pass7: "full" };
-export const START_PRICE_USD = 49;
-export const START_ACCOUNTS = 1;
-export const START_SLOTS = 3;
+export const PLAN_MAX_ACCOUNTS: Record<PlanType, number> = { monthly: 5, lifetime: 5, trial: 1 };
+// 2026-12-10 PLANO START; 2026-12-14 + PRO. tier da licença: "start" | "pro" | "full" (full = VIP na mensal, a própria Vitalícia)
+export type PlanTier = "full" | "start" | "pro";
+export const PLAN_TIER: Record<PlanKey, PlanTier> = { licenseStart: "start", licensePro: "pro", licenseMonthly: "full", licenseLifetime: "full", pass1: "full", pass3: "full", pass7: "full" };
+export const START_PRICE_USD = 29;
+export const PRO_PRICE_USD = 49;
+/** preço da mensalidade de cada tier (VIP = PLAN_PRICE_USD.monthly, com desconto de corretora) */
+export const TIER_MONTHLY_PRICE: Record<"start" | "pro", number> = { start: START_PRICE_USD, pro: PRO_PRICE_USD };
+
+// ---- LIMITES DE CADA PLANO (fonte única: vagas de estratégia, contas, sinais por dia e ferramentas) ----
+export type TierKey = "free" | "start" | "pro" | "vip" | "lifetime" | "pass";
+export type TierLimits = {
+  accounts: number; // contas MT4 da licença
+  slots: number; // estratégias ao mesmo tempo por conta
+  signalsDay: number; // sinais do Ai X Signals por dia no Connector (-1 = sala completa)
+  mesa: boolean; // Mesa Pro e ferramentas Pro
+  pa: boolean; // Price Action
+  news: boolean; // estratégia de notícias
+  demoOnly: boolean; // só conta demo
+};
+export const TIERS: Record<TierKey, TierLimits> = {
+  free: { accounts: 1, slots: 1, signalsDay: 1, mesa: false, pa: false, news: false, demoOnly: true },
+  start: { accounts: 2, slots: 2, signalsDay: 2, mesa: false, pa: false, news: false, demoOnly: false },
+  pro: { accounts: 3, slots: 3, signalsDay: 5, mesa: true, pa: true, news: false, demoOnly: false },
+  vip: { accounts: 5, slots: 5, signalsDay: -1, mesa: true, pa: true, news: true, demoOnly: false },
+  lifetime: { accounts: 5, slots: 10, signalsDay: -1, mesa: true, pa: true, news: true, demoOnly: false },
+  pass: { accounts: 1, slots: 3, signalsDay: -1, mesa: true, pa: true, news: true, demoOnly: false }, // passe pago antigo (não se vende mais)
+};
+export const TIER_RANK: Record<TierKey, number> = { free: 0, pass: 1, start: 1, pro: 2, vip: 3, lifetime: 4 };
+export const TIER_PLAN_KEY: Partial<Record<TierKey, PlanKey>> = { start: "licenseStart", pro: "licensePro", vip: "licenseMonthly", lifetime: "licenseLifetime" };
+/** tier de uma licença */
+export const tierOf = (l: { plan: string; tier?: string | null; freeTrial?: boolean | null }): TierKey =>
+  l.freeTrial ? "free" : l.plan === "lifetime" ? "lifetime" : l.plan === "trial" ? "pass" : l.tier === "start" ? "start" : l.tier === "pro" ? "pro" : "vip";
+/** o menor plano que libera um recurso */
+export const tierFor = (f: "mesa" | "pa" | "news"): TierKey => (f === "news" ? "vip" : "pro");
+// 1ª SEMANA (dentro do painel, 7 dias a partir da 1ª conexão do robô na demo grátis): 1º mês mais barato e Vitalícia US$399
+export const WEEK1_DAYS = 7;
+export const WEEK1_PRICE: Record<"start" | "pro" | "vip" | "lifetime", number> = { start: 19, pro: 29, vip: 69, lifetime: 399 };
 
 // Passe de teste: dias e preço de cada um. Recargas somam dias na mesma licença.
 export const PASS_DAYS: Record<PassKey, number> = { pass1: 1, pass3: 3, pass7: 7 };
@@ -75,9 +111,10 @@ export const FREE_ACCOUNT_SWAPS = 1;
 
 // Nome do plano pro admin (português).
 export const planLabelPt = (plan: string, passDays?: number | null, tier?: string | null) =>
-  plan === "lifetime" ? "Vitalícia" : plan === "trial" ? `Passe ${passDays ?? 1} dia${(passDays ?? 1) > 1 ? "s" : ""}` : tier === "start" ? "Start" : "Mensal";
+  plan === "lifetime" ? "Vitalícia" : plan === "trial" ? `Passe ${passDays ?? 1} dia${(passDays ?? 1) > 1 ? "s" : ""}` : tier === "start" ? "Start" : tier === "pro" ? "Pro" : "VIP";
 
 export const MT4_LOGIN = /^\d{4,12}$/;
 
 // 2026-12-01 (Alesson): a Vitalícia é vendida com pelo menos 2 contas MT4.
-export const MIN_ACCOUNTS_LIFETIME = 2;
+// 2026-12-14: com o plano grátis a conta demo já vem junto - mínimo 1.
+export const MIN_ACCOUNTS_LIFETIME = 1;

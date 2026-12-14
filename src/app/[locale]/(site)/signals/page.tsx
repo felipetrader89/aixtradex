@@ -105,8 +105,8 @@ export default async function SignalsPage({ params }: Props) {
         <section className="mb-20">
           <SectionHeading eyebrow={t("start.eyebrow")} title={t("start.title")} intro={t("start.intro")} />
           <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <Button href="/payment">{t("start.buy")}</Button>
-            <Button href="/products" variant="secondary">
+            <Button href="/trial">{t("start.buy")}</Button>
+            <Button href="/how-it-works" variant="secondary">
               {t("start.plans")}
             </Button>
           </div>

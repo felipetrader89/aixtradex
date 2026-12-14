@@ -13,7 +13,7 @@ export type ShopLicense = {
   id: string;
   key: string;
   plan: "monthly" | "lifetime" | "trial";
-  tier: "full" | "start";
+  tier: "full" | "start" | "pro";
   slots: number;
   baseSlots: number;
   bonusSlots: number;
@@ -76,7 +76,7 @@ export function AddonShop({
   const money = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
   const slotRoom = Math.max(0, 10 - lic.baseSlots);
   const accRoom = Math.max(0, 20 - lic.maxAccounts);
-  const canAcc = lic.plan !== "trial" && lic.tier !== "start";
+  const canAcc = lic.plan !== "trial";   // 2026-12-14: Start e Pro também compram conta extra
   const sp = (q: number) => slotPrices[q - 1] ?? q * 10;
   const ap = accPrice[lic.plan];
   const accReg = accRegular[lic.plan];
@@ -100,7 +100,7 @@ export function AddonShop({
           <div className={tileGrid(4, 2)}>
             {licenses.map((l) => (
               <button key={l.id} type="button" onClick={() => { setLid(l.id); setSlotQty(l.extraSlots); setAccQty(0); }} className={tileClass(l.id === lic.id, "accent", true)}>
-                <TileBody icon={l.plan === "lifetime" ? "♾️" : l.plan === "monthly" ? "📅" : "🎫"} label={l.tier === "start" ? t("plan_start") : planName(l.plan)} sub={`${l.key.slice(0, 8)}…`} />
+                <TileBody icon={l.plan === "lifetime" ? "♾️" : l.plan === "monthly" ? "📅" : "🎫"} label={l.tier === "start" ? t("plan_start") : l.tier === "pro" ? t("plan_pro") : planName(l.plan)} sub={`${l.key.slice(0, 8)}…`} />
               </button>
             ))}
           </div>
@@ -170,7 +170,7 @@ export function AddonShop({
             <Meter total={lic.maxAccounts} filled={accQty} extra={lic.extraAccounts} max={20} color="#33d6a0" />
           </div>
           {!canAcc ? (
-            <p className="mt-4 text-xs text-brand-ink-dim">{lic.tier === "start" ? t("accStart") : t("accTrial")}</p>
+            <p className="mt-4 text-xs text-brand-ink-dim">{t("accTrial")}</p>
           ) : accRoom === 0 ? (
             <p className="mt-4 text-xs text-brand-ink-dim">{t("accMax")}</p>
           ) : (

@@ -364,6 +364,12 @@ async function storeNews(login: string, make: (prev: NewsStrategy | undefined) =
   const prev = cfg.newsStrategy;
   const next = cleanNewsStrategy(make(prev));
   if (next.on && !Object.keys(next.pairs).length) return { ok: false, error: "noPairs" };
+  // 2026-12-14 planos: a estratégia de notícias é do VIP e da Vitalícia (desligar sempre pode)
+  if (next.on && !user.isAdmin) {
+    const { loginTier } = await import("@/lib/signals");
+    const { TIERS } = await import("@/lib/plans");
+    if (!TIERS[await loginTier(login)].news) return { ok: false, error: "plan" };
+  }
   if (next.on && !prev?.on) next.since = new Date().toISOString();
   else if (next.on && prev?.since) next.since = prev.since;
   else delete next.since;

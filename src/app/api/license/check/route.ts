@@ -1,10 +1,10 @@
 import { accountGoal } from "@/lib/signal-audit";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { limitSlots } from "@/lib/robot-options";
+import { cleanNewsStrategy, limitSlots } from "@/lib/robot-options";
 import { allowedSlotsForLogin } from "@/lib/addons";
 import { checkLicense } from "@/lib/licensing";
 import { parseReport, saveReport, validReportSignature } from "@/lib/account-stats";
-import { MT4_LOGIN, PRODUCT } from "@/lib/plans";
+import { MT4_LOGIN, PRODUCT, TIERS } from "@/lib/plans";
 import { configPayload, fitToRobot, getRobotConfig } from "@/lib/robot-settings";
 import { robotAtLeast } from "@/lib/robot-version";
 import { and, eq } from "drizzle-orm";
@@ -18,6 +18,14 @@ async function runningVersion(product: string, login: string, v: string | null) 
     .from(schema.accountStats)
     .where(and(eq(schema.accountStats.product, product), eq(schema.accountStats.login, login)));
   return st?.v ?? null;
+}
+// configuração que vai pro robô: só as vagas do plano, o que a versão dele entende e - 2026-12-14 planos novos - a estratégia de
+// notícias DESLIGADA (ns=0) pra quem o plano não inclui (sem a chave o robô usaria a do gráfico)
+async function robotConfigFor(product: string, account: string, v: string | null) {
+  const { loginTier } = await import("@/lib/signals");
+  let c = limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account));
+  if (!TIERS[await loginTier(account)].news) c = { ...c, newsStrategy: { ...cleanNewsStrategy(c.newsStrategy ?? {}), on: false } };
+  return fitToRobot(c, await runningVersion(product, account, v), robotAtLeast);
 }
 import { noteRobotLevel, pendingScan, saveTrades, scanReport } from "@/lib/intelligence";
 import { saveBrokerSymbols, symbolsRefreshPending } from "@/lib/broker-symbols";
@@ -151,7 +159,7 @@ export async function GET(request: Request) {
     if (cs.length !== expected.length || !timingSafeEqual(cs, expected)) return reply("ERROR|bad_signature", 403);
     try {
       const lim = await accountGoal(account);
-      const cfg = configPayload(fitToRobot(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await runningVersion(product, account, params.get("v")), robotAtLeast), await biasForConfig(), lim.pct, lim.lossPct);
+      const cfg = configPayload(await robotConfigFor(product, account, params.get("v")), await biasForConfig(), lim.pct, lim.lossPct);
       let body = params.get("cv") === cfg.slice(cfg.lastIndexOf(";ver=") + 5) ? "SAME" : `CFG|${cfg}|${sign(`${account}|${nonce}|${cfg}`)}`;
       // v7 (&sc=1): estudo de velas pendente pra esta conta → linha a mais "SCAN|id|pedido|assinatura".
       if (params.get("sc") === "1") {
@@ -178,7 +186,9 @@ CMD|${cmd.id}|${cmd.action}|${cmd.ticket}|${sign(`${account}|${nonce}|${cmd.id}|
       // 2026-12-06 PRICE ACTION: ordens pendentes criadas no gráfico da Mesa Pro (robô v7.9.13 executa; os antigos ignoram a linha)
       if (params.get("cmd") === "1") {
         const { priceOrderLines } = await import("@/lib/price-orders");
-        const po = await priceOrderLines(account, (text) => sign(`${account}|${nonce}|${text}`)).catch(() => [] as string[]);
+        // 2026-12-14: Price Action só nos planos que incluem (Pro, VIP, Vitalícia)
+        const { loginTier } = await import("@/lib/signals");
+        const po = TIERS[await loginTier(account)].pa ? await priceOrderLines(account, (text) => sign(`${account}|${nonce}|${text}`)).catch(() => [] as string[]) : [];
         if (po.length) body += String.fromCharCode(10) + po.join(String.fromCharCode(10));
       }
       return reply(body);
@@ -220,7 +230,7 @@ CMD|${cmd.id}|${cmd.action}|${cmd.ticket}|${sign(`${account}|${nonce}|${cmd.id}|
     let body = `${result.status}|${result.plan}|${expires}|${now}|${sig}`;
     if (params.get("cfg") === "1" && result.status !== "NOT_FOUND") {
       const lim = await accountGoal(account);
-      const cfg = configPayload(fitToRobot(limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account)), await runningVersion(product, account, params.get("v")), robotAtLeast), await biasForConfig(), lim.pct, lim.lossPct);
+      const cfg = configPayload(await robotConfigFor(product, account, params.get("v")), await biasForConfig(), lim.pct, lim.lossPct);
       body += `
 CFG|${cfg}|${sign(`${account}|${nonce}|${cfg}`)}`;
     }

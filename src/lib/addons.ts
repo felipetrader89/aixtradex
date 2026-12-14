@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { recordActivity } from "@/lib/activity";
-import { PRODUCT, START_SLOTS, type PlanType } from "@/lib/plans";
+import { PRODUCT, TIERS, tierOf, type PlanType } from "@/lib/plans";
 import { LAUNCH_ACCOUNT_PRICE, launchWindow, slotAddonPrice } from "@/lib/offers";
 
 // ADICIONAIS (2026-12-05, preços aprovados pelo Alesson):
@@ -13,9 +13,11 @@ import { LAUNCH_ACCOUNT_PRICE, launchWindow, slotAddonPrice } from "@/lib/offers
 // Estratégias 4 a 10 precisam do robô v7.9.12 (o portal só manda até onde o robô entende).
 export const ADDON_PRICE = { slot: 10, account: 49 } as const;
 // 2026-12-10 (Alesson): conta MT4 extra na Mensal = US$25 por mês (entra na renovação); na Vitalícia continua US$49 uma vez só
-export const ACCOUNT_MONTHLY_PRICE = 25;
+// 2026-12-14 (planos novos): conta extra nos planos mensais (Start/Pro/VIP) = US$29 por mês
+export const ACCOUNT_MONTHLY_PRICE = 29;
 export type AddonKind = keyof typeof ADDON_PRICE;
-export const BASE_SLOTS: Record<PlanType, number> = { trial: 3, monthly: 5, lifetime: 5 };
+/** @deprecated 2026-12-14 - as vagas vêm de TIERS (lib/plans.ts) */
+export const BASE_SLOTS: Record<PlanType, number> = { trial: 3, monthly: 5, lifetime: 10 };
 export const MAX_SLOTS = 10;
 export const MAX_ACCOUNTS_PER_LICENSE = 20;
 export const ADDON_DAYS = 30;
@@ -25,11 +27,12 @@ type License = typeof schema.licenses.$inferSelect;
 export const extraSlotsActive = (l: Pick<License, "extraSlots" | "extraSlotsUntil">, now = Date.now()) =>
   l.extraSlotsUntil && l.extraSlotsUntil.getTime() > now ? l.extraSlots : 0;
 /** quantas estratégias essa licença libera por conta agora */
-export const slotsFor = (l: Pick<License, "plan" | "extraSlots" | "extraSlotsUntil" | "bonusSlots" | "tier">, now = Date.now()) =>
+export const slotsFor = (l: Pick<License, "plan" | "extraSlots" | "extraSlotsUntil" | "bonusSlots" | "tier"> & { freeTrial?: boolean | null }, now = Date.now()) =>
   Math.min(MAX_SLOTS, baseSlotsOf(l) + extraSlotsActive(l, now));
 /** estratégias que a licença tem sem pagar à parte: as do plano + o bônus que não vence (oferta de lançamento) */
-export const baseSlotsOf = (l: Pick<License, "plan" | "bonusSlots" | "tier">) =>
-  Math.min(MAX_SLOTS, (l.tier === "start" ? START_SLOTS : BASE_SLOTS[l.plan]) + (l.bonusSlots ?? 0));
+// 2026-12-14: vagas pelo plano (lib/plans.ts TIERS): Grátis 1, Start 2, Pro 3, VIP 5, Vitalícia 10
+export const baseSlotsOf = (l: Pick<License, "plan" | "bonusSlots" | "tier"> & { freeTrial?: boolean | null }) =>
+  Math.min(MAX_SLOTS, TIERS[tierOf(l)].slots + (l.bonusSlots ?? 0));
 /** preço de cada conta MT4 extra pra essa licença agora (Vitalícia na semana do lançamento = US$29) */
 export async function accountAddonPrice(plan: PlanType) {
   if (plan === "monthly") return ACCOUNT_MONTHLY_PRICE;
@@ -43,7 +46,9 @@ export async function slotsForLogin(login: string) {
     .from(schema.licenseAccounts)
     .innerJoin(schema.licenses, eq(schema.licenses.id, schema.licenseAccounts.licenseId))
     .where(and(eq(schema.licenseAccounts.product, PRODUCT.slug), eq(schema.licenseAccounts.login, login)));
-  return rows.length ? Math.max(...rows.map((r) => slotsFor(r.l))) : BASE_SLOTS.trial;
+  // 2026-12-14: só licença em dia conta (um teste antigo vencido não dá vaga a mais)
+  const live = rows.filter((r) => r.l.status === "active" && (!r.l.expiresAt || r.l.expiresAt.getTime() > Date.now()));
+  return live.length ? Math.max(...live.map((r) => slotsFor(r.l))) : TIERS.free.slots;
 }
 
 // mesmo esquema de valor exato do checkout (lib/licensing.ts): preço + centavos que nenhum pedido pendente usa
@@ -66,9 +71,9 @@ export async function createAddonOrder(userId: string, licenseId: string, kind: 
   if (!l || l.status !== "active" || (l.expiresAt && l.expiresAt.getTime() < Date.now())) return { ok: false, error: "license" };
   if (!Number.isInteger(qty) || qty < 1) return { ok: false, error: "qty" };
   if (kind === "account") {
-    if (l.plan === "trial" || l.tier === "start") return { ok: false, error: "plan" };   // Start: mais contas = passar pra Mensal
+    if (l.plan === "trial") return { ok: false, error: "plan" };   // grátis/passe: mais contas = assinar um plano
     if (l.maxAccounts + qty > MAX_ACCOUNTS_PER_LICENSE) return { ok: false, error: "qty" };
-  } else if (baseSlotsOf(l) + qty > MAX_SLOTS) return { ok: false, error: "qty" };
+  } else if (l.plan === "trial" || baseSlotsOf(l) + qty > MAX_SLOTS) return { ok: false, error: l.plan === "trial" ? "plan" : "qty" };
   // um adicional pendente por licença e tipo (refazer = troca o anterior)
   await db()
     .update(schema.orders)
@@ -150,7 +155,7 @@ export async function slotsOnSale() {
 // pra rodar as 40 estratégias aprovadas nas demos. Robô abaixo da v7.9.22 entende no máximo 10 (o v7.9.12-21) ou 3.
 export const ADMIN_SLOTS = 50;
 const V8_ROBOT = [7, 9, 22];
-async function loginIsAdmin(login: string) {
+export async function loginIsAdmin(login: string) {
   const { getAdminEmails } = await import("@/lib/config");
   const admins = (await getAdminEmails()).all;
   if (!admins.length) return false;

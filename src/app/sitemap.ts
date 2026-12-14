@@ -5,7 +5,7 @@ import { routing } from "@/i18n/routing";
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const paths = [
   "/",
-  "/products",
+  "/trial",
   "/how-it-works",
   "/roadmap",
   "/signals",

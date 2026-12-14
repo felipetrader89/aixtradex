@@ -43,7 +43,7 @@ export function Footer() {
     { href: "/signals", label: nav("signals") },
     { href: "/results", label: nav("results") },
     { href: "/book", label: nav("book") },
-    { href: "/products", label: nav("products") },
+    { href: "/trial", label: nav("products") },
     { href: "/about", label: nav("about") },
     { href: "/faq", label: nav("faq") },
     { href: "/contact", label: nav("contact") },

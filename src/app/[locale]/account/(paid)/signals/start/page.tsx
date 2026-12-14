@@ -119,11 +119,15 @@ export default async function SignalsStartPage({ params, searchParams }: Props) 
       r: x.r,
     }));
 
+  // 2026-12-14 planos: quantos sinais por dia a conta escolhida recebe (-1 = sala completa)
+  const tierNowS = login ? await (await import("@/lib/signals")).loginTier(login) : null;
+  const capNow = tierNowS ? (await import("@/lib/plans")).TIERS[tierNowS].signalsDay : -1;
+
   return (
     <div className="flex flex-col gap-5">
       <PortalHeader icon="room" title={t("title")} intro={t("intro")} />
-      {rows.length > 0 && rows.every((r) => r.license.tier === "start") && (
-        <StartSignalsNotice locale={locale} title={ts("startTitle")} body={ts("startBody")} cta={ts("startCta")} />
+      {capNow >= 0 && (
+        <StartSignalsNotice locale={locale} title={ts("capTitle", { n: capNow })} body={ts(tierNowS === "free" ? "capBodyFree" : "capBody")} cta={ts("startCta")} />
       )}
       <SignalsStart
         accounts={accounts}

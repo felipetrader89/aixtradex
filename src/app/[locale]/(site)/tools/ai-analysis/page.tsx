@@ -70,7 +70,7 @@ export default async function AiAnalysisPage({ params, searchParams }: Props) {
             <p className="font-display text-lg font-bold text-chrome">{t("proTitle")}</p>
             <p className="mt-1 text-sm text-brand-ink-dim">{t("proBody")}</p>
           </div>
-          <Link href="/products" className="shrink-0 rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg hover:brightness-110">
+          <Link href="/trial" className="shrink-0 rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg hover:brightness-110">
             {t("proCta")}
           </Link>
         </div>

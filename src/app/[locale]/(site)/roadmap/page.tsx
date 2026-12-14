@@ -125,7 +125,7 @@ export default async function RoadmapPage({ params }: Props) {
           <h2 className="font-display text-2xl font-bold uppercase text-chrome">{t("cta.title")}</h2>
           <p className="max-w-xl text-brand-ink-dim">{t("cta.body")}</p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button href="/products">{t("cta.plans")}</Button>
+            <Button href="/trial">{t("cta.plans")}</Button>
             <Button href={siteConfig.telegramUrl} variant="secondary">
               {t("cta.idea")}
             </Button>

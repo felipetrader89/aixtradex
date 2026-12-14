@@ -151,6 +151,16 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
           : { text: t("statusNew"), cls: "bg-brand-surface-2 text-brand-ink-dim" };
   const riskCls = { low: "text-brand-accent", medium: "text-amber-300", high: "text-red-300" } as const;
 
+  // 2026-12-14 planos: a próxima vaga com cadeado e o plano que libera mais estratégias
+  const tierNow = await (await import("@/lib/entitlements")).userTier(user);
+  const { TIERS: TT } = await import("@/lib/plans");
+  const nextTier = (["start", "pro", "vip", "lifetime"] as const).find((k) => TT[k].slots > maxSlots);
+  const tpl = await getTranslations({ locale, namespace: "Portal.plansPage" });
+  const lockedSlot =
+    tierNow && tierNow !== "lifetime" && nextTier && maxSlots < 10
+      ? { slot: String(maxSlots + 1), plan: tpl(`name_${nextTier}`), href: `/${locale}/account/plans?from=slots` }
+      : undefined;
+
   return (
     <div className="flex flex-col gap-6">
       <PortalHeader icon="intel" title={t("title")} intro={t("intro")} />
@@ -205,6 +215,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
             href: `/${locale}/account/news`,
           }}
           pa={pa}
+          locked={lockedSlot}
         />
       )}
 

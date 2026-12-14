@@ -18,7 +18,7 @@
     },
     "faq": {
       "title": "FAQ",
-      "description": "Questions about Ai X PULSE RS: how the AI works, risk profiles, brokers, deposit, requirements, billing, trial pass and how to start."
+      "description": "Questions about Ai X PULSE RS: how the AI works, risk profiles, brokers, deposit, requirements, the free plan and how to start."
     },
     "blog": {
       "title": "Blog",
@@ -60,7 +60,7 @@
   "Nav": {
     "account": "My account",
     "home": "Home",
-    "products": "Plans",
+    "products": "Start free",
     "results": "Results",
     "about": "About",
     "faq": "FAQ",
@@ -123,8 +123,8 @@
     "hero": {
       "title": "AI trading on your MT4 account",
       "subtitle": "Ai X PULSE RS trades on its own in your MetaTrader 4, with a daily goal, a loss limit and protection on every order. Your dashboard also gives you a signal room, ready-made strategies and AI tools. Your money stays with your broker.",
-      "ctaPrimary": "Get started",
-      "ctaSecondary": "3-day free trial",
+      "ctaPrimary": "Start free",
+      "ctaSecondary": "How it works",
       "ctaTertiary": "Join the Telegram group",
       "eyebrow": "AI powered forex trading",
       "trust": [
@@ -179,8 +179,8 @@
           "body": "An analyst on every pair watching the chart, the senior trader (AI) commenting on every trade and the ranking of the settings that perform best among clients."
         }
       ],
-      "proNote": "Ai X Pro is already included in the Monthly License and the Trial Pass. On the Lifetime License, 3 months are included, then it is optional at $49/month. The robot works with or without it.",
-      "cta": "See plans"
+      "proNote": "Start free on a demo account with 1 strategy. When you want more strategies, more signals or a live account, just move up a plan from the dashboard.",
+      "cta": "Start free"
     },
     "v8": {
       "eyebrow": "Ai X Strategies · v8",
@@ -206,8 +206,8 @@
       "showAll": "See all {n}",
       "showLess": "Show less",
       "note": "R = the amount you risk on each trade. Lab figures for 2024-2026 with costs, on each strategy's best asset. Past results do not guarantee future results; trading involves risk.",
-      "ctaPrimary": "Try free for 3 days",
-      "ctaSecondary": "See the plans"
+      "ctaPrimary": "Start free",
+      "ctaSecondary": "How it works"
     },
     "signalsLive": {
       "eyebrow": "Ai X Signals live",
@@ -400,9 +400,9 @@
       "body": "Works with any MT4 broker on a Raw, Zero or ECN account. At partner brokers, open an account through my link or switch your IB code to mine to get a license discount."
     },
     "finalCta": {
-      "title": "Ready to try it on your account?",
-      "body": "Start with 3 free days on a demo account. No card, no commitment.",
-      "primary": "Start the free trial",
+      "title": "Ready to see it on your account?",
+      "body": "Start free on a demo account. No card and no end date.",
+      "primary": "Start free",
       "secondary": "Message me on Telegram"
     },
     "mockup": {
@@ -472,6 +472,37 @@
       "mute": "Turn sound off",
       "unmute": "Turn sound on",
       "close": "Close"
+    },
+    "free": {
+      "eyebrow": "Start free",
+      "title": "No card. No end date.",
+      "intro": "The robot trades on your demo account and you follow the results live, for free.",
+      "steps": [
+        {
+          "t": "Sign up",
+          "d": "Email, name, phone and country."
+        },
+        {
+          "t": "Your MT4 demo account",
+          "d": "Just the account number. Opens in 2 minutes at any broker."
+        },
+        {
+          "t": "Pick the strategy",
+          "d": "1 of the 40 approved in the lab. The robot starts trading."
+        }
+      ],
+      "getsTitle": "What you use for free",
+      "gets": [
+        "Ai X PULSE RS robot in your MT4",
+        "1 active strategy, swap anytime",
+        "1 Ai X Signals signal a day",
+        "Live results on the dashboard and your phone",
+        "Real stop at the broker on every order",
+        "Demo account: no risk to your money"
+      ],
+      "more": "Like the results? From the dashboard you take the robot to a live account and unlock more strategies and more signals.",
+      "cta": "Start free now",
+      "note": "License only, no account management. Past results don't guarantee future results."
     }
   },
   "Products": {
@@ -536,21 +567,21 @@
       "description": "You get Ai X PULSE RS and install it straight on your MT4 accounts, with no account management from me. Start unlocks 1 MT4 account, Monthly up to 2 and Lifetime 2 to 5 - and you can add extra accounts in the dashboard. You enter each account number at purchase and, if needed, can correct it once in My Account.",
       "requirementsNote": "Use a low-spread account (Raw, Zero or ECN) with a gold spread of up to 16 pts. In the 2024-2026 tests, higher costs cut the results sharply, so the system does not open trades when the spread is above the limit. This limit is for gold, for better performance on it; it does not apply to the other pairs, which each have their own limit.",
       "oneMonth": {
-        "label": "Monthly License",
+        "label": "VIP plan",
         "price": "$99",
         "period": "/month",
-        "note": "Up to 2 MT4 accounts · Ai X Pro included",
+        "note": "5 MT4 accounts · 5 strategies · full signals room · Price Action · News",
         "discount": "$30",
         "discountPrice": "$69",
         "discountNote": "or $69/month with a partner broker discount"
       },
       "lifetime": {
-        "label": "Lifetime License",
+        "label": "Lifetime",
         "price": "$499",
         "period": "",
         "originalPrice": "$997",
         "badge": "50% OFF",
-        "note": "One-time payment: robot and license forever - 2 to 5 MT4 accounts · Ai X Pro included for 3 months",
+        "note": "One-time payment · 5 MT4 accounts · 10 strategies · everything unlocked",
         "discount": "$50",
         "discountPrice": "$449",
         "discountNote": "or $449 with a partner broker discount"
@@ -560,15 +591,24 @@
       "ctaOneMonth": "Get the Monthly License",
       "ctaLifetime": "Get the Lifetime License",
       "start": {
-        "label": "Start License",
+        "label": "Start plan",
+        "price": "$29",
+        "period": "/month",
+        "note": "2 MT4 accounts · 2 strategies · 2 signals a day",
+        "discount": "$0",
+        "discountPrice": "$29",
+        "discountNote": "Entry price - no broker discount"
+      },
+      "ctaStart": "Start with Start",
+      "pro": {
+        "label": "Pro plan",
         "price": "$49",
         "period": "/month",
-        "note": "1 MT4 account · 3 strategies per account · robot + Ai X Strategies (no Ai X Signals)",
+        "note": "3 MT4 accounts · 3 strategies · 5 signals a day · Pro Desk · Price Action",
         "discount": "$0",
         "discountPrice": "$49",
-        "discountNote": "Entry price - no partner broker discount"
-      },
-      "ctaStart": "Start with Start"
+        "discountNote": "Entry price - no broker discount"
+      }
     },
     "faqCta": "Still unsure? See the FAQ",
     "pro": {
@@ -638,7 +678,7 @@
     },
     "brokers": {
       "title": "Partner brokers",
-      "body": "Ai X PULSE RS works at any MetaTrader 4 broker, on a low-spread account (Raw, Zero or ECN) with a gold spread of up to 16 pts. At the partner brokers below you get a license discount by opening an account through my link or switching your account's IB code to mine: $30 per month on the Monthly License and $50 on the Lifetime License. This is not investment advice.",
+      "body": "Ai X PULSE RS works with any MetaTrader 4 broker, on a low-spread account (Raw, Zero or ECN), with up to 16 pts spread on gold. With the partner brokers below you get a discount on the plan by opening an account through my link or switching your account's IB code to mine. This is not investment advice.",
       "comingSoon": "More brokers coming soon"
     },
     "closing": {
@@ -704,7 +744,7 @@
       },
       {
         "q": "Can I run several strategies on the same account?",
-        "a": "Yes. The robot runs up to 5 strategies at once on the same account (3 on Start; up to 10 with US$10/month add-ons), plus News and Price Action. In Ai X Strategies you turn on a ready strategy with 1 tap and track each one's result separately in the dashboard. The featured one is gold at yesterday's high/low, approved in testing; the others (Fimathe, London and New York opens, Turtle, moving averages, Bollinger and more) are testing on our demo accounts and show live results."
+        "a": "Yes. The robot runs several strategies at the same time on the same account: 1 on the free plan, 2 on Start, 3 on Pro, 5 on VIP and 10 on Lifetime. In Ai X Strategies you turn on one of the 40 lab-approved strategies in 1 tap and follow each one's results separately in the dashboard."
       },
       {
         "q": "Is this an investment fund or account management?",
@@ -720,7 +760,7 @@
       },
       {
         "q": "Which brokers are compatible?",
-        "a": "Any broker with MetaTrader 4, on a low-spread account (Raw, Zero or ECN) with a gold spread of up to 16 pts. If you open an account through my link (or switch the IB code to mine) at a partner broker - FPMarkets, Tickmill, Vantage or Exness - you get $30 off per month on the Monthly License or $50 off the Lifetime License."
+        "a": "Any MetaTrader 4 broker, on a low-spread account (Raw, Zero or ECN), with up to 16 pts spread on gold. If you open an account through my link (or switch the IB code to mine) at a partner broker - FPMarkets, Tickmill, Vantage or Exness - you get a discount on the plan."
       },
       {
         "q": "Does it work on MT5?",
@@ -743,23 +783,23 @@
         "a": "MetaTrader 4, Raw, Zero or ECN account, gold spread up to 16 pts, 1:500 leverage recommended. The system sits on the gold chart (XAU/USD) and trades gold and the pairs you choose (the major forex pairs or other assets from your broker). Portal settings are read every 30 seconds, and accounts send balance and results to the dashboard every 5 minutes. Available in English, Portuguese and Spanish."
       },
       {
-        "q": "Can I test before subscribing?",
-        "a": "Yes. The free trial unlocks the robot, the signals room and the full dashboard for 3 days on an MT4 demo account, no card - the 3 days start when the robot connects. To test on a live account before subscribing, there is the 7-day Pass (US$49) inside the dashboard, and it becomes a discount on Monthly or Lifetime."
+        "q": "Can I start for free?",
+        "a": "Yes. The free plan gives you the robot on an MT4 demo account with 1 strategy (swap anytime) and 1 signal a day, no card and no end date. When you want a live account, more strategies or more signals, the plans are inside the dashboard."
       },
       {
-        "q": "How does billing work?",
-        "a": "Start License: $49/month, 1 MT4 account and 3 strategies (no Ai X Signals). Monthly License: $99/month, up to 2 MT4 accounts (extra account $25/month). Lifetime License: $499 (was $997), one-time payment, 2 to 5 MT4 accounts (extra account $49, once). Payment is in USDT or USDC (Binance Pay or wallet)."
+        "q": "How does payment work?",
+        "a": "You start free. Paid plans are inside the dashboard, with the prices and what each one unlocks. Payment is in USDT or USDC (Binance Pay or wallet) and the license is activated in minutes."
       },
       {
         "q": "How many accounts can I use with the license?",
-        "a": "Start unlocks 1 MT4 account, Monthly up to 2 and Lifetime 2 to 5. Need more? Add extra accounts in the dashboard (Add-ons): $25 a month on Monthly and $49 once on Lifetime, up to 20 accounts per license. You enter each account number at purchase; later you can swap accounts once in My Account, and further swaps only through support."
+        "a": "It depends on the plan: 1 demo account on the free plan and 2 to 5 MT4 accounts on paid plans, with extra accounts in the dashboard (Add-ons). You enter each account number and can swap once later in My Account; other swaps through support."
       },
       {
         "q": "How do I receive the system after payment?",
         "a": "As soon as payment is confirmed, you get an email and the license appears in My Account (you sign in with the purchase email, by code, no password). There you download Ai X PULSE RS and follow the MT4 installation guide."
       },
       {
-        "q": "What happens if the Monthly License expires?",
+        "q": "What happens if the monthly plan expires?",
         "a": "The system stops opening new trades but keeps managing the ones already open. Renewal is done in My Account and, once payment is confirmed, it resumes on its own within 5 minutes."
       },
       {
@@ -772,7 +812,7 @@
       },
       {
         "q": "Is there a referral program?",
-        "a": "Yes. In My Account → Refer and earn you get your own link. Anyone you refer who buys the Monthly or Lifetime license generates a commission: 20% on level 1 (up to 30% with the bonus for active referrals), 5% on level 2 and 2% on level 3. On Monthly the commission repeats every month the referral renews. Withdrawals in USDT from US$50."
+        "a": "Yes. In My Account → Refer and earn you get your own link. Anyone you refer who subscribes to a plan earns you commission: 20% on level 1 (up to 30% with bonuses for active referrals), 5% on level 2 and 2% on level 3. On monthly plans the commission repeats every month the referral renews. Withdraw in USDT from US$ 50."
       },
       {
         "q": "How do I get started?",
@@ -830,7 +870,7 @@
           "label": "protections on every trade"
         }
       ],
-      "cta": "See plans",
+      "cta": "Start free",
       "cta2": "See results"
     },
     "steps": {
@@ -839,7 +879,7 @@
       "items": [
         {
           "title": "Choose a license",
-          "body": "3-day free trial on a demo account, or go straight to Monthly or Lifetime. Paying in USDT or USDC, it activates in minutes."
+          "body": "Start free on a demo account, no card and no end date. When you want a live account, choose a plan in the dashboard and pay in USDT or USDC - activated in minutes."
         },
         {
           "title": "Install it in MT4",
@@ -947,8 +987,8 @@
     },
     "cta": {
       "title": "Want to see it on your account?",
-      "body": "Try 3 free days on a demo account or pick your license. Questions? Talk to me first.",
-      "button": "See plans"
+      "body": "Start free on a demo account, no card and no end date. Any questions, talk to me first.",
+      "button": "Start free"
     },
     "specs": {
       "heading": "Specifications",
@@ -1146,9 +1186,11 @@
       },
       "offerUpgrade": "Monthly client: what you paid in the last 3 months ({credit}) is already taken off the Lifetime price.",
       "offerTrial": "Free trial offer: US$20 off your first Monthly (up to 48 h after the trial ends).",
-      "startNote": "Start: 1 MT4 account, 3 strategies per account, no Signals Room. When you want more, move to Monthly or Lifetime - your settings stay."
+      "startNote": "Start and Pro: entry price, no broker discount. When you want more, move up a plan - your settings stay.",
+      "offerWeek1": "Your 1st-week price: valid for the 1st month.",
+      "offerWeek1Life": "Your 1st-week price on Lifetime."
     },
-    "backToPlans": "← Back to Plans",
+    "backToPlans": "← Back to plans",
     "recommended": "Recommended",
     "payHint": "Between Binance accounts: confirmed instantly, with no identification form.",
     "box": {
@@ -1222,10 +1264,11 @@
     "seePlans": "See plans",
     "plan": {
       "trial": "Trial pass",
-      "monthly": "Monthly License",
-      "lifetime": "Lifetime License",
-      "freeTrial": "Free trial (demo)",
-      "start": "Start"
+      "monthly": "VIP plan",
+      "lifetime": "Lifetime",
+      "freeTrial": "Free plan (demo)",
+      "start": "Start plan",
+      "pro": "Pro plan"
     },
     "status": {
       "active": "Active",
@@ -1382,7 +1425,9 @@
     },
     "renewPromo": "Launch offer: renew for {price} (was {regular}).",
     "addonSlot": "+{n} extra strategy(ies) · 30 days",
-    "addonAccount": "+{n} extra MT4 account(s)"
+    "addonAccount": "+{n} extra MT4 account(s)",
+    "freeUpgradeTitle": "Want more strategies, more signals or a live account?",
+    "freeUpgradeCta": "See the plans"
   },
   "Emails": {
     "paid": {
@@ -1442,7 +1487,8 @@
       "notifications": "Notifications",
       "newsStrategy": "News Strategy",
       "priceAction": "Price Action",
-      "history": "Trade history"
+      "history": "Trade history",
+      "plans": "Plans"
     },
     "menu": {
       "title": "Menu position",
@@ -1457,7 +1503,12 @@
     "logout": "Sign out",
     "signedInAs": "Signed in as",
     "overview": {
-      "refer": { "tag": "Refer and earn", "title": "Earn {pct}% from every friend who subscribes through your link", "body": "On the Monthly plan you earn every month while the subscription stays active. Withdraw in USDT.", "cta": "Get my link" },
+      "refer": {
+        "tag": "Refer and earn",
+        "title": "Earn {pct}% from every friend who subscribes through your link",
+        "body": "On the Monthly plan you earn every month while the subscription stays active. Withdraw in USDT.",
+        "cta": "Get my link"
+      },
       "title": "Hi, {name}!",
       "titleNoName": "Dashboard",
       "intro": "Summary of your {product} licenses and MT4 accounts.",
@@ -2742,13 +2793,13 @@
     },
     "locked": {
       "badge": "Licensed users only",
-      "title": "Unlock with any Ai X PULSE RS license",
-      "body": "This area is part of the full dashboard. Available on Monthly, Lifetime or the 3-day free trial.",
+      "title": "Unlock with the free plan or one of the plans",
+      "body": "This area is part of the dashboard. Start free on a demo account or choose a plan.",
       "expiredTitle": "Your license has expired",
       "expiredBody": "Renew to use this area and the full dashboard again.",
       "plans": "See plans",
       "renew": "Renew license",
-      "trial": "3-day free trial",
+      "trial": "Start free",
       "free": "The basic tools are still free on the site:",
       "freeLink": "open tools",
       "panel": {
@@ -3002,7 +3053,10 @@
       "startLink": "Prefer 3 simple steps? Open the step-by-step setup",
       "startTitle": "Ai X Signals is not in the Start plan",
       "startBody": "On Start you get the robot and Ai X Strategies on 1 account. The Signals Room with the Ai X Connector (signals executed on your account automatically) comes with Monthly and Lifetime.",
-      "startCta": "Move to Monthly"
+      "startCta": "See plans with more signals",
+      "capTitle": "{n, plural, one {Your plan gets # signal a day} other {Your plan gets # signals a day}}",
+      "capBodyFree": "On the free plan you get the signal from the room's most accurate method, with a single exit at TP3. The day's other signals show here, but the Connector doesn't open them.",
+      "capBody": "The first signals of the day (within your methods and assets) go to the Connector. Want the full room? VIP and Lifetime have no limit."
     },
     "dash": {
       "balance": "Balance",
@@ -3186,7 +3240,9 @@
       "paManage": "Manage",
       "paDisable": "Turn off",
       "paActivate": "Activate Price Action",
-      "paOpenOnly": "No armed order: the open positions keep their stop and targets."
+      "paOpenOnly": "No armed order: the open positions keep their stop and targets.",
+      "lockedText": "Run one more strategy at the same time with the {plan} plan.",
+      "lockedCta": "Unlock on {plan}"
     },
     "updateSig": {
       "badge": "Ai X Signals update",
@@ -3538,7 +3594,7 @@
       "intro": "More strategies running at the same time and more MT4 accounts on the same license.",
       "noLicense": "You need an active license to buy add-ons.",
       "pickLicense": "For which license?",
-      "plan_monthly": "Monthly",
+      "plan_monthly": "VIP",
       "plan_lifetime": "Lifetime",
       "plan_trial": "Pass",
       "slotTitle": "Extra strategies",
@@ -3554,7 +3610,7 @@
       "accTextMonthly": "Run the robot on more accounts with the same license. US$25 per account per month, added to the renewal. Up to 20 accounts.",
       "accTextLifetime": "Run the robot on more accounts with the same license. US$49 per account, one-time payment. Up to 20 accounts.",
       "accHave": "Now: {used} of {max} accounts in use",
-      "accTrial": "Extra accounts are for Monthly and Lifetime. The trial pass is for 1 account.",
+      "accTrial": "Extra accounts are for paid plans. The free plan has 1 demo account.",
       "accMax": "You are already at the maximum of 20 accounts on this license.",
       "totalMonthly": "Total (also on the next renewals)",
       "totalOnce": "Total (one-time payment)",
@@ -3568,35 +3624,41 @@
       "bonusForever": "+{n} bonus forever",
       "accLaunch": "Launch week: {price} per account (was {regular}) until {date}",
       "plan_start": "Start",
-      "accStart": "Start is for 1 account. To run the robot on more accounts, move to Monthly (2 accounts) or Lifetime (up to 5)."
+      "accStart": "Start is for 1 account. To run the robot on more accounts, move to Monthly (2 accounts) or Lifetime (up to 5).",
+      "plan_pro": "Pro"
     },
     "trialBanner": {
-      "waitingTitle": "Your 3-day free trial is ready",
-      "waitingBody": "The clock starts when the robot connects on demo account {login}. Download the robot, install it on MT4 and pick your strategies.",
+      "waitingTitle": "Your free plan is ready",
+      "waitingBody": "Turn the robot on in demo account {login} and pick 1 of the 40 approved strategies. The free plan has no end date.",
       "runningTitle": "Your trial expires in {left}",
       "runningBody": "Demo account {login}. Like it? Subscribe and take the robot to a live account - your setup stays the same.",
       "endedTitle": "Your free trial has ended",
       "endedBody": "Thanks for trying! Subscribe to Monthly or Lifetime to continue - your strategies and settings are saved.",
-      "realWarn": "Account {login} is a LIVE account: the trial only works on demo. Use a demo account or subscribe to trade live.",
+      "realWarn": "Account {login} is LIVE: the free plan only works on a demo account. Use a demo or subscribe to a plan to trade live.",
       "leftDays": "{d} d {h} h",
       "leftHours": "{h} h {m} min",
-      "buy": "Subscribe now",
-      "checkTitle": "Activate your trial in 4 steps",
+      "buy": "See plans",
+      "checkTitle": "Activate your free plan in 4 steps",
       "checkProgress": "{n} of {total}",
       "doNow": "Do it now",
       "step_download": "Download the robot",
       "step_downloadHint": "Downloads → Current version (.ex4).",
       "step_install": "Install it on MT4 and turn it on",
-      "step_installHint": "WebRequest allowed, robot on the gold M5 chart and AutoTrading on. The clock starts here.",
-      "step_strategy": "Pick your strategies",
-      "step_strategyHint": "Up to 3 ready-made ones in Ai X Strategies, in one tap.",
+      "step_installHint": "WebRequest allowed, robot on the gold M5 chart and AutoTrading on. Your 1st week starts here.",
+      "step_strategy": "Pick your strategy",
+      "step_strategyHint": "1 of the 40 approved in Ai X Strategies, in 1 tap. Swap anytime.",
       "step_signals": "Turn on the signals room",
-      "step_signalsHint": "The Connector executes the signals on your demo.",
-      "doneTitle": "All set! Your trial is running",
-      "doneBody": "Robot connected, strategies picked and signals room on. Now just follow the trades live in the Trading Room and on the Dashboard.",
+      "step_signalsHint": "The Connector trades the signal of the day on your demo.",
+      "doneTitle": "All set! Your free plan is running",
+      "doneBody": "Robot connected, strategy picked and signals on. Now follow the trades live in the Trading Room and on the Dashboard.",
       "doneRoom": "Open the Trading Room",
       "doneClose": "Close",
-      "endedOffer": "Subscribe to the Monthly within 48 h after the trial: US$20 off the 1st month."
+      "endedOffer": "Subscribe to the Monthly within 48 h after the trial: US$20 off the 1st month.",
+      "week1Title": "1st week: special price ends in {left}",
+      "week1Body": "Start $19, Pro $29 and VIP $69 for the 1st month, and Lifetime $399 - only within 7 days of the robot connecting.",
+      "week1Buy": "See the prices",
+      "freeTitle": "You're on the free plan",
+      "freeBody": "Demo account {login}, 1 strategy and 1 signal a day, no end date. Want more strategies, more signals or a live account? See the plans."
     },
     "backtest": {
       "title": "Backtest",
@@ -4202,6 +4264,86 @@
       "empty": "No closed trades for this filter.",
       "noAccount": "You don't have an MT4 account linked yet.",
       "mixed": "mixed currencies"
+    },
+    "tierLock": {
+      "badge": "{plan} plan",
+      "plan_pro": "Pro",
+      "plan_vip": "VIP",
+      "cta": "Unlock with {plan}",
+      "title_mesa": "The Pro Desk is part of the Pro plan",
+      "body_mesa": "A chart for every asset with the AI levels, technical panel, calculators, sessions, calendar and news - all in one place.",
+      "items_mesa": [
+        "Candlestick charts for every asset at your broker",
+        "AI levels and technical panel",
+        "Calculators, sessions and economic calendar",
+        "Price alerts on your phone"
+      ],
+      "title_pa": "Price Action is part of the Pro plan",
+      "body_pa": "You mark the entry, stop and targets on the chart and the robot trades it on your account, with a real stop at the broker.",
+      "items_pa": [
+        "Pending order straight from the chart",
+        "Up to 3 targets and a real stop at the broker",
+        "The robot manages the order by itself"
+      ],
+      "title_news": "The news strategy is part of the VIP plan",
+      "body_news": "The robot sets orders before high-impact news for the currencies you choose and manages the exit by itself.",
+      "items_news": [
+        "Orders set before the news",
+        "Automatic stop and exit",
+        "You choose the currencies and the size"
+      ]
+    },
+    "plansPage": {
+      "title": "Plans",
+      "intro": "Start free and move up whenever you want - your setup stays the same.",
+      "w1Tag": "1st week",
+      "w1Title": "Your 1st-week special price",
+      "w1Body": "1st month of Start $19, Pro $29 and VIP $69, and Lifetime $399. Then regular prices are back.",
+      "w1Ends": "Ends in",
+      "free": "Free plan",
+      "yourPlan": "Your plan",
+      "accDemo": "1 demo account",
+      "accounts": "{n, plural, one {# MT4 account} other {# MT4 accounts}}",
+      "slots": "{n, plural, one {# strategy at a time} other {# strategies at the same time}}",
+      "signalsAll": "Full signals room",
+      "signalsFree": "1 signal a day (the most accurate one)",
+      "signalsDay": "{n} signals a day",
+      "mesa": "Pro Desk and tools",
+      "pa": "Price Action",
+      "news": "News strategy",
+      "name_start": "Start",
+      "name_pro": "Pro",
+      "name_vip": "VIP",
+      "name_lifetime": "Lifetime",
+      "pitch_start": "Your demo + 1 live account",
+      "pitch_pro": "More strategies, signals and the Pro Desk",
+      "pitch_vip": "Everything unlocked, monthly",
+      "pitch_lifetime": "Everything unlocked, one-time payment",
+      "popular": "Most chosen",
+      "once": "once",
+      "perMonth": "/month",
+      "w1FirstMonth": "1st month. Then ${price}/month.",
+      "ib": "Or ${off} less with a partner broker",
+      "current": "Current plan",
+      "included": "Already in your plan",
+      "upgrade": "Switch to {plan}",
+      "choose": "Get {plan}",
+      "addonsTitle": "Add-ons",
+      "addonSlot": "+1 strategy: ${price}/month",
+      "addonAccount": "+1 MT4 account: ${price}/month (on Lifetime, ${life} once)",
+      "addonsNote": "Add-ons are in Strategies → Add-ons, after you subscribe to a plan.",
+      "footer": "Pay in USDT or USDC, activated in minutes. License only, no account management: your money stays at your broker."
+    },
+    "upsell": {
+      "resTag": "Your demo today: +{pct}%",
+      "resTitle": "On a $500 live account, that would be {value} today",
+      "resBody": "Take the robot to a live account from the Start plan. Demo results don't guarantee live results.",
+      "resCta": "Go live",
+      "sigTag": "Ai X Signals today",
+      "sigTitle": "Today the room gave {total} signals, you got {got}",
+      "sigBody": "The Pro, VIP and Lifetime plans get more signals a day.",
+      "sigBodyPro": "On VIP and Lifetime you get the full room.",
+      "sigCta": "See plans"
     }
   },
   "Claim": {
@@ -4530,7 +4672,7 @@
       "title": "Want an AI to handle this for you?",
       "body": "Ai X PULSE RS sizes each position by risk, respects trading hours and spreads, and stops at the daily target or limit, right on your MT4 account.",
       "button": "Discover Ai X PULSE RS",
-      "secondary": "3-day free trial"
+      "secondary": "Start free"
     },
     "calculator": {
       "metaTitle": "Lot Size & Pip Value Calculator",
@@ -4788,7 +4930,7 @@
       "techPro": "The full AI reading for this asset is in the Pro Desk",
       "proTitle": "More assets and the full reading are in the Pro Desk",
       "proBody": "Inside the dashboard, the Pro Desk shows every asset from your broker with a candlestick chart, AI levels, a technical panel, calendar, news and price alerts on your phone.",
-      "proCta": "See the Pro Desk"
+      "proCta": "Start free"
     },
     "news": {
       "metaTitle": "Market News: Gold, Bitcoin and Forex Today",
@@ -4945,10 +5087,10 @@
     "start": {
       "eyebrow": "Getting started",
       "title": "With or without the robot",
-      "intro": "Ai X Signals is part of the Ai X TradeX license. If you only want the signals, install just the Ai X Connector on the MT4 account registered in your license. Included in the Monthly License and the Trial Pass; the Lifetime license includes the first 3 months.",
-      "buy": "Buy the license",
-      "plans": "See the plans",
-      "note": "Start with the 3-day free trial on a demo account if you want to see the room working first."
+      "intro": "Ai X Signals is part of the Ai X TradeX dashboard. If you only want the signals, install just the Ai X Connector on the same registered MT4 account. On the free plan you already get 1 signal a day on your demo account.",
+      "buy": "Start free",
+      "plans": "How it works",
+      "note": "No card and no end date: see the room working on your demo account."
     },
     "faq": {
       "eyebrow": "Questions",
@@ -5178,8 +5320,8 @@
     },
     "cta": {
       "title": "Want to be part of what's next?",
-      "body": "Active license holders get every release. And if you have an idea, tell me in the group.",
-      "plans": "See plans",
+      "body": "Everyone on the dashboard gets every release - including the free plan. And if you have an idea, tell me in the group.",
+      "plans": "Start free",
       "idea": "Send an idea"
     },
     "updated": "Updated on {date}. No promised dates: the order is by priority and each item only ships once it's tested.",
@@ -5197,7 +5339,7 @@
       "signals": "Signals",
       "results": "Results",
       "tools": "Tools",
-      "plans": "Plans",
+      "plans": "Start free",
       "company": "About"
     },
     "group": {
@@ -5222,8 +5364,8 @@
       "d": "What's out and what's coming"
     },
     "plans": {
-      "t": "Plans and pricing",
-      "d": "Free trial, Monthly or Lifetime"
+      "t": "Start free",
+      "d": "On your demo account, no card and no end date"
     },
     "analysis": {
       "t": "AI daily analysis",
@@ -5265,7 +5407,7 @@
       "t": "Risk notice",
       "d": "Trading involves risk - read first"
     },
-    "promoProduct": "Free 3-day trial on a demo account",
+    "promoProduct": "Start free on a demo account, no end date",
     "promoTools": "See all tools",
     "book": {
       "t": "Ai X Book",
@@ -5339,48 +5481,48 @@
     ]
   },
   "Trial": {
-    "metaTitle": "3-day free trial - Ai X TradeX",
-    "metaDescription": "Try Ai X PULSE RS, the signals room and the full dashboard for 3 days, free, on an MT4 demo account. No card.",
-    "eyebrow": "Free trial · 3 days",
-    "title": "Watch the AI trade on your demo account. 3 days, free.",
-    "subtitle": "The same robot, the same signals room and the same dashboard our clients use. No card, no payment. Like it? Subscribe and take it to a live account.",
-    "includesTitle": "What the trial unlocks",
-    "i1": "Ai X PULSE RS trading on its own on your MT4 (demo account)",
-    "i2": "Up to 3 ready-made Ai X Strategies, applied in one tap",
-    "i3": "Ai X Signals: the live signals room with entry, stop and targets",
-    "i4": "Ai X Connector executing the signals on your demo",
-    "i5": "Full dashboard: Dashboard, Trading Room, Pro Desk and Ranking",
-    "i6": "Senior AI trader analysis and high-impact news",
+    "metaTitle": "Start free - Ai X TradeX",
+    "metaDescription": "Put the Ai X PULSE RS robot to work on your MT4 demo account with 1 of the 40 lab-approved strategies. Free, no card and no end date.",
+    "eyebrow": "Start free · no end date",
+    "title": "Watch artificial intelligence trading on your demo account. For free.",
+    "subtitle": "The same robot and the same dashboard as our clients. No card and no end date. Like it? Take it to a live account from the dashboard.",
+    "includesTitle": "What you use for free",
+    "i1": "Ai X PULSE RS trading by itself in your MT4 (demo account)",
+    "i2": "1 of the 40 lab-approved strategies, swap anytime",
+    "i3": "Ai X Signals: 1 signal a day, from the room's most accurate method",
+    "i4": "Ai X Connector trading the signal on your demo",
+    "i5": "Dashboard, Trading Room and Ranking",
+    "i6": "Real stop at the broker on every order",
     "rulesTitle": "How it works",
-    "r1": "Demo accounts only. To trade a live account, just subscribe to Monthly or Lifetime.",
-    "r2": "The 3 days start when the robot connects for the first time - install at your own pace.",
-    "r3": "One trial per person: email, phone and MT4 account that never had a license.",
-    "r4": "1 demo MT4 account. Extra strategies and accounts are for paid plans.",
+    "r1": "Demo accounts ONLY. To trade on a live account, choose a plan inside the dashboard.",
+    "r2": "No end date. When the robot connects, your 1st week starts, with plans at a lower price.",
+    "r3": "1 per person: email, phone and MT4 account that never had a license.",
+    "r4": "1 MT4 demo account and 1 strategy at a time. More strategies, signals and accounts are in the plans.",
     "step1": "Your details",
     "step2": "Email code",
     "name": "First and last name",
     "namePh": "E.g. John Smith",
     "email": {
-      "subject": "Your 3-day free trial is active 🎁",
-      "eyebrow": "Free trial · 3 days",
+      "subject": "Your free plan is active 🎁",
+      "eyebrow": "Free plan",
       "hello": "Welcome, {name}!",
-      "intro": "Your Ai X PULSE RS trial is ready. The 3 days start when the robot first connects on your demo account.",
+      "intro": "Your Ai X PULSE RS free plan is ready, with no end date. When the robot connects to your demo account, your 1st week starts.",
       "s1": "Open your dashboard and download the robot in Downloads.",
       "s2": "Install it on your demo account's MT4 (the Get started guide shows each step).",
-      "s3": "Pick up to 3 ready-made strategies in Ai X Strategies and turn on the signals room.",
-      "rules": "The trial works on demo accounts only. To go live, subscribe to Monthly or Lifetime in your dashboard.",
+      "s3": "Pick 1 of the 40 approved strategies in Ai X Strategies and turn on Ai X Connector.",
+      "rules": "The free plan works on demo accounts only. To go live, choose a plan in the dashboard.",
       "button": "Open my dashboard",
-      "key": "Your trial license: {key}"
+      "key": "Your free license: {key}"
     },
     "country": "Country",
     "phone": "WhatsApp / phone",
     "login": "Your MT4 DEMO account number",
     "loginHint": "Open a demo account at your broker (Raw/Zero/ECN preferred) and paste the number here.",
-    "cta": "Start my 3-day free trial",
+    "cta": "I want to start free",
     "sending": "Sending the code...",
-    "noCard": "No card. No payment. Nothing to cancel - it ends on its own.",
-    "codeSent": "We sent a 6-digit code to {email}. Type it here to activate the trial (check spam too).",
-    "activate": "Activate my trial",
+    "noCard": "No card. No payment. No end date.",
+    "codeSent": "We sent a 6-digit code to {email}. Enter it here to activate the free plan (check spam too).",
+    "activate": "Activate my free plan",
     "activating": "Activating...",
     "back": "Edit details",
     "resend": "Send another code",
@@ -5391,13 +5533,13 @@
       "limit": "Too many attempts. Wait a bit and try again.",
       "code": "Wrong or expired code. Check your email or ask for another.",
       "server": "Something went wrong. Try again in a moment.",
-      "email": "This email already used the trial or has a license. Sign in through Login.",
-      "phoneUsed": "This phone was already used for a trial or a license.",
-      "loginUsed": "This MT4 account already had a license or trial. Use another demo account."
+      "email": "This email already used the free plan or has a license. Log in to the dashboard.",
+      "phoneUsed": "This phone was already used on the free plan or a license.",
+      "loginUsed": "This MT4 account already had a license or the free plan. Use another demo account."
     },
     "emailLabel": "Email",
     "proofEyebrow": "Live, unfiltered",
-    "proofTitle": "The signals room you'll test, trading right now",
+    "proofTitle": "The signals room you'll use, trading right now",
     "proofIntro": "The house virtual account executing every signal from the room on the server - wins and losses, with date and time."
   },
   "Book": {
@@ -5442,7 +5584,7 @@
     "result": "Result",
     "buy": "Buy",
     "sell": "Sell",
-    "cta": "Try 3 days free",
+    "cta": "Start free",
     "risk": "Past results don't guarantee future results. Trading forex and gold involves risk of loss, including all of your capital. The curve is rebuilt from closed trades (deposits and withdrawals are not included).",
     "factAccounts": "house accounts published",
     "factSignals": "signals room (virtual account)",
@@ -5450,7 +5592,7 @@
     "factAuto": "sent by the robot, no typing",
     "h4": {
       "t": "You check it",
-      "b": "Try 3 days free and watch the same robot and room running on your demo account."
+      "b": "Start free and see the same robot and the same room running on your demo account."
     },
     "robotEyebrow": "House accounts",
     "signalsEyebrow": "Live signals room",

@@ -16,7 +16,7 @@ import { MIN_ACCOUNTS_LIFETIME, PASS_DAYS, PLAN_ACCOUNTS, PLAN_TIER, PLAN_TYPE, 
 
 // payAmount só vem quando a leitura automática da Binance está ligada; sem ela o checkout segue no fluxo manual (Telegram).
 export type CreateOrderResult =
-  | { ok: true; code: string; amount: string; payAmount: string | null; credit: string | null; recharge: boolean; founder: boolean; coupon: string | null; offer: "upgrade" | "trial" | null }
+  | { ok: true; code: string; amount: string; payAmount: string | null; credit: string | null; recharge: boolean; founder: boolean; coupon: string | null; offer: "upgrade" | "trial" | "week1" | null }
   | { ok: false; error: "plan" | "fields" | "phone" | "logins" | "loginsLifetime" | "inUse" | "legacy" | "limit" | "server"; logins?: string[] };
 
 // Contas MT4 que já estão na licença de OUTRO cliente (as do próprio cliente podem: recarga de passe ou passe → plano).
@@ -46,6 +46,8 @@ export async function createOrderAction(input: {
   if (!isPlanKey(input.planKey)) return { ok: false, error: "plan" };
   // 2026-12-06 (Alesson): passes de 1 e 3 dias saíram - no lugar entrou o teste grátis de 3 dias em demo (/trial)
   if (input.planKey === "pass1" || input.planKey === "pass3") return { ok: false, error: "plan" };
+  // 2026-12-14 (planos novos): o passe de 7 dias também saiu - o plano grátis sem prazo toma o lugar
+  if (input.planKey === "pass7") return { ok: false, error: "plan" };
   const plan = PLAN_TYPE[input.planKey];
   const email = input.email.trim().toLowerCase();
   const name = cleanName(input.name);
@@ -100,7 +102,7 @@ export async function createOrderAction(input: {
       recharge: plan === "trial" && Boolean(order.licenseId),
       founder: order.promo === "founder",
       coupon: order.coupon,
-      offer: order.promo === "upgrade-lifetime" ? "upgrade" : order.promo === "trial-20" ? "trial" : null,
+      offer: order.promo === "upgrade-lifetime" ? "upgrade" : order.promo === "trial-20" ? "trial" : order.promo === "week1" ? "week1" : null,
     };
   } catch (error) {
     console.error("createOrderAction", error);
@@ -127,11 +129,11 @@ export async function checkCouponAction(code: string): Promise<{ ok: boolean; pr
 }
 
 // 2026-12-09: oferta pessoal de quem está logado (Mensal → Vitalícia com crédito; US$20 a menos no fim do teste) pro checkout mostrar o preço certo.
-export async function personalOfferAction(planKey: string): Promise<{ price: number; kind: "upgrade" | "trial"; credit: number } | null> {
+export async function personalOfferAction(planKey: string): Promise<{ price: number; kind: "upgrade" | "trial" | "week1"; credit: number; until?: string } | null> {
   if (!isPlanKey(planKey) || isPassKey(planKey)) return null;
   const me = await getCurrentUser();
   if (!me) return null;
   const plan = PLAN_TYPE[planKey];
   const o = await personalOffer(me.id, plan, priceFor(plan, null), PLAN_TIER[planKey]).catch(() => null);
-  return o ? { price: o.price, kind: o.promo === "upgrade-lifetime" ? "upgrade" : "trial", credit: o.credit } : null;
+  return o ? { price: o.price, kind: o.promo === "upgrade-lifetime" ? "upgrade" : o.promo === "week1" ? "week1" : "trial", credit: o.credit, until: o.until } : null;
 }

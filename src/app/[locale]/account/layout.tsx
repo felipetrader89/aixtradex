@@ -53,6 +53,7 @@ import { RobotUpdateBanner } from "@/components/account/RobotUpdateBanner";
 import { connectorUpdateFor, robotUpdateFor } from "@/lib/robot-update";
 import { PanelFeed } from "@/components/account/PanelFeed";
 import { TrialBanner, type TrialInfo } from "@/components/account/TrialBanner";
+import { WEEK1_DAYS } from "@/lib/plans";
 import { ExpiryBanner, MarketClock } from "@/components/account/Countdown";
 import { WeekendBanner } from "@/components/account/WeekendBanner";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
@@ -171,8 +172,9 @@ export default async function AccountLayout({
   const trialInfo: TrialInfo | null = trialRow
     ? {
         login: trialRow.account.login,
-        state: trialRow.license.trialStartedAt ? "running" : "waiting",
-        endsAt: trialRow.license.trialStartedAt ? (trialRow.license.expiresAt?.toISOString() ?? null) : null,
+        // 2026-12-14 plano grátis sem prazo: o relógio mostra o fim da 1ª SEMANA (preço especial, lib/offers.ts)
+        state: !trialRow.license.trialStartedAt ? "waiting" : trialRow.license.trialStartedAt.getTime() + WEEK1_DAYS * 86_400_000 > new Date().getTime() ? "week1" : "free",
+        endsAt: trialRow.license.trialStartedAt ? new Date(trialRow.license.trialStartedAt.getTime() + WEEK1_DAYS * 86_400_000).toISOString() : null,
         real: Boolean(trialRow.account.lastServer && !isDemoServer(trialRow.account.lastServer)),
         steps: await trialSteps(user.id, trialRow.account.login, Boolean(trialRow.account.lastCheckAt)),
       }
@@ -346,6 +348,13 @@ export default async function AccountLayout({
       href: `${base}/affiliate`,
       label: t("nav.affiliate"),
       icon: "gift",
+      group: gAc,
+    },
+    // 2026-12-14 planos novos: os preços ficam só aqui dentro (o site de fora leva pro "Comece grátis")
+    {
+      href: `${base}/plans`,
+      label: t("nav.plans"),
+      icon: "coin",
       group: gAc,
     },
     {
@@ -539,7 +548,7 @@ export default async function AccountLayout({
         )}
         {!(selected && paid) && <MarketClock />}
         {monthlySoon && <ExpiryBanner endsAt={monthlySoon} href={`${base}/licenses`} />}
-        {trialInfo && <TrialBanner trial={trialInfo} buyHref={`/${locale}/products`} base={base} />}
+        {trialInfo && <TrialBanner trial={trialInfo} buyHref={`${base}/plans`} base={base} />}
         {update && <RobotUpdateBanner update={update} locale={locale} />}
         {sigUpdate && (
           <RobotUpdateBanner update={sigUpdate} locale={locale} signals />

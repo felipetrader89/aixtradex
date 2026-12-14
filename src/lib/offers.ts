@@ -3,6 +3,7 @@ import { and, eq, gte, gt, isNull, or, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { founderConfig } from "@/lib/founder";
 import { getSetting } from "@/lib/config";
+import { WEEK1_DAYS, WEEK1_PRICE, type PlanTier } from "@/lib/plans";
 
 // OFERTAS PRA VENDER MAIS (2026-12-09, aprovadas pelo Alesson):
 //  1. MENSAL → VITALÍCIA COM CRÉDITO: o que o cliente pagou na Mensal nos últimos 90 dias vira desconto na Vitalícia
@@ -20,7 +21,7 @@ export const SLOT_PACK = { qty: 5, price: 39 } as const;
 export const TRIAL_OFFER_OFF = 20;
 export const TRIAL_OFFER_HOURS = 48;
 // promoções que gravam creditUsd mas NÃO são crédito de passe (passCredit ignora)
-export const NON_PASS_CREDIT_PROMOS = ["upgrade-lifetime", "trial-20"];
+export const NON_PASS_CREDIT_PROMOS = ["upgrade-lifetime", "trial-20", "week1"];
 
 /** preço do pacote de estratégias extras (o pacote de 5 sai mais barato) */
 export const slotAddonPrice = (qty: number) => (qty >= SLOT_PACK.qty ? SLOT_PACK.price + (qty - SLOT_PACK.qty) * 10 : qty * 10);
@@ -89,18 +90,42 @@ export async function trialOfferUntil(userId: string): Promise<Date | null> {
   return bought ? null : until;
 }
 
-export type PersonalOffer = { price: number; promo: "upgrade-lifetime" | "trial-20"; credit: number; until?: string };
+/** 2026-12-14 1ª SEMANA DO PLANO GRÁTIS: 7 dias a partir da 1ª conexão do robô na demo grátis, pra quem nunca assinou.
+ *  Devolve o fim da semana (ou null). */
+export async function week1Until(userId: string): Promise<Date | null> {
+  const [fr] = await db()
+    .select({ started: schema.licenses.trialStartedAt })
+    .from(schema.licenses)
+    .where(and(eq(schema.licenses.userId, userId), eq(schema.licenses.freeTrial, true)))
+    .orderBy(sql`${schema.licenses.trialStartedAt} desc nulls last`)
+    .limit(1);
+  if (!fr?.started) return null;
+  const until = new Date(fr.started.getTime() + WEEK1_DAYS * 86_400_000);
+  if (until.getTime() <= Date.now()) return null;
+  const [bought] = await db()
+    .select({ id: schema.orders.id })
+    .from(schema.orders)
+    .where(and(eq(schema.orders.userId, userId), eq(schema.orders.status, "paid"), sql`${schema.orders.plan} in ('monthly','lifetime')`))
+    .limit(1);
+  return bought ? null : until;
+}
 
-/** oferta pessoal pra uma compra NOVA de Mensal/Vitalícia (regular = preço normal com desconto de corretora, se tiver) */
-export async function personalOffer(userId: string, plan: "monthly" | "lifetime" | "trial", regular: number, tier: "full" | "start" = "full"): Promise<PersonalOffer | null> {
-  if (tier === "start") return null;   // o Start já é o preço de entrada
+export type PersonalOffer = { price: number; promo: "upgrade-lifetime" | "trial-20" | "week1"; credit: number; until?: string };
+
+/** oferta pessoal pra uma compra NOVA (regular = preço normal com desconto de corretora, se tiver) */
+export async function personalOffer(userId: string, plan: "monthly" | "lifetime" | "trial", regular: number, tier: PlanTier = "full"): Promise<PersonalOffer | null> {
+  if (plan === "trial") return null;
+  // 1ª semana do grátis: 1º mês Start $19 / Pro $29 / VIP $69 e Vitalícia $399 (vale o menor preço)
+  const w1 = await week1Until(userId);
+  if (w1) {
+    const price = WEEK1_PRICE[plan === "lifetime" ? "lifetime" : tier === "start" ? "start" : tier === "pro" ? "pro" : "vip"];
+    if (price < regular) return { price, promo: "week1", credit: regular - price, until: w1.toISOString() };
+  }
+  if (tier === "start" || tier === "pro") return null;   // fora da 1ª semana, Start e Pro já são os preços de entrada
   if (plan === "lifetime") {
     const credit = await upgradeCredit(userId);
     return credit > 0 ? { price: Math.max(1, regular - credit), promo: "upgrade-lifetime", credit } : null;
   }
-  if (plan === "monthly") {
-    const until = await trialOfferUntil(userId);
-    return until ? { price: Math.max(1, regular - TRIAL_OFFER_OFF), promo: "trial-20", credit: TRIAL_OFFER_OFF, until: until.toISOString() } : null;
-  }
+  // 2026-12-14: o "fim do teste" (US$20 a menos) saiu - o grátis não termina mais; no lugar entrou a 1ª semana
   return null;
 }

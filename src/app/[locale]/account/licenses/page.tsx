@@ -1,11 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import NextLink from "next/link";
 import { LicenseAccountsEditor } from "@/components/account/LicenseAccountsEditor";
-import { PassRecharge, RenewButton } from "@/components/account/AccountActions";
+import { RenewButton } from "@/components/account/AccountActions";
 import { Card, PortalHeader } from "@/components/portal/ui";
 import { licenseState, passCredit, priceFor, swapsLeft } from "@/lib/licensing";
 import { loadLicenses, requireCustomer } from "@/lib/portal";
-import { PASS_DAYS, PASS_KEYS, PASS_PRICE_USD, PRODUCT, START_PRICE_USD } from "@/lib/plans";
+import { PRODUCT, TIER_MONTHLY_PRICE } from "@/lib/plans";
 import { siteConfig } from "@/lib/site-config";
 import { founderRenewalPrice, founderState } from "@/lib/founder";
 import { LAUNCH_BONUS_SLOTS, upgradeCredit } from "@/lib/offers";
@@ -36,7 +36,7 @@ export default async function LicensesPage({ params }: Props) {
   const renewPromo = new Map<string, number>();
   await Promise.all(
     licenses
-      .filter((l) => l.plan === "monthly" && l.tier !== "start")
+      .filter((l) => l.plan === "monthly" && l.tier === "full")
       .map(async (l) => {
         const p = await founderRenewalPrice(l.id, priceFor("monthly", l.broker), user.id).catch(() => null);
         if (p != null) renewPromo.set(l.id, p);
@@ -79,7 +79,7 @@ export default async function LicensesPage({ params }: Props) {
       {licenses.length === 0 ? (
         <Card className="text-center">
           <p className="text-sm text-brand-ink-dim">{t("empty")}</p>
-          <NextLink href={`/${locale}/products`} className="mt-4 inline-block text-sm font-semibold text-brand-accent hover:underline">
+          <NextLink href={`/${locale}/account/plans`} className="mt-4 inline-block text-sm font-semibold text-brand-accent hover:underline">
             {t("seePlans")} →
           </NextLink>
         </Card>
@@ -92,7 +92,7 @@ export default async function LicensesPage({ params }: Props) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-lg font-bold text-chrome">{PRODUCT.name}</p>
-                  <p className="text-sm text-brand-ink-dim">{license.freeTrial ? t("plan.freeTrial") : license.tier === "start" ? t("plan.start") : t(`plan.${license.plan}`)}</p>
+                  <p className="text-sm text-brand-ink-dim">{license.freeTrial ? t("plan.freeTrial") : license.tier === "start" ? t("plan.start") : license.tier === "pro" ? t("plan.pro") : t(`plan.${license.plan}`)}</p>
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATE_STYLE[state]}`}>{t(`status.${state}`)}</span>
               </div>
@@ -126,27 +126,18 @@ export default async function LicensesPage({ params }: Props) {
               </div>
               {license.plan === "trial" && license.status === "active" && (
                 <div className="mt-5 flex flex-col items-center gap-3 border-t border-brand-hairline pt-5 text-center">
-                  <p className="text-sm font-semibold text-brand-ink">{t("passRechargeTitle")}</p>
-                  <PassRecharge
-                    licenseId={license.id}
-                    options={PASS_KEYS.filter((k) => k === "pass7").map((k) => ({ key: k, label: t("passRechargeOption", { days: PASS_DAYS[k], price: `$${PASS_PRICE_USD[k]}` }) }))}
-                  />
+                  <p className="text-sm font-semibold text-brand-ink">{t("freeUpgradeTitle")}</p>
+                  <NextLink href={`/${locale}/account/plans`} className="rounded-xl bg-brand-accent px-5 py-2.5 text-sm font-extrabold text-brand-bg hover:brightness-110">
+                    {t("freeUpgradeCta")} →
+                  </NextLink>
                   {credit > 0 && <p className="max-w-md text-xs text-brand-accent">{t("passCreditHint", { credit: `$${credit}` })}</p>}
-                  <div className="flex flex-wrap justify-center gap-3 text-sm font-semibold">
-                    <NextLink href={`/${locale}/payment?plan=licenseMonthly`} className="text-brand-accent hover:underline">
-                      {t("passUpgradeMonthly")} →
-                    </NextLink>
-                    <NextLink href={`/${locale}/payment?plan=licenseLifetime`} className="text-brand-accent hover:underline">
-                      {t("passUpgradeLifetime")} →
-                    </NextLink>
-                  </div>
                 </div>
               )}
               {license.plan === "monthly" && license.status === "active" && (
                 <div className="mt-5 border-t border-brand-hairline pt-5">
                   <RenewButton
                     licenseId={license.id}
-                    price={`$${license.tier === "start" ? START_PRICE_USD : (renewPromo.get(license.id) ?? priceFor("monthly", license.broker))}`}
+                    price={`$${license.tier === "start" || license.tier === "pro" ? TIER_MONTHLY_PRICE[license.tier] : (renewPromo.get(license.id) ?? priceFor("monthly", license.broker))}`}
                     regular={renewPromo.has(license.id) ? `$${priceFor("monthly", license.broker)}` : undefined}
                   />
                 </div>

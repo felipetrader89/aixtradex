@@ -86,7 +86,7 @@ const TOP: ({ group: string } | { key: string; href: string })[] = [
   { key: "signals", href: "/signals" },
   { key: "results", href: "/results" },
   { group: "tools" },
-  { key: "plans", href: "/products" },
+  { key: "plans", href: "/trial" },   // 2026-12-14: sem preço no site de fora - "Comece grátis"
   { group: "company" },
 ];
 
@@ -301,7 +301,7 @@ export function Header({ logoExists }: { logoExists: boolean }) {
           </div>
           <div className="flex-1 overflow-y-auto px-4 pb-6 pt-4 sm:px-6">
             <Link
-              href="/products"
+              href="/trial"
               className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-brand-accent/50 bg-gradient-to-r from-brand-accent/15 to-brand-surface px-4 py-3"
             >
               <span className="flex items-center gap-3">
