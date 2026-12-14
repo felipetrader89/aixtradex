@@ -199,12 +199,12 @@ export default async function RoomPage({ params, searchParams }: Props) {
             winRate={slotSel ? slotSel.winRate : extra.slots.length && extra.active.trades ? extra.active.wins / extra.active.trades : null}
             pairs={roomPairsShown}
             online={row.state === "running"}
-            dayStart={Number(s?.balanceDayStart ?? 0)}
+            dayStart={Number(s?.balance ?? 0) - Number(s?.resultToday ?? 0)}
             marketClosed={forexClosed()}
             currency={cur}
             calendar
           />
-          <TradingRoom pairs={roomPairsShown} online={row.state === "running"} dayStart={Number(s?.balanceDayStart ?? 0)} currency={cur} marketClosed={forexClosed()} />
+          <TradingRoom pairs={roomPairsShown} online={row.state === "running"} dayStart={Number(s?.balance ?? 0) - Number(s?.resultToday ?? 0)} currency={cur} marketClosed={forexClosed()} />
           </>
         )}
       </div>

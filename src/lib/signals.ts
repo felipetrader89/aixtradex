@@ -426,9 +426,10 @@ export async function connectorFeed(login: string, version?: string | null): Pro
   // 2026-12-10: limite de perda do dia da CONTA batido (fechado hoje + aberto agora, pelo último envio do robô) = não abre sinal novo
   const lossHit = await (async () => {
     const [stt] = await db().select().from(schema.accountStats).where(eq(schema.accountStats.login, login));
-    if (!stt || Number(stt.balanceDayStart) <= 0) return false;
+    const base = stt ? Number(stt.balance) - Number(stt.resultToday) : 0;   // sem os depósitos/saques de hoje (2026-12-14)
+    if (!stt || base <= 0) return false;
     const lim = await (await import("@/lib/signal-audit")).accountGoal(login);
-    const pct = ((Number(stt.resultToday) + Number(stt.floating)) / Number(stt.balanceDayStart)) * 100;
+    const pct = ((Number(stt.resultToday) + Number(stt.floating)) / base) * 100;
     return lim.lossPct > 0 && pct <= -lim.lossPct;
   })().catch(() => false);
   const set = [

@@ -54,7 +54,10 @@ export async function accountStatus(userId: string, row: Row, signal: { active: 
         .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
     : undefined;
   const st = row.stats;
-  const today = st && Number(st.balanceDayStart) > 0 ? ((Number(st.equity) - Number(st.balanceDayStart)) / Number(st.balanceDayStart)) * 100 : null;
+  // 2026-12-14: resultado do dia só das OPERAÇÕES (fechado hoje + aberto agora) sobre o saldo antes delas. O "saldo de início do dia" do
+  // robô desconta depósitos/saques de hoje, e um depósito aparecia como lucro (demos com +1.164% depois de recarregar o saldo).
+  const dayBase = st ? Number(st.balance) - Number(st.resultToday) : 0;
+  const today = st && dayBase > 0 ? ((Number(st.resultToday) + Number(st.floating)) / dayBase) * 100 : null;
   const connV = /^(\d+)\.(\d+)/.exec(signal?.connVersion ?? "");
   return {
     login,

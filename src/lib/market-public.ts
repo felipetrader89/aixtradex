@@ -246,9 +246,10 @@ export function publicShowcase(): Promise<Showcase | null> {
     return {
       broker: brokerName(st.company, st.server),
       demo: /demo|trial|contest/i.test(st.server ?? ""),
-      todayPct: pctOf(st.resultToday, st.balanceDayStart),
-      weekPct: pctOf(st.resultWeek, st.balanceWeekStart),
-      monthPct: pctOf(st.resultMonth, st.balanceMonthStart),
+      // 2026-12-14: base = saldo antes das operações do período (sem depósitos/saques, que viravam "lucro")
+      todayPct: pctOf(st.resultToday, String(Number(st.balance) - Number(st.resultToday))),
+      weekPct: pctOf(st.resultWeek, String(Number(st.balance) - Number(st.resultWeek))),
+      monthPct: pctOf(st.resultMonth, String(Number(st.balance) - Number(st.resultMonth))),
       days: daily.filter((x) => x.d > today - 14).map((x) => ({ d: x.d, net: x.net })),
       positive30: { pos: last30.filter((x) => x.net > 0).length, total: last30.length },
       today: { n: todayRow?.n ?? 0, wins: wins?.n ?? 0 },

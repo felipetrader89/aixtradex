@@ -33,7 +33,7 @@ export default async function ToolsCalculatorsPage({ params, searchParams }: Pro
   const calc: Calc = CALCS.includes(c as Calc) ? (c as Calc) : "lot";
   const row = await chosenAccount(user.id);
   const balance = Number(row?.stats?.balance ?? 0);
-  const monthStart = Number(row?.stats?.balanceMonthStart ?? 0);
+  const monthStart = Number(row?.stats?.balance ?? 0) - Number(row?.stats?.resultMonth ?? 0);   // sem depósitos/saques do mês (2026-12-14)
   const ccy = row?.stats?.currency || "USD";
   const pace = row && balance > 0 ? await realDailyPace(row.account.login, row.stats?.brokerGmt, balance) : null;
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
