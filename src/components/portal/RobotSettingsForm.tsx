@@ -1664,8 +1664,8 @@ export function RobotSettingsForm({
         </div>
         )}
 
-        {/* 2026-12-11: só o admin vê até o robô v7.9.20 ser publicado pra todos (aí tirar o "policy === null") */}
-        {policy === null && anyShown("startHour", "endHour", "days") && (
+        {/* 2026-12-11: só o admin via até o robô v7.9.20+ ser publicado; liberado pra todos em 14/12 com a v7.9.22 */}
+        {anyShown("startHour", "endHour", "days") && (
         <div className="rounded-xl bg-brand-surface-2/60 p-4">
           <Toggle
             checked={v.weekendClose !== false}

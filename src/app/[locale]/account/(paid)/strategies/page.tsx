@@ -170,6 +170,22 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
         )}
       </section>
 
+      {/* 2026-12-14: conta com robô antigo não vê as estratégias v8 (o robô não tem os motores) - aviso pra atualizar */}
+      {login && eaV && !robotAtLeast(eaV, [7, 9, 22]) && (
+        <section className="spot flex flex-col gap-3 rounded-2xl border border-brand-accent/60 bg-brand-accent/[0.07] p-4 shadow-[0_0_30px_rgba(51,214,160,0.12)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="min-w-0">
+            <h2 className="font-display text-base font-bold text-brand-accent">🧪 {t("v8Title", { n: STRATEGY_BANK.filter((s) => s.v8).length })}</h2>
+            <p className="mt-1 text-xs leading-relaxed text-brand-ink-dim">{t("v8Text", { n: STRATEGY_BANK.filter((s) => s.v8).length })}</p>
+          </div>
+          <NextLink
+            href={`/${locale}/account/downloads`}
+            className="shrink-0 rounded-full bg-brand-accent px-4 py-2 text-center text-xs font-bold text-brand-bg hover:opacity-90"
+          >
+            ⬇️ {t("v8Btn")}
+          </NextLink>
+        </section>
+      )}
+
       {login && (
         <StrategySlotsManager
           login={login}
