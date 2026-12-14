@@ -54,7 +54,10 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
   // sem dados (ou antes do lançamento) o cartão existe escondido: o baralho da Home (StackDeck) já o conhece e o encaixa quando aparecer
   if (!data) return <section data-stack className="hidden" aria-hidden />;
   const nf = (v: number, d = 1) => new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
-  const list = data.strategies.filter((s) => fam === "all" || s.family === fam);
+  // "Todas": alterna as famílias (a 1ª de cada, depois a 2ª...) - os primeiros cartões já mostram a variedade
+  const byFam = FAMS.map((f) => data.strategies.filter((s) => s.family === f));
+  const mixed = Array.from({ length: Math.max(...byFam.map((x) => x.length)) }, (_, i) => byFam.map((x) => x[i]).filter(Boolean)).flat() as Strat[];
+  const list = fam === "all" ? mixed : data.strategies.filter((s) => s.family === fam);
   const count = (f: Fam) => data.strategies.filter((s) => s.family === f).length;
 
   return (
