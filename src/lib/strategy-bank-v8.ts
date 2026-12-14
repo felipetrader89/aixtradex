@@ -1,4 +1,4 @@
-// GERADO por aix-lab/v8/make_bank.py em 2026-12-14 08:52 - não editar à mão.
+// GERADO por aix-lab/v8/make_bank.py em 2026-12-14 09:40 - não editar à mão.
 // v8 (robô v7.9.22): as estratégias aprovadas no Ai X Cortex com a configuração aprovada de CADA ativo (laboratório 2024-2026
 // com custo, ajuste 2024-25 + prova 2026, os 3 anos positivos). Receita = chaves do robô (ea/AiXTradeX_Recipes.mqh).
 import type { PairParams } from "@/lib/robot-options";
@@ -6081,7 +6081,7 @@ export const V8_BANK: V8Entry[] = [
   "name": {
    "pt": "Abertura das bolsas (regras da sala)",
    "en": "Market open (room rules)",
-   "es": "Apertura de las bolsas (reglas de la sala)"
+   "es": "Apertura de bolsas (reglas de la sala)"
   },
   "how": {
    "pt": "Mesmo rompimento de abertura com as travas da Sala de Sinais: tendência do H1, força e volatilidade normal.",
@@ -6635,9 +6635,9 @@ export const V8_BANK: V8Entry[] = [
   "cortex": "smart-money-ict-varredura-de-liquidez-mss-fvg-order-block-mo",
   "replaces": null,
   "name": {
-   "pt": "Smart Money: varredura e quebra de estrutura",
-   "en": "Smart Money: sweep and structure shift",
-   "es": "Smart Money: barrido y quiebre de estructura"
+   "pt": "Smart Money: varredura + quebra",
+   "en": "Smart Money: sweep + structure shift",
+   "es": "Smart Money: barrido + quiebre"
   },
   "how": {
    "pt": "Varre a liquidez (mínima/máxima de ontem ou da caixa da Ásia), fecha de volta, quebra a estrutura com uma vela de deslocamento e deixa um vazio: entra a mercado.",

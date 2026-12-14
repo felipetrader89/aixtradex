@@ -163,14 +163,14 @@ function GoalBar({ s, pf }: { s: AccountStatus; pf: (v: number, d?: number) => s
     <div className="mt-3 rounded-xl border border-brand-hairline bg-brand-bg/30 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-sm font-bold text-brand-ink">
-          <StatusDot tone={reached ? "on" : "warn"} />
+          <StatusDot tone={reached ? "on" : goal <= 0 ? "off" : "warn"} />
           {reached ? t("goalReached") : t("goalTitle")}
         </p>
         <p className="font-mono text-sm font-bold">
           <span className={today == null ? "text-brand-ink-dim" : today >= 0 ? "text-brand-accent" : "text-red-300"}>
             {today == null ? "-" : `${today >= 0 ? "+" : ""}${pf(today, 2)}%`}
           </span>
-          <span className="text-brand-ink-dim"> / {goal}%</span>
+          <span className="text-brand-ink-dim"> / {goal <= 0 ? t("limitOff") : `${goal}%`}</span>
         </p>
       </div>
       <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-brand-bg/70">
@@ -226,14 +226,14 @@ function LossBar({ s, pf }: { s: AccountStatus; pf: (v: number, d?: number) => s
     <div className="mt-2 rounded-xl border border-brand-hairline bg-brand-bg/30 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-sm font-bold text-brand-ink">
-          <StatusDot tone={hit ? "bad" : "warn"} />
+          <StatusDot tone={hit ? "bad" : loss <= 0 ? "off" : "warn"} />
           {hit ? t("lossHit") : t("lossTitle")}
         </p>
         <p className="font-mono text-sm font-bold">
           <span className={today == null ? "text-brand-ink-dim" : today >= 0 ? "text-brand-accent" : "text-red-300"}>
             {today == null ? "-" : `${today >= 0 ? "+" : ""}${pf(today, 2)}%`}
           </span>
-          <span className="text-brand-ink-dim"> / -{loss}%</span>
+          <span className="text-brand-ink-dim"> / {loss <= 0 ? t("limitOff") : `-${loss}%`}</span>
         </p>
       </div>
       <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-brand-bg/70">
