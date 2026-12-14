@@ -51,7 +51,7 @@ export async function setupAccountAction(login: string, input: SetupInput): Prom
       if (!robotAtLeast(st?.v, preset.minRobot)) return { ok: false, error: "robot" };
     }
     const allowed = await allowedSymbolKeys(PRODUCT.slug, login);
-    const symbols = [...new Set((input.symbols ?? []).map(String))].filter((s) => allowed.has(s)).slice(0, 12);
+    const symbols = [...new Set((input.symbols ?? []).map(String))].filter((s) => allowed.has(s)).slice(0, 20);   // v8: até 20 ativos (máximo do portal)
     if (!symbols.length) return { ok: false, error: "symbols" };
 
     // 2026-12-10 (Alesson: "o coração do negócio, nem uma vírgula de falha"): REGRAS DA VAGA

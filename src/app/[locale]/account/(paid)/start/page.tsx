@@ -9,7 +9,7 @@ import { db, schema } from "@/lib/db";
 import { getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { PROFILE_LIMITS, RISK_PROFILES, SLOT_KEYS, hasValue, symbolLabel } from "@/lib/robot-options";
-import { STRATEGY_BANK, bankForRobot, bankSlotsOf, bankText, slotBankMatch, type BankStatus } from "@/lib/strategy-bank";
+import { STRATEGY_BANK, bankBrokerSymbols, bankForRobot, bankSlotsOf, bankText, slotBankMatch, type BankStatus } from "@/lib/strategy-bank";
 import { bankLiveStats, bankPeriodStats } from "@/lib/strategy-bank-stats";
 import { robotAtLeast } from "@/lib/robot-version";
 import { ACCOUNT_COOKIE, isDemoServer } from "@/lib/panel";
@@ -102,7 +102,7 @@ export default async function StartPage({ params, searchParams }: Props) {
   };
   const approved = (id: string) => (live[id]?.n ?? 0) >= 30 && (live[id]?.pf === null || (live[id]?.pf ?? 0) >= 1.2);
   const strategies: SetupStrategy[] = bankForRobot(robotAtLeast(ea, [7, 9, 22])).filter((s) => !s.minRobot || robotAtLeast(ea, s.minRobot))
-    .map((s) => ({ s, symbols: s.symbols.filter((x) => allowed.has(x)) }))
+    .map((s) => ({ s, symbols: bankBrokerSymbols(s, allowed) }))
     .filter((x) => x.symbols.length > 0)
     // 2026-12-08 (Alesson): maior acerto dos últimos 30 dias primeiro (com 5+ operações), igual ao passo a passo dos sinais
     .sort((a, b) => wr30(b.s.id) - wr30(a.s.id) || Number(approved(b.s.id)) - Number(approved(a.s.id)) || ORDER[a.s.status] - ORDER[b.s.status] || (live[b.s.id]?.pf ?? 0) - (live[a.s.id]?.pf ?? 0))

@@ -265,7 +265,8 @@ export async function applyBankStrategyAction(
     if (!robotAtLeast(st?.v, preset.minRobot)) return { ok: false, error: "robot" };
   }
   const allowed = await allowedSymbolKeys(PRODUCT.slug, login);
-  const list = [...new Set(chosen.map(String))].slice(0, 20);
+  const { toBrokerKey } = await import("@/lib/strategy-bank");
+  const list = [...new Set(chosen.map(String).map((x) => toBrokerKey(x, allowed) ?? x))].slice(0, 20);   // v8: NAS100 -> USTEC etc.
   const symbols = list.filter((s) => allowed.has(s));
   const skipped = list.filter((s) => !allowed.has(s));
   if (!symbols.length) return { ok: false, error: "symbols" };

@@ -7,7 +7,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { loadAccountsWithStats, requireCustomer } from "@/lib/portal";
 import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
-import { STRATEGY_BANK, bankForRobot, bankMatchesPair, bankText, type BankStatus } from "@/lib/strategy-bank";
+import { STRATEGY_BANK, bankBrokerSymbols, bankForRobot, bankMatchesPair, bankText, type BankStatus } from "@/lib/strategy-bank";
+import { allowedSymbolKeys } from "@/lib/broker-symbols";
 import { robotAtLeast } from "@/lib/robot-version";
 import { getRobotConfig } from "@/lib/robot-settings";
 import { PRODUCT } from "@/lib/plans";
@@ -128,6 +129,9 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
   // v8 (2026-12-14): conta com robô v7.9.22+ vê as estratégias v8 (configuração aprovada por ativo) no lugar das antigas que elas substituem
   const acctRow = rows.find((r) => r.account.login === login);
   const eaV = acctRow?.stats?.eaVersion ?? acctRow?.account.lastEaVersion ?? null;
+  // v8: ativos com o nome que a corretora desta conta usa (NAS100 -> USTEC, GER40 -> DE30...)
+  const brokerSet = login ? await allowedSymbolKeys(PRODUCT.slug, login) : null;
+  const symsOf = (st: (typeof STRATEGY_BANK)[number]) => (brokerSet && st.perSymbol ? bankBrokerSymbols(st, brokerSet) : st.symbols);
   const list = [...bankForRobot(robotAtLeast(eaV, [7, 9, 22]))].sort(
     (a, b) =>
       Number(!!activeOn[b.id]) - Number(!!activeOn[a.id]) ||
@@ -235,7 +239,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
                 </span>
                 <span>⏱ {s.tf}</span>
                 {/* 2026-12-08: selo "Robô v7.9.9+" saiu - desde 04/12 robô abaixo da v7.9.9 não roda mais (prazo com trava) */}
-                <span className="font-mono">{s.symbols.join(" · ")}</span>
+                <span className="font-mono">{symsOf(s).join(" · ")}</span>
               </p>
               <p className="text-sm leading-relaxed text-brand-ink">{bankText(s.how, locale)}</p>
               <p className="rounded-xl bg-brand-bg/50 px-3 py-2 text-xs leading-relaxed text-brand-ink-dim">🛡️ {bankText(s.weak, locale)}</p>
@@ -249,8 +253,8 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
                   bankId={s.id}
                   accounts={accounts}
                   initialLogin={login}
-                  suggested={s.symbols}
-                  others={[...ROBOT_SYMBOLS].filter((x) => !s.symbols.includes(x))}
+                  suggested={symsOf(s)}
+                  others={[...ROBOT_SYMBOLS].filter((x) => !symsOf(s).includes(x))}
                   maxSlots={maxSlots}
                   occupied={occupied}
                   preferSlot={preferSlot}
@@ -280,7 +284,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
                 </span>
                 <span>⏱ {s.tf}</span>
                 {/* 2026-12-08: selo "Robô v7.9.9+" saiu - desde 04/12 robô abaixo da v7.9.9 não roda mais (prazo com trava) */}
-                <span className="font-mono">{s.symbols.join(" · ")}</span>
+                <span className="font-mono">{symsOf(s).join(" · ")}</span>
               </p>
               <p className="text-sm leading-relaxed text-brand-ink">{bankText(s.how, locale)}</p>
               <p className="rounded-xl bg-brand-bg/50 px-3 py-2 text-xs leading-relaxed text-brand-ink-dim">🛡️ {bankText(s.weak, locale)}</p>
@@ -294,8 +298,8 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
                   bankId={s.id}
                   accounts={accounts}
                   initialLogin={login}
-                  suggested={s.symbols}
-                  others={[...ROBOT_SYMBOLS].filter((x) => !s.symbols.includes(x))}
+                  suggested={symsOf(s)}
+                  others={[...ROBOT_SYMBOLS].filter((x) => !symsOf(s).includes(x))}
                   maxSlots={maxSlots}
                   occupied={occupied}
                   preferSlot={preferSlot}

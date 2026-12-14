@@ -537,13 +537,39 @@ const REPLACED = new Set([...V8_BANK.map((v) => v.replaces).filter(Boolean), "ex
 export function bankForRobot(isV8: boolean) {
   return STRATEGY_BANK.filter((s) => (s.v8 ? isV8 : !(isV8 && REPLACED.has(s.id))));
 }
+// v8: os ativos do laboratório têm nomes diferentes em cada corretora (Nasdaq = NAS100/US100/USTEC, DAX = GER40/DE40/DE30...).
+// Listar: nome do laboratório -> o nome que a corretora da conta usa; aplicar: nome da corretora -> a configuração aprovada.
+const LAB_ALIASES: Record<string, string[]> = {
+  NAS100: ["NAS100", "US100", "USTEC", "NDX100", "USTECH", "NQ100"],
+  GER40: ["GER40", "DE40", "DE30", "GER30", "DAX40"],
+  XTIUSD: ["XTIUSD", "USOIL", "WTI", "USOUSD", "CL-OIL"],
+  US500: ["US500", "SPX500", "SP500"],
+  US30: ["US30", "DJ30", "WS30"],
+  BTCUSD: ["BTCUSD"],
+  ETHUSD: ["ETHUSD"],
+};
+export const labSymOf = (key: string) => {
+  for (const [lab, al] of Object.entries(LAB_ALIASES)) if (al.includes(key)) return lab;
+  return key;
+};
+/** nome do ativo na corretora da conta (null = a corretora não tem) */
+export const toBrokerKey = (sym: string, allowed: Set<string>) => {
+  const lab = labSymOf(sym);
+  return [sym, lab, ...(LAB_ALIASES[lab] ?? [])].find((k) => allowed.has(k)) ?? null;
+};
+/** ativos da estratégia que a corretora da conta tem, já com o nome dela */
+export function bankBrokerSymbols(s: BankStrategy, allowed: Set<string>) {
+  return [...new Set(s.symbols.map((x) => toBrokerKey(x, allowed)).filter((x): x is string => !!x))];
+}
 const sortRecipe = (r: Record<string, number> | undefined) => JSON.stringify(Object.keys(r ?? {}).sort().map((k) => [k, r![k]]));
 
 // Parâmetros completos da estratégia pra um par (sem o tamanho da posição, que continua o da conta).
 export function bankParams(s: BankStrategy, symbol: string): PairParams {
   if (s.perSymbol) {
-    const one = s.perSymbol[symbol] ?? s.perSymbol[Object.keys(s.perSymbol)[0]];
-    return { ...DEFAULT_PAIR, zoneTfs: [...DEFAULT_PAIR.zoneTfs], zoneLines: [...DEFAULT_PAIR.zoneLines], ...V8_BASE, ...one, recipe: { ...(one?.recipe ?? {}) } };
+    const one = s.perSymbol[symbol] ?? s.perSymbol[labSymOf(symbol)];
+    // ativo sem configuração aprovada: motor v8 sem receita = o robô não abre nada nele (nunca cai no RSI padrão)
+    if (!one) return { ...DEFAULT_PAIR, zoneTfs: [...DEFAULT_PAIR.zoneTfs], zoneLines: [...DEFAULT_PAIR.zoneLines], ...V8_BASE, engine: 20, recipe: {} };
+    return { ...DEFAULT_PAIR, zoneTfs: [...DEFAULT_PAIR.zoneTfs], zoneLines: [...DEFAULT_PAIR.zoneLines], ...V8_BASE, ...one, recipe: { ...(one.recipe ?? {}) } };
   }
   const exits = symbol === "XAUUSD" ? (s.gold ?? s.other ?? {}) : (s.other ?? {});
   // v7.9.8: todas com disjuntor (3 perdas seguidas = pausa de 2 h no par); a estratégia pode trocar
@@ -555,7 +581,7 @@ export function bankParams(s: BankStrategy, symbol: string): PairParams {
 export function bankMatchesPair(s: BankStrategy, symbol: string, mine: PairParams | undefined) {
   if (!mine) return false;
   if (s.perSymbol) {
-    const want = s.perSymbol[symbol];
+    const want = s.perSymbol[symbol] ?? s.perSymbol[labSymOf(symbol)];
     return !!want && mine.engine === want.engine && sortRecipe(mine.recipe) === sortRecipe(want.recipe);
   }
   const want = bankParams(s, symbol) as unknown as Record<string, unknown>;
