@@ -38,7 +38,7 @@ export function RoomTabs({
             <span className="text-lg leading-none" aria-hidden>
               {x.icon}
             </span>
-            <span className="line-clamp-2 break-words text-[11px] font-semibold leading-tight">{x.label}</span>
+            <span className="line-clamp-2 break-words text-[11px] font-semibold leading-tight">{typeof x.label === "string" ? x.label.replace(/\//g, "/" + String.fromCharCode(8203)) : x.label}</span>
           </NextLink>
         );
       })}

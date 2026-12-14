@@ -82,7 +82,7 @@ export function AccountPanels({
                   <span className="text-lg leading-none" aria-hidden>
                     {icon}
                   </span>
-                  <span className="line-clamp-2 break-words text-[11px] font-semibold leading-tight">{k === -1 ? t("wholeAccount") : nameOf(s!)}</span>
+                  <span className="line-clamp-2 break-words text-[11px] font-semibold leading-tight">{k === -1 ? t("wholeAccount") : nameOf(s!).replace(/\//g, "/" + String.fromCharCode(8203))}</span>
                   {/* 2026-12-10 (Alesson): bolinha verde pulsando = ligada; cinza = desligada; número = ordens abertas agora */}
                   {s && (
                     <span className="absolute right-1.5 top-1.5 flex items-center gap-1" aria-label={s.active === false ? t("off") : t("onNow")}>

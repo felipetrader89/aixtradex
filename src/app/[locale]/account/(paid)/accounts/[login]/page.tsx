@@ -12,7 +12,7 @@ import { canConfigure } from "@/lib/robot-access";
 import { PRODUCT } from "@/lib/plans";
 import { ROBOT_SYMBOLS, getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { STRATEGY_BANK, bankParams, slotBankMatch } from "@/lib/strategy-bank";
-import { SLOT_KEYS, type PairParams } from "@/lib/robot-options";
+import { SLOT_KEYS, slotKeyOfOffset, type PairParams } from "@/lib/robot-options";
 import { enforcePolicy, policyPair } from "@/lib/robot-options";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
 import { listStrategies } from "@/app/actions/strategies";
@@ -58,16 +58,29 @@ export default async function RobotSettingsPage({ params, searchParams }: Props)
       .from(schema.accountStats)
       .where(and(eq(schema.accountStats.product, PRODUCT.slug), eq(schema.accountStats.login, login))),
     // v7.9.6: resultado de cada estratégia nos últimos 30 dias
-    db().execute<{ slot: number; n: number; w: number; net: string }>(sql`
-      select slot, count(*)::int n, count(*) filter (where net > 0)::int w, sum(net)::text net
-      from robot_trades where product = ${PRODUCT.slug} and login = ${login} and close_at > now() - interval '30 days' group by slot`),
+    db().execute<{ slot: number; net: string; at: string }>(sql`
+      select slot, net::text net, close_at::text at
+      from robot_trades where product = ${PRODUCT.slug} and login = ${login} and close_at > now() - interval '30 days'`),
   ]);
   // estratégia de notícias: operou nos últimos 14 dias (Magic+9 = slot 9) sem ajuste do portal = ligada no gráfico do MT4
   const viaChartRows =
     e === "news" && !config.newsStrategy
       ? await db().execute<{ n: number }>(sql`select count(*)::int n from robot_trades where product = ${PRODUCT.slug} and login = ${login} and slot = 9 and close_at > now() - interval '14 days'`)
       : [];
-  const slotStats: Record<string, SlotStat> = Object.fromEntries(slotRows.map((r) => [String(r.slot), { n: Number(r.n), w: Number(r.w), net: Number(r.net) }]));
+  // 2026-12-14: cada estratégia conta só as operações depois que ela começou naquele lugar (slotSince) - igual ao Dashboard;
+  // antes o cartão mostrava as operações da estratégia antiga do mesmo lugar (ex.: 718 op na vaga 1 que acabou de receber outra)
+  const sinceOf = (slot: number) => {
+    const key = slotKeyOfOffset(slot);
+    const iso = key ? config.slotSince?.[key] : undefined;
+    return iso ? Date.parse(iso) : 0;
+  };
+  const slotStats: Record<string, SlotStat> = {};
+  for (const r of slotRows) {
+    if (Date.parse(r.at) < sinceOf(Number(r.slot))) continue;
+    const st = (slotStats[String(r.slot)] ??= { n: 0, w: 0, net: 0 });
+    const net = Number(r.net);
+    st.n++; if (net > 0) st.w++; st.net += net;
+  }
   const { updatedAt, admin: savedByAdmin, ...values } = config;
   // Cliente sempre vê só o que o admin liberou (mesmo numa conta que um admin salvou); admin vê tudo.
   const formValues = user.isAdmin || !savedByAdmin ? values : enforcePolicy(values, policy);

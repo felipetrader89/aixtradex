@@ -739,7 +739,7 @@ export function RobotSettingsForm({
               >
                 <span className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-1.5">
                   <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-extrabold ${on ? "bg-brand-accent text-brand-bg" : "bg-brand-surface-2 text-brand-ink-dim"}`}>{k}</span>
-                  <span className={`line-clamp-2 break-words text-xs font-bold leading-tight sm:text-sm ${sel ? "text-brand-accent" : "text-brand-ink"}`}>{name}</span>
+                  <span className={`line-clamp-2 break-words text-xs font-bold leading-tight sm:text-sm ${sel ? "text-brand-accent" : "text-brand-ink"}`}>{name.replace(/\//g, "/" + String.fromCharCode(8203)) /* quebra depois da barra, nunca no meio da palavra */}</span>
                 </span>
                 <span className={`mt-1 block truncate text-[11px] ${on ? "text-brand-accent" : "text-brand-ink-dim"}`}>
                   {on ? t("stratOn", { n: count }) : t("stratOff")}
