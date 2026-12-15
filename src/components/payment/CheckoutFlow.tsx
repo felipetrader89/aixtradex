@@ -8,7 +8,7 @@ import { GlowCard } from "@/components/brand/GlowCard";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Link } from "@/i18n/navigation";
 import { siteConfig, partnerBrokers } from "@/lib/site-config";
-import { PLAN_ACCOUNTS, PLAN_PATH, isPassKey, type PlanKey, MIN_ACCOUNTS_LIFETIME } from "@/lib/plans";
+import { PLAN_ACCOUNTS, PLAN_DISCOUNT_USD, PLAN_PATH, PLAN_PRICE_USD, PLAN_TYPE, isPassKey, type PlanKey, MIN_ACCOUNTS_LIFETIME } from "@/lib/plans";
 import { AccountIdSlots } from "@/components/payment/AccountIdSlots";
 import { InlineField } from "@/components/payment/InlineField";
 import { CountryField } from "@/components/payment/CountryField";
@@ -101,11 +101,15 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
   const direct = isPass || isStart;
   // Oferta de fundador valendo (Mensal/Vitalícia): pula o desconto de corretora (não soma; o de fundador é sempre o maior).
   const founderOn = Boolean(founder?.active) && Boolean(plan) && !direct;
-  const step: Step = (founderOn || direct) && (rawStep === "discount" || rawStep === "broker") ? "account" : rawStep;
+  // 2026-12-15: oferta pessoal (1ª semana / Mensal → Vitalícia) mais barata que o desconto de corretora = a pergunta do desconto some
+  // (não soma: vale o menor preço). Antes a Vitalícia da 1ª semana mostrava $399 e perguntava "pague $449 em vez de $499".
+  const offerBeatsBroker = Boolean(plan && !direct && offer && offer.plan === plan && offer.price <= PLAN_PRICE_USD[PLAN_TYPE[plan]] - PLAN_DISCOUNT_USD[PLAN_TYPE[plan]]);
+  const skipDiscount = founderOn || offerBeatsBroker;
+  const step: Step = (skipDiscount || direct) && (rawStep === "discount" || rawStep === "broker") ? "account" : rawStep;
   const isLifetime = plan === "licenseLifetime";
   const couponOk = founderOn && isLifetime && coupon?.ok ? coupon : null;
   const broker = partnerBrokers.find((b) => b.slug === brokerSlug);
-  const discountApplied = !direct && !founderOn && wantsDiscount && Boolean(broker);
+  const discountApplied = !direct && !skipDiscount && wantsDiscount && Boolean(broker);
   const planPath = plan ? PLAN_PATH[plan] : undefined;
   const planLabel = planPath ? tProducts(`${planPath}.label`) : "";
   const fullPrice = planPath ? tProducts(`${planPath}.price`) : "";
@@ -197,7 +201,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
     : t("dmMessage", dmValues);
   const dmHref = `${siteConfig.telegramDmUrl}?text=${encodeURIComponent(dmText)}`;
 
-  const visibleSteps: readonly Step[] = direct || founderOn
+  const visibleSteps: readonly Step[] = direct || skipDiscount
     ? STEPS.filter((s) => s === "account" || s === "payment")
     : wantsDiscount
       ? STEPS
@@ -522,8 +526,8 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
                   )}
                 </div>
               )}
-              <div className={`mt-6 flex items-center gap-3 ${direct || founderOn ? "justify-end" : "justify-between"}`}>
-                {!direct && !founderOn && (
+              <div className={`mt-6 flex items-center gap-3 ${direct || skipDiscount ? "justify-end" : "justify-between"}`}>
+                {!direct && !skipDiscount && (
                   <button type="button" className={backBtn} onClick={() => goTo(wantsDiscount ? "broker" : "discount")}>
                     {tFlow("back")}
                   </button>
