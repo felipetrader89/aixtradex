@@ -1406,6 +1406,7 @@ html.panel-scroll.near-bar {
   .deck-on [data-stack] .v8-stat > p:last-child { margin-top: 0; text-align: left; line-height: 1.2; }
   .deck-on [data-stack] .v8-list:not([data-open]) > li:nth-child(n + 9) { display: none; }
   .deck-on [data-stack] .v8-list > li > div { padding: 0.7rem 0.9rem; }
+  .deck-on [data-stack] .v8-name { -webkit-line-clamp: 1; line-clamp: 1; }
   .deck-on [data-stack] .v8-more { display: none; }
   .deck-on [data-stack] .v8-more-inline { display: inline-flex; }
 

@@ -172,8 +172,11 @@ export function StackDeck() {
       let settling = false;
       let settleTo = 0;
       let settleEnd = 0;
-      let settleDir = 0;
-      let calmUntil = 0;
+      let lastWheelTs = -1e9;
+      let glideDir = 0;
+      let lastWheelAt = -1e9; // hora em que a página tratou o último giro
+      let gestureDir = 0;
+      let gestureUsed = false;
       let dir = 0; // 1 = descendo, -1 = subindo
       // posição na página sem contar a animação de entrada (o transform mexe no getBoundingClientRect)
       const absTop = (el: HTMLElement) => {
@@ -191,6 +194,12 @@ export function StackDeck() {
       // parada NA DIREÇÃO em que ela rolava - um giro da roda = o próximo cartão chega e fica no meio. Nunca puxa de volta.
       const settle = () => {
         if (dragging || !dir) return;
+        // página ocupada: ainda chegando giro da roda - espera o giro acabar antes de deslizar
+        if (performance.now() - lastWheelAt < 160) {
+          window.clearTimeout(settleT);
+          settleT = window.setTimeout(settle, 120);
+          return;
+        }
         const vh = window.innerHeight;
         const y = window.scrollY;
         const stops: number[] = [0];
@@ -212,7 +221,8 @@ export function StackDeck() {
         const target = dir > 0 ? Math.min(...ahead) : Math.max(...ahead);
         if (Math.abs(target - y) > vh * 0.95) return; // longe demais (ex.: rodapé) - deixa como está
         settleTo = Math.max(0, Math.min(target, document.documentElement.scrollHeight - vh));
-        settleDir = dir;
+        gestureUsed = true;
+        glideDir = settleTo > y ? 1 : -1;
         settling = true;
         window.clearTimeout(settleEnd);
         settleEnd = window.setTimeout(endSettle, 1600); // garantia
@@ -221,23 +231,27 @@ export function StackDeck() {
       // fim do deslize: só quando chegou (ou a pessoa mexeu de novo) - senão o fim do deslize contaria como rolagem e
       // a página andaria mais um cartão sozinha
       function endSettle() {
-        if (settling) calmUntil = performance.now() + 260;
         settling = false;
         dir = 0;
         window.clearTimeout(settleEnd);
       }
       // a direção vem SÓ do que a pessoa faz (roda do mouse, teclado) - o próprio deslize e o navegador ajustando a página
       // (conteúdo que carrega) não contam como rolagem da pessoa
-      // durante o deslize (e logo depois) o resto do mesmo giro da roda / da inércia do touchpad é engolido - senão a página
-      // andaria 2 cartões de uma vez. Girar pro outro lado cancela o deslize na hora.
+      // GIRO DA RODA = GESTO. Eventos com menos de 220 ms entre eles (no relógio do próprio evento - não na hora em que a página
+      // conseguiu tratar) são o mesmo giro. Um giro move UM cartão: depois que o deslize começou, o resto do giro (e a inércia
+      // do touchpad) é engolido. Parou um instante e girou de novo = próximo cartão. Girar pro outro lado cancela na hora.
       const onWheel = (e: WheelEvent) => {
         if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.deltaY === 0) return;
         const d = e.deltaY > 0 ? 1 : -1;
-        if (d === settleDir && (settling || performance.now() < calmUntil)) {
+        const fresh = e.timeStamp - lastWheelTs > 220 || d !== gestureDir;
+        lastWheelTs = e.timeStamp;
+        lastWheelAt = performance.now();
+        if (fresh) {
+          gestureDir = d;
+          gestureUsed = false;
+        }
+        if (gestureUsed) {
           e.preventDefault();
-          // enquanto a roda continua girando no mesmo sentido (resto do mesmo giro, inércia do touchpad, eventos atrasados
-          // com a página ocupada) a calma se estica: um giro = um cartão. Pra ir a outro, é só parar um instante e girar de novo.
-          if (!settling) calmUntil = performance.now() + 200;
           return;
         }
         if (settling) endSettle();
@@ -263,7 +277,9 @@ export function StackDeck() {
       window.addEventListener("keydown", onKey);
       const onScroll = () => {
         if (settling) {
-          if (Math.abs(window.scrollY - settleTo) < 2) endSettle();
+          const y = window.scrollY;
+          // chegou (ou passou do ponto, empurrado por um giro atrasado): acabou o deslize
+          if (Math.abs(y - settleTo) < 2 || (glideDir > 0 ? y > settleTo : y < settleTo)) endSettle();
           return;
         }
         if (!dir) return;

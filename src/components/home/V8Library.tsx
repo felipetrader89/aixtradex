@@ -117,7 +117,7 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
                     <span aria-hidden>{FAM_ICON[s.family]}</span>
                     <span className="truncate">{labels.families[s.family]}</span>
                   </p>
-                  <h3 className="mt-1 line-clamp-2 break-words font-display text-[13px] font-bold leading-tight text-brand-ink sm:text-[15px]">
+                  <h3 title={s.name[lang]} className="v8-name mt-1 line-clamp-2 break-words font-display text-[13px] font-bold leading-tight text-brand-ink sm:text-[15px]">
                     {s.name[lang].replace(/\//g, "/" + String.fromCharCode(8203))}
                   </h3>
                   <p className="mt-1.5 text-[11px] text-brand-ink-dim">{s.assets === 1 ? labels.asset1 : labels.assets.replace("{n}", String(s.assets))}</p>
