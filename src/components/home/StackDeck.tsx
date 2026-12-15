@@ -157,11 +157,15 @@ export function StackDeck() {
         });
         if (!changed) {
           // conteúdo mudou de tamanho (vitrine carregada, lista nova): mede de novo só se a altura natural mudou de verdade
+          // mede sem o ajuste (zoom 1), igual ao fitCard - senão o próprio ajuste parece "mudança" e vira um laço
           const grew = cards.some((c) => {
             const before = naturals.get(c) ?? 0;
+            const fit = c.style.getPropertyValue("--fit");
+            c.style.setProperty("--fit", "1");
             c.style.height = "auto";
             const now = c.offsetHeight;
             c.style.height = "";
+            c.style.setProperty("--fit", fit);
             return Math.abs(now - before) > 6;
           });
           if (!grew) return;
@@ -171,7 +175,11 @@ export function StackDeck() {
           layout();
         });
       });
-      all.forEach((c) => ro.observe(c));
+      // o cartão tem altura fixa: vigia o CONTEÚDO (filhos diretos) - a vitrine das 40 e as listas chegam depois e crescem
+      all.forEach((c) => {
+        ro.observe(c);
+        Array.from(c.children).forEach((ch) => ro.observe(ch));
+      });
       // a faixa de cotações e os números carregam depois e mudam o espaço da abertura: reajusta a headline quando a caixa muda
       const heroBox = heroInner?.parentElement ?? null;
       let heroH = heroBox?.clientHeight ?? 0;
