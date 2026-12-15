@@ -133,7 +133,7 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
           </ul>
         </div>
         {list.length > 8 && (
-          <div className={`mt-4 text-center ${list.length > 12 || open ? "" : "sm:hidden"}`}>
+          <div className={`v8-more mt-4 text-center ${list.length > 12 || open ? "" : "sm:hidden"}`}>
             <button type="button" onClick={() => setOpen((v) => !v)} className="rounded-full border border-brand-accent/40 px-5 py-2 text-xs font-semibold text-brand-ink hover:border-brand-accent">
               {open ? labels.showLess : labels.showAll.replace("{n}", String(list.length))}
             </button>
@@ -144,6 +144,12 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button href="/trial" variant="primary">{labels.ctaPrimary}</Button>
           <Button href="/how-it-works" variant="secondary">{labels.ctaSecondary}</Button>
+          {/* Home no computador (cartão do tamanho da tela): o "Ver todas" vem pra esta linha e economiza uma fileira */}
+          {list.length > 8 && (
+            <button type="button" onClick={() => setOpen((v) => !v)} className="v8-more-inline hidden rounded-full border border-brand-accent/40 px-5 py-2.5 text-sm font-semibold text-brand-ink hover:border-brand-accent">
+              {open ? labels.showLess : labels.showAll.replace("{n}", String(list.length))}
+            </button>
+          )}
         </div>
       </div>
     </section>
