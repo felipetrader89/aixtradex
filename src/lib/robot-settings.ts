@@ -60,6 +60,7 @@ import {
   type ConfigValues,
   type NewsStrategy,
   cleanNewsStrategy,
+  NEWS_FADE,
   type PairParams,
   type RiskProfile,
   type RobotConfig,
@@ -593,6 +594,11 @@ function newsPayload(ns: NewsStrategy | undefined) {
     `nsh=${ns.holdMin}`,
     `nsl=${n(ns.lots)}`,
     `nsi=${b(ns.medium)}`,
+    // 2026-12-15 robô v7.9.23: modo CONTRA O EXAGERO (robô antigo ignora - e o /api/license/check manda a estratégia desligada pra ele)
+    `nsx=1`,
+    `nsw=${NEWS_FADE.waitSec}`,
+    `nsk=${NEWS_FADE.spike}`,
+    `nsr=${NEWS_FADE.tpR10}`,
   ];
 }
 

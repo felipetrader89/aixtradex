@@ -13,7 +13,7 @@ import { PRODUCT } from "@/lib/plans";
 import { ROBOT_SYMBOLS, getRobotConfig, getRobotPolicy } from "@/lib/robot-settings";
 import { STRATEGY_BANK, bankParams, slotBankMatch } from "@/lib/strategy-bank";
 import { SLOT_KEYS, slotKeyOfOffset, type PairParams } from "@/lib/robot-options";
-import { enforcePolicy, policyPair } from "@/lib/robot-options";
+import { NEWS_APPROVED_PAIR, NEWS_MIN_ROBOT, NEWS_TEST_PAIRS, enforcePolicy, policyPair } from "@/lib/robot-options";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
 import { listStrategies } from "@/app/actions/strategies";
 import type { SlotStat } from "@/components/portal/StrategySlotsPanel";
@@ -114,7 +114,8 @@ export default async function RobotSettingsPage({ params, searchParams }: Props)
           login={login}
           initial={config.newsStrategy ?? null}
           viaChart={Number(viaChartRows[0]?.n ?? 0) > 0}
-          robotOk={user.isAdmin || robotAtLeast(stat?.eaVersion, [7, 9, 11])}
+          robotOk={robotAtLeast(stat?.eaVersion, NEWS_MIN_ROBOT)}
+          pairChoices={[NEWS_APPROVED_PAIR, ...(user.isAdmin ? NEWS_TEST_PAIRS : [])]}
           stats={slotStats["9"] ?? null}
           currency={stat?.currency || "USD"}
           backHref={`/${locale}/account/accounts/${login}`}

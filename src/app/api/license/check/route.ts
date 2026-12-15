@@ -1,6 +1,6 @@
 import { accountGoal } from "@/lib/signal-audit";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cleanNewsStrategy, limitSlots } from "@/lib/robot-options";
+import { NEWS_MIN_ROBOT, cleanNewsStrategy, limitSlots } from "@/lib/robot-options";
 import { allowedSlotsForLogin } from "@/lib/addons";
 import { checkLicense } from "@/lib/licensing";
 import { parseReport, saveReport, validReportSignature } from "@/lib/account-stats";
@@ -24,8 +24,12 @@ async function runningVersion(product: string, login: string, v: string | null) 
 async function robotConfigFor(product: string, account: string, v: string | null) {
   const { loginTier } = await import("@/lib/signals");
   let c = limitSlots(await getRobotConfig(product, account), await allowedSlotsForLogin(account));
+  const ver = await runningVersion(product, account, v);
   if (!TIERS[await loginTier(account)].news) c = { ...c, newsStrategy: { ...cleanNewsStrategy(c.newsStrategy ?? {}), on: false } };
-  return fitToRobot(c, await runningVersion(product, account, v), robotAtLeast);
+  // 2026-12-15: o modo antigo da estratégia de notícias (ordens antes da notícia) perdeu no laboratório - robô sem o modo novo
+  // (v7.9.23) recebe a estratégia DESLIGADA sempre (até quem ligou pelo gráfico), nunca mais o modo antigo
+  if (!robotAtLeast(ver ?? "", NEWS_MIN_ROBOT)) c = { ...c, newsStrategy: { ...cleanNewsStrategy(c.newsStrategy ?? {}), on: false } };
+  return fitToRobot(c, ver, robotAtLeast);
 }
 import { noteRobotLevel, pendingScan, saveTrades, scanReport } from "@/lib/intelligence";
 import { saveBrokerSymbols, symbolsRefreshPending } from "@/lib/broker-symbols";

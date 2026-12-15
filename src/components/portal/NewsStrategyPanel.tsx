@@ -5,7 +5,7 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { saveNewsStrategyAction } from "@/app/actions/strategies";
-import { NEWS_CURRENCIES, NEWS_DEFAULT, NEWS_OPTIONS, NEWS_PAIR_CHOICES, symbolLabel, type NewsCurrency, type NewsStrategy } from "@/lib/robot-options";
+import { NEWS_DEFAULT, NEWS_OPTIONS, symbolLabel, type NewsCurrency, type NewsStrategy } from "@/lib/robot-options";
 
 // ESTRATÉGIA DE NOTÍCIAS (robô v7.9.11, 2026-12-05): tela própria, só com os ajustes dela.
 // Abre em Contas MT4 → Configurar → aba "Notícias" (?e=news) ou pelo cartão em Ai X Estratégias.
@@ -17,6 +17,7 @@ export function NewsStrategyPanel({
   stats,
   currency,
   backHref,
+  pairChoices,
 }: {
   login: string;
   initial: NewsStrategy | null; // null = nunca salva pelo portal (o robô segue o gráfico)
@@ -25,6 +26,7 @@ export function NewsStrategyPanel({
   stats: { n: number; w: number; net: number } | null;
   currency: string;
   backHref: string;
+  pairChoices: string[]; // 2026-12-15: 1º = o aprovado (libra); os outros só na conta da casa
 }) {
   const t = useTranslations("Portal.newsStrat");
   const locale = useLocale();
@@ -58,8 +60,6 @@ export function NewsStrategyPanel({
       } else setStatus({ ok: false, text: t(r.error === "noPairs" ? "noPairs" : "error") });
     });
 
-  const pts = (n: number) => t("points", { n, pips: (n / 10).toLocaleString(locale, { maximumFractionDigits: 1 }) });
-  const min = (n: number) => t("minutes", { n });
   const card = "rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5";
   const field = "w-full min-w-0 rounded-xl border border-brand-hairline bg-brand-bg px-3 py-2 text-sm text-brand-ink focus:border-brand-accent focus:outline-none";
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "always" });
@@ -115,52 +115,25 @@ export function NewsStrategyPanel({
         </div>
       </section>
 
+      {/* 2026-12-15: perfil único aprovado (contra o exagero) - só o par da notícia do dólar (teste só na conta da casa) e o lote */}
       <section className={card}>
         <h3 className="font-display text-base font-bold text-brand-ink">{t("pairsTitle")}</h3>
         <p className="mt-1 text-xs text-brand-ink-dim">{t("pairsHint")}</p>
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {NEWS_CURRENCIES.map((c) => (
-            <label key={c} className="flex min-w-0 flex-col gap-1 text-xs font-bold text-brand-ink-dim">
-              {c}
-              <select value={v.pairs[c] ?? ""} onChange={(e) => setPair(c, e.target.value)} className={`${field} ${v.pairs[c] ? "border-brand-accent/50 text-brand-accent" : ""}`}>
-                <option value="">{t("none")}</option>
-                {NEWS_PAIR_CHOICES[c].map((p) => (
-                  <option key={p} value={p}>
-                    {symbolLabel(p)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-        </div>
-      </section>
-
-      <section className={card}>
-        <h3 className="font-display text-base font-bold text-brand-ink">{t("ordersTitle")}</h3>
-        <p className="mt-1 text-xs text-brand-ink-dim">{t("ordersHint")}</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {select("dist", pts, t("distHint"))}
-          {select("stop", pts)}
-          {select("trailArm", pts)}
-          {select("trailDist", pts)}
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="flex min-w-0 flex-col gap-1 text-xs font-bold text-brand-ink-dim">
+            USD
+            <select value={v.pairs.USD ?? pairChoices[0]} onChange={(e) => setPair("USD", e.target.value)} className={`${field} border-brand-accent/50 text-brand-accent`}>
+              {pairChoices.map((p) => (
+                <option key={p} value={p}>
+                  {symbolLabel(p)}
+                  {p === pairChoices[0] ? "" : " (teste)"}
+                </option>
+              ))}
+            </select>
+          </label>
           {select("lots", (n) => n.toLocaleString(locale, { minimumFractionDigits: 2 }))}
         </div>
-      </section>
-
-      <section className={card}>
-        <h3 className="font-display text-base font-bold text-brand-ink">{t("timeTitle")}</h3>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {select("armMin", min)}
-          {select("cancelMin", min)}
-          {select("holdMin", min)}
-        </div>
-        <label className="mt-4 flex items-start gap-3 text-sm text-brand-ink">
-          <input type="checkbox" checked={v.medium} onChange={(e) => set("medium", e.target.checked)} className="mt-1 h-4 w-4 accent-[#33d6a0]" />
-          <span>
-            {t("medium")}
-            <span className="block text-xs text-brand-ink-dim">{t("mediumHint")}</span>
-          </span>
-        </label>
+        <p className="mt-3 rounded-xl bg-brand-surface-2/60 px-3 py-2 text-xs leading-relaxed text-brand-ink">{t("fixed")}</p>
       </section>
 
       <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-brand-hairline bg-brand-bg/85 p-3 backdrop-blur">

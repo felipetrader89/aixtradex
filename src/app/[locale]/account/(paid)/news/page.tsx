@@ -6,7 +6,7 @@ import { ACCOUNT_COOKIE } from "@/lib/panel";
 import { PortalHeader } from "@/components/portal/ui";
 import { getRobotConfig } from "@/lib/robot-settings";
 import { PRODUCT } from "@/lib/plans";
-import { NEWS_CURRENCIES, NEWS_DEFAULT, NEWS_OPTIONS, NEWS_PAIR_CHOICES, symbolLabel } from "@/lib/robot-options";
+import { NEWS_APPROVED_PAIR, NEWS_DEFAULT, NEWS_MIN_ROBOT, NEWS_OPTIONS, NEWS_TEST_PAIRS, symbolLabel } from "@/lib/robot-options";
 import { robotAtLeast } from "@/lib/robot-version";
 import { calendarEvents } from "@/lib/market-news";
 import { NewsWizard, type NewsCur } from "@/components/portal/NewsWizard";
@@ -49,18 +49,18 @@ export default async function NewsStartPage({ params }: Props) {
     const at = new Date(e.date).getTime();
     return at > now && at < week;
   });
-  const currencies: NewsCur[] = NEWS_CURRENCIES.map((c) => {
-    const ev = upcoming.filter((e) => e.country === c);
-    const high = ev.filter((e) => e.impact === "High");
-    const next = (high[0] ?? ev.find((e) => e.impact === "Medium")) || null;
-    return {
-      code: c,
-      pairs: NEWS_PAIR_CHOICES[c].map((p) => ({ key: p, label: symbolLabel(p) })),
-      high: high.length,
-      medium: ev.filter((e) => e.impact === "Medium").length,
-      next: next ? { title: next.title, at: new Date(next.date).toISOString(), impact: next.impact } : null,
-    };
-  }).sort((a, b) => b.high - a.high || b.medium - a.medium);
+  // 2026-12-15 CONTRA O EXAGERO (laboratório + Alesson): só as notícias fortes do DÓLAR, operadas na libra (GBPUSD). Os pares em
+  // teste (ouro, euro, AUDUSD, USDCAD) aparecem só pras contas da casa (admin).
+  const usdHigh = upcoming.filter((e) => e.country === "USD" && e.impact === "High");
+  const currencies: NewsCur[] = [
+    {
+      code: "USD",
+      pairs: [NEWS_APPROVED_PAIR, ...(user.isAdmin ? NEWS_TEST_PAIRS : [])].map((p) => ({ key: p, label: symbolLabel(p) + (p === NEWS_APPROVED_PAIR ? "" : " (teste)") })),
+      high: usdHigh.length,
+      medium: 0,
+      next: usdHigh[0] ? { title: usdHigh[0].title, at: new Date(usdHigh[0].date).toISOString(), impact: "High" } : null,
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-5">
@@ -69,7 +69,7 @@ export default async function NewsStartPage({ params }: Props) {
         key={login}
         login={login}
         demo={/demo|trial|contest/i.test(row.stats?.server ?? row.account.lastServer ?? "")}
-        robotOk={robotAtLeast(ea, [7, 9, 11])}
+        robotOk={robotAtLeast(ea, NEWS_MIN_ROBOT)}
         current={cfg.newsStrategy ?? null}
         defaults={NEWS_DEFAULT}
         lots={[...NEWS_OPTIONS.lots]}

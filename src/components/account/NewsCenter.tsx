@@ -166,7 +166,7 @@ export function NewsCenter({ events, robot, login, base }: { events: NewsEvent[]
                     <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-brand-hairline pt-3">
                       {robot.strategyOn && robot.nsPairs[e.country] ? (
                         <p className="text-xs font-semibold text-brand-accent">⚡ {t("armed", { pair: robot.nsPairs[e.country], min: robot.armMin })}</p>
-                      ) : ["USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD"].includes(e.country) ? (
+                      ) : e.country === "USD" ? (   /* 2026-12-15: a estratégia aprovada opera só as notícias do dólar */
                         <>
                           <button
                             type="button"

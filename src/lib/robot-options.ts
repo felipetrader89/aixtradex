@@ -571,8 +571,15 @@ export function enforcePolicy(c: ConfigValues, policy: RobotPolicy): ConfigValue
 export const NEWS_CURRENCIES = ["USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD"] as const;
 export type NewsCurrency = (typeof NEWS_CURRENCIES)[number];
 // par de cada moeda (ouro fora: perdeu no teste de 30/11)
+// 2026-12-15 (laboratório com ticks reais + aprovação do Alesson): CONTRA O EXAGERO - só notícia de ALTO impacto do DÓLAR.
+// Aprovado pros clientes: GBPUSD. Em teste só nas contas da casa: ouro, euro, AUDUSD e USDCAD. As outras moedas saíram (não passaram).
+export const NEWS_APPROVED_PAIR = "GBPUSD";
+export const NEWS_TEST_PAIRS = ["XAUUSD", "EURUSD", "AUDUSD", "USDCAD"] as const;
+export const NEWS_MIN_ROBOT = [7, 9, 23];   // robô que tem o modo contra o exagero (mais velho recebe a estratégia desligada)
+// parâmetros aprovados (fixos): espera 15 s, disparo 15 pips, stop 15 pips, alvo 3R, até 30 min (ouro x3 no robô)
+export const NEWS_FADE = { waitSec: 15, spike: 150, tpR10: 30 } as const;
 export const NEWS_PAIR_CHOICES: Record<NewsCurrency, readonly string[]> = {
-  USD: ["USDJPY", "EURUSD", "GBPUSD", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD"],
+  USD: [NEWS_APPROVED_PAIR, ...NEWS_TEST_PAIRS],
   EUR: ["EURUSD", "EURJPY", "EURGBP"],
   GBP: ["GBPUSD", "GBPJPY", "EURGBP"],
   JPY: ["USDJPY", "EURJPY", "GBPJPY"],
@@ -597,7 +604,7 @@ export type NewsStrategy = {
 };
 export const NEWS_OPTIONS = {
   dist: [60, 80, 100, 120, 150, 200, 250, 300],
-  stop: [120, 160, 200, 240, 300, 400, 500],
+  stop: [120, 150, 160, 200, 240, 300, 400, 500],
   trailArm: [60, 80, 100, 120, 150, 200, 300],
   trailDist: [40, 60, 90, 120, 150, 200],
   armMin: [2, 3, 5, 10],
@@ -606,18 +613,19 @@ export const NEWS_OPTIONS = {
   lots: [0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1],
 } as const;
 // padrões = os do teste de 30/11 (ea/research/brain/news.py: só notícias dos EUA, distância ~120, stop 2x, trailing 120/90)
+// 2026-12-15: o perfil aprovado "contra o exagero" (dist/trail/arm/cancel só valiam no modo antigo - ficam por compatibilidade)
 export const NEWS_DEFAULT: NewsStrategy = {
   on: false,
-  pairs: { USD: "USDJPY", EUR: "EURUSD", GBP: "GBPUSD" },
+  pairs: { USD: NEWS_APPROVED_PAIR },
   dist: 120,
-  stop: 240,
+  stop: 150,
   trailArm: 120,
   trailDist: 90,
   armMin: 5,
   cancelMin: 15,
-  holdMin: 60,
+  holdMin: 30,
   lots: 0.01,
-  medium: true,
+  medium: false,
 };
 // valida o que veio da tela (valor fora da lista = padrão)
 export function cleanNewsStrategy(raw: unknown): NewsStrategy {
@@ -627,22 +635,21 @@ export function cleanNewsStrategy(raw: unknown): NewsStrategy {
     return (NEWS_OPTIONS[k] as readonly number[]).includes(v) ? v : (NEWS_DEFAULT[k] as number);
   };
   const pairs: Partial<Record<NewsCurrency, string>> = {};
-  for (const c of NEWS_CURRENCIES) {
-    const p = (r.pairs as Record<string, unknown> | undefined)?.[c];
-    if (typeof p === "string" && NEWS_PAIR_CHOICES[c].includes(p)) pairs[c] = p;
-  }
+  // 2026-12-15: só a notícia do dólar; par fora da lista (ou de outra moeda, do modo antigo) = o aprovado (libra)
+  const usd = (r.pairs as Record<string, unknown> | undefined)?.USD;
+  pairs.USD = typeof usd === "string" && NEWS_PAIR_CHOICES.USD.includes(usd) ? usd : NEWS_APPROVED_PAIR;
   return {
     on: r.on === true,
     pairs,
-    dist: pick("dist"),
-    stop: pick("stop"),
-    trailArm: pick("trailArm"),
-    trailDist: pick("trailDist"),
-    armMin: pick("armMin"),
-    cancelMin: pick("cancelMin"),
-    holdMin: pick("holdMin"),
+    dist: NEWS_DEFAULT.dist,
+    stop: NEWS_DEFAULT.stop,
+    trailArm: NEWS_DEFAULT.trailArm,
+    trailDist: NEWS_DEFAULT.trailDist,
+    armMin: NEWS_DEFAULT.armMin,
+    cancelMin: NEWS_DEFAULT.cancelMin,
+    holdMin: NEWS_DEFAULT.holdMin,
     lots: pick("lots"),
-    medium: r.medium !== false,
+    medium: false,
     ...(typeof r.since === "string" && !Number.isNaN(Date.parse(r.since)) ? { since: r.since } : {}),
   };
 }

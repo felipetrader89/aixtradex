@@ -18,13 +18,8 @@ export type NewsCur = {
   medium: number;
   next: { title: string; at: string; impact: string } | null;
 };
-type Profile = "safe" | "std" | "bold";
-// perfis: distância das pendentes, stop e stop móvel (pontos; 10 pontos = 1 pip) - o "padrão" é o do teste de 30/11
-const PROFILES: Record<Profile, Pick<NewsStrategy, "dist" | "stop" | "trailArm" | "trailDist" | "medium">> = {
-  safe: { dist: 150, stop: 300, trailArm: 150, trailDist: 120, medium: false },
-  std: { dist: 120, stop: 240, trailArm: 120, trailDist: 90, medium: true },
-  bold: { dist: 100, stop: 200, trailArm: 100, trailDist: 60, medium: true },
-};
+// 2026-12-15: perfil único aprovado no laboratório ("contra o exagero"): o servidor fixa espera, disparo, stop, alvo e tempo -
+// o cliente escolhe só o lote (os 3 perfis antigos eram do modo que perdeu no teste com ticks reais).
 // bandeira em emoji não aparece no Windows (sai "us", "eu") - símbolo da moeda
 const FLAG: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", JPY: "¥", AUD: "A$", CAD: "C$", CHF: "₣", NZD: "NZ$" };
 
@@ -46,10 +41,8 @@ export function NewsWizard(p: {
   const [editing, setEditing] = useState(!on);
   const [step, setStep] = useState(1);
   const [pairs, setPairs] = useState<Record<string, string>>(
-    p.current && Object.keys(p.current.pairs).length ? (p.current.pairs as Record<string, string>) : { USD: "USDJPY" },
+    p.current?.pairs?.USD && p.currencies[0]?.pairs.some((x) => x.key === p.current?.pairs?.USD) ? { USD: p.current.pairs.USD } : { USD: p.currencies[0]?.pairs[0]?.key ?? "GBPUSD" },
   );
-  const guess: Profile = p.current ? (p.current.dist >= 150 ? "safe" : p.current.dist <= 100 ? "bold" : "std") : "std";
-  const [profile, setProfile] = useState<Profile>(guess);
   const [lots, setLots] = useState<number>(p.current?.lots ?? p.defaults.lots);
   const [done, setDone] = useState(false);
   const [err, setErr] = useState(false);
@@ -80,7 +73,7 @@ export function NewsWizard(p: {
     setErr(false);
     start(async () => {
       const base = p.current ?? p.defaults;
-      const r = await saveNewsStrategyAction(p.login, { ...base, ...PROFILES[profile], lots, pairs, on: true }).catch(() => null);
+      const r = await saveNewsStrategyAction(p.login, { ...base, lots, pairs, on: true }).catch(() => null);
       if (!r || !("ok" in r) || !r.ok) return setErr(true);
       setDone(true);
       setEditing(false);
@@ -117,7 +110,7 @@ export function NewsWizard(p: {
               </li>
             ))}
             <li className="rounded-xl bg-brand-surface-2/60 px-3 py-2 text-brand-ink">
-              ⚙️ {t(`prof.${profile}.title`)} · {t("lot", { v: lots })}
+              ⚙️ {t("profTitle")} · {t("lot", { v: lots })}
             </li>
           </ul>
           {nextOfSel && <p className="rounded-xl bg-brand-accent/10 px-4 py-2 text-xs text-brand-accent">⏰ {t("doneNext", { title: nextOfSel.title, when: when(nextOfSel.at) })}</p>}
@@ -222,16 +215,10 @@ export function NewsWizard(p: {
           {step === 2 && (
             <div className="mt-5 flex flex-col gap-4">
               <p className="text-sm text-brand-ink">{t("s2Hint")}</p>
-              <div className="grid gap-2 md:grid-cols-3">
-                {(["safe", "std", "bold"] as const).map((k) => (
-                  <button key={k} type="button" onClick={() => setProfile(k)} className={`flex flex-col gap-1.5 rounded-2xl border p-4 text-left ${profile === k ? "border-brand-accent bg-brand-accent/10" : "border-brand-hairline bg-brand-bg/40"}`}>
-                    <span className="font-display text-base font-bold text-brand-ink">
-                      {k === "safe" ? "🛡️" : k === "std" ? "⭐" : "🔥"} {t(`prof.${k}.title`)}
-                    </span>
-                    <span className="text-xs leading-relaxed text-brand-ink-dim">{t(`prof.${k}.text`)}</span>
-                    <span className="text-[10px] text-brand-ink-dim">{t("profNums", { d: PROFILES[k].dist / 10, s: PROFILES[k].stop / 10 })}</span>
-                  </button>
-                ))}
+              <div className="flex flex-col gap-1.5 rounded-2xl border border-brand-accent bg-brand-accent/10 p-4">
+                <span className="font-display text-base font-bold text-brand-ink">✅ {t("profTitle")}</span>
+                <span className="text-xs leading-relaxed text-brand-ink-dim">{t("profText")}</span>
+                <span className="text-[11px] font-semibold text-brand-accent">{t("profProof")}</span>
               </div>
               <div>
                 <p className="text-sm font-semibold text-brand-ink">{t("lotTitle")}</p>
@@ -256,7 +243,7 @@ export function NewsWizard(p: {
                     {FLAG[c]} {t("reviewCur", { cur: c, pair: curOf(c)?.pairs.find((x) => x.key === pairs[c])?.label ?? pairs[c] })}
                   </li>
                 ))}
-                <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">⚙️ {t(`prof.${profile}.title`)} · {t("lot", { v: lots })}</li>
+                <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">⚙️ {t("profTitle")} · {t("lot", { v: lots })}</li>
                 <li className="rounded-xl bg-brand-surface-2/50 px-4 py-3 text-brand-ink">🧱 {t("reviewHow")}</li>
               </ul>
               {err && <p className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-200">{t("error")}</p>}
