@@ -47,7 +47,7 @@ export default async function MarketNewsPage({ params }: Props) {
             ) : (
               <ul className="mt-5 space-y-3">
                 {news.map((n) => {
-                  const name = assetName(n.symbol, locale);
+                  const name = n.symbol.startsWith("cal|") ? n.pair : assetName(n.symbol, locale);   // 2026-12-15: notícia do calendário
                   return (
                     <li key={n.symbol} className="glow-border rounded-2xl bg-brand-surface p-5">
                       <div className="flex items-baseline justify-between gap-3">

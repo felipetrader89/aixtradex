@@ -94,8 +94,61 @@ export function publicMarket(): Promise<MarketAsset[]> {
   });
 }
 
-// Última busca de notícias que deu certo de cada ativo, nas últimas 24 h.
+// 2026-12-15 (Alesson): o viés do dia saiu - as notícias da faixa vêm do CALENDÁRIO (Forex Factory, sem custo de IA): as notícias de
+// impacto alto das últimas 6 h e das próximas 48 h, com previsão e valor anterior.
 export function publicNews(): Promise<MarketNews[]> {
+  return cached("news2", async () => {
+    const rows = await db()
+      .select()
+      .from(schema.calendarEvents)
+      .where(and(gte(schema.calendarEvents.at, new Date(Date.now() - 6 * 3600_000)), sql`${schema.calendarEvents.at} < now() + interval '48 hours'`, sql`${schema.calendarEvents.impact} ilike 'high%'`))
+      .orderBy(schema.calendarEvents.at)
+      .limit(40);
+    const hh = (d: Date) => `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC`;
+    const day = (d: Date, l: "pt" | "en" | "es") => d.toLocaleDateString(l === "pt" ? "pt-BR" : l === "es" ? "es-ES" : "en-US", { weekday: "short", day: "2-digit", month: "2-digit", timeZone: "UTC" });
+    const txt = (r: typeof schema.calendarEvents.$inferSelect, l: "pt" | "en" | "es") => {
+      const past = r.at.getTime() < Date.now();
+      const W = { pt: ["saiu", "previsão", "anterior"], en: ["released", "forecast", "previous"], es: ["salió", "previsión", "anterior"] }[l];
+      return `${r.title}: ${past ? `${W[0]} ${hh(r.at)}` : `${day(r.at, l)} ${hh(r.at)}`}${r.forecast ? ` · ${W[1]} ${r.forecast}` : ""}${r.previous ? ` · ${W[2]} ${r.previous}` : ""}`;
+    };
+    return rows.map((r) => ({ symbol: `cal|${r.key}`, pair: r.country, cls: "fx" as MarketNews["cls"], at: r.at.toISOString(), text: { pt: txt(r, "pt"), en: txt(r, "en"), es: txt(r, "es") } }));
+  });
+}
+
+// 2026-12-15 (Alesson): no lugar do viés do dia, os COMENTÁRIOS REAIS do trader sênior nas operações das contas da casa (demo), com base
+// nas fichas do Ai X Cortex. Sem número da conta nem valores em dinheiro: ativos, quantas operações, quantas no lucro e o texto.
+export type PublicComment = { id: number; symbols: string; title: { pt: string; en: string; es: string }; text: { pt: string; en: string; es: string }; grade: number | null; at: string; n: number | null; wins: number | null };
+export function publicComments(): Promise<PublicComment[]> {
+  return cached("comments", async () => {
+    const { SIGNAL_ENGINE_LOGINS } = await import("@/lib/signals");
+    const rows = await db()
+      .select()
+      .from(schema.tradeReviews)
+      .where(and(inArray(schema.tradeReviews.login, SIGNAL_ENGINE_LOGINS), inArray(schema.tradeReviews.event, ["window", "close"]), gte(schema.tradeReviews.createdAt, new Date(Date.now() - 3 * 86_400_000))))
+      .orderBy(desc(schema.tradeReviews.createdAt))
+      .limit(30);
+    const out: PublicComment[] = [];
+    for (const r of rows) {
+      const a = r.analysis as { title?: { pt?: string; en?: string; es?: string }; pt?: string; en?: string; es?: string; window?: { n?: number; wins?: number } };
+      if (!a?.pt) continue;
+      out.push({
+        id: r.id,
+        symbols: r.symbol,
+        title: { pt: a.title?.pt ?? "", en: a.title?.en || a.title?.pt || "", es: a.title?.es || a.title?.pt || "" },
+        text: { pt: a.pt, en: a.en || a.pt, es: a.es || a.pt },
+        grade: r.grade,
+        at: r.createdAt.toISOString(),
+        n: a.window?.n ?? (r.event === "close" ? 1 : null),
+        wins: a.window?.wins ?? null,
+      });
+      if (out.length >= 15) break;
+    }
+    return out;
+  });
+}
+
+// (antigo) Última busca de notícias que deu certo de cada ativo, nas últimas 24 h - vinha do viés do dia (desligado em 14/12).
+export function publicNewsFromBias(): Promise<MarketNews[]> {
   return cached("news", async () => {
     const rows = await db()
       .select({ id: schema.marketBias.id, symbol: schema.marketBias.symbol, analysis: schema.marketBias.analysis, createdAt: schema.marketBias.createdAt })

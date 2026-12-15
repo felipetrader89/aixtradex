@@ -320,18 +320,13 @@
       "honest": "La IA arma el plan y analiza el mercado. Las órdenes en MT4 siguen reglas definidas que ves en el portal. Ninguna IA predice el mercado ni garantiza resultados."
     },
     "terminal": {
-      "title": "trader sénior (IA) · análisis en vivo",
-      "analyzing": "analizando",
-      "bias": "sesgo del día",
-      "confidence": "confianza",
-      "kinds": {
-        "buy": "COMPRADOR",
-        "sell": "VENDEDOR",
-        "both": "AMBOS LADOS",
-        "none": "SIN ENTRADA AHORA"
-      },
-      "note": "Análisis real del panel, el mismo que ve el cliente, renovado a lo largo del día. No es recomendación de inversión.",
-      "waiting": "conectando con el análisis del día..."
+      "title": "trader sénior (IA) · comentarios de las operaciones",
+      "analyzing": "operaciones en",
+      "ops": "operaciones",
+      "wins": "en ganancia",
+      "grade": "nota",
+      "note": "Comentarios reales del trader sénior en las operaciones de las cuentas de la casa (demo), basados en las reglas de cada estrategia en Ai X Cortex. No es recomendación de inversión.",
+      "waiting": "cargando los comentarios de las últimas operaciones..."
     },
     "safety": {
       "eyebrow": "Protección de la cuenta",
@@ -3097,17 +3092,18 @@
     },
     "feed": {
       "news": "Noticias de impacto",
-      "analysis": "Análisis por par",
-      "mixed": "Noticias y análisis",
+      "analysis": "Trader sénior en las operaciones",
+      "mixed": "Noticias y comentarios",
       "more": "leer más",
       "allNews": "todas",
-      "allAnalysis": "Mesa Pro",
+      "allAnalysis": "Sala de Operaciones",
       "k_buy": "COMPRA",
       "k_sell": "VENTA",
       "k_both": "2 LADOS",
       "k_none": "ESPERAR",
       "hide": "Ocultar",
-      "show": "Mostrar"
+      "show": "Mostrar",
+      "grade": "nota {g}/10"
     },
     "roomCmd": {
       "strategies": "Estrategias activas en esta cuenta",
@@ -4295,7 +4291,7 @@
       "body_mesa": "Gráfico de cada activo con los niveles de la IA, panel técnico, calculadoras, sesiones, calendario y noticias - todo en un lugar.",
       "items_mesa": [
         "Gráfico de velas de todos los activos de tu bróker",
-        "Niveles de la IA y panel técnico",
+        "Panel técnico de cada activo",
         "Calculadoras, sesiones y calendario económico",
         "Alertas de precio en el celular"
       ],
@@ -4957,21 +4953,30 @@
     },
     "analysis": {
       "metaTitle": "Análisis del Día con IA: Oro, Bitcoin y Forex",
-      "metaDescription": "El sesgo del día del oro, Bitcoin, divisas e índices, escrito por IA en el papel de un trader sénior, con soportes, resistencias y punto de invalidación.",
+      "metaDescription": "Comentarios del trader sénior IA en las operaciones reales del robot y la lectura técnica del oro, Bitcoin, divisas e índices.",
       "eyebrow": "Trader sénior IA",
       "title": "Análisis del día",
-      "intro": "La misma lectura que Ai X PULSE RS usa antes de cada entrada: un trader sénior IA lee el gráfico de cada activo y dice el sesgo de las próximas horas.",
-      "howTitle": "Cómo se hace la lectura",
-      "howBody": "Cada 15 minutos los robots envían el resumen del mercado: velas de 1 día, 4 h, 1 h y 15 min, medias, RSI, ADX y ATR. La IA lo lee junto con el calendario económico y las noticias del día, y renueva el sesgo cuando vence o cuando el mercado va en contra de la lectura.",
-      "disclaimer": "Lectura automática hecha por IA para el propio robot. No es recomendación de inversión ni señal para copiar: el mercado puede hacer lo contrario.",
+      "intro": "Lo que el trader sénior IA dice de las operaciones reales del robot, basado en las reglas de cada estrategia, y la lectura técnica de cada activo.",
+      "howTitle": "Cómo se hacen los comentarios",
+      "howBody": "Cuando el robot cierra operaciones en las cuentas de la casa, el trader sénior IA lee cada una junto con la ficha de la estrategia en Ai X Cortex (cómo entra, cómo sale y su punto débil) y comenta si la entrada y la salida siguieron la regla, con una nota de 0 a 10 para la decisión.",
+      "disclaimer": "Comentarios y lectura automáticos hechos por IA. No es recomendación de inversión ni señal para copiar: el mercado puede hacer lo contrario.",
       "techTitle": "Lectura técnica automática (sin IA)",
       "techUp": "Fuerza compradora",
       "techDown": "Fuerza vendedora",
       "techNeutral": "Neutral",
-      "techPro": "La lectura completa de la IA de este activo está en la Mesa Pro",
-      "proTitle": "Más activos y la lectura completa están en la Mesa Pro",
-      "proBody": "Dentro del panel, la Mesa Pro muestra todos los activos de tu bróker con gráfico de velas, los niveles de la IA, panel técnico, calendario, noticias y alertas de precio en el celular.",
-      "proCta": "Empieza gratis"
+      "techPro": "Gráfico completo de este activo en la Mesa Pro",
+      "proTitle": "Más activos y el gráfico completo están en la Mesa Pro",
+      "proBody": "Dentro del panel, la Mesa Pro muestra todos los activos de tu bróker con gráfico de velas, panel técnico, calendario, noticias y alertas de precio en el celular.",
+      "proCta": "Empieza gratis",
+      "commentsTitle": "Comentarios del trader sénior",
+      "commentsIntro": "Las últimas operaciones de las cuentas de la casa (demo), comentadas por la IA con base en las reglas de cada estrategia.",
+      "techSection": "Lectura técnica de cada activo",
+      "ops": "{n, plural, one {# operación} other {# operaciones}}",
+      "wins": "{n} en ganancia",
+      "grade": "nota {g}/10",
+      "agoMin": "hace {n} min",
+      "agoH": "hace {n} h",
+      "agoD": "hace {n} días"
     },
     "news": {
       "metaTitle": "Noticias del Mercado: Oro, Bitcoin y Forex Hoy",

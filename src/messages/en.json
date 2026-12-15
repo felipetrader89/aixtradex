@@ -320,18 +320,13 @@
       "honest": "The AI builds the plan and analyzes the market. Orders on MT4 follow defined rules you can see in the portal. No AI predicts the market or guarantees results."
     },
     "terminal": {
-      "title": "senior trader (AI) · live analysis",
-      "analyzing": "analyzing",
-      "bias": "bias of the day",
-      "confidence": "confidence",
-      "kinds": {
-        "buy": "BUYERS",
-        "sell": "SELLERS",
-        "both": "BOTH SIDES",
-        "none": "NO ENTRY RIGHT NOW"
-      },
-      "note": "Real analysis from the dashboard, the same clients see, refreshed throughout the day. Not investment advice.",
-      "waiting": "connecting to today's analysis..."
+      "title": "senior trader (AI) · trade comments",
+      "analyzing": "trades on",
+      "ops": "trades",
+      "wins": "in profit",
+      "grade": "score",
+      "note": "Real comments from the senior trader on the house accounts' trades (demo), based on each strategy's rules in Ai X Cortex. Not investment advice.",
+      "waiting": "loading the comments on the latest trades..."
     },
     "safety": {
       "eyebrow": "Account protection",
@@ -3097,17 +3092,18 @@
     },
     "feed": {
       "news": "High-impact news",
-      "analysis": "Analysis by pair",
-      "mixed": "News and analysis",
+      "analysis": "Senior trader on the trades",
+      "mixed": "News and comments",
       "more": "read more",
       "allNews": "all",
-      "allAnalysis": "Pro Desk",
+      "allAnalysis": "Trading Room",
       "k_buy": "BUY",
       "k_sell": "SELL",
       "k_both": "BOTH",
       "k_none": "WAIT",
       "hide": "Hide",
-      "show": "Show"
+      "show": "Show",
+      "grade": "score {g}/10"
     },
     "roomCmd": {
       "strategies": "Active strategies on this account",
@@ -4295,7 +4291,7 @@
       "body_mesa": "A chart for every asset with the AI levels, technical panel, calculators, sessions, calendar and news - all in one place.",
       "items_mesa": [
         "Candlestick charts for every asset at your broker",
-        "AI levels and technical panel",
+        "Technical panel for each asset",
         "Calculators, sessions and economic calendar",
         "Price alerts on your phone"
       ],
@@ -4957,21 +4953,30 @@
     },
     "analysis": {
       "metaTitle": "AI Daily Analysis: Gold, Bitcoin and Forex",
-      "metaDescription": "Today's bias for gold, Bitcoin, currencies and indices, written by an AI acting as a senior trader, with supports, resistances and invalidation level.",
+      "metaDescription": "The AI senior trader's comments on the robot's real trades and a technical reading of gold, Bitcoin, currencies and indices.",
       "eyebrow": "AI senior trader",
       "title": "Daily analysis",
-      "intro": "The same reading Ai X PULSE RS uses before every entry: an AI senior trader reads each asset's chart and states the bias for the next hours.",
-      "howTitle": "How the reading is made",
-      "howBody": "Every 15 minutes the robots send a market summary: daily, 4 h, 1 h and 15 min candles, moving averages, RSI, ADX and ATR. The AI reads it together with the economic calendar and the day's news, and renews the bias when it expires or when the market goes against it.",
-      "disclaimer": "Automatic reading made by AI for the robot itself. It's not investment advice or a signal to copy: the market can do the opposite.",
+      "intro": "What the AI senior trader says about the robot's real trades, based on each strategy's rules, plus a technical reading of each asset.",
+      "howTitle": "How the comments are made",
+      "howBody": "When the robot closes trades on the house accounts, the AI senior trader reads each one together with the strategy's sheet in Ai X Cortex (how it enters, how it exits and its weak point) and comments on whether the entry and exit followed the rule, with a 0-10 score for the decision.",
+      "disclaimer": "Automatic comments and reading made by AI. Not investment advice or a signal to copy: the market can do the opposite.",
       "techTitle": "Automatic technical reading (no AI)",
       "techUp": "Buying pressure",
       "techDown": "Selling pressure",
       "techNeutral": "Neutral",
-      "techPro": "The full AI reading for this asset is in the Pro Desk",
-      "proTitle": "More assets and the full reading are in the Pro Desk",
-      "proBody": "Inside the dashboard, the Pro Desk shows every asset from your broker with a candlestick chart, AI levels, a technical panel, calendar, news and price alerts on your phone.",
-      "proCta": "Start free"
+      "techPro": "Full chart of this asset in Mesa Pro",
+      "proTitle": "More assets and the full chart are in Mesa Pro",
+      "proBody": "Inside the dashboard, Mesa Pro shows every asset from your broker with candlestick charts, a technical panel, calendar, news and price alerts on your phone.",
+      "proCta": "Start free",
+      "commentsTitle": "Senior trader comments",
+      "commentsIntro": "The latest trades on the house accounts (demo), commented by the AI based on each strategy's rules.",
+      "techSection": "Technical reading of each asset",
+      "ops": "{n, plural, one {# trade} other {# trades}}",
+      "wins": "{n} in profit",
+      "grade": "score {g}/10",
+      "agoMin": "{n} min ago",
+      "agoH": "{n} h ago",
+      "agoD": "{n} days ago"
     },
     "news": {
       "metaTitle": "Market News: Gold, Bitcoin and Forex Today",

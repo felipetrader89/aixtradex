@@ -2,19 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Asset = {
-  symbol: string;
-  price: number;
-  digits: number;
-  rsiH1: number | null;
-  bias: { kind: "buy" | "sell" | "both" | "none"; confidence: number; text: { pt: string; en: string; es: string } } | null;
-};
-export type AiTerminalLabels = { title: string; analyzing: string; bias: string; confidence: string; kinds: Record<string, string>; note: string; waiting: string };
+type L3 = { pt: string; en: string; es: string };
+type Comment = { id: number; symbols: string; title: L3; text: L3; grade: number | null; at: string; n: number | null; wins: number | null };
+export type AiTerminalLabels = { title: string; analyzing: string; ops: string; wins: string; grade: string; note: string; waiting: string };
 
-// "Terminal da IA" na Home (2026-12-02): a análise REAL do trader sênior (a mesma do painel), digitada ativo por ativo.
-// Vem de /api/public/market (preço da corretora + viés do dia). Sem movimento pra quem pediu menos movimento.
+// "Terminal da IA" na Home (2026-12-02): o trader sênior digitando. 2026-12-15 (Alesson): o viés do dia saiu - agora são os
+// COMENTÁRIOS REAIS dele nas operações das contas da casa (/api/public/comments, base nas fichas do Ai X Cortex).
 export function AiTerminal({ locale, labels }: { locale: string; labels: AiTerminalLabels }) {
-  const [assets, setAssets] = useState<Asset[]>([]);
+  const [assets, setAssets] = useState<Comment[]>([]);
   const [lines, setLines] = useState<string[]>([]);
   const [typing, setTyping] = useState("");
   const box = useRef<HTMLDivElement | null>(null);
@@ -22,11 +17,11 @@ export function AiTerminal({ locale, labels }: { locale: string; labels: AiTermi
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/public/market", { cache: "no-store" })
+    fetch("/api/public/comments", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { assets?: Asset[] } | null) => {
-        if (!alive || !d?.assets) return;
-        setAssets(d.assets.filter((a) => a.bias && a.bias.text[lang]));
+      .then((d: { comments?: Comment[] } | null) => {
+        if (!alive || !d?.comments) return;
+        setAssets(d.comments.filter((c) => c.text[lang]).slice(0, 8));
       })
       .catch(() => {});
     return () => { alive = false; };
@@ -35,17 +30,16 @@ export function AiTerminal({ locale, labels }: { locale: string; labels: AiTermi
   useEffect(() => {
     if (!assets.length) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fmt = (a: Asset) => new Intl.NumberFormat(locale, { minimumFractionDigits: a.digits > 3 ? 4 : 2, maximumFractionDigits: a.digits > 3 ? 5 : 2 }).format(a.price);
     const firstSentences = (t: string) => {
       const parts = t.split(/(?<=[.!?])\s+/);
       let out = "";
       for (const p of parts) { if ((out + p).length > 210 && out) break; out += (out ? " " : "") + p; }
       return out.length > 230 ? out.slice(0, 227) + "…" : out;
     };
-    const script = (a: Asset) => [
-      `> ${labels.analyzing} ${a.symbol} · ${fmt(a)}${a.rsiH1 != null ? ` · RSI H1 ${Math.round(a.rsiH1)}` : ""}`,
-      `> ${labels.bias}: ${labels.kinds[a.bias!.kind] ?? a.bias!.kind} · ${labels.confidence} ${a.bias!.confidence}%`,
-      `> ${firstSentences(a.bias!.text[lang])}`,
+    const script = (a: Comment) => [
+      `> ${labels.analyzing} ${a.symbols}${a.n ? ` · ${a.n} ${labels.ops}` : ""}${a.wins != null ? ` · ${a.wins} ${labels.wins}` : ""}${a.grade != null ? ` · ${labels.grade} ${a.grade}/10` : ""}`,
+      `> ${a.title[lang] || a.title.pt}`,
+      `> ${firstSentences(a.text[lang])}`,
     ];
     if (reduce) {
       const id = setTimeout(() => setLines(script(assets[0])), 0);

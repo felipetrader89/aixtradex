@@ -11,15 +11,7 @@ type News = {
   at: string;
   text: { pt: string; en: string | null; es: string | null };
 };
-type Asset = {
-  symbol: string;
-  pair: string;
-  bias: {
-    kind: string;
-    confidence: number;
-    text: { pt: string; en: string; es: string };
-  } | null;
-};
+type Comment = { id: number; symbols: string; title: { pt: string; en: string; es: string }; text: { pt: string; en: string; es: string }; grade: number | null };
 type Item = {
   key: string;
   pair: string;
@@ -102,21 +94,20 @@ export function PanelFeed({
           );
         })
         .catch(() => {});
-      fetch("/api/public/market", { cache: "no-store" })
+      // 2026-12-15 (Alesson): no lugar do viés do dia, os comentários reais do trader sênior nas operações das contas da casa
+      fetch("/api/public/comments", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
-        .then((d: { assets?: Asset[] } | null) => {
-          if (!alive || !d?.assets) return;
+        .then((d: { comments?: Comment[] } | null) => {
+          if (!alive || !d?.comments) return;
           setAnal(
-            d.assets
-              .filter((a) => a.bias?.text?.[lang] || a.bias?.text?.pt)
-              .map((a) => ({
-                key: `a${a.symbol}`,
-                pair: a.pair,
-                tone: a.bias!.kind as Item["tone"],
-                tag: `${t(`k_${a.bias!.kind}`)} · ${a.bias!.confidence}%`,
-                text: firstSentence(a.bias!.text[lang] || a.bias!.text.pt),
-                href: `${marketHref}#${a.symbol}`,
-              })),
+            d.comments.slice(0, 10).map((c) => ({
+              key: `c${c.id}`,
+              pair: c.symbols,
+              tone: "none" as Item["tone"],
+              tag: c.grade != null ? t("grade", { g: c.grade }) : undefined,
+              text: firstSentence(`${c.title[lang] || c.title.pt}: ${c.text[lang] || c.text.pt}`),
+              href: marketHref,
+            })),
           );
         })
         .catch(() => {});

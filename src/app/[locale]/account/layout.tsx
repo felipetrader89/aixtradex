@@ -542,7 +542,7 @@ export default async function AccountLayout({
         {paid && (
           <PanelFeed
             newsHref={`${base}/tools/news`}
-            marketHref={`${base}/tools`}
+            marketHref={`${base}/room`}   /* 2026-12-15: os comentários do trader sênior (antes: análise por par na Mesa Pro) */
             defaultOpen={ui?.feedDesktop !== "closed"}
           />
         )}
