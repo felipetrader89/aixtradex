@@ -28,7 +28,7 @@ export async function TierGate({ feature, locale, children }: { feature: "mesa" 
             🔒
           </span>
           <p className="relative mt-3 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">{life ? t("lifeBadge") : t("badge", { plan: t(`plan_${need}`) })}</p>
-          <h2 className="relative mt-1.5 font-display text-xl font-extrabold text-brand-ink">{t(`title_${feature}`)}</h2>
+          <h2 className="relative mt-1.5 font-display text-xl font-extrabold text-brand-ink">{life ? t(`lifeTitle_${feature}`) : t(`title_${feature}`)}</h2>
           <p className="relative mt-1.5 text-sm text-brand-ink-dim">{life ? t("lifeBody", { price: LIFETIME_PRO_PRICE }) : t(`body_${feature}`)}</p>
           <ul className="relative mx-auto mt-4 grid max-w-sm gap-1.5 text-left">
             {items.map((it) => (

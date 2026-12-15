@@ -4311,7 +4311,10 @@
       ],
       "lifeBadge": "Ferramentas Pro da Vitalícia",
       "lifeBody": "Os 3 meses das ferramentas Pro que vieram com a sua Vitalícia terminaram. O robô e as estratégias seguem operando normalmente; isto aqui volta por ${price}/mês.",
-      "lifeCta": "Renovar por ${price}/mês"
+      "lifeCta": "Renovar por ${price}/mês",
+      "lifeTitle_mesa": "Renove as ferramentas Pro pra usar a Mesa Pro",
+      "lifeTitle_pa": "Renove as ferramentas Pro pra usar o Price Action",
+      "lifeTitle_news": "Renove as ferramentas Pro pra usar a estratégia de notícias"
     },
     "plansPage": {
       "title": "Planos",

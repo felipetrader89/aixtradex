@@ -4311,7 +4311,10 @@
       ],
       "lifeBadge": "Lifetime Pro tools",
       "lifeBody": "The 3 months of Pro tools included with your Lifetime license have ended. The robot and strategies keep trading as usual; this comes back for ${price}/month.",
-      "lifeCta": "Renew for ${price}/month"
+      "lifeCta": "Renew for ${price}/month",
+      "lifeTitle_mesa": "Renew the Pro tools to use Mesa Pro",
+      "lifeTitle_pa": "Renew the Pro tools to use Price Action",
+      "lifeTitle_news": "Renew the Pro tools to use the news strategy"
     },
     "plansPage": {
       "title": "Plans",
