@@ -6,7 +6,7 @@
     },
     "products": {
       "title": "Plans",
-      "description": "Ai X PULSE RS license: Monthly ($99, up to 2 MT4 accounts) or Lifetime ($499, 2 to 5 MT4 accounts), with a 3-day free trial on a demo account. No account management."
+      "description": "Ai X PULSE RS license: start free on a demo account and move to the plan you want, 2 to 5 MT4 accounts."
     },
     "about": {
       "title": "About",
@@ -1168,10 +1168,10 @@
           "legacyCta": "Request my access",
           "reload": "The site was updated or the connection dropped, and your order was not registered. Reload the page and tap continue again.",
           "reloadCta": "Reload the page",
-          "loginsLifetime": "The Lifetime License needs at least 2 MT4 accounts. Enter both (numbers only).",
+          "loginsLifetime": "Enter at least 1 MT4 account (numbers only).",
           "phone": "Check the phone: it must be a valid number for the selected country."
         },
-        "requiredLifetime": "Fill in name, country, email, phone and at least 2 MT4 accounts to continue (the Lifetime license covers 2 to 5 accounts).",
+        "requiredLifetime": "Fill in name, country, email, phone and at least 1 MT4 account to continue (the Lifetime license covers up to 5 accounts).",
         "phoneLabel": "WhatsApp / phone"
       },
       "payment": {
@@ -1343,7 +1343,7 @@
         },
         {
           "title": "Check your MT4 accounts",
-          "body": "On the Licenses page you'll find the accounts you entered at checkout. If you left a slot empty, fill it in and click Save accounts. The Monthly License allows up to 2 accounts and the Lifetime up to 5."
+          "body": "On the Licenses page you'll find the accounts you entered at checkout. If you left a slot empty, fill it in and click Save accounts. Start allows 2 accounts, Pro 3, and VIP and Lifetime up to 5."
         },
         {
           "title": "Open the gold chart on M5",
@@ -2784,8 +2784,8 @@
       "phoneInvalid": "Enter a valid phone number for the selected country (with area code).",
       "mt4Title": "Add your MT4 accounts",
       "mt4Intro": "Last step: enter the number (login) of the MetaTrader 4 accounts where the robot will run.",
-      "mt4Need_monthly": "Monthly License: at least {n} MT4 account (up to {max})",
-      "mt4Need_lifetime": "Lifetime License: at least {n} MT4 accounts (up to {max})",
+      "mt4Need_monthly": "Your license: up to {max} MT4 accounts (add at least 1)",
+      "mt4Need_lifetime": "Lifetime License: up to {max} MT4 accounts (add at least 1)",
       "mt4Need_trial": "Trial pass: {n} MT4 account",
       "mt4Missing": "{n} more MT4 account(s) needed.",
       "mt4Locked": "Account already saved. To change it, use the Licenses page.",
@@ -3625,7 +3625,7 @@
       "bonusForever": "+{n} bonus forever",
       "accLaunch": "Launch week: {price} per account (was {regular}) until {date}",
       "plan_start": "Start",
-      "accStart": "Start is for 1 account. To run the robot on more accounts, move to Monthly (2 accounts) or Lifetime (up to 5).",
+      "accStart": "Start covers 2 accounts. To run the robot on more accounts, buy extra accounts or move to Pro (3), VIP or Lifetime (5).",
       "plan_pro": "Pro",
       "proTitle": "Lifetime Pro tools",
       "proText": "Your Lifetime license came with 3 months of Pro tools. After that, they continue for {price} every 30 days. The robot, the 10 strategies and the 5 accounts are yours forever, whether you pay or not.",

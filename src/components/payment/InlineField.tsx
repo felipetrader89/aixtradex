@@ -93,8 +93,9 @@ export function InlineField({
           ✓
         </span>
         <span className="shrink-0 text-xs text-brand-ink-dim">{label}</span>
-        <span className={`min-w-0 flex-1 truncate text-base font-semibold text-brand-ink ${font}`}>{value}</span>
-        <span className="shrink-0 text-xs text-brand-ink-dim">🔒 {lockedText}</span>
+        <span className={`shrink-0 text-base font-semibold text-brand-ink ${font}`}>{value}</span>
+        {/* 2026-12-15: o aviso quebra linha (antes empurrava o número da conta pra fora da caixa) */}
+        <span className="min-w-0 flex-1 text-right text-[11px] leading-snug text-brand-ink-dim">🔒 {lockedText}</span>
       </div>
     );
   }

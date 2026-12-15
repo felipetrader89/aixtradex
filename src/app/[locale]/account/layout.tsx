@@ -128,7 +128,7 @@ export default async function AccountLayout({
           id: l.id,
           plan: l.plan,
           max: Math.max(1, l.max),
-          need: Math.min(l.plan === "lifetime" ? 2 : 1, Math.max(1, l.max)),
+          need: 1,   // 2026-12-15: todo plano abre com 1 conta (a Vitalícia exigia 2 e travava quem subia do grátis com a demo)
           logins: accs.filter((a) => a.licenseId === l.id).map((a) => a.login),
         }))
         .filter((l) => l.logins.length < l.need);

@@ -6,7 +6,7 @@
     },
     "products": {
       "title": "Planos",
-      "description": "Licença do Ai X PULSE RS: Mensal ($99, até 2 contas MT4) ou Vitalícia ($499, de 2 a 5 contas MT4), com teste grátis de 3 dias em conta demo. Sem gestão de conta."
+      "description": "Licença do Ai X PULSE RS: comece grátis numa conta demo e passe pro plano que quiser, de 2 a 5 contas MT4."
     },
     "about": {
       "title": "Sobre",
@@ -1168,10 +1168,10 @@
           "legacyCta": "Pedir meu acesso",
           "reload": "O site foi atualizado ou a conexão caiu, e o pedido não foi registrado. Recarregue a página e toque em continuar de novo.",
           "reloadCta": "Recarregar a página",
-          "loginsLifetime": "A Licença Vitalícia precisa de pelo menos 2 contas MT4. Informe as duas (só números).",
+          "loginsLifetime": "Informe pelo menos 1 conta MT4 (só números).",
           "phone": "Confira o telefone: precisa ser um número válido do país escolhido."
         },
-        "requiredLifetime": "Preencha nome, país, email, telefone e pelo menos 2 contas MT4 pra continuar (a Vitalícia é pra 2 a 5 contas).",
+        "requiredLifetime": "Preencha nome, país, email, telefone e pelo menos 1 conta MT4 pra continuar (a Vitalícia vale pra até 5 contas).",
         "phoneLabel": "WhatsApp / telefone"
       },
       "payment": {
@@ -1343,7 +1343,7 @@
         },
         {
           "title": "Confira suas contas MT4",
-          "body": "Na página Licenças estão as contas que você cadastrou na compra. Se deixou alguma vaga vazia, preencha e clique em Salvar contas. A Licença Mensal libera até 2 contas e a Vitalícia até 5."
+          "body": "Na página Licenças estão as contas que você cadastrou na compra. Se deixou alguma vaga vazia, preencha e clique em Salvar contas. O Start libera 2 contas, o Pro 3, e o VIP e a Vitalícia até 5."
         },
         {
           "title": "Abra o gráfico do ouro em M5",
@@ -2784,8 +2784,8 @@
       "phoneInvalid": "Informe um telefone válido do país escolhido (com DDD/código de área).",
       "mt4Title": "Cadastre suas contas MT4",
       "mt4Intro": "Último passo: informe o número (login) das contas MetaTrader 4 onde o robô vai rodar.",
-      "mt4Need_monthly": "Licença Mensal: pelo menos {n} conta MT4 (até {max})",
-      "mt4Need_lifetime": "Licença Vitalícia: pelo menos {n} contas MT4 (até {max})",
+      "mt4Need_monthly": "Sua licença: até {max} contas MT4 (cadastre pelo menos 1)",
+      "mt4Need_lifetime": "Licença Vitalícia: até {max} contas MT4 (cadastre pelo menos 1)",
       "mt4Need_trial": "Passe de teste: {n} conta MT4",
       "mt4Missing": "Falta informar {n} conta(s) MT4.",
       "mt4Locked": "Conta já cadastrada. Pra trocar, use a página Licenças.",
@@ -3625,7 +3625,7 @@
       "bonusForever": "+{n} de bônus pra sempre",
       "accLaunch": "Semana do lançamento: {price} por conta (de {regular}) até {date}",
       "plan_start": "Start",
-      "accStart": "O Start é de 1 conta. Pra colocar o robô em mais contas, passe pra Mensal (2 contas) ou Vitalícia (até 5).",
+      "accStart": "O Start é de 2 contas. Pra colocar o robô em mais contas, compre contas extras ou passe pro Pro (3), VIP ou Vitalícia (5).",
       "plan_pro": "Pro",
       "proTitle": "Ferramentas Pro da Vitalícia",
       "proText": "A sua Vitalícia veio com 3 meses das ferramentas Pro. Depois, elas continuam por {price} a cada 30 dias. O robô, as 10 estratégias e as 5 contas são seus pra sempre, pagando ou não.",
