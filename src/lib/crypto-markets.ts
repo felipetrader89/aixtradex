@@ -11,14 +11,14 @@ export type CryptoSort = "volume" | "gainers" | "losers" | "cap";
 export const CRYPTO_SORTS: CryptoSort[] = ["volume", "gainers", "losers", "cap"];
 
 const BASES = [
-  "BTC", "ETH", "BNB", "SOL", "XRP", "DOGE", "ADA", "TRX", "AVAX", "LINK", "TON", "DOT", "MATIC", "SHIB", "LTC", "BCH", "NEAR", "UNI",
-  "APT", "ATOM", "XLM", "FIL", "ETC", "ARB", "OP", "INJ", "SUI", "PEPE", "AAVE", "HBAR", "ICP", "RNDR", "SEI", "TIA", "WIF",
+  "BTC", "ETH", "BNB", "SOL", "XRP", "DOGE", "ADA", "TRX", "AVAX", "LINK", "TON", "DOT", "POL", "SHIB", "LTC", "BCH", "NEAR", "UNI",
+  "APT", "ATOM", "XLM", "FIL", "ETC", "ARB", "OP", "INJ", "SUI", "PEPE", "AAVE", "HBAR", "ICP", "RENDER", "SEI", "TIA", "WIF",
 ];
 const NAMES: Record<string, string> = {
   BTC: "Bitcoin", ETH: "Ethereum", BNB: "BNB", SOL: "Solana", XRP: "XRP", DOGE: "Dogecoin", ADA: "Cardano", TRX: "TRON", AVAX: "Avalanche",
-  LINK: "Chainlink", TON: "Toncoin", DOT: "Polkadot", MATIC: "Polygon", SHIB: "Shiba Inu", LTC: "Litecoin", BCH: "Bitcoin Cash", NEAR: "NEAR",
+  LINK: "Chainlink", TON: "Toncoin", DOT: "Polkadot", POL: "Polygon", SHIB: "Shiba Inu", LTC: "Litecoin", BCH: "Bitcoin Cash", NEAR: "NEAR",
   UNI: "Uniswap", APT: "Aptos", ATOM: "Cosmos", XLM: "Stellar", FIL: "Filecoin", ETC: "Ethereum Classic", ARB: "Arbitrum", OP: "Optimism",
-  INJ: "Injective", SUI: "Sui", PEPE: "Pepe", AAVE: "Aave", HBAR: "Hedera", ICP: "Internet Computer", RNDR: "Render", SEI: "Sei",
+  INJ: "Injective", SUI: "Sui", PEPE: "Pepe", AAVE: "Aave", HBAR: "Hedera", ICP: "Internet Computer", RENDER: "Render", SEI: "Sei",
   TIA: "Celestia", WIF: "dogwifhat",
 };
 
@@ -68,7 +68,9 @@ export async function cryptoTop(sort: CryptoSort): Promise<CryptoRow[]> {
     if (cg?.length) return cg.slice(0, 10);
   }
   const rows = (await cached("bn", 180_000, binance)) ?? [];
-  const list = [...rows].filter((r) => r.price > 0);
+  // altas e quedas: só moeda negociada de verdade (>= US$5 mi em 24 h) - moeda parada aparecia em 1º com +0,00%
+  const min = rows.filter((r) => r.volume >= 5_000_000).length >= 10 ? 5_000_000 : 1_000_000;   // mercado fraco: baixa o corte pra sempre ter 10
+  const list = [...rows].filter((r) => r.price > 0 && (sort === "volume" || r.volume >= min));
   if (sort === "gainers") list.sort((a, b) => b.change - a.change);
   else if (sort === "losers") list.sort((a, b) => a.change - b.change);
   else list.sort((a, b) => b.volume - a.volume);
