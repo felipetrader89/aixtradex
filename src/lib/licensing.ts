@@ -19,7 +19,6 @@ import {
   TIER_MONTHLY_PRICE,
   type PlanTier,
   PASS_CREDIT_DAYS,
-  PASS_CREDIT_MAX_SHARE,
   PASS_PRICE_USD,
   PRODUCT,
   passKeyByDays,
@@ -189,10 +188,7 @@ export async function createOrder(input: {
     const [lic] = await db().select({ extra: schema.licenses.extraAccounts }).from(schema.licenses).where(eq(schema.licenses.id, licenseId));
     if (lic?.extra) price += lic.extra * (await import("@/lib/addons")).ACCOUNT_MONTHLY_PRICE;   // 2026-12-10: US$25 por conta extra
   }
-  if (!trial && !licenseId && !offerCredit) {
-    credit = Math.min(await passCredit(user.id), Math.floor(price * PASS_CREDIT_MAX_SHARE));
-    price -= credit;
-  }
+  // 2026-12-15: o "crédito de passe" (o que foi pago em passes virava desconto) era oferta antiga - saiu
   if (offerCredit) credit = offerCredit;
   // 2026-11-30: o mesmo cliente refazendo o checkout não acumula pedidos pendentes (cada um prende um valor exato da Binance).
   // Pedido igual (plano, contas, valor) → devolve o mesmo; diferente → o pendente anterior de compra nova é cancelado.

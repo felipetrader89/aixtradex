@@ -60,8 +60,10 @@ export function couponMatches(input: string | null | undefined, c: FounderConfig
   return Boolean(code) && (code === c.coupon.toUpperCase() || COUPON_ALIASES.includes(code));
 }
 
+// 2026-12-15 (Alesson: "remova tudo que foi da oferta antiga, nada pode ser mostrado"): a oferta de fundador/lançamento fica
+// DESLIGADA de vez - faixa, preço de fundador, bônus e preço de lançamento das contas extras. Só valem os planos de 14/12.
 export async function founderConfig(): Promise<FounderConfig> {
-  return { ...FOUNDER_DEFAULT, ...((await getSetting("founder").catch(() => null)) ?? {}) };
+  return { ...FOUNDER_DEFAULT, ...((await getSetting("founder").catch(() => null)) ?? {}), enabled: false };
 }
 
 // Pedido pago, ou pendente há menos de 2 h (quem está pagando segura a vaga um pouco).

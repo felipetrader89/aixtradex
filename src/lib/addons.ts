@@ -4,7 +4,7 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { recordActivity } from "@/lib/activity";
 import { LIFETIME_PRO_PRICE, PRODUCT, TIERS, tierOf, type PlanType } from "@/lib/plans";
-import { LAUNCH_ACCOUNT_PRICE, launchWindow, slotAddonPrice } from "@/lib/offers";
+import { slotAddonPrice } from "@/lib/offers";
 
 // ADICIONAIS (2026-12-05, preços aprovados pelo Alesson):
 //  • estratégias por conta: Passe 3, Mensal 5, Vitalícia 5 (+ a estratégia de notícias e a Sala de Sinais à parte);
@@ -37,7 +37,7 @@ export const baseSlotsOf = (l: Pick<License, "plan" | "bonusSlots" | "tier"> & {
 /** preço de cada conta MT4 extra pra essa licença agora (Vitalícia na semana do lançamento = US$29) */
 export async function accountAddonPrice(plan: PlanType) {
   if (plan === "monthly") return ACCOUNT_MONTHLY_PRICE;
-  return plan === "lifetime" && (await launchWindow()) ? LAUNCH_ACCOUNT_PRICE : ADDON_PRICE.account;
+  return ADDON_PRICE.account;   // 2026-12-15: preço de lançamento (US$29) era oferta antiga - saiu
 }
 
 /** estratégias liberadas pra uma conta MT4 (a melhor licença ativa que tem a conta); sem licença = 3 */

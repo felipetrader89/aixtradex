@@ -24,7 +24,8 @@ export const TRIAL_OFFER_HOURS = 48;
 export const NON_PASS_CREDIT_PROMOS = ["upgrade-lifetime", "trial-20", "week1"];
 
 /** preço do pacote de estratégias extras (o pacote de 5 sai mais barato) */
-export const slotAddonPrice = (qty: number) => (qty >= SLOT_PACK.qty ? SLOT_PACK.price + (qty - SLOT_PACK.qty) * 10 : qty * 10);
+// 2026-12-15: o pacote de 5 por US$39 era oferta antiga - saiu (US$10 cada estratégia por 30 dias)
+export const slotAddonPrice = (qty: number) => qty * 10;
 
 /** a oferta de lançamento está no prazo agora (ou na data dada)? - não depende de vaga */
 export async function launchWindow(at = Date.now()) {
@@ -34,6 +35,8 @@ export async function launchWindow(at = Date.now()) {
 
 /** crédito da Mensal pra virar Vitalícia: pago na Mensal nos últimos 90 dias, até US$200. 0 = não tem. */
 export async function upgradeCredit(userId: string) {
+  // 2026-12-15 (Alesson): a oferta antiga "Mensal → Vitalícia com crédito" saiu - nada dela aparece mais
+  if (userId) return 0;
   // precisa ter uma Mensal ativa e nunca ter comprado Vitalícia
   const [monthly] = await db()
     .select({ id: schema.licenses.id })
@@ -122,10 +125,6 @@ export async function personalOffer(userId: string, plan: "monthly" | "lifetime"
     if (price < regular) return { price, promo: "week1", credit: regular - price, until: w1.toISOString() };
   }
   if (tier === "start" || tier === "pro") return null;   // fora da 1ª semana, Start e Pro já são os preços de entrada
-  if (plan === "lifetime") {
-    const credit = await upgradeCredit(userId);
-    return credit > 0 ? { price: Math.max(1, regular - credit), promo: "upgrade-lifetime", credit } : null;
-  }
   // 2026-12-14: o "fim do teste" (US$20 a menos) saiu - o grátis não termina mais; no lugar entrou a 1ª semana
   return null;
 }

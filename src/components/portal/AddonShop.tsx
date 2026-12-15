@@ -182,7 +182,7 @@ export function AddonShop({
               <div className={tileGrid(5, 3)}>
                 {Array.from({ length: slotRoom }, (_, i) => i + 1).map((q) => (
                   <button key={q} type="button" onClick={() => setSlotQty(q)} className={tileClass(slotQty === q, "sky", true)}>
-                    <TileBody label={q === pack.qty ? `+${q} ⭐` : `+${q}`} sub={money(sp(q))} />
+                    <TileBody label={pack.qty > 0 && q === pack.qty ? `+${q} ⭐` : `+${q}`} sub={money(sp(q))} />
                   </button>
                 ))}
               </div>
@@ -190,7 +190,7 @@ export function AddonShop({
                 <div>
                   <p className="text-xs text-brand-ink-dim">{t("total30")}</p>
                   <p className="font-display text-2xl font-extrabold text-sky-200">
-                    {slotQty >= pack.qty && <span className="mr-2 text-sm font-medium text-brand-ink-dim line-through">{money(slotQty * 10)}</span>}
+                    {pack.qty > 0 && slotQty >= pack.qty && <span className="mr-2 text-sm font-medium text-brand-ink-dim line-through">{money(slotQty * 10)}</span>}
                     {money(slotQty ? sp(slotQty) : 0)}
                   </p>
                 </div>
@@ -198,7 +198,7 @@ export function AddonShop({
                   {t("buy")}
                 </button>
               </div>
-              {slotRoom >= pack.qty && <p className="mt-2 text-[11px] font-semibold text-sky-200">⭐ {t("packNote", { n: pack.qty, price: money(pack.price) })}</p>}
+              {pack.qty > 0 && slotRoom >= pack.qty && <p className="mt-2 text-[11px] font-semibold text-sky-200">⭐ {t("packNote", { n: pack.qty, price: money(pack.price) })}</p>}
               <p className="mt-2 text-[11px] text-brand-ink-dim">{t("slotNote")}</p>
             </>
           )}

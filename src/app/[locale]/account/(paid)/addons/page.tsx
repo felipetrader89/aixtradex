@@ -5,7 +5,7 @@ import { requireCustomer } from "@/lib/portal";
 import { db, schema } from "@/lib/db";
 import { LIFETIME_PRO_PRICE, PRODUCT } from "@/lib/plans";
 import { ACCOUNT_MONTHLY_PRICE, ADDON_PRICE, accountAddonPrice, baseSlotsOf, extraSlotsActive, slotsFor, slotsOnSale } from "@/lib/addons";
-import { SLOT_PACK, launchWindow, slotAddonPrice } from "@/lib/offers";
+import { slotAddonPrice } from "@/lib/offers";
 import { PortalHeader } from "@/components/portal/ui";
 import { AddonShop, type ShopLicense } from "@/components/portal/AddonShop";
 
@@ -35,7 +35,8 @@ export default async function AddonsPage({ params }: Props) {
         .where(inArray(schema.licenseAccounts.licenseId, lic.map((l) => l.id)))
         .groupBy(schema.licenseAccounts.licenseId)
     : [];
-  const [onSale, launch, accLifetime] = await Promise.all([slotsOnSale(), launchWindow(), accountAddonPrice("lifetime")]);
+  // 2026-12-15: sem pacote de estratégias nem preço de lançamento (ofertas antigas saíram)
+  const [onSale, accLifetime] = await Promise.all([slotsOnSale(), accountAddonPrice("lifetime")]);
   // 2026-12-09: preço de cada quantidade de estratégias (o pacote de 5 sai por US$39) e conta extra da Vitalícia na semana do lançamento
   const slotPrices = Array.from({ length: 10 }, (_, i) => slotAddonPrice(i + 1));
   const licenses: ShopLicense[] = lic
@@ -63,10 +64,10 @@ export default async function AddonsPage({ params }: Props) {
         licenses={licenses}
         slotsOnSale={onSale}
         slotPrices={slotPrices}
-        pack={SLOT_PACK}
+        pack={{ qty: 0, price: 0 }}
         accPrice={{ monthly: ACCOUNT_MONTHLY_PRICE, lifetime: accLifetime, trial: ADDON_PRICE.account }}
         accRegular={{ monthly: ACCOUNT_MONTHLY_PRICE, lifetime: ADDON_PRICE.account, trial: ADDON_PRICE.account }}
-        launchEnds={launch ? launch.endsAt : null}
+        launchEnds={null}
         proPrice={LIFETIME_PRO_PRICE}
       />
     </div>
