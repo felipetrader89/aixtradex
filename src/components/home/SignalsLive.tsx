@@ -33,7 +33,7 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.05fr_1fr]">
+    <div className="grid gap-4 lg:grid-cols-3">
       <div className="signals-board glow-border relative overflow-hidden rounded-2xl bg-gradient-to-b from-brand-surface-2 to-brand-surface p-5 sm:p-7">
         <div className="signals-scan pointer-events-none absolute inset-0" aria-hidden="true" />
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent">
@@ -46,7 +46,7 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
               <CountUp value={Math.abs(rep!.net)} locale={locale} decimals={unit === "r" ? 1 : 0} prefix={`${rep!.net >= 0 ? "+" : "-"}${unit === "usd" ? "$" : ""}`} suffix={unit === "usd" ? "" : unit === "r" ? "R" : ` ${unitSuffix(unit)}`} />
             </p>
             <p className="mt-1 text-sm text-brand-ink-dim">{labels.net}</p>
-            <div className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4 lg:grid-cols-2">
               <Stat label={labels.won} value={fmtScore(rep!.won, unit, locale)} tone="ok" />
               <Stat label={labels.lost} value={fmtScore(-rep!.lost, unit, locale)} tone="bad" />
               <Stat label={labels.closed} value={String(rep!.closed)} />
@@ -59,17 +59,19 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
         ) : (
           <p className="mt-4 text-sm leading-relaxed text-brand-ink-dim">{data === undefined ? "…" : labels.empty}</p>
         )}
-        <div className="mt-6 hidden border-t border-brand-hairline pt-5 sm:block">
-          <p className="text-sm font-semibold text-brand-ink">{labels.proofTitle}</p>
-          <ul className="sig-proof mt-3 grid gap-2">
-            {labels.proof.map((p) => (
-              <li key={p} className="flex items-start gap-2 text-[13px] leading-relaxed text-brand-ink-dim">
-                <IconCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      </div>
+
+      {/* como o placar é contado - caixa própria (15/12: 3 colunas no computador = o cartão da Home cabe numa tela de notebook) */}
+      <div className="sig-proofbox glow-border hidden rounded-2xl bg-brand-surface p-5 sm:block sm:p-7">
+        <p className="text-sm font-semibold text-brand-ink">{labels.proofTitle}</p>
+        <ul className="sig-proof mt-3 grid gap-2">
+          {labels.proof.map((p) => (
+            <li key={p} className="flex items-start gap-2 text-[13px] leading-relaxed text-brand-ink-dim">
+              <IconCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" />
+              <span>{p}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="sig-box glow-border rounded-2xl bg-brand-surface p-5 sm:p-7">

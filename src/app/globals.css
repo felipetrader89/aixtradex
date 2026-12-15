@@ -1400,8 +1400,10 @@ html.panel-scroll.near-bar {
   .deck-on [data-stack] .term-body { min-height: 7.5rem; }
 
   /* 40 estratégias: números mais baixos e só 2 fileiras (o resto no "Ver todas") */
-  .deck-on [data-stack] .v8-stat { padding-top: 0.45rem; padding-bottom: 0.45rem; }
-  .deck-on [data-stack] .v8-stat > p:first-child { font-size: 1.9rem; line-height: 2.2rem; }
+  /* números da biblioteca numa faixa fina: número ao lado do nome */
+  .deck-on [data-stack] .v8-stat { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.45rem 0.75rem; }
+  .deck-on [data-stack] .v8-stat > p:first-child { font-size: 1.75rem; line-height: 2rem; }
+  .deck-on [data-stack] .v8-stat > p:last-child { margin-top: 0; text-align: left; line-height: 1.2; }
   .deck-on [data-stack] .v8-list:not([data-open]) > li:nth-child(n + 9) { display: none; }
   .deck-on [data-stack] .v8-list > li > div { padding: 0.7rem 0.9rem; }
   .deck-on [data-stack] .v8-more { display: none; }
@@ -1410,12 +1412,11 @@ html.panel-scroll.near-bar {
   /* Placar dos sinais: "como é contado" em 2 colunas, até 5 sinais na lista */
   .deck-on [data-stack] .signals-board,
   .deck-on [data-stack] .sig-box { padding: 1.25rem 1.5rem; }
-  .deck-on [data-stack] .sig-proof { grid-template-columns: 1fr 1fr; column-gap: 1.25rem; row-gap: 0.4rem; margin-top: 0.5rem; }
-  .deck-on [data-stack] .sig-proof > li { font-size: 12px; line-height: 1.45; }
-  .deck-on [data-stack] .signals-board > .mt-6 { margin-top: 0.85rem; padding-top: 0.85rem; }
-  .deck-on [data-stack] .signals-board .text-5xl { font-size: 2.6rem; line-height: 1; }
-  .deck-on [data-stack] .signals-board .mt-5 { margin-top: 0.75rem; }
-  .deck-on [data-stack] .sig-recent > li:nth-child(n + 6) { display: none; }
+  .deck-on [data-stack] .sig-proofbox { padding: 1.25rem 1.5rem; }
+  .deck-on [data-stack] .sig-proof { row-gap: 0.5rem; }
+  .deck-on [data-stack] .sig-proof > li { line-height: 1.5; }
+  .deck-on [data-stack] .signals-board .mt-5 { margin-top: 0.85rem; }
+  .deck-on [data-stack] .sig-recent > li:nth-child(n + 5) { display: none; }
 
   /* Comece grátis: passos mais baixos */
   .deck-on [data-stack] .free-step { padding: 1rem 1.25rem; }

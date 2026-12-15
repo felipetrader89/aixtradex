@@ -235,8 +235,9 @@ export function StackDeck() {
         const d = e.deltaY > 0 ? 1 : -1;
         if (d === settleDir && (settling || performance.now() < calmUntil)) {
           e.preventDefault();
-          // só a inércia do touchpad (passos pequenos) estica a calma; a roda do mouse (passo grande) volta a valer logo
-          if (!settling && Math.abs(e.deltaY) < 40) calmUntil = performance.now() + 220;
+          // enquanto a roda continua girando no mesmo sentido (resto do mesmo giro, inércia do touchpad, eventos atrasados
+          // com a página ocupada) a calma se estica: um giro = um cartão. Pra ir a outro, é só parar um instante e girar de novo.
+          if (!settling) calmUntil = performance.now() + 200;
           return;
         }
         if (settling) endSettle();
