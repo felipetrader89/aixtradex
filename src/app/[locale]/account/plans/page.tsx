@@ -6,7 +6,8 @@ import { Week1Clock } from "@/components/account/Week1Clock";
 import { requireCustomer } from "@/lib/portal";
 import { userTier } from "@/lib/entitlements";
 import { week1Until } from "@/lib/offers";
-import { PLAN_DISCOUNT_USD, PLAN_PRICE_USD, PRO_PRICE_USD, START_PRICE_USD, TIERS, TIER_RANK, TIER_PLAN_KEY, WEEK1_PRICE, type TierKey } from "@/lib/plans";
+import { lifetimeProOf } from "@/lib/lifetime-pro";
+import { LIFETIME_PRO_PRICE, PLAN_DISCOUNT_USD, PLAN_PRICE_USD, PRO_PRICE_USD, START_PRICE_USD, TIERS, TIER_RANK, TIER_PLAN_KEY, WEEK1_PRICE, type TierKey } from "@/lib/plans";
 import { ACCOUNT_MONTHLY_PRICE, ADDON_PRICE } from "@/lib/addons";
 
 // 2026-12-14 PLANOS (aprovados pelo Alesson): o preço só aparece aqui dentro do painel (o site de fora leva pro "Comece grátis").
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t("title"), robots: { index: false, follow: false } };
 }
 
-const PAID: Exclude<TierKey, "free" | "pass">[] = ["start", "pro", "vip", "lifetime"];
+const PAID: Exclude<TierKey, "free" | "pass" | "lifebase">[] = ["start", "pro", "vip", "lifetime"];
 const REGULAR: Record<(typeof PAID)[number], number> = { start: START_PRICE_USD, pro: PRO_PRICE_USD, vip: PLAN_PRICE_USD.monthly, lifetime: PLAN_PRICE_USD.lifetime };
 
 export default async function PlansPage({ params, searchParams }: Props) {
@@ -29,9 +30,12 @@ export default async function PlansPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.plansPage");
-  const [tier, w1] = await Promise.all([userTier(user), week1Until(user.id).catch(() => null)]);
+  const [tierRaw, w1, lp] = await Promise.all([userTier(user), week1Until(user.id).catch(() => null), user.isAdmin ? null : lifetimeProOf(user.id).catch(() => null)]);
   const focus = f === "mesa" || f === "pa" || f === "news" ? f : null;
+  // Vitalícia sem a mensalidade das ferramentas Pro continua sendo a Vitalícia nos cartões
+  const tier = tierRaw === "lifebase" ? "lifetime" : tierRaw;
   const rank = tier ? TIER_RANK[tier] : -1;
+  const fmtDate = (d: Date) => d.toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
 
   const rows = (k: TierKey) => {
     const L = TIERS[k];
@@ -62,6 +66,28 @@ export default async function PlansPage({ params, searchParams }: Props) {
               <Week1Clock until={w1.toISOString()} className="text-xl font-extrabold text-amber-200" />
             </div>
           </div>
+        </section>
+      )}
+
+      {/* 2026-12-14: Vitalícia - ferramentas Pro (3 meses incluídos, depois US$29/mês) */}
+      {lp && lp.until && (
+        <section
+          id="lifepro"
+          className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 ${lp.active ? "border-violet-300/40 bg-violet-300/[0.06]" : "border-amber-300/60 bg-amber-300/[0.08]"}`}
+        >
+          <div className="min-w-0">
+            <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${lp.active ? "text-violet-200" : "text-amber-300"}`}>♾️ {t("lifeProTag")}</p>
+            <p className="mt-1 font-display text-lg font-extrabold text-brand-ink">
+              {lp.active ? t("lifeProActive", { date: fmtDate(lp.until) }) : t("lifeProOff", { date: fmtDate(lp.until) })}
+            </p>
+            <p className="mt-0.5 text-xs text-brand-ink-dim">{t("lifeProBody", { price: LIFETIME_PRO_PRICE })}</p>
+          </div>
+          <NextLink
+            href={`/${locale}/account/addons#pro`}
+            className={`shrink-0 rounded-xl px-5 py-2.5 text-center text-sm font-extrabold text-brand-bg hover:brightness-110 ${lp.active ? "bg-violet-300" : "bg-amber-300"}`}
+          >
+            {lp.active ? t("lifeProExtend") : t("lifeProRenew", { price: LIFETIME_PRO_PRICE })} →
+          </NextLink>
         </section>
       )}
 
@@ -113,6 +139,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
                 <span className="text-xs text-brand-ink-dim">{k === "lifetime" ? t("once") : t("perMonth")}</span>
               </p>
               {w1 && k !== "lifetime" && <p className="text-[11px] font-semibold text-amber-200">{t("w1FirstMonth", { price: regular })}</p>}
+              {k === "lifetime" && <p className="mt-1 text-[11px] font-semibold text-violet-200">♾️ {t("lifeProNote", { price: LIFETIME_PRO_PRICE })}</p>}
               {!w1 && (k === "vip" || k === "lifetime") && <p className="text-[11px] text-brand-ink-dim">{t("ib", { off: PLAN_DISCOUNT_USD[k === "vip" ? "monthly" : "lifetime"] })}</p>}
               <ul className="mt-4 flex flex-1 flex-col gap-1.5">
                 {rows(k).map((r) => (

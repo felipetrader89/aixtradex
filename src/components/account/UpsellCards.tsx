@@ -13,7 +13,9 @@ export async function UpsellCards({
   tier,
   login,
   stats,
+  userId,
 }: {
+  userId?: string;
   locale: string;
   tier: TierKey | null;
   login: string | null;
@@ -23,6 +25,26 @@ export async function UpsellCards({
   const t = await getTranslations("Portal.upsell");
   const plans = `/${locale}/account/plans`;
   const cards: React.ReactNode[] = [];
+
+  // 2026-12-14 VITALÍCIA: ferramentas Pro vencendo (14 dias) ou vencidas -> renovar por US$29/mês
+  if (userId && (tier === "lifetime" || tier === "lifebase")) {
+    const { lifetimeProOf } = await import("@/lib/lifetime-pro");
+    const lp = await lifetimeProOf(userId).catch(() => null);
+    if (lp?.until && lp.daysLeft != null && lp.daysLeft <= 14) {
+      const { LIFETIME_PRO_PRICE } = await import("@/lib/plans");
+      cards.push(
+        <NextLink key="life" href={`/${locale}/account/addons#pro`} className="spot group flex items-center gap-3 rounded-2xl border border-violet-300/50 bg-gradient-to-r from-violet-300/[0.14] via-brand-surface to-brand-surface px-4 py-3 transition hover:border-violet-300 sm:gap-4 sm:px-5">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-300/15 text-xl" aria-hidden>♾️</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-violet-200">{t("lifeTag")}</span>
+            <span className="block text-sm font-bold leading-snug text-brand-ink">{lp.active ? t("lifeSoon", { n: Math.max(1, lp.daysLeft) }) : t("lifeOff")}</span>
+            <span className="hidden text-xs text-brand-ink-dim sm:block">{t("lifeBody")}</span>
+          </span>
+          <span className="shrink-0 rounded-full bg-violet-300 px-3 py-1.5 text-xs font-extrabold text-brand-bg transition group-hover:translate-x-0.5 sm:px-4">{t("lifeCta", { price: LIFETIME_PRO_PRICE })} →</span>
+        </NextLink>
+      );
+    }
+  }
 
   // resultado do dia na demo grátis
   if (tier === "free" && stats && stats.resultToday > 0) {
@@ -64,7 +86,7 @@ export async function UpsellCards({
           <span className="min-w-0 flex-1">
             <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-sky-300">{t("sigTag")}</span>
             <span className="block text-sm font-bold leading-snug text-brand-ink">{t("sigTitle", { total, got })}</span>
-            <span className="hidden text-xs text-brand-ink-dim sm:block">{t(tier === "pro" ? "sigBodyPro" : "sigBody")}</span>
+            <span className="hidden text-xs text-brand-ink-dim sm:block">{t(tier === "pro" ? "sigBodyPro" : tier === "lifebase" ? "sigBodyLife" : "sigBody")}</span>
           </span>
           <span className="shrink-0 rounded-full bg-sky-300 px-3 py-1.5 text-xs font-extrabold text-brand-bg transition group-hover:translate-x-0.5 sm:px-4">{t("sigCta")} →</span>
         </NextLink>

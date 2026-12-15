@@ -52,6 +52,8 @@ export async function POST(request: Request) {
     await import("@/lib/trial-nurture").then((m) => m.runTrialNurture()).catch((error) => console.error("trial nurture", error));
     // 2026-12-08: emails do primeiro acesso (licença paga sem conta MT4 / robô nunca conectou) - 1, 3 e 7 dias, 48 h entre um e outro
     await import("@/lib/onboarding-nudge").then((m) => m.runOnboardingNudge()).catch((error) => console.error("onboarding nudge", error));
+    // 2026-12-14: Vitalícia - lembrete 7 dias antes e no dia em que as ferramentas Pro (3 meses incluídos) vencem
+    await import("@/lib/lifetime-pro").then((m) => m.runLifetimeProMail()).catch((error) => console.error("lifetime pro mail", error));
     // 2026-12-08: robô que conectou e parou (24 h de dia útil sem sinal) + email de versão nova do robô/Connector
     await import("@/lib/offline-nudge").then((m) => m.runOfflineNudge()).catch((error) => console.error("offline nudge", error));
     await import("@/lib/release-mail").then((m) => m.runReleaseMail()).catch((error) => console.error("release mail", error));

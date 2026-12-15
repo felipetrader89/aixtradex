@@ -174,6 +174,7 @@ export default async function AccountOverview({ params }: Props) {
       <UpsellCards
         locale={locale}
         tier={tierNow}
+        userId={user.isAdmin ? undefined : user.id}
         login={heroRow?.account.login ?? null}
         stats={heroRow?.stats ? { balance: Number(heroRow.stats.balance), resultToday: Number(heroRow.stats.resultToday), currency: heroRow.stats.currency ?? null } : null}
       />

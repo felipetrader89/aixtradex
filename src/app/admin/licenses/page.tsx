@@ -197,6 +197,12 @@ export default async function AdminLicenses({ searchParams }: Props) {
                         {license.freeTrial ? "Grátis" : license.tier === "start" ? "Start" : license.tier === "pro" ? "Pro" : license.plan === "monthly" ? "VIP" : (PLAN_LABEL[license.plan] ?? license.plan)}
                       </span>
                       <Badge tone={state.tone}>{state.label}</Badge>
+                      {/* 2026-12-14: Vitalícia - prazo das ferramentas Pro (3 meses incluídos, depois US$29/mês) */}
+                      {license.plan === "lifetime" && license.proUntil && (
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${license.proUntil.getTime() > now.getTime() ? "bg-violet-300/15 text-violet-200" : "bg-amber-300/15 text-amber-200"}`}>
+                          Pro {license.proUntil.getTime() > now.getTime() ? "até" : "venceu"} {license.proUntil.toLocaleDateString("pt-BR", { timeZone: "UTC" })}
+                        </span>
+                      )}
                     </p>
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-brand-ink-dim">
                       <span className="font-mono text-brand-accent">{license.key}</span>

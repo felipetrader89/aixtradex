@@ -10,7 +10,7 @@ export async function buyAddonAction(licenseId: string, kind: AddonKind, qty: nu
   const user = await getCurrentUser();
   if (!user) return { ok: false as const, error: "license" as const };
   if (!allow(`addon:${user.id}`, 10, 30 * 60_000)) return { ok: false as const, error: "server" as const };
-  if (kind !== "slot" && kind !== "account") return { ok: false as const, error: "qty" as const };
+  if (kind !== "slot" && kind !== "account" && kind !== "pro") return { ok: false as const, error: "qty" as const };
   if (kind === "slot") {
     const { slotsOnSale } = await import("@/lib/addons");
     if (!(await slotsOnSale())) return { ok: false as const, error: "plan" as const };

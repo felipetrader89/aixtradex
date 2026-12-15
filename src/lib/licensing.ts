@@ -24,6 +24,7 @@ import {
   PRODUCT,
   passKeyByDays,
   planLabelPt,
+  newLifetimeProUntil,
   type PlanType,
 } from "@/lib/plans";
 
@@ -374,6 +375,8 @@ function approveOrderTx(orderId: string, payment: { method: string; ref?: string
     await tx.insert(schema.licenses).values({
       id: licenseId,
       bonusSlots,
+      // 2026-12-14: Vitalícia = ferramentas Pro incluídas por 3 meses (depois US$29/mês - lib/plans.ts)
+      proUntil: order.plan === "lifetime" ? newLifetimeProUntil() : null,
       key: newLicenseKey(),
       userId: order.userId,
       product: order.product,

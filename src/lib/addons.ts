@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { recordActivity } from "@/lib/activity";
-import { PRODUCT, TIERS, tierOf, type PlanType } from "@/lib/plans";
+import { LIFETIME_PRO_PRICE, PRODUCT, TIERS, tierOf, type PlanType } from "@/lib/plans";
 import { LAUNCH_ACCOUNT_PRICE, launchWindow, slotAddonPrice } from "@/lib/offers";
 
 // ADICIONAIS (2026-12-05, preços aprovados pelo Alesson):
@@ -11,7 +11,8 @@ import { LAUNCH_ACCOUNT_PRICE, launchWindow, slotAddonPrice } from "@/lib/offers
 //    +1 estratégia = US$10 por 30 dias, vale pra TODAS as contas da licença, até 10 no total;
 //  • +1 conta MT4 = US$49 - na Mensal entra em toda renovação; na Vitalícia é uma vez só. Até 20 contas por licença.
 // Estratégias 4 a 10 precisam do robô v7.9.12 (o portal só manda até onde o robô entende).
-export const ADDON_PRICE = { slot: 10, account: 49 } as const;
+// 2026-12-14: "pro" = mensalidade das ferramentas Pro da Vitalícia (US$29 por 30 dias, depois dos 3 meses incluídos)
+export const ADDON_PRICE = { slot: 10, account: 49, pro: LIFETIME_PRO_PRICE } as const;
 // 2026-12-10 (Alesson): conta MT4 extra na Mensal = US$25 por mês (entra na renovação); na Vitalícia continua US$49 uma vez só
 // 2026-12-14 (planos novos): conta extra nos planos mensais (Start/Pro/VIP) = US$29 por mês
 export const ACCOUNT_MONTHLY_PRICE = 29;
@@ -70,7 +71,9 @@ export async function createAddonOrder(userId: string, licenseId: string, kind: 
   const [l] = await db().select().from(schema.licenses).where(and(eq(schema.licenses.id, licenseId), eq(schema.licenses.userId, userId)));
   if (!l || l.status !== "active" || (l.expiresAt && l.expiresAt.getTime() < Date.now())) return { ok: false, error: "license" };
   if (!Number.isInteger(qty) || qty < 1) return { ok: false, error: "qty" };
-  if (kind === "account") {
+  if (kind === "pro") {
+    if (l.plan !== "lifetime" || qty > 12) return { ok: false, error: l.plan !== "lifetime" ? "plan" : "qty" };
+  } else if (kind === "account") {
     if (l.plan === "trial") return { ok: false, error: "plan" };   // grátis/passe: mais contas = assinar um plano
     if (l.maxAccounts + qty > MAX_ACCOUNTS_PER_LICENSE) return { ok: false, error: "qty" };
   } else if (l.plan === "trial" || baseSlotsOf(l) + qty > MAX_SLOTS) return { ok: false, error: l.plan === "trial" ? "plan" : "qty" };
@@ -80,7 +83,7 @@ export async function createAddonOrder(userId: string, licenseId: string, kind: 
     .set({ status: "cancelled" })
     .where(and(eq(schema.orders.licenseId, l.id), eq(schema.orders.status, "pending"), eq(schema.orders.addon, kind)));
   // 2026-12-09: pacote de 5 estratégias = US$39; conta extra da Vitalícia na semana do lançamento = US$29
-  const price = kind === "slot" ? slotAddonPrice(qty) : (await accountAddonPrice(l.plan)) * qty;
+  const price = kind === "slot" ? slotAddonPrice(qty) : kind === "pro" ? LIFETIME_PRO_PRICE * qty : (await accountAddonPrice(l.plan)) * qty;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const [o] = await db()
@@ -100,7 +103,7 @@ export async function createAddonOrder(userId: string, licenseId: string, kind: 
         })
         .returning();
       const [u] = await db().select({ id: schema.users.id, email: schema.users.email }).from(schema.users).where(eq(schema.users.id, userId));
-      await recordActivity("order", u ?? null, `${o.code} · adicional ${kind === "slot" ? `+${qty} estratégia(s) por 30 dias` : `+${qty} conta(s) MT4`} $${o.amountUsd}`);
+      await recordActivity("order", u ?? null, `${o.code} · adicional ${kind === "slot" ? `+${qty} estratégia(s) por 30 dias` : kind === "pro" ? `ferramentas Pro da Vitalícia · ${qty * 30} dias` : `+${qty} conta(s) MT4`} $${o.amountUsd}`);
       return { ok: true, code: o.code };
     } catch (error) {
       if ((error as { code?: string }).code !== "23505") {
@@ -126,6 +129,13 @@ export async function applyAddon(tx: Tx, order: typeof schema.orders.$inferSelec
     await tx
       .update(schema.licenses)
       .set({ extraSlots: Math.min(MAX_SLOTS - baseSlotsOf(l), qty), extraSlotsUntil: new Date(base + ADDON_DAYS * 86_400_000) })
+      .where(eq(schema.licenses.id, l.id));
+  } else if (order.addon === "pro") {
+    // ferramentas Pro da Vitalícia: +30 dias por mês pago, a partir do fim do prazo atual (ou de agora, se já venceu)
+    const base = Math.max(Date.now(), l.proUntil?.getTime() ?? 0);
+    await tx
+      .update(schema.licenses)
+      .set({ proUntil: new Date(base + qty * ADDON_DAYS * 86_400_000), proMail: [] })
       .where(eq(schema.licenses.id, l.id));
   } else if (order.addon === "account") {
     await tx

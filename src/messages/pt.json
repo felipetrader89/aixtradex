@@ -1427,7 +1427,8 @@
     "addonSlot": "+{n} estratégia(s) extra(s) · 30 dias",
     "addonAccount": "+{n} conta(s) MT4 extra(s)",
     "freeUpgradeTitle": "Quer mais estratégias, mais sinais ou a conta real?",
-    "freeUpgradeCta": "Ver os planos"
+    "freeUpgradeCta": "Ver os planos",
+    "addonPro": "Ferramentas Pro da Vitalícia · {n, plural, one {1 mês} other {# meses}}"
   },
   "Emails": {
     "paid": {
@@ -3607,7 +3608,7 @@
       "total30": "Total por 30 dias",
       "slotNote": "O pacote vale 30 dias. Comprar de novo a mesma quantidade renova; uma quantidade diferente troca o pacote a partir de hoje.",
       "accTitle": "Contas MT4 extras",
-      "accTextMonthly": "Coloque o robô em mais contas com a mesma licença. US$25 por conta por mês, que entra na renovação. Até 20 contas.",
+      "accTextMonthly": "Coloque o robô em mais contas com a mesma licença. US$29 por conta por mês, que entra na renovação. Até 20 contas.",
       "accTextLifetime": "Coloque o robô em mais contas com a mesma licença. US$49 por conta, pagamento único. Até 20 contas.",
       "accHave": "Hoje: {used} de {max} contas em uso",
       "accTrial": "Contas extras são pros planos pagos. O plano grátis é de 1 conta demo.",
@@ -3625,7 +3626,23 @@
       "accLaunch": "Semana do lançamento: {price} por conta (de {regular}) até {date}",
       "plan_start": "Start",
       "accStart": "O Start é de 1 conta. Pra colocar o robô em mais contas, passe pra Mensal (2 contas) ou Vitalícia (até 5).",
-      "plan_pro": "Pro"
+      "plan_pro": "Pro",
+      "proTitle": "Ferramentas Pro da Vitalícia",
+      "proText": "A sua Vitalícia veio com 3 meses das ferramentas Pro. Depois, elas continuam por {price} a cada 30 dias. O robô, as 10 estratégias e as 5 contas são seus pra sempre, pagando ou não.",
+      "proUntil": "Ativas até {date}",
+      "proEnded": "Venceram em {date}",
+      "proItems": [
+        "Sala de sinais completa (sem as ferramentas: 1 sinal por dia)",
+        "Mesa Pro e ferramentas",
+        "Price Action",
+        "Estratégia de notícias"
+      ],
+      "proHowLong": "Por quanto tempo?",
+      "proMonths": "{n, plural, one {1 mês} other {# meses}}",
+      "proTotal": "Total ({n} dias)",
+      "proExtend": "Adiantar",
+      "proRenew": "Renovar",
+      "proNote": "Os dias entram depois do prazo atual - você não perde nenhum dia pagando antes."
     },
     "trialBanner": {
       "waitingTitle": "Seu plano grátis está pronto",
@@ -4291,7 +4308,10 @@
         "Ordens armadas antes da notícia",
         "Stop e saída automáticos",
         "Você escolhe as moedas e o tamanho"
-      ]
+      ],
+      "lifeBadge": "Ferramentas Pro da Vitalícia",
+      "lifeBody": "Os 3 meses das ferramentas Pro que vieram com a sua Vitalícia terminaram. O robô e as estratégias seguem operando normalmente; isto aqui volta por ${price}/mês.",
+      "lifeCta": "Renovar por ${price}/mês"
     },
     "plansPage": {
       "title": "Planos",
@@ -4318,7 +4338,7 @@
       "pitch_start": "Sua demo + 1 conta real",
       "pitch_pro": "Mais estratégias, sinais e a Mesa Pro",
       "pitch_vip": "Tudo liberado, todo mês",
-      "pitch_lifetime": "Tudo liberado, pagamento único",
+      "pitch_lifetime": "Robô e 10 estratégias pra sempre, pagamento único",
       "popular": "Mais escolhido",
       "once": "uma vez",
       "perMonth": "/mês",
@@ -4332,7 +4352,15 @@
       "addonSlot": "+1 estratégia: ${price}/mês",
       "addonAccount": "+1 conta MT4: ${price}/mês (na Vitalícia, ${life} uma vez)",
       "addonsNote": "Os adicionais ficam em Estratégias → Adicionais, depois de assinar um plano.",
-      "footer": "Pagamento em USDT ou USDC, liberado em minutos. Licença sem gestão de conta: o dinheiro fica na sua corretora."
+      "footer": "Pagamento em USDT ou USDC, liberado em minutos. Licença sem gestão de conta: o dinheiro fica na sua corretora.",
+      "lifeProNote": "Sala de sinais completa, Mesa Pro, Price Action e notícias: 3 meses incluídos, depois ${price}/mês (opcional).",
+      "lifeProTag": "Ferramentas Pro da sua Vitalícia",
+      "lifeProActive": "Incluídas até {date}",
+      "lifeProOff": "Venceram em {date}",
+      "lifeProBody": "O robô, as 10 estratégias e as 5 contas são seus pra sempre. A sala de sinais completa, a Mesa Pro, o Price Action e as notícias continuam por ${price}/mês.",
+      "lifeProExtend": "Adiantar meses",
+      "lifeProRenew": "Renovar por ${price}/mês",
+      "lifeProShort": "Ferramentas Pro"
     },
     "upsell": {
       "resTag": "Sua demo hoje: +{pct}%",
@@ -4343,7 +4371,13 @@
       "sigTitle": "Hoje a sala deu {total} sinais, você recebeu {got}",
       "sigBody": "Os planos Pro, VIP e Vitalícia recebem mais sinais por dia.",
       "sigBodyPro": "No VIP e na Vitalícia você recebe a sala completa.",
-      "sigCta": "Ver planos"
+      "sigCta": "Ver planos",
+      "sigBodyLife": "Renove as ferramentas Pro da Vitalícia pra receber a sala completa.",
+      "lifeTag": "Vitalícia · ferramentas Pro",
+      "lifeSoon": "Suas ferramentas Pro vencem em {n, plural, one {1 dia} other {# dias}}",
+      "lifeOff": "Suas ferramentas Pro venceram",
+      "lifeBody": "Sala de sinais completa, Mesa Pro, Price Action e notícias. O robô e as estratégias continuam operando de qualquer jeito.",
+      "lifeCta": "Renovar ${price}/mês"
     }
   },
   "Claim": {

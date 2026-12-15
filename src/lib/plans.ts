@@ -66,7 +66,8 @@ export const PRO_PRICE_USD = 49;
 export const TIER_MONTHLY_PRICE: Record<"start" | "pro", number> = { start: START_PRICE_USD, pro: PRO_PRICE_USD };
 
 // ---- LIMITES DE CADA PLANO (fonte única: vagas de estratégia, contas, sinais por dia e ferramentas) ----
-export type TierKey = "free" | "start" | "pro" | "vip" | "lifetime" | "pass";
+// "lifebase" = Vitalícia depois dos 3 meses das ferramentas Pro sem a mensalidade de US$29 (robô + 10 estratégias + 5 contas, 1 sinal/dia)
+export type TierKey = "free" | "start" | "pro" | "vip" | "lifetime" | "lifebase" | "pass";
 export type TierLimits = {
   accounts: number; // contas MT4 da licença
   slots: number; // estratégias ao mesmo tempo por conta
@@ -82,13 +83,22 @@ export const TIERS: Record<TierKey, TierLimits> = {
   pro: { accounts: 3, slots: 3, signalsDay: 5, mesa: true, pa: true, news: false, demoOnly: false },
   vip: { accounts: 5, slots: 5, signalsDay: -1, mesa: true, pa: true, news: true, demoOnly: false },
   lifetime: { accounts: 5, slots: 10, signalsDay: -1, mesa: true, pa: true, news: true, demoOnly: false },
+  lifebase: { accounts: 5, slots: 10, signalsDay: 1, mesa: false, pa: false, news: false, demoOnly: false },
   pass: { accounts: 1, slots: 3, signalsDay: -1, mesa: true, pa: true, news: true, demoOnly: false }, // passe pago antigo (não se vende mais)
 };
-export const TIER_RANK: Record<TierKey, number> = { free: 0, pass: 1, start: 1, pro: 2, vip: 3, lifetime: 4 };
+export const TIER_RANK: Record<TierKey, number> = { free: 0, pass: 1, start: 1, pro: 2, lifebase: 2.5, vip: 3, lifetime: 4 };
 export const TIER_PLAN_KEY: Partial<Record<TierKey, PlanKey>> = { start: "licenseStart", pro: "licensePro", vip: "licenseMonthly", lifetime: "licenseLifetime" };
 /** tier de uma licença */
-export const tierOf = (l: { plan: string; tier?: string | null; freeTrial?: boolean | null }): TierKey =>
-  l.freeTrial ? "free" : l.plan === "lifetime" ? "lifetime" : l.plan === "trial" ? "pass" : l.tier === "start" ? "start" : l.tier === "pro" ? "pro" : "vip";
+export const tierOf = (l: { plan: string; tier?: string | null; freeTrial?: boolean | null; proUntil?: Date | null }, now = Date.now()): TierKey =>
+  l.freeTrial ? "free" : l.plan === "lifetime" ? (lifetimeProActive(l, now) ? "lifetime" : "lifebase") : l.plan === "trial" ? "pass" : l.tier === "start" ? "start" : l.tier === "pro" ? "pro" : "vip";
+// 2026-12-14 (Alesson): FERRAMENTAS PRO DA VITALÍCIA = 3 meses incluídos (quem já tinha: a partir de 18/12/2026), depois US$29/mês.
+export const LIFETIME_PRO_DAYS = 90;
+export const LIFETIME_PRO_PRICE = 29;
+export const LIFETIME_PRO_EXISTING_UNTIL = new Date("2027-03-18T00:00:00Z");
+/** a Vitalícia está com as ferramentas Pro ligadas? (sem data = ligadas) */
+export const lifetimeProActive = (l: { proUntil?: Date | null }, now = Date.now()) => !l.proUntil || l.proUntil.getTime() > now;
+/** prazo das ferramentas Pro de uma Vitalícia nova (comprada antes do lançamento da v8 ganha o mesmo prazo dos antigos) */
+export const newLifetimeProUntil = (now = Date.now()) => new Date(Math.max(now + LIFETIME_PRO_DAYS * 86_400_000, LIFETIME_PRO_EXISTING_UNTIL.getTime()));
 /** o menor plano que libera um recurso */
 export const tierFor = (f: "mesa" | "pa" | "news"): TierKey => (f === "news" ? "vip" : "pro");
 // 1ª SEMANA (dentro do painel, 7 dias a partir da 1ª conexão do robô na demo grátis): 1º mês mais barato e Vitalícia US$399

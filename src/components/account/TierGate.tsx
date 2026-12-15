@@ -2,7 +2,7 @@ import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireCustomer } from "@/lib/portal";
 import { userTier } from "@/lib/entitlements";
-import { TIERS, tierFor } from "@/lib/plans";
+import { LIFETIME_PRO_PRICE, TIERS, tierFor } from "@/lib/plans";
 
 // 2026-12-14 PLANOS NOVOS (aprovado pelo Alesson): recurso fora do plano aparece com CADEADO e uma PRÉVIA da tela (desfocada,
 // sem clicar) + o plano que libera. Mesa Pro e Price Action = Pro; estratégia de notícias = VIP. A trava de verdade fica no servidor
@@ -13,6 +13,8 @@ export async function TierGate({ feature, locale, children }: { feature: "mesa" 
   if (tier && TIERS[tier][feature]) return <>{children}</>;
   const t = await getTranslations("Portal.tierLock");
   const need = tierFor(feature);
+  // 2026-12-14: Vitalícia com as ferramentas Pro vencidas (3 meses incluídos) = renovar por US$29/mês, não mudar de plano
+  const life = tier === "lifebase";
   const items = t.raw(`items_${feature}`) as string[];
   return (
     <div className="relative">
@@ -25,9 +27,9 @@ export async function TierGate({ feature, locale, children }: { feature: "mesa" 
           <span className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-300/50 bg-amber-300/10 text-2xl" aria-hidden>
             🔒
           </span>
-          <p className="relative mt-3 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">{t("badge", { plan: t(`plan_${need}`) })}</p>
+          <p className="relative mt-3 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">{life ? t("lifeBadge") : t("badge", { plan: t(`plan_${need}`) })}</p>
           <h2 className="relative mt-1.5 font-display text-xl font-extrabold text-brand-ink">{t(`title_${feature}`)}</h2>
-          <p className="relative mt-1.5 text-sm text-brand-ink-dim">{t(`body_${feature}`)}</p>
+          <p className="relative mt-1.5 text-sm text-brand-ink-dim">{life ? t("lifeBody", { price: LIFETIME_PRO_PRICE }) : t(`body_${feature}`)}</p>
           <ul className="relative mx-auto mt-4 grid max-w-sm gap-1.5 text-left">
             {items.map((it) => (
               <li key={it} className="flex items-start gap-2 text-sm text-brand-ink">
@@ -37,10 +39,10 @@ export async function TierGate({ feature, locale, children }: { feature: "mesa" 
             ))}
           </ul>
           <NextLink
-            href={`/${locale}/account/plans?f=${feature}`}
+            href={life ? `/${locale}/account/addons#pro` : `/${locale}/account/plans?f=${feature}`}
             className="relative mt-5 inline-flex rounded-xl bg-amber-300 px-5 py-2.5 text-sm font-extrabold text-brand-bg shadow-[0_0_24px_rgba(252,211,77,0.3)] hover:brightness-110"
           >
-            {t("cta", { plan: t(`plan_${need}`) })} →
+            {life ? t("lifeCta", { price: LIFETIME_PRO_PRICE }) : t("cta", { plan: t(`plan_${need}`) })} →
           </NextLink>
         </section>
       </div>

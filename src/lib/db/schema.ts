@@ -143,6 +143,11 @@ export const licenses = pgTable(
     // 2026-12-08: emails do primeiro acesso já enviados (lib/onboarding-nudge.ts) e quando saiu o último (boas-vindas também marca)
     onboardMail: text("onboard_mail").array().notNull().default(sql`'{}'::text[]`),
     onboardMailAt: timestamp("onboard_mail_at", { withTimezone: true }),
+    // 2026-12-14 (Alesson): VITALÍCIA = robô + 10 estratégias + 5 contas pra sempre; as FERRAMENTAS PRO (sala de sinais completa,
+    // Mesa Pro, Price Action, estratégia de notícias) vêm incluídas por 3 meses e depois são US$29/mês (adicional "pro").
+    // null = sem prazo (licença sem a regra). Quem já tinha a Vitalícia conta a partir de 18/12/2026. Lembretes em proMail.
+    proUntil: timestamp("pro_until", { withTimezone: true }),
+    proMail: text("pro_mail").array().notNull().default(sql`'{}'::text[]`),
     notes: text("notes"),
     createdAt: createdAt(),
   },

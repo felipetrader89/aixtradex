@@ -1427,7 +1427,8 @@
     "addonSlot": "+{n} extra strategy(ies) · 30 days",
     "addonAccount": "+{n} extra MT4 account(s)",
     "freeUpgradeTitle": "Want more strategies, more signals or a live account?",
-    "freeUpgradeCta": "See the plans"
+    "freeUpgradeCta": "See the plans",
+    "addonPro": "Lifetime Pro tools · {n, plural, one {1 month} other {# months}}"
   },
   "Emails": {
     "paid": {
@@ -3607,7 +3608,7 @@
       "total30": "Total for 30 days",
       "slotNote": "The pack lasts 30 days. Buying the same amount again renews it; a different amount replaces the pack from today.",
       "accTitle": "Extra MT4 accounts",
-      "accTextMonthly": "Run the robot on more accounts with the same license. US$25 per account per month, added to the renewal. Up to 20 accounts.",
+      "accTextMonthly": "Put the robot on more accounts with the same license. US$29 per account per month, added to the renewal. Up to 20 accounts.",
       "accTextLifetime": "Run the robot on more accounts with the same license. US$49 per account, one-time payment. Up to 20 accounts.",
       "accHave": "Now: {used} of {max} accounts in use",
       "accTrial": "Extra accounts are for paid plans. The free plan has 1 demo account.",
@@ -3625,7 +3626,23 @@
       "accLaunch": "Launch week: {price} per account (was {regular}) until {date}",
       "plan_start": "Start",
       "accStart": "Start is for 1 account. To run the robot on more accounts, move to Monthly (2 accounts) or Lifetime (up to 5).",
-      "plan_pro": "Pro"
+      "plan_pro": "Pro",
+      "proTitle": "Lifetime Pro tools",
+      "proText": "Your Lifetime license came with 3 months of Pro tools. After that, they continue for {price} every 30 days. The robot, the 10 strategies and the 5 accounts are yours forever, whether you pay or not.",
+      "proUntil": "Active until {date}",
+      "proEnded": "Expired on {date}",
+      "proItems": [
+        "Full signals room (without the tools: 1 signal a day)",
+        "Mesa Pro and tools",
+        "Price Action",
+        "News strategy"
+      ],
+      "proHowLong": "For how long?",
+      "proMonths": "{n, plural, one {1 month} other {# months}}",
+      "proTotal": "Total ({n} days)",
+      "proExtend": "Add ahead",
+      "proRenew": "Renew",
+      "proNote": "The days are added after your current end date - paying early never loses a day."
     },
     "trialBanner": {
       "waitingTitle": "Your free plan is ready",
@@ -4291,7 +4308,10 @@
         "Orders set before the news",
         "Automatic stop and exit",
         "You choose the currencies and the size"
-      ]
+      ],
+      "lifeBadge": "Lifetime Pro tools",
+      "lifeBody": "The 3 months of Pro tools included with your Lifetime license have ended. The robot and strategies keep trading as usual; this comes back for ${price}/month.",
+      "lifeCta": "Renew for ${price}/month"
     },
     "plansPage": {
       "title": "Plans",
@@ -4318,7 +4338,7 @@
       "pitch_start": "Your demo + 1 live account",
       "pitch_pro": "More strategies, signals and the Pro Desk",
       "pitch_vip": "Everything unlocked, monthly",
-      "pitch_lifetime": "Everything unlocked, one-time payment",
+      "pitch_lifetime": "Robot and 10 strategies forever, one payment",
       "popular": "Most chosen",
       "once": "once",
       "perMonth": "/month",
@@ -4332,7 +4352,15 @@
       "addonSlot": "+1 strategy: ${price}/month",
       "addonAccount": "+1 MT4 account: ${price}/month (on Lifetime, ${life} once)",
       "addonsNote": "Add-ons are in Strategies → Add-ons, after you subscribe to a plan.",
-      "footer": "Pay in USDT or USDC, activated in minutes. License only, no account management: your money stays at your broker."
+      "footer": "Pay in USDT or USDC, activated in minutes. License only, no account management: your money stays at your broker.",
+      "lifeProNote": "Full signals room, Mesa Pro, Price Action and news: 3 months included, then ${price}/month (optional).",
+      "lifeProTag": "Your Lifetime Pro tools",
+      "lifeProActive": "Included until {date}",
+      "lifeProOff": "Expired on {date}",
+      "lifeProBody": "The robot, the 10 strategies and the 5 accounts are yours forever. The full signals room, Mesa Pro, Price Action and news continue for ${price}/month.",
+      "lifeProExtend": "Add months ahead",
+      "lifeProRenew": "Renew for ${price}/month",
+      "lifeProShort": "Pro tools"
     },
     "upsell": {
       "resTag": "Your demo today: +{pct}%",
@@ -4343,7 +4371,13 @@
       "sigTitle": "Today the room gave {total} signals, you got {got}",
       "sigBody": "The Pro, VIP and Lifetime plans get more signals a day.",
       "sigBodyPro": "On VIP and Lifetime you get the full room.",
-      "sigCta": "See plans"
+      "sigCta": "See plans",
+      "sigBodyLife": "Renew your Lifetime Pro tools to get the full room.",
+      "lifeTag": "Lifetime · Pro tools",
+      "lifeSoon": "Your Pro tools expire in {n, plural, one {1 day} other {# days}}",
+      "lifeOff": "Your Pro tools have expired",
+      "lifeBody": "Full signals room, Mesa Pro, Price Action and news. The robot and strategies keep trading either way.",
+      "lifeCta": "Renew ${price}/mo"
     }
   },
   "Claim": {

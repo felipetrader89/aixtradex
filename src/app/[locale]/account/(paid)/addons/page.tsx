@@ -3,7 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireCustomer } from "@/lib/portal";
 import { db, schema } from "@/lib/db";
-import { PRODUCT } from "@/lib/plans";
+import { LIFETIME_PRO_PRICE, PRODUCT } from "@/lib/plans";
 import { ACCOUNT_MONTHLY_PRICE, ADDON_PRICE, accountAddonPrice, baseSlotsOf, extraSlotsActive, slotsFor, slotsOnSale } from "@/lib/addons";
 import { SLOT_PACK, launchWindow, slotAddonPrice } from "@/lib/offers";
 import { PortalHeader } from "@/components/portal/ui";
@@ -53,6 +53,7 @@ export default async function AddonsPage({ params }: Props) {
       maxAccounts: l.maxAccounts,
       usedAccounts: used.find((u) => u.id === l.id)?.n ?? 0,
       extraAccounts: l.extraAccounts,
+      proUntil: l.plan === "lifetime" && l.proUntil ? l.proUntil.toISOString() : null,
     }));
   return (
     <div>
@@ -66,6 +67,7 @@ export default async function AddonsPage({ params }: Props) {
         accPrice={{ monthly: ACCOUNT_MONTHLY_PRICE, lifetime: accLifetime, trial: ADDON_PRICE.account }}
         accRegular={{ monthly: ACCOUNT_MONTHLY_PRICE, lifetime: ADDON_PRICE.account, trial: ADDON_PRICE.account }}
         launchEnds={launch ? launch.endsAt : null}
+        proPrice={LIFETIME_PRO_PRICE}
       />
     </div>
   );

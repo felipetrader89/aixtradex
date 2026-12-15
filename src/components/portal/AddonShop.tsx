@@ -22,6 +22,7 @@ export type ShopLicense = {
   maxAccounts: number;
   usedAccounts: number;
   extraAccounts: number;
+  proUntil: string | null; // Vitalícia: ferramentas Pro até (2026-12-14)
 };
 
 function Meter({ total, filled, extra, max, color }: { total: number; filled: number; extra: number; max: number; color: string }) {
@@ -52,6 +53,7 @@ export function AddonShop({
   accPrice,
   accRegular,
   launchEnds,
+  proPrice,
 }: {
   locale: string;
   licenses: ShopLicense[];
@@ -61,12 +63,14 @@ export function AddonShop({
   accPrice: Record<ShopLicense["plan"], number>;
   accRegular: Record<ShopLicense["plan"], number>;
   launchEnds: string | null;
+  proPrice: number;
 }) {
   const t = useTranslations("Portal.addons");
   const router = useRouter();
   const [lid, setLid] = useState(licenses[0]?.id ?? "");
   const [slotQty, setSlotQty] = useState(licenses[0]?.extraSlots ?? 0);
   const [accQty, setAccQty] = useState(0);
+  const [proQty, setProQty] = useState(1);
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
   // datas só depois de montar (servidor em UTC x aparelho no fuso do cliente = erro de hidratação)
@@ -82,7 +86,8 @@ export function AddonShop({
   const accReg = accRegular[lic.plan];
   const accPromo = ap < accReg;
   const fmtDate = (iso: string) => (now == null ? "" : new Date(iso).toLocaleDateString(locale));
-  const buy = (kind: "slot" | "account", qty: number) =>
+  const proOn = lic?.proUntil && now != null ? new Date(lic.proUntil).getTime() > now : true;
+  const buy = (kind: "slot" | "account" | "pro", qty: number) =>
     start(async () => {
       setErr(null);
       const r = await buyAddonAction(lic.id, kind, qty, locale);
@@ -105,6 +110,51 @@ export function AddonShop({
             ))}
           </div>
         </div>
+      )}
+
+      {/* 2026-12-14 VITALÍCIA: ferramentas Pro (sala de sinais completa, Mesa Pro, Price Action, notícias) - 3 meses incluídos, depois mensal */}
+      {lic.plan === "lifetime" && lic.proUntil && (
+        <section id="pro" className="relative scroll-mt-24 overflow-hidden rounded-3xl border border-violet-300/40 bg-gradient-to-br from-violet-400/[0.12] via-brand-surface to-brand-bg p-5">
+          <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-violet-400/20 blur-3xl" />
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0 lg:max-w-md">
+              <p className="text-4xl">♾️</p>
+              <h2 className="mt-2 font-display text-xl font-extrabold text-chrome">{t("proTitle")}</h2>
+              <p className="mt-1 text-sm text-brand-ink-dim">{t("proText", { price: money(proPrice) })}</p>
+              <p className={`mt-3 inline-block rounded-full px-3 py-1 text-xs font-bold ${proOn ? "bg-violet-300/15 text-violet-200" : "bg-amber-300/15 text-amber-200"}`}>
+                {proOn ? t("proUntil", { date: fmtDate(lic.proUntil) }) : t("proEnded", { date: fmtDate(lic.proUntil) })}
+              </p>
+              <ul className="mt-3 grid gap-1 text-sm text-brand-ink">
+                {(t.raw("proItems") as string[]).map((it) => (
+                  <li key={it} className="flex gap-2">
+                    <span className="text-violet-300">✓</span>
+                    {it}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="w-full lg:max-w-sm">
+              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink-dim">{t("proHowLong")}</p>
+              <div className={tileGrid(4, 2)}>
+                {[1, 3, 6, 12].map((q) => (
+                  <button key={q} type="button" onClick={() => setProQty(q)} className={tileClass(proQty === q, "violet", true)}>
+                    <TileBody label={t("proMonths", { n: q })} sub={money(q * proPrice)} />
+                  </button>
+                ))}
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-bg/60 p-3">
+                <div>
+                  <p className="text-xs text-brand-ink-dim">{t("proTotal", { n: proQty * 30 })}</p>
+                  <p className="font-display text-2xl font-extrabold text-violet-200">{money(proQty * proPrice)}</p>
+                </div>
+                <button type="button" disabled={pending} onClick={() => buy("pro", proQty)} className="rounded-xl bg-violet-300 px-5 py-2.5 text-sm font-bold text-brand-bg shadow-[0_0_24px_rgba(196,181,253,0.4)] transition hover:brightness-110 disabled:opacity-40">
+                  {proOn ? t("proExtend") : t("proRenew")}
+                </button>
+              </div>
+              <p className="mt-2 text-[11px] text-brand-ink-dim">{t("proNote")}</p>
+            </div>
+          </div>
+        </section>
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">

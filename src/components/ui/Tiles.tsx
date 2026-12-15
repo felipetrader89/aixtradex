@@ -26,12 +26,14 @@ export function tileGrid(max: 3 | 4 | 5 | 6 | 7 | 8 = 6, mobile: 2 | 3 | 4 = 3) 
   return `grid ${m} ${sm} ${lg} gap-1.5`;
 }
 
-export function tileClass(on: boolean, tone: "accent" | "sky" = "accent", compact = false) {
+export function tileClass(on: boolean, tone: "accent" | "sky" | "violet" = "accent", compact = false) {
   const size = compact ? "min-h-[3.1rem] py-1.5" : "min-h-[4.25rem] py-2";
   const state = on
     ? tone === "sky"
       ? "border-sky-400 bg-sky-400/15 text-brand-ink shadow-[0_0_16px_rgba(56,189,248,0.25)]"
-      : "border-brand-accent bg-brand-accent/15 text-brand-ink shadow-[0_0_16px_rgba(51,214,160,0.25)]"
+      : tone === "violet"
+        ? "border-violet-300 bg-violet-300/15 text-brand-ink shadow-[0_0_16px_rgba(196,181,253,0.25)]"
+        : "border-brand-accent bg-brand-accent/15 text-brand-ink shadow-[0_0_16px_rgba(51,214,160,0.25)]"
     : "border-brand-hairline bg-brand-surface/70 text-brand-ink-dim hover:border-brand-accent/40 hover:text-brand-ink";
   return `relative flex ${size} min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1.5 text-center transition ${state}`;
 }

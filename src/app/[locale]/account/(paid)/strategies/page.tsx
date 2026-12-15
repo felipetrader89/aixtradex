@@ -157,7 +157,7 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
   const nextTier = (["start", "pro", "vip", "lifetime"] as const).find((k) => TT[k].slots > maxSlots);
   const tpl = await getTranslations({ locale, namespace: "Portal.plansPage" });
   const lockedSlot =
-    tierNow && tierNow !== "lifetime" && nextTier && maxSlots < 10
+    tierNow && tierNow !== "lifetime" && tierNow !== "lifebase" && nextTier && maxSlots < 10
       ? { slot: String(maxSlots + 1), plan: tpl(`name_${nextTier}`), href: `/${locale}/account/plans?from=slots` }
       : undefined;
 
@@ -216,8 +216,8 @@ export default async function StrategyBankPage({ params, searchParams }: Props) 
           }}
           pa={pa}
           locked={lockedSlot}
-          newsLock={tierNow && !TT[tierNow].news ? tpl("name_vip") : undefined}
-          paLock={tierNow && !TT[tierNow].pa ? tpl("name_pro") : undefined}
+          newsLock={tierNow && !TT[tierNow].news ? tpl(tierNow === "lifebase" ? "lifeProShort" : "name_vip") : undefined}
+          paLock={tierNow && !TT[tierNow].pa ? tpl(tierNow === "lifebase" ? "lifeProShort" : "name_pro") : undefined}
         />
       )}
 
