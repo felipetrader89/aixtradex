@@ -20,9 +20,9 @@ export function SectionHeading({
       ? "text-3xl sm:text-4xl lg:text-5xl"
       : "text-2xl sm:text-3xl";
   return (
-    <div className={`mb-10 ${centered ? "text-center" : ""}`}>
+    <div className={`sec-head mb-10 ${centered ? "text-center" : ""}`}>
       {eyebrow && (
-        <Eyebrow className={`mb-4 ${centered ? "justify-center" : ""}`}>{eyebrow}</Eyebrow>
+        <Eyebrow className={`sec-eyebrow mb-4 ${centered ? "justify-center" : ""}`}>{eyebrow}</Eyebrow>
       )}
       <Tag
         className={`text-balance font-display font-extrabold uppercase tracking-tight text-chrome ${size}`}
@@ -31,7 +31,7 @@ export function SectionHeading({
       </Tag>
       {intro && (
         <p
-          className={`mt-4 text-pretty text-brand-ink-dim sm:text-lg ${
+          className={`sec-intro mt-4 text-pretty text-brand-ink-dim sm:text-lg ${
             centered ? "mx-auto max-w-2xl" : "max-w-2xl"
           }`}
         >

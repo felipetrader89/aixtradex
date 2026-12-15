@@ -1264,15 +1264,22 @@ html.panel-scroll.near-bar {
     flex: none;
   }
 
-  /* cartão flutuante: espaço em volta, os 4 cantos à mostra, altura = conteúdo */
+  /* cartão = A TELA (3ª versão, Alesson 15/12: "o card precisa ser mostrado completo, maior, uns 50px de cada lado"):
+     altura da tela menos 20px em cima e embaixo, 50px de cada lado, conteúdo no meio. Entre um cartão e outro ficam 20px
+     (margens se juntam) - com o cartão no meio da tela não aparece pedaço do vizinho nem a faixa de cotações. */
   .deck-on [data-stack] {
     position: relative;
     top: auto;
     z-index: 1;
-    width: min(calc(100% - 96px), 1240px);
+    width: calc(100% - 100px);
     max-width: none;
-    margin: 56px auto;
-    padding: 2.5rem 2.75rem;
+    height: calc(100vh - 40px);
+    min-height: 460px;
+    margin: 20px auto;
+    padding: 1.75rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     border-radius: 28px;
     border: 1px solid rgba(51, 214, 160, 0.24);
     background:
@@ -1285,8 +1292,17 @@ html.panel-scroll.near-bar {
     transform: none;
     overflow: clip;
   }
-  /* cartão maior que a tela (mesmo encolhendo um pouco): encaixa pelo topo - o título aparece primeiro e o resto rola normal */
+  /* cartão maior que a tela (mesmo encolhendo até 88%): cresce, para pelo alto e o resto rola normal; deck-measure = medição */
+  .deck-on [data-stack].deck-tall,
+  .deck-on [data-stack].deck-measure {
+    height: auto;
+  }
+  .deck-on [data-stack].deck-measure {
+    justify-content: flex-start;
+  }
   .deck-on [data-stack] > * {
+    flex: none;
+    width: 100%;
     zoom: var(--fit, 1);
     max-width: 72rem;
     margin-left: auto !important;
@@ -1342,6 +1358,80 @@ html.panel-scroll.near-bar {
     flex-direction: column;
     justify-content: center;
   }
+}
+/* ---------- CARTÃO POR CARTÃO no computador (15/12, 3ª versão): menos espaço vazio pra tudo caber numa tela de notebook
+   (1297x657 do Alesson) sem encolher a letra. Só vale dentro dos cartões da Home (.deck-on [data-stack]). */
+@media (min-width: 768px) {
+  /* cabeçalho das seções: texto de apoio de canto a canto (2 linhas em vez de 4) e menos respiro */
+  .deck-on [data-stack] .sec-head { margin-bottom: 1.25rem; }
+  .deck-on [data-stack] .sec-eyebrow { margin-bottom: 0.5rem; }
+  .deck-on [data-stack] .sec-intro { max-width: none; margin-top: 0.6rem; font-size: 1rem; line-height: 1.55; }
+  .deck-on [data-stack] .mt-10 { margin-top: 1.5rem; }
+  .deck-on [data-stack] .mt-8 { margin-top: 1.25rem; }
+  .deck-on [data-stack] .mt-6 { margin-top: 1rem; }
+  .deck-on [data-stack] .py-12 { padding-top: 2rem; padding-bottom: 2rem; }
+
+  /* Muito mais que um robô: quadradinhos mais baixos + nota e botão na mesma linha */
+  .deck-on [data-stack] .eco-tile { padding: 0.9rem 1.15rem !important; }
+  .deck-on [data-stack] .lg\:grid-cols-3,
+  .deck-on [data-stack] .lg\:grid-cols-4 { gap: 0.8rem; }
+  /* ícone pequeno ao lado do título e o texto embaixo usando a largura toda do quadradinho (menos linhas) */
+  .deck-on [data-stack] .eco-tile > div,
+  .deck-on [data-stack] .ben-tile > div,
+  .deck-on [data-stack] .ai-card { display: grid; grid-template-columns: auto 1fr; column-gap: 0.75rem; row-gap: 0; align-items: center; }
+  .deck-on [data-stack] .eco-tile > div > div,
+  .deck-on [data-stack] .ben-tile > div > div,
+  .deck-on [data-stack] .ai-card > div { display: contents; }
+  .deck-on [data-stack] .eco-tile > div > span:first-child,
+  .deck-on [data-stack] .ben-tile > div > span:first-child { width: 2.25rem; height: 2.25rem; }
+  .deck-on [data-stack] .eco-tile p,
+  .deck-on [data-stack] .ben-tile p,
+  .deck-on [data-stack] .ai-card p { grid-column: 1 / -1; margin-top: 0.5rem; line-height: 1.5; }
+  .deck-on [data-stack] .eco-foot { max-width: none; flex-direction: row; justify-content: center; gap: 1.25rem; text-align: left; margin-top: 1.1rem; }
+
+  /* Por que usar: ícone ao lado do título */
+  .deck-on [data-stack] .ben-tile { padding: 1rem 1.25rem !important; }
+  .deck-on [data-stack] .ben-tile h3 { margin-top: 0; }
+
+  /* Onde está a IA: ícone ao lado, terminal mais baixo */
+  .deck-on [data-stack] .ai-card { padding: 1rem 1.15rem; }
+  .deck-on [data-stack] .ai-card h3 { margin-top: 0; }
+  .deck-on [data-stack] .term-body { min-height: 7.5rem; }
+
+  /* 40 estratégias: números mais baixos e só 2 fileiras (o resto no "Ver todas") */
+  .deck-on [data-stack] .v8-stat { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+  .deck-on [data-stack] .v8-stat > p:first-child { font-size: 1.9rem; line-height: 2.2rem; }
+  .deck-on [data-stack] .v8-list:not([data-open]) > li:nth-child(n + 9) { display: none; }
+
+  /* Placar dos sinais: "como é contado" em 2 colunas, até 5 sinais na lista */
+  .deck-on [data-stack] .signals-board,
+  .deck-on [data-stack] .sig-box { padding: 1.25rem 1.5rem; }
+  .deck-on [data-stack] .sig-proof { grid-template-columns: 1fr 1fr; column-gap: 1.25rem; }
+  .deck-on [data-stack] .sig-recent > li:nth-child(n + 6) { display: none; }
+
+  /* Comece grátis: passos mais baixos */
+  .deck-on [data-stack] .free-step { padding: 1rem 1.25rem; }
+  .deck-on [data-stack] .free-gets { padding: 1rem 1.25rem; }
+
+  /* Resultados: prints um pouco menores */
+  .deck-on [data-stack] .results-track img { height: 13.5rem; width: 7.6rem; }
+
+  /* Mapa: cabe na altura da tela */
+  .deck-on [data-stack] .world-map { width: auto; max-width: 100%; height: min(56vh, 620px); margin-left: auto; margin-right: auto; display: block; }
+}
+/* abertura em tela BAIXA (notebook com barra de tarefas, ~650px): headline mais larga, números e painel mais baixos, e o link
+   do Telegram sai (já está no menu) - a headline cabe inteira sem ficar miúda */
+@media (min-width: 768px) and (max-height: 760px) {
+  .home-stage > .hero-glow { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .home-stage [data-hero-inner] > div:first-child { gap: 0.95rem; }
+  .home-stage .hero-tg { display: none; }
+  .home-stage [data-hero-visual] { zoom: 0.84; }
+  .home-stage > .home-stage-stats { padding-bottom: 0.6rem; }
+  .home-stage .stat-tile { padding-top: 0.65rem; padding-bottom: 0.65rem; }
+  .home-stage .stat-tile > span:first-child { font-size: 1.9rem; line-height: 2.2rem; }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .home-stage [data-hero-inner] { grid-template-columns: 1.3fr 1fr; }
 }
 /* telas baixas (notebook 1366x768): na abertura saem a marca (já está no menu) e a lista de garantias (repete os números de baixo)
    - assim a headline cabe sem encolher a letra */

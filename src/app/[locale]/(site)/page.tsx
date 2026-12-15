@@ -157,7 +157,7 @@ export default async function HomePage({ params }: Props) {
               const pro = item.tag === "Ai X Pro";
               return (
                 <div key={item.name} data-reveal style={delay(i)}>
-                <GlowCard className={`spot h-full !p-3 sm:!p-6 ${pro ? "pro-ring" : ""}`}>
+                <GlowCard className={`eco-tile spot h-full !p-3 sm:!p-6 ${pro ? "pro-ring" : ""}`}>
                   <div className="flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10 sm:h-11 sm:w-11">
                       <Icon className="h-5 w-5 text-brand-accent sm:h-6 sm:w-6" />
@@ -181,7 +181,7 @@ export default async function HomePage({ params }: Props) {
               );
             })}
           </div>
-          <div className="mx-auto mt-6 flex max-w-3xl flex-col items-center gap-4 text-center">
+          <div className="eco-foot mx-auto mt-6 flex max-w-3xl flex-col items-center gap-4 text-center">
             <p className="text-sm text-brand-ink-dim">{t("ecosystem.proNote")}</p>
             <Button href="/trial" variant="secondary">
               {t("ecosystem.cta")}
@@ -219,7 +219,7 @@ export default async function HomePage({ params }: Props) {
             const Icon = BENEFIT_ICONS[i % BENEFIT_ICONS.length];
             return (
               <div key={item.title} data-reveal style={delay(i)}>
-              <GlowCard className="spot h-full !p-4 sm:!p-6">
+              <GlowCard className="ben-tile spot h-full !p-4 sm:!p-6">
                 {/* celular: ícone ao lado do texto (Home mais curta, 2026-11-30); computador: ícone em cima */}
                 <div className="flex items-start gap-3 sm:block">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-accent/10 sm:h-11 sm:w-11">
@@ -268,7 +268,7 @@ export default async function HomePage({ params }: Props) {
                 key={item.title}
                 data-reveal
                 style={delay(i)}
-                className="spot glow-border hover-card flex flex-col items-start gap-2 rounded-2xl bg-gradient-to-b from-brand-surface-2 to-brand-surface p-3 sm:block sm:p-6"
+                className="ai-card spot glow-border hover-card flex flex-col items-start gap-2 rounded-2xl bg-gradient-to-b from-brand-surface-2 to-brand-surface p-3 sm:block sm:p-6"
               >
                 <Icon className="h-7 w-7 shrink-0 text-brand-accent sm:h-8 sm:w-8" />
                 <div>
@@ -375,7 +375,7 @@ export default async function HomePage({ params }: Props) {
           <SectionHeading eyebrow={t("free.eyebrow")} title={t("free.title")} intro={t("free.intro")} />
           <ol className="grid gap-3 sm:grid-cols-3 sm:gap-4">
             {freeSteps.map((st, i) => (
-              <li key={st.t} data-reveal style={delay(i)} className="glow-border relative flex items-start gap-3 rounded-2xl bg-brand-surface/90 p-4 sm:flex-col sm:p-6">
+              <li key={st.t} data-reveal style={delay(i)} className="free-step glow-border relative flex items-start gap-3 rounded-2xl bg-brand-surface/90 p-4 sm:flex-col sm:p-6">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-accent to-brand-accent-dark font-display text-lg font-extrabold text-brand-bg shadow-[0_0_20px_rgba(51,214,160,0.35)]">
                   {i + 1}
                 </span>
@@ -386,7 +386,7 @@ export default async function HomePage({ params }: Props) {
               </li>
             ))}
           </ol>
-          <div className="mt-5 rounded-2xl border border-brand-accent/40 bg-brand-accent/[0.06] p-4 sm:p-6">
+          <div className="free-gets mt-5 rounded-2xl border border-brand-accent/40 bg-brand-accent/[0.06] p-4 sm:p-6">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">{t("free.getsTitle")}</p>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {freeGets.map((g) => (

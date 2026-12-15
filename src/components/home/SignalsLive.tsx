@@ -61,7 +61,7 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
         )}
         <div className="mt-6 hidden border-t border-brand-hairline pt-5 sm:block">
           <p className="text-sm font-semibold text-brand-ink">{labels.proofTitle}</p>
-          <ul className="mt-3 grid gap-2">
+          <ul className="sig-proof mt-3 grid gap-2">
             {labels.proof.map((p) => (
               <li key={p} className="flex items-start gap-2 text-[13px] leading-relaxed text-brand-ink-dim">
                 <IconCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" />
@@ -72,10 +72,10 @@ export function SignalsLive({ locale, labels }: { locale: string; labels: Signal
         </div>
       </div>
 
-      <div className="glow-border rounded-2xl bg-brand-surface p-5 sm:p-7">
+      <div className="sig-box glow-border rounded-2xl bg-brand-surface p-5 sm:p-7">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent">{labels.recent}</p>
         {data?.recent?.length ? (
-          <ul className="mt-4 grid gap-2 max-sm:[&>li:nth-child(n+5)]:hidden">
+          <ul className="sig-recent mt-4 grid gap-2 max-sm:[&>li:nth-child(n+5)]:hidden">
             {data.recent.map((s, i) => (
               <li key={s.id} className="signal-row flex items-center justify-between gap-3 rounded-xl border border-brand-hairline bg-brand-bg/40 px-3 py-2.5" style={{ animationDelay: `${i * 90}ms` }}>
                 <div className="min-w-0">

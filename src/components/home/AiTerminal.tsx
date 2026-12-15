@@ -86,7 +86,7 @@ export function AiTerminal({ locale, labels }: { locale: string; labels: AiTermi
           {labels.title}
         </span>
       </div>
-      <div className="min-h-[13.5rem] px-4 py-4 font-mono text-[12.5px] leading-relaxed text-brand-ink sm:min-h-[11rem] sm:text-[13px]" aria-live="off">
+      <div className="term-body min-h-[13.5rem] px-4 py-4 font-mono text-[12.5px] leading-relaxed text-brand-ink sm:min-h-[11rem] sm:text-[13px]" aria-live="off">
         {!assets.length && <p className="text-brand-ink-dim">{"> "}{labels.waiting}</p>}
         {lines.map((l, i) => (
           <p key={i} className={i === 1 ? "text-brand-accent" : i === 2 ? "text-brand-ink-dim" : ""}>

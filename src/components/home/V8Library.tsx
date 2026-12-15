@@ -83,7 +83,7 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
             [data.configs, labels.mConfigs],
             [3, labels.mYears],
           ].map(([v, l]) => (
-            <div key={String(l)} className="glow-border rounded-2xl bg-brand-surface/80 px-3 py-4 text-center sm:py-5">
+            <div key={String(l)} className="v8-stat glow-border rounded-2xl bg-brand-surface/80 px-3 py-4 text-center sm:py-5">
               <p className="font-display text-3xl font-extrabold text-brand-accent sm:text-4xl">
                 <CountUp value={Number(v)} locale={locale} />
               </p>
@@ -104,7 +104,7 @@ export function V8Library({ locale, labels }: { locale: string; labels: V8Labels
         {/* mural das estratégias */}
         <div ref={wall} className={`relative mt-4 ${seen ? "v8-on" : ""}`}>
           <div className="v8-scan" aria-hidden />
-          <ul className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+          <ul data-open={open ? "" : undefined} className="v8-list grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
             {list.map((s, i) => (
               <li
                 key={s.id}

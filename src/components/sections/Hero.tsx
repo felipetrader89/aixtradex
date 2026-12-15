@@ -86,7 +86,7 @@ export function Hero({
               href={ctaTertiaryHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium text-brand-ink-dim transition-colors hover:text-brand-accent"
+              className="hero-tg inline-flex items-center gap-2 text-sm font-medium text-brand-ink-dim transition-colors hover:text-brand-accent"
             >
               <IconTelegram className="!h-4 !w-4" />
               {ctaTertiary}
@@ -104,7 +104,7 @@ export function Hero({
           )}
         </div>
 
-        {visual && <div className="hidden w-full sm:block">{visual}</div>}
+        {visual && <div data-hero-visual className="hidden w-full sm:block">{visual}</div>}
       </div>
     </section>
   );

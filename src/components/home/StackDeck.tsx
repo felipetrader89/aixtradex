@@ -17,6 +17,7 @@ import { useEffect } from "react";
 //   Classe "deck-on" no <html> liga o CSS. A largura da página fica travada (sem rolagem pro lado).
 // CELULAR: sem grudar; cada cartão ENTRA subindo quando chega na tela.
 const MIN_FIT = 0.88;
+const HERO_MIN_FIT = 0.82;
 export function StackDeck() {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -55,7 +56,7 @@ export function StackDeck() {
       root.classList.add("deck-on");
       const stage = document.querySelector<HTMLElement>("[data-home-stage]");
       const heroInner = stage?.querySelector<HTMLElement>("[data-hero-inner]") ?? null;
-      const MARGIN = 28; // espaço em volta do cartão (em cima e embaixo)
+      const MARGIN = 20; // espaço em cima e embaixo do cartão (o cartão tem a altura da tela menos 2x isso - globals.css)
       const naturals = new Map<HTMLElement, number>();
       let measuring = false;
 
@@ -66,16 +67,26 @@ export function StackDeck() {
         const cs = getComputedStyle(box);
         const avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
         const nat = heroInner.offsetHeight;
-        const z = nat > 0 ? Math.max(MIN_FIT, Math.min(1, avail / nat)) : 1;
+        const z = nat > 0 ? Math.max(HERO_MIN_FIT, Math.min(1, avail / nat)) : 1;
         heroInner.style.zoom = z < 0.999 ? z.toFixed(3) : "";
       };
       // encolhe só um pouco pra caber inteiro; se precisar mais que isso, fica no tamanho normal e vira cartão "alto" (encaixa pelo topo)
+      // altura do conteúdo sem a altura fixa do cartão (classe deck-measure = altura livre)
+      const natural = (c: HTMLElement) => {
+        c.classList.add("deck-measure");
+        const h = c.offsetHeight;
+        c.classList.remove("deck-measure");
+        return h;
+      };
       const fitCard = (c: HTMLElement) => {
         c.style.setProperty("--fit", "1");
-        const nat = c.offsetHeight;
+        const nat = natural(c);
         naturals.set(c, nat);
+        const cs = getComputedStyle(c);
+        const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
         const avail = window.innerHeight - MARGIN * 2;
-        const z = nat > avail ? avail / nat : 1;
+        // o zoom só vale pro conteúdo (o respiro do cartão fica igual)
+        const z = nat > avail ? (avail - pad) / Math.max(1, nat - pad) : 1;
         if (z >= MIN_FIT) {
           c.style.setProperty("--fit", z < 0.999 ? z.toFixed(3) : "1");
           c.classList.remove("deck-tall");
@@ -95,23 +106,28 @@ export function StackDeck() {
       };
       layout();
 
-      // entrada da direita: uma vez, quando o cartão começa a aparecer
+      // entrada da direita TODA VEZ que o cartão chega na tela (Alesson 15/12: "ao rolar o card não veio da direita");
+      // quando o cartão sai da tela inteiro, fica armado de novo (sem animar - ninguém vê)
       let io: IntersectionObserver | null = null;
       if (!reduce && "IntersectionObserver" in window) {
         io = new IntersectionObserver(
           (entries) => {
             for (const e of entries) {
-              if (!e.isIntersecting) continue;
-              e.target.classList.add("deck-in");
-              io?.unobserve(e.target);
+              const c = e.target as HTMLElement;
+              if (!e.isIntersecting) {
+                c.classList.remove("deck-in");
+                c.classList.add("deck-armed");
+              } else if (e.intersectionRatio >= 0.06) {
+                c.classList.add("deck-in");
+              }
             }
           },
-          { rootMargin: "0px 0px -8% 0px", threshold: 0.04 },
+          // -4px: cartão só encostado na borda da tela conta como fora (senão o vizinho nunca rearma e não entra de novo)
+          { threshold: [0, 0.06], rootMargin: "-4px 0px -4px 0px" },
         );
         for (const c of all) {
           const r = c.getBoundingClientRect();
-          if (r.top < window.innerHeight * 0.92 && r.bottom > 0) continue; // já na tela: fica como está
-          c.classList.add("deck-armed");
+          if (!(r.top < window.innerHeight && r.bottom > 0)) c.classList.add("deck-armed"); // na tela ao abrir: fica como está
           io.observe(c);
         }
       }
@@ -126,7 +142,7 @@ export function StackDeck() {
             if (getComputedStyle(c).display === "none") return false;
             const fit = c.style.getPropertyValue("--fit");
             c.style.setProperty("--fit", "1");
-            const now = c.offsetHeight;
+            const now = natural(c);
             c.style.setProperty("--fit", fit);
             return Math.abs(now - (naturals.get(c) ?? 0)) > 6;
           });
