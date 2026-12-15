@@ -6,6 +6,7 @@ import { db, schema } from "@/lib/db";
 import { REVIEW_DAILY_DEFAULT, REVIEW_EVERY_DEFAULT, getAiKey, getAiSettings } from "@/lib/config";
 import { MESA_BITS, decodeMesa, type MesaBit } from "@/lib/market-bias";
 import { getBrokerSymbols } from "@/lib/broker-symbols";
+import type { PairParams } from "@/lib/robot-options";
 
 // COMENTARISTA IA (2026-11-28) - o trader sênior da Mesa comenta as operações do robô pro cliente.
 //  • Fechamento ("close"): análise de conclusão de cada operação fechada - contexto da entrada, como andou, a saída, a lição e uma nota 0-10
@@ -49,10 +50,14 @@ Regras:
 - Fale como um profissional experiente conversando com o cliente: direto, claro, sem jargão desnecessário, sem hype, sem promessa de lucro.
 - Use só os dados recebidos. Não invente preço, notícia ou indicador que não veio nos dados. Se faltar um dado, não comente sobre ele.
 - Seja honesto: operação boa que perdeu é operação boa; ganho de sorte é sorte. Aponte o que poderia ter sido melhor quando houver.
-- Cada texto em um idioma (pt = português do Brasil, en = inglês, es = espanhol), com o mesmo conteúdo.`;
+- Cada texto em um idioma (pt = português do Brasil, en = inglês, es = espanhol), com o mesmo conteúdo.
+- 2026-12-14 (Alesson): sua base é o Ai X CORTEX. Quando vier a FICHA DA ESTRATÉGIA que abriu a operação, julgue pelas regras DELA: a entrada
+  bate com o gatilho dela? a saída foi a prevista (alvo, stop, tempo máximo, stop móvel)? a perda caiu no ponto fraco conhecido? Não critique a
+  estratégia por não usar algo que ela não usa (ex.: viés do dia, zonas, RSI). Use as lições do diário do mercado quando ajudarem.
+- Não existe mais "viés do dia" do trader sênior: não fale de viés se ele não vier nos dados.`;
 
 const CLOSE_TASK = `Escreva a análise de conclusão desta operação fechada, em 3 a 5 frases curtas:
-1) o contexto da entrada (a favor ou contra o viés e as confluências, quando houver);
+1) o contexto da entrada: o que a estratégia procura (pela ficha do Ai X Cortex, quando vier) e se a entrada seguiu a regra dela;
 2) como a operação andou (lucro máximo e perda máxima, caminho do preço, quando houver);
 3) a saída (stop, alvo, zero a zero ou saída automática do robô) e se foi bem conduzida;
 4) a lição em uma frase.
@@ -60,7 +65,7 @@ grade = nota de 0 a 10 da DECISÃO (entrada e condução), não do resultado. ti
 
 const WINDOW_TASK = (every: number) => `Escreva o resumo das operações que o robô fechou neste período de ${every} minutos, em 3 a 5 frases curtas:
 1) o que o robô fez (quantas operações, em quais ativos, compra ou venda) e o resultado do período;
-2) a qualidade das decisões: a favor ou contra o viés e as confluências, e como as operações andaram (lucro máximo e perda máxima), quando houver;
+2) a qualidade das decisões: se as entradas e saídas seguiram as regras de cada estratégia (fichas do Ai X Cortex, quando vierem) e como as operações andaram (lucro máximo e perda máxima), quando houver;
 3) a melhor e a pior operação, se fizer sentido destacar;
 4) a lição ou o que observar no próximo período, em uma frase.
 Não cite horários (o cliente vê no fuso dele). grade = nota de 0 a 10 das DECISÕES do período (entradas e condução), não só do resultado. title = resumo de no máximo 8 palavras.`;
@@ -130,6 +135,51 @@ function mesaText(mesa: number | null) {
   return `nota da Mesa de Análise ${score}; confluências: ${on.join(", ") || "nenhuma registrada"}`;
 }
 
+// 2026-12-14 (Alesson): o trader sênior comenta com base no AI X CORTEX - a estratégia que abriu a operação (pela configuração do par
+// na hora da entrada: motor + receita) -> a ficha dela (fundamento, entrada, saídas, gerenciamento, ponto fraco) + as últimas lições
+// do diário do mercado. Guardado 10 min por estratégia.
+const sheetMemo = ((globalThis as { __aixSheetMemo?: Map<string, { at: number; text: string | null }> }).__aixSheetMemo ??= new Map());
+async function strategyOf(t: TradeRow): Promise<{ slug: string; name: string } | null> {
+  if (t.slot === 9) return { slug: "news", name: "Estratégia de notícias" };
+  const p = t.params as PairParams | null;
+  if (!p) return null;
+  const { STRATEGY_BANK, bankMatchesPair } = await import("@/lib/strategy-bank");
+  const { V8_BANK } = await import("@/lib/strategy-bank-v8");
+  const s = STRATEGY_BANK.find((x) => bankMatchesPair(x, t.symbol, p));
+  if (!s) return null;
+  return { slug: V8_BANK.find((v) => v.id === s.id)?.cortex ?? s.id, name: s.name.pt };
+}
+export async function strategySheet(t: TradeRow, short = false): Promise<string | null> {
+  const st = await strategyOf(t).catch(() => null);
+  if (!st) return null;
+  const key = `${st.slug}|${short ? 1 : 0}`;
+  const hit = sheetMemo.get(key);
+  if (hit && Date.now() - hit.at < 600_000) return hit.text;
+  let text: string | null;
+  if (st.slug === "news") {
+    text = "Estratégia que abriu: NOTÍCIAS. Minutos antes de uma notícia forte arma compra stop acima e venda stop abaixo do preço; a ponta que dispara apaga a outra; stop de perda fixo, stop móvel depois de um lucro mínimo, tempo máximo de operação. Ponto fraco: notícia que não move o preço ou move pros dois lados (violino).";
+  } else {
+    const [c] = await db().select().from(schema.cortexStrategies).where(eq(schema.cortexStrategies.slug, st.slug));
+    const cut = (v: string | null | undefined, n: number) => (v ? v.replace(/\s+/g, " ").slice(0, n) : "");
+    const { lessonsFor } = await import("@/lib/cortex-journal");
+    const lessons = short ? [] : await lessonsFor(st.slug, 3).catch(() => []);
+    const n = short ? 260 : 500;
+    text = [
+      `Estratégia que abriu: ${c?.name ?? st.name} (ficha do Ai X Cortex${c ? `, situação ${c.status}` : ""}).`,
+      c?.fundamentals ? `Fundamento: ${cut(c.fundamentals, n)}` : null,
+      c?.entry ? `Entrada: ${cut(c.entry, n)}` : null,
+      c?.exits ? `Saídas: ${cut(c.exits, n)}` : null,
+      !short && c?.management ? `Gerenciamento: ${cut(c.management, n)}` : null,
+      c?.weak ? `Ponto fraco conhecido: ${cut(c.weak, n)}` : null,
+      lessons.length ? `Lições recentes do diário do mercado: ${lessons.map((l) => `${l.day} ${l.symbol}: ${cut(l.text, 200)}`).join(" | ")}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+  sheetMemo.set(key, { at: Date.now(), text });
+  return text;
+}
+
 async function tradeContext(t: TradeRow, balance: number | null, crypto: boolean) {
   const side = t.side === 0 ? "compra" : "venda";
   const net = Number(t.net);
@@ -144,6 +194,8 @@ async function tradeContext(t: TradeRow, balance: number | null, crypto: boolean
     p.riskPct != null ? `Configuração: risco ${p.riskPct}% por entrada, gatilho no gráfico de ${p.rsiTf ?? "-"} min, zero a zero ${p.breakEven ? "ligado" : "desligado"}, stop móvel ${p.trailing ? "ligado" : "desligado"}.` : null,
     mesaText(t.mesa),
   ].filter(Boolean) as string[];
+  const sheet = await strategySheet(t);
+  if (sheet) lines.push(sheet);
   const bias = await biasAt(t.symbol, t.openAt);
   if (bias) lines.push(`Trader sênior antes da entrada: ${bias}`);
   if (crypto) {
@@ -348,6 +400,14 @@ async function windowContext(rows: TradeRow[], every: number, balance: number | 
       return `- ${t.symbol} ${t.side === 0 ? "compra" : "venda"} ${t.lots}: ${Number(t.net).toFixed(2)} em ${minutes(t.openAt, t.closeAt)} min, ${exitOf(t)}${path}${mesa}`;
     }),
   ];
+  // fichas do Ai X Cortex das estratégias do período (até 3, resumidas)
+  const sheets = new Map<string, string>();
+  for (const t of rows) {
+    if (sheets.size >= 3) break;
+    const sh = await strategySheet(t, true);
+    if (sh && ![...sheets.values()].includes(sh)) sheets.set(sh.slice(0, 60), sh);
+  }
+  if (sheets.size) lines.push("Fichas das estratégias do período:", ...sheets.values());
   for (const sym of [...bySymbol.keys()].slice(0, 4)) {
     const bias = await biasAt(sym, rows[rows.length - 1].openAt);
     if (bias) lines.push(`Trader sênior sobre ${sym} antes do período: ${bias}`);
