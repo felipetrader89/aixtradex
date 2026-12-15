@@ -151,7 +151,7 @@
         {
           "name": "Ai X PULSE RS",
           "tag": "MT4 robot",
-          "body": "Trades on its own in your account, with up to 5 strategies at once (up to 10 with add-ons), plus News and Price Action. A strategy is only featured after passing a test on data it never saw - today, gold at yesterday's high/low. The others keep testing on our demo accounts, with live results."
+          "body": "Trades on its own in your account, with up to 10 strategies at once depending on the plan (up to 20 with add-ons), plus News and Price Action. A strategy is only featured after it passes the test on data it has never seen."
         },
         {
           "name": "Ai X Strategies",
@@ -353,7 +353,7 @@
       "title": "Everything in one dashboard",
       "items": [
         "Live MT4 accounts: balance, results for today, this week and this month, and open trades",
-        "Robot setup: up to 5 strategies per account (up to 10 with add-ons), each with its own pairs and settings, applied within 30 seconds",
+        "Robot settings: up to 10 strategies per account depending on the plan (up to 20 with add-ons), each with its own pairs and settings, applied within 30 seconds",
         "Pause, resume and close orders from the dashboard",
         "A notice for every trade and price alerts on the bell and on your phone, with the app installed",
         "New robot version notices, downloads, licenses, renewal and installation guide"
@@ -887,7 +887,7 @@
         },
         {
           "title": "Pick your strategies",
-          "body": "Up to 5 Ai X Strategies (10 with add-ons) with 1 tap each, News, Price Action and Ai X Signals, if you want."
+          "body": "Up to 10 of the Ai X Strategies depending on the plan (up to 20 with add-ons) with 1 tap each, News, Price Action and Ai X Signals if you want."
         },
         {
           "title": "Follow along",
@@ -905,7 +905,7 @@
           "title": "Ai X PULSE RS",
           "lead": "Trades on its own in your account with the strategies you choose.",
           "points": [
-            "Up to 5 strategies on the same account (10 with add-ons), plus News and Price Action",
+            "Up to 10 strategies on the same account depending on the plan (up to 20 with add-ons), plus News and Price Action",
             "10 entry engines: RSI, Fimathe, market opens, cycles, momentum, Turtle, moving averages, Bollinger, liquidity sweep and yesterday's high/low",
             "Gold, currencies, indices and crypto",
             "Each strategy has its own number: one doesn't touch the other"
@@ -3600,11 +3600,11 @@
       "plan_lifetime": "Lifetime",
       "plan_trial": "Pass",
       "slotTitle": "Extra strategies",
-      "slotText": "Run more strategies at the same time on each account - it counts for every account on the license. US$10 per strategy every 30 days, or the 5-pack for US$39. Up to 10 per account.",
+      "slotText": "Run more strategies at once on each account, beyond the ones your plan already includes - it applies to every account on the license. US$10 per strategy every 30 days. Up to 20 per account (above 10 needs robot v7.9.22 or newer).",
       "youHave": "Now: {n} strategies per account",
       "extraUntil": "{n} extra until {date}",
       "slotSoon": "Needs robot v7.9.12 or newer on this account (Downloads).",
-      "slotMax": "You are already at the maximum of 10 strategies per account.",
+      "slotMax": "You're already at the maximum of 20 strategies per account.",
       "howMany": "How many more?",
       "total30": "Total for 30 days",
       "slotNote": "The pack lasts 30 days. Buying the same amount again renews it; a different amount replaces the pack from today.",
@@ -3629,7 +3629,7 @@
       "accStart": "Start covers 2 accounts. To run the robot on more accounts, buy extra accounts or move to Pro (3), VIP or Lifetime (5).",
       "plan_pro": "Pro",
       "proTitle": "Lifetime Pro tools",
-      "proText": "Your Lifetime license came with 3 months of Pro tools. After that, they continue for {price} every 30 days. The robot, the 10 strategies and the 5 accounts are yours forever, whether you pay or not.",
+      "proText": "Your Lifetime license came with 3 months of Pro tools. After that, they continue for {price} every 30 days. The robot and what the plan includes (10 strategies and 5 accounts, plus any add-ons you buy) keep working whether or not you pay for the Pro tools.",
       "proUntil": "Active until {date}",
       "proEnded": "Expired on {date}",
       "proItems": [
@@ -4345,7 +4345,7 @@
       "pitch_start": "Your demo + 1 live account",
       "pitch_pro": "More strategies, signals and the Pro Desk",
       "pitch_vip": "Everything unlocked, monthly",
-      "pitch_lifetime": "Robot and 10 strategies forever, one payment",
+      "pitch_lifetime": "Robot and 10 strategies with no monthly fee, one payment",
       "popular": "Most chosen",
       "once": "once",
       "perMonth": "/month",
@@ -4364,7 +4364,7 @@
       "lifeProTag": "Your Lifetime Pro tools",
       "lifeProActive": "Included until {date}",
       "lifeProOff": "Expired on {date}",
-      "lifeProBody": "The robot, the 10 strategies and the 5 accounts are yours forever. The full signals room, Mesa Pro, Price Action and news continue for ${price}/month.",
+      "lifeProBody": "The robot and what the Lifetime license includes (10 strategies and 5 accounts, which you can increase under Add-ons) stay with no monthly fee. The full signals room, Mesa Pro, Price Action and news continue for ${price}/month.",
       "lifeProExtend": "Add months ahead",
       "lifeProRenew": "Renew for ${price}/month",
       "lifeProShort": "Pro tools"

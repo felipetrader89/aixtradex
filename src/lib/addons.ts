@@ -19,7 +19,10 @@ export const ACCOUNT_MONTHLY_PRICE = 29;
 export type AddonKind = keyof typeof ADDON_PRICE;
 /** @deprecated 2026-12-14 - as vagas vêm de TIERS (lib/plans.ts) */
 export const BASE_SLOTS: Record<PlanType, number> = { trial: 3, monthly: 5, lifetime: 10 };
-export const MAX_SLOTS = 10;
+// 2026-12-15 (Alesson): o limite do plano (ex.: Vitalícia 10) não é o teto - dá pra comprar estratégias extras ACIMA dele.
+// Teto por conta com adicionais = 20 (robô v7.9.22+ roda até 50; robô mais velho continua no máximo 10 - LEGACY_SLOTS).
+export const MAX_SLOTS = 20;
+export const LEGACY_SLOTS = 10;
 export const MAX_ACCOUNTS_PER_LICENSE = 20;
 export const ADDON_DAYS = 30;
 
@@ -185,7 +188,7 @@ export async function allowedSlotsForLogin(login: string) {
   ]);
   const lim = admin ? ADMIN_SLOTS : byLicense;
   if (!robotSupportsSlots(st?.v)) return Math.min(3, lim);
-  return robotAtLeastV(st?.v, V8_ROBOT) ? lim : Math.min(MAX_SLOTS, lim);
+  return robotAtLeastV(st?.v, V8_ROBOT) ? lim : Math.min(LEGACY_SLOTS, lim);
 }
 function robotAtLeastV(version: string | null | undefined, min: number[]) {
   const m = /(\d+)\.(\d+)(?:\.(\d+))?/.exec(version ?? "");

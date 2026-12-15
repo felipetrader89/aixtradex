@@ -151,7 +151,7 @@
         {
           "name": "Ai X PULSE RS",
           "tag": "Robot MT4",
-          "body": "Opera solo en tu cuenta, con hasta 5 estrategias a la vez (hasta 10 con adicionales), más Noticias y Price Action. Una estrategia solo pasa a destacada después de aprobar la prueba con datos que no vio - hoy, la del oro en el máximo/mínimo de ayer. Las otras siguen en prueba en nuestras cuentas demo, con el resultado en vivo."
+          "body": "Opera solo en tu cuenta, con hasta 10 estrategias a la vez según el plan (hasta 20 con adicionales), más Noticias y Price Action. Una estrategia solo pasa a destacada después de superar la prueba con datos que no vio."
         },
         {
           "name": "Ai X Estrategias",
@@ -353,7 +353,7 @@
       "title": "Todo en un solo panel",
       "items": [
         "Cuentas MT4 en vivo: saldo, resultado de hoy, de la semana y del mes y operaciones abiertas",
-        "Configurar robot: hasta 5 estrategias por cuenta (hasta 10 con adicionales), cada una con sus pares y ajustes, aplicada en hasta 30 segundos",
+        "Configurar robot: hasta 10 estrategias por cuenta según el plan (hasta 20 con adicionales), cada una con sus pares y ajustes, aplicada en hasta 30 segundos",
         "Pausar, reanudar y cerrar órdenes desde el panel",
         "Aviso de cada operación y alertas de precio en la campanita y en el móvil, con la app instalada",
         "Aviso de nueva versión del robot, descargas, licencias, renovación y guía de instalación"
@@ -887,7 +887,7 @@
         },
         {
           "title": "Elige las estrategias",
-          "body": "Hasta 5 de las Ai X Estrategias (10 con adicionales) con 1 toque cada una, Noticias, Price Action y el Ai X Signals, si quieres."
+          "body": "Hasta 10 de las Ai X Estrategias según el plan (hasta 20 con adicionales) con 1 toque cada una, Noticias, Price Action y Ai X Signals, si quieres."
         },
         {
           "title": "Acompaña",
@@ -905,7 +905,7 @@
           "title": "Ai X PULSE RS",
           "lead": "Opera solo en tu cuenta con las estrategias que eliges.",
           "points": [
-            "Hasta 5 estrategias en la misma cuenta (10 con adicionales), más Noticias y Price Action",
+            "Hasta 10 estrategias en la misma cuenta según el plan (hasta 20 con adicionales), más Noticias y Price Action",
             "10 motores de entrada: RSI, Fimathe, apertura de las bolsas, ciclos, impulso, Tortuga, medias, Bollinger, barrido y máximo/mínimo de ayer",
             "Oro, divisas, índices y cripto",
             "Cada estrategia con número propio: una no toca la otra"
@@ -3600,11 +3600,11 @@
       "plan_lifetime": "Vitalicia",
       "plan_trial": "Pase",
       "slotTitle": "Estrategias extra",
-      "slotText": "Ejecuta más estrategias al mismo tiempo en cada cuenta - vale para todas las cuentas de la licencia. US$10 por estrategia cada 30 días, o el paquete de 5 por US$39. Hasta 10 por cuenta.",
+      "slotText": "Ejecuta más estrategias a la vez en cada cuenta, además de las que tu plan ya incluye - vale para todas las cuentas de la licencia. US$10 por estrategia cada 30 días. Hasta 20 por cuenta (más de 10 requiere el robot v7.9.22 o más nuevo).",
       "youHave": "Hoy: {n} estrategias por cuenta",
       "extraUntil": "{n} extra hasta {date}",
       "slotSoon": "Necesita el robot v7.9.12 o más nuevo en esta cuenta (Descargas).",
-      "slotMax": "Ya estás en el máximo de 10 estrategias por cuenta.",
+      "slotMax": "Ya estás en el máximo de 20 estrategias por cuenta.",
       "howMany": "¿Cuántas más?",
       "total30": "Total por 30 días",
       "slotNote": "El paquete vale 30 días. Comprar de nuevo la misma cantidad lo renueva; una cantidad diferente cambia el paquete desde hoy.",
@@ -3629,7 +3629,7 @@
       "accStart": "Start es de 2 cuentas. Para poner el robot en más cuentas, compra cuentas extras o pásate a Pro (3), VIP o Vitalicia (5).",
       "plan_pro": "Pro",
       "proTitle": "Herramientas Pro de la Vitalicia",
-      "proText": "Tu Vitalicia vino con 3 meses de herramientas Pro. Después, siguen por {price} cada 30 días. El robot, las 10 estrategias y las 5 cuentas son tuyos para siempre, pagues o no.",
+      "proText": "Tu Vitalicia vino con 3 meses de herramientas Pro. Después, siguen por {price} cada 30 días. El robot y lo que incluye el plan (10 estrategias y 5 cuentas, más los adicionales que compres) siguen funcionando, pagues o no las herramientas Pro.",
       "proUntil": "Activas hasta el {date}",
       "proEnded": "Vencieron el {date}",
       "proItems": [
@@ -4345,7 +4345,7 @@
       "pitch_start": "Tu demo + 1 cuenta real",
       "pitch_pro": "Más estrategias, señales y la Mesa Pro",
       "pitch_vip": "Todo desbloqueado, cada mes",
-      "pitch_lifetime": "Robot y 10 estrategias para siempre, pago único",
+      "pitch_lifetime": "Robot y 10 estrategias sin mensualidad, pago único",
       "popular": "El más elegido",
       "once": "una vez",
       "perMonth": "/mes",
@@ -4364,7 +4364,7 @@
       "lifeProTag": "Herramientas Pro de tu Vitalicia",
       "lifeProActive": "Incluidas hasta el {date}",
       "lifeProOff": "Vencieron el {date}",
-      "lifeProBody": "El robot, las 10 estrategias y las 5 cuentas son tuyos para siempre. La sala de señales completa, la Mesa Pro, el Price Action y las noticias siguen por ${price}/mes.",
+      "lifeProBody": "El robot y lo que incluye la Vitalicia (10 estrategias y 5 cuentas, que puedes aumentar en Adicionales) siguen sin mensualidad. La sala de señales completa, la Mesa Pro, el Price Action y las noticias siguen por ${price}/mes.",
       "lifeProExtend": "Adelantar meses",
       "lifeProRenew": "Renovar por ${price}/mes",
       "lifeProShort": "Herramientas Pro"

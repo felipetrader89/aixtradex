@@ -37,7 +37,7 @@ function texts(stage: Stage, lang: EmailLang, first: string, until: Date) {
       ? {
           subject: "Suas ferramentas Pro da Vitalícia vencem em 7 dias",
           title: `${first || "Olá"}, suas ferramentas Pro vencem em ${date}`,
-          p: `Os 3 meses das ferramentas Pro que vieram com a sua Vitalícia terminam em ${date}. O robô, as 10 estratégias e as 5 contas continuam seus pra sempre - nada disso muda.`,
+          p: `Os 3 meses das ferramentas Pro que vieram com a sua Vitalícia terminam em ${date}. O robô e o que a Vitalícia inclui (10 estratégias e 5 contas, mais os adicionais que você comprou) seguem sem mensalidade - isso não muda.`,
           items: ["Sala de sinais completa (sem a mensalidade: 1 sinal por dia)", "Mesa Pro e ferramentas", "Price Action", "Estratégia de notícias"],
           button: `Continuar com as ferramentas Pro por ${p}/mês`,
           note: "Se não renovar, nada para de operar: o robô segue normal na sua conta. Só essas ferramentas ficam com cadeado até você renovar.",
@@ -45,7 +45,7 @@ function texts(stage: Stage, lang: EmailLang, first: string, until: Date) {
       : {
           subject: "As ferramentas Pro da sua Vitalícia venceram",
           title: `${first || "Olá"}, suas ferramentas Pro venceram`,
-          p: `As ferramentas Pro da sua Vitalícia venceram em ${date}. O robô, as 10 estratégias e as 5 contas seguem operando normalmente.`,
+          p: `As ferramentas Pro da sua Vitalícia venceram em ${date}. O robô, as estratégias e as contas da sua Vitalícia seguem operando normalmente.`,
           items: ["Sala de sinais completa (agora: 1 sinal por dia)", "Mesa Pro e ferramentas", "Price Action", "Estratégia de notícias"],
           button: `Renovar por ${p}/mês`,
           note: "Renovando, tudo volta na hora, com as configurações que você já tinha.",
@@ -55,7 +55,7 @@ function texts(stage: Stage, lang: EmailLang, first: string, until: Date) {
       ? {
           subject: "Tus herramientas Pro de la Vitalicia vencen en 7 días",
           title: `${first || "Hola"}, tus herramientas Pro vencen el ${date}`,
-          p: `Los 3 meses de herramientas Pro que vinieron con tu Vitalicia terminan el ${date}. El robot, las 10 estrategias y las 5 cuentas siguen siendo tuyos para siempre - eso no cambia.`,
+          p: `Los 3 meses de herramientas Pro que vinieron con tu Vitalicia terminan el ${date}. El robot y lo que incluye tu Vitalicia (10 estrategias y 5 cuentas, más los adicionales que compraste) siguen sin mensualidad - eso no cambia.`,
           items: ["Sala de señales completa (sin la mensualidad: 1 señal por día)", "Mesa Pro y herramientas", "Price Action", "Estrategia de noticias"],
           button: `Seguir con las herramientas Pro por ${p}/mes`,
           note: "Si no renuevas, nada deja de operar: el robot sigue normal en tu cuenta. Solo esas herramientas quedan con candado hasta que renueves.",
@@ -63,7 +63,7 @@ function texts(stage: Stage, lang: EmailLang, first: string, until: Date) {
       : {
           subject: "Las herramientas Pro de tu Vitalicia vencieron",
           title: `${first || "Hola"}, tus herramientas Pro vencieron`,
-          p: `Las herramientas Pro de tu Vitalicia vencieron el ${date}. El robot, las 10 estrategias y las 5 cuentas siguen operando con normalidad.`,
+          p: `Las herramientas Pro de tu Vitalicia vencieron el ${date}. El robot, las estrategias y las cuentas de tu Vitalicia siguen operando con normalidad.`,
           items: ["Sala de señales completa (ahora: 1 señal por día)", "Mesa Pro y herramientas", "Price Action", "Estrategia de noticias"],
           button: `Renovar por ${p}/mes`,
           note: "Al renovar, todo vuelve al instante, con la configuración que ya tenías.",
@@ -72,7 +72,7 @@ function texts(stage: Stage, lang: EmailLang, first: string, until: Date) {
     ? {
         subject: "Your Lifetime Pro tools expire in 7 days",
         title: `${first || "Hi"}, your Pro tools expire on ${date}`,
-        p: `The 3 months of Pro tools included with your Lifetime license end on ${date}. The robot, the 10 strategies and the 5 accounts stay yours forever - that doesn't change.`,
+        p: `The 3 months of Pro tools included with your Lifetime license end on ${date}. The robot and what your Lifetime license includes (10 strategies and 5 accounts, plus any add-ons you bought) stay with no monthly fee - that doesn't change.`,
         items: ["Full signals room (without the subscription: 1 signal a day)", "Mesa Pro and tools", "Price Action", "News strategy"],
         button: `Keep the Pro tools for ${p}/month`,
         note: "If you don't renew, nothing stops trading: the robot keeps running on your account. Only these tools get locked until you renew.",
@@ -80,7 +80,7 @@ function texts(stage: Stage, lang: EmailLang, first: string, until: Date) {
     : {
         subject: "Your Lifetime Pro tools have expired",
         title: `${first || "Hi"}, your Pro tools have expired`,
-        p: `The Pro tools of your Lifetime license expired on ${date}. The robot, the 10 strategies and the 5 accounts keep trading as usual.`,
+        p: `The Pro tools of your Lifetime license expired on ${date}. The robot, strategies and accounts on your Lifetime license keep trading as usual.`,
         items: ["Full signals room (now: 1 signal a day)", "Mesa Pro and tools", "Price Action", "News strategy"],
         button: `Renew for ${p}/month`,
         note: "Once you renew, everything comes back instantly, with the settings you already had.",

@@ -54,6 +54,7 @@ export function AddonShop({
   accRegular,
   launchEnds,
   proPrice,
+  maxSlots,
 }: {
   locale: string;
   licenses: ShopLicense[];
@@ -64,6 +65,7 @@ export function AddonShop({
   accRegular: Record<ShopLicense["plan"], number>;
   launchEnds: string | null;
   proPrice: number;
+  maxSlots: number;
 }) {
   const t = useTranslations("Portal.addons");
   const router = useRouter();
@@ -78,7 +80,7 @@ export function AddonShop({
   const lic = licenses.find((l) => l.id === lid) ?? licenses[0];
   if (!lic) return <p className="text-sm text-brand-ink-dim">{t("noLicense")}</p>;
   const money = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
-  const slotRoom = Math.max(0, 10 - lic.baseSlots);
+  const slotRoom = Math.max(0, maxSlots - lic.baseSlots);   // 2026-12-15: dá pra passar do limite do plano (até maxSlots)
   const accRoom = Math.max(0, 20 - lic.maxAccounts);
   const canAcc = lic.plan !== "trial";   // 2026-12-14: Start e Pro também compram conta extra
   const sp = (q: number) => slotPrices[q - 1] ?? q * 10;
@@ -170,7 +172,7 @@ export function AddonShop({
             {lic.bonusSlots > 0 && <span className="ml-1 text-amber-200">· {t("bonusForever", { n: lic.bonusSlots })}</span>}
           </p>
           <div className="mt-2">
-            <Meter total={lic.slots} filled={slotQty} extra={lic.slots - lic.baseSlots} max={10} color="#38bdf8" />
+            <Meter total={lic.slots} filled={slotQty} extra={lic.slots - lic.baseSlots} max={maxSlots} color="#38bdf8" />
           </div>
           {!slotsOnSale ? (
             <p className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-xs text-amber-100">⏳ {t("slotSoon")}</p>

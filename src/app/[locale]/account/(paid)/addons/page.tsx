@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireCustomer } from "@/lib/portal";
 import { db, schema } from "@/lib/db";
 import { LIFETIME_PRO_PRICE, PRODUCT } from "@/lib/plans";
-import { ACCOUNT_MONTHLY_PRICE, ADDON_PRICE, accountAddonPrice, baseSlotsOf, extraSlotsActive, slotsFor, slotsOnSale } from "@/lib/addons";
+import { ACCOUNT_MONTHLY_PRICE, ADDON_PRICE, MAX_SLOTS, accountAddonPrice, baseSlotsOf, extraSlotsActive, slotsFor, slotsOnSale } from "@/lib/addons";
 import { slotAddonPrice } from "@/lib/offers";
 import { PortalHeader } from "@/components/portal/ui";
 import { AddonShop, type ShopLicense } from "@/components/portal/AddonShop";
@@ -69,6 +69,7 @@ export default async function AddonsPage({ params }: Props) {
         accRegular={{ monthly: ACCOUNT_MONTHLY_PRICE, lifetime: ADDON_PRICE.account, trial: ADDON_PRICE.account }}
         launchEnds={null}
         proPrice={LIFETIME_PRO_PRICE}
+        maxSlots={MAX_SLOTS}
       />
     </div>
   );
