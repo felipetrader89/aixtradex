@@ -1293,6 +1293,11 @@ html.panel-scroll.near-bar {
     overflow: clip;
   }
   /* cartão maior que a tela (mesmo encolhendo até 88%): cresce, para pelo alto e o resto rola normal; deck-measure = medição */
+  /* seção reservada sem conteúdo (ex.: vitrine das 40 sem dados) não vira cartão vazio */
+  .deck-on [data-stack]:empty,
+  .deck-on [data-stack][aria-hidden="true"] {
+    display: none;
+  }
   .deck-on [data-stack].deck-tall,
   .deck-on [data-stack].deck-measure {
     height: auto;
@@ -1413,6 +1418,9 @@ html.panel-scroll.near-bar {
   /* Placar dos sinais: "como é contado" em 2 colunas, até 5 sinais na lista */
   .deck-on [data-stack] .signals-board,
   .deck-on [data-stack] .sig-box { padding: 1.25rem 1.5rem; }
+  .deck-on [data-stack] .sig-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .deck-on [data-stack] .sig-grid > * { grid-column: auto; grid-row: auto; }
+  .deck-on [data-stack] .signals-board .sm\:grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .deck-on [data-stack] .sig-proofbox { padding: 1.25rem 1.5rem; }
   .deck-on [data-stack] .sig-proof { row-gap: 0.5rem; }
   .deck-on [data-stack] .sig-proof > li { line-height: 1.5; }
