@@ -1,7 +1,7 @@
 import "server-only";
 
 // 2026-12-15 Ai X MARKETS (página pública): tabela das criptomoedas.
-//  - Binance (público, sem chave): preço, variação e volume 24 h de uma lista fixa de pares em USDT (sem moedas estáveis nem tokens
+//  - Binance (público, sem chave; data-api.binance.vision - o api.binance.com dá 451 pro servidor nos EUA): preço, variação e volume 24 h de uma lista fixa de pares em USDT (sem moedas estáveis nem tokens
 //    alavancados) -> filtros "Mais negociadas" (volume), "Maiores altas" e "Maiores quedas".
 //  - CoinGecko (público, sem chave): top por VALOR DE MERCADO (com o ícone de cada moeda).
 // Guardado em memória por 3 min (Binance) e 10 min (CoinGecko): muita gente abrindo a página não vira muita chamada lá fora.
@@ -38,7 +38,7 @@ async function cached<T>(key: string, ttl: number, fn: () => Promise<T>): Promis
 
 async function binance(): Promise<CryptoRow[]> {
   const symbols = encodeURIComponent(JSON.stringify(BASES.map((b) => `${b}USDT`)));
-  const r = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${symbols}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+  const r = await fetch(`https://data-api.binance.vision/api/v3/ticker/24hr?symbols=${symbols}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`binance ${r.status}`);
   const rows = (await r.json()) as { symbol: string; lastPrice: string; priceChangePercent: string; quoteVolume: string }[];
   return rows.map((x) => {

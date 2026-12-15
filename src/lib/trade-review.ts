@@ -115,7 +115,7 @@ async function cryptoPath(symbol: string, from: Date, to: Date) {
   if (!pair) return null;
   const span = Math.max(1, minutes(from, to) + 30);
   const iv = ([[1, "1m"], [3, "3m"], [5, "5m"], [15, "15m"], [30, "30m"], [60, "1h"], [240, "4h"]] as const).find(([m]) => span / m <= 120) ?? [240, "4h"];
-  const url = `https://api.binance.com/api/v3/klines?symbol=${pair}&interval=${iv[1]}&startTime=${from.getTime() - 15 * 60000}&endTime=${to.getTime() + 15 * 60000}&limit=130`;
+  const url = `https://data-api.binance.vision/api/v3/klines?symbol=${pair}&interval=${iv[1]}&startTime=${from.getTime() - 15 * 60000}&endTime=${to.getTime() + 15 * 60000}&limit=130`;
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout(8000), cache: "no-store" });
     if (!r.ok) return null;
