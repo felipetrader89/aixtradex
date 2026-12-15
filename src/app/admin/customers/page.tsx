@@ -10,6 +10,7 @@ import { AdminTop } from "@/components/admin/AdminTop";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
 import { LiveSearch } from "@/components/ui/LiveSearch";
+import { Flag } from "@/components/ui/Flag";
 
 type Props = { searchParams: Promise<{ q?: string; filter?: string; sort?: string }> };
 
@@ -39,7 +40,6 @@ const ago = (d: Date | null) => {
   if (s < 86400) return `há ${Math.round(s / 3600)} h`;
   return `há ${Math.round(s / 86400)} d`;
 };
-const flag = (cc: string | null) => (cc ? cc.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0))) : "🌍");
 
 // CLIENTES (refeito em 2026-12-05, pedido do Alesson: "simples demais, linha de link esquisita no nome"): cartões com avatar,
 // bandeira, plano, online agora, contas operando, pago, indicação e botões claros (ficha, WhatsApp, licenças).
@@ -177,7 +177,7 @@ export default async function AdminCustomers({ searchParams }: Props) {
                     <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${plan.c}`}>{plan.t}</span>
                   </div>
                   <p className="truncate text-xs text-brand-ink-dim">
-                    {flag(isoOf(user.country))} {user.country ?? "-"} · {noEmail ? <span className="text-amber-200">sem email</span> : user.email}
+                    <Flag code={isoOf(user.country)} className="!h-3 !w-4 align-[-1px]" /> {user.country ?? "-"} · {noEmail ? <span className="text-amber-200">sem email</span> : user.email}
                   </p>
                 </div>
               </div>

@@ -64,7 +64,7 @@ type SettingsMap = {
   // 2026-11-29: aparência dos painéis no computador (Configurações → Aparência)
   // 2026-12-06: Ai X Book - contas do admin publicadas na página pública /book (lib/book.ts)
   book: { accounts: { login: string; label: string; since?: string }[] };
-  ui: { adminMenu?: string; clientMenu?: string; adminMobile?: string; clientMobile?: string; mobileRev?: number; feedDesktop?: string };
+  ui: { adminMenu?: string; clientMenu?: string; adminMobile?: string; clientMobile?: string; mobileRev?: number; feedDesktop?: string; homeMenuPos?: string; homeMenuStyle?: string };
   // ddCap/ddDefault = primeira versão (só rebaixamento); policy = permissões de todos os parâmetros (v6.9).
   robot: {
     ddCap?: number;

@@ -103,6 +103,9 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <>
+      {/* 2026-12-15 (Alesson): no computador a abertura é UMA TELA - menu em cima, faixa de cotações embaixo e, no meio, a headline,
+          o painel e os números. Fica parada (sticky) e os cartões entram por cima, da direita pra esquerda (StackDeck). */}
+      <div className="home-stage" data-home-stage>
       <Hero
         eyebrow={t("hero.eyebrow")}
         title={t("hero.title")}
@@ -119,12 +122,12 @@ export default async function HomePage({ params }: Props) {
         canvas
       />
 
-      <section aria-label={t("market.title")}>
+      <section aria-label={t("market.title")} className="home-stage-ticker">
         <MarketTicker />
       </section>
 
       {/* Números reais que sobem quando aparecem na tela (2026-12-02) */}
-      <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12" data-reveal>
+      <section className="home-stage-stats mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12" data-reveal>
         <HomeStats
           members={members}
           years={new Date().getFullYear() - 2015}
@@ -132,9 +135,10 @@ export default async function HomePage({ params }: Props) {
           labels={t.raw("stats") as { members: string; wins: string; countries: string; years: string }}
         />
       </section>
+      </div>
 
-      {/* Vitórias ao vivo: cada operação fechada no lucro, na hora (2026-11-29) */}
-      <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-16">
+      {/* Vitórias ao vivo: cada operação fechada no lucro, na hora (2026-11-29) - 2026-12-15: vira cartão também */}
+      <section data-stack className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-16">
         <LiveWins />
       </section>
 
@@ -496,7 +500,7 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 pb-10 sm:px-6 sm:pb-16">
+      <section className="home-tail mx-auto max-w-5xl px-4 pb-10 sm:px-6 sm:pb-16">
         <RiskNotice title={tRisk("noticeTitle")} body={tRisk("noticeBody")} />
       </section>
       <RevealOnScroll />

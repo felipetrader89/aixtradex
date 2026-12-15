@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState, type ComponentType } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LogoMark } from "@/components/brand/LogoMark";
@@ -124,11 +124,189 @@ function Tile({ item, onPick, compact = false }: { item: Item; onPick: () => voi
   );
 }
 
-export function Header({ logoExists }: { logoExists: boolean }) {
+// 2026-12-15 (Alesson): na HOME (computador) o menu fica no topo durante a abertura; ao rolar ele se recolhe num botão "☰ Menu"
+// flutuante (retângulo de cantos pouco arredondados). Posição (topo/direita/esquerda/fundo) e jeito de abrir (gaveta lateral ou
+// painel suspenso) vêm de Admin → Configurações → Aparência (ui.homeMenuPos / ui.homeMenuStyle). As outras páginas não mudam.
+export type HomeMenuPrefs = { pos: "top" | "right" | "left" | "bottom"; style: "drawer" | "panel" };
+
+const noSub = () => () => {};
+const FLOAT_POS = {
+  right: "right-4 top-1/2 -translate-y-1/2",
+  left: "left-4 top-1/2 -translate-y-1/2",
+  top: "top-4 left-1/2 -translate-x-1/2",
+  bottom: "bottom-16 left-1/2 -translate-x-1/2",
+};
+const FLOAT_HIDDEN = {
+  right: "translate-x-[160%]",
+  left: "-translate-x-[160%]",
+  top: "-translate-y-[220%]",
+  bottom: "translate-y-[260%]",
+};
+const PANEL_POS = {
+  right: "right-[8.5rem] top-1/2 -translate-y-1/2",
+  left: "left-[8.5rem] top-1/2 -translate-y-1/2",
+  top: "top-20 left-1/2 -translate-x-1/2",
+  bottom: "bottom-32 left-1/2 -translate-x-1/2",
+};
+
+function FloatMenu({ prefs, logoExists, show }: { prefs: HomeMenuPrefs; logoExists: boolean; show: boolean }) {
+  const t = useTranslations("Menu");
+  const tNav = useTranslations("Nav");
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const isOpen = open && show;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
+  // só depois de montar (o ToBody não desenha nada no servidor - senão o React acusa diferença na montagem)
+  const mounted = useSyncExternalStore(noSub, () => true, () => false);
+  const fromLeft = prefs.pos === "left";
+  if (!mounted) return null;
+  const items = GROUPS.flatMap((g) => g.items.map((it) => ({ ...it, group: g.key })));
+  return (
+    <ToBody>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={isOpen}
+        aria-label={isOpen ? t("close") : t("open")}
+        className={`float-menu-btn fixed z-[65] hidden items-center gap-2.5 rounded-md border border-brand-accent/50 bg-brand-bg/90 px-4 py-2.5 text-sm font-bold uppercase tracking-[0.14em] text-brand-ink shadow-[0_0_28px_rgba(51,214,160,0.28)] backdrop-blur transition-all duration-500 hover:border-brand-accent hover:text-brand-accent md:flex ${FLOAT_POS[prefs.pos]} ${
+          show ? "opacity-100" : `pointer-events-none opacity-0 ${FLOAT_HIDDEN[prefs.pos]}`
+        }`}
+      >
+        <span className="relative block h-3 w-4" aria-hidden="true">
+          <span className={`absolute left-0 h-0.5 w-4 rounded bg-current transition-all duration-200 ${isOpen ? "top-[5px] rotate-45" : "top-0"}`} />
+          <span className={`absolute left-0 top-[5px] h-0.5 w-4 rounded bg-current transition-opacity duration-200 ${isOpen ? "opacity-0" : ""}`} />
+          <span className={`absolute left-0 h-0.5 w-4 rounded bg-current transition-all duration-200 ${isOpen ? "top-[5px] -rotate-45" : "top-2.5"}`} />
+        </span>
+        {t("float")}
+      </button>
+      {isOpen && prefs.style === "drawer" && (
+        <div className="fixed inset-0 z-[70] hidden md:block" role="dialog" aria-modal="true" aria-label={t("aria")}>
+          <button type="button" className="float-menu-shade absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} aria-label={t("close")} />
+          <div
+            className={`float-menu-drawer absolute inset-y-0 flex w-[min(460px,92vw)] flex-col border-brand-accent/30 bg-brand-bg/[0.98] shadow-[0_0_80px_rgba(0,0,0,0.8)] ${
+              fromLeft ? "float-from-left left-0 border-r" : "float-from-right right-0 border-l"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-brand-hairline px-5 py-3">
+              <Link href="/" onClick={() => setOpen(false)} className="flex shrink-0 items-center">
+                <LogoMark variant="header" hasLogo={logoExists} />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-md border border-brand-hairline text-xl leading-none text-brand-ink hover:border-brand-accent/60"
+                aria-label={t("close")}
+              >
+                ×
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-5 pb-6 pt-4">
+              {GROUPS.map((g) => (
+                <section key={g.key} className="mb-4">
+                  <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accent">{t(`group.${g.key}`)}</p>
+                  <div className="grid grid-cols-1 gap-1 rounded-2xl border border-brand-hairline bg-brand-surface/60 p-1.5">
+                    {g.items.map((it) => (
+                      <Tile key={it.key} item={it} onPick={() => setOpen(false)} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2 border-t border-brand-hairline px-5 py-3">
+              <Link href="/account" className="flex items-center justify-center gap-2 rounded-md border border-brand-hairline px-4 py-3 text-sm font-semibold text-brand-ink hover:border-brand-accent/60">
+                <IconLock className="!h-4 !w-4" />
+                {tNav("account")}
+              </Link>
+              <a
+                href={siteConfig.telegramDmUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 rounded-md bg-gradient-to-b from-brand-accent to-brand-accent-dark px-4 py-3 text-sm font-bold text-brand-bg"
+              >
+                <IconTelegram className="!h-4 !w-4" />
+                {tNav("cta")}
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+      {isOpen && prefs.style === "panel" && (
+        <>
+          <button type="button" className="fixed inset-0 z-[66] hidden cursor-default md:block" onClick={() => setOpen(false)} aria-label={t("close")} />
+          <div
+            className={`float-menu-panel fixed z-[67] hidden max-h-[80vh] w-[320px] flex-col overflow-hidden rounded-lg border border-brand-accent/40 bg-brand-surface/95 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.85),0_0_40px_rgba(51,214,160,0.15)] backdrop-blur-xl md:flex ${PANEL_POS[prefs.pos]}`}
+            role="dialog"
+            aria-label={t("aria")}
+          >
+            <Link href="/" onClick={() => setOpen(false)} className="flex items-center justify-center border-b border-brand-hairline px-4 py-3">
+              <LogoMark variant="header" hasLogo={logoExists} />
+            </Link>
+            <nav className="flex-1 overflow-y-auto p-2" aria-label={t("aria")}>
+              {items.map((it, i) => {
+                const Icon = it.icon;
+                const on = isOn(pathname, it.href);
+                const first = i === 0 || items[i - 1].group !== it.group;
+                return (
+                  <div key={it.key}>
+                    {first && <p className="px-2 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-accent">{t(`group.${it.group}`)}</p>}
+                    <Link
+                      href={it.href}
+                      onClick={() => setOpen(false)}
+                      className={`flex items-center gap-3 rounded-md px-2 py-2 text-sm font-medium transition-colors ${on ? "bg-brand-accent/15 text-brand-accent" : "text-brand-ink hover:bg-brand-surface-2 hover:text-brand-accent"}`}
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-accent/10 text-brand-accent">
+                        <Icon className="!h-4 !w-4" />
+                      </span>
+                      {t(`${it.key}.t`)}
+                    </Link>
+                  </div>
+                );
+              })}
+            </nav>
+            <div className="grid grid-cols-2 gap-2 border-t border-brand-hairline p-2">
+              <Link href="/account" onClick={() => setOpen(false)} className="flex items-center justify-center gap-1.5 rounded-md border border-brand-hairline px-2 py-2 text-xs font-semibold text-brand-ink hover:border-brand-accent/60">
+                <IconLock className="!h-3.5 !w-3.5" />
+                {tNav("account")}
+              </Link>
+              <a href={siteConfig.telegramDmUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 rounded-md bg-brand-accent px-2 py-2 text-xs font-bold text-brand-bg">
+                <IconTelegram className="!h-3.5 !w-3.5" />
+                {tNav("cta")}
+              </a>
+            </div>
+          </div>
+        </>
+      )}
+    </ToBody>
+  );
+}
+
+export function Header({ logoExists, homeMenu }: { logoExists: boolean; homeMenu?: HomeMenuPrefs }) {
   const t = useTranslations("Menu");
   const tNav = useTranslations("Nav");
   const pathname = usePathname();
   const [drawer, setDrawer] = useState(false);
+  // 2026-12-15: Home no computador - menu fixo por cima da abertura; rolou quase meia tela = recolhe no botão "Menu" flutuante
+  const isHome = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 768px)");
+    const check = () => setScrolled(wide.matches && window.scrollY > window.innerHeight * 0.45);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    wide.addEventListener("change", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      wide.removeEventListener("change", check);
+    };
+  }, []);
+  const collapsed = isHome && scrolled;
   const [openKey, setOpenKey] = useState<string | null>(null);
   const closeTimer = useRef<number | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
@@ -177,7 +355,12 @@ export function Header({ logoExists }: { logoExists: boolean }) {
     `nav-pill flex items-center gap-1.5 whitespace-nowrap text-sm font-medium ${on ? "nav-pill-active" : "text-brand-ink-dim"} ${open ? "!text-brand-accent" : ""}`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-brand-hairline bg-brand-bg/90 backdrop-blur">
+    <header
+      className={`sticky top-0 z-50 border-b border-brand-hairline bg-brand-bg/90 backdrop-blur transition-[transform,opacity] duration-500 ${
+        isHome ? `home-header md:fixed md:inset-x-0 ${collapsed ? "md:pointer-events-none md:-translate-y-full md:opacity-0" : ""}` : ""
+      }`}
+    >
+      {isHome && <FloatMenu prefs={homeMenu ?? { pos: "right", style: "drawer" }} logoExists={logoExists} show={collapsed} />}
       <div className="mx-auto flex max-w-6xl items-stretch justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center py-1 xl:pb-[6px] xl:pt-[2px]">
           <LogoMark variant="header" hasLogo={logoExists} />

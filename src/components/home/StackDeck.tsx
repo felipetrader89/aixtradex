@@ -2,14 +2,15 @@
 
 import { useEffect } from "react";
 
-// HOME EM CARTÕES (2026-12-06, ideia do Alesson). Cada seção marcada com [data-stack] é um cartão.
-// COMPUTADOR (>= 768px): baralho - o cartão gruda no topo e o próximo sobe POR CIMA dele; o de trás escurece e encolhe um pouco.
-//   - cartão mais alto que a tela gruda pela parte de baixo (top negativo) pra dar tempo de ler tudo;
-//   - "encolher" usa a propriedade `scale` (não briga com o transform do [data-reveal]); cartão > 1,1 tela não encolhe.
-// CELULAR: SEM grudar. A barra de endereço do celular aparece/some ao rolar e todo elemento grudado (sticky) pula junto -
-//   da parte dos Planos pra baixo os cartões são maiores que a tela e ficavam grudados quase o tempo todo -> tremia e piscava
-//   (o mapa animado dentro do cartão grudado forçava redesenho). No celular cada cartão ENTRA subindo e crescendo quando chega
-//   na tela (uma vez só, sem trabalho a cada rolagem).
+// HOME EM CARTÕES. Cada seção marcada com [data-stack] é um cartão.
+// COMPUTADOR (>= 768px) - 2026-12-15 (Alesson: "não conseguimos ver todo o card, sempre fica de fora o título"):
+//   - a ABERTURA ([data-home-stage]) é uma tela inteira parada: menu em cima, faixa de cotações embaixo, headline e números no meio;
+//   - cada cartão tem o tamanho da tela e o conteúdo se AJUSTA pra caber inteiro (zoom = espaço / altura do conteúdo, nunca maior
+//     que 1) - o título nunca fica de fora, em qualquer resolução;
+//   - ao rolar, o próximo cartão entra DA DIREITA PRA ESQUERDA por cima do anterior, com a borda da frente acesa em neon e um
+//     leve giro 3D; o de trás recua, escurece e vai um pouco pra esquerda. Classe "deck-on" no <html> liga o CSS (globals.css).
+//   - posição "natural" de cada cartão = soma das alturas dos anteriores (todos têm altura fixa) - sem ler a posição do sticky.
+// CELULAR: sem grudar (a barra de endereço fazia tremer); cada cartão ENTRA subindo quando chega na tela.
 // Sem JavaScript (ou com "reduzir movimento") os cartões aparecem normais.
 export function StackDeck() {
   useEffect(() => {
@@ -33,7 +34,7 @@ export function StackDeck() {
       );
       for (const c of all) {
         const r = c.getBoundingClientRect();
-        if (r.top < window.innerHeight && r.bottom > 0) continue; // já na tela: fica como está
+        if (r.top < window.innerHeight && r.bottom > 0) continue;
         c.classList.add("stack-armed");
         io.observe(c);
       }
@@ -43,76 +44,159 @@ export function StackDeck() {
       };
     };
 
-    // ---------- computador: baralho ----------
+    // ---------- computador: abertura parada + cartões que entram da direita ----------
     const desktopSetup = () => {
-      const header = document.querySelector<HTMLElement>("header");
+      const root = document.documentElement;
+      root.classList.add("deck-on");
+      const stage = document.querySelector<HTMLElement>("[data-home-stage]");
+      const heroInner = stage?.querySelector<HTMLElement>("[data-hero-inner]") ?? null;
+      const GAP = 12; // margem do cartão até a borda da tela
       let cards: HTMLElement[] = [];
-      let tops: number[] = [];
-      let heights: number[] = [];
-      const lastS = new Map<HTMLElement, string>();
-      const lastD = new Map<HTMLElement, string>();
+      let tops: number[] = []; // onde cada um gruda
+      let hs: number[] = []; // altura de cada um
+      let offs: number[] = []; // posição natural no documento
       let vh = window.innerHeight;
       let raf = 0;
       let pending = 0;
-      const set = (c: HTMLElement, map: Map<HTMLElement, string>, name: string, v: string) => {
-        if (map.get(c) === v) return;
-        map.set(c, v);
-        c.style.setProperty(name, v);
+      let measuring = false;
+      const naturals = new Map<HTMLElement, number>();
+
+      const fitHero = () => {
+        if (!stage || !heroInner) return;
+        const box = heroInner.parentElement as HTMLElement; // a <section> da abertura
+        heroInner.style.zoom = "1";
+        const cs = getComputedStyle(box);
+        const avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const nat = heroInner.offsetHeight;
+        const z = nat > 0 ? Math.max(0.55, Math.min(1, avail / nat)) : 1;
+        heroInner.style.zoom = z < 0.999 ? z.toFixed(3) : "";
+      };
+      // conteúdo do cartão cabe inteiro: zoom nos filhos diretos
+      const fitCard = (c: HTMLElement, H: number) => {
+        c.style.setProperty("--fit", "1");
+        c.style.height = "auto";
+        const cs = getComputedStyle(c);
+        const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        const nat = c.offsetHeight - pad;
+        c.style.height = "";
+        naturals.set(c, c.offsetHeight);
+        const z = nat > 0 ? Math.max(0.5, Math.min(1, (H - pad - 4) / nat)) : 1;
+        c.style.setProperty("--fit", z.toFixed(3));
+      };
+
+      const layout = () => {
+        measuring = true;
+        vh = window.innerHeight;
+        root.style.setProperty("--deck-h", `${vh - GAP * 2}px`);
+        root.style.setProperty("--hdr-h", `${document.querySelector("header")?.offsetHeight ?? 77}px`);
+        fitHero();
+        cards = all.filter((c) => getComputedStyle(c).display !== "none");
+        const H = vh - GAP * 2;
+        for (const c of cards) fitCard(c, H);
+        const list: HTMLElement[] = stage ? [stage, ...cards] : cards;
+        tops = list.map((el) => (el === stage ? 0 : GAP));
+        hs = list.map((el) => (el === stage ? stage!.offsetHeight : H));
+        // posição natural: a abertura começa no topo do <main>; cada cartão vem logo depois do anterior (sem margens no modo baralho)
+        // o 1º da lista começa onde está agora (sem sticky ativo ele ainda não foi deslocado: a abertura é o 1º filho do <main>)
+        const firstTop = list[0] === stage ? (document.querySelector("main")?.getBoundingClientRect().top ?? 0) + window.scrollY : (list[0].previousElementSibling?.getBoundingClientRect().bottom ?? 0) + window.scrollY;
+        let acc = firstTop;
+        offs = list.map((el, i) => {
+          const o = acc;
+          acc += hs[i];
+          return o;
+        });
+        list.forEach((el, i) => {
+          el.style.zIndex = String(i + 1);
+        });
+        cardsAll = list;
+        measuring = false;
+        paint();
+      };
+      let cardsAll: HTMLElement[] = [];
+      const memo = new Map<HTMLElement, Record<string, string>>();
+      const setVar = (el: HTMLElement, name: string, v: string) => {
+        const prev = memo.get(el) ?? {};
+        if (prev[name] === v) return;
+        prev[name] = v;
+        memo.set(el, prev);
+        el.style.setProperty(name, v);
       };
       const paint = () => {
         raf = 0;
-        if (reduce) return;
-        for (let i = 0; i < cards.length; i++) {
-          const next = cards[i + 1];
-          let p = 0;
-          if (next) {
-            const stuck = Math.max(tops[i], 0);
-            const nt = next.getBoundingClientRect().top;
-            p = Math.min(1, Math.max(0, (vh - nt) / Math.max(vh - stuck, 1)));
-          }
-          set(cards[i], lastS, "--stack-s", heights[i] <= vh * 1.1 ? (1 - 0.06 * p).toFixed(3) : "1");
-          set(cards[i], lastD, "--stack-d", (0.5 * p).toFixed(2));
+        const s = window.scrollY;
+        const n = cardsAll.length;
+        const enter: number[] = new Array(n).fill(0); // 1 = fora (à direita), 0 = no lugar
+        for (let i = 0; i < n; i++) {
+          if (i === 0) continue;
+          const nat = offs[i] - s;
+          const L = Math.max(1, hs[i - 1] + tops[i - 1] - tops[i]);
+          const p = Math.min(1, Math.max(0, (nat - tops[i]) / L));
+          enter[i] = p;
+          const el = cardsAll[i];
+          // pino visual no topo enquanto entra (sem o sticky ainda): sobe o que falta e desliza da direita
+          const dy = nat > tops[i] ? tops[i] - nat : 0;
+          setVar(el, "--dx", reduce ? "0" : p.toFixed(4));
+          setVar(el, "--dy", `${Math.round(reduce ? 0 : p >= 1 ? 0 : dy)}px`);
+          setVar(el, "--edge", p > 0.002 && p < 0.998 ? "1" : "0");
         }
-      };
-      const layout = () => {
-        vh = window.innerHeight;
-        cards = all.filter((c) => c.offsetHeight > 0);
-        const base = (header?.offsetHeight ?? 64) + 10;
-        heights = cards.map((c) => c.offsetHeight);
-        tops = cards.map((c, i) => {
-          const top = Math.round(Math.min(base + Math.min(i, 5) * 6, vh - heights[i] - 14));
-          const v = `${top}px`;
-          if (c.style.getPropertyValue("--stack-top") !== v) c.style.setProperty("--stack-top", v);
-          return top;
-        });
-        paint();
+        for (let i = 0; i < n; i++) {
+          const el = cardsAll[i];
+          const q = i + 1 < n ? 1 - enter[i + 1] : 0; // quanto o próximo já cobriu este
+          setVar(el, "--q", reduce ? "0" : q.toFixed(4));
+        }
       };
       const onScroll = () => {
         if (!raf) raf = requestAnimationFrame(paint);
       };
       layout();
       const ro = new ResizeObserver(() => {
-        // 2026-12-14: cartão que nasce escondido e aparece depois (vitrine da v8, carregada no navegador) também refaz o baralho
-        const changed = cards.some((c, i) => Math.abs(c.offsetHeight - (heights[i] ?? 0)) > 2) || all.filter((c) => c.offsetHeight > 0).length !== cards.length;
-        if (!changed || pending) return;
+        if (measuring || pending) return;
+        const changed = all.some((c) => {
+          if (getComputedStyle(c).display === "none") return cardsAll.includes(c);
+          return !cardsAll.includes(c);
+        });
+        if (!changed) {
+          // conteúdo mudou de tamanho (vitrine carregada, lista nova): mede de novo só se a altura natural mudou de verdade
+          const grew = cards.some((c) => {
+            const before = naturals.get(c) ?? 0;
+            c.style.height = "auto";
+            const now = c.offsetHeight;
+            c.style.height = "";
+            return Math.abs(now - before) > 6;
+          });
+          if (!grew) return;
+        }
         pending = requestAnimationFrame(() => {
           pending = 0;
           layout();
         });
       });
       all.forEach((c) => ro.observe(c));
+      // a faixa de cotações e os números carregam depois e mudam o espaço da abertura: reajusta a headline quando a caixa muda
+      const heroBox = heroInner?.parentElement ?? null;
+      let heroH = heroBox?.clientHeight ?? 0;
+      const roHero = new ResizeObserver(() => {
+        if (!heroBox || Math.abs(heroBox.clientHeight - heroH) < 2) return;
+        heroH = heroBox.clientHeight;
+        fitHero();
+      });
+      if (heroBox) roHero.observe(heroBox);
       window.addEventListener("resize", layout);
       window.addEventListener("scroll", onScroll, { passive: true });
       return () => {
         ro.disconnect();
+        roHero.disconnect();
         window.removeEventListener("resize", layout);
         window.removeEventListener("scroll", onScroll);
         cancelAnimationFrame(raf);
         cancelAnimationFrame(pending);
-        all.forEach((c) => {
-          c.style.removeProperty("--stack-top");
-          c.style.removeProperty("--stack-s");
-          c.style.removeProperty("--stack-d");
+        root.classList.remove("deck-on");
+        root.style.removeProperty("--deck-h");
+        root.style.removeProperty("--hdr-h");
+        if (heroInner) heroInner.style.zoom = "";
+        [...all, ...(stage ? [stage] : [])].forEach((c) => {
+          ["--dx", "--dy", "--edge", "--q", "--fit"].forEach((v) => c.style.removeProperty(v));
+          c.style.zIndex = "";
         });
       };
     };

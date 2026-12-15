@@ -59,7 +59,7 @@ export function Hero({
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
       {canvas && <HeroCanvas />}
 
-      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
+      <div data-hero-inner className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
         <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
           {brand && (
             <div className="flex items-center gap-3" aria-hidden>

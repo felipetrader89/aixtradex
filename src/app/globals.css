@@ -1221,3 +1221,178 @@ html.panel-scroll.near-bar {
 }
 .feed-x { animation: feed-x 90s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .feed-x { animation: none; } }
+
+/* ---------- 2026-12-15 HOME NO COMPUTADOR (pedido do Alesson) - components/home/StackDeck.tsx + components/layout/Header.tsx ----------
+   Abertura = uma tela (menu em cima, faixa de cotações embaixo, headline e números no meio), parada enquanto os cartões entram.
+   Cartões = uma tela cada, conteúdo ajustado pra caber (zoom em --fit), entrando DA DIREITA com a borda acesa em neon e giro 3D.
+   O rodapé (faixa de cotações + rodapé) também ocupa a tela toda. Celular não muda. */
+@media (min-width: 768px) {
+  .home-stage {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--hdr-h, 77px);
+    overflow: hidden;
+    background-color: var(--color-brand-bg);
+    transform: translateX(calc(var(--q, 0) * -4%)) scale(calc(1 - var(--q, 0) * 0.05));
+    transform-origin: 50% 50%;
+  }
+  .home-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #03080f;
+    opacity: calc(var(--q, 0) * 0.65);
+    pointer-events: none;
+    z-index: 30;
+  }
+  .home-stage > .hero-glow {
+    order: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 0;
+  }
+  .home-stage > .home-stage-stats {
+    order: 2;
+    flex: none;
+    padding-top: 0.25rem;
+    padding-bottom: 1rem;
+  }
+  .home-stage > .home-stage-ticker {
+    order: 3;
+    flex: none;
+  }
+
+  .deck-on [data-stack] {
+    top: 12px;
+    height: var(--deck-h, calc(100vh - 24px));
+    width: calc(100% - 24px);
+    max-width: none;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 1.25rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 26px;
+    border: 1px solid rgba(51, 214, 160, 0.22);
+    background:
+      linear-gradient(rgba(51, 214, 160, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+      linear-gradient(90deg, rgba(51, 214, 160, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+      radial-gradient(1100px 480px at 88% -12%, rgba(51, 214, 160, 0.11), transparent 62%),
+      linear-gradient(180deg, #0c1a2b, #08111d);
+    scale: none;
+    transform: perspective(1800px) translate3d(calc(var(--dx, 0) * 104% - var(--q, 0) * 5%), var(--dy, 0px), 0) rotateY(calc(var(--dx, 0) * -14deg))
+      scale(calc(1 - var(--q, 0) * 0.06));
+    transform-origin: 0% 50%;
+    will-change: transform;
+    box-shadow: -40px 0 90px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .deck-on [data-stack] > * {
+    zoom: var(--fit, 1);
+    flex: none;
+    width: 100%;
+    max-width: 72rem;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  /* borda da frente acesa enquanto o cartão entra */
+  .deck-on [data-stack]::before {
+    left: 0;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    height: auto;
+    background: linear-gradient(180deg, transparent, #33d6a0 18%, #c8fff0 50%, #33d6a0 82%, transparent);
+    box-shadow: 0 0 22px 3px rgba(51, 214, 160, 0.6), 0 0 70px 14px rgba(51, 214, 160, 0.22);
+    opacity: var(--edge, 0);
+    transition: opacity 0.25s ease;
+    z-index: 7;
+  }
+  .deck-on [data-stack]::after {
+    opacity: calc(var(--q, 0) * 0.62);
+  }
+  /* depois dos cartões: aviso de risco e o fim da página (faixa de cotações + rodapé) passam por cima e ocupam a tela */
+  .deck-on .home-tail {
+    position: relative;
+    z-index: 80;
+    max-width: none;
+    padding-top: 2.5rem;
+    background-color: var(--color-brand-bg);
+  }
+  .deck-on .home-tail > * {
+    max-width: 64rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .deck-on .site-end {
+    position: relative;
+    z-index: 80;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-brand-bg);
+  }
+  .deck-on .site-end > footer {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* botão "Menu" flutuante e o menu que ele abre (Home, computador) */
+.float-menu-btn::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid rgba(51, 214, 160, 0.55);
+  animation: float-ring 2.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes float-ring {
+  0% { opacity: 0.8; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.18, 1.5); }
+}
+@keyframes float-in-right {
+  0% { transform: translateX(105%); clip-path: inset(0 0 0 100%); filter: brightness(1.8); }
+  60% { filter: brightness(1.15); }
+  100% { transform: none; clip-path: inset(0 0 0 0); filter: none; }
+}
+@keyframes float-in-left {
+  0% { transform: translateX(-105%); clip-path: inset(0 100% 0 0); filter: brightness(1.8); }
+  60% { filter: brightness(1.15); }
+  100% { transform: none; clip-path: inset(0 0 0 0); filter: none; }
+}
+@keyframes float-shade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes float-panel { from { opacity: 0; transform: translateY(-50%) scale(0.94); filter: blur(4px); } to { opacity: 1; filter: none; } }
+.float-from-right { animation: float-in-right 0.48s cubic-bezier(0.2, 0.85, 0.2, 1) both; }
+.float-from-left { animation: float-in-left 0.48s cubic-bezier(0.2, 0.85, 0.2, 1) both; }
+.float-menu-drawer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, #33d6a0 20%, #c8fff0 50%, #33d6a0 80%, transparent);
+  box-shadow: 0 0 20px 3px rgba(51, 214, 160, 0.55);
+  pointer-events: none;
+}
+.float-from-right::before { left: -1px; }
+.float-from-left::before { right: -1px; }
+.float-menu-shade { animation: float-shade 0.3s ease both; }
+.float-menu-panel { animation: float-shade 0.25s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .float-from-right, .float-from-left, .float-menu-shade, .float-menu-panel { animation: none; }
+  .float-menu-btn::after { animation: none; }
+}

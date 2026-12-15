@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Flag } from "@/components/ui/Flag";
 
 // Avisos da Home (2026-12-05): "Cliente do <país> lucrou +$X na estratégia Y". Só conta real de cliente (ver lib/home-feed.ts).
 // Um de cada vez, no canto de baixo à esquerda (o foguetinho fica à direita), some sozinho. Som curtinho e baixo só depois
@@ -13,7 +14,6 @@ const SHOW_MS = 6500;
 const GAP_MS = 14000;
 const FIRST_MS = 7000;
 
-const flag = (cc: string) => cc.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
 
 function ding() {
   try {
@@ -116,7 +116,7 @@ export function HomeToasts({ locale, labels }: { locale: string; labels: ToastLa
         <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-accent to-transparent" aria-hidden="true" />
         <span className="live-dot shrink-0" aria-hidden="true" />
         <span className="shrink-0 text-base leading-none" aria-hidden="true">
-          {cur.country ? flag(cur.country) : "🌍"}
+          <Flag code={cur.country} className="!h-3 !w-4" />
         </span>
         <p className="min-w-0 flex-1 truncate text-[12px] text-brand-ink sm:text-[13px]">
           {text} <span className="text-brand-ink-dim">· {ago}</span>

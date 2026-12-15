@@ -6,8 +6,8 @@ import { operateNewsAction } from "@/app/actions/strategies";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { NewsEvent } from "@/lib/news-center";
+import { Flag } from "@/components/ui/Flag";
 
-const FLAG: Record<string, string> = { USD: "🇺🇸", EUR: "🇪🇺", GBP: "🇬🇧", JPY: "🇯🇵", AUD: "🇦🇺", NZD: "🇳🇿", CAD: "🇨🇦", CHF: "🇨🇭", CNY: "🇨🇳" };
 
 export type RobotNews = { filter: boolean; before: number; after: number; medium: boolean; strategyOn: boolean; signalsFilter: boolean | null; nsPairs: Record<string, string>; armMin: number };
 
@@ -120,7 +120,7 @@ export function NewsCenter({ events, robot, login, base }: { events: NewsEvent[]
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-brand-ink">
-                        <span className="text-lg leading-none">{FLAG[e.country] ?? "🌍"}</span>
+                        <Flag ccy={e.country} className="!h-3.5 !w-5" />
                         <span className="font-mono text-xs text-brand-ink-dim">{e.country}</span>
                         {e.title}
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${e.impact === "High" ? "bg-red-500/20 text-red-300" : "bg-amber-400/20 text-amber-200"}`}>

@@ -5458,7 +5458,8 @@
     "book": {
       "t": "Ai X Book",
       "d": "Resultados verificados directo del robot"
-    }
+    },
+    "float": "Menú"
   },
   "PageFacts": {
     "products": [

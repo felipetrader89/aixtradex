@@ -7,8 +7,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { toggleCalendarAlertAction } from "@/app/actions/calendar";
 import type { CalRange, CalRow } from "@/lib/calendar";
 import { useNow } from "@/components/account/Countdown";
+import { Flag } from "@/components/ui/Flag";
 
-const FLAG: Record<string, string> = { USD: "🇺🇸", EUR: "🇪🇺", GBP: "🇬🇧", JPY: "🇯🇵", AUD: "🇦🇺", NZD: "🇳🇿", CAD: "🇨🇦", CHF: "🇨🇭", CNY: "🇨🇳", ALL: "🌍" };
 const RANGES: CalRange[] = ["lastweek", "yesterday", "today", "tomorrow", "week", "nextweek", "month"];
 const IMPACTS = ["High", "Medium", "Low", "Holiday"] as const;
 const IMPACT_STYLE: Record<string, string> = { High: "bg-red-500", Medium: "bg-amber-400", Low: "bg-yellow-200/70", Holiday: "bg-slate-400" };
@@ -78,7 +78,7 @@ export function AiXCalendar({ rows, range, date, alerts, basePath, newsHref }: {
         <span className="mx-1 h-5 w-px bg-brand-hairline" />
         {allCcy.map((c) => (
           <button key={c} type="button" onClick={() => setCcys((a) => toggle(a, c))} aria-pressed={ccys.includes(c)} className={chip(ccys.includes(c))}>
-            {FLAG[c] ?? "🏳️"} {c}
+            {c === "ALL" ? "🌍" : <Flag ccy={c} className="!h-3 !w-4 align-[-1px]" />} {c}
           </button>
         ))}
         {alerts && (
@@ -122,7 +122,7 @@ export function AiXCalendar({ rows, range, date, alerts, basePath, newsHref }: {
                     <tr key={r.key} className={`border-t border-brand-hairline ${past ? "opacity-60" : ""} ${!past && at - now < 3_600_000 ? "bg-red-500/5" : ""}`}>
                       <td className="px-4 py-2.5 font-mono text-xs text-brand-ink">{r.title.includes("All Day") || r.impact === "Holiday" ? t("allDay") : hour.format(at)}</td>
                       <td className="py-2.5 text-xs font-bold text-brand-ink">
-                        {FLAG[r.country] ?? "🏳️"} {r.country}
+                        <Flag ccy={r.country} className="!h-3 !w-4 align-[-1px]" /> {r.country}
                       </td>
                       <td className="py-2.5">
                         <span className="flex gap-0.5" title={t(`impact.${r.impact}`)}>

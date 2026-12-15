@@ -357,11 +357,14 @@ export async function saveUiAction(form: FormData) {
   const prev = await getSetting("ui");
   const mobileRev = force ? Math.floor(Date.now() / 1000) : (prev?.mobileRev ?? 0);
   const feedDesktop = field(form, "feedDesktop") === "closed" ? "closed" : "open";
-  await setSetting("ui", { adminMenu, clientMenu, adminMobile, clientMobile, mobileRev, feedDesktop });
+  // 2026-12-15: botão "Menu" flutuante da Home (computador) - posição e jeito de abrir
+  const homeMenuPos = (["top", "right", "left", "bottom"] as const).find((v) => v === field(form, "homeMenuPos")) ?? "right";
+  const homeMenuStyle = field(form, "homeMenuStyle") === "panel" ? "panel" : "drawer";
+  await setSetting("ui", { adminMenu, clientMenu, adminMobile, clientMobile, mobileRev, feedDesktop, homeMenuPos, homeMenuStyle });
   await logEvent(
     admin.email,
     "ui.menu",
-    `Menu no computador: admin ${adminMenu}, clientes ${clientMenu} · celular: admin ${adminMobile}, clientes ${clientMobile}${force ? " (valendo pra todos)" : ""} · faixa de notícias ${feedDesktop === "closed" ? "fechada" : "aberta"}`
+    `Menu no computador: admin ${adminMenu}, clientes ${clientMenu} · celular: admin ${adminMobile}, clientes ${clientMobile}${force ? " (valendo pra todos)" : ""} · faixa de notícias ${feedDesktop === "closed" ? "fechada" : "aberta"} · menu da Home ${homeMenuPos}/${homeMenuStyle}`
   );
   revalidatePath("/", "layout");
   back("appearance", force ? "Aparência salva e o menu do celular já vale pra todo mundo, inclusive quem tinha trocado." : "Aparência salva. Já vale no seu painel e no dos clientes.");

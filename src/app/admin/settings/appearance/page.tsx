@@ -374,6 +374,48 @@ export default async function AppearanceSettings({ searchParams }: Props) {
             </span>
           </label>
         </Panel>
+        <Panel title="🧭 Menu flutuante da Home (site, computador)">
+          <p className="mb-3 text-sm text-brand-ink-dim">
+            Na Home, o menu fica no topo enquanto a abertura aparece. Ao rolar a página ele se recolhe num botão &quot;☰ Menu&quot; flutuante. Escolha onde o botão fica e como o menu abre.
+            As outras páginas do site não mudam.
+          </p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-brand-ink-dim">Onde o botão fica</p>
+          <div className="grid gap-3 sm:grid-cols-4">
+            {(
+              [
+                ["right", "Direita", "No meio da lateral direita da tela."],
+                ["left", "Esquerda", "No meio da lateral esquerda da tela."],
+                ["top", "Topo", "No alto da tela, no centro."],
+                ["bottom", "Fundo", "Embaixo, no centro da tela."],
+              ] as const
+            ).map(([v, name, text]) => (
+              <label key={v} className="cursor-pointer">
+                <input type="radio" name="homeMenuPos" value={v} defaultChecked={(ui?.homeMenuPos ?? "right") === v} className="peer sr-only" />
+                <div className="flex h-full flex-col gap-1 rounded-xl border border-brand-hairline p-3 transition peer-checked:border-brand-accent peer-checked:bg-brand-accent/10 hover:border-brand-ink-dim">
+                  <p className="text-sm font-semibold text-brand-ink">{name}</p>
+                  <p className="text-xs text-brand-ink-dim">{text}</p>
+                </div>
+              </label>
+            ))}
+          </div>
+          <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-wider text-brand-ink-dim">Como o menu abre</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(
+              [
+                ["drawer", "Gaveta lateral", "Desliza da lateral com a logomarca no topo e os grupos de páginas em quadros (igual ao celular)."],
+                ["panel", "Painel suspenso", "Um painel ao lado do botão: logomarca no topo e as páginas uma embaixo da outra, com ícones."],
+              ] as const
+            ).map(([v, name, text]) => (
+              <label key={v} className="cursor-pointer">
+                <input type="radio" name="homeMenuStyle" value={v} defaultChecked={(ui?.homeMenuStyle ?? "drawer") === v} className="peer sr-only" />
+                <div className="flex h-full flex-col gap-1 rounded-xl border border-brand-hairline p-3 transition peer-checked:border-brand-accent peer-checked:bg-brand-accent/10 hover:border-brand-ink-dim">
+                  <p className="text-sm font-semibold text-brand-ink">{name}</p>
+                  <p className="text-xs text-brand-ink-dim">{text}</p>
+                </div>
+              </label>
+            ))}
+          </div>
+        </Panel>
         <Panel title="📡 Faixa de notícias e análises (painel dos clientes)">
           <p className="mb-3 text-sm text-brand-ink-dim">
             No celular fica sempre só a barrinha &quot;📡 Notícias e análises ● Ver todas&quot;. No computador, escolha como ela começa - cada cliente ainda pode ocultar ou mostrar
