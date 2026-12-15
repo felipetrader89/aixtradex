@@ -3,15 +3,20 @@
 import { useEffect } from "react";
 
 // HOME EM CARTÕES. Cada seção marcada com [data-stack] é um cartão.
-// COMPUTADOR (>= 768px) - 2026-12-15 (Alesson: "não conseguimos ver todo o card, sempre fica de fora o título"):
-//   - a ABERTURA ([data-home-stage]) é uma tela inteira parada: menu em cima, faixa de cotações embaixo, headline e números no meio;
-//   - cada cartão tem o tamanho da tela e o conteúdo se AJUSTA pra caber inteiro (zoom = espaço / altura do conteúdo, nunca maior
-//     que 1) - o título nunca fica de fora, em qualquer resolução;
-//   - ao rolar, o próximo cartão entra DA DIREITA PRA ESQUERDA por cima do anterior, com a borda da frente acesa em neon e um
-//     leve giro 3D; o de trás recua, escurece e vai um pouco pra esquerda. Classe "deck-on" no <html> liga o CSS (globals.css).
-//   - posição "natural" de cada cartão = soma das alturas dos anteriores (todos têm altura fixa) - sem ler a posição do sticky.
-// CELULAR: sem grudar (a barra de endereço fazia tremer); cada cartão ENTRA subindo quando chega na tela.
-// Sem JavaScript (ou com "reduzir movimento") os cartões aparecem normais.
+// COMPUTADOR (>= 768px) - refeito em 2026-12-15 (2ª versão, pedido do Alesson: "os cards deveriam ser flutuantes, mostrar todos os
+// cantos, com espaço acima/abaixo e dos lados; ao rolar o card vem e fica centralizado; não pode pular; sem rolagem pro lado;
+// informação pequena demais em monitor menor - pense no cliente final"):
+//   - cartão FLUTUANTE: margem em volta, cantos à mostra, altura = o conteúdo (não a tela);
+//   - rolagem NATIVA do navegador; quando a pessoa PARA de rolar, a página desliza suave até o próximo cartão (na direção da
+//     rolagem) ficar centralizado. Cartão maior que a tela para pelo alto e rola livre. Nada mexe durante a rolagem (era isso que "pulava").
+//     O scroll-snap do CSS foi testado e puxava a página de volta pra abertura a cada giro da roda - não usar;
+//   - entrada da DIREITA quando o cartão aparece (animação curta, uma vez, no compositor do navegador = lisa);
+//   - ajuste de tamanho LEVE: o conteúdo só encolhe até 88% pra caber inteiro; se nem assim cabe, fica no tamanho normal e rola
+//     (o título aparece no alto - encaixe pelo topo). Letra nunca fica miúda;
+//   - a abertura ([data-home-stage]) ocupa a tela: menu em cima, cotações embaixo, headline e números no meio.
+//   Classe "deck-on" no <html> liga o CSS. A largura da página fica travada (sem rolagem pro lado).
+// CELULAR: sem grudar; cada cartão ENTRA subindo quando chega na tela.
+const MIN_FIT = 0.88;
 export function StackDeck() {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -44,143 +49,91 @@ export function StackDeck() {
       };
     };
 
-    // ---------- computador: abertura parada + cartões que entram da direita ----------
+    // ---------- computador ----------
     const desktopSetup = () => {
       const root = document.documentElement;
       root.classList.add("deck-on");
       const stage = document.querySelector<HTMLElement>("[data-home-stage]");
       const heroInner = stage?.querySelector<HTMLElement>("[data-hero-inner]") ?? null;
-      const GAP = 12; // margem do cartão até a borda da tela
-      let cards: HTMLElement[] = [];
-      let tops: number[] = []; // onde cada um gruda
-      let hs: number[] = []; // altura de cada um
-      let offs: number[] = []; // posição natural no documento
-      let vh = window.innerHeight;
-      let raf = 0;
-      let pending = 0;
-      let measuring = false;
+      const MARGIN = 28; // espaço em volta do cartão (em cima e embaixo)
       const naturals = new Map<HTMLElement, number>();
+      let measuring = false;
 
       const fitHero = () => {
         if (!stage || !heroInner) return;
-        const box = heroInner.parentElement as HTMLElement; // a <section> da abertura
+        const box = heroInner.parentElement as HTMLElement;
         heroInner.style.zoom = "1";
         const cs = getComputedStyle(box);
         const avail = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
         const nat = heroInner.offsetHeight;
-        const z = nat > 0 ? Math.max(0.55, Math.min(1, avail / nat)) : 1;
+        const z = nat > 0 ? Math.max(MIN_FIT, Math.min(1, avail / nat)) : 1;
         heroInner.style.zoom = z < 0.999 ? z.toFixed(3) : "";
       };
-      // conteúdo do cartão cabe inteiro: zoom nos filhos diretos
-      const fitCard = (c: HTMLElement, H: number) => {
+      // encolhe só um pouco pra caber inteiro; se precisar mais que isso, fica no tamanho normal e vira cartão "alto" (encaixa pelo topo)
+      const fitCard = (c: HTMLElement) => {
         c.style.setProperty("--fit", "1");
-        c.style.height = "auto";
-        const cs = getComputedStyle(c);
-        const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-        const nat = c.offsetHeight - pad;
-        c.style.height = "";
-        naturals.set(c, c.offsetHeight);
-        const z = nat > 0 ? Math.max(0.5, Math.min(1, (H - pad - 4) / nat)) : 1;
-        c.style.setProperty("--fit", z.toFixed(3));
+        const nat = c.offsetHeight;
+        naturals.set(c, nat);
+        const avail = window.innerHeight - MARGIN * 2;
+        const z = nat > avail ? avail / nat : 1;
+        if (z >= MIN_FIT) {
+          c.style.setProperty("--fit", z < 0.999 ? z.toFixed(3) : "1");
+          c.classList.remove("deck-tall");
+        } else {
+          c.style.setProperty("--fit", "1");
+          c.classList.add("deck-tall");
+        }
       };
-
       const layout = () => {
         measuring = true;
-        vh = window.innerHeight;
-        root.style.setProperty("--deck-h", `${vh - GAP * 2}px`);
         root.style.setProperty("--hdr-h", `${document.querySelector("header")?.offsetHeight ?? 77}px`);
         fitHero();
-        cards = all.filter((c) => getComputedStyle(c).display !== "none");
-        const H = vh - GAP * 2;
-        for (const c of cards) fitCard(c, H);
-        const list: HTMLElement[] = stage ? [stage, ...cards] : cards;
-        tops = list.map((el) => (el === stage ? 0 : GAP));
-        hs = list.map((el) => (el === stage ? stage!.offsetHeight : H));
-        // posição natural: a abertura começa no topo do <main>; cada cartão vem logo depois do anterior (sem margens no modo baralho)
-        // o 1º da lista começa onde está agora (sem sticky ativo ele ainda não foi deslocado: a abertura é o 1º filho do <main>)
-        const firstTop = list[0] === stage ? (document.querySelector("main")?.getBoundingClientRect().top ?? 0) + window.scrollY : (list[0].previousElementSibling?.getBoundingClientRect().bottom ?? 0) + window.scrollY;
-        let acc = firstTop;
-        offs = list.map((el, i) => {
-          const o = acc;
-          acc += hs[i];
-          return o;
+        all.forEach((c) => {
+          if (getComputedStyle(c).display !== "none") fitCard(c);
         });
-        list.forEach((el, i) => {
-          el.style.zIndex = String(i + 1);
-        });
-        cardsAll = list;
         measuring = false;
-        paint();
-      };
-      let cardsAll: HTMLElement[] = [];
-      const memo = new Map<HTMLElement, Record<string, string>>();
-      const setVar = (el: HTMLElement, name: string, v: string) => {
-        const prev = memo.get(el) ?? {};
-        if (prev[name] === v) return;
-        prev[name] = v;
-        memo.set(el, prev);
-        el.style.setProperty(name, v);
-      };
-      const paint = () => {
-        raf = 0;
-        const s = window.scrollY;
-        const n = cardsAll.length;
-        const enter: number[] = new Array(n).fill(0); // 1 = fora (à direita), 0 = no lugar
-        for (let i = 0; i < n; i++) {
-          if (i === 0) continue;
-          const nat = offs[i] - s;
-          const L = Math.max(1, hs[i - 1] + tops[i - 1] - tops[i]);
-          const p = Math.min(1, Math.max(0, (nat - tops[i]) / L));
-          enter[i] = p;
-          const el = cardsAll[i];
-          // pino visual no topo enquanto entra (sem o sticky ainda): sobe o que falta e desliza da direita
-          const dy = nat > tops[i] ? tops[i] - nat : 0;
-          setVar(el, "--dx", reduce ? "0" : p.toFixed(4));
-          setVar(el, "--dy", `${Math.round(reduce ? 0 : p >= 1 ? 0 : dy)}px`);
-          setVar(el, "--edge", p > 0.002 && p < 0.998 ? "1" : "0");
-        }
-        for (let i = 0; i < n; i++) {
-          const el = cardsAll[i];
-          const q = i + 1 < n ? 1 - enter[i + 1] : 0; // quanto o próximo já cobriu este
-          setVar(el, "--q", reduce ? "0" : q.toFixed(4));
-        }
-      };
-      const onScroll = () => {
-        if (!raf) raf = requestAnimationFrame(paint);
       };
       layout();
+
+      // entrada da direita: uma vez, quando o cartão começa a aparecer
+      let io: IntersectionObserver | null = null;
+      if (!reduce && "IntersectionObserver" in window) {
+        io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              e.target.classList.add("deck-in");
+              io?.unobserve(e.target);
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.04 },
+        );
+        for (const c of all) {
+          const r = c.getBoundingClientRect();
+          if (r.top < window.innerHeight * 0.92 && r.bottom > 0) continue; // já na tela: fica como está
+          c.classList.add("deck-armed");
+          io.observe(c);
+        }
+      }
+
+      // conteúdo que chega depois (vitrine das 40, placar, listas) muda a altura: mede de novo
+      let pending = 0;
       const ro = new ResizeObserver(() => {
         if (measuring || pending) return;
-        const changed = all.some((c) => {
-          if (getComputedStyle(c).display === "none") return cardsAll.includes(c);
-          return !cardsAll.includes(c);
-        });
-        if (!changed) {
-          // conteúdo mudou de tamanho (vitrine carregada, lista nova): mede de novo só se a altura natural mudou de verdade
-          // mede sem o ajuste (zoom 1), igual ao fitCard - senão o próprio ajuste parece "mudança" e vira um laço
-          const grew = cards.some((c) => {
-            const before = naturals.get(c) ?? 0;
-            const fit = c.style.getPropertyValue("--fit");
-            c.style.setProperty("--fit", "1");
-            c.style.height = "auto";
-            const now = c.offsetHeight;
-            c.style.height = "";
-            c.style.setProperty("--fit", fit);
-            return Math.abs(now - before) > 6;
-          });
-          if (!grew) return;
-        }
         pending = requestAnimationFrame(() => {
           pending = 0;
-          layout();
+          const changed = all.some((c) => {
+            if (getComputedStyle(c).display === "none") return false;
+            const fit = c.style.getPropertyValue("--fit");
+            c.style.setProperty("--fit", "1");
+            const now = c.offsetHeight;
+            c.style.setProperty("--fit", fit);
+            return Math.abs(now - (naturals.get(c) ?? 0)) > 6;
+          });
+          if (changed) layout();
         });
       });
-      // o cartão tem altura fixa: vigia o CONTEÚDO (filhos diretos) - a vitrine das 40 e as listas chegam depois e crescem
-      all.forEach((c) => {
-        ro.observe(c);
-        Array.from(c.children).forEach((ch) => ro.observe(ch));
-      });
-      // a faixa de cotações e os números carregam depois e mudam o espaço da abertura: reajusta a headline quando a caixa muda
+      all.forEach((c) => Array.from(c.children).forEach((ch) => ro.observe(ch)));
       const heroBox = heroInner?.parentElement ?? null;
       let heroH = heroBox?.clientHeight ?? 0;
       const roHero = new ResizeObserver(() => {
@@ -190,21 +143,129 @@ export function StackDeck() {
       });
       if (heroBox) roHero.observe(heroBox);
       window.addEventListener("resize", layout);
+
+      // quando a rolagem para, leva o próximo cartão pro meio da tela (veja "PARADAS" abaixo)
+      let settleT = 0;
+      let settling = false;
+      let settleTo = 0;
+      let settleEnd = 0;
+      let settleDir = 0;
+      let calmUntil = 0;
+      let dir = 0; // 1 = descendo, -1 = subindo
+      // posição na página sem contar a animação de entrada (o transform mexe no getBoundingClientRect)
+      const absTop = (el: HTMLElement) => {
+        let y = 0;
+        let n: HTMLElement | null = el;
+        while (n) {
+          y += n.offsetTop;
+          n = n.offsetParent as HTMLElement | null;
+        }
+        return y;
+      };
+      let dragging = false;
+      // PARADAS: a abertura (topo), o centro de cada cartão que cabe na tela e, nos cartões altos, o alto (descendo) ou o fim
+      // (subindo). Dentro de um cartão alto a rolagem é livre. Quando a pessoa para de rolar, a página desliza até a próxima
+      // parada NA DIREÇÃO em que ela rolava - um giro da roda = o próximo cartão chega e fica no meio. Nunca puxa de volta.
+      const settle = () => {
+        if (dragging || !dir) return;
+        const vh = window.innerHeight;
+        const y = window.scrollY;
+        const stops: number[] = [0];
+        for (const c of all) {
+          if (getComputedStyle(c).display === "none") continue;
+          const top = absTop(c);
+          const h = c.offsetHeight;
+          if (c.classList.contains("deck-tall")) {
+            const a = top - MARGIN;
+            const z = top + h + MARGIN - vh;
+            if (y > a + 2 && y < z - 2) return; // lendo um cartão alto: rolagem livre
+            stops.push(dir > 0 ? a : z);
+          } else {
+            stops.push(Math.round(top + h / 2 - vh / 2));
+          }
+        }
+        const ahead = stops.filter((s) => (dir > 0 ? s > y + 6 : s < y - 6));
+        if (!ahead.length) return;
+        const target = dir > 0 ? Math.min(...ahead) : Math.max(...ahead);
+        if (Math.abs(target - y) > vh * 0.95) return; // longe demais (ex.: rodapé) - deixa como está
+        settleTo = Math.max(0, Math.min(target, document.documentElement.scrollHeight - vh));
+        settleDir = dir;
+        settling = true;
+        window.clearTimeout(settleEnd);
+        settleEnd = window.setTimeout(endSettle, 1600); // garantia
+        window.scrollTo({ top: settleTo, behavior: reduce ? "auto" : "smooth" });
+      };
+      // fim do deslize: só quando chegou (ou a pessoa mexeu de novo) - senão o fim do deslize contaria como rolagem e
+      // a página andaria mais um cartão sozinha
+      function endSettle() {
+        if (settling) calmUntil = performance.now() + 260;
+        settling = false;
+        dir = 0;
+        window.clearTimeout(settleEnd);
+      }
+      // a direção vem SÓ do que a pessoa faz (roda do mouse, teclado) - o próprio deslize e o navegador ajustando a página
+      // (conteúdo que carrega) não contam como rolagem da pessoa
+      // durante o deslize (e logo depois) o resto do mesmo giro da roda / da inércia do touchpad é engolido - senão a página
+      // andaria 2 cartões de uma vez. Girar pro outro lado cancela o deslize na hora.
+      const onWheel = (e: WheelEvent) => {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.deltaY === 0) return;
+        const d = e.deltaY > 0 ? 1 : -1;
+        if (d === settleDir && (settling || performance.now() < calmUntil)) {
+          e.preventDefault();
+          // só a inércia do touchpad (passos pequenos) estica a calma; a roda do mouse (passo grande) volta a valer logo
+          if (!settling && Math.abs(e.deltaY) < 40) calmUntil = performance.now() + 220;
+          return;
+        }
+        if (settling) endSettle();
+        dir = d;
+      };
+      const KEYS: Record<string, number> = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 };
+      const onKey = (e: KeyboardEvent) => {
+        if (settling) endSettle();
+        const t = e.target as HTMLElement | null;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        const k = KEYS[e.key];
+        dir = k ? (e.key === " " && e.shiftKey ? -1 : k) : 0;
+      };
+      const onDown = () => {
+        dragging = true;
+      };
+      const onUp = () => {
+        dragging = false;
+      };
+      window.addEventListener("mousedown", onDown, { passive: true });
+      window.addEventListener("mouseup", onUp, { passive: true });
+      window.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("keydown", onKey);
+      const onScroll = () => {
+        if (settling) {
+          if (Math.abs(window.scrollY - settleTo) < 2) endSettle();
+          return;
+        }
+        if (!dir) return;
+        window.clearTimeout(settleT);
+        settleT = window.setTimeout(settle, 180);
+      };
       window.addEventListener("scroll", onScroll, { passive: true });
       return () => {
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("mousedown", onDown);
+        window.removeEventListener("mouseup", onUp);
+        window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("keydown", onKey);
+        window.clearTimeout(settleEnd);
+        window.clearTimeout(settleT);
+        io?.disconnect();
         ro.disconnect();
         roHero.disconnect();
-        window.removeEventListener("resize", layout);
-        window.removeEventListener("scroll", onScroll);
-        cancelAnimationFrame(raf);
         cancelAnimationFrame(pending);
+        window.removeEventListener("resize", layout);
         root.classList.remove("deck-on");
-        root.style.removeProperty("--deck-h");
         root.style.removeProperty("--hdr-h");
         if (heroInner) heroInner.style.zoom = "";
-        [...all, ...(stage ? [stage] : [])].forEach((c) => {
-          ["--dx", "--dy", "--edge", "--q", "--fit"].forEach((v) => c.style.removeProperty(v));
-          c.style.zIndex = "";
+        all.forEach((c) => {
+          c.style.removeProperty("--fit");
+          c.classList.remove("deck-tall", "deck-armed", "deck-in");
         });
       };
     };

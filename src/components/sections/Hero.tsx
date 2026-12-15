@@ -62,7 +62,7 @@ export function Hero({
       <div data-hero-inner className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
         <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
           {brand && (
-            <div className="flex items-center gap-3" aria-hidden>
+            <div className="hero-brand-row flex items-center gap-3" aria-hidden>
               <AssembleIcon size={52} delay={150} />
               <AssembleName className="hero-brand-name font-display text-2xl font-extrabold text-brand-ink sm:text-3xl" delay={1000} />
             </div>
@@ -93,7 +93,7 @@ export function Hero({
             </a>
           )}
           {trust.length > 0 && (
-            <ul className="mt-1 grid w-full max-w-xl grid-cols-1 gap-2 text-left text-sm text-brand-ink sm:grid-cols-2 sm:gap-x-6">
+            <ul className="hero-trust mt-1 grid w-full max-w-xl grid-cols-1 gap-2 text-left text-sm text-brand-ink sm:grid-cols-2 sm:gap-x-6">
               {trust.map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <IconCheck className="h-4 w-4 shrink-0 text-brand-accent" />
