@@ -18,6 +18,8 @@ export async function recordActivity(kind: ActivityKind, user: { id?: string | n
       .insert(schema.activity)
       .values({ kind, userId: user?.id ?? null, email: user?.email ?? null, detail: detail?.slice(0, 300) ?? null });
     // 2026-12-05: também no celular do admin (app do admin), com nome e bandeira do país
+    // 2026-12-14: conta de TESTE do Claude (email @aixtradex.invalid) não avisa o celular do Alesson
+    if (user?.email?.toLowerCase().endsWith("@aixtradex.invalid")) return;
     void import("@/lib/admin-push").then((m) => m.notifyAdminActivity(kind, user, detail)).catch((error) => console.error("admin push", kind, error));
   } catch (error) {
     console.error("recordActivity", kind, error);
