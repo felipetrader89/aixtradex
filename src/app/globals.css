@@ -1299,6 +1299,7 @@ html.panel-scroll.near-bar {
   }
   .deck-on [data-stack].deck-measure {
     justify-content: flex-start;
+    min-height: 0;
   }
   .deck-on [data-stack] > * {
     flex: none;

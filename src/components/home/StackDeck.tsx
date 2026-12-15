@@ -18,6 +18,8 @@ import { useEffect } from "react";
 // CELULAR: sem grudar; cada cartão ENTRA subindo quando chega na tela.
 const MIN_FIT = 0.88;
 const HERO_MIN_FIT = 0.82;
+const MAX_UP = 1.25; // monitor grande: o conteúdo cresce até 25% pra não ficar miúdo no meio de um cartão enorme
+const CONTENT_W = 1152; // 72rem = largura máxima do conteúdo (globals.css)
 export function StackDeck() {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -86,9 +88,14 @@ export function StackDeck() {
         const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
         const avail = window.innerHeight - MARGIN * 2;
         // o zoom só vale pro conteúdo (o respiro do cartão fica igual)
-        const z = nat > avail ? (avail - pad) / Math.max(1, nat - pad) : 1;
+        let z = nat > avail ? (avail - pad) / Math.max(1, nat - pad) : 1;
+        if (z >= 1) {
+          const innerW = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          z = Math.max(1, Math.min(MAX_UP, (avail - pad) / Math.max(1, nat - pad), innerW / CONTENT_W));
+          if (z < 1.04) z = 1;
+        }
         if (z >= MIN_FIT) {
-          c.style.setProperty("--fit", z < 0.999 ? z.toFixed(3) : "1");
+          c.style.setProperty("--fit", Math.abs(z - 1) > 0.001 ? z.toFixed(3) : "1");
           c.classList.remove("deck-tall");
         } else {
           c.style.setProperty("--fit", "1");
