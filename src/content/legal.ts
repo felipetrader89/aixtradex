@@ -14,12 +14,12 @@ export const LEGAL_HREF: Record<LegalKey, "/terms" | "/privacy" | "/risk"> = {
   risk: "/risk",
 };
 
-const UPDATED = "2026-12-01";
+const UPDATED = "2026-12-15";
 
-export const LEGAL_UI: Record<LegalLocale, { updated: string; others: string; contact: string; date: string }> = {
-  pt: { updated: "Atualizado em", others: "Veja também", contact: "Dúvidas sobre este texto? Escreva pra support@aixtradex.com.", date: "01/12/2026" },
-  en: { updated: "Last updated", others: "See also", contact: "Questions about this page? Write to support@aixtradex.com.", date: "December 1, 2026" },
-  es: { updated: "Actualizado el", others: "Ver también", contact: "¿Dudas sobre este texto? Escribe a support@aixtradex.com.", date: "01/12/2026" },
+export const LEGAL_UI: Record<LegalLocale, { updated: string; others: string; contact: string; date: string; toc: string }> = {
+  pt: { updated: "Atualizado em", others: "Veja também", contact: "Dúvidas sobre este texto? Escreva pra support@aixtradex.com.", date: "15/12/2026", toc: "Neste documento" },
+  en: { updated: "Last updated", others: "See also", contact: "Questions about this page? Write to support@aixtradex.com.", date: "December 15, 2026", toc: "In this document" },
+  es: { updated: "Actualizado el", others: "Ver también", contact: "¿Dudas sobre este texto? Escribe a support@aixtradex.com.", date: "15/12/2026", toc: "En este documento" },
 };
 export const LEGAL_UPDATED_ISO = UPDATED;
 
@@ -29,7 +29,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
       eyebrow: "Legal",
       title: "Termos de uso",
       intro:
-        "Estes termos valem pra quem usa o site, o portal (Minha Conta) e o Ai X PULSE RS. Ao comprar uma licença ou um passe de teste, você concorda com eles.",
+        "Estes termos valem pra quem usa o site, o portal (Minha Conta) e o Ai X PULSE RS. Ao criar a sua conta ou contratar um plano, você concorda com eles.",
       sections: [
         {
           h: "1. Quem somos",
@@ -45,12 +45,13 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           ],
         },
         {
-          h: "3. Licenças e passes de teste",
+          h: "3. Planos e licenças",
           p: [
-            "Licença Mensal: $99 a cada 30 dias, até 2 contas MT4. Licença Vitalícia: $499, pagamento único, de 2 a 5 contas MT4, sem data de vencimento.",
-            "Passe de teste: 1 dia ($10), 3 dias ($25) ou 7 dias ($49), em 1 conta MT4. Recargas somam dias. O que você pagou em passes nos últimos 7 dias vira desconto na Licença Mensal ou Vitalícia, até metade do preço.",
-            "Desconto de corretora parceira (FPMarkets, Tickmill, Vantage ou Exness, com conta aberta pelo nosso link ou Código IB trocado pro nosso): $30 por mês na Mensal e $50 na Vitalícia.",
-            "Ai X Pro (ferramentas do painel: Ai X Signals com o Ai X Connector, Ai X Estratégias, Mesa Pro, Ranking, Assistente IA, leitura de velas, Comentarista e as próximas, como o Ai X Construtor): incluído enquanto a Licença Mensal ou o Passe de teste estiverem ativos. Na Licença Vitalícia, os 3 primeiros meses estão incluídos; depois, o Ai X Pro é opcional por $49/mês. Sem o Ai X Pro, o robô, a licença e o restante do painel da Vitalícia continuam funcionando normalmente.",
+            "Plano Grátis: 1 conta demo e 1 estratégia, sem prazo e sem cartão, pra você conhecer o sistema antes de pagar.",
+            "Planos pagos: Start, Pro e VIP (mensais, a cada 30 dias) e a Vitalícia (pagamento único, sem data de vencimento). O que cada plano libera (contas MT4, estratégias, sinais por dia e ferramentas) e os preços ficam na página Planos, dentro do painel (Minha Conta). Vale o preço mostrado na hora da compra.",
+            "Adicionais: estratégias e contas MT4 extras, acima do limite do plano, podem ser contratadas no painel.",
+            "Vitalícia: as ferramentas Pro do painel (Ai X Signals com o Ai X Connector, Mesa Pro, Price Action, Ranking e as próximas) vêm incluídas nos 3 primeiros meses; depois continuam disponíveis por uma mensalidade opcional. Sem ela, o robô, a licença e o restante do painel da Vitalícia continuam funcionando normalmente.",
+            "Pode existir desconto pra quem abre conta pelo link de uma corretora parceira; quando existir, as condições aparecem no painel.",
             "A licença fica vinculada aos números das contas MT4 informados na compra. Você pode trocar as contas 1 vez em Minha Conta; outras trocas, só pelo suporte.",
           ],
         },
@@ -58,13 +59,13 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           h: "4. Pagamento e renovação",
           p: [
             "O pagamento é em cripto: USDT ou USDC (Binance Pay ou carteira), com confirmação automática quando o valor é exato. BTC, ETH e LTC têm confirmação manual. Taxas de rede e de saque ficam por conta de quem paga.",
-            "A licença é liberada quando o pagamento é confirmado. A Licença Mensal não renova sozinha: você renova em Minha Conta. Se ela vencer, o sistema para de abrir operações novas e continua administrando as que já estão abertas.",
+            "A licença é liberada quando o pagamento é confirmado. Os planos mensais não renovam sozinhos: você renova em Minha Conta. Se o plano vencer, o sistema para de abrir operações novas e continua administrando as que já estão abertas.",
           ],
         },
         {
           h: "5. Reembolso",
           p: [
-            "A licença é um produto digital liberado na hora, e o passe de teste existe justamente pra você conhecer o sistema antes de assinar. Por isso, pagamentos confirmados não são reembolsados. Se houver cobrança em duplicidade ou erro do nosso lado, fale com o suporte que a gente corrige.",
+            "A licença é um produto digital liberado na hora, e o plano grátis existe justamente pra você conhecer o sistema antes de pagar. Por isso, pagamentos confirmados não são reembolsados. Se houver cobrança em duplicidade ou erro do nosso lado, fale com o suporte que a gente corrige.",
           ],
         },
         {
@@ -215,7 +216,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "Como começar com cuidado",
           p: [
-            "Teste antes em conta demo ou com o passe de teste. Comece pelo perfil Conservador. Use uma conta Raw, Zero ou ECN com spread baixo. E opere só com dinheiro que você pode perder.",
+            "Teste antes em conta demo, no plano grátis. Comece pelo perfil Conservador. Use uma conta Raw, Zero ou ECN com spread baixo. E opere só com dinheiro que você pode perder.",
           ],
         },
       ],
@@ -226,7 +227,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
       eyebrow: "Legal",
       title: "Terms of use",
       intro:
-        "These terms apply to anyone who uses the website, the client portal (My Account) and Ai X PULSE RS. By buying a license or a trial pass, you agree to them.",
+        "These terms apply to anyone who uses the website, the client portal (My Account) and Ai X PULSE RS. By creating your account or subscribing to a plan, you agree to them.",
       sections: [
         {
           h: "1. Who we are",
@@ -242,12 +243,13 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           ],
         },
         {
-          h: "3. Licenses and trial passes",
+          h: "3. Plans and licenses",
           p: [
-            "Monthly License: $99 every 30 days, up to 2 MT4 accounts. Lifetime License: $499, one-time payment, 2 to 5 MT4 accounts, with no expiry date.",
-            "Trial pass: 1 day ($10), 3 days ($25) or 7 days ($49), on 1 MT4 account. Top-ups add days. What you paid in passes over the last 7 days becomes a discount on the Monthly or Lifetime License, up to half the price.",
-            "Partner broker discount (FPMarkets, Tickmill, Vantage or Exness, with the account opened through our link or the IB code switched to ours): $30 per month on the Monthly and $50 on the Lifetime.",
-            "Ai X Pro (dashboard tools: Ai X Signals with Ai X Connector, Ai X Strategies, Pro Desk, Ranking, AI Assistant, candle study, AI commentator and the next ones, such as Ai X Builder): included while the Monthly License or the Trial Pass is active. On the Lifetime License, the first 3 months are included; after that, Ai X Pro is optional at $49/month. Without Ai X Pro, the robot, the license and the rest of the Lifetime dashboard keep working normally.",
+            "Free plan: 1 demo account and 1 strategy, with no end date and no card, so you can get to know the system before paying.",
+            "Paid plans: Start, Pro and VIP (monthly, every 30 days) and Lifetime (one-time payment, no expiry date). What each plan unlocks (MT4 accounts, strategies, signals per day and tools) and the prices are on the Plans page inside the dashboard (My Account). The price shown at the time of purchase is the one that applies.",
+            "Add-ons: extra strategies and MT4 accounts, above the plan limit, can be added in the dashboard.",
+            "Lifetime: the Pro dashboard tools (Ai X Signals with Ai X Connector, Pro Desk, Price Action, Ranking and the next ones) are included for the first 3 months; after that they remain available for an optional monthly fee. Without it, the robot, the license and the rest of the Lifetime dashboard keep working normally.",
+            "There may be a discount for opening an account through a partner broker's link; when there is, the conditions are shown in the dashboard.",
             "The license is tied to the MT4 account numbers entered at purchase. You can change the accounts once in My Account; any further changes go through support.",
           ],
         },
@@ -255,13 +257,13 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           h: "4. Payment and renewal",
           p: [
             "Payment is in crypto: USDT or USDC (Binance Pay or wallet), confirmed automatically when the amount is exact. BTC, ETH and LTC are confirmed manually. Network and withdrawal fees are paid by the payer.",
-            "The license is released once the payment is confirmed. The Monthly License does not renew on its own: you renew it in My Account. If it expires, the system stops opening new trades and keeps managing the ones already open.",
+            "The license is released once the payment is confirmed. Monthly plans do not renew on their own: you renew them in My Account. If the plan expires, the system stops opening new trades and keeps managing the ones already open.",
           ],
         },
         {
           h: "5. Refunds",
           p: [
-            "The license is a digital product delivered right away, and the trial pass exists so you can get to know the system before subscribing. For that reason, confirmed payments are not refunded. If you were charged twice or we made a mistake, contact support and we will fix it.",
+            "The license is a digital product delivered right away, and the free plan exists so you can get to know the system before paying. For that reason, confirmed payments are not refunded. If you were charged twice or we made a mistake, contact support and we will fix it.",
           ],
         },
         {
@@ -412,7 +414,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "How to start carefully",
           p: [
-            "Test first on a demo account or with the trial pass. Start with the Conservative profile. Use a Raw, Zero or ECN account with low spread. And only trade money you can afford to lose.",
+            "Test first on a demo account, on the free plan. Start with the Conservative profile. Use a Raw, Zero or ECN account with low spread. And only trade money you can afford to lose.",
           ],
         },
       ],
@@ -423,7 +425,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
       eyebrow: "Legal",
       title: "Términos de uso",
       intro:
-        "Estos términos valen para quien usa el sitio, el portal (Mi Cuenta) y el Ai X PULSE RS. Al comprar una licencia o un pase de prueba, los aceptas.",
+        "Estos términos valen para quien usa el sitio, el portal (Mi Cuenta) y el Ai X PULSE RS. Al crear tu cuenta o contratar un plan, los aceptas.",
       sections: [
         {
           h: "1. Quiénes somos",
@@ -439,12 +441,13 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           ],
         },
         {
-          h: "3. Licencias y pases de prueba",
+          h: "3. Planes y licencias",
           p: [
-            "Licencia Mensual: $99 cada 30 días, hasta 2 cuentas MT4. Licencia Vitalicia: $499, pago único, de 2 a 5 cuentas MT4, sin fecha de vencimiento.",
-            "Pase de prueba: 1 día ($10), 3 días ($25) o 7 días ($49), en 1 cuenta MT4. Las recargas suman días. Lo que pagaste en pases en los últimos 7 días se convierte en descuento en la Licencia Mensual o Vitalicia, hasta la mitad del precio.",
-            "Descuento de bróker asociado (FPMarkets, Tickmill, Vantage o Exness, con la cuenta abierta con nuestro enlace o el código IB cambiado al nuestro): $30 al mes en la Mensual y $50 en la Vitalicia.",
-            "Ai X Pro (herramientas del panel: Ai X Signals con Ai X Connector, Ai X Estrategias, Mesa Pro, Ranking, Asistente IA, lectura de velas, Comentarista y las próximas, como Ai X Constructor): incluido mientras la Licencia Mensual o el Pase de prueba estén activos. En la Licencia Vitalicia, los 3 primeros meses están incluidos; después, Ai X Pro es opcional por $49/mes. Sin Ai X Pro, el robot, la licencia y el resto del panel de la Vitalicia siguen funcionando normalmente.",
+            "Plan Gratis: 1 cuenta demo y 1 estrategia, sin plazo y sin tarjeta, para que conozcas el sistema antes de pagar.",
+            "Planes de pago: Start, Pro y VIP (mensuales, cada 30 días) y la Vitalicia (pago único, sin fecha de vencimiento). Lo que libera cada plan (cuentas MT4, estrategias, señales por día y herramientas) y los precios están en la página Planes, dentro del panel (Mi Cuenta). Vale el precio que se muestra al momento de la compra.",
+            "Adicionales: estrategias y cuentas MT4 extra, por encima del límite del plan, se pueden contratar en el panel.",
+            "Vitalicia: las herramientas Pro del panel (Ai X Signals con Ai X Connector, Mesa Pro, Price Action, Ranking y las próximas) vienen incluidas los 3 primeros meses; después siguen disponibles por una mensualidad opcional. Sin ella, el robot, la licencia y el resto del panel de la Vitalicia siguen funcionando normalmente.",
+            "Puede haber descuento para quien abre cuenta con el enlace de un bróker asociado; cuando lo haya, las condiciones aparecen en el panel.",
             "La licencia queda vinculada a los números de las cuentas MT4 informados en la compra. Puedes cambiar las cuentas 1 vez en Mi Cuenta; otros cambios, solo por soporte.",
           ],
         },
@@ -452,13 +455,13 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
           h: "4. Pago y renovación",
           p: [
             "El pago es en cripto: USDT o USDC (Binance Pay o billetera), con confirmación automática cuando el monto es exacto. BTC, ETH y LTC tienen confirmación manual. Las comisiones de red y de retiro corren por cuenta de quien paga.",
-            "La licencia se libera cuando se confirma el pago. La Licencia Mensual no se renueva sola: la renuevas en Mi Cuenta. Si vence, el sistema deja de abrir operaciones nuevas y sigue administrando las que ya están abiertas.",
+            "La licencia se libera cuando se confirma el pago. Los planes mensuales no se renuevan solos: los renuevas en Mi Cuenta. Si el plan vence, el sistema deja de abrir operaciones nuevas y sigue administrando las que ya están abiertas.",
           ],
         },
         {
           h: "5. Reembolso",
           p: [
-            "La licencia es un producto digital que se entrega al momento, y el pase de prueba existe justamente para que conozcas el sistema antes de suscribirte. Por eso, los pagos confirmados no se reembolsan. Si hubo un cobro duplicado o un error de nuestra parte, habla con soporte y lo corregimos.",
+            "La licencia es un producto digital que se entrega al momento, y el plan gratis existe justamente para que conozcas el sistema antes de pagar. Por eso, los pagos confirmados no se reembolsan. Si hubo un cobro duplicado o un error de nuestra parte, habla con soporte y lo corregimos.",
           ],
         },
         {
@@ -609,7 +612,7 @@ export const LEGAL: Record<LegalLocale, Record<LegalKey, LegalDoc>> = {
         {
           h: "Cómo empezar con cuidado",
           p: [
-            "Prueba antes en una cuenta demo o con el pase de prueba. Empieza con el perfil Conservador. Usa una cuenta Raw, Zero o ECN con spread bajo. Y opera solo con dinero que puedas perder.",
+            "Prueba antes en una cuenta demo, en el plan gratis. Empieza con el perfil Conservador. Usa una cuenta Raw, Zero o ECN con spread bajo. Y opera solo con dinero que puedas perder.",
           ],
         },
       ],

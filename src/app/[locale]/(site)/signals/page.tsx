@@ -6,7 +6,6 @@ import { IconCheck } from "@/components/brand/icons";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { StepList, type Step } from "@/components/sections/StepList";
-import { RiskNotice } from "@/components/sections/RiskNotice";
 import { SignalsLive, type SignalsLiveLabels } from "@/components/home/SignalsLive";
 import { Button } from "@/components/ui/Button";
 import { HouseVirtual, type HouseLabels } from "@/components/home/HouseVirtual";
@@ -25,7 +24,6 @@ export default async function SignalsPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("SignalsPage");
   const th = await getTranslations("Home");
-  const tRisk = await getTranslations("Risk");
   const sl = th.raw("signalsLive") as SignalsLiveLabels;
   const steps = t.raw("how.steps") as Step[];
   const ladder = t.raw("ladder.items") as string[];
@@ -129,8 +127,6 @@ export default async function SignalsPage({ params }: Props) {
             ))}
           </div>
         </section>
-
-        <RiskNotice title={tRisk("noticeTitle")} body={tRisk("noticeBody")} />
       </div>
     </>
   );

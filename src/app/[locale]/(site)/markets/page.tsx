@@ -246,7 +246,6 @@ export default async function MarketsPage({ params, searchParams }: Props) {
               </li>
             ))}
           </ul>
-          <p className="mt-6 rounded-2xl border border-amber-300/30 bg-amber-300/5 p-4 text-xs leading-relaxed text-amber-100/90">⚠️ {t("risk")}</p>
           <div className="mt-8 text-center">
             <Link href="/trial" className="inline-flex rounded-full bg-brand-accent px-6 py-3 text-sm font-bold text-brand-bg hover:brightness-110">
               {t("cta")} →

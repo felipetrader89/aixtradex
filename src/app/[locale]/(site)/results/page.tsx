@@ -4,7 +4,6 @@ import { sitePageMetadata } from "@/components/seo/sitePageMetadata";
 import { ResultsTabs } from "@/components/results/ResultsTabs";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { VerifiedSoon } from "@/components/sections/VerifiedSoon";
-import { RiskNotice } from "@/components/sections/RiskNotice";
 import { LiveWins } from "@/components/sections/LiveWins";
 import { GlowCard } from "@/components/brand/GlowCard";
 import { IconTelegram } from "@/components/brand/icons";
@@ -23,7 +22,6 @@ export default async function ResultsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Results");
-  const tRisk = await getTranslations("Risk");
   const images = getResultImages();
   const context = t.raw("context") as string[];
 
@@ -69,10 +67,6 @@ export default async function ResultsPage({ params }: Props) {
             showLess: t("showLess"),
           }}
         />
-
-        <div className="mt-14">
-          <RiskNotice title={tRisk("noticeTitle")} body={tRisk("noticeBody")} />
-        </div>
       </div>
     </>
   );

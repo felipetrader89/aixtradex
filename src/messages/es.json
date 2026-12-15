@@ -206,7 +206,7 @@
       "grid": "oro, gestión propia",
       "showAll": "Ver las {n}",
       "showLess": "Mostrar menos",
-      "note": "R = el monto que arriesgas en cada operación. Cifras del laboratorio 2024-2026 con costos, en el mejor activo de cada estrategia. Resultados pasados no garantizan resultados futuros; el trading implica riesgo.",
+      "note": "R = el monto que arriesgas en cada operación. Cifras del laboratorio 2024-2026 con costos, en el mejor activo de cada estrategia.",
       "ctaPrimary": "Empieza gratis",
       "ctaSecondary": "Cómo funciona"
     },
@@ -280,7 +280,7 @@
       "items": [
         {
           "title": "Conéctalo a tu MT4",
-          "body": "Elige la licencia, descarga el Ai X PULSE RS en Mi Cuenta y sigue la guía de instalación."
+          "body": "Crea tu cuenta gratis, descarga el Ai X PULSE RS en el panel y sigue la guía de instalación."
         },
         {
           "title": "Elige el perfil",
@@ -295,7 +295,25 @@
           "body": "Saldo y resultado de hoy, de la semana y del mes de cada cuenta, en tu área de cliente."
         }
       ],
-      "cta": "Ver cómo funciona"
+      "cta": "Ver cómo funciona",
+      "facts": [
+        {
+          "v": "Gratis",
+          "l": "Cuenta demo con 1 estrategia, sin plazo y sin tarjeta"
+        },
+        {
+          "v": "5 pasos",
+          "l": "El Asistente IA arma el plan de tu cuenta"
+        },
+        {
+          "v": "MT4",
+          "l": "En tu bróker - cuenta Raw, Zero o ECN recomendada"
+        },
+        {
+          "v": "PT · EN · ES",
+          "l": "Atención directa de quien desarrolla el robot"
+        }
+      ]
     },
     "ai": {
       "eyebrow": "Dónde está la IA",
@@ -342,6 +360,25 @@
         "Spread máximo por activo: no entra cuando el costo está alto",
         "Una posición por par y salida por tiempo",
         "Pausar el robot y cerrar órdenes desde el panel, desde cualquier lugar"
+      ],
+      "layersTitle": "4 capas de protección, una dentro de la otra",
+      "layers": [
+        {
+          "t": "Orden",
+          "d": "Stop real en el bróker, stop móvil y salida por tiempo"
+        },
+        {
+          "t": "Par",
+          "d": "Meta y límite del par, cortacircuitos, horario y noticias"
+        },
+        {
+          "t": "Estrategia",
+          "d": "Meta y límite de pérdida de cada estrategia en el día"
+        },
+        {
+          "t": "Cuenta",
+          "d": "Meta y límite de pérdida del día de toda la cuenta"
+        }
       ]
     },
     "panel": {
@@ -353,7 +390,19 @@
         "Pausar, reanudar y cerrar órdenes desde el panel",
         "Aviso de cada operación y alertas de precio en la campanita y en el móvil, con la app instalada",
         "Aviso de nueva versión del robot, descargas, licencias, renovación y guía de instalación"
-      ]
+      ],
+      "intro": "Todo lo que el robot y la sala de señales hacen en tu cuenta, en vivo, en la computadora y en el celular.",
+      "tiles": [
+        "Dashboard",
+        "Sala de Operaciones",
+        "Ai X Signals",
+        "Ai X Estrategias",
+        "Mesa Pro",
+        "Cuentas MT4",
+        "Historial",
+        "Ranking"
+      ],
+      "cta": "Abrir el panel gratis"
     },
     "results": {
       "eyebrow": "Resultados reales",
@@ -687,7 +736,45 @@
     "title": "Contacto",
     "body": "Dudas antes de comprar, ayuda con la instalación o soporte de la licencia: escríbeme directamente por Telegram. Es el canal más rápido.",
     "cta": "Hablar conmigo por Telegram",
-    "note": "¿Prefieres email? Escribe a support@aixtradex.com - también respondo por ahí."
+    "note": "¿Prefieres email? Escribe a support@aixtradex.com - también respondo por ahí.",
+    "eyebrow": "Habla con quien lo desarrolla",
+    "intro": "Dudas antes de empezar, ayuda con la instalación o soporte de la licencia: quien responde es quien desarrolla y opera el robot.",
+    "cards": [
+      {
+        "t": "Telegram directo",
+        "d": "El canal más rápido. Escríbeme en privado.",
+        "cta": "Hablar por Telegram"
+      },
+      {
+        "t": "Grupo de Telegram",
+        "d": "Resultados, novedades y la comunidad de quienes usan el robot.",
+        "cta": "Entrar al grupo"
+      },
+      {
+        "t": "Email",
+        "d": "¿Prefieres email? También respondo por ahí.",
+        "cta": "support@aixtradex.com"
+      }
+    ],
+    "quickTitle": "Quizás la respuesta ya esté aquí",
+    "quick": [
+      {
+        "t": "Preguntas frecuentes",
+        "href": "/faq"
+      },
+      {
+        "t": "Cómo funciona",
+        "href": "/how-it-works"
+      },
+      {
+        "t": "Empieza gratis",
+        "href": "/trial"
+      },
+      {
+        "t": "Ai X Academy",
+        "href": "/academy"
+      }
+    ]
   },
   "Footer": {
     "tagline": "Inteligencia artificial de trading que se conecta a tu cuenta MetaTrader 4. Licencia, sin gestión de cuenta.",
@@ -828,7 +915,26 @@
     "cta": {
       "body": "Mientras el blog no está listo, mantente al tanto por Telegram.",
       "button": "Unirse a Telegram"
-    }
+    },
+    "eyebrow": "Próximamente",
+    "whileTitle": "Mientras llega el blog",
+    "links": [
+      {
+        "t": "Ai X Academy",
+        "d": "Una clase por cada estrategia aprobada en el laboratorio: cómo entra, su punto débil y la prueba.",
+        "href": "/academy"
+      },
+      {
+        "t": "Ai X News",
+        "d": "Las noticias que mueven el mercado, con el calendario económico.",
+        "href": "/news"
+      },
+      {
+        "t": "Ai X Markets",
+        "d": "Cotizaciones de Forex y cripto y qué es cada mercado.",
+        "href": "/markets"
+      }
+    ]
   },
   "HowItWorks": {
     "hero": {

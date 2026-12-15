@@ -33,8 +33,9 @@ export default async function FaqPage({ params }: Props) {
     <>
       <PageHeader eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
 
-      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16">
-        <div className="mb-12 space-y-3">
+      {/* 15/12: no computador as perguntas à esquerda e o contato fixo à direita (antes uma coluna fina no meio da tela) */}
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-10">
+        <div className="mb-12 space-y-3 lg:mb-0">
           {items.map((item, i) => (
             <details
               key={item.q}
@@ -50,12 +51,14 @@ export default async function FaqPage({ params }: Props) {
                   +
                 </span>
               </summary>
-              <p className="px-5 pb-5 text-sm leading-relaxed text-brand-ink-dim sm:px-6">{item.a}</p>
+              <p className="px-5 pb-5 text-sm leading-relaxed text-brand-ink-dim sm:px-6 lg:text-[15px]">{item.a}</p>
             </details>
           ))}
         </div>
 
-        <TelegramCta title={t("cta.title")} body={t("cta.body")} cta={t("cta.button")} href={siteConfig.telegramDmUrl} />
+        <div className="lg:sticky lg:top-24">
+          <TelegramCta title={t("cta.title")} body={t("cta.body")} cta={t("cta.button")} href={siteConfig.telegramDmUrl} />
+        </div>
       </div>
 
       <script

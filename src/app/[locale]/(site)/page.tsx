@@ -11,7 +11,6 @@ import { HeroLive } from "@/components/sections/HeroLive";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { ProfilesSection } from "@/components/sections/ProfilesSection";
 import { StepList, type Step } from "@/components/sections/StepList";
-import { RiskNotice } from "@/components/sections/RiskNotice";
 import { VerifiedSoon } from "@/components/sections/VerifiedSoon";
 import { CheckList } from "@/components/sections/CheckList";
 import { ResultsCarousel } from "@/components/results/ResultsCarousel";
@@ -63,6 +62,8 @@ const BENEFIT_ICONS = [
 const AI_ICONS = [IconSpark, IconCandles, IconChartUp, IconChat];
 // Tudo o que a licença entrega (2026-12-01): robô, Ai X Estratégias, Ai X Signals, Connector, Mesa Pro, Sala/Ranking
 const ECO_ICONS = [IconRocket, IconSliders, IconTarget, IconServer, IconCandles, IconChartUp];
+// Área do cliente (15/12): Dashboard, Sala de Operações, Signals, Estratégias, Mesa Pro, Contas MT4, Histórico, Ranking
+const PANEL_ICONS = [IconChartUp, IconUser, IconTarget, IconSliders, IconCandles, IconServer, IconClock, IconSpark];
 
 type EcoItem = { name: string; tag: string; body: string };
 
@@ -82,7 +83,6 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Home");
-  const tRisk = await getTranslations("Risk");
 
   const tProfiles = await getTranslations("Profiles");
   const benefits = t.raw("benefits.items") as Item[];
@@ -91,6 +91,9 @@ export default async function HomePage({ params }: Props) {
   const ecoItems = t.raw("ecosystem.items") as EcoItem[];
   const safetyItems = t.raw("safety.items") as string[];
   const panelItems = t.raw("panel.items") as string[];
+  const panelTiles = t.raw("panel.tiles") as string[];
+  const howFacts = t.raw("how.facts") as { v: string; l: string }[];
+  const safetyLayers = t.raw("safety.layers") as { t: string; d: string }[];
   const trust = await withMembers(t.raw("hero.trust") as string[], locale);
   const homeResults = getHomeResultImages();
   const members = await telegramMembers();
@@ -247,6 +250,15 @@ export default async function HomePage({ params }: Props) {
         <div className="mx-auto max-w-6xl">
           <SectionHeading eyebrow={t("how.eyebrow")} title={t("how.title")} />
           <StepList steps={steps} columns={4} />
+          {/* 15/12 (Alesson: cartão meio vazio) - o que a pessoa precisa saber antes de começar */}
+          <ul className="how-facts mt-6 hidden grid-cols-2 gap-3 sm:grid lg:grid-cols-4">
+            {howFacts.map((f) => (
+              <li key={f.v} className="rounded-2xl border border-brand-accent/25 bg-brand-accent/[0.05] px-4 py-3 text-center">
+                <p className="font-display text-xl font-extrabold text-brand-accent">{f.v}</p>
+                <p className="mt-1 text-[13px] leading-snug text-brand-ink-dim">{f.l}</p>
+              </li>
+            ))}
+          </ul>
           <div className="mt-8 text-center">
             <Button href="/how-it-works" variant="secondary">
               {t("how.cta")}
@@ -309,6 +321,24 @@ export default async function HomePage({ params }: Props) {
               <CheckList items={safetyItems} className="flex-1 !gap-2 sm:!gap-3 sm:grid-cols-2 sm:gap-x-8" />
             </div>
           </GlowCard>
+          {/* 15/12: as 4 camadas (ordem, par, estratégia, conta) - cada uma com meta e limite próprios */}
+          <div className="mt-5 hidden sm:block">
+            <p className="mb-3 text-center text-xs font-bold uppercase tracking-[0.18em] text-brand-accent">{t("safety.layersTitle")}</p>
+            <ol className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {safetyLayers.map((l, i) => (
+                <li key={l.t} className="relative rounded-2xl border border-brand-hairline bg-brand-surface/80 px-4 py-3">
+                  <span className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-accent/15 font-display text-sm font-extrabold text-brand-accent">{i + 1}</span>
+                    <span className="font-display text-base font-bold text-chrome">{l.t}</span>
+                  </span>
+                  <span className="mt-1.5 block text-[13px] leading-snug text-brand-ink-dim">{l.d}</span>
+                  {i < safetyLayers.length - 1 && (
+                    <span className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 text-lg text-brand-accent lg:block" aria-hidden>›</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -337,8 +367,26 @@ export default async function HomePage({ params }: Props) {
             <h2 className="mt-2 font-display text-2xl font-extrabold uppercase text-chrome">
               {t("panel.title")}
             </h2>
+            <p className="mt-3 text-sm leading-relaxed text-brand-ink-dim">{t("panel.intro")}</p>
+            <div className="mt-5">
+              <Button href="/trial">{t("panel.cta")}</Button>
+            </div>
           </div>
           <CheckList items={panelItems} />
+          {/* 15/12: o que tem dentro do painel - um quadrado por área (mesmo desenho do menu do painel) */}
+          <ul className="grid grid-cols-4 gap-2.5 md:col-span-2 lg:grid-cols-8">
+            {panelTiles.map((label, i) => {
+              const Icon = PANEL_ICONS[i % PANEL_ICONS.length];
+              return (
+                <li key={label} className="flex flex-col items-center gap-1.5 rounded-xl border border-brand-hairline bg-brand-bg/50 px-2 py-3 text-center">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-accent/10 text-brand-accent [&_svg]:!h-5 [&_svg]:!w-5" aria-hidden>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="text-[12px] font-semibold leading-tight text-brand-ink">{label}</span>
+                </li>
+              );
+            })}
+          </ul>
         </GlowCard>
       </section>
 
@@ -500,9 +548,6 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      <section className="home-tail mx-auto max-w-5xl px-4 pb-10 sm:px-6 sm:pb-16">
-        <RiskNotice title={tRisk("noticeTitle")} body={tRisk("noticeBody")} />
-      </section>
       <RevealOnScroll />
       {/* 2026-12-06: seções em cartões que empilham ao rolar */}
       <StackDeck />

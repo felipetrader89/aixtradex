@@ -6,7 +6,6 @@ import { IconClock, IconShield, IconSpark, IconTarget } from "@/components/brand
 import { SpecTable } from "@/components/sections/SpecTable";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { ProfilesSection } from "@/components/sections/ProfilesSection";
-import { RiskNotice } from "@/components/sections/RiskNotice";
 import { Button } from "@/components/ui/Button";
 import { HeroCanvas } from "@/components/home/HeroCanvas";
 import { HomeStats } from "@/components/home/HomeStats";
@@ -32,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function HowItWorksPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, tHome, tRisk, members] = await Promise.all([getTranslations("HowItWorks"), getTranslations("Home"), getTranslations("Risk"), telegramMembers()]);
+  const [t, tHome, members] = await Promise.all([getTranslations("HowItWorks"), getTranslations("Home"), telegramMembers()]);
   const flow = t.raw("hero.flow") as Item[];
   const facts = t.raw("hero.facts") as { value: string; label: string }[];
   const steps = t.raw("steps.items") as Item[];
@@ -250,10 +249,6 @@ export default async function HowItWorksPage({ params }: Props) {
             </Button>
           </div>
         </section>
-
-        <div className="mb-14">
-          <RiskNotice title={tRisk("noticeTitle")} body={tRisk("noticeBody")} />
-        </div>
 
         <GlowCard className="flex flex-col items-center gap-4 text-center">
           <h2 className="font-display text-2xl font-bold uppercase text-chrome">{t("cta.title")}</h2>

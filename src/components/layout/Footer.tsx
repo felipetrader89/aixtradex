@@ -55,7 +55,7 @@ export function Footer() {
     <footer className="px-4 py-12 text-sm text-brand-ink-dim sm:px-6">
       <div className="footer-divider mb-10" />
 
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-[1.3fr_0.8fr_1.1fr_1.1fr]">
           <div className="col-span-2 lg:col-span-1">
             <BrandMark className="font-display text-xl font-extrabold uppercase" />
@@ -139,10 +139,12 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-brand-hairline pt-8">
+        {/* 15/12 (Alesson): o aviso de risco fica SÓ aqui (todas as páginas têm o rodapé) - de canto a canto, e os links legais +
+            direitos centralizados embaixo dele */}
+        <div className="mt-10 border-t border-brand-hairline pt-8 text-center">
           <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-brand-ink">{t("riskTitle")}</p>
-          <p className="mb-6 max-w-3xl text-xs leading-relaxed">{t("disclaimer")}</p>
-          <nav aria-label="Legal" className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+          <p className="mb-6 text-xs leading-relaxed">{t("disclaimer")}</p>
+          <nav aria-label="Legal" className="mb-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs">
             {legal.map((item) => (
               <Link key={item.href} href={item.href} className={`${linkClass} underline-offset-4 hover:underline`}>
                 {item.label}
