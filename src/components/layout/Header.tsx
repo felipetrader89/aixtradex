@@ -43,6 +43,23 @@ function IconCalc({ className }: { className?: string }) {
   );
 }
 
+function IconBook({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+      <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6" />
+    </svg>
+  );
+}
+function IconNews({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <rect x="3" y="4" width="15" height="16" rx="2" />
+      <path d="M18 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4" />
+    </svg>
+  );
+}
+
 const GROUPS: Group[] = [
   {
     key: "product",
@@ -53,6 +70,7 @@ const GROUPS: Group[] = [
       { key: "results", href: "/results", icon: IconChartUp },
       { key: "book", href: "/book", icon: IconVerified },
       { key: "roadmap", href: "/roadmap", icon: IconRocket },
+      { key: "academy", href: "/academy", icon: IconBook },   // 2026-12-15: Ai X Academy
     ],
     promo: { key: "promoProduct", href: "/trial" },
   },
@@ -62,7 +80,8 @@ const GROUPS: Group[] = [
     items: [
       { key: "analysis", href: "/tools/ai-analysis", icon: IconSpark },
       { key: "quotes", href: "/tools/quotes", icon: IconCandles },
-      { key: "news", href: "/tools/market-news", icon: IconGlobe },
+      { key: "news", href: "/news", icon: IconNews },   // 2026-12-15: Ai X News
+      { key: "markets", href: "/markets", icon: IconGlobe },   // 2026-12-15: Ai X Markets
       { key: "calendar", href: "/tools/economic-calendar", icon: IconCalendar },
       { key: "sessions", href: "/tools/market-sessions", icon: IconClock },
       { key: "calculators", href: "/tools/calculators", icon: IconCalc },

@@ -7,7 +7,8 @@ const TOOL_LIST = [
   { key: "quotes", href: "/tools/quotes" },
   { key: "calendar", href: "/tools/economic-calendar" },
   { key: "analysis", href: "/tools/ai-analysis" },
-  { key: "news", href: "/tools/market-news" },
+  { key: "news", href: "/news" },   // 2026-12-15: Ai X News (portal de notícias)
+  { key: "markets", href: "/markets" },   // 2026-12-15: Ai X Markets
 ] as const;
 
 export type ToolKey = (typeof TOOL_LIST)[number]["key"];

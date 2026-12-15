@@ -71,7 +71,8 @@
     "tools": "Herramientas",
     "signals": "Señales",
     "roadmap": "Roadmap",
-    "book": "Ai X Book"
+    "book": "Ai X Book",
+    "academy": "Ai X Academy"
   },
   "Common": {
     "marketTicker": "Mercado en tiempo real",
@@ -171,7 +172,7 @@
         {
           "name": "Mesa Pro",
           "tag": "Ai X Pro",
-          "body": "Gráfico de velas con los niveles de la IA, panel técnico, calculadoras con tu saldo, sesiones del mercado, calendario económico, noticias y alertas de precio en el móvil."
+          "body": "Gráfico de velas de todos los activos, panel técnico, calculadoras con tu saldo, sesiones del mercado, calendario económico, noticias y alertas de precio en el celular."
         },
         {
           "name": "Sala de Operaciones y Ranking",
@@ -310,7 +311,7 @@
         },
         {
           "title": "Opinión del trader sénior",
-          "body": "Una IA en el papel de trader experimentado lee los gráficos diario, de 4 horas y de 1 hora y muestra en el panel el sesgo del día de cada par, renovado a lo largo del día."
+          "body": "Una IA en el papel de trader experimentado comenta las operaciones del robot con base en las reglas de cada estrategia: si la entrada y la salida siguieron la regla, con una nota para la decisión."
         },
         {
           "title": "Comentarista de las operaciones",
@@ -713,7 +714,8 @@
       "quotes": "Cotizaciones",
       "calendar": "Calendario económico",
       "analysis": "Análisis del día con IA",
-      "news": "Noticias del mercado"
+      "news": "Ai X News",
+      "markets": "Ai X Markets"
     }
   },
   "Faq": {
@@ -946,7 +948,7 @@
     "safetyTitle": "{n} protecciones en cada operación",
     "honest": {
       "title": "Qué es IA y qué es regla",
-      "ai": "IA: el trader sénior lee el mercado y da el sesgo del día, el Comentarista explica cada operación y el Asistente arma el plan según tu perfil.",
+      "ai": "IA: el trader sénior comenta cada operación con base en las reglas de la estrategia y el Asistente arma el plan según tu perfil.",
       "rules": "Reglas: entradas, salidas, stops y lote siguen exactamente la configuración que ves en el portal. Nada queda oculto.",
       "note": "Ninguna IA predice el mercado. Lo que hace es cambiar corazonadas por plan y datos."
     },
@@ -4691,18 +4693,19 @@
   },
   "Tools": {
     "hub": {
-      "eyebrow": "Gratis",
-      "title": "Herramientas para el trader",
-      "intro": "Herramientas simples y gratuitas para planificar cada operación, con o sin el Ai X PULSE RS.",
+      "eyebrow": "Ai X Tools",
+      "title": "Ai X Tools",
+      "intro": "Herramientas gratis para planear cada operación y, si lo necesitas, herramientas a medida con la marca Ai X para tu MetaTrader.",
       "open": "Abrir",
       "soon": "Muy pronto",
       "items": {
         "calculators": "Lote, interés simple, interés compuesto y recuperación de pérdidas.",
         "sessions": "Mira qué mercados están abiertos ahora, en tu horario.",
-        "quotes": "Precio del bróker del oro, Bitcoin, divisas e índices, con la lectura de la IA.",
+        "quotes": "Precio del bróker del oro, Bitcoin, divisas e índices, con la variación del día.",
         "calendar": "Noticias económicas que mueven el mercado.",
-        "analysis": "El sesgo del día de cada par, escrito por IA.",
-        "news": "Lo que está moviendo cada activo, resumido por la IA, y los titulares del día."
+        "analysis": "El trader sénior IA comenta las operaciones reales del robot.",
+        "news": "Noticias fuertes, lo que salió y lo que viene, y los titulares del mundo.",
+        "markets": "Los 10 primeros de Forex, metales, índices y cripto, en vivo."
       }
     },
     "cta": {
@@ -4907,7 +4910,7 @@
       "metaDescription": "Cotizaciones del oro, Bitcoin, divisas e índices directo del bróker, con la variación del día, el rango de 24 h y la lectura del trader sénior IA.",
       "eyebrow": "Mercado",
       "title": "Cotizaciones",
-      "intro": "Precio del bróker del oro, Bitcoin, principales divisas e índices, con la variación del día y la lectura de la IA.",
+      "intro": "Precio del bróker del oro, Bitcoin, principales divisas e índices, con la variación del día.",
       "updated": "Actualizado a las {time}",
       "delay": "Precio del bróker de las cuentas que usan Ai X PULSE RS, actualizado cada 15 minutos. No lo uses para abrir o cerrar operaciones: confirma siempre en tu plataforma.",
       "sources": "Fuente: brókers de las cuentas que usan el robot (Exness y FP Markets). Lectura: trader sénior IA.",
@@ -5002,7 +5005,7 @@
     },
     "pro": {
       "title": "Versión completa en la Mesa Pro, para clientes",
-      "body": "Gráfico de velas con los niveles de la IA, panel técnico (tendencia en 3 temporalidades, RSI, ADX, cuánto se ha movido el día), tu robot en cada activo, calculadoras con tu saldo y el historial de noticias.",
+      "body": "Gráfico de velas de todos los activos, panel técnico (tendencia en 3 temporalidades, RSI, ADX, cuánto ya se movió el día), tu robot en cada activo, calculadoras con tu saldo y el historial de noticias.",
       "button": "Abrir la Mesa Pro"
     }
   },
@@ -5390,7 +5393,7 @@
     },
     "group": {
       "product": "Ai X PULSE RS y Ai X Signals",
-      "tools": "Herramientas gratis para el trader",
+      "tools": "Ai X Tools, mercados y noticias",
       "company": "Ai X TradeX"
     },
     "howItWorks": {
@@ -5415,15 +5418,15 @@
     },
     "analysis": {
       "t": "Análisis del día con IA",
-      "d": "El sesgo de cada par, escrito por IA"
+      "d": "El trader sénior comenta las operaciones reales"
     },
     "quotes": {
       "t": "Cotizaciones",
       "d": "Oro, Bitcoin, divisas e índices"
     },
     "news": {
-      "t": "Noticias del mercado",
-      "d": "Lo que está moviendo cada activo"
+      "t": "Ai X News",
+      "d": "Noticias fuertes, la agenda y titulares del mundo"
     },
     "calendar": {
       "t": "Calendario económico",
@@ -5454,12 +5457,20 @@
       "d": "El trading tiene riesgo - léelo antes"
     },
     "promoProduct": "Empieza gratis en una cuenta demo, sin plazo",
-    "promoTools": "Ver todas las herramientas",
+    "promoTools": "Ai X Tools: herramientas gratis y a medida",
     "book": {
       "t": "Ai X Book",
       "d": "Resultados verificados directo del robot"
     },
-    "float": "Menú"
+    "float": "Menú",
+    "academy": {
+      "t": "Ai X Academy",
+      "d": "Clases de las estrategias, artículos y minicursos"
+    },
+    "markets": {
+      "t": "Ai X Markets",
+      "d": "Forex, metales, índices y cripto en vivo"
+    }
   },
   "PageFacts": {
     "products": [
@@ -5514,12 +5525,12 @@
     ],
     "tools": [
       {
-        "value": "6",
+        "value": "8",
         "label": "herramientas gratis"
       },
       {
         "value": "IA",
-        "label": "análisis del día de cada activo"
+        "label": "comentarios de las operaciones"
       },
       {
         "value": "En vivo",
@@ -5688,5 +5699,315 @@
     "alertAdd": "Crear alerta",
     "note": "Ai X Calendar · horarios en tu zona · 🔔 avisa en la campana y en el móvil antes del evento · historial guardado desde 06/12/2026.",
     "noteLogin": "Ai X Calendar · horarios en tu zona · los clientes crean alertas por evento en el panel."
+  },
+  "AiTools": {
+    "eyebrow": "A medida",
+    "title": "Herramientas con la marca Ai X para tu MetaTrader",
+    "intro": "¿Necesitas algo que no existe listo? Lo desarrollo para ti con el mismo cuidado del Ai X PULSE RS: probado, con protección y entregado listo para usar en MT4 o MT5.",
+    "items": [
+      {
+        "icon": "📊",
+        "tag": ".ex4 / .ex5",
+        "title": "Indicadores personalizados",
+        "body": "Tu setup en el gráfico: flechas de entrada, zonas, niveles del día, panel de fuerza de las monedas - con alerta en el celular."
+      },
+      {
+        "icon": "🤖",
+        "tag": ".ex4 / .ex5",
+        "title": "Robot de tu estrategia",
+        "body": "Me explicas cómo operas y lo convierto en un robot, con stop real en el bróker, límite de pérdida del día y prueba en el histórico antes de entregar."
+      },
+      {
+        "icon": "🧰",
+        "tag": "Scripts y paneles",
+        "title": "Paneles y utilidades",
+        "body": "Cerrar todo en 1 clic, calcular el lote por riesgo, panel de la cuenta con meta del día, copiar órdenes entre cuentas."
+      },
+      {
+        "icon": "🔔",
+        "tag": "Telegram",
+        "title": "Alertas en Telegram",
+        "body": "Cada señal, noticia u orden de tu MT4 avisada en Telegram, en tu grupo o en privado."
+      },
+      {
+        "icon": "🏷️",
+        "tag": "Con tu marca",
+        "title": "Versión con tu marca",
+        "body": "Para grupos y escuelas de trading: la herramienta con tu nombre, logo y licencia para tus alumnos."
+      },
+      {
+        "icon": "🔁",
+        "tag": "MT4 → MT5",
+        "title": "Del MT4 al MT5",
+        "body": "Lleva tu robot o indicador del MT4 al MT5 (y al revés), con el mismo resultado en la prueba."
+      }
+    ],
+    "howTitle": "Cómo pedir",
+    "steps": [
+      "Escríbeme por Telegram y cuéntame lo que necesitas (puedes mandar capturas o un video de cómo operas).",
+      "Te respondo con lo que se puede hacer, el plazo y el valor - sin compromiso.",
+      "Lo desarrollo, lo pruebo en el histórico y te muestro el resultado antes de entregar.",
+      "Recibes el archivo listo (.ex4/.ex5), con guía de instalación y soporte."
+    ],
+    "ctaNote": "Presupuesto sin compromiso, directo conmigo.",
+    "cta": "Pedir por Telegram"
+  },
+  "Markets": {
+    "metaTitle": "Ai X Markets: Forex, metales, índices y cripto en vivo",
+    "metaDescription": "Las 10 primeras cotizaciones de Forex, metales, índices, energía, acciones y criptomonedas, y qué es cada mercado: Forex, cripto y opciones binarias.",
+    "eyebrow": "Ai X Markets",
+    "title": "Los mercados de Ai X",
+    "intro": "Donde Ai X ya opera y adonde vamos: las cotizaciones en vivo y qué es cada mercado, en palabras simples.",
+    "fxTitle": "Forex y CFDs",
+    "fxIntro": "Los 10 primeros de cada grupo, con el precio del bróker que operan nuestros robots.",
+    "groups": {
+      "fx": "Divisas",
+      "metal": "Metales",
+      "index": "Índices",
+      "energy": "Energía",
+      "stocks": "Acciones"
+    },
+    "col": {
+      "asset": "Activo",
+      "price": "Precio",
+      "change": "Variación del día",
+      "range": "Mínimo - máximo 24 h",
+      "chart": "24 h",
+      "coin": "Moneda",
+      "change24": "24 h",
+      "volume": "Volumen 24 h",
+      "cap": "Capitalización"
+    },
+    "fxSource": "Precio del bróker enviado por los robots Ai X cada 15 minutos. Variación desde el cierre de ayer.",
+    "cryptoTitle": "Criptomonedas",
+    "cryptoIntro": "Las 10 primeras por el filtro que elijas, en dólares.",
+    "sorts": {
+      "volume": "Más negociadas",
+      "gainers": "Mayores subidas",
+      "losers": "Mayores caídas",
+      "cap": "Capitalización"
+    },
+    "cryptoSource": "Precio y volumen en 24 h de Binance (pares en USDT); capitalización de CoinGecko. Sin monedas estables.",
+    "empty": "Sin datos ahora. Intenta de nuevo en unos minutos.",
+    "whatTitle": "Qué es cada mercado",
+    "whatIntro": "Lo que necesitas saber antes de operar - y lo que Ai X ofrece en cada uno.",
+    "what": [
+      {
+        "key": "forex",
+        "tag": "Ya operamos",
+        "status": "Disponible",
+        "title": "Forex (divisas), metales e índices",
+        "body": [
+          "Forex es el mercado de divisas: compras una moneda vendiendo otra (EUR/USD, por ejemplo). Es el mercado más grande del mundo y funciona 24 horas, de lunes a viernes.",
+          "Con la misma cuenta MT4 también puedes operar oro, plata, petróleo e índices como el Dow Jones (US30) y el DAX - los llamados CFDs.",
+          "Aquí es donde Ai X ya opera: el robot Ai X PULSE RS con 40 estrategias aprobadas en el laboratorio y la sala de señales Ai X Signals."
+        ]
+      },
+      {
+        "key": "crypto",
+        "tag": "En expansión",
+        "status": "Pronto",
+        "title": "Criptomonedas",
+        "body": [
+          "Monedas digitales como Bitcoin y Ethereum, negociadas 24 horas, todos los días - incluso el fin de semana. Se mueven mucho más que las divisas: se puede ganar y perder más rápido.",
+          "Hoy el robot ya opera Bitcoin y Ethereum por el MT4, en los brókers que ofrecen cripto. Pronto: soluciones propias para el mercado cripto."
+        ]
+      },
+      {
+        "key": "binary",
+        "tag": "En estudio",
+        "status": "En estudio",
+        "title": "Opciones binarias",
+        "body": [
+          "Eliges si el precio estará por encima o por debajo de un valor en un tiempo fijo (1, 5 o 15 minutos, por ejemplo). Si aciertas, ganas un valor fijo; si fallas, pierdes lo apostado.",
+          "Es el más arriesgado de los tres y está prohibido o restringido en varios países. Lo estamos estudiando - solo ofreceremos algo con bróker regulado y con la misma prueba de laboratorio de las estrategias."
+        ]
+      }
+    ],
+    "risk": "Operar Forex, CFDs, criptomonedas u opciones binarias tiene riesgo de pérdida, incluso de todo el capital. Los resultados pasados no garantizan resultados futuros. Nada en esta página es recomendación de inversión.",
+    "cta": "Empieza gratis en una cuenta demo"
+  },
+  "News": {
+    "metaTitle": "Ai X News: las noticias que mueven el mercado",
+    "metaDescription": "Las noticias fuertes del día (lo que salió y lo que viene), comentarios del trader sénior IA y los titulares del mundo, en un solo lugar.",
+    "eyebrow": "Ai X News",
+    "title": "Ai X News",
+    "intro": "Lo que puede mover el mercado ahora: las noticias fuertes del calendario, lo que dice el trader sénior IA de las operaciones y los titulares del mundo.",
+    "nextTitle": "Noticias fuertes que vienen",
+    "nextIntro": "Las de alto impacto en las próximas 72 horas, con la previsión y el valor anterior. Hora en UTC.",
+    "noNext": "Ninguna noticia de alto impacto en las próximas 72 horas.",
+    "pastTitle": "Salieron hace poco",
+    "calendar": "Calendario completo",
+    "seniorTitle": "El trader sénior comenta",
+    "seniorMore": "Ver todos",
+    "worldTitle": "Titulares del mundo",
+    "source": "Titulares: TradingView",
+    "actual": "Salió:",
+    "forecast": "Previsión:",
+    "previous": "Anterior:",
+    "inMin": "en {n} min",
+    "inH": "en {n} h",
+    "ctaTitle": "El robot se protege de las noticias",
+    "ctaBody": "Ai X PULSE RS pausa las entradas cerca de las noticias fuertes y, si quieres, opera el exceso que viene después - con stop real en el bróker.",
+    "cta": "Empieza gratis"
+  },
+  "Academy": {
+    "metaTitle": "Ai X Academy: estrategias explicadas, artículos y minicursos",
+    "metaDescription": "Aprende cómo funciona cada una de las estrategias aprobadas en el laboratorio de Ai X, su punto débil, las pruebas y dónde está aprobada.",
+    "eyebrow": "Ai X Academy",
+    "title": "Ai X Academy",
+    "intro": "Aprende cómo funciona cada estrategia, por qué fue aprobada y dónde falla - en clases cortas, como opera el robot.",
+    "coursesTitle": "Minicursos",
+    "coursesIntro": "De cero al robot operando - en clases cortas.",
+    "soon": "Pronto",
+    "lessonsN": "{n} clases",
+    "courses": [
+      {
+        "icon": "🌱",
+        "title": "Forex desde cero",
+        "body": "Qué es pip, lote, apalancamiento, spread y margen - y cómo leer un gráfico de velas.",
+        "lessons": 6
+      },
+      {
+        "icon": "🛡️",
+        "title": "Gestión de riesgo",
+        "body": "Cuánto arriesgar por operación, meta y límite de pérdida del día, y por qué el stop es real en el bróker.",
+        "lessons": 5
+      },
+      {
+        "icon": "🤖",
+        "title": "Usando Ai X PULSE RS",
+        "body": "Instalar, activar las estrategias, seguir desde el panel y ajustar con seguridad.",
+        "lessons": 7
+      },
+      {
+        "icon": "📰",
+        "title": "Noticias y calendario",
+        "body": "Qué noticias mueven el precio, cómo protegerte y cómo el robot opera el exceso.",
+        "lessons": 4
+      }
+    ],
+    "guidesTitle": "Artículos prácticos",
+    "guidesIntro": "Lo básico que todo trader necesita entender - sin jerga.",
+    "guideTag": "Artículo",
+    "read": "Leer",
+    "guides": {
+      "r-unit": {
+        "title": "Qué es R y por qué medimos todo en R",
+        "lead": "R es el valor que arriesgas en cada operación. Medir en R hace cualquier cuenta comparable - de US$100 a US$100 mil.",
+        "sections": [
+          {
+            "h": "R = lo que arriesgas",
+            "p": [
+              "Si tu stop en una operación te hace perder US$10, entonces 1R = US$10 en esa operación. Si el objetivo te da US$20, esa ganancia vale +2R.",
+              "En el laboratorio y en el robot, todo resultado se mide así: +3R en el mes quiere decir que ganaste 3 veces lo que arriesgas en cada operación."
+            ]
+          },
+          {
+            "h": "Por qué no medir en dinero o en pips",
+            "p": [
+              "US$50 de ganancia es mucho en una cuenta de US$500 y poco en una de US$50 mil. Y 20 pips en el oro no son iguales a 20 pips en el euro.",
+              "En R, una estrategia que hizo +5R en un año hace +5R en cualquier cuenta - solo cambia cuánto vale tu R."
+            ]
+          },
+          {
+            "h": "Cómo convertir R en dinero",
+            "p": [
+              "Elige cuánto de la cuenta arriesgas por operación (en el robot, el estándar es 1%). En una cuenta de US$1.000, 1R = US$10. +5R = +US$50.",
+              "¿Quieres ganar más? No subas el riesgo por impulso: aumenta la cuenta o el número de estrategias aprobadas funcionando a la vez."
+            ]
+          }
+        ]
+      },
+      "risk": {
+        "title": "Gestión de riesgo en 4 reglas",
+        "lead": "Una buena estrategia con el riesgo equivocado quiebra la cuenta. Estas son las 4 reglas que el robot sigue en cada operación.",
+        "sections": [
+          {
+            "h": "1. Riesgo pequeño por operación",
+            "p": [
+              "Arriesga poco en cada operación - 0,5% a 1% de la cuenta. Así, 10 pérdidas seguidas (pasa) quitan solo 5% a 10%, y no la cuenta entera."
+            ]
+          },
+          {
+            "h": "2. Stop real en el bróker",
+            "p": [
+              "El stop tiene que estar en la orden, dentro del bróker - no solo en el robot. Si se cae internet o la computadora, la cuenta sigue protegida."
+            ]
+          },
+          {
+            "h": "3. Límite de pérdida del día",
+            "p": [
+              "Si llegas al límite de pérdida del día, todo para hasta mañana. Los días malos pasan - lo que no puede pasar es que un día malo se vuelva una semana mala."
+            ]
+          },
+          {
+            "h": "4. Meta del día y paciencia",
+            "p": [
+              "Llegaste a la meta, para. Y nada de doblar la mano para recuperar una pérdida: así se quiebran las buenas cuentas. El robot no hace recuperación de pérdida por defecto."
+            ]
+          }
+        ]
+      },
+      "news-spike": {
+        "title": "Por qué el precio exagera con la noticia - y vuelve",
+        "lead": "En los primeros segundos de una noticia fuerte el precio se dispara. Muchas veces ese disparo fue exagerado y vuelve.",
+        "sections": [
+          {
+            "h": "Qué pasa a la hora de la noticia",
+            "p": [
+              "Cuando sale un dato fuerte de EE. UU. (empleo, inflación, tasas), miles de órdenes entran al mismo tiempo. El precio salta, el spread se abre y la liquidez desaparece por unos segundos.",
+              "En ese caos, el primer movimiento suele pasarse."
+            ]
+          },
+          {
+            "h": "Lo que mostró el laboratorio",
+            "p": [
+              "Probamos 3 años de noticias con ticks reales (el precio de compra y venta de cada segundo). Armar órdenes antes de la noticia para atrapar el disparo perdió dinero en todos los pares probados: el precio pasa la orden y vuelve.",
+              "Lo que funcionó fue lo contrario: esperar unos 15 segundos y, si el disparo fue grande, entrar en contra, con stop corto y objetivo de 3 veces el stop."
+            ]
+          },
+          {
+            "h": "Cómo lo usa el robot",
+            "p": [
+              "La estrategia de noticias del Ai X PULSE RS opera solo las noticias fuertes del dólar, en la libra (GBPUSD), con stop y objetivo reales en el bróker y un máximo de 30 minutos. No opera toda noticia: solo cuando el disparo pasó de 15 pips."
+            ]
+          }
+        ]
+      }
+    },
+    "lessonsTitle": "Las {n} estrategias explicadas",
+    "lessonsIntro": "Una clase para cada estrategia aprobada en el laboratorio (2024-2026, con costo de bróker).",
+    "all": "Todas",
+    "families": {
+      "trend": "Tendencia",
+      "breakout": "Ruptura",
+      "reversal": "Reversión",
+      "liquidity": "Liquidez",
+      "special": "Especialistas"
+    },
+    "assetsN": "{n} activos aprobados",
+    "lesson": "Ver la clase",
+    "lessonTag": "Clase",
+    "lessonIntro": "Cómo entra, dónde falla y lo que mostró el laboratorio - como la opera el robot.",
+    "howTitle": "Cómo entra",
+    "weakTitle": "Dónde falla (y cómo lo tratamos)",
+    "proofTitle": "Lo que mostró el laboratorio",
+    "bestLine": "Mejor activo: {sym} en {tf} - cerca de {opm} operaciones y +{rpm}R por mes en la prueba.",
+    "assetsTitle": "Dónde está aprobada",
+    "assetsIntro": "Los activos en los que cerró los 3 años de la prueba en positivo, cada uno con su configuración.",
+    "useTitle": "Cómo usarla en el robot",
+    "useSteps": [
+      "Crea tu cuenta gratis y conecta una cuenta demo de MT4.",
+      "En el panel, abre Ai X Estrategias y activa esta estrategia con 1 toque.",
+      "El robot ya recibe la configuración aprobada de cada activo - tú solo eliges el tamaño de la posición.",
+      "Síguela en la Sala de Operaciones y en el Dashboard. ¿Te gustó en demo? Llévala a una cuenta real desde el panel."
+    ],
+    "moreTitle": "Otras de la misma familia",
+    "risk": "Contenido educativo. Los resultados de laboratorio y del pasado no garantizan resultados futuros; el trading implica riesgo de pérdida.",
+    "back": "Volver a Ai X Academy",
+    "ctaTitle": "Prueba cualquier estrategia en tu cuenta demo",
+    "ctaBody": "Gratis, sin tarjeta y sin plazo. Activas la estrategia con 1 toque y ves el resultado en vivo.",
+    "cta": "Empieza gratis"
   }
 }

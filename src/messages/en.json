@@ -71,7 +71,8 @@
     "tools": "Tools",
     "signals": "Signals",
     "roadmap": "Roadmap",
-    "book": "Ai X Book"
+    "book": "Ai X Book",
+    "academy": "Ai X Academy"
   },
   "Common": {
     "marketTicker": "Live market",
@@ -171,7 +172,7 @@
         {
           "name": "Pro Desk",
           "tag": "Ai X Pro",
-          "body": "Candlestick chart with the AI levels, technical panel, calculators using your balance, market sessions, economic calendar, news and price alerts on your phone."
+          "body": "Candlestick charts for every asset, a technical panel, calculators with your balance, market sessions, economic calendar, news and price alerts on your phone."
         },
         {
           "name": "Trading Room and Ranking",
@@ -310,7 +311,7 @@
         },
         {
           "title": "Senior trader opinion",
-          "body": "An AI acting as an experienced trader reads the daily, 4-hour and 1-hour charts and shows each pair's bias for the day on the dashboard, refreshed throughout the day."
+          "body": "An AI acting as an experienced trader comments on the robot's trades based on each strategy's rules: whether the entry and exit followed the rule, with a score for the decision."
         },
         {
           "title": "Trade commentator",
@@ -713,7 +714,8 @@
       "quotes": "Live quotes",
       "calendar": "Economic calendar",
       "analysis": "Daily AI analysis",
-      "news": "Market news"
+      "news": "Ai X News",
+      "markets": "Ai X Markets"
     }
   },
   "Faq": {
@@ -946,7 +948,7 @@
     "safetyTitle": "{n} protections on every trade",
     "honest": {
       "title": "What is AI and what is rules",
-      "ai": "AI: the senior trader reads the market and gives the daily bias, the Commentator explains each trade and the Assistant builds the plan for your profile.",
+      "ai": "AI: the senior trader comments on each trade based on the strategy's rules and the Assistant builds the plan for your profile.",
       "rules": "Rules: entries, exits, stops and lot size follow exactly the settings you see on the portal. Nothing is hidden.",
       "note": "No AI predicts the market. What it does is replace guesswork with a plan and data."
     },
@@ -4691,18 +4693,19 @@
   },
   "Tools": {
     "hub": {
-      "eyebrow": "Free",
-      "title": "Trader tools",
-      "intro": "Simple, free tools to plan every trade, with or without Ai X PULSE RS.",
+      "eyebrow": "Ai X Tools",
+      "title": "Ai X Tools",
+      "intro": "Free tools to plan every trade and, if you need them, custom tools with the Ai X brand for your MetaTrader.",
       "open": "Open",
       "soon": "Coming soon",
       "items": {
         "calculators": "Lot size, simple interest, compound interest and loss recovery.",
         "sessions": "See which markets are open right now, in your time zone.",
-        "quotes": "Broker prices for gold, Bitcoin, currencies and indices, with the AI reading.",
+        "quotes": "Broker price for gold, Bitcoin, currencies and indices, with the daily change.",
         "calendar": "Economic releases that move the market.",
-        "analysis": "Each pair's bias for the day, written by AI.",
-        "news": "What is moving each asset, summarized by AI, plus the day's headlines."
+        "analysis": "The AI senior trader comments on the robot's real trades.",
+        "news": "Strong news, what's out and what's coming, plus world headlines.",
+        "markets": "The top 10 in Forex, metals, indices and crypto, live."
       }
     },
     "cta": {
@@ -4907,7 +4910,7 @@
       "metaDescription": "Gold, Bitcoin, currency and index quotes straight from the broker, with the day's change, 24 h range and the AI senior trader's reading.",
       "eyebrow": "Market",
       "title": "Quotes",
-      "intro": "Broker prices for gold, Bitcoin, major currencies and indices, with the day's change and the AI reading.",
+      "intro": "Broker price for gold, Bitcoin, major currencies and indices, with the daily change.",
       "updated": "Updated at {time}",
       "delay": "Broker price from the accounts running Ai X PULSE RS, updated every 15 minutes. Don't use it to open or close trades: always check your platform.",
       "sources": "Source: brokers of the accounts running the robot (Exness and FP Markets). Reading: AI senior trader.",
@@ -5002,7 +5005,7 @@
     },
     "pro": {
       "title": "Full version in the Pro Desk, for clients",
-      "body": "Candlestick chart with the AI levels, technical panel (trend on 3 timeframes, RSI, ADX, how far the day has moved), your robot on each asset, calculators with your balance and the news history.",
+      "body": "Candlestick charts for every asset, a technical panel (trend on 3 timeframes, RSI, ADX, how far the day has moved), your robot on each asset, calculators with your balance and the news history.",
       "button": "Open the Pro Desk"
     }
   },
@@ -5390,7 +5393,7 @@
     },
     "group": {
       "product": "Ai X PULSE RS and Ai X Signals",
-      "tools": "Free tools for traders",
+      "tools": "Ai X Tools, markets and news",
       "company": "Ai X TradeX"
     },
     "howItWorks": {
@@ -5415,15 +5418,15 @@
     },
     "analysis": {
       "t": "AI daily analysis",
-      "d": "Each pair's bias, written by AI"
+      "d": "The senior trader comments on real trades"
     },
     "quotes": {
       "t": "Quotes",
       "d": "Gold, Bitcoin, currencies and indices"
     },
     "news": {
-      "t": "Market news",
-      "d": "What is moving each asset"
+      "t": "Ai X News",
+      "d": "Strong news, the agenda and world headlines"
     },
     "calendar": {
       "t": "Economic calendar",
@@ -5454,12 +5457,20 @@
       "d": "Trading involves risk - read first"
     },
     "promoProduct": "Start free on a demo account, no end date",
-    "promoTools": "See all tools",
+    "promoTools": "Ai X Tools: free and custom tools",
     "book": {
       "t": "Ai X Book",
       "d": "Verified results straight from the robot"
     },
-    "float": "Menu"
+    "float": "Menu",
+    "academy": {
+      "t": "Ai X Academy",
+      "d": "Strategy lessons, articles and mini-courses"
+    },
+    "markets": {
+      "t": "Ai X Markets",
+      "d": "Forex, metals, indices and crypto live"
+    }
   },
   "PageFacts": {
     "products": [
@@ -5514,16 +5525,16 @@
     ],
     "tools": [
       {
-        "value": "6",
+        "value": "8",
         "label": "free tools"
       },
       {
         "value": "AI",
-        "label": "daily analysis of each asset"
+        "label": "trade comments"
       },
       {
         "value": "Live",
-        "label": "broker prices"
+        "label": "broker price"
       }
     ]
   },
@@ -5688,5 +5699,315 @@
     "alertAdd": "Create alert",
     "note": "Ai X Calendar · times in your time zone · 🔔 alerts in the bell and on your phone before the event · history saved since 12/06/2026.",
     "noteLogin": "Ai X Calendar · times in your time zone · clients create per-event alerts in the dashboard."
+  },
+  "AiTools": {
+    "eyebrow": "Custom made",
+    "title": "Ai X branded tools for your MetaTrader",
+    "intro": "Need something that doesn't exist off the shelf? I build it for you with the same care as Ai X PULSE RS: tested, protected and delivered ready to use on MT4 or MT5.",
+    "items": [
+      {
+        "icon": "📊",
+        "tag": ".ex4 / .ex5",
+        "title": "Custom indicators",
+        "body": "Your setup on the chart: entry arrows, zones, daily levels, currency strength panel - with phone alerts."
+      },
+      {
+        "icon": "🤖",
+        "tag": ".ex4 / .ex5",
+        "title": "A robot for your strategy",
+        "body": "You explain how you trade and I turn it into a robot, with a real stop at the broker, a daily loss limit and a backtest before delivery."
+      },
+      {
+        "icon": "🧰",
+        "tag": "Scripts & panels",
+        "title": "Panels and utilities",
+        "body": "Close everything in 1 click, lot size by risk, an account panel with the daily goal, copy orders between accounts."
+      },
+      {
+        "icon": "🔔",
+        "tag": "Telegram",
+        "title": "Telegram alerts",
+        "body": "Every signal, news release or order from your MT4 sent to Telegram, in your group or in private."
+      },
+      {
+        "icon": "🏷️",
+        "tag": "Your brand",
+        "title": "A version with your brand",
+        "body": "For trading groups and schools: the tool with your name, logo and licensing for your students."
+      },
+      {
+        "icon": "🔁",
+        "tag": "MT4 → MT5",
+        "title": "From MT4 to MT5",
+        "body": "Move your robot or indicator from MT4 to MT5 (and back), with the same backtest result."
+      }
+    ],
+    "howTitle": "How to order",
+    "steps": [
+      "Message me on Telegram and tell me what you need (screenshots or a video of how you trade help).",
+      "I reply with what's possible, the timeline and the price - no strings attached.",
+      "I build it, backtest it and show you the result before delivery.",
+      "You get the ready file (.ex4/.ex5) with an install guide and support."
+    ],
+    "ctaNote": "Free quote, straight from me.",
+    "cta": "Ask on Telegram"
+  },
+  "Markets": {
+    "metaTitle": "Ai X Markets: Forex, metals, indices and crypto live",
+    "metaDescription": "The top 10 quotes in Forex, metals, indices, energy, stocks and crypto, plus what each market is: Forex, crypto and binary options.",
+    "eyebrow": "Ai X Markets",
+    "title": "The Ai X markets",
+    "intro": "Where Ai X already trades and where we're heading: live quotes and what each market is, in plain words.",
+    "fxTitle": "Forex and CFDs",
+    "fxIntro": "The top 10 of each group, with the broker price our robots trade on.",
+    "groups": {
+      "fx": "Currencies",
+      "metal": "Metals",
+      "index": "Indices",
+      "energy": "Energy",
+      "stocks": "Stocks"
+    },
+    "col": {
+      "asset": "Asset",
+      "price": "Price",
+      "change": "Daily change",
+      "range": "24h low - high",
+      "chart": "24h",
+      "coin": "Coin",
+      "change24": "24h",
+      "volume": "24h volume",
+      "cap": "Market cap"
+    },
+    "fxSource": "Broker price sent by the Ai X robots every 15 minutes. Change since yesterday's close.",
+    "cryptoTitle": "Cryptocurrencies",
+    "cryptoIntro": "The top 10 by the filter you choose, in US dollars.",
+    "sorts": {
+      "volume": "Most traded",
+      "gainers": "Top gainers",
+      "losers": "Top losers",
+      "cap": "Market cap"
+    },
+    "cryptoSource": "24h price and volume from Binance (USDT pairs); market cap from CoinGecko. Stablecoins excluded.",
+    "empty": "No data right now. Try again in a few minutes.",
+    "whatTitle": "What each market is",
+    "whatIntro": "What you need to know before trading - and what Ai X offers in each one.",
+    "what": [
+      {
+        "key": "forex",
+        "tag": "We trade it today",
+        "status": "Available",
+        "title": "Forex (currencies), metals and indices",
+        "body": [
+          "Forex is the currency market: you buy one currency by selling another (EUR/USD, for example). It's the largest market in the world and runs 24 hours, Monday to Friday.",
+          "The same MT4 account also lets you trade gold, silver, oil and indices like the Dow Jones (US30) and the DAX - the so-called CFDs.",
+          "This is where Ai X already trades: the Ai X PULSE RS robot with 40 lab-approved strategies and the Ai X Signals room."
+        ]
+      },
+      {
+        "key": "crypto",
+        "tag": "Expanding",
+        "status": "Coming soon",
+        "title": "Cryptocurrencies",
+        "body": [
+          "Digital currencies like Bitcoin and Ethereum, traded 24 hours a day, every day - weekends included. They move much more than regular currencies: you can win and lose faster.",
+          "Today the robot already trades Bitcoin and Ethereum through MT4, at brokers that offer crypto. Coming soon: dedicated solutions for the crypto market."
+        ]
+      },
+      {
+        "key": "binary",
+        "tag": "Under study",
+        "status": "Under study",
+        "title": "Binary options",
+        "body": [
+          "You choose whether the price will be above or below a level at a fixed time (1, 5 or 15 minutes, for example). Right, you win a fixed amount; wrong, you lose your stake.",
+          "It's the riskiest of the three and is banned or restricted in many countries. We're studying it - we'll only offer something with a regulated broker and the same lab testing as our strategies."
+        ]
+      }
+    ],
+    "risk": "Trading Forex, CFDs, crypto or binary options carries a risk of loss, including all of your capital. Past results don't guarantee future results. Nothing on this page is investment advice.",
+    "cta": "Start free on a demo account"
+  },
+  "News": {
+    "metaTitle": "Ai X News: the news that moves the market",
+    "metaDescription": "Today's strong news (what's out and what's coming), the AI senior trader's comments and world headlines, all in one place.",
+    "eyebrow": "Ai X News",
+    "title": "Ai X News",
+    "intro": "What can move the market right now: the strong releases on the calendar, what the AI senior trader says about the trades and world headlines.",
+    "nextTitle": "Strong news coming up",
+    "nextIntro": "High-impact releases in the next 72 hours, with forecast and previous value. Times in UTC.",
+    "noNext": "No high-impact news in the next 72 hours.",
+    "pastTitle": "Just released",
+    "calendar": "Full calendar",
+    "seniorTitle": "The senior trader comments",
+    "seniorMore": "See all",
+    "worldTitle": "World headlines",
+    "source": "Headlines: TradingView",
+    "actual": "Actual:",
+    "forecast": "Forecast:",
+    "previous": "Previous:",
+    "inMin": "in {n} min",
+    "inH": "in {n} h",
+    "ctaTitle": "The robot protects itself from the news",
+    "ctaBody": "Ai X PULSE RS pauses entries around strong news and, if you want, trades the overreaction that follows - with a real stop at the broker.",
+    "cta": "Start free"
+  },
+  "Academy": {
+    "metaTitle": "Ai X Academy: strategies explained, articles and mini-courses",
+    "metaDescription": "Learn how each of the strategies approved in the Ai X lab works, its weak point, the proof and where it's approved.",
+    "eyebrow": "Ai X Academy",
+    "title": "Ai X Academy",
+    "intro": "Learn how each strategy works, why it was approved and where it fails - in short lessons, the way the robot trades.",
+    "coursesTitle": "Mini-courses",
+    "coursesIntro": "From zero to a running robot - in short lessons.",
+    "soon": "Coming soon",
+    "lessonsN": "{n} lessons",
+    "courses": [
+      {
+        "icon": "🌱",
+        "title": "Forex from zero",
+        "body": "What a pip, lot, leverage, spread and margin are - and how to read a candlestick chart.",
+        "lessons": 6
+      },
+      {
+        "icon": "🛡️",
+        "title": "Risk management",
+        "body": "How much to risk per trade, the daily goal and loss limit, and why the stop is real at the broker.",
+        "lessons": 5
+      },
+      {
+        "icon": "🤖",
+        "title": "Using Ai X PULSE RS",
+        "body": "Install, turn on strategies, follow from the dashboard and adjust safely.",
+        "lessons": 7
+      },
+      {
+        "icon": "📰",
+        "title": "News and the calendar",
+        "body": "Which releases move price, how to protect yourself and how the robot trades the overreaction.",
+        "lessons": 4
+      }
+    ],
+    "guidesTitle": "Practical articles",
+    "guidesIntro": "The basics every trader needs to understand - no jargon.",
+    "guideTag": "Article",
+    "read": "Read",
+    "guides": {
+      "r-unit": {
+        "title": "What R is and why we measure everything in R",
+        "lead": "R is the amount you risk on each trade. Measuring in R makes any account comparable - from US$100 to US$100k.",
+        "sections": [
+          {
+            "h": "R = what you risk",
+            "p": [
+              "If your stop on a trade loses you US$10, then 1R = US$10 on that trade. If the target pays US$20, that win is +2R.",
+              "In the lab and in the robot, every result is measured this way: +3R in a month means you made 3 times what you risk per trade."
+            ]
+          },
+          {
+            "h": "Why not money or pips",
+            "p": [
+              "US$50 profit is a lot on a US$500 account and little on a US$50k one. And 20 pips on gold aren't the same as 20 pips on the euro.",
+              "In R, a strategy that made +5R in a year makes +5R on any account - only the value of your R changes."
+            ]
+          },
+          {
+            "h": "Turning R into money",
+            "p": [
+              "Choose how much of the account you risk per trade (the robot's default is 1%). On a US$1,000 account, 1R = US$10. +5R = +US$50.",
+              "Want to make more? Don't raise the risk on impulse: grow the account or the number of approved strategies running at once."
+            ]
+          }
+        ]
+      },
+      "risk": {
+        "title": "Risk management in 4 rules",
+        "lead": "A good strategy with the wrong risk blows the account. These are the 4 rules the robot follows on every trade.",
+        "sections": [
+          {
+            "h": "1. Small risk per trade",
+            "p": [
+              "Risk little on each trade - 0.5% to 1% of the account. That way 10 losses in a row (it happens) cost only 5% to 10%, not the whole account."
+            ]
+          },
+          {
+            "h": "2. A real stop at the broker",
+            "p": [
+              "The stop must be on the order, inside the broker - not just in the robot. If the internet or the computer goes down, the account stays protected."
+            ]
+          },
+          {
+            "h": "3. Daily loss limit",
+            "p": [
+              "Hit the daily loss limit, everything stops until tomorrow. Bad days happen - a bad day just can't become a bad week."
+            ]
+          },
+          {
+            "h": "4. Daily goal and patience",
+            "p": [
+              "Hit the goal, stop. And no doubling up to recover a loss: that's how good accounts blow up. The robot doesn't use loss recovery by default."
+            ]
+          }
+        ]
+      },
+      "news-spike": {
+        "title": "Why price overreacts to the news - and comes back",
+        "lead": "In the first seconds of a strong release the price spikes. Much of the time that spike was overdone and comes back.",
+        "sections": [
+          {
+            "h": "What happens at release time",
+            "p": [
+              "When a strong US number comes out (jobs, inflation, rates), thousands of orders hit at once. Price jumps, the spread widens and liquidity disappears for a few seconds.",
+              "In that chaos, the first move often goes too far."
+            ]
+          },
+          {
+            "h": "What the lab showed",
+            "p": [
+              "We tested 3 years of releases with real ticks (the bid and ask of every second). Placing orders before the news to catch the spike lost money on every pair tested: price runs through the order and comes back.",
+              "What worked was the opposite: wait about 15 seconds and, if the spike was big, enter against it, with a short stop and a target of 3 times the stop."
+            ]
+          },
+          {
+            "h": "How the robot uses it",
+            "p": [
+              "The Ai X PULSE RS news strategy trades only strong US dollar releases, on the pound (GBPUSD), with a real stop and target at the broker and a 30-minute maximum. It doesn't trade every release: only when the spike was over 15 pips."
+            ]
+          }
+        ]
+      }
+    },
+    "lessonsTitle": "The {n} strategies explained",
+    "lessonsIntro": "One lesson for each strategy approved in the lab (2024-2026, with broker costs).",
+    "all": "All",
+    "families": {
+      "trend": "Trend",
+      "breakout": "Breakout",
+      "reversal": "Reversal",
+      "liquidity": "Liquidity",
+      "special": "Specialists"
+    },
+    "assetsN": "{n} approved assets",
+    "lesson": "See the lesson",
+    "lessonTag": "Lesson",
+    "lessonIntro": "How it enters, where it fails and what the lab showed - the way the robot trades it.",
+    "howTitle": "How it enters",
+    "weakTitle": "Where it fails (and how we handle it)",
+    "proofTitle": "What the lab showed",
+    "bestLine": "Best asset: {sym} on {tf} - about {opm} trades and +{rpm}R a month in the test.",
+    "assetsTitle": "Where it's approved",
+    "assetsIntro": "The assets where it closed all 3 test years positive, each with its own settings.",
+    "useTitle": "How to use it in the robot",
+    "useSteps": [
+      "Create your free account and connect an MT4 demo account.",
+      "In the dashboard, open Ai X Strategies and turn on this strategy with 1 tap.",
+      "The robot receives the approved settings for each asset - you only choose the position size.",
+      "Follow it in the Trading Room and the Dashboard. Like it on demo? Take it to a real account from the dashboard."
+    ],
+    "moreTitle": "Others in the same family",
+    "risk": "Educational content. Lab and past results don't guarantee future results; trading involves risk of loss.",
+    "back": "Back to Ai X Academy",
+    "ctaTitle": "Test any strategy on your demo account",
+    "ctaBody": "Free, no card and no end date. Turn the strategy on with 1 tap and watch the result live.",
+    "cta": "Start free"
   }
 }
