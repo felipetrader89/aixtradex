@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ToBody } from "@/components/ui/ToBody";
+
+const noSub = () => () => {};
 
 export type FichaTab = { key: string; label: string; icon: string; badge?: string | number | null };
 
@@ -31,6 +33,7 @@ export function FichaModal({
   const router = useRouter();
   const [tab, setTab] = useState(initialTab && panels[initialTab] ? initialTab : tabs[0]?.key);
   const close = () => router.push(closeHref, { scroll: false });
+  const body = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -48,12 +51,16 @@ export function FichaModal({
 
   const pick = (key: string) => {
     setTab(key);
+    body.current?.scrollTo({ top: 0 });
     const url = new URL(window.location.href);
     url.searchParams.set("tab", key);
     url.searchParams.delete("msg");
     window.history.replaceState(null, "", url.pathname + url.search);
   };
 
+  // só depois de montar: o ToBody não desenha nada no servidor (sem isso o React acusa diferença na 1ª carga com ?ficha=)
+  const mounted = useSyncExternalStore(noSub, () => true, () => false);
+  if (!mounted) return null;
   return (
     <ToBody>
       <div className="fixed inset-0 z-[80] flex items-stretch justify-center p-2 sm:p-6 lg:px-[50px] lg:py-8 2xl:px-[100px]" role="dialog" aria-modal="true" aria-label={title}>
@@ -93,7 +100,7 @@ export function FichaModal({
             ))}
           </div>
           )}
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+          <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
             {flash}
             {tab ? panels[tab] : null}
           </div>

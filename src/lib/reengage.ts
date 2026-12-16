@@ -25,6 +25,7 @@ const TPL = {
     spam: "Se este email caiu no spam ou em Promoções, marque como \"Não é spam\" e salve support@aixtradex.com nos contatos - assim os avisos do robô chegam.",
     button: "Entrar no painel",
     help: "Prefere falar direto? Me chame no Telegram @AlessonFelipe89 ou responda este email.",
+    hi: (n: string) => `Olá ${n}, aqui é o Alesson da Ai X TradeX. Tudo certo com a sua conta e com o robô? Se precisar de qualquer ajuda, me fala por aqui. Painel: https://app.aixtradex.com/pt/login`,
     wa: (n: string) => `Olá ${n}, aqui é o Alesson da Ai X TradeX. Vi que você não entra no painel há alguns dias - está tudo certo com a sua conta? Se travou em algum passo, me fala que eu te ajudo. Painel: https://app.aixtradex.com/pt/login`,
   },
   en: {
@@ -36,6 +37,7 @@ const TPL = {
     spam: "If this email landed in spam or Promotions, mark it as \"Not spam\" and add support@aixtradex.com to your contacts - so the robot's alerts reach you.",
     button: "Open the dashboard",
     help: "Rather talk directly? Message me on Telegram @AlessonFelipe89 or reply to this email.",
+    hi: (n: string) => `Hi ${n}, this is Alesson from Ai X TradeX. Is everything OK with your account and the robot? If you need any help, just tell me here. Dashboard: https://app.aixtradex.com/en/login`,
     wa: (n: string) => `Hi ${n}, this is Alesson from Ai X TradeX. I noticed you haven't opened the dashboard for a few days - is everything OK with your account? If you got stuck on a step, tell me and I'll help. Dashboard: https://app.aixtradex.com/en/login`,
   },
   es: {
@@ -47,6 +49,7 @@ const TPL = {
     spam: "Si este email cayó en spam o Promociones, márcalo como \"No es spam\" y guarda support@aixtradex.com en tus contactos - así te llegan los avisos del robot.",
     button: "Entrar al panel",
     help: "¿Prefieres hablar directo? Escríbeme por Telegram @AlessonFelipe89 o responde este email.",
+    hi: (n: string) => `Hola ${n}, soy Alesson de Ai X TradeX. ¿Todo bien con tu cuenta y con el robot? Si necesitas cualquier ayuda, dime por aquí. Panel: https://app.aixtradex.com/es/login`,
     wa: (n: string) => `Hola ${n}, soy Alesson de Ai X TradeX. Vi que no entras al panel hace unos días - ¿todo bien con tu cuenta? Si te trabaste en algún paso, dime y te ayudo. Panel: https://app.aixtradex.com/es/login`,
   },
 } as const;
@@ -54,9 +57,10 @@ const TPL = {
 const firstName = (name: string | null) => (name ?? "").trim().split(/\s+/)[0] ?? "";
 
 // Mensagem pronta pro WhatsApp/Telegram (ficha do cliente e Atendimento)
-export function contactTemplates(u: { name: string | null; phone: string | null; country: string | null }) {
+export function contactTemplates(u: { name: string | null; phone: string | null; country: string | null }, daysAway: number | null = null) {
   const lang = langOf(u.phone, u.country);
-  const text = TPL[lang].wa(firstName(u.name));
+  // entrou há menos de 3 dias = só "tudo certo?"; sumido ou nunca entrou = mensagem de retorno
+  const text = daysAway != null && daysAway < 3 ? TPL[lang].hi(firstName(u.name)) : TPL[lang].wa(firstName(u.name));
   const ph = displayPhone(u.phone);
   return {
     lang,
@@ -114,7 +118,7 @@ export async function runReengage(now = Date.now(), opts: { dry?: boolean } = {}
   const admins = new Set((await getAdminEmails()).all);
   const out: { email: string; key: string }[] = [];
   for (const r of rows) {
-    if (out.length >= PER_RUN) break;
+    if (!opts.dry && out.length >= PER_RUN) break;
     if (admins.has(r.email.toLowerCase())) continue;
     const recent = [r.last_auto, r.onboard_at].filter(Boolean).map((d) => Date.parse(d!));
     if (recent.some((t) => now - t < GAP_H * 3_600_000)) continue;

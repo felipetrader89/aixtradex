@@ -88,7 +88,7 @@ export async function customerFicha(id: string, back: string) {
   const ph = displayPhone(user.phone);
   const noEmail = isPlaceholderEmail(user.email);
   const countries = getCountries("pt");
-  const tpl = contactTemplates(user);
+  const tpl = contactTemplates(user, user.lastSeenAt ? Math.floor((Date.now() - user.lastSeenAt.getTime()) / 86_400_000) : null);
   const liveN = stats.filter((s) => now.getTime() - s.reportedAt.getTime() < 15 * 60_000).length;
   const lastSite = visits[0]?.last ? new Date(visits[0].last) : null;
   const daysAway = user.lastSeenAt ? Math.floor((now.getTime() - user.lastSeenAt.getTime()) / 86_400_000) : null;
@@ -96,7 +96,7 @@ export async function customerFicha(id: string, back: string) {
 
   const kpis = [
     { label: "Total pago", value: usd(totalPaid), sub: `${paid.length} pedido(s) pago(s)` },
-    { label: "Licenças ativas", value: String(activeLic.length), sub: activeLic.some((l) => !l.expiresAt) ? "inclui vitalícia" : `${licenses.length} no total` },
+    { label: "Licenças ativas", value: String(activeLic.length), sub: activeLic.some((l) => l.plan === "lifetime") ? "inclui vitalícia" : `${licenses.length} no total` },
     { label: "Contas MT4", value: String(logins.length), sub: `${liveN} com robô ligado agora` },
     { label: "Resultado 30 dias", value: money(net30).replace(" USD", ""), sub: "soma das contas", cls: tone(net30) },
   ];

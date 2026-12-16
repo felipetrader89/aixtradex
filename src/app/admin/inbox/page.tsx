@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { and, asc, desc, eq, gt, inArray, notLike, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { getSetting } from "@/lib/config";
+import { getAdminEmails, getSetting } from "@/lib/config";
 import { botSettings } from "@/lib/inbox";
 import { runReengage } from "@/lib/reengage";
 import { botOptionsAction, reengageToggleAction, removeBotAction, replyAction, saveBotAction, statusAction } from "@/app/actions/inbox";
@@ -43,12 +43,14 @@ export default async function InboxPage({ searchParams }: Props) {
   const linked = open?.userId ? (await db().select({ id: schema.users.id, name: schema.users.name, email: schema.users.email }).from(schema.users).where(eq(schema.users.id, open.userId)))[0] : null;
 
   // clientes sumidos (3+ dias sem entrar no painel ou nunca entraram) pra retomar contato
-  const away = await db()
+  const admins = new Set((await getAdminEmails()).all);
+  const awayAll = await db()
     .select({ id: schema.users.id, name: schema.users.name, email: schema.users.email, phone: schema.users.phone, seen: schema.users.lastSeenAt, created: schema.users.createdAt })
     .from(schema.users)
     .where(and(notLike(schema.users.email, "%.invalid"), sql`coalesce(${schema.users.lastSeenAt}, ${schema.users.createdAt}) < now() - interval '3 days'`))
     .orderBy(sql`${schema.users.lastSeenAt} desc nulls last`)
-    .limit(40);
+    .limit(60);
+  const away = awayAll.filter((u) => !admins.has(u.email.toLowerCase())).slice(0, 40);
   const lastContact = away.length
     ? await db()
         .select({ userId: schema.contactLog.userId, at: sql<Date>`max(${schema.contactLog.createdAt})`, n: sql<number>`count(*)::int` })
@@ -196,7 +198,7 @@ export default async function InboxPage({ searchParams }: Props) {
             <button type="submit" className={reengage?.enabled ? adminBtnGhost : adminBtn}>
               {reengage?.enabled ? "Desligar" : "Ligar"}
             </button>
-            {!reengage?.enabled && <span className="text-[11px] text-brand-ink-dim">Ligando agora, {preview.length} cliente(s) receberiam o 1º email nos próximos minutos (no máximo 8 por minuto).</span>}
+            {!reengage?.enabled && <span className="text-[11px] text-brand-ink-dim">Ligando agora, {preview.length} cliente(s) receberiam um email (até 8 por minuto, um passo por vez: 3, 7 e 14 dias).</span>}
           </form>
           <div className="-mx-2 overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">

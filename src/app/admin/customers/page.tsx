@@ -155,7 +155,7 @@ export default async function AdminCustomers({ searchParams }: Props) {
       {/* 16/12 (Alesson): tabela no lugar dos cartões grandes; a ficha abre numa janela com abas */}
       <div className="overflow-x-auto rounded-2xl border border-brand-hairline bg-brand-surface/70">
         <table className="w-full min-w-[980px] text-sm">
-          <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+          <thead className="whitespace-nowrap text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
             <tr className="border-b border-brand-hairline">
               <th className="px-3 py-2.5">Cliente</th>
               <th className="px-3 py-2.5">País</th>
@@ -213,7 +213,7 @@ export default async function AdminCustomers({ searchParams }: Props) {
                     {user.exnessIb === "ok" ? <span className="font-semibold text-brand-accent">✓ no seu IB</span> : user.exnessIb === "no" ? <span className="text-brand-ink-dim">fora</span> : <span className="text-brand-ink-dim/60">-</span>}
                   </td>
                   <td className="px-3 py-2">
-                    <span className="flex items-center justify-end gap-1.5">
+                    <span className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                       {ph && (
                         <a href={`https://wa.me/${ph.digits}`} target="_blank" rel="noopener noreferrer" title={ph.text} className="rounded-lg border border-emerald-400/40 px-2 py-1 text-[11px] font-semibold text-emerald-300 no-underline hover:bg-emerald-400/10">
                           WhatsApp

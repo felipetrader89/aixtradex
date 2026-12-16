@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { and, desc, eq, inArray, isNotNull, ne, notLike, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { getAiKey, getBinanceCreds, getBinanceSettings, getSetting, getSmtpConfig } from "@/lib/config";
+import { getAdminEmails, getAiKey, getBinanceCreds, getBinanceSettings, getSetting, getSmtpConfig } from "@/lib/config";
 import { aiBudget, spentToday } from "@/lib/ai-usage";
 import { brokerOfServer, getExnessSettings } from "@/lib/exness-partner";
 import { applyPartnerDiscountAction, syncExnessNowAction } from "@/app/actions/settings";
@@ -85,7 +85,7 @@ export default async function SettingsOverview({ searchParams }: Props) {
       label: "Robô atual",
       href: "/admin/robot-updates",
       tone: current[0] ? "ok" : "warn",
-      line: current[0] ? `v${current[0].version} desde ${fmtDateTime(current[0].at)}` : "Nenhuma versão marcada como atual",
+      line: current[0] ? `${current[0].version.startsWith("v") ? "" : "v"}${current[0].version} desde ${fmtDateTime(current[0].at)}` : "Nenhuma versão marcada como atual",
     },
     {
       key: "engine",
@@ -121,10 +121,12 @@ export default async function SettingsOverview({ searchParams }: Props) {
   const partnerAcc = BROKERS.filter((b) => b.partner).reduce((s, b) => s + (byBroker.get(b.key) ?? 0), 0);
   const maxBar = Math.max(1, ...BROKERS.map((b) => byBroker.get(b.key) ?? 0));
 
-  const people = await db()
+  const admins = new Set((await getAdminEmails()).all);
+  const allPeople = await db()
     .select({ id: schema.users.id, name: schema.users.name, email: schema.users.email, ib: schema.users.exnessIb, accounts: schema.users.exnessAccounts, checkedAt: schema.users.exnessCheckedAt })
     .from(schema.users)
     .where(notLike(schema.users.email, "%.invalid"));
+  const people = allPeople.filter((p) => !admins.has(p.email.toLowerCase()));
   const checked = people.filter((p) => p.ib === "ok" || p.ib === "no").length;
   const inIb = people.filter((p) => p.ib === "ok");
   const ids = [...new Set([...inIb.map((p) => p.id), ...exnessServerUsers])];
