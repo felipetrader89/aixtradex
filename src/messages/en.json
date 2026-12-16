@@ -1398,6 +1398,19 @@
       "plans": "See plans and licenses",
       "claim": "Bought before the portal? Request your access here",
       "ignore": "If it wasn't you, just ignore this email."
+    },
+    "aside": {
+      "eyebrow": "Client area",
+      "title": "Everything about your robot in one dashboard",
+      "items": [
+        "Robot and MT4 accounts live: balance, trades and today's result",
+        "Lab-approved strategies, switched on step by step",
+        "Ai X Signals: the signals room with an open scoreboard",
+        "Pro Desk with chart, AI levels and news calendar",
+        "Direct support from the person who builds the robot"
+      ],
+      "noAccount": "No account yet?",
+      "trial": "Start free"
     }
   },
   "Account": {

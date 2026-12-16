@@ -180,7 +180,27 @@ function FloatMenu({ prefs, logoExists, show }: { prefs: HomeMenuPrefs; logoExis
       if (e.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // 16/12 (Alesson): com o menu aberto o giro da roda rola SÓ a lista do menu - no fim da lista não passa pra página
+    // nem pros cartões da Home (o StackDeck ouve a roda na window; aqui é captura, roda antes e para a propagação)
+    const onWheel = (e: WheelEvent) => {
+      e.stopPropagation();
+      const box = (e.target as Element | null)?.closest?.("[data-menu-scroll]") as HTMLElement | null;
+      if (!box) return e.preventDefault();
+      const atTop = box.scrollTop <= 0;
+      const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
+      if ((e.deltaY < 0 && atTop) || (e.deltaY > 0 && atEnd)) e.preventDefault();
+    };
+    const SCROLL_KEYS = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"];
+    const onScrollKey = (e: KeyboardEvent) => {
+      if (SCROLL_KEYS.includes(e.key)) e.stopPropagation();
+    };
+    window.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    window.addEventListener("keydown", onScrollKey, { capture: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("keydown", onScrollKey, { capture: true });
+    };
   }, [isOpen]);
   // só depois de montar (o ToBody não desenha nada no servidor - senão o React acusa diferença na montagem)
   const mounted = useSyncExternalStore(noSub, () => true, () => false);
@@ -226,7 +246,7 @@ function FloatMenu({ prefs, logoExists, show }: { prefs: HomeMenuPrefs; logoExis
                 ×
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-5 pb-6 pt-4">
+            <div data-menu-scroll className="flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-4">
               {GROUPS.map((g) => (
                 <section key={g.key} className="mb-4">
                   <p className="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accent">{t(`group.${g.key}`)}</p>
@@ -267,7 +287,7 @@ function FloatMenu({ prefs, logoExists, show }: { prefs: HomeMenuPrefs; logoExis
             <Link href="/" onClick={() => setOpen(false)} className="flex items-center justify-center border-b border-brand-hairline px-4 py-3">
               <LogoMark variant="header" hasLogo={logoExists} />
             </Link>
-            <nav className="flex-1 overflow-y-auto p-2" aria-label={t("aria")}>
+            <nav data-menu-scroll className="flex-1 overflow-y-auto overscroll-contain p-2" aria-label={t("aria")}>
               {items.map((it, i) => {
                 const Icon = it.icon;
                 const on = isOn(pathname, it.href);

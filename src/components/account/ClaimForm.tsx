@@ -34,7 +34,7 @@ export function ClaimForm({ initialEmail = "", initialLogin = "" }: { initialEma
 
   if (sent) {
     return (
-      <GlowCard className="mx-auto max-w-md text-center">
+      <GlowCard className="mx-auto w-full max-w-md text-center lg:max-w-none">
         <p className="text-3xl">✅</p>
         <h1 className="mt-2 font-display text-xl font-bold text-chrome">{t("sentTitle")}</h1>
         <p className="mt-3 text-sm text-brand-ink-dim">{t("sentBody", { email })}</p>
@@ -51,7 +51,7 @@ export function ClaimForm({ initialEmail = "", initialLogin = "" }: { initialEma
   }
 
   return (
-    <GlowCard className="mx-auto max-w-md">
+    <GlowCard className="mx-auto w-full max-w-md lg:max-w-none">
       <h1 className="text-center font-display text-2xl font-bold text-chrome">{t("title")}</h1>
       <p className="mt-2 text-center text-sm text-brand-ink-dim">{t("intro")}</p>
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4">

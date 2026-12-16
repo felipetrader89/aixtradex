@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ClaimForm } from "@/components/account/ClaimForm";
+import { AuthLayout } from "@/components/account/AuthLayout";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ login?: string; email?: string }> };
 
@@ -18,8 +19,8 @@ export default async function ClaimPage({ params, searchParams }: Props) {
   const initialEmail = (sp.email ?? "").trim().slice(0, 120);
   setRequestLocale(locale);
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
+    <AuthLayout locale={locale}>
       <ClaimForm initialEmail={initialEmail} initialLogin={initialLogin} />
-    </div>
+    </AuthLayout>
   );
 }

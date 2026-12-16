@@ -55,7 +55,8 @@ export function Footer() {
     <footer className="px-4 py-12 text-sm text-brand-ink-dim sm:px-6">
       <div className="footer-divider mb-10" />
 
-      <div className="mx-auto max-w-6xl">
+      {/* 16/12: 69rem = mesma largura do conteúdo do topo (o padding já está no footer) */}
+      <div className="mx-auto max-w-[69rem]">
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-[1.3fr_0.8fr_1.1fr_1.1fr]">
           <div className="col-span-2 lg:col-span-1">
             <BrandMark className="font-display text-xl font-extrabold uppercase" />

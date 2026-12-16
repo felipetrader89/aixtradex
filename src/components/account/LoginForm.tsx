@@ -48,7 +48,7 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <div translate="no" className="notranslate">
-    <GlowCard className="mx-auto max-w-md">
+    <GlowCard className="mx-auto w-full max-w-md lg:max-w-none">
       {stage === "email" ? (
         <form
           onSubmit={(e) => {

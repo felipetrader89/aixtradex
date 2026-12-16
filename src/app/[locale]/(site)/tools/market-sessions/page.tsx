@@ -30,7 +30,7 @@ export default async function MarketSessionsPage({ params }: Props) {
   return (
     <>
       <PageHeader eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
         <MarketSessions />
         <ToolCta current="sessions" />
       </div>

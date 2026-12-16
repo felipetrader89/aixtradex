@@ -12,7 +12,7 @@ export async function CalculatorShell({ active, children }: { active: Calculator
   return (
     <>
       <PageHeader eyebrow={t("eyebrow")} title={t(`items.${active}.title`)} intro={t(`items.${active}.intro`)} />
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <nav aria-label={t("title")} className="mb-8">
           <ul className="grid grid-cols-4 gap-1.5">
             {CALCULATORS.map((c) => {

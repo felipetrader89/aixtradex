@@ -1398,6 +1398,19 @@
       "plans": "Ver planes y licencias",
       "claim": "¿Compraste antes del portal? Pide tu acceso aquí",
       "ignore": "Si no fuiste tú, ignora este email."
+    },
+    "aside": {
+      "eyebrow": "Área del cliente",
+      "title": "Todo tu robot en un solo panel",
+      "items": [
+        "Robot y cuentas MT4 en vivo: saldo, operaciones y resultado del día",
+        "Estrategias aprobadas en el laboratorio, activadas paso a paso",
+        "Ai X Signals: la sala de señales con marcador abierto",
+        "Mesa Pro con gráfico, niveles de la IA y calendario de noticias",
+        "Soporte directo con quien desarrolla el robot"
+      ],
+      "noAccount": "¿Todavía no tienes cuenta?",
+      "trial": "Empieza gratis"
     }
   },
   "Account": {

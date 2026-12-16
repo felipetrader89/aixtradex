@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth";
 import { LoginForm } from "@/components/account/LoginForm";
+import { AuthLayout } from "@/components/account/AuthLayout";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -24,8 +25,8 @@ export default async function LoginPage({ params, searchParams }: Props) {
   if (await getCurrentUser()) redirect(safeNext ?? `/${locale}/account`);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
+    <AuthLayout locale={locale}>
       <LoginForm next={safeNext} />
-    </div>
+    </AuthLayout>
   );
 }

@@ -1398,6 +1398,19 @@
       "plans": "Ver planos e licenças",
       "claim": "Comprou antes do portal? Peça seu acesso aqui",
       "ignore": "Se não foi você, é só ignorar este email."
+    },
+    "aside": {
+      "eyebrow": "Área do cliente",
+      "title": "Tudo do seu robô num painel só",
+      "items": [
+        "Robô e contas MT4 ao vivo: saldo, operações e resultado do dia",
+        "Estratégias aprovadas no laboratório, ativadas num passo a passo",
+        "Ai X Signals: a sala de sinais com placar aberto",
+        "Mesa Pro com gráfico, níveis da IA e calendário de notícias",
+        "Suporte direto com quem desenvolve o robô"
+      ],
+      "noAccount": "Ainda não tem conta?",
+      "trial": "Comece grátis"
     }
   },
   "Account": {

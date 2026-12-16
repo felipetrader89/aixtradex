@@ -57,7 +57,7 @@ export default async function HowItWorksPage({ params }: Props) {
         <div className="hero-glow-layer pointer-events-none absolute inset-0" />
         <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
         <HeroCanvas />
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 text-center">
+        <div className="relative mx-auto flex max-w-[69rem] flex-col items-center gap-6 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-accent">{t("hero.eyebrow")}</p>
           <h1 className="max-w-4xl font-display text-[2.1rem] font-extrabold uppercase leading-[1.02] text-chrome sm:text-6xl">{t("hero.title")}</h1>
           <p className="max-w-2xl text-base leading-relaxed text-brand-ink-dim sm:text-lg">{t("hero.intro")}</p>

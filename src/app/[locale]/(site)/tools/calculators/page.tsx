@@ -25,7 +25,7 @@ export default async function CalculatorsPage({ params }: Props) {
   return (
     <>
       <PageHeader eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
-      <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {CALCULATORS.map((c) => {
             const Icon = ICONS[c.key];
