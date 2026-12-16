@@ -228,7 +228,8 @@ body {
 }
 @media (min-width: 1024px) {
   .nav-pill {
-    padding: 0 1.1rem;
+    /* 16/12: era 1.1rem - em PT/ES o topo passava 10-30px da tela no notebook (1280-1297) e saía do alinhamento da página */
+    padding: 0 0.85rem;
   }
 }
 .nav-pill::before {

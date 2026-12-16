@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
-import { and, eq, gte, inArray, isNotNull, isNull, lt, ne, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, notInArray, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import type { License } from "@/lib/db/schema";
 import { findOrCreateUser } from "@/lib/auth";
@@ -143,10 +143,33 @@ export async function createOrder(input: {
   passDays?: number;
   coupon?: string | null;
   tier?: PlanTier;
+  brokerEmail?: string | null; // 16/12: email do cliente na Exness (conferido no checkout)
+  brokerCheck?: "ok" | "no" | "error" | null;
 }) {
   const user = await findOrCreateUser(input.email, { name: input.name, country: input.country, phone: input.phone, track: true, fillOnly: true });
   const trial = input.plan === "trial";
-  const broker = isPartnerBroker(input.broker) && !trial ? input.broker : null;
+  let broker: string | null = isPartnerBroker(input.broker) && !trial ? input.broker : null;
+  let brokerEmail = broker === "exness" ? (input.brokerEmail ?? null) : null;
+  let brokerCheck = broker === "exness" ? (input.brokerCheck ?? null) : null;
+  // 16/12: RENOVAÇÃO com desconto da Exness = confere de novo na API de parceiro. Só tira o desconto quando o email já tinha sido
+  // confirmado no IB antes (email da Exness guardado) e agora a Exness diz que não está mais; sem email confirmado só marca pro admin.
+  if (broker === "exness" && input.licenseId && !input.brokerCheck) {
+    try {
+      const [prev] = await db()
+        .select({ email: schema.orders.brokerEmail })
+        .from(schema.orders)
+        .where(and(eq(schema.orders.licenseId, input.licenseId), eq(schema.orders.brokerCheck, "ok")))
+        .orderBy(desc(schema.orders.createdAt))
+        .limit(1);
+      const { exnessCheck } = await import("@/lib/exness-partner");
+      brokerEmail = prev?.email ?? user.email;
+      brokerCheck = await exnessCheck(brokerEmail);
+      if (brokerCheck === "no" && prev?.email) broker = null;
+    } catch (error) {
+      console.error("exness renewal check", error);
+      brokerCheck = "error";
+    }
+  }
   const passDays = trial ? (passKeyByDays(input.passDays) ? input.passDays! : 1) : null;
   let licenseId = input.licenseId;
   // 2026-12-10 PLANO START; 2026-12-14 + PRO: Start US$29 e Pro US$49 sem desconto de corretora; renovação segue o tier da licença
@@ -228,6 +251,8 @@ export async function createOrder(input: {
           payAmount: await freePayAmount(price),
           locale: input.locale ?? null,
           broker,
+          brokerEmail,
+          brokerCheck,
           tier,
           mt4Logins: input.logins,
           licenseId,

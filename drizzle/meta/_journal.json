@@ -428,6 +428,13 @@
       "when": 1797300000000,
       "tag": "0060_lifetime_pro",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797400000000,
+      "tag": "0061_broker_check",
+      "breakpoints": true
     }
   ]
 }

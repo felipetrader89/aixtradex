@@ -17,7 +17,7 @@ import { MIN_ACCOUNTS_LIFETIME, PASS_DAYS, PLAN_ACCOUNTS, PLAN_TIER, PLAN_TYPE, 
 // payAmount só vem quando a leitura automática da Binance está ligada; sem ela o checkout segue no fluxo manual (Telegram).
 export type CreateOrderResult =
   | { ok: true; code: string; amount: string; payAmount: string | null; credit: string | null; recharge: boolean; founder: boolean; coupon: string | null; offer: "upgrade" | "trial" | "week1" | null }
-  | { ok: false; error: "plan" | "fields" | "phone" | "logins" | "loginsLifetime" | "inUse" | "legacy" | "limit" | "server"; logins?: string[] };
+  | { ok: false; error: "plan" | "fields" | "phone" | "logins" | "loginsLifetime" | "inUse" | "legacy" | "limit" | "server" | "exness"; logins?: string[]; brokerEmail?: string };
 
 // Contas MT4 que já estão na licença de OUTRO cliente (as do próprio cliente podem: recarga de passe ou passe → plano).
 async function loginsOfOthers(logins: string[], email: string) {
@@ -42,6 +42,7 @@ export async function createOrderAction(input: {
   logins: string[];
   locale?: string;
   coupon?: string;
+  brokerEmail?: string; // 16/12: email da conta na Exness quando é diferente do cadastro
 }): Promise<CreateOrderResult> {
   if (!isPlanKey(input.planKey)) return { ok: false, error: "plan" };
   // 2026-12-06 (Alesson): passes de 1 e 3 dias saíram - no lugar entrou o teste grátis de 3 dias em demo (/trial)
@@ -71,6 +72,24 @@ export async function createOrderAction(input: {
   if (legacy.length) return { ok: false, error: "legacy", logins: legacy };
   if (taken.length) return { ok: false, error: "inUse", logins: [...new Set(taken.map((r) => r.login))] };
 
+  // 16/12: desconto da EXNESS = confere na API de parceiro se o email está no IB. Não está = volta pro cliente (outro email ou sem
+  // desconto). Erro ou conexão desligada = segue com o desconto e fica marcado pro admin conferir.
+  let brokerEmail: string | null = null;
+  let brokerCheck: "ok" | "no" | "error" | null = null;
+  if (input.broker === "exness") {
+    const be = (input.brokerEmail ?? "").trim().toLowerCase();
+    brokerEmail = be && EMAIL_RE.test(be) ? be : email;
+    if (!allow(`exness-check:${ip}`, 12, 30 * 60_000)) return { ok: false, error: "limit" };
+    try {
+      const { exnessCheck } = await import("@/lib/exness-partner");
+      brokerCheck = await exnessCheck(brokerEmail);
+    } catch (error) {
+      console.error("exness check", error);
+      brokerCheck = "error";
+    }
+    if (brokerCheck === "no") return { ok: false, error: "exness", brokerEmail };
+  }
+
   try {
     const order = await createOrder({
       email,
@@ -84,6 +103,8 @@ export async function createOrderAction(input: {
       passDays: isPassKey(input.planKey) ? PASS_DAYS[input.planKey] : undefined,
       coupon: input.coupon?.slice(0, 30) ?? null,
       tier: PLAN_TIER[input.planKey],
+      brokerEmail,
+      brokerCheck,
     });
     // 2026-12-05: veio pelo link de alguém (?ref=CODIGO, cookie de 30 dias) = fica ligado a quem indicou
     try {

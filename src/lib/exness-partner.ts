@@ -174,3 +174,10 @@ export function forgetExnessToken() {
   failed = null;
   affCache.clear();
 }
+
+// Resultado curto pra compra/renovação: ok = no IB, no = a Exness diz que não está, error = não deu pra conferir, null = conexão desligada.
+export async function exnessCheck(email: string): Promise<"ok" | "no" | "error" | null> {
+  if (!(await getExnessCreds())) return null;
+  const r = await exnessAffiliation(email);
+  return !r.ok ? "error" : r.affiliated ? "ok" : "no";
+}

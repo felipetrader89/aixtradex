@@ -44,6 +44,8 @@ export function OrdersTable({ rows, back }: { rows: { order: Order; user: User }
                   {order.promo === "founder" ? " · oferta de lançamento" : order.promo === "founder-renew" ? " · renovação a preço de oferta" : ""}
                   {order.coupon ? ` · cupom ${order.coupon}` : ""}
                   {broker ? ` · desconto IB ${broker}` : ""}
+                  {/* 16/12: conferência na API de parceiro da Exness */}
+                  {order.brokerCheck === "ok" ? ` ✓ no seu IB${order.brokerEmail && order.brokerEmail !== user.email ? ` (${order.brokerEmail})` : ""}` : order.brokerCheck === "no" ? " ✗ FORA do seu IB na Exness" : order.brokerCheck === "error" ? " (Exness não conferiu)" : ""}
                   {order.mt4Logins.length ? ` · MT4: ${order.mt4Logins.join(", ")}` : ""}
                 </p>
                 {order.status === "paid" && (

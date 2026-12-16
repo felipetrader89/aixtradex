@@ -441,7 +441,7 @@ export function Header({ logoExists, homeMenu }: { logoExists: boolean; homeMenu
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 py-4 xl:flex">
+        <div className="hidden items-center gap-2 py-4 xl:flex">
           <Suspense fallback={<div className="h-6 w-14" />}>
             <LanguageSwitcher />
           </Suspense>
@@ -456,10 +456,12 @@ export function Header({ logoExists, homeMenu }: { logoExists: boolean; homeMenu
             href={siteConfig.telegramDmUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="cta-neon flex items-center gap-2 whitespace-nowrap rounded-full bg-brand-surface px-4 py-2 text-sm font-semibold text-brand-ink hover:text-brand-accent"
+            aria-label={tNav("cta")}
+            title={tNav("cta")}
+            className="cta-neon flex items-center whitespace-nowrap rounded-full bg-brand-surface p-2.5 text-brand-ink hover:text-brand-accent"
           >
+            {/* 16/12: só o ícone no computador - com o texto o topo não cabia na largura da página (PT/ES) */}
             <IconTelegram className="!h-5 !w-5" />
-            {tNav("cta")}
           </a>
         </div>
 

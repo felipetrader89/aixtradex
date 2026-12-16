@@ -1311,7 +1311,12 @@
           "reload": "O site foi atualizado ou a conexão caiu, e o pedido não foi registrado. Recarregue a página e toque em continuar de novo.",
           "reloadCta": "Recarregar a página",
           "loginsLifetime": "Informe pelo menos 1 conta MT4 (só números).",
-          "phone": "Confira o telefone: precisa ser um número válido do país escolhido."
+          "phone": "Confira o telefone: precisa ser um número válido do país escolhido.",
+          "exness": "Não encontramos o email {email} no nosso IB da Exness, então o desconto de parceira ainda não vale.",
+          "exnessHelp": "Se a sua conta na Exness usa outro email, digite abaixo. Se ainda não está no nosso IB, abra a conta pelo link ou peça a troca de IB com o código {code} e volte aqui.",
+          "exnessEmail": "Email da sua conta na Exness",
+          "exnessRetry": "Conferir de novo",
+          "exnessSkip": "Continuar sem o desconto"
         },
         "requiredLifetime": "Preencha nome, país, email, telefone e pelo menos 1 conta MT4 pra continuar (a Vitalícia vale pra até 5 contas).",
         "phoneLabel": "WhatsApp / telefone"

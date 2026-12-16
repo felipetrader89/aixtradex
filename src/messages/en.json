@@ -1311,7 +1311,12 @@
           "reload": "The site was updated or the connection dropped, and your order was not registered. Reload the page and tap continue again.",
           "reloadCta": "Reload the page",
           "loginsLifetime": "Enter at least 1 MT4 account (numbers only).",
-          "phone": "Check the phone: it must be a valid number for the selected country."
+          "phone": "Check the phone: it must be a valid number for the selected country.",
+          "exness": "We couldn't find {email} under our Exness IB, so the partner discount doesn't apply yet.",
+          "exnessHelp": "If your Exness account uses a different email, type it below. If you're not under our IB yet, open the account through the link or ask for an IB change with code {code}, then come back here.",
+          "exnessEmail": "Your Exness account email",
+          "exnessRetry": "Check again",
+          "exnessSkip": "Continue without the discount"
         },
         "requiredLifetime": "Fill in name, country, email, phone and at least 1 MT4 account to continue (the Lifetime license covers up to 5 accounts).",
         "phoneLabel": "WhatsApp / phone"

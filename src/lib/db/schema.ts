@@ -87,6 +87,9 @@ export const orders = pgTable(
     // Idioma do site na hora da compra (emails de confirmação saem nele).
     locale: text("locale"),
     broker: text("broker"),
+    // 16/12: desconto da Exness conferido na API de parceiro (lib/exness-partner.ts): email usado lá e resultado ok/no/error
+    brokerEmail: text("broker_email"),
+    brokerCheck: text("broker_check"),
     mt4Logins: text("mt4_logins").array().notNull().default([]),
     // Renovação de uma licença mensal já existente.
     licenseId: uuid("license_id"),

@@ -76,7 +76,9 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
   // 2026-12-09: oferta pessoal de quem está logado (Mensal → Vitalícia com crédito / fim do teste grátis)
   const [offer, setOffer] = useState<{ plan: string; price: number; kind: "upgrade" | "trial" | "week1"; credit: number; until?: string } | null>(null);
   const [paid, setPaid] = useState(false);
-  const [orderError, setOrderError] = useState<{ text: string; claimHref?: string; reload?: boolean } | null>(null);
+  const [orderError, setOrderError] = useState<{ text: string; claimHref?: string; reload?: boolean; exness?: boolean } | null>(null);
+  // 16/12: email da conta na Exness (quando o do cadastro não está no IB)
+  const [brokerEmail, setBrokerEmail] = useState("");
   const locale = useLocale();
   const [saving, startSaving] = useTransition();
   const topRef = useRef<HTMLDivElement>(null);
@@ -151,8 +153,9 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
     return () => clearInterval(timer);
   }, [step, orderCode, payAmount, paid]);
 
-  function submitAccountStep() {
-    if (orderCode) return goTo("payment");
+  function submitAccountStep(opts: { noDiscount?: boolean } = {}) {
+    if (orderCode && !opts.noDiscount) return goTo("payment");
+    const withBroker = discountApplied && !opts.noDiscount;
     startSaving(async () => {
       const result = await createOrderAction({
         planKey: plan ?? "",
@@ -160,7 +163,8 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
         name: customerName,
         country: customerCountry,
         phone: customerPhone,
-        broker: discountApplied ? brokerSlug : null,
+        broker: withBroker ? brokerSlug : null,
+        brokerEmail: withBroker && brokerSlug === "exness" && brokerEmail ? brokerEmail : undefined,
         logins: savedIds,
         locale,
         coupon: couponOk?.code,
@@ -173,6 +177,12 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
       // Dado recusado (nome, contas MT4, conta já licenciada, limite): mostra o motivo e não avança.
       if (result && !result.ok && result.error !== "server") {
         const logins = (result.logins ?? []).join(", ");
+        // 16/12: a Exness disse que esse email não está no IB - outro email ou seguir sem o desconto
+        if (result.error === "exness") {
+          setBrokerEmail(result.brokerEmail ?? customerEmail);
+          setOrderError({ text: tFlow("account.errors.exness", { email: result.brokerEmail ?? customerEmail }), exness: true });
+          return;
+        }
         setOrderError(
           result.error === "legacy"
             ? {
@@ -527,8 +537,44 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
                 <p className="mt-3 text-center text-xs text-brand-ink-dim">{tFlow(isLifetime ? "account.requiredLifetime" : "account.required")}</p>
               )}
               {orderError && (
-                <div role="alert" className={`mx-auto mt-3 max-w-md rounded-xl border px-4 py-3 text-center text-sm ${orderError.claimHref ? "border-brand-accent/50 bg-brand-accent/10 text-brand-ink" : "border-red-400/40 bg-red-500/10 text-red-200"}`}>
+                <div role="alert" className={`mx-auto mt-3 max-w-md rounded-xl border px-4 py-3 text-center text-sm ${orderError.claimHref || orderError.exness ? "border-brand-accent/50 bg-brand-accent/10 text-brand-ink" : "border-red-400/40 bg-red-500/10 text-red-200"}`}>
                   <p>{orderError.text}</p>
+                  {orderError.exness && broker && (
+                    <div className="mt-3 flex flex-col gap-2 text-left">
+                      <p className="text-xs text-brand-ink-dim">{tFlow("account.errors.exnessHelp", { code: broker.ibCode })}</p>
+                      <label className="text-xs font-semibold text-brand-ink" htmlFor="brokerEmail">
+                        {tFlow("account.errors.exnessEmail")}
+                      </label>
+                      <input
+                        id="brokerEmail"
+                        type="email"
+                        translate="no"
+                        value={brokerEmail}
+                        onChange={(e) => setBrokerEmail(e.target.value)}
+                        className="w-full rounded-lg border border-brand-hairline bg-brand-bg px-3 py-2 text-sm text-brand-ink focus:border-brand-accent focus:outline-none"
+                      />
+                      <div className="mt-1 flex flex-wrap justify-center gap-2">
+                        <button type="button" disabled={saving} onClick={() => submitAccountStep()} className="rounded-full bg-brand-accent px-4 py-2 text-xs font-bold text-brand-bg hover:brightness-110">
+                          {tFlow("account.errors.exnessRetry")}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => {
+                            setWantsDiscount(false);
+                            setOrderError(null);
+                            submitAccountStep({ noDiscount: true });
+                          }}
+                          className="rounded-full border border-brand-hairline px-4 py-2 text-xs font-semibold text-brand-ink hover:border-brand-accent/60"
+                        >
+                          {tFlow("account.errors.exnessSkip")}
+                        </button>
+                      </div>
+                      <a href={broker.link} target="_blank" rel="noopener noreferrer" className="text-center text-xs text-brand-accent underline">
+                        {tFlow("broker.newCta", { broker: broker.name })} ↗
+                      </a>
+                    </div>
+                  )}
                   {orderError.reload && (
                     <button type="button" onClick={() => window.location.reload()} className="mt-3 inline-block rounded-full bg-brand-accent px-4 py-2 text-xs font-bold text-brand-bg hover:brightness-110">
                       {tFlow("account.errors.reloadCta")}
@@ -551,7 +597,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
                   type="button"
                   className={primaryBtn}
                   disabled={!accountStepDone || saving}
-                  onClick={submitAccountStep}
+                  onClick={() => submitAccountStep()}
                 >
                   {saving ? tFlow("account.saving") : tFlow("account.next")}
                 </button>
