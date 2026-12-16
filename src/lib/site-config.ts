@@ -18,7 +18,7 @@ export const partnerBrokers = [
   {
     slug: "fpmarkets",
     name: "FPMarkets",
-    link: "https://www.fpmarkets.com/switch-to-fp-markets/?redir=stv&fpm-affiliate-utm-source=IB&fpm-affiliate-agt=24824",
+    link: "https://portal.fpmarkets.com/register?fpm-affiliate-utm-source=IB&fpm-affiliate-agt=24824",
     ibCode: "24824",
   },
   {
