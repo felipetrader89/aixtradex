@@ -8,6 +8,14 @@ import { botOptionsAction, reengageToggleAction, removeBotAction, replyAction, s
 import { AdminTop } from "@/components/admin/AdminTop";
 import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 import { FichaModal } from "@/components/admin/customer/FichaModal";
+// quando chegou a última mensagem (agoText diz "online agora", que é coisa de cliente no painel)
+function when(d: Date) {
+  const s = Math.round((Date.now() - d.getTime()) / 1000);
+  if (s < 90) return "agora mesmo";
+  if (s < 3600) return `há ${Math.round(s / 60)} min`;
+  if (s < 86400) return `há ${Math.round(s / 3600)} h`;
+  return `há ${Math.round(s / 86400)} dias`;
+}
 import { agoText } from "@/components/admin/customer/customerFicha";
 
 export const dynamic = "force-dynamic";
@@ -179,7 +187,7 @@ export default async function InboxPage({ searchParams }: Props) {
                     {x.unread > 0 && <span className="rounded-full bg-amber-400 px-1.5 text-[10px] font-bold text-amber-950">{x.unread}</span>}
                   </span>
                   <span className="mt-1 line-clamp-2 block text-xs text-brand-ink-dim">{x.lastText ?? "-"}</span>
-                  <span className="mt-1 block text-[10px] text-brand-ink-dim">{agoText(x.lastAt)}</span>
+                  <span className="mt-1 block text-[10px] text-brand-ink-dim">{when(x.lastAt)}</span>
                 </Link>
               ))}
             </div>
@@ -319,7 +327,7 @@ export default async function InboxPage({ searchParams }: Props) {
       {open && (
         <FichaModal
           title={`${CH_ICON[open.channel]} ${open.name ?? open.username ?? open.email ?? "Cliente"}`}
-          subtitle={`${CH_LABEL[open.channel]} · ${agoText(open.lastAt)}`}
+          subtitle={`${CH_LABEL[open.channel]} · última mensagem ${when(open.lastAt)}`}
           tabs={[{ key: "conversa", label: "Conversa", icon: "💬" }]}
           panels={{ conversa: thr }}
           closeHref="/admin/inbox"

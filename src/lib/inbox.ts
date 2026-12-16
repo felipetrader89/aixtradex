@@ -103,7 +103,7 @@ async function addMessage(conversationId: number, direction: "in" | "out" | "bot
     .update(schema.conversations)
     .set(
       direction === "in"
-        ? { lastText: text.slice(0, 300), lastAt: new Date(), unread: sql`${schema.conversations.unread} + 1`, status: "pending" }
+        ? { lastText: text.slice(0, 300), lastAt: new Date(), unread: sql`${schema.conversations.unread} + 1`, status: sql`case when ${schema.conversations.status} = 'new' then 'new' else 'pending' end` }
         : { lastText: text.slice(0, 300), lastAt: new Date(), ...(direction === "out" ? { status: "answered" as const, unread: 0 } : {}) }
     )
     .where(eq(schema.conversations.id, conversationId));

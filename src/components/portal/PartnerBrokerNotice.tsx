@@ -30,8 +30,6 @@ export async function PartnerBrokerNotice({ userId, locale }: { userId: string; 
             rel="noopener noreferrer"
             className="flex items-center gap-2 rounded-lg border border-brand-hairline bg-brand-surface px-3 py-1.5 text-xs font-semibold text-brand-ink hover:border-brand-accent/60"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/brokers/${b.slug}.png`} alt="" className="h-4 w-auto" />
             {b.name} ↗
           </a>
         ))}

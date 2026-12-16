@@ -115,8 +115,6 @@ export function TrialFlow({ ipCountry }: { ipCountry: string | null }) {
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-1.5 rounded-lg border border-brand-hairline bg-brand-bg/60 px-2 py-1.5 font-semibold text-brand-ink hover:border-brand-accent/60"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/brokers/${b.slug}.png`} alt="" className="h-3.5 w-auto" />
                   {b.name}
                 </a>
               ))}
