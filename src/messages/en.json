@@ -1247,7 +1247,8 @@
         "body": "Open your account at a partner broker through my link, or switch the IB code of the account you already have to mine. Then you pay {discountPrice} instead of {price}{every}.",
         "yes": "Yes, I want {discount} off",
         "no": "No, continue without discount",
-        "everyMonth": ", every month, while your live account stays with the partner"
+        "everyMonth": ", every month, while your live account stays with the partner",
+        "firstMonth": " for the 1st month - then {next} a month (instead of {regular}) while your live account stays with the partner"
       },
       "broker": {
         "title": "Choose the partner broker",
@@ -4510,7 +4511,8 @@
       "lifeProExtend": "Add months ahead",
       "lifeProRenew": "Renew for ${price}/month",
       "lifeProShort": "Pro tools",
-      "ibEvery": " (every month)"
+      "ibEvery": " (every month)",
+      "ibFirst": " (1st month; then ${next}/mo)"
     },
     "upsell": {
       "resTag": "Your demo today: +{pct}%",

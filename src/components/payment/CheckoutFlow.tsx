@@ -312,7 +312,16 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
                 {tFlow("discount.title", { discount })}
               </h2>
               <p className="mx-auto mt-3 max-w-lg text-sm text-brand-ink-dim">
-                {tFlow("discount.body", { price: `$${noPartner}`, discountPrice, every: isLifetime ? "" : tFlow("discount.everyMonth") })}
+                {tFlow("discount.body", {
+                  price: `$${noPartner}`,
+                  discountPrice,
+                  // 16/12: na 1ª semana o preço da parceira vale só no 1º mês; depois 20% sobre o normal
+                  every: isLifetime
+                    ? ""
+                    : week1 && priceKey
+                      ? tFlow("discount.firstMonth", { next: `$${planPrice(priceKey, { partner: true, week1: false }).price}`, regular: `$${planPrice(priceKey, { partner: false, week1: false }).price}` })
+                      : tFlow("discount.everyMonth"),
+                })}
               </p>
               <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <button

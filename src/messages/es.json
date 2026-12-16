@@ -1247,7 +1247,8 @@
         "body": "Abre tu cuenta en un bróker asociado con mi enlace, o cambia el código IB de la cuenta que ya tienes al mío. Así pagas {discountPrice} en lugar de {price}{every}.",
         "yes": "Sí, quiero {discount} de descuento",
         "no": "No, seguir sin descuento",
-        "everyMonth": ", cada mes, mientras tu cuenta real siga en el bróker asociado"
+        "everyMonth": ", cada mes, mientras tu cuenta real siga en el bróker asociado",
+        "firstMonth": " el 1.er mes - después {next} al mes (en vez de {regular}), mientras tu cuenta real siga en el bróker asociado"
       },
       "broker": {
         "title": "Elige el bróker asociado",
@@ -4510,7 +4511,8 @@
       "lifeProExtend": "Adelantar meses",
       "lifeProRenew": "Renovar por ${price}/mes",
       "lifeProShort": "Herramientas Pro",
-      "ibEvery": " (cada mes)"
+      "ibEvery": " (cada mes)",
+      "ibFirst": " (1.er mes; después ${next}/mes)"
     },
     "upsell": {
       "resTag": "Tu demo hoy: +{pct}%",

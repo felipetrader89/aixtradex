@@ -143,7 +143,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
               {/* 15/12: preço com corretora parceira em TODOS os planos (planPrice, lib/plans.ts) - só quando sai mais barato */}
               {partnerSaving(k, Boolean(w1)) > 0 && (
                 <p className="text-[11px] font-semibold text-brand-accent">
-                  🤝 {t("ib", { price: planPrice(k, { partner: true, week1: Boolean(w1) }).price, every: k === "lifetime" ? "" : t("ibEvery") })}
+                  🤝 {t("ib", { price: planPrice(k, { partner: true, week1: Boolean(w1) }).price, every: k === "lifetime" ? "" : w1 ? t("ibFirst", { next: planPrice(k, { partner: true, week1: false }).price }) : t("ibEvery") })}
                 </p>
               )}
               <ul className="mt-4 flex flex-1 flex-col gap-1.5">

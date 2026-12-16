@@ -1247,7 +1247,8 @@
         "body": "Abra sua conta numa corretora parceira pelo meu link, ou mude o Código IB da conta que você já tem pro meu. Aí você paga {discountPrice} em vez de {price}{every}.",
         "yes": "Sim, quero {discount} de desconto",
         "no": "Não, seguir sem desconto",
-        "everyMonth": ", todo mês, enquanto a sua conta real estiver na parceira"
+        "everyMonth": ", todo mês, enquanto a sua conta real estiver na parceira",
+        "firstMonth": " no 1º mês - depois {next} por mês (em vez de {regular}), enquanto a sua conta real estiver na parceira"
       },
       "broker": {
         "title": "Escolha a corretora parceira",
@@ -4510,7 +4511,8 @@
       "lifeProExtend": "Adiantar meses",
       "lifeProRenew": "Renovar por ${price}/mês",
       "lifeProShort": "Ferramentas Pro",
-      "ibEvery": " (todo mês)"
+      "ibEvery": " (todo mês)",
+      "ibFirst": " (1º mês; depois ${next}/mês)"
     },
     "upsell": {
       "resTag": "Sua demo hoje: +{pct}%",
