@@ -148,7 +148,10 @@ export async function customerFicha(id: string, back: string) {
             {user.exnessAccounts.length > 0 && (
               <li className="flex justify-between gap-2">
                 <span className="text-brand-ink-dim">Contas na Exness</span>
-                <span className="font-mono text-xs text-brand-ink">{user.exnessAccounts.join(", ")}</span>
+                <span className="max-w-[60%] text-right font-mono text-xs text-brand-ink" title={user.exnessAccounts.join(", ")}>
+                  {user.exnessAccounts.slice(0, 6).join(", ")}
+                  {user.exnessAccounts.length > 6 ? ` +${user.exnessAccounts.length - 6}` : ""}
+                </span>
               </li>
             )}
             {accounts.map((a) => (

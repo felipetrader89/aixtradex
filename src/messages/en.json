@@ -4571,6 +4571,12 @@
       "lifeOff": "Your Pro tools have expired",
       "lifeBody": "Full signals room, Mesa Pro, Price Action and news. The robot and strategies keep trading either way.",
       "lifeCta": "Renew ${price}/mo"
+    },
+    "partnerNotice": {
+      "title": "Pay 20% less with a partner broker",
+      "body": "Your MT4 account is at a broker that isn't a partner. With your live account at Exness, FPMarkets, Tickmill or Vantage (opened through our link or with our IB code), your plan costs 20% less every month - and the robot works the same.",
+      "cta": "See plans with the discount",
+      "close": "Close notice"
     }
   },
   "Claim": {
@@ -5794,7 +5800,8 @@
       "country": "Choose your country.",
       "phone": "Enter the phone with area code, in the chosen country's format.",
       "login": "The MT4 demo account number has digits only (4 to 12)."
-    }
+    },
+    "partnerDemo": "No demo account yet? Open one in 2 minutes at a partner broker:"
   },
   "Book": {
     "metaTitle": "Ai X Book - verified results",

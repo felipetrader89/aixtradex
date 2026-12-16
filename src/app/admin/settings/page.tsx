@@ -242,7 +242,9 @@ export default async function SettingsOverview({ searchParams }: Props) {
                             </Link>
                             <span className="block text-xs text-brand-ink-dim">{p.email}</span>
                           </td>
-                          <td className="px-2 py-2 font-mono text-xs text-brand-ink">{p.accounts.length ? p.accounts.join(", ") : "-"}</td>
+                          <td className="px-2 py-2 font-mono text-xs text-brand-ink" title={p.accounts.join(", ")}>
+                            {p.accounts.length ? `${p.accounts.slice(0, 4).join(", ")}${p.accounts.length > 4 ? ` +${p.accounts.length - 4}` : ""}` : "-"}
+                          </td>
                           <td className="px-2 py-2 text-xs text-brand-ink">{planLabel(l)}</td>
                           <td className="px-2 py-2 text-xs">
                             {!l || l.plan === "trial" || l.freeTrial ? (

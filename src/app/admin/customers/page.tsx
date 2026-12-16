@@ -154,17 +154,17 @@ export default async function AdminCustomers({ searchParams }: Props) {
       <p className="mb-3 text-xs text-brand-ink-dim">{rows.length} cliente(s) · toque no título da coluna pra ordenar</p>
       {/* 16/12 (Alesson): tabela no lugar dos cartões grandes; a ficha abre numa janela com abas */}
       <div className="overflow-x-auto rounded-2xl border border-brand-hairline bg-brand-surface/70">
-        <table className="w-full min-w-[980px] text-sm">
+        <table className="w-full min-w-[900px] text-sm">
           <thead className="whitespace-nowrap text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
             <tr className="border-b border-brand-hairline">
               <th className="px-3 py-2.5">Cliente</th>
               <th className="px-3 py-2.5">País</th>
               <th className="px-3 py-2.5">Plano</th>
-              <th className="px-3 py-2.5 text-right">Contas MT4</th>
+              <th className="px-3 py-2.5 text-right">Contas</th>
               <th className="px-3 py-2.5 text-right">Pago</th>
               <th className="px-3 py-2.5">Vence</th>
-              <th className="px-3 py-2.5">Último acesso</th>
-              <th className="px-3 py-2.5">IB Exness</th>
+              <th className="px-3 py-2.5">Acesso</th>
+              <th className="px-3 py-2.5">IB</th>
               <th className="px-3 py-2.5" data-nosort>
                 <span className="sr-only">Ações</span>
               </th>
@@ -186,12 +186,14 @@ export default async function AdminCustomers({ searchParams }: Props) {
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate font-semibold text-brand-ink hover:text-brand-accent">{user.name ?? "Sem nome"}</span>
-                        <span className="block max-w-[16rem] truncate text-[11px] text-brand-ink-dim">{noEmail ? "sem email" : user.email}</span>
+                        <span className="block max-w-[13rem] truncate text-[11px] text-brand-ink-dim">{noEmail ? "sem email" : user.email}</span>
                       </span>
                     </Link>
                   </td>
-                  <td className="px-3 py-2 text-xs text-brand-ink" data-sort={user.country ?? ""}>
-                    <Flag code={isoOf(user.country)} className="!h-3 !w-4 align-[-1px]" /> {user.country ?? "-"}
+                  <td className="px-3 py-2 text-xs text-brand-ink" data-sort={user.country ?? ""} title={user.country ?? ""}>
+                    <span className="flex max-w-[7.5rem] items-center gap-1.5">
+                      <Flag code={isoOf(user.country)} className="!h-3 !w-4 shrink-0" /> <span className="truncate">{user.country ?? "-"}</span>
+                    </span>
                   </td>
                   <td className="px-3 py-2">
                     <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${plan.c}`}>{plan.t}</span>
@@ -210,13 +212,13 @@ export default async function AdminCustomers({ searchParams }: Props) {
                     {agoText(seen)}
                   </td>
                   <td className="px-3 py-2 text-xs" data-sort={user.exnessIb ?? ""}>
-                    {user.exnessIb === "ok" ? <span className="font-semibold text-brand-accent">✓ no seu IB</span> : user.exnessIb === "no" ? <span className="text-brand-ink-dim">fora</span> : <span className="text-brand-ink-dim/60">-</span>}
+                    {user.exnessIb === "ok" ? <span className="font-semibold text-brand-accent">✓ seu IB</span> : user.exnessIb === "no" ? <span className="text-brand-ink-dim">fora</span> : <span className="text-brand-ink-dim/60">-</span>}
                   </td>
                   <td className="px-3 py-2">
                     <span className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                       {ph && (
-                        <a href={`https://wa.me/${ph.digits}`} target="_blank" rel="noopener noreferrer" title={ph.text} className="rounded-lg border border-emerald-400/40 px-2 py-1 text-[11px] font-semibold text-emerald-300 no-underline hover:bg-emerald-400/10">
-                          WhatsApp
+                        <a href={`https://wa.me/${ph.digits}`} target="_blank" rel="noopener noreferrer" title={`WhatsApp ${ph.text}`} aria-label={`WhatsApp ${ph.text}`} className="rounded-lg border border-emerald-400/40 px-2 py-1 text-[11px] font-bold text-emerald-300 no-underline hover:bg-emerald-400/10">
+                          WA
                         </a>
                       )}
                       <Link href={fichaOf(user.id)} scroll={false} className="rounded-lg bg-brand-accent px-2.5 py-1 text-[11px] font-bold text-brand-bg no-underline hover:brightness-110">

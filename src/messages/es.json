@@ -4571,6 +4571,12 @@
       "lifeOff": "Tus herramientas Pro vencieron",
       "lifeBody": "Sala de señales completa, Mesa Pro, Price Action y noticias. El robot y las estrategias siguen operando de todos modos.",
       "lifeCta": "Renovar ${price}/mes"
+    },
+    "partnerNotice": {
+      "title": "Paga 20% menos con un bróker asociado",
+      "body": "Tu cuenta MT4 está en un bróker que no es asociado. Con la cuenta real en Exness, FPMarkets, Tickmill o Vantage (abierta con nuestro enlace o con nuestro código IB), tu plan sale 20% más barato cada mes - y el robot funciona igual.",
+      "cta": "Ver los planes con descuento",
+      "close": "Cerrar aviso"
     }
   },
   "Claim": {
@@ -5794,7 +5800,8 @@
       "country": "Elige tu país.",
       "phone": "Escribe el teléfono con código de área, en el formato del país elegido.",
       "login": "El número de la cuenta MT4 demo tiene solo números (4 a 12)."
-    }
+    },
+    "partnerDemo": "¿Todavía no tienes cuenta demo? Ábrela en 2 minutos en un bróker asociado:"
   },
   "Book": {
     "metaTitle": "Ai X Book - resultados verificados",

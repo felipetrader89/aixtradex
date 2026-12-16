@@ -17,6 +17,7 @@ import { remoteState } from "@/lib/remote";
 import { DashboardHero } from "@/components/portal/DashboardHero";
 import { accountStatus } from "@/lib/account-status";
 import { AccountStatusCard } from "@/components/portal/AccountStatusCard";
+import { PartnerBrokerNotice } from "@/components/portal/PartnerBrokerNotice";
 import { UpsellCards } from "@/components/account/UpsellCards";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -169,6 +170,9 @@ export default async function AccountOverview({ params }: Props) {
 
 
       {status && <AccountStatusCard s={status} base={base} />}
+
+      {/* 16/12: conta MT4 fora das corretoras parceiras = 20% menos no plano na parceira */}
+      <PartnerBrokerNotice userId={user.id} locale={locale} />
 
       {/* 2026-12-14 planos novos: gatilhos da 1ª semana (resultado da demo grátis, sinais do dia x limite do plano) */}
       <UpsellCards

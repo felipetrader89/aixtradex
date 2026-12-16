@@ -4571,6 +4571,12 @@
       "lifeOff": "Suas ferramentas Pro venceram",
       "lifeBody": "Sala de sinais completa, Mesa Pro, Price Action e notícias. O robô e as estratégias continuam operando de qualquer jeito.",
       "lifeCta": "Renovar ${price}/mês"
+    },
+    "partnerNotice": {
+      "title": "Pague 20% menos com uma corretora parceira",
+      "body": "A sua conta MT4 está numa corretora que não é parceira. Com a conta real na Exness, FPMarkets, Tickmill ou Vantage (aberta pelo nosso link ou com o nosso código IB), o seu plano sai 20% mais barato todo mês - e o robô funciona igual.",
+      "cta": "Ver os planos com desconto",
+      "close": "Fechar aviso"
     }
   },
   "Claim": {
@@ -5794,7 +5800,8 @@
       "country": "Escolha o seu país.",
       "phone": "Digite o telefone com DDD, no formato do país escolhido.",
       "login": "O número da conta MT4 demo tem só números (4 a 12)."
-    }
+    },
+    "partnerDemo": "Ainda não tem conta demo? Abra em 2 minutos numa corretora parceira:"
   },
   "Book": {
     "metaTitle": "Ai X Book - resultados verificados",
