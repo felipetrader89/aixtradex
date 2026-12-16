@@ -486,3 +486,60 @@ export async function saveBookAction(form: FormData) {
   revalidatePath("/", "layout");
   back("book", accounts.length ? `Ai X Book salvo: ${accounts.length} conta(s) publicada(s).` : "Ai X Book salvo sem contas (a página mostra só a conta virtual dos sinais).");
 }
+
+//=== Exness parceiro (16/12) ============================================================================================
+// Login da área de parceiro da Exness: confere se o cliente está vinculado ao IB (desconto de corretora parceira).
+
+export async function saveExnessAction(form: FormData) {
+  const admin = await requireAdmin();
+  const { exnessLogin, forgetExnessToken, getExnessSettings } = await import("@/lib/exness-partner");
+  const login = field(form, "login");
+  const password = String(form.get("password") ?? "");
+  if (!login || !password) back("exness", "Preencha o email e a senha da área de parceiro.", true);
+  const r = await exnessLogin(login, password);
+  if (!r.ok) {
+    back("exness", r.auth ? `A Exness recusou esse login. Confira o email e a senha da área de parceiro (my.exnessaffiliates.com). ${r.error}` : `Não deu pra falar com a Exness agora: ${r.error}`, true);
+  }
+  forgetExnessToken();
+  const saved = await getExnessSettings();
+  await setSetting("exness_partner", { ...saved, login, passBox: seal(password), savedAt: new Date().toISOString(), savedBy: admin.email, lastTest: { at: new Date().toISOString(), ok: true } });
+  await logEvent(admin.email, "exness.save", `Login da área de parceiro Exness salvo (${maskTail(login, 6)})`);
+  back("exness", "Login conferido com a Exness e salvo (senha criptografada). ✅");
+}
+
+export async function testExnessAction() {
+  const admin = await requireAdmin();
+  const { exnessTest, forgetExnessToken, getExnessSettings } = await import("@/lib/exness-partner");
+  forgetExnessToken();
+  const r = await exnessTest();
+  const test = { at: new Date().toISOString(), ok: r.ok, error: r.ok ? undefined : r.error.slice(0, 200) };
+  await setSetting("exness_partner", { ...(await getExnessSettings()), lastTest: test });
+  await logEvent(admin.email, "exness.test", r.ok ? "Conexão OK" : `Falhou: ${test.error}`);
+  back("exness", r.ok ? "Conexão com a Exness OK." : `Falhou: ${test.error}`, !r.ok);
+}
+
+export async function removeExnessAction() {
+  const admin = await requireAdmin();
+  const { forgetExnessToken } = await import("@/lib/exness-partner");
+  forgetExnessToken();
+  await setSetting("exness_partner", {});
+  await logEvent(admin.email, "exness.remove", "Login da área de parceiro Exness removido");
+  back("exness", "Login removido do portal.");
+}
+
+export async function checkExnessClientAction(form: FormData) {
+  await requireAdmin();
+  const { exnessAffiliation } = await import("@/lib/exness-partner");
+  const email = normalizeEmail(field(form, "email"));
+  if (!EMAIL_RE.test(email)) back("exness", "Email inválido.", true);
+  const r = await exnessAffiliation(email, true);
+  if (!r.ok) back("exness", `Não deu pra conferir: ${r.error}`, true);
+  const ok = r as Extract<typeof r, { ok: true }>;
+  back(
+    "exness",
+    ok.affiliated
+      ? `✅ ${email} está no seu IB${ok.accounts.length ? ` · contas: ${ok.accounts.join(", ")}` : ""}`
+      : `${email} NÃO está vinculado ao seu IB na Exness.`,
+    !ok.affiliated
+  );
+}

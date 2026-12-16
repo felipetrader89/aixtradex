@@ -1,11 +1,13 @@
 import { getAiKey, getBinanceCreds, getBinanceSettings, getSmtpConfig } from "@/lib/config";
+import { getExnessSettings } from "@/lib/exness-partner";
 import { SettingsTabs } from "@/components/admin/AdminNav";
 import { AdminTop } from "@/components/admin/AdminTop";
 
 
 // Configurações do portal: tudo que antes precisava mexer no servidor agora fica aqui.
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
-  const [creds, binance, smtp, ai] = await Promise.all([getBinanceCreds(), getBinanceSettings(), getSmtpConfig(), getAiKey()]);
+  const [creds, binance, smtp, ai, exness] = await Promise.all([getBinanceCreds(), getBinanceSettings(), getSmtpConfig(), getAiKey(), getExnessSettings()]);
+  const exnessDot = !exness.passBox ? "warn" : exness.lastTest && !exness.lastTest.ok ? "bad" : "ok";
   const test = binance.lastTest;
   const binanceDot = !creds ? "warn" : test && !test.ok ? "bad" : "ok";
   const checks = Object.values(binance.walletCheck?.results ?? {});
@@ -26,6 +28,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
           { href: "/admin/settings/book", label: "Ai X Book", icon: "files", desc: "Contas suas publicadas nos resultados verificados (/book)" },
           { href: "/admin/settings/sounds", label: "Sons e avisos", icon: "bell", desc: "Som de cada aviso (clientes e admin) e quais avisos os clientes recebem" },
           { href: "/admin/settings/binance", label: "Binance", icon: "coin", desc: "Chave só leitura e leitura dos pagamentos", dot: binanceDot },
+          { href: "/admin/settings/exness", label: "Exness parceiro", icon: "globe", desc: "Login da área de parceiro: confere se o cliente está no seu IB", dot: exnessDot },
           { href: "/admin/settings/wallets", label: "Carteiras", icon: "wallet", desc: "Endereços do checkout", dot: walletsDot },
           { href: "/admin/settings/email", label: "Email", icon: "mail", desc: "Envio dos códigos e avisos", dot: smtp.pass ? "ok" : "bad" },
           { href: "/admin/settings/ai", label: "IA", icon: "intel", desc: "Chave, modelos e limite de gasto", dot: ai ? "ok" : "warn" },

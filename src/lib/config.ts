@@ -75,6 +75,8 @@ type SettingsMap = {
   };
   // 2026-12-03: padrões do Ai X Signals (Connector) de quem ainda não configurou - Configurações → Ai X Signals
   signalDefaults: Partial<import("@/lib/signal-options").SignalValues>;
+  // 2026-12-16: login da área de parceiro da Exness (senha criptografada) - confere o vínculo IB do cliente (lib/exness-partner.ts)
+  exness_partner: import("@/lib/exness-partner").ExnessPartnerSettings;
 };
 
 // Cache curto em memória (o site roda num processo só): evita ir no banco a cada página.
