@@ -438,17 +438,54 @@
       "eyebrow": "Quem está por trás",
       "title": "Quem desenvolve é quem opera e atende",
       "body": "Sou Alesson Felipe, desenvolvedor desde 2012 e no forex desde 2015. Já perdi dinheiro com robô milagroso e caí em golpe, por isso construí o meu próprio sistema. Eu desenvolvo, testo e opero o Ai X PULSE RS, e atendo pessoalmente quem usa.",
-      "cta": "Conhecer a história"
+      "cta": "Conhecer a história",
+      "points": [
+        "Desenvolve e testa cada estratégia no laboratório",
+        "Opera o mesmo robô nas contas da casa",
+        "Responde você pessoalmente no Telegram"
+      ],
+      "telegram": "Falar comigo no Telegram"
     },
     "partners": {
       "title": "Corretoras parceiras",
-      "body": "Funciona em qualquer corretora com MT4, numa conta Raw, Zero ou ECN. Nas parceiras, abrindo conta pelo meu link ou mudando o Código IB pro meu, você ganha desconto na licença."
+      "body": "Funciona em qualquer corretora com MT4, numa conta Raw, Zero ou ECN. Nas parceiras, abrindo conta pelo meu link ou mudando o Código IB pro meu, você ganha desconto na licença.",
+      "eyebrow": "Corretora parceira = desconto",
+      "offerTitle": "20% de desconto todo mês",
+      "offerBody": "Abra a sua conta pelo link de uma parceira, ou troque o Código IB da conta que você já tem pro meu. O desconto vale em qualquer plano mensal enquanto a conta real estiver na parceira - e a Vitalícia também sai mais barata.",
+      "how": [
+        "Abra a conta pelo link (ou troque o Código IB)",
+        "No checkout, escolha a corretora",
+        "O desconto entra todo mês"
+      ],
+      "open": "Abrir conta",
+      "ib": "Código IB",
+      "note": "Funciona em qualquer corretora com MT4 (conta Raw, Zero ou ECN). O desconto vale só nas parceiras."
     },
     "finalCta": {
       "title": "Pronto pra ver na sua conta?",
       "body": "Comece grátis numa conta demo. Sem cartão e sem prazo pra acabar.",
       "primary": "Comece grátis",
-      "secondary": "Falar comigo no Telegram"
+      "secondary": "Falar comigo no Telegram",
+      "steps": [
+        {
+          "t": "Crie sua conta grátis",
+          "d": "Nome, email e o número de uma conta demo do MT4."
+        },
+        {
+          "t": "Conecte o robô",
+          "d": "Baixe no painel e coloque no gráfico - o guia mostra cada clique."
+        },
+        {
+          "t": "Ative a 1ª estratégia",
+          "d": "Escolha uma das aprovadas e acompanhe cada operação no painel."
+        }
+      ],
+      "chips": [
+        "Sem cartão",
+        "Sem prazo pra acabar",
+        "Seu dinheiro fica na sua corretora",
+        "Atendimento em PT · EN · ES"
+      ]
     },
     "mockup": {
       "label": "Imagem ilustrativa",
@@ -1207,9 +1244,10 @@
       },
       "discount": {
         "title": "Quer {discount} de desconto na sua licença?",
-        "body": "Abra sua conta numa corretora parceira pelo meu link, ou mude o Código IB da conta que você já tem pro meu. Aí você paga {discountPrice} em vez de {price}.",
+        "body": "Abra sua conta numa corretora parceira pelo meu link, ou mude o Código IB da conta que você já tem pro meu. Aí você paga {discountPrice} em vez de {price}{every}.",
         "yes": "Sim, quero {discount} de desconto",
-        "no": "Não, seguir sem desconto"
+        "no": "Não, seguir sem desconto",
+        "everyMonth": ", todo mês, enquanto a sua conta real estiver na parceira"
       },
       "broker": {
         "title": "Escolha a corretora parceira",
@@ -4454,7 +4492,7 @@
       "once": "uma vez",
       "perMonth": "/mês",
       "w1FirstMonth": "No 1º mês. Depois ${price}/mês.",
-      "ib": "Ou ${off} a menos com corretora parceira",
+      "ib": "Ou ${price} com corretora parceira{every}",
       "current": "Plano atual",
       "included": "Já incluído no seu plano",
       "upgrade": "Mudar pro {plan}",
@@ -4471,7 +4509,8 @@
       "lifeProBody": "O robô e o que a Vitalícia inclui (10 estratégias e 5 contas, que você pode aumentar em Adicionais) seguem sem mensalidade. A sala de sinais completa, a Mesa Pro, o Price Action e as notícias continuam por ${price}/mês.",
       "lifeProExtend": "Adiantar meses",
       "lifeProRenew": "Renovar por ${price}/mês",
-      "lifeProShort": "Ferramentas Pro"
+      "lifeProShort": "Ferramentas Pro",
+      "ibEvery": " (todo mês)"
     },
     "upsell": {
       "resTag": "Sua demo hoje: +{pct}%",

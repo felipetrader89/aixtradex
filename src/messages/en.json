@@ -438,17 +438,54 @@
       "eyebrow": "Who is behind it",
       "title": "The person who builds it also trades it and answers you",
       "body": "I'm Alesson Felipe, a developer since 2012 and in forex since 2015. I lost money on miracle robots and fell for scams, so I built my own system. I build, test and run Ai X PULSE RS, and I personally support the people who use it.",
-      "cta": "Read the story"
+      "cta": "Read the story",
+      "points": [
+        "Builds and tests every strategy in the lab",
+        "Runs the same robot on the house accounts",
+        "Answers you personally on Telegram"
+      ],
+      "telegram": "Message me on Telegram"
     },
     "partners": {
       "title": "Partner brokers",
-      "body": "Works with any MT4 broker on a Raw, Zero or ECN account. At partner brokers, open an account through my link or switch your IB code to mine to get a license discount."
+      "body": "Works with any MT4 broker on a Raw, Zero or ECN account. At partner brokers, open an account through my link or switch your IB code to mine to get a license discount.",
+      "eyebrow": "Partner broker = discount",
+      "offerTitle": "20% off every month",
+      "offerBody": "Open your account through a partner's link, or switch the IB code of the account you already have to mine. The discount applies to any monthly plan while your live account stays with the partner - and Lifetime costs less too.",
+      "how": [
+        "Open the account through the link (or switch the IB code)",
+        "At checkout, choose the broker",
+        "The discount applies every month"
+      ],
+      "open": "Open account",
+      "ib": "IB code",
+      "note": "Works with any MT4 broker (Raw, Zero or ECN account). The discount only applies with partner brokers."
     },
     "finalCta": {
       "title": "Ready to see it on your account?",
       "body": "Start free on a demo account. No card and no end date.",
       "primary": "Start free",
-      "secondary": "Message me on Telegram"
+      "secondary": "Message me on Telegram",
+      "steps": [
+        {
+          "t": "Create your free account",
+          "d": "Name, email and the number of an MT4 demo account."
+        },
+        {
+          "t": "Connect the robot",
+          "d": "Download it from the dashboard and attach it to the chart - the guide shows every click."
+        },
+        {
+          "t": "Turn on your 1st strategy",
+          "d": "Pick one of the approved ones and follow every trade in the dashboard."
+        }
+      ],
+      "chips": [
+        "No card",
+        "No end date",
+        "Your money stays with your broker",
+        "Support in PT · EN · ES"
+      ]
     },
     "mockup": {
       "label": "Illustrative image",
@@ -1207,9 +1244,10 @@
       },
       "discount": {
         "title": "Want {discount} off your license?",
-        "body": "Open your account at a partner broker through my link, or switch the IB code of the account you already have to mine. Then you pay {discountPrice} instead of {price}.",
+        "body": "Open your account at a partner broker through my link, or switch the IB code of the account you already have to mine. Then you pay {discountPrice} instead of {price}{every}.",
         "yes": "Yes, I want {discount} off",
-        "no": "No, continue without discount"
+        "no": "No, continue without discount",
+        "everyMonth": ", every month, while your live account stays with the partner"
       },
       "broker": {
         "title": "Choose the partner broker",
@@ -4454,7 +4492,7 @@
       "once": "once",
       "perMonth": "/month",
       "w1FirstMonth": "1st month. Then ${price}/month.",
-      "ib": "Or ${off} less with a partner broker",
+      "ib": "Or ${price} with a partner broker{every}",
       "current": "Current plan",
       "included": "Already in your plan",
       "upgrade": "Switch to {plan}",
@@ -4471,7 +4509,8 @@
       "lifeProBody": "The robot and what the Lifetime license includes (10 strategies and 5 accounts, which you can increase under Add-ons) stay with no monthly fee. The full signals room, Mesa Pro, Price Action and news continue for ${price}/month.",
       "lifeProExtend": "Add months ahead",
       "lifeProRenew": "Renew for ${price}/month",
-      "lifeProShort": "Pro tools"
+      "lifeProShort": "Pro tools",
+      "ibEvery": " (every month)"
     },
     "upsell": {
       "resTag": "Your demo today: +{pct}%",

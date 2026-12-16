@@ -32,8 +32,8 @@ import {
 } from "@/components/brand/icons";
 import { Button } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
-import { siteConfig } from "@/lib/site-config";
-import { PARTNER_LOGOS, hasPartnerLogo } from "@/lib/partnerLogos";
+import { partnerBrokers, siteConfig } from "@/lib/site-config";
+import { hasPartnerLogo } from "@/lib/partnerLogos";
 import { getHomeResultImages } from "@/lib/results";
 import { telegramMembers } from "@/lib/telegram";
 import { HomeStats } from "@/components/home/HomeStats";
@@ -94,6 +94,11 @@ export default async function HomePage({ params }: Props) {
   const panelTiles = t.raw("panel.tiles") as string[];
   const howFacts = t.raw("how.facts") as { v: string; l: string }[];
   const safetyLayers = t.raw("safety.layers") as { t: string; d: string }[];
+  const finalSteps = t.raw("finalCta.steps") as { t: string; d: string }[];
+  const finalChips = t.raw("finalCta.chips") as string[];
+  const partnerHow = t.raw("partners.how") as string[];
+  const aboutPoints = t.raw("aboutTeaser.points") as string[];
+  const aboutFacts = await withMembers((await getTranslations("About")).raw("facts") as { value: string; label: string }[], locale);
   const trust = await withMembers(t.raw("hero.trust") as string[], locale);
   const homeResults = getHomeResultImages();
   const members = await telegramMembers();
@@ -453,33 +458,45 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* Quem está por trás */}
+      {/* Quem está por trás - 15/12 (Alesson: cartão meio vazio): o texto, o que ele faz no dia a dia, os números e o contato direto */}
       <section data-stack className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-20">
-        <GlowCard className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8 sm:!p-8">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-accent/10">
-            <IconUser className="h-9 w-9 text-brand-accent" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">
-              {t("aboutTeaser.eyebrow")}
-            </p>
-            <h2 className="mt-2 font-display text-xl font-bold text-chrome sm:text-2xl">
-              {t("aboutTeaser.title")}
-            </h2>
-            <p className="mt-3 text-brand-ink-dim">{t("aboutTeaser.body")}</p>
-            <Link
-              href="/about"
-              className="group mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-accent"
-            >
-              {t("aboutTeaser.cta")}
-              <span
-                aria-hidden="true"
-                className="transition-transform duration-200 group-hover:translate-x-1"
-              >
-                →
-              </span>
-            </Link>
+        <GlowCard className="grid gap-6 sm:!p-8 md:grid-cols-[1.45fr_1fr] md:items-center md:gap-10">
+          <div className="flex flex-col gap-5 sm:flex-row sm:gap-6">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-accent/10">
+              <IconUser className="h-9 w-9 text-brand-accent" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">{t("aboutTeaser.eyebrow")}</p>
+              <h2 className="mt-2 font-display text-xl font-bold text-chrome sm:text-2xl">{t("aboutTeaser.title")}</h2>
+              <p className="mt-3 text-brand-ink-dim">{t("aboutTeaser.body")}</p>
+              <ul className="mt-4 grid gap-1.5 text-sm text-brand-ink">
+                {aboutPoints.map((pt) => (
+                  <li key={pt} className="flex items-start gap-2">
+                    <span className="text-brand-accent">✓</span>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 flex flex-wrap items-center gap-4">
+                <Link href="/about" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-brand-accent">
+                  {t("aboutTeaser.cta")}
+                  <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                </Link>
+                <a href={siteConfig.telegramDmUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink-dim hover:text-brand-accent">
+                  <IconTelegram className="!h-4 !w-4" />
+                  {t("aboutTeaser.telegram")}
+                </a>
+              </div>
+            </div>
           </div>
+          <dl className="grid grid-cols-3 gap-3 md:grid-cols-1">
+            {aboutFacts.map((f) => (
+              <div key={f.label} className="flex flex-col-reverse items-center rounded-2xl border border-brand-hairline bg-brand-bg/50 px-2 py-4 text-center md:flex-row-reverse md:justify-end md:gap-3 md:px-5 md:text-left">
+                <dt className="mt-1 text-[11px] leading-snug text-brand-ink-dim sm:text-xs md:mt-0">{f.label}</dt>
+                <dd className="font-display text-2xl font-extrabold text-chrome sm:text-3xl">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
         </GlowCard>
       </section>
 
@@ -493,57 +510,81 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* Corretoras parceiras */}
-      <section data-stack className="mx-auto max-w-5xl px-4 py-10 text-center sm:px-6 sm:py-16">
-        <h2 className="font-display text-xl font-bold uppercase text-chrome sm:text-2xl">
-          {t("partners.title")}
-        </h2>
-        <p className="mx-auto mb-8 mt-3 max-w-2xl text-sm text-brand-ink-dim">
-          {t("partners.body")}
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          {PARTNER_LOGOS.map(({ slug, name }) =>
-            hasPartnerLogo(slug) ? (
-              <div
-                key={slug}
-                className="flex h-16 w-32 items-center justify-center rounded-xl bg-white p-3 transition-transform duration-200 hover:scale-105 sm:h-20 sm:w-40 sm:p-4"
-              >
-                <Image
-                  src={`/brokers/${slug}.png`}
-                  alt={name}
-                  width={140}
-                  height={48}
-                  unoptimized
-                  className="h-auto max-h-10 w-auto object-contain"
-                />
-              </div>
-            ) : (
-              <span
-                key={slug}
-                className="cursor-default rounded-full border border-brand-accent/40 bg-brand-accent/5 px-4 py-2 text-sm font-semibold text-brand-accent"
-              >
-                {name}
-              </span>
-            ),
-          )}
+      {/* Corretoras parceiras - 15/12 (Alesson: o desconto da parceira é a comissão dele - precisa aparecer no funil): a oferta
+          (20% todo mês, sem mostrar preço - preço só no painel), como funciona em 3 passos e cada parceira com o link e o Código IB */}
+      <section data-stack className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
+        <div className="text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">{t("partners.eyebrow")}</p>
+          <h2 className="mt-2 font-display text-xl font-bold uppercase text-chrome sm:text-2xl">{t("partners.title")}</h2>
         </div>
+        <div className="mt-5 rounded-2xl border border-brand-accent/40 bg-brand-accent/[0.06] p-4 text-center sm:p-5">
+          <p className="font-display text-2xl font-extrabold text-brand-accent sm:text-3xl">{t("partners.offerTitle")}</p>
+          <p className="mx-auto mt-2 max-w-3xl text-sm leading-relaxed text-brand-ink-dim">{t("partners.offerBody")}</p>
+          <ol className="mx-auto mt-4 grid max-w-3xl gap-2 text-left sm:grid-cols-3">
+            {partnerHow.map((h, i) => (
+              <li key={h} className="flex items-start gap-2 rounded-xl bg-brand-bg/50 px-3 py-2 text-[13px] text-brand-ink">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-brand-accent/15 font-display text-xs font-extrabold text-brand-accent">{i + 1}</span>
+                <span>{h}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {partnerBrokers.map((b) => (
+            <li key={b.slug} className="flex flex-col items-center gap-2 rounded-2xl border border-brand-hairline bg-brand-surface/80 p-3">
+              <div className="flex h-14 w-full items-center justify-center rounded-xl bg-white p-2.5">
+                {hasPartnerLogo(b.slug) ? (
+                  <Image src={`/brokers/${b.slug}.png`} alt={b.name} width={140} height={48} unoptimized className="h-auto max-h-9 w-auto object-contain" />
+                ) : (
+                  <span className="text-sm font-bold text-brand-bg">{b.name}</span>
+                )}
+              </div>
+              <p className="text-[11px] text-brand-ink-dim">
+                {t("partners.ib")}: <span className="font-mono font-bold text-brand-ink">{b.ibCode}</span>
+              </p>
+              <a href={b.link} target="_blank" rel="noopener noreferrer sponsored" className="w-full rounded-full border border-brand-accent/50 px-3 py-1.5 text-center text-xs font-semibold text-brand-accent hover:bg-brand-accent/10">
+                {t("partners.open")} →
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mx-auto mt-4 max-w-3xl text-center text-xs text-brand-ink-dim">{t("partners.note")}</p>
       </section>
 
-      {/* Chamada final */}
+      {/* Chamada final - 15/12 (Alesson: cartão vazio): o convite, os 3 passos até a 1ª operação e o que tranquiliza (sem cartão,
+          sem prazo, dinheiro na corretora, atendimento) */}
       <section data-stack className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
-        <div className="hero-glow relative overflow-hidden rounded-3xl border border-brand-accent/30 bg-gradient-to-br from-brand-surface-2 to-brand-surface px-6 py-12 text-center sm:px-12">
-          <h2 className="text-balance font-display text-2xl font-extrabold uppercase text-chrome sm:text-3xl">
-            {t("finalCta.title")}
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-brand-ink-dim">
-            {t("finalCta.body")}
-          </p>
-          <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-            <Button href="/trial">{t("finalCta.primary")}</Button>
-            <Button href={siteConfig.telegramDmUrl} variant="secondary">
-              <IconTelegram className="!h-4 !w-4" />
-              {t("finalCta.secondary")}
-            </Button>
+        <div className="hero-glow relative overflow-hidden rounded-3xl border border-brand-accent/30 bg-gradient-to-br from-brand-surface-2 to-brand-surface px-6 py-10 sm:px-10">
+          <div className="grid gap-8 md:grid-cols-[1fr_1.1fr] md:items-center">
+            <div className="text-center md:text-left">
+              <h2 className="text-balance font-display text-2xl font-extrabold uppercase text-chrome sm:text-3xl">{t("finalCta.title")}</h2>
+              <p className="mt-3 text-brand-ink-dim">{t("finalCta.body")}</p>
+              <ul className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+                {finalChips.map((c) => (
+                  <li key={c} className="rounded-full border border-brand-accent/30 bg-brand-accent/[0.06] px-3 py-1 text-xs font-semibold text-brand-ink">
+                    ✓ {c}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center md:justify-start">
+                <Button href="/trial">{t("finalCta.primary")}</Button>
+                <Button href={siteConfig.telegramDmUrl} variant="secondary">
+                  <IconTelegram className="!h-4 !w-4" />
+                  {t("finalCta.secondary")}
+                </Button>
+              </div>
+            </div>
+            <ol className="grid gap-3">
+              {finalSteps.map((st, i) => (
+                <li key={st.t} className="flex items-start gap-3 rounded-2xl border border-brand-hairline bg-brand-bg/50 p-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-accent to-brand-accent-dark font-display text-base font-extrabold text-brand-bg">{i + 1}</span>
+                  <span>
+                    <span className="block font-display text-base font-bold text-chrome">{st.t}</span>
+                    <span className="mt-0.5 block text-sm text-brand-ink-dim">{st.d}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>

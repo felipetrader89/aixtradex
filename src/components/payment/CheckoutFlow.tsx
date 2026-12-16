@@ -8,7 +8,10 @@ import { GlowCard } from "@/components/brand/GlowCard";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Link } from "@/i18n/navigation";
 import { siteConfig, partnerBrokers } from "@/lib/site-config";
-import { PLAN_ACCOUNTS, PLAN_DISCOUNT_USD, PLAN_PATH, PLAN_PRICE_USD, PLAN_TYPE, isPassKey, type PlanKey, MIN_ACCOUNTS_LIFETIME } from "@/lib/plans";
+import { PLAN_ACCOUNTS, PLAN_PATH, isPassKey, planPrice, type PlanKey, type PriceKey, MIN_ACCOUNTS_LIFETIME } from "@/lib/plans";
+
+// plano do checkout -> chave de preço (15/12: o desconto de corretora parceira vale em TODOS os planos - planPrice em lib/plans.ts)
+const PRICE_KEY: Partial<Record<PlanKey, PriceKey>> = { licenseStart: "start", licensePro: "pro", licenseMonthly: "vip", licenseLifetime: "lifetime" };
 import { AccountIdSlots } from "@/components/payment/AccountIdSlots";
 import { InlineField } from "@/components/payment/InlineField";
 import { CountryField } from "@/components/payment/CountryField";
@@ -41,7 +44,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
   const founder = useFounder();
 
   const [plan, setPlan] = useState<PlanKey | undefined>(initialPlan);
-  const isDirect = (k?: PlanKey) => isPassKey(k) || k === "licenseStart" || k === "licensePro";
+  const isDirect = (k?: PlanKey) => isPassKey(k);
   const [rawStep, setStep] = useState<Step>(isDirect(initialPlan) ? "account" : "discount");
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<{ code: string; ok: boolean; price: number | null } | null>(null);
@@ -96,14 +99,18 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
 
   // Passe de teste: sem desconto de corretora, 1 conta MT4, vai direto pros dados da conta.
   const isPass = isPassKey(plan);
-  // 2026-12-10 PLANO START: preço de entrada (US$49) - sem desconto de corretora e sem a oferta de lançamento
-  const isStart = plan === "licenseStart" || plan === "licensePro";   // Start e Pro: preço de entrada, sem desconto de corretora
-  const direct = isPass || isStart;
+  // 15/12: Start e Pro também têm desconto de corretora parceira (só o passe vai direto)
+  const direct = isPass;
   // Oferta de fundador valendo (Mensal/Vitalícia): pula o desconto de corretora (não soma; o de fundador é sempre o maior).
   const founderOn = Boolean(founder?.active) && Boolean(plan) && !direct;
   // 2026-12-15: oferta pessoal (1ª semana / Mensal → Vitalícia) mais barata que o desconto de corretora = a pergunta do desconto some
   // (não soma: vale o menor preço). Antes a Vitalícia da 1ª semana mostrava $399 e perguntava "pague $449 em vez de $499".
-  const offerBeatsBroker = Boolean(plan && !direct && offer && offer.plan === plan && offer.price <= PLAN_PRICE_USD[PLAN_TYPE[plan]] - PLAN_DISCOUNT_USD[PLAN_TYPE[plan]]);
+  // 15/12: preço com e sem parceira (já contando a 1ª semana); a pergunta só aparece quando a parceira sai mais barata
+  const priceKey = plan ? PRICE_KEY[plan] : undefined;
+  const week1 = Boolean(offer && offer.plan === plan && offer.kind === "week1");
+  const noPartner = priceKey ? planPrice(priceKey, { partner: false, week1 }).price : 0;
+  const withPartner = priceKey ? planPrice(priceKey, { partner: true, week1 }).price : 0;
+  const offerBeatsBroker = !priceKey || withPartner >= noPartner;
   const skipDiscount = founderOn || offerBeatsBroker;
   const step: Step = (skipDiscount || direct) && (rawStep === "discount" || rawStep === "broker") ? "account" : rawStep;
   const isLifetime = plan === "licenseLifetime";
@@ -113,11 +120,11 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
   const planPath = plan ? PLAN_PATH[plan] : undefined;
   const planLabel = planPath ? tProducts(`${planPath}.label`) : "";
   const fullPrice = planPath ? tProducts(`${planPath}.price`) : "";
-  const discount = planPath && !direct ? tProducts(`${planPath}.discount`) : "";
-  const discountPrice = planPath && !direct ? tProducts(`${planPath}.discountPrice`) : "";
+  const discount = priceKey && !direct ? `$${noPartner - withPartner}` : "";
+  const discountPrice = priceKey && !direct ? `$${withPartner}` : "";
   const founderValue = founderOn && founder ? (couponOk?.price ?? (isLifetime ? founder.lifetime : founder.monthly)) : null;
   const myOffer = offer && offer.plan === plan && !isPass && (founderValue == null || offer.price < founderValue) ? offer : null;
-  const listPrice = myOffer ? `$${myOffer.price}` : founderValue != null ? `$${founderValue}` : discountApplied ? discountPrice : fullPrice;
+  const listPrice = discountApplied ? discountPrice : myOffer ? `$${myOffer.price}` : founderValue != null ? `$${founderValue}` : fullPrice;
   const period = planPath ? tProducts(`${planPath}.period`) : "";
   const maxAccounts = plan ? PLAN_ACCOUNTS[plan] : 0;
   // Ao trocar de vitalícia pra mensal, só as primeiras contas cabem no plano.
@@ -271,7 +278,6 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
               credit && <p className="mt-1 text-xs font-semibold text-brand-accent">{tFlow("passCredit", { credit: `$${credit}` })}</p>
             )}
             {isPass && <p className="mx-auto mt-2 max-w-md text-xs text-brand-ink-dim">{tFlow("passNote")}</p>}
-            {isStart && <p className="mx-auto mt-2 max-w-md text-xs text-brand-ink-dim">{tFlow("startNote")}</p>}
           </>
         )}
       </GlowCard>
@@ -306,7 +312,7 @@ export function CheckoutFlow({ initialPlan, methods, ipCountry, prefill }: { ini
                 {tFlow("discount.title", { discount })}
               </h2>
               <p className="mx-auto mt-3 max-w-lg text-sm text-brand-ink-dim">
-                {tFlow("discount.body", { price: fullPrice, discountPrice })}
+                {tFlow("discount.body", { price: `$${noPartner}`, discountPrice, every: isLifetime ? "" : tFlow("discount.everyMonth") })}
               </p>
               <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <button

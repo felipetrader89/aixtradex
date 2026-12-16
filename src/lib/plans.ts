@@ -105,6 +105,34 @@ export const tierFor = (f: "mesa" | "pa" | "news"): TierKey => (f === "news" ? "
 export const WEEK1_DAYS = 7;
 export const WEEK1_PRICE: Record<"start" | "pro" | "vip" | "lifetime", number> = { start: 19, pro: 29, vip: 69, lifetime: 399 };
 
+// CORRETORA PARCEIRA (15/12, Alesson - ele ganha comissão das parceiras FPMarkets, Tickmill, Vantage e Exness):
+// - planos mensais (Start, Pro, VIP): 20% a menos todo mês enquanto a conta real estiver na parceira;
+//   na 1ª semana o desconto da parceira é 30% sobre o preço normal (escolha "b" do Alesson);
+// - Vitalícia: US$100 a menos, uma vez, e SOMA com a 1ª semana ($399 - $100 = $299);
+// - ferramentas Pro da Vitalícia (US$29/mês): 20% a menos.
+// Sempre vale o MENOR preço entre o normal, o da 1ª semana e o da parceira. Fonte única: planPrice() - checkout, servidor e Planos.
+export const PARTNER_PCT = 0.2;
+export const PARTNER_PCT_WEEK1 = 0.3;
+export const PARTNER_LIFETIME_OFF = 100;
+export const LIFETIME_PRO_PARTNER_PCT = 0.2;
+export type PriceKey = "start" | "pro" | "vip" | "lifetime";
+export const REGULAR_PRICE: Record<PriceKey, number> = { start: 29, pro: 49, vip: 99, lifetime: 499 };
+export function planPrice(k: PriceKey, o: { partner: boolean; week1: boolean }): { price: number; regular: number; promo: "week1" | "partner" | "week1+partner" | null } {
+  const regular = REGULAR_PRICE[k];
+  if (k === "lifetime") {
+    const base = o.week1 ? WEEK1_PRICE.lifetime : regular;
+    const price = o.partner ? base - PARTNER_LIFETIME_OFF : base;
+    return { price, regular, promo: o.week1 && o.partner ? "week1+partner" : o.week1 ? "week1" : o.partner ? "partner" : null };
+  }
+  const w1 = o.week1 ? WEEK1_PRICE[k] : Infinity;
+  const pt = o.partner ? Math.round(regular * (1 - (o.week1 ? PARTNER_PCT_WEEK1 : PARTNER_PCT))) : Infinity;
+  const price = Math.min(regular, w1, pt);
+  return { price, regular, promo: price === regular ? null : price === pt && pt < w1 ? "partner" : "week1" };
+}
+/** quanto a parceira economiza além do que o cliente já teria (0 = não compensa perguntar) */
+export const partnerSaving = (k: PriceKey, week1: boolean) => planPrice(k, { partner: false, week1 }).price - planPrice(k, { partner: true, week1 }).price;
+export const lifetimeProPrice = (partner: boolean) => (partner ? Math.round(LIFETIME_PRO_PRICE * (1 - LIFETIME_PRO_PARTNER_PCT)) : LIFETIME_PRO_PRICE);
+
 // Passe de teste: dias e preço de cada um. Recargas somam dias na mesma licença.
 export const PASS_DAYS: Record<PassKey, number> = { pass1: 1, pass3: 3, pass7: 7 };
 export const PASS_PRICE_USD: Record<PassKey, number> = { pass1: 10, pass3: 25, pass7: 49 };

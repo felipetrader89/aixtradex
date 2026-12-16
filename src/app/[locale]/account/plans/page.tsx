@@ -7,7 +7,7 @@ import { requireCustomer } from "@/lib/portal";
 import { userTier } from "@/lib/entitlements";
 import { week1Until } from "@/lib/offers";
 import { lifetimeProOf } from "@/lib/lifetime-pro";
-import { LIFETIME_PRO_PRICE, PLAN_DISCOUNT_USD, PLAN_PRICE_USD, PRO_PRICE_USD, START_PRICE_USD, TIERS, TIER_RANK, TIER_PLAN_KEY, WEEK1_PRICE, type TierKey } from "@/lib/plans";
+import { LIFETIME_PRO_PRICE, partnerSaving, planPrice, PLAN_PRICE_USD, PRO_PRICE_USD, START_PRICE_USD, TIERS, TIER_RANK, TIER_PLAN_KEY, WEEK1_PRICE, type TierKey } from "@/lib/plans";
 import { ACCOUNT_MONTHLY_PRICE, ADDON_PRICE } from "@/lib/addons";
 
 // 2026-12-14 PLANOS (aprovados pelo Alesson): o preço só aparece aqui dentro do painel (o site de fora leva pro "Comece grátis").
@@ -80,13 +80,13 @@ export default async function PlansPage({ params, searchParams }: Props) {
             <p className="mt-1 font-display text-lg font-extrabold text-brand-ink">
               {lp.active ? t("lifeProActive", { date: fmtDate(lp.until) }) : t("lifeProOff", { date: fmtDate(lp.until) })}
             </p>
-            <p className="mt-0.5 text-xs text-brand-ink-dim">{t("lifeProBody", { price: LIFETIME_PRO_PRICE })}</p>
+            <p className="mt-0.5 text-xs text-brand-ink-dim">{t("lifeProBody", { price: lp.price })}</p>
           </div>
           <NextLink
             href={`/${locale}/account/addons#pro`}
             className={`shrink-0 rounded-xl px-5 py-2.5 text-center text-sm font-extrabold text-brand-bg hover:brightness-110 ${lp.active ? "bg-violet-300" : "bg-amber-300"}`}
           >
-            {lp.active ? t("lifeProExtend") : t("lifeProRenew", { price: LIFETIME_PRO_PRICE })} →
+            {lp.active ? t("lifeProExtend") : t("lifeProRenew", { price: lp.price })} →
           </NextLink>
         </section>
       )}
@@ -140,7 +140,12 @@ export default async function PlansPage({ params, searchParams }: Props) {
               </p>
               {w1 && k !== "lifetime" && <p className="text-[11px] font-semibold text-amber-200">{t("w1FirstMonth", { price: regular })}</p>}
               {k === "lifetime" && <p className="mt-1 text-[11px] font-semibold text-violet-200">♾️ {t("lifeProNote", { price: LIFETIME_PRO_PRICE })}</p>}
-              {!w1 && (k === "vip" || k === "lifetime") && <p className="text-[11px] text-brand-ink-dim">{t("ib", { off: PLAN_DISCOUNT_USD[k === "vip" ? "monthly" : "lifetime"] })}</p>}
+              {/* 15/12: preço com corretora parceira em TODOS os planos (planPrice, lib/plans.ts) - só quando sai mais barato */}
+              {partnerSaving(k, Boolean(w1)) > 0 && (
+                <p className="text-[11px] font-semibold text-brand-accent">
+                  🤝 {t("ib", { price: planPrice(k, { partner: true, week1: Boolean(w1) }).price, every: k === "lifetime" ? "" : t("ibEvery") })}
+                </p>
+              )}
               <ul className="mt-4 flex flex-1 flex-col gap-1.5">
                 {rows(k).map((r) => (
                   <li

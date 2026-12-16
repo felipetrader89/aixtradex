@@ -7,7 +7,7 @@ import { findOrCreateUser } from "@/lib/auth";
 import { partnerBrokers } from "@/lib/site-config";
 import { recordActivity } from "@/lib/activity";
 import { founderPrice } from "@/lib/founder";
-import { LAUNCH_BONUS_SLOTS, NON_PASS_CREDIT_PROMOS, launchWindow, personalOffer } from "@/lib/offers";
+import { LAUNCH_BONUS_SLOTS, NON_PASS_CREDIT_PROMOS, launchWindow, week1Until } from "@/lib/offers";
 import {
   FREE_ACCOUNT_SWAPS,
   MONTHLY_DAYS,
@@ -16,13 +16,14 @@ import {
   PLAN_MAX_ACCOUNTS,
   PLAN_PRICE_USD,
   PLAN_ACCOUNTS,
-  TIER_MONTHLY_PRICE,
   type PlanTier,
   PASS_CREDIT_DAYS,
   PASS_PRICE_USD,
   PRODUCT,
   passKeyByDays,
   planLabelPt,
+  planPrice,
+  type PriceKey,
   newLifetimeProUntil,
   type PlanType,
 } from "@/lib/plans";
@@ -155,7 +156,11 @@ export async function createOrder(input: {
     const [lt] = await db().select({ tier: schema.licenses.tier }).from(schema.licenses).where(eq(schema.licenses.id, licenseId));
     tier = lowTier(lt?.tier) ? lt.tier : "full";
   }
-  let price = lowTier(tier) ? TIER_MONTHLY_PRICE[tier] : priceFor(input.plan, broker, passDays);
+  // 15/12: preço = planPrice() (lib/plans.ts) - normal, 1ª semana e corretora parceira (todos os planos), vale o menor
+  const priceKey: PriceKey | null = trial ? null : input.plan === "lifetime" ? "lifetime" : tier === "start" ? "start" : tier === "pro" ? "pro" : "vip";
+  const week1 = !trial && !licenseId ? Boolean(await week1Until(user.id)) : false;
+  const quoted = priceKey ? planPrice(priceKey, { partner: Boolean(broker), week1 }) : null;
+  let price = quoted ? quoted.price : priceFor(input.plan, broker, passDays);
   let credit = 0;
   if (trial && !licenseId && input.logins.length) {
     // Recarga: a mesma conta MT4 já tem um passe deste cliente → soma os dias nele.
@@ -174,14 +179,11 @@ export async function createOrder(input: {
   let couponUsed: string | null = founder?.coupon ?? null;
   // 2026-12-09: ofertas pessoais (lib/offers.ts) - Mensal → Vitalícia com crédito, US$20 a menos no fim do teste. Vale o menor preço.
   let offerCredit = 0;
-  if (!trial && !licenseId) {
-    const offer = await personalOffer(user.id, input.plan, priceFor(input.plan, broker), tier);
-    if (offer && offer.price < price) {
-      price = offer.price;
-      promo = offer.promo;
-      couponUsed = null;
-      offerCredit = offer.credit;
-    }
+  if (quoted && quoted.promo && (!founder || quoted.price <= price)) {
+    price = quoted.price;
+    promo = quoted.promo === "partner" ? null : "week1";   // desconto de parceira fica marcado na coluna broker do pedido
+    couponUsed = null;
+    offerCredit = quoted.promo === "partner" ? 0 : quoted.regular - quoted.price;
   }
   // 2026-12-05: renovação da Mensal cobra também as contas MT4 extras compradas (US$49 cada, todo mês)
   if (licenseId && input.plan === "monthly") {
@@ -225,7 +227,7 @@ export async function createOrder(input: {
           amountUsd: price.toFixed(2),
           payAmount: await freePayAmount(price),
           locale: input.locale ?? null,
-          broker: lowTier(tier) ? null : broker,
+          broker,
           tier,
           mt4Logins: input.logins,
           licenseId,

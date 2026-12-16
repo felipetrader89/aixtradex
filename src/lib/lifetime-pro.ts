@@ -6,7 +6,10 @@ import { brandEmail, esc, langOf, type EmailLang } from "@/lib/email-layout";
 import { SITE_URL } from "@/lib/notify";
 import { getAdminEmails, logEvent } from "@/lib/config";
 import { licenseState } from "@/lib/licensing";
-import { LIFETIME_PRO_PRICE } from "@/lib/plans";
+import { lifetimeProPrice } from "@/lib/plans";
+import { partnerBrokers } from "@/lib/site-config";
+// 15/12: 20% a menos nas ferramentas Pro pra quem opera numa corretora parceira (licenses.broker)
+const proPriceOf = (broker: string | null | undefined) => lifetimeProPrice(Boolean(broker && partnerBrokers.some((b) => b.slug === broker)));
 
 // FERRAMENTAS PRO DA VITALÍCIA (2026-12-14, aprovado pelo Alesson): robô + 10 estratégias + 5 contas pra sempre; sala de sinais
 // completa, Mesa Pro, Price Action e estratégia de notícias incluídas por 3 meses (quem já tinha: até 18/03/2027) e depois
@@ -22,16 +25,16 @@ export async function lifetimeProOf(userId: string) {
   if (!live.length) return null;
   const best = live.sort((a, b) => (b.proUntil?.getTime() ?? Infinity) - (a.proUntil?.getTime() ?? Infinity))[0];
   const until = best.proUntil;
-  return { licenseId: best.id, until, active: !until || until.getTime() > Date.now(), daysLeft: until ? Math.ceil((until.getTime() - Date.now()) / 86_400_000) : null };
+  return { licenseId: best.id, until, active: !until || until.getTime() > Date.now(), daysLeft: until ? Math.ceil((until.getTime() - Date.now()) / 86_400_000) : null, price: proPriceOf(best.broker) };
 }
 
 // LEMBRETES: "d7" = 7 dias antes de vencer, "d0" = venceu. MARCA ANTES DE ENVIAR (lição de 06/12). Pagar de novo zera pro_mail.
 type Stage = "d7" | "d0";
-type Row = { id: string; email: string; name: string | null; phone: string | null; country: string | null; until: string; sent: string[] };
+type Row = { id: string; email: string; name: string | null; phone: string | null; country: string | null; until: string; sent: string[]; broker: string | null };
 
-function texts(stage: Stage, lang: EmailLang, first: string, until: Date) {
+function texts(stage: Stage, lang: EmailLang, first: string, until: Date, price: number) {
   const date = until.toLocaleDateString(lang === "pt" ? "pt-BR" : lang === "es" ? "es-ES" : "en-US", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
-  const p = `$${LIFETIME_PRO_PRICE}`;
+  const p = `$${price}`;
   if (lang === "pt")
     return stage === "d7"
       ? {
@@ -89,7 +92,7 @@ function texts(stage: Stage, lang: EmailLang, first: string, until: Date) {
 
 export async function runLifetimeProMail(now = Date.now(), opts: { dry?: boolean } = {}) {
   const rows = await db().execute<Row>(sql`
-    select l.id::text, u.email, u.name, u.phone, u.country, l.pro_until::text until, l.pro_mail sent
+    select l.id::text, u.email, u.name, u.phone, u.country, l.pro_until::text until, l.pro_mail sent, l.broker
     from licenses l join users u on u.id = l.user_id
     where l.plan = 'lifetime' and l.status = 'active' and not l.free_trial and l.pro_until is not null
       and l.pro_until < now() + interval '7 days' and l.pro_until > now() - interval '3 days'
@@ -117,7 +120,7 @@ export async function runLifetimeProMail(now = Date.now(), opts: { dry?: boolean
     }
     const lang = langOf(r.phone, r.country);
     const first = (r.name ?? "").trim().split(/\s+/)[0] ?? "";
-    const tx = texts(stage, lang, first, until);
+    const tx = texts(stage, lang, first, until, proPriceOf(r.broker));
     const href = `${SITE_URL.replace(/\/$/, "")}/${lang}/account/addons#pro`;
     try {
       await sendEmail({

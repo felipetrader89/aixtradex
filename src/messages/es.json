@@ -438,17 +438,54 @@
       "eyebrow": "Quién está detrás",
       "title": "Quien desarrolla es quien opera y atiende",
       "body": "Soy Alesson Felipe, desarrollador desde 2012 y en forex desde 2015. Perdí dinero con robots milagrosos y caí en estafas, por eso construí mi propio sistema. Desarrollo, pruebo y opero el Ai X PULSE RS, y atiendo personalmente a quien lo usa.",
-      "cta": "Conocer la historia"
+      "cta": "Conocer la historia",
+      "points": [
+        "Desarrolla y prueba cada estrategia en el laboratorio",
+        "Opera el mismo robot en las cuentas de la casa",
+        "Te responde personalmente por Telegram"
+      ],
+      "telegram": "Hablar conmigo por Telegram"
     },
     "partners": {
       "title": "Brókers asociados",
-      "body": "Funciona en cualquier bróker con MT4, en una cuenta Raw, Zero o ECN. En los asociados, abriendo cuenta con mi enlace o cambiando el código IB al mío, obtienes descuento en la licencia."
+      "body": "Funciona en cualquier bróker con MT4, en una cuenta Raw, Zero o ECN. En los asociados, abriendo cuenta con mi enlace o cambiando el código IB al mío, obtienes descuento en la licencia.",
+      "eyebrow": "Bróker asociado = descuento",
+      "offerTitle": "20% de descuento cada mes",
+      "offerBody": "Abre tu cuenta con el enlace de un bróker asociado, o cambia el código IB de la cuenta que ya tienes al mío. El descuento vale en cualquier plan mensual mientras tu cuenta real siga en el bróker asociado - y la Vitalicia también sale más barata.",
+      "how": [
+        "Abre la cuenta con el enlace (o cambia el código IB)",
+        "En el checkout, elige el bróker",
+        "El descuento se aplica cada mes"
+      ],
+      "open": "Abrir cuenta",
+      "ib": "Código IB",
+      "note": "Funciona en cualquier bróker con MT4 (cuenta Raw, Zero o ECN). El descuento vale solo en los brókers asociados."
     },
     "finalCta": {
       "title": "¿Listo para verlo en tu cuenta?",
       "body": "Empieza gratis en una cuenta demo. Sin tarjeta y sin plazo.",
       "primary": "Empieza gratis",
-      "secondary": "Hablar conmigo por Telegram"
+      "secondary": "Hablar conmigo por Telegram",
+      "steps": [
+        {
+          "t": "Crea tu cuenta gratis",
+          "d": "Nombre, email y el número de una cuenta demo de MT4."
+        },
+        {
+          "t": "Conecta el robot",
+          "d": "Descárgalo en el panel y ponlo en el gráfico - la guía muestra cada clic."
+        },
+        {
+          "t": "Activa tu 1.ª estrategia",
+          "d": "Elige una de las aprobadas y sigue cada operación en el panel."
+        }
+      ],
+      "chips": [
+        "Sin tarjeta",
+        "Sin plazo",
+        "Tu dinero queda en tu bróker",
+        "Atención en PT · EN · ES"
+      ]
     },
     "mockup": {
       "label": "Imagen ilustrativa",
@@ -1207,9 +1244,10 @@
       },
       "discount": {
         "title": "¿Quieres {discount} de descuento en tu licencia?",
-        "body": "Abre tu cuenta en un bróker asociado con mi enlace, o cambia el código IB de la cuenta que ya tienes al mío. Así pagas {discountPrice} en lugar de {price}.",
+        "body": "Abre tu cuenta en un bróker asociado con mi enlace, o cambia el código IB de la cuenta que ya tienes al mío. Así pagas {discountPrice} en lugar de {price}{every}.",
         "yes": "Sí, quiero {discount} de descuento",
-        "no": "No, seguir sin descuento"
+        "no": "No, seguir sin descuento",
+        "everyMonth": ", cada mes, mientras tu cuenta real siga en el bróker asociado"
       },
       "broker": {
         "title": "Elige el bróker asociado",
@@ -4454,7 +4492,7 @@
       "once": "una vez",
       "perMonth": "/mes",
       "w1FirstMonth": "El 1er mes. Después ${price}/mes.",
-      "ib": "O ${off} menos con un bróker asociado",
+      "ib": "O ${price} con un bróker asociado{every}",
       "current": "Plan actual",
       "included": "Ya incluido en tu plan",
       "upgrade": "Cambiar a {plan}",
@@ -4471,7 +4509,8 @@
       "lifeProBody": "El robot y lo que incluye la Vitalicia (10 estrategias y 5 cuentas, que puedes aumentar en Adicionales) siguen sin mensualidad. La sala de señales completa, la Mesa Pro, el Price Action y las noticias siguen por ${price}/mes.",
       "lifeProExtend": "Adelantar meses",
       "lifeProRenew": "Renovar por ${price}/mes",
-      "lifeProShort": "Herramientas Pro"
+      "lifeProShort": "Herramientas Pro",
+      "ibEvery": " (cada mes)"
     },
     "upsell": {
       "resTag": "Tu demo hoy: +{pct}%",

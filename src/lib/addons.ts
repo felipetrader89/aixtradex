@@ -3,7 +3,9 @@ import { randomInt } from "node:crypto";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { recordActivity } from "@/lib/activity";
-import { LIFETIME_PRO_PRICE, PRODUCT, TIERS, tierOf, type PlanType } from "@/lib/plans";
+import { LIFETIME_PRO_PRICE, PRODUCT, TIERS, lifetimeProPrice, tierOf, type PlanType } from "@/lib/plans";
+import { partnerBrokers } from "@/lib/site-config";
+const isPartner = (slug: string | null | undefined) => Boolean(slug && partnerBrokers.some((b) => b.slug === slug));
 import { slotAddonPrice } from "@/lib/offers";
 
 // ADICIONAIS (2026-12-05, preços aprovados pelo Alesson):
@@ -86,7 +88,8 @@ export async function createAddonOrder(userId: string, licenseId: string, kind: 
     .set({ status: "cancelled" })
     .where(and(eq(schema.orders.licenseId, l.id), eq(schema.orders.status, "pending"), eq(schema.orders.addon, kind)));
   // 2026-12-09: pacote de 5 estratégias = US$39; conta extra da Vitalícia na semana do lançamento = US$29
-  const price = kind === "slot" ? slotAddonPrice(qty) : kind === "pro" ? LIFETIME_PRO_PRICE * qty : (await accountAddonPrice(l.plan)) * qty;
+  // 15/12: ferramentas Pro da Vitalícia com 20% a menos pra quem opera numa corretora parceira (licenses.broker)
+  const price = kind === "slot" ? slotAddonPrice(qty) : kind === "pro" ? lifetimeProPrice(isPartner(l.broker)) * qty : (await accountAddonPrice(l.plan)) * qty;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const [o] = await db()
