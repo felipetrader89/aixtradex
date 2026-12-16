@@ -8,6 +8,7 @@ type Quote = { pair: string; price: number };
 // Rótulo curto antes do par; o do ouro vem traduzido (Tools.quotes.gold).
 const FRIENDLY_LABEL: Record<string, string> = {
   "EUR/USD": "EURO",
+  "BTC/USD": "BITCOIN",
 };
 
 // One "half" of the marquee track must be wider than any realistic viewport,
@@ -19,6 +20,7 @@ const FRIENDLY_LABEL: Record<string, string> = {
 const MIN_ITEMS_PER_HALF = 24;
 
 function formatPrice(pair: string, price: number) {
+  if (pair.startsWith("BTC")) return price.toFixed(0);
   if (pair === "XAU/USD") return price.toFixed(2);
   if (pair.endsWith("/JPY")) return price.toFixed(2);
   return price.toFixed(4);

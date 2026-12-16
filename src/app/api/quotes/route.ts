@@ -1,6 +1,26 @@
 import { NextResponse } from "next/server";
+import { publicMarket } from "@/lib/market-public";
 
-export const revalidate = 900;
+// 15/12: a faixa de cotações sai PRIMEIRO do preço da corretora que os nossos robôs mandam a cada 15 min (market_snapshots) -
+// o plano grátis da Twelve Data estourava o limite do dia (800 consultas) e a faixa ficava só com o ouro. As APIs de fora
+// ficam de reserva (ex.: fim de semana, quando os robôs não mandam preço de moeda).
+export const dynamic = "force-dynamic";
+const TICKER = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCHF", "USDCAD", "BTCUSD"];
+const slash = (s: string) => `${s.slice(0, 3)}/${s.slice(3)}`;
+
+async function fromRobots(): Promise<Quote[]> {
+  try {
+    const assets = await publicMarket();
+    const fresh = Date.now() - 2 * 3_600_000; // até 2 h (os robôs mandam a cada 15 min)
+    const by = new Map(assets.filter((a) => Date.parse(a.updatedAt) > fresh).map((a) => [a.symbol, a]));
+    return TICKER.flatMap((s) => {
+      const a = by.get(s);
+      return a && a.price > 0 ? [{ pair: slash(s), price: a.price }] : [];
+    });
+  } catch {
+    return [];
+  }
+}
 
 type Quote = { pair: string; price: number };
 
@@ -55,6 +75,13 @@ async function fetchFx(): Promise<Quote[]> {
 }
 
 export async function GET() {
+  const own = await fromRobots();
+  if (own.length >= 4) {
+    return NextResponse.json(
+      { quotes: own, updatedAt: new Date().toISOString(), source: "robots" },
+      { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } }
+    );
+  }
   const [gold, fx] = await Promise.all([fetchGold(), fetchFx()]);
   const quotes: Quote[] = [...(gold ? [gold] : []), ...fx];
 

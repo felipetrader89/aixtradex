@@ -120,7 +120,8 @@ export function MarketBoard({ initial, now: serverNow }: { initial: MarketAsset[
                       {t("ai")} · <span aria-hidden>{BIAS_ICON[a.bias.kind]}</span> {t(`bias.${a.bias.kind}`)} · {a.bias.confidence}%
                     </span>
                   ) : (
-                    <span>{t("noBias")}</span>
+                    // 15/12: a leitura do viés foi desligada (14/12) - sem leitura não mostra nada (antes "Sem leitura da IA agora" em todo cartão)
+                    <span />
                   )}
                   <span>{stale ? t("closed") : t.rich("updated", { time: () => <LocalClock iso={a.updatedAt} now={now} /> })}</span>
                 </div>

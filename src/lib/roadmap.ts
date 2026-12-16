@@ -6,7 +6,7 @@ type L = { pt: string; en: string; es: string };
 export type RoadmapStatus = "done" | "building" | "next" | "study";
 export type RoadmapItem = { icon: string; title: L; body: L; status: RoadmapStatus; when?: L };
 
-export const ROADMAP_UPDATED = "2026-12-12";
+export const ROADMAP_UPDATED = "2026-12-15";
 
 export const ROADMAP: RoadmapItem[] = [
   // ===== ENTREGUE =====
@@ -27,9 +27,9 @@ export const ROADMAP: RoadmapItem[] = [
     when: { pt: "nov-dez/2026", en: "Nov-Dec 2026", es: "nov-dic/2026" },
     title: { pt: "Robô Ai X PULSE RS v7.9", en: "Ai X PULSE RS robot v7.9", es: "Robot Ai X PULSE RS v7.9" },
     body: {
-      pt: "Até 3 estratégias na mesma conta, 9 motores de entrada, stop real na corretora, limite do dia, disjuntor por par e painel novo no gráfico.",
-      en: "Up to 3 strategies on one account, 9 entry engines, real broker stop, daily limit, per-pair circuit breaker and a new on-chart panel.",
-      es: "Hasta 3 estrategias en la misma cuenta, 9 motores de entrada, stop real en el bróker, límite del día, disyuntor por par y panel nuevo en el gráfico.",
+      pt: "Até 10 estratégias na mesma conta conforme o plano (até 20 com adicionais), stop real na corretora, meta e limite de perda por par, por estratégia e da conta inteira, e painel novo no gráfico.",
+      en: "Up to 10 strategies on one account depending on the plan (up to 20 with add-ons), real broker stop, goal and loss limit per pair, per strategy and for the whole account, and a new on-chart panel.",
+      es: "Hasta 10 estrategias en la misma cuenta según el plan (hasta 20 con adicionales), stop real en el bróker, meta y límite de pérdida por par, por estrategia y de toda la cuenta, y panel nuevo en el gráfico.",
     },
   },
   {
@@ -38,9 +38,9 @@ export const ROADMAP: RoadmapItem[] = [
     when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
     title: { pt: "Ai X Estratégias", en: "Ai X Strategies", es: "Ai X Estrategias" },
     body: {
-      pt: "Banco de estratégias prontas: Fimathe, aberturas de Londres e Nova York, ciclos, Tartaruga, médias, Bollinger e mais. Aplica com 1 toque e vê o resultado ao vivo.",
-      en: "Library of ready strategies: Fimathe, London and New York opens, cycles, Turtle, moving averages, Bollinger and more. Apply in 1 tap and see live results.",
-      es: "Banco de estrategias listas: Fimathe, aperturas de Londres y Nueva York, ciclos, Tortuga, medias, Bollinger y más. Se aplica con 1 toque y se ve el resultado en vivo.",
+      pt: "40 estratégias aprovadas no laboratório (2024 a 2026, com custo de corretora), em 18 ativos. Aplica com 1 toque, cada uma com a configuração aprovada de cada ativo, e vê o resultado ao vivo.",
+      en: "40 lab-approved strategies (2024 to 2026, with broker costs) across 18 assets. Apply in 1 tap, each with the approved settings for every asset, and see live results.",
+      es: "40 estrategias aprobadas en el laboratorio (2024 a 2026, con costo de bróker) en 18 activos. Se aplica con 1 toque, cada una con la configuración aprobada de cada activo, y se ve el resultado en vivo.",
     },
   },
   {
@@ -79,13 +79,12 @@ export const ROADMAP: RoadmapItem[] = [
   // ===== EM CONSTRUÇÃO =====
   {
     icon: "📰",
-    status: "done",
-    when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
-    title: { pt: "Estratégia de Notícias pelo site", en: "News Strategy from the site", es: "Estrategia de Noticias desde el sitio" },
+    status: "building",
+    title: { pt: "Estratégia de Notícias nova", en: "New News Strategy", es: "Nueva Estrategia de Noticias" },
     body: {
-      pt: "Opera as notícias fortes com duas ordens que se cancelam. Você liga, ajusta e remove pelo painel, e cada notícia fica num diário: armou, abriu ou cancelou.",
-      en: "Trades strong news with two orders that cancel each other. You turn it on, adjust and remove it from the dashboard, and every event goes into a log: armed, opened or cancelled.",
-      es: "Opera las noticias fuertes con dos órdenes que se cancelan. La enciendes, ajustas y quitas desde el panel, y cada noticia queda en un diario: armó, abrió o canceló.",
+      pt: "Contra o exagero: depois de uma notícia forte dos EUA, espera o primeiro pico e entra contra o exagero, com stop e alvo curtos. Aprovada no laboratório com ticks reais e rodando nas contas demo antes de ir pra todos.",
+      en: "Against the overreaction: after a high-impact US news release, it waits for the first spike and trades against the overreaction, with a short stop and target. Approved in the lab with real ticks and running on demo accounts before it goes to everyone.",
+      es: "Contra la exageración: después de una noticia fuerte de EE. UU., espera el primer pico y entra contra la exageración, con stop y objetivo cortos. Aprobada en el laboratorio con ticks reales y operando en las cuentas demo antes de ir para todos.",
     },
   },
   {
@@ -105,9 +104,9 @@ export const ROADMAP: RoadmapItem[] = [
     when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
     title: { pt: "Laboratório de estratégias", en: "Strategy lab", es: "Laboratorio de estrategias" },
     body: {
-      pt: "Cada estratégia passa por 2 anos de velas de 1 minuto com custo, por uma prova em dados que ela não viu e pelo testador do MT4 antes de ir pras contas demo. Só depois entra no destaque.",
-      en: "Every strategy goes through 2 years of 1-minute candles with costs, a proof on data it never saw and the MT4 tester before going to the demo accounts. Only then is it featured.",
-      es: "Cada estrategia pasa por 2 años de velas de 1 minuto con costos, una prueba con datos que no vio y el probador de MT4 antes de ir a las cuentas demo. Solo después pasa a destacada.",
+      pt: "Cada estratégia passa por 3 anos de dados (2024 a 2026) com custo, ativo por ativo, por uma prova em dados que ela não viu e pelo testador do MT4 antes de ir pras contas demo. Só entra a configuração que fechou os 3 anos no positivo.",
+      en: "Each strategy goes through 3 years of data (2024 to 2026) with costs, asset by asset, an out-of-sample test and the MT4 strategy tester before it reaches demo accounts. Only settings that closed all 3 years positive make it in.",
+      es: "Cada estrategia pasa por 3 años de datos (2024 a 2026) con costo, activo por activo, una prueba en datos que no vio y el probador de MT4 antes de ir a las cuentas demo. Solo entra la configuración que cerró los 3 años en positivo.",
     },
   },
   {
@@ -172,6 +171,28 @@ export const ROADMAP: RoadmapItem[] = [
       pt: "A IA lê o calendário, as notícias e o cenário, mostra os pares afetados e sugere a ordem - e o robô executa se você quiser.",
       en: "The AI reads the calendar, the news and the context, shows the affected pairs and suggests the trade - and the robot executes it if you want.",
       es: "La IA lee el calendario, las noticias y el escenario, muestra los pares afectados y sugiere la orden - y el robot la ejecuta si quieres.",
+    },
+  },
+  {
+    icon: "🎁",
+    status: "done",
+    when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
+    title: { pt: "Plano grátis e planos novos", en: "Free plan and new plans", es: "Plan gratis y planes nuevos" },
+    body: {
+      pt: "Comece grátis numa conta demo, sem cartão e sem prazo. Quando quiser, sobe pro Start, Pro, VIP ou Vitalícia pelo painel, com estratégias e contas extras como adicionais.",
+      en: "Start free on a demo account, with no card and no end date. Whenever you want, move up to Start, Pro, VIP or Lifetime from the dashboard, with extra strategies and accounts as add-ons.",
+      es: "Empieza gratis en una cuenta demo, sin tarjeta y sin plazo. Cuando quieras, sube a Start, Pro, VIP o Vitalicia desde el panel, con estrategias y cuentas extra como adicionales.",
+    },
+  },
+  {
+    icon: "🎓",
+    status: "done",
+    when: { pt: "dez/2026", en: "Dec 2026", es: "dic/2026" },
+    title: { pt: "Ai X Academy, Ai X News e Ai X Markets", en: "Ai X Academy, Ai X News and Ai X Markets", es: "Ai X Academy, Ai X News y Ai X Markets" },
+    body: {
+      pt: "Uma aula por estratégia aprovada, as notícias que mexem com o mercado com o calendário econômico, e as cotações de Forex e cripto com o que é cada mercado - abertas pra qualquer pessoa.",
+      en: "A lesson for each approved strategy, the news that moves the market with the economic calendar, and Forex and crypto quotes with what each market is - open to everyone.",
+      es: "Una clase por cada estrategia aprobada, las noticias que mueven el mercado con el calendario económico, y las cotizaciones de Forex y cripto con qué es cada mercado - abiertas para cualquier persona.",
     },
   },
   // ===== EM ESTUDO =====

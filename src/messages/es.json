@@ -913,7 +913,7 @@
     "title": "Blog",
     "comingSoon": "Contenido y novedades sobre Ai X PULSE RS llegando pronto. Mientras tanto, sigue las novedades directamente en el grupo de Telegram.",
     "cta": {
-      "body": "Mientras el blog no está listo, mantente al tanto por Telegram.",
+      "body": "Novedades, resultados y avisos de versión nueva salen primero en el grupo de Telegram.",
       "button": "Unirse a Telegram"
     },
     "eyebrow": "Próximamente",
@@ -978,10 +978,10 @@
     },
     "steps": {
       "eyebrow": "Paso a paso",
-      "heading": "Del pago a la primera operación",
+      "heading": "Del registro a la primera operación",
       "items": [
         {
-          "title": "Elige la licencia",
+          "title": "Crea tu cuenta gratis",
           "body": "Empieza gratis en una cuenta demo, sin tarjeta y sin plazo. Cuando quieras la cuenta real, elige un plan en el panel y paga en USDT o USDC - se libera en minutos."
         },
         {
@@ -1320,7 +1320,7 @@
   },
   "Auth": {
     "title": "Entrar a tu cuenta",
-    "body": "Escribe el email que usaste en la compra. Te enviamos un código de 6 dígitos, sin contraseña.",
+    "body": "Escribe el email de tu cuenta (plan gratis o compra). Te enviamos un código de 6 dígitos, sin contraseña.",
     "emailLabel": "Email",
     "emailPlaceholder": "tu@email.com",
     "send": "Enviar código",
@@ -5019,7 +5019,7 @@
       "intro": "Precio del bróker del oro, Bitcoin, principales divisas e índices, con la variación del día.",
       "updated": "Actualizado a las {time}",
       "delay": "Precio del bróker de las cuentas que usan Ai X PULSE RS, actualizado cada 15 minutos. No lo uses para abrir o cerrar operaciones: confirma siempre en tu plataforma.",
-      "sources": "Fuente: brókers de las cuentas que usan el robot (Exness y FP Markets). Lectura: trader sénior IA.",
+      "sources": "Fuente: brókers de las cuentas que usan el robot (Exness y FP Markets).",
       "empty": "Cotizaciones no disponibles en este momento. Intenta de nuevo en unos minutos.",
       "loading": "Cargando cotizaciones...",
       "gold": "Oro"

@@ -913,7 +913,7 @@
     "title": "Blog",
     "comingSoon": "Content and updates about Ai X PULSE RS coming soon. In the meantime, follow the updates directly on the Telegram group.",
     "cta": {
-      "body": "While the blog isn't live yet, stay up to date on Telegram.",
+      "body": "News, results and new-version notices come out first in the Telegram group.",
       "button": "Join Telegram"
     },
     "eyebrow": "Coming soon",
@@ -978,10 +978,10 @@
     },
     "steps": {
       "eyebrow": "Step by step",
-      "heading": "From payment to the first trade",
+      "heading": "From sign-up to the first trade",
       "items": [
         {
-          "title": "Choose a license",
+          "title": "Create your free account",
           "body": "Start free on a demo account, no card and no end date. When you want a live account, choose a plan in the dashboard and pay in USDT or USDC - activated in minutes."
         },
         {
@@ -1320,7 +1320,7 @@
   },
   "Auth": {
     "title": "Sign in to your account",
-    "body": "Enter the email you used to buy. We'll send you a 6-digit code, no password needed.",
+    "body": "Enter the email of your account (free plan or purchase). We'll send you a 6-digit code, no password needed.",
     "emailLabel": "Email",
     "emailPlaceholder": "you@email.com",
     "send": "Send code",
@@ -5019,7 +5019,7 @@
       "intro": "Broker price for gold, Bitcoin, major currencies and indices, with the daily change.",
       "updated": "Updated at {time}",
       "delay": "Broker price from the accounts running Ai X PULSE RS, updated every 15 minutes. Don't use it to open or close trades: always check your platform.",
-      "sources": "Source: brokers of the accounts running the robot (Exness and FP Markets). Reading: AI senior trader.",
+      "sources": "Source: brokers of the accounts running the robot (Exness and FP Markets).",
       "empty": "Quotes are unavailable right now. Please try again in a few minutes.",
       "loading": "Loading quotes...",
       "gold": "Gold"

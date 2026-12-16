@@ -47,7 +47,8 @@ export default async function RoadmapPage({ params }: Props) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+      {/* 15/12: no computador os cartões ficam em 2 colunas (antes uma coluna fina no meio da tela - parecia versão de celular) */}
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         {/* a história até aqui (2026-12-05): de 2012 ao projeto Ai X TradeX */}
         <section id="story" className="mb-12 scroll-mt-24">
           <div className="mb-5 flex flex-wrap items-baseline gap-3">
@@ -57,16 +58,16 @@ export default async function RoadmapPage({ params }: Props) {
             </h2>
             <p className="text-sm text-brand-ink-dim">{t("story.hint")}</p>
           </div>
-          <ol className="relative ml-4 flex flex-col gap-4 border-l-2 border-brand-accent/30 pl-6 sm:ml-5 sm:pl-8">
+          <ol className="relative ml-4 flex flex-col gap-4 border-l-2 border-brand-accent/30 pl-6 sm:ml-5 sm:pl-8 lg:ml-0 lg:grid lg:grid-cols-3 lg:border-l-0 lg:pl-0">
             {ROADMAP_STORY.map((it) => (
               <li key={it.year} className="relative">
                 <span
                   aria-hidden="true"
-                  className="absolute -left-[45px] top-3 flex h-8 w-10 items-center justify-center rounded-lg bg-brand-surface-2 font-mono text-[11px] font-extrabold text-brand-accent ring-4 ring-brand-bg sm:-left-[53px]"
+                  className="absolute -left-[45px] top-3 flex h-8 w-10 items-center justify-center rounded-lg bg-brand-surface-2 font-mono text-[11px] font-extrabold text-brand-accent ring-4 ring-brand-bg sm:-left-[53px] lg:-top-3 lg:left-4 lg:h-6 lg:w-12"
                 >
                   {it.year}
                 </span>
-                <div className="rounded-2xl border border-brand-hairline bg-gradient-to-br from-brand-surface-2 to-brand-surface p-4 sm:p-5">
+                <div className="h-full rounded-2xl border border-brand-hairline bg-gradient-to-br from-brand-surface-2 to-brand-surface p-4 sm:p-5 lg:pt-6">
                   <div className="flex items-center gap-2">
                     <span className="text-2xl" aria-hidden="true">
                       {it.icon}
@@ -93,16 +94,16 @@ export default async function RoadmapPage({ params }: Props) {
                 </h2>
                 <p className="text-sm text-brand-ink-dim">{t(`groupHint.${g.status}`)}</p>
               </div>
-              <ol className="relative flex flex-col gap-4 border-l-2 border-brand-hairline pl-6 sm:pl-8">
+              <ol className="relative flex flex-col gap-4 border-l-2 border-brand-hairline pl-6 sm:pl-8 lg:grid lg:grid-cols-2 lg:border-l-0 lg:pl-0">
                 {items.map((it) => (
                   <li key={it.title.en} className="relative">
                     <span
                       aria-hidden="true"
-                      className={`absolute -left-[37px] top-4 flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ring-4 ring-brand-bg sm:-left-[45px] ${g.dot}`}
+                      className={`absolute -left-[37px] top-4 flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ring-4 ring-brand-bg sm:-left-[45px] lg:hidden ${g.dot}`}
                     >
                       {g.status === "done" ? "✓" : ""}
                     </span>
-                    <div className={`rounded-2xl border p-4 sm:p-5 ${g.card}`}>
+                    <div className={`h-full rounded-2xl border p-4 sm:p-5 ${g.card}`}>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-2xl" aria-hidden="true">
                           {it.icon}

@@ -913,7 +913,7 @@
     "title": "Blog",
     "comingSoon": "Conteúdo e novidades sobre o Ai X PULSE RS chegando em breve. Por enquanto, acompanhe as atualizações direto no grupo do Telegram.",
     "cta": {
-      "body": "Enquanto o blog não chega, fica ligado nas novidades no Telegram.",
+      "body": "Novidades, resultados e avisos de versão nova saem primeiro no grupo do Telegram.",
       "button": "Entrar no Telegram"
     },
     "eyebrow": "Em breve",
@@ -978,10 +978,10 @@
     },
     "steps": {
       "eyebrow": "Passo a passo",
-      "heading": "Do pagamento à primeira operação",
+      "heading": "Do cadastro à primeira operação",
       "items": [
         {
-          "title": "Escolha a licença",
+          "title": "Crie sua conta grátis",
           "body": "Comece grátis numa conta demo, sem cartão e sem prazo. Quando quiser a conta real, escolha um plano no painel e pague em USDT ou USDC - libera em minutos."
         },
         {
@@ -1320,7 +1320,7 @@
   },
   "Auth": {
     "title": "Entrar na sua conta",
-    "body": "Digite o email usado na compra. Vamos te enviar um código de 6 dígitos, sem senha.",
+    "body": "Digite o email da sua conta (plano grátis ou compra). Vamos te enviar um código de 6 dígitos, sem senha.",
     "emailLabel": "Email",
     "emailPlaceholder": "seu@email.com",
     "send": "Enviar código",
@@ -5019,7 +5019,7 @@
       "intro": "Preço da corretora do ouro, Bitcoin, principais moedas e índices, com a variação do dia.",
       "updated": "Atualizado às {time}",
       "delay": "Preço da corretora das contas que rodam o Ai X PULSE RS, atualizado a cada 15 minutos. Não use pra abrir ou fechar operações: confira sempre na sua plataforma.",
-      "sources": "Fonte: corretoras das contas que rodam o robô (Exness e FP Markets). Leitura: trader sênior IA.",
+      "sources": "Fonte: corretoras das contas que rodam o robô (Exness e FP Markets).",
       "empty": "Cotações indisponíveis no momento. Tente de novo em alguns minutos.",
       "loading": "Carregando cotações...",
       "gold": "Ouro"
