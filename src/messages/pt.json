@@ -811,7 +811,30 @@
         "t": "Ai X Academy",
         "href": "/academy"
       }
-    ]
+    ],
+    "form": {
+      "title": "Mande sua mensagem",
+      "intro": "Escreva aqui que a resposta chega no seu email. Dúvida antes de começar, ajuda na instalação ou na licença - quem responde é quem desenvolve o robô.",
+      "points": [
+        "Resposta no seu email, normalmente no mesmo dia",
+        "Em português, inglês ou espanhol",
+        "Sem robô de atendimento enrolando: resposta de gente"
+      ],
+      "name": "Nome",
+      "email": "Email",
+      "phone": "WhatsApp / telefone (opcional)",
+      "message": "Sua mensagem",
+      "send": "Enviar mensagem",
+      "sending": "Enviando…",
+      "hint": "Seu email só é usado pra te responder.",
+      "okTitle": "Mensagem enviada!",
+      "okBody": "Recebi e respondo no seu email. Confira também a caixa de spam.",
+      "err": {
+        "fields": "Confira os campos em vermelho: nome, email válido e a mensagem.",
+        "limit": "Muitas mensagens seguidas. Tente de novo mais tarde ou fale no Telegram.",
+        "server": "Não deu pra enviar agora. Tente de novo ou fale no Telegram."
+      }
+    }
   },
   "Footer": {
     "tagline": "Inteligência artificial de trading que se conecta à sua conta MetaTrader 4. Licença, sem gestão de conta.",

@@ -57,6 +57,10 @@ export async function POST(request: Request) {
     // 2026-12-08: robô que conectou e parou (24 h de dia útil sem sinal) + email de versão nova do robô/Connector
     await import("@/lib/offline-nudge").then((m) => m.runOfflineNudge()).catch((error) => console.error("offline nudge", error));
     await import("@/lib/release-mail").then((m) => m.runReleaseMail()).catch((error) => console.error("release mail", error));
+    // 16/12: confere aos poucos se os clientes estão no IB da Exness (Admin → Configurações)
+    await import("@/lib/exness-partner").then((m) => m.syncExnessClients()).catch((error) => console.error("exness sync", error));
+    // 16/12: cliente sumido há 3/7/14 dias recebe email de retorno (lib/reengage.ts)
+    await import("@/lib/reengage").then((m) => m.runReengage()).catch((error) => console.error("reengage", error));
     // 2026-12-06: Central de notícias - plano da IA pra cada notícia forte das próximas 72 h (até 2 por rodada)
     await import("@/lib/news-center").then((m) => m.ensureNewsBriefs(2)).catch((error) => console.error("news briefs", error));
     // 2026-12-06: Ai X Calendar - guarda os eventos (a cada 30 min)

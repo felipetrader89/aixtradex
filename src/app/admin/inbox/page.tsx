@@ -1,0 +1,329 @@
+import Link from "next/link";
+import { and, asc, desc, eq, gt, inArray, notLike, sql } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
+import { getSetting } from "@/lib/config";
+import { botSettings } from "@/lib/inbox";
+import { runReengage } from "@/lib/reengage";
+import { botOptionsAction, reengageToggleAction, removeBotAction, replyAction, saveBotAction, statusAction } from "@/app/actions/inbox";
+import { AdminTop } from "@/components/admin/AdminTop";
+import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
+import { FichaModal } from "@/components/admin/customer/FichaModal";
+import { agoText } from "@/components/admin/customer/customerFicha";
+
+export const dynamic = "force-dynamic";
+type Props = { searchParams: Promise<{ c?: string; msg?: string; err?: string }> };
+
+const COLS = [
+  { key: "new", label: "Novas", hint: "chegaram e ninguém abriu", tone: "text-sky-200", ring: "border-sky-400/40" },
+  { key: "pending", label: "Esperando você", hint: "o cliente escreveu", tone: "text-amber-200", ring: "border-amber-400/40" },
+  { key: "answered", label: "Esperando o cliente", hint: "você respondeu", tone: "text-brand-accent", ring: "border-brand-accent/40" },
+  { key: "done", label: "Resolvidas", hint: "últimos 7 dias", tone: "text-brand-ink-dim", ring: "border-brand-hairline" },
+] as const;
+const CH_ICON: Record<string, string> = { telegram: "✈️", site: "🌐", whatsapp: "🟢" };
+const CH_LABEL: Record<string, string> = { telegram: "Telegram", site: "Contato do site", whatsapp: "WhatsApp" };
+
+// 16/12 (Alesson): CENTRAL DE ATENDIMENTO - conversas do bot do Telegram e do formulário de Contato num quadro por situação
+// (estilo Kanban), resposta pelo próprio painel, e a lista de clientes sumidos pra retomar contato.
+export default async function InboxPage({ searchParams }: Props) {
+  const { c, msg, err } = await searchParams;
+  const [convs, bot, reengage] = await Promise.all([
+    db()
+      .select()
+      .from(schema.conversations)
+      .where(sql`${schema.conversations.status} <> 'done' or ${schema.conversations.lastAt} > now() - interval '7 days'`)
+      .orderBy(desc(schema.conversations.lastAt))
+      .limit(300),
+    botSettings(),
+    getSetting("reengage"),
+  ]);
+  const openId = Number(c);
+  const open = openId ? convs.find((x) => x.id === openId) ?? (await db().select().from(schema.conversations).where(eq(schema.conversations.id, openId)))[0] : null;
+  if (open?.unread) await db().update(schema.conversations).set({ unread: 0, ...(open.status === "new" ? { status: "pending" as const } : {}) }).where(eq(schema.conversations.id, open.id));
+  const thread = open ? await db().select().from(schema.messages).where(eq(schema.messages.conversationId, open.id)).orderBy(asc(schema.messages.createdAt)).limit(300) : [];
+  const linked = open?.userId ? (await db().select({ id: schema.users.id, name: schema.users.name, email: schema.users.email }).from(schema.users).where(eq(schema.users.id, open.userId)))[0] : null;
+
+  // clientes sumidos (3+ dias sem entrar no painel ou nunca entraram) pra retomar contato
+  const away = await db()
+    .select({ id: schema.users.id, name: schema.users.name, email: schema.users.email, phone: schema.users.phone, seen: schema.users.lastSeenAt, created: schema.users.createdAt })
+    .from(schema.users)
+    .where(and(notLike(schema.users.email, "%.invalid"), sql`coalesce(${schema.users.lastSeenAt}, ${schema.users.createdAt}) < now() - interval '3 days'`))
+    .orderBy(sql`${schema.users.lastSeenAt} desc nulls last`)
+    .limit(40);
+  const lastContact = away.length
+    ? await db()
+        .select({ userId: schema.contactLog.userId, at: sql<Date>`max(${schema.contactLog.createdAt})`, n: sql<number>`count(*)::int` })
+        .from(schema.contactLog)
+        .where(inArray(schema.contactLog.userId, away.map((a) => a.id)))
+        .groupBy(schema.contactLog.userId)
+    : [];
+  const lcOf = new Map(lastContact.map((r) => [r.userId, r]));
+  const [{ mails7 }] = await db().select({ mails7: sql<number>`count(*)::int` }).from(schema.contactLog).where(and(eq(schema.contactLog.by, "auto"), gt(schema.contactLog.createdAt, sql`now() - interval '7 days'`)));
+  const preview = reengage?.enabled ? [] : await runReengage(undefined, { dry: true });
+
+  const byCol = (k: string) => convs.filter((x) => x.status === k);
+  const thr = (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex min-h-[50vh] flex-col rounded-2xl border border-brand-hairline bg-brand-surface/60">
+        <div className="flex-1 space-y-2 overflow-y-auto p-4">
+          {thread.length === 0 && <p className="text-sm text-brand-ink-dim">Sem mensagens ainda.</p>}
+          {thread.map((m) => (
+            <div key={m.id} className={`flex ${m.direction === "in" ? "justify-start" : "justify-end"}`}>
+              <div
+                className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm ${
+                  m.direction === "in" ? "rounded-bl-sm bg-brand-surface-2 text-brand-ink" : m.direction === "bot" ? "rounded-br-sm border border-dashed border-brand-hairline text-brand-ink-dim" : "rounded-br-sm bg-brand-accent/20 text-brand-ink"
+                }`}
+              >
+                {m.text}
+                <span className="mt-1 block text-[10px] text-brand-ink-dim">
+                  {m.direction === "bot" ? "🤖 automático · " : m.direction === "out" ? `${m.by?.split("@")[0] ?? "você"} · ` : ""}
+                  {fmtDateTime(m.createdAt)}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+        {open && open.channel !== "whatsapp" && (
+          <form action={replyAction} className="flex flex-col gap-2 border-t border-brand-hairline p-3">
+            <input type="hidden" name="id" value={open.id} />
+            <textarea name="text" required rows={3} maxLength={4000} placeholder={open.channel === "telegram" ? "Responder pelo bot do Telegram…" : "Responder por email (sai no modelo da marca)…"} className={`${adminInput} w-full resize-y`} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] text-brand-ink-dim">{open.channel === "telegram" ? "Chega no Telegram do cliente, enviado pelo bot." : `Chega no email ${open.email ?? open.externalId}.`}</span>
+              <button type="submit" className={adminBtn}>
+                Enviar resposta
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+      {open && (
+        <div className="flex flex-col gap-3">
+          <Panel title="Contato">
+            <ul className="space-y-1.5 text-sm">
+              <li>
+                {CH_ICON[open.channel]} {CH_LABEL[open.channel]}
+              </li>
+              {open.username && <li className="text-brand-ink-dim">@{open.username}</li>}
+              {open.email && <li className="break-all text-brand-ink-dim">{open.email}</li>}
+              {open.phone && <li className="font-mono text-brand-ink-dim">{open.phone}</li>}
+              <li className="text-brand-ink-dim">Idioma: {(open.lang ?? "-").toUpperCase()}</li>
+              <li className="text-brand-ink-dim">Desde {fmtDateTime(open.createdAt)}</li>
+            </ul>
+            {linked ? (
+              <Link href={`/admin/customers?ficha=${linked.id}`} className="mt-3 inline-block text-sm font-semibold text-brand-accent hover:underline">
+                Ficha de {linked.name ?? linked.email} →
+              </Link>
+            ) : (
+              <p className="mt-3 text-xs text-brand-ink-dim">Ainda não ligado a um cadastro{open.channel === "telegram" ? " (liga sozinho quando ele compartilha o telefone)" : ""}.</p>
+            )}
+          </Panel>
+          <Panel title="Situação">
+            <div className="grid grid-cols-2 gap-2">
+              {COLS.map((col) => (
+                <form key={col.key} action={statusAction}>
+                  <input type="hidden" name="id" value={open.id} />
+                  <input type="hidden" name="status" value={col.key} />
+                  <button type="submit" className={`w-full rounded-xl border px-2 py-2 text-xs font-semibold ${open.status === col.key ? "border-brand-accent bg-brand-accent/15 text-brand-ink" : "border-brand-hairline text-brand-ink-dim hover:border-brand-accent/50"}`}>
+                    {col.label}
+                  </button>
+                </form>
+              ))}
+            </div>
+          </Panel>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <AdminTop icon="support" eyebrow="Clientes" title="Atendimento" description="Conversas do bot do Telegram e do Contato do site num quadro só, por situação. Responda daqui mesmo e retome contato com quem sumiu." />
+      <Flash msg={open ? undefined : msg} err={open ? undefined : err} tight />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+        {COLS.map((col) => (
+          <div key={col.key} className={`rounded-2xl border bg-brand-surface/80 p-4 ${col.ring}`}>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">{col.label}</p>
+            <p className={`mt-1 font-display text-3xl font-extrabold tabular-nums ${col.tone}`}>{byCol(col.key).length}</p>
+            <p className="text-[11px] text-brand-ink-dim">{col.hint}</p>
+          </div>
+        ))}
+        <div className="rounded-2xl border border-brand-hairline bg-brand-surface/80 p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">Sumidos 3+ dias</p>
+          <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-amber-200">{away.length}</p>
+          <p className="text-[11px] text-brand-ink-dim">sem entrar no painel</p>
+        </div>
+        <div className="rounded-2xl border border-brand-hairline bg-brand-surface/80 p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-ink-dim">Emails de retorno</p>
+          <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-brand-ink">{mails7}</p>
+          <p className="text-[11px] text-brand-ink-dim">automáticos em 7 dias</p>
+        </div>
+      </div>
+
+      {/* ===== QUADRO (Kanban) ===== */}
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        {COLS.map((col) => (
+          <section key={col.key} className={`flex min-h-[12rem] flex-col rounded-2xl border bg-brand-surface/50 ${col.ring}`}>
+            <p className={`flex items-center justify-between border-b border-brand-hairline px-3 py-2.5 text-sm font-semibold ${col.tone}`}>
+              {col.label} <span className="font-mono text-xs">{byCol(col.key).length}</span>
+            </p>
+            <div className="flex max-h-[28rem] flex-col gap-2 overflow-y-auto p-2">
+              {byCol(col.key).length === 0 && <p className="px-1 py-3 text-center text-xs text-brand-ink-dim">Nada aqui.</p>}
+              {byCol(col.key).map((x) => (
+                <Link key={x.id} href={`/admin/inbox?c=${x.id}`} scroll={false} className="rounded-xl border border-brand-hairline bg-brand-surface p-2.5 no-underline transition hover:border-brand-accent/60">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-sm font-semibold text-brand-ink">
+                      {CH_ICON[x.channel]} {x.name ?? x.username ?? x.email ?? "Cliente"}
+                    </span>
+                    {x.unread > 0 && <span className="rounded-full bg-amber-400 px-1.5 text-[10px] font-bold text-amber-950">{x.unread}</span>}
+                  </span>
+                  <span className="mt-1 line-clamp-2 block text-xs text-brand-ink-dim">{x.lastText ?? "-"}</span>
+                  <span className="mt-1 block text-[10px] text-brand-ink-dim">{agoText(x.lastAt)}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        {/* ===== RETOMAR CONTATO ===== */}
+        <Panel title="Retomar contato (sumidos há 3 dias ou mais)">
+          <form action={reengageToggleAction} className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-brand-hairline bg-brand-surface-2 p-3">
+            <input type="hidden" name="enabled" value={reengage?.enabled ? "0" : "1"} />
+            <span className="text-sm text-brand-ink">
+              Email automático de retorno (3, 7 e 14 dias sem entrar): {reengage?.enabled ? <Badge tone="ok">ligado</Badge> : <Badge tone="warn">desligado</Badge>}
+            </span>
+            <button type="submit" className={reengage?.enabled ? adminBtnGhost : adminBtn}>
+              {reengage?.enabled ? "Desligar" : "Ligar"}
+            </button>
+            {!reengage?.enabled && <span className="text-[11px] text-brand-ink-dim">Ligando agora, {preview.length} cliente(s) receberiam o 1º email nos próximos minutos (no máximo 8 por minuto).</span>}
+          </form>
+          <div className="-mx-2 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">
+                <tr>
+                  <th className="px-2 pb-2">Cliente</th>
+                  <th className="px-2 pb-2">Painel</th>
+                  <th className="px-2 pb-2">Último contato</th>
+                  <th className="px-2 pb-2" data-nosort>
+                    <span className="sr-only">Ações</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {away.map((u) => {
+                  const lc = lcOf.get(u.id);
+                  return (
+                    <tr key={u.id} className="border-t border-brand-hairline/60">
+                      <td className="px-2 py-1.5">
+                        <span className="block font-semibold text-brand-ink">{u.name ?? "Sem nome"}</span>
+                        <span className="block text-[11px] text-brand-ink-dim">{u.email}</span>
+                      </td>
+                      <td className={`px-2 py-1.5 text-xs ${u.seen ? "text-amber-200" : "text-red-300"}`} data-sort={String(u.seen?.getTime() ?? 0)}>
+                        {agoText(u.seen)}
+                      </td>
+                      <td className="px-2 py-1.5 text-xs text-brand-ink-dim">{lc ? `${fmtDateTime(new Date(lc.at))} · ${lc.n}x` : "nunca"}</td>
+                      <td className="px-2 py-1.5 text-right">
+                        <Link href={`/admin/customers?ficha=${u.id}&tab=contato`} className="rounded-lg bg-brand-accent px-2.5 py-1 text-[11px] font-bold text-brand-bg no-underline hover:brightness-110">
+                          Contatar
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {away.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-2 py-4 text-center text-xs text-brand-ink-dim">
+                      Ninguém sumido. 🎉
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+
+        {/* ===== CANAIS ===== */}
+        <div className="flex flex-col gap-6">
+          <Panel title="Bot do Telegram">
+            {bot.tokenBox ? (
+              <>
+                <p className="text-sm text-brand-ink">
+                  <Badge tone="ok">conectado</Badge>{" "}
+                  <a href={`https://t.me/${bot.username}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-accent hover:underline">
+                    @{bot.username}
+                  </a>{" "}
+                  <span className="text-xs text-brand-ink-dim">desde {bot.savedAt ? fmtDateTime(new Date(bot.savedAt)) : "-"}</span>
+                </p>
+                <form action={botOptionsAction} className="mt-4 flex flex-col gap-2">
+                  <label className="flex items-center gap-2 text-sm text-brand-ink">
+                    <input type="checkbox" name="autoReply" defaultChecked={bot.autoReply !== false} className="accent-[var(--color-brand-accent)]" />
+                    Atendimento automático: responde a 1ª mensagem com o menu (Comece grátis, painel, sinais) e pede o telefone
+                  </label>
+                  {(["pt", "en", "es"] as const).map((l) => (
+                    <label key={l} className="text-xs">
+                      <span className={adminLabel}>Boas-vindas {l.toUpperCase()} (vazio = texto padrão)</span>
+                      <textarea name={l} defaultValue={bot.welcome?.[l] ?? ""} rows={2} maxLength={900} className={`${adminInput} w-full`} />
+                    </label>
+                  ))}
+                  <div className="flex flex-wrap gap-2">
+                    <button type="submit" className={adminBtnGhost}>
+                      Salvar
+                    </button>
+                  </div>
+                </form>
+                <form action={removeBotAction} className="mt-3">
+                  <button type="submit" className="text-xs text-brand-ink-dim hover:text-red-300">
+                    Desconectar o bot
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                <ol className="mb-3 list-decimal space-y-1 pl-5 text-sm text-brand-ink-dim">
+                  <li>No Telegram, abra o @BotFather e mande /newbot.</li>
+                  <li>Dê um nome (ex.: Ai X TradeX Atendimento) e um usuário que termine em bot (ex.: AiXTradeXBot).</li>
+                  <li>Copie o token que ele manda e cole aqui. Nada vai pelo chat.</li>
+                </ol>
+                <form action={saveBotAction} className="flex flex-col gap-2">
+                  <input name="token" type="password" required autoComplete="off" translate="no" placeholder="123456789:AA..." className={`${adminInput} w-full font-mono`} />
+                  <div>
+                    <button type="submit" className={adminBtn}>
+                      Conectar o bot
+                    </button>
+                  </div>
+                </form>
+              </>
+            )}
+          </Panel>
+          <Panel title="Outros canais">
+            <ul className="space-y-3 text-sm">
+              <li>
+                <span className="font-semibold text-brand-ink">🌐 Contato do site</span> <Badge tone="ok">ligado</Badge>
+                <p className="text-xs text-brand-ink-dim">O formulário da página Contato cai aqui. A resposta vai por email no modelo da marca.</p>
+              </li>
+              <li>
+                <span className="font-semibold text-brand-ink">🟢 WhatsApp</span> <Badge tone="warn">precisa da Meta</Badge>
+                <p className="text-xs text-brand-ink-dim">
+                  A API oficial do WhatsApp (Cloud API da Meta) pede conta Business verificada, um número só pra ela e cobra por conversa iniciada por você. Com isso
+                  pronto, o canal entra neste mesmo quadro. Até lá, o botão de WhatsApp da ficha abre a conversa com a mensagem pronta.
+                </p>
+              </li>
+            </ul>
+          </Panel>
+        </div>
+      </div>
+
+      {open && (
+        <FichaModal
+          title={`${CH_ICON[open.channel]} ${open.name ?? open.username ?? open.email ?? "Cliente"}`}
+          subtitle={`${CH_LABEL[open.channel]} · ${agoText(open.lastAt)}`}
+          tabs={[{ key: "conversa", label: "Conversa", icon: "💬" }]}
+          panels={{ conversa: thr }}
+          closeHref="/admin/inbox"
+          flash={msg || err ? <div className="mb-4"><Flash msg={msg} err={err} tight /></div> : null}
+        />
+      )}
+    </div>
+  );
+}

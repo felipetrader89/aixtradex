@@ -6,14 +6,14 @@ import { PanelIconSvg, type PanelIcon } from "@/components/panel/PanelShell";
 
 // Menu das Configurações (2026-12-03, pedido do Alesson): grade de cartões com ícone + nome + o que tem dentro, no lugar das
 // abas que arrastavam pros lados. A bolinha mostra se está tudo certo (verde), falta algo (amarelo) ou deu erro (vermelho).
-export type SettingsTab = { href: string; label: string; icon: PanelIcon; desc?: string; dot?: "ok" | "warn" | "bad" };
+export type SettingsTab = { href: string; label: string; icon: PanelIcon; desc?: string; dot?: "ok" | "warn" | "bad"; exact?: boolean };
 
 export function SettingsTabs({ tabs }: { tabs: SettingsTab[] }) {
   const pathname = usePathname();
   return (
     <nav className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label="Configurações">
       {tabs.map((tab) => {
-        const active = pathname.startsWith(tab.href);
+        const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
         return (
           <Link
             key={tab.href}

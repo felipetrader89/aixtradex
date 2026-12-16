@@ -543,3 +543,35 @@ export async function checkExnessClientAction(form: FormData) {
     !ok.affiliated
   );
 }
+
+// 16/12: Visão geral das Configurações - clientes no IB da Exness
+export async function syncExnessNowAction() {
+  const admin = await requireAdmin();
+  const { syncExnessClients } = await import("@/lib/exness-partner");
+  const r = await syncExnessClients(60);
+  await logEvent(admin.email, "exness.sync", `Conferência dos clientes na Exness: ${r.checked}`);
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/settings?msg=${encodeURIComponent(`Conferi ${r.checked} cadastro(s) na Exness.`)}`);
+}
+
+// Mensal de cliente confirmado no IB da Exness: marca a licença com a corretora = a renovação sai com o desconto de parceira
+export async function applyPartnerDiscountAction(form: FormData) {
+  const admin = await requireAdmin();
+  const { db, schema } = await import("@/lib/db");
+  const { and, eq } = await import("drizzle-orm");
+  const licenseId = field(form, "licenseId");
+  const [row] = await db()
+    .select({ plan: schema.licenses.plan, broker: schema.licenses.broker, ib: schema.users.exnessIb, email: schema.users.email })
+    .from(schema.licenses)
+    .innerJoin(schema.users, eq(schema.users.id, schema.licenses.userId))
+    .where(eq(schema.licenses.id, licenseId));
+  let msg = "";
+  if (!row) msg = "Licença não encontrada.";
+  else if (row.plan !== "monthly") msg = "Só a Mensal tem desconto na renovação.";
+  else if (row.ib !== "ok") msg = "A Exness não confirmou esse cliente no seu IB.";
+  if (msg) redirect(`/admin/settings?err=${encodeURIComponent(msg)}`);
+  await db().update(schema.licenses).set({ broker: "exness" }).where(and(eq(schema.licenses.id, licenseId), eq(schema.licenses.plan, "monthly")));
+  await logEvent(admin.email, "exness.discount", `Desconto de parceira Exness ligado na Mensal de ${row!.email}`);
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/settings?msg=${encodeURIComponent(`Desconto ligado: a próxima renovação de ${row!.email} sai 20% mais barata.`)}`);
+}

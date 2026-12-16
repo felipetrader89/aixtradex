@@ -811,7 +811,30 @@
         "t": "Ai X Academy",
         "href": "/academy"
       }
-    ]
+    ],
+    "form": {
+      "title": "Send your message",
+      "intro": "Write here and the reply reaches your email. Questions before starting, help with installation or your license - the person who builds the robot replies.",
+      "points": [
+        "Reply in your email, usually the same day",
+        "In English, Portuguese or Spanish",
+        "No support bot stalling you: a real person replies"
+      ],
+      "name": "Name",
+      "email": "Email",
+      "phone": "WhatsApp / phone (optional)",
+      "message": "Your message",
+      "send": "Send message",
+      "sending": "Sending…",
+      "hint": "Your email is only used to reply to you.",
+      "okTitle": "Message sent!",
+      "okBody": "Got it - I will reply to your email. Please check your spam folder too.",
+      "err": {
+        "fields": "Check the fields in red: name, a valid email and the message.",
+        "limit": "Too many messages in a row. Try again later or message me on Telegram.",
+        "server": "Could not send right now. Try again or message me on Telegram."
+      }
+    }
   },
   "Footer": {
     "tagline": "AI trading system that connects to your MetaTrader 4 account. License, no account management.",

@@ -181,3 +181,41 @@ export async function exnessCheck(email: string): Promise<"ok" | "no" | "error" 
   const r = await exnessAffiliation(email);
   return !r.ok ? "error" : r.affiliated ? "ok" : "no";
 }
+
+// 16/12: confere os cadastros na Exness aos poucos (rotina de cada minuto): nunca conferido primeiro, depois quem passou de 3 dias.
+// Guarda ok/no e as contas no users. Erro = tenta de novo em 1 dia. Emails de teste (.invalid) ficam de fora.
+export async function syncExnessClients(limit = 6) {
+  if (!(await getExnessCreds())) return { checked: 0 };
+  const { db, schema } = await import("@/lib/db");
+  const { and, asc, isNull, lt, notLike, or, sql } = await import("drizzle-orm");
+  const due = await db()
+    .select({ id: schema.users.id, email: schema.users.email })
+    .from(schema.users)
+    .where(and(notLike(schema.users.email, "%.invalid"), or(isNull(schema.users.exnessCheckedAt), lt(schema.users.exnessCheckedAt, sql`now() - interval '3 days'`))))
+    .orderBy(sql`${schema.users.exnessCheckedAt} asc nulls first`, asc(schema.users.createdAt))
+    .limit(limit);
+  let checked = 0;
+  for (const u of due) {
+    const r = await exnessAffiliation(u.email);
+    const { eq } = await import("drizzle-orm");
+    if (r.ok) {
+      await db().update(schema.users).set({ exnessIb: r.affiliated ? "ok" : "no", exnessAccounts: r.affiliated ? r.accounts : [], exnessCheckedAt: new Date() }).where(eq(schema.users.id, u.id));
+    } else {
+      await db().update(schema.users).set({ exnessIb: "error", exnessCheckedAt: new Date(Date.now() - 2 * 86_400_000) }).where(eq(schema.users.id, u.id));
+      if (/Authentication|401|403/.test(r.error)) break; // login recusado: para e espera (o token() já segura 5 min)
+    }
+    checked++;
+  }
+  return { checked };
+}
+
+// Corretora pelo nome do servidor do MT4 que o robô manda (ex.: "Exness-MT4Real12", "FPMarkets-Live2")
+export function brokerOfServer(server: string | null | undefined): "exness" | "fpmarkets" | "tickmill" | "vantage" | "other" | null {
+  if (!server) return null;
+  const s = server.toLowerCase();
+  if (s.includes("exness")) return "exness";
+  if (s.includes("fpmarkets") || s.includes("fp markets") || s.startsWith("fpm")) return "fpmarkets";
+  if (s.includes("tickmill")) return "tickmill";
+  if (s.includes("vantage")) return "vantage";
+  return "other";
+}

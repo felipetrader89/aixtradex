@@ -21,6 +21,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
       />
       <SettingsTabs
         tabs={[
+          { href: "/admin/settings", label: "Visão geral", icon: "dashboard", desc: "O que está ok, pendente ou com erro + corretoras parceiras", exact: true },
           { href: "/admin/settings/robot", label: "Robô", icon: "robot", desc: "Estratégia padrão, padrões e o que o cliente pode mudar" },
           { href: "/admin/settings/signals", label: "Ai X Signals", icon: "signal", desc: "Padrões do Connector das contas" },
           { href: "/admin/settings/founder", label: "Oferta de lançamento", icon: "gift", desc: "Vagas, preços, cupom e prazo" },

@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { Inter, Poppins } from "next/font/google";
 import Link from "next/link";
-import { count, eq } from "drizzle-orm";
+import { count, eq, inArray } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { logoutAction } from "@/app/actions/auth";
@@ -63,7 +63,7 @@ export default async function AdminLayout({
   if (!user) redirect("/pt/login?next=/admin");
   if (!user.isAdmin) notFound();
 
-  const [[pending], [unmatched], [claims], jar, ui] = await Promise.all([
+  const [[pending], [unmatched], [claims], jar, ui, [inbox]] = await Promise.all([
     db()
       .select({ n: count() })
       .from(schema.orders)
@@ -78,6 +78,8 @@ export default async function AdminLayout({
       .where(eq(schema.licenseClaims.status, "pending")),
     cookies(),
     getSetting("ui"),
+    // 16/12: conversas esperando resposta na Central de Atendimento
+    db().select({ n: count() }).from(schema.conversations).where(inArray(schema.conversations.status, ["new", "pending"])),
   ]);
 
   // 2026-12-06: blocos (Painel, Vendas, Clientes, Robô e sinais, Sistema) - o estilo "Títulos com submenus" usa os blocos
@@ -92,6 +94,7 @@ export default async function AdminLayout({
     { href: "/admin/affiliates", label: "Rede de indicação", icon: "gift", group: "Vendas" },
     { href: "/admin/customers", label: "Clientes", icon: "customers", group: "Clientes" },
     { href: "/admin/accounts", label: "Contas MT4", icon: "accounts", group: "Clientes" },
+    { href: "/admin/inbox", label: "Atendimento", icon: "support", count: inbox.n, group: "Clientes" },
     { href: "/admin/claims", label: "Pedidos de acesso", icon: "claims", count: claims.n, group: "Clientes" },
     { href: "/admin/emails", label: "Emails", icon: "mail", group: "Clientes" },
     // 2026-12-11: Ai X Cortex - o cérebro da Ai X (fichas das estratégias, fontes e provas)

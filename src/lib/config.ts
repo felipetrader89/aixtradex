@@ -77,6 +77,10 @@ type SettingsMap = {
   signalDefaults: Partial<import("@/lib/signal-options").SignalValues>;
   // 2026-12-16: login da área de parceiro da Exness (senha criptografada) - confere o vínculo IB do cliente (lib/exness-partner.ts)
   exness_partner: import("@/lib/exness-partner").ExnessPartnerSettings;
+  // 2026-12-16: email automático de retorno pra cliente sumido (lib/reengage.ts) - liga/desliga em Admin → Atendimento
+  reengage: { enabled?: boolean; at?: string; by?: string };
+  // 2026-12-16: bot do Telegram da Central de Atendimento (token criptografado; lib/inbox.ts)
+  telegram_bot: { tokenBox?: string; username?: string; secret?: string; welcome?: Partial<Record<"pt" | "en" | "es", string>>; autoReply?: boolean; savedAt?: string; savedBy?: string };
 };
 
 // Cache curto em memória (o site roda num processo só): evita ir no banco a cada página.

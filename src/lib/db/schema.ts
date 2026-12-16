@@ -35,6 +35,10 @@ export const users = pgTable("users", {
   // 2026-12-05 PROGRAMA DE INDICAÇÃO: quem indicou este cliente (users.id) e quando ficou ligado
   referredBy: uuid("referred_by"),
   referredAt: timestamp("referred_at", { withTimezone: true }),
+  // 2026-12-16: cliente no IB da Exness (lib/exness-partner.ts syncExnessClients): ok | no | error, contas dele sob o parceiro
+  exnessIb: text("exness_ib"),
+  exnessAccounts: text("exness_accounts").array().notNull().default([]),
+  exnessCheckedAt: timestamp("exness_checked_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -1190,4 +1194,61 @@ export const cortexJournal = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("cortex_journal_day_symbol_uq").on(t.day, t.symbol), index("cortex_journal_symbol_idx").on(t.symbol, t.day)],
+);
+
+// 2026-12-16 CONTATO COM O CLIENTE: histórico de cada tentativa (email automático de retorno, WhatsApp/Telegram aberto pelo admin,
+// anotação). key = chave única dos automáticos (marca ANTES de enviar - lição de 06/12); manual fica sem key.
+export const contactLog = pgTable(
+  "contact_log",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    channel: text("channel", { enum: ["email", "whatsapp", "telegram", "note"] }).notNull(),
+    kind: text("kind").notNull(), // away3 | away7 | away14 | manual
+    key: text("key").unique(),
+    by: text("by").notNull(), // "auto" ou email do admin
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("contact_log_user_idx").on(t.userId, t.createdAt)]
+);
+
+// 2026-12-16 CENTRAL DE ATENDIMENTO (Admin → Atendimento): conversas do bot do Telegram e do formulário de Contato do site,
+// organizadas por situação (new = chegou, pending = esperando você, answered = esperando o cliente, done = resolvido).
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: serial("id").primaryKey(),
+    channel: text("channel", { enum: ["telegram", "site", "whatsapp"] }).notNull(),
+    externalId: text("external_id").notNull(), // chat id do Telegram, email do formulário, número do WhatsApp
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    name: text("name"),
+    username: text("username"),
+    email: text("email"),
+    phone: text("phone"),
+    lang: text("lang"),
+    status: text("status", { enum: ["new", "pending", "answered", "done"] }).notNull().default("new"),
+    unread: integer("unread").notNull().default(0),
+    lastText: text("last_text"),
+    lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("conversations_channel_ext_uq").on(t.channel, t.externalId), index("conversations_status_idx").on(t.status, t.lastAt)]
+);
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: serial("id").primaryKey(),
+    conversationId: integer("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    direction: text("direction", { enum: ["in", "out", "bot"] }).notNull(),
+    text: text("text").notNull(),
+    by: text("by"), // admin que respondeu
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("messages_conv_idx").on(t.conversationId, t.createdAt)]
 );
