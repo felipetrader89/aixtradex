@@ -5,7 +5,7 @@ import { RUNNING, getSignalDefaults, targetsOf } from "@/lib/signals";
 import { MOVE_HALF_TARGET_METHODS, isTestSignal, type SignalValues } from "@/lib/signal-options";
 import { newsHit } from "@/lib/market-news";
 import { clientOf, logCloud, type CloudRow } from "@/lib/cloud";
-import { fitVolume, fmtPrice, type Conditions, type Order, type Position, type Snapshot } from "@/lib/exness-api";
+import { fitVolume, fmtPrice, waitOperation, type Conditions, type Order, type Position, type Snapshot } from "@/lib/exness-api";
 
 // 17/12: Ai X Cloud - o servidor executa os sinais do Ai X Signals nas contas da plataforma Exness (sem MT4).
 // Mesmas regras do Ai X Connector: só sinal publicado DEPOIS de ligar, atraso máximo, filtro de notícia, sem entrada na virada
@@ -226,8 +226,12 @@ async function runAccount(acc: CloudRow, sigs: Sig[]) {
       if (o && tgt > 0 && entry > 0) {
         const openedMs = new Date(pos.create_time ?? t.openedAt ?? t.createdAt).getTime();
         const kc = await cl.candles(t.instrument, "M1", new Date(openedMs - 60_000).toISOString(), Math.min(1000, Math.ceil((now - openedMs) / 60_000) + 3), t.side === 0 ? "bid" : "ask");
-        const cs = kc.ok ? (kc.data.candles ?? []) : [];
-        if (cs.length) {
+        // só as velas DEPOIS da vela da entrada (a vela da entrada tem preço de antes de entrar) - igual ao Connector
+        const entryMin = Math.floor(openedMs / 60_000) * 60_000;
+        const all = kc.ok ? (kc.data.candles ?? []) : [];
+        const cs = all.filter((c) => new Date(c.time).getTime() > entryMin);
+        const nowPx = all.at(-1)?.close ?? null;
+        if (cs.length && nowPx != null) {
           const best = t.side === 0 ? Math.max(...cs.map((c) => c.high)) : Math.min(...cs.map((c) => c.low));
           const fav = t.side === 0 ? best - entry : entry - best;
           if (fav >= tgt / 2) {
@@ -235,11 +239,10 @@ async function runAccount(acc: CloudRow, sigs: Sig[]) {
             const gain = Math.floor((fav - tgt / 2) / stepT + 1e-9) * stepT;
             const want = t.side === 0 ? entry + gain : entry - gain;
             const cur = o.stop_loss_price ? n(o.stop_loss_price) : null;
-            if (cur == null || (t.side === 0 ? want > cur + 1e-9 : want < cur - 1e-9)) {
+            const valid = t.side === 0 ? want < nowPx : want > nowPx;
+            if (valid && (cur == null || (t.side === 0 ? want > cur + 1e-9 : want < cur - 1e-9))) {
               const digits = (await conditions(acc, cl, t.instrument))?.point_digits ?? sig.digits;
-              const r = await cl.modifyOrder(o.order_id, { stop_loss_price: fmtPrice(want, digits) });
-              await logCloud(acc.id, "stop", r.ok, { signal: sig.id, part: t.part, to: fmtPrice(want, digits), why: "meio alvo -> móvel", error: r.ok ? undefined : r.error });
-              if (r.ok) o.stop_loss_price = fmtPrice(want, digits);
+              await moveStop(acc, cl, o, fmtPrice(want, digits), { signal: sig.id, part: t.part, why: "meio alvo -> móvel" });
             }
           }
         }
@@ -254,8 +257,7 @@ async function runAccount(acc: CloudRow, sigs: Sig[]) {
     const cur = o.stop_loss_price ? n(o.stop_loss_price) : null;
     const better = cur == null || (t.side === 0 ? want > cur + 1e-9 : want < cur - 1e-9);
     if (!better) continue;
-    const r = await cl.modifyOrder(o.order_id, { stop_loss_price: fmtPrice(want, digits) });
-    await logCloud(acc.id, "stop", r.ok, { signal: sig.id, part: t.part, to: fmtPrice(want, digits), level: k, error: r.ok ? undefined : r.error });
+    await moveStop(acc, cl, o, fmtPrice(want, digits), { signal: sig.id, part: t.part, level: k, why: `escada (TP${k})` });
   }
 
   // 5) sinais novos
@@ -482,6 +484,21 @@ async function syncClosed(acc: CloudRow, cl: ReturnType<typeof clientOf>, trades
     t.status = "closed";
     await logCloud(acc.id, "close", true, { signal: t.signalId, part: t.part, symbol: t.instrument, profit: profit.toFixed(2) });
   }
+}
+
+// move o stop e espera a CONFIRMAÇÃO da Exness (o 202 é só "recebi"). Recusa não se repete por 10 min (não enche o diário).
+const refused = new Map<string, number>();
+async function moveStop(acc: CloudRow, cl: ReturnType<typeof clientOf>, o: Order, price: string, detail: Record<string, unknown>) {
+  const key = `${acc.id}:${o.order_id}:${price}`;
+  if ((refused.get(key) ?? 0) > Date.now()) return false;
+  const r = await cl.modifyOrder(o.order_id, { stop_loss_price: price });
+  const w = r.ok && r.data.operation_id ? await waitOperation(cl, r.data.operation_id, 4000) : null;
+  const ok = Boolean(w?.ok && w.data.status === "confirmed");
+  const why = !r.ok ? r.error : w?.ok ? (w.data.status === "confirmed" ? undefined : `Exness: ${w.data.error_message ?? w.data.status}`) : "sem confirmação";
+  if (ok) o.stop_loss_price = price;
+  else refused.set(key, Date.now() + 600_000);
+  await logCloud(acc.id, "stop", ok, { ...detail, to: price, error: why });
+  return ok;
 }
 
 async function closeTrade(acc: CloudRow, cl: ReturnType<typeof clientOf>, t: Trade, why: string) {

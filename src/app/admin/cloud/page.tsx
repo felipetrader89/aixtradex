@@ -164,9 +164,12 @@ export default async function AdminCloud({ searchParams }: Props) {
                                 </li>
                               ))}
                             </ul>
-                          ) : typeof e.detail.error === "string" ? (
-                            <p className="mt-1 break-words text-red-300">{e.detail.error}</p>
-                          ) : null}
+                          ) : (
+                            <>
+                              {summary(e.detail) && <p className="mt-1 break-words text-brand-ink-dim">{summary(e.detail)}</p>}
+                              {typeof e.detail.error === "string" && <p className="mt-1 break-words text-red-300">{e.detail.error}</p>}
+                            </>
+                          )}
                         </li>
                       );
                     })}
@@ -324,4 +327,23 @@ function SignalsBox({ id, cfg, trades, currency }: { id: number; cfg: Cfg; trade
       </div>
     </div>
   );
+}
+
+// uma linha legível do que aconteceu (sinal, ativo, lote, stop, motivo, resultado)
+function summary(d: Record<string, unknown>) {
+  const v = (k: string) => (d[k] == null || d[k] === "" ? null : String(d[k]));
+  return [
+    v("signal") && `sinal #${v("signal")}${v("part") ? ` parte ${v("part")}` : ""}`,
+    v("symbol") && `${v("symbol")}${v("side") ? ` ${v("side")}` : ""}`,
+    v("volume") && `lote ${v("volume")}`,
+    v("sl") && `stop ${v("sl")}`,
+    v("tp") && `alvo ${v("tp")}`,
+    v("to") && `stop → ${v("to")}`,
+    v("why"),
+    v("profit") && `resultado ${Number(v("profit")) > 0 ? "+" : ""}${v("profit")}`,
+    v("isDemo") && (d.isDemo ? "demo" : "real"),
+    v("balance") && `saldo ${v("balance")} ${v("currency") ?? ""}`.trim(),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
