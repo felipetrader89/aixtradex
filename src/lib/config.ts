@@ -44,6 +44,8 @@ export type AiSettings = { apiKeyBox?: string; keyHint?: string; clientDaily?: n
 
 type SettingsMap = {
   binance_config: BinanceSettings;
+  // 17/12: Ai X Cloud fora do ar (vigia do admin) - desde quando e se já avisou o celular
+  cloud_outage: { since?: string; notified?: boolean } | null;
   smtp: SmtpSettings;
   wallets: WalletSettings;
   chain: { tronKeyBox?: string; tronKeyHint?: string; savedAt?: string; savedBy?: string }; // chave do TronGrid (2026-11-30)

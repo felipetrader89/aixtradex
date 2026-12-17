@@ -310,6 +310,118 @@ async function scanPdhl(acc: CloudRow, cl: Cl) {
   }
 }
 
+
+// ---------------------------------------------------------------- resumo de mercado de RESERVA (17/12)
+// O trader sênior, a Análise do dia e os alertas de preço leem o resumo (SNAP) que o motor do MT4 manda a cada 15 min. Ativo com o
+// resumo PARADO há mais de 30 min (notebook desligado, MT4 travado) e mercado aberto = a nuvem manda o resumo dele, no MESMO formato,
+// pela mesma porta (handleSnapshot). Com o MT4 vivo, a nuvem não faz nada.
+const SNAP_SYMBOLS = ["XAUUSD", "XAGUSD", "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "EURJPY", "GBPJPY", "EURGBP", "AUDJPY", "US30", "US500", "GER40", "UK100", "JP225", "BTCUSD", "ETHUSD", "SOLUSD", "LTCUSD", "XTIUSD", "XBRUSD"];
+let lastSnapRun = 0;
+function rsi(values: number[], n: number) {
+  if (values.length <= n) return 50;
+  let up = 0;
+  let dn = 0;
+  for (let i = 1; i <= n; i++) {
+    const d = values[i] - values[i - 1];
+    if (d > 0) up += d;
+    else dn -= d;
+  }
+  up /= n;
+  dn /= n;
+  for (let i = n + 1; i < values.length; i++) {
+    const d = values[i] - values[i - 1];
+    up = (up * (n - 1) + Math.max(d, 0)) / n;
+    dn = (dn * (n - 1) + Math.max(-d, 0)) / n;
+  }
+  return dn === 0 ? 100 : 100 - 100 / (1 + up / dn);
+}
+async function snapshotOf(cl: Cl, base: string, inst: string) {
+  const [d1, h4, h1, m15] = [await brokerDaily(cl, inst), await closed(cl, inst, "H4", 160), await closed(cl, inst, "H1", 16), await closed(cl, inst, "M15", 3)];
+  if (d1.length < 40 || h4.length < 220 || h1.length < 210) return "";
+  const px = await lastPx(cl, inst, "bid");
+  if (px == null) return "";
+  const dg = Math.max(0, Math.min(6, (String(h1.at(-1)!.close).split(".")[1] ?? "").length || (px > 100 ? 2 : 5)));
+  const f = (v: number) => v.toFixed(dg);
+  const cl0 = (c: Candle[]) => c.map((x) => x.close);
+  const nyOff = (() => {
+    const p = nyParts(Date.now());
+    return Math.round((Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - Date.now()) / 3600_000) * 3600;
+  })();
+  const gmt = nyOff + 7 * 3600; // horário da corretora = Nova York + 7 h (GMT+2 inverno / +3 verão), igual à FP
+  // semana anterior (segunda a sexta, pelo dia da corretora)
+  const weekKey = (c: Candle) => {
+    const t = new Date(c.time).getTime() + 7 * 3600_000;
+    const d = new Date(t);
+    const monday = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - ((d.getUTCDay() + 6) % 7) * 86400_000;
+    return monday;
+  };
+  const weeks = [...new Set(d1.map(weekKey))];
+  const prevWeek = d1.filter((c) => weekKey(c) === weeks.at(-1) && weekKey(c) !== weekKey({ time: new Date().toISOString() } as Candle));
+  const pw = prevWeek.length ? prevWeek : d1.filter((c) => weekKey(c) === weeks.at(-2));
+  const head = [
+    `#${base}`,
+    `broker=${inst}`,
+    `digits=${dg}`,
+    `gmt=${gmt}`,
+    `time=${Math.floor(Date.now() / 1000) + gmt}`,
+    `bid=${f(px)}`,
+    `ema50d1=${f(ema(cl0(d1), 50).at(-1)!)}`,
+    `ema200d1=${f(ema(cl0(d1), 200).at(-1)!)}`,
+    `ema50h4=${f(ema(cl0(h4), 50).at(-1)!)}`,
+    `ema200h4=${f(ema(cl0(h4), 200).at(-1)!)}`,
+    `ema50h1=${f(ema(cl0(h1), 50).at(-1)!)}`,
+    `ema200h1=${f(ema(cl0(h1), 200).at(-1)!)}`,
+    `rsid1=${rsi(cl0(d1), 14).toFixed(1)}`,
+    `rsih4=${rsi(cl0(h4), 14).toFixed(1)}`,
+    `rsih1=${rsi(cl0(h1), 14).toFixed(1)}`,
+    `adxh4=${(adx(h4, 14).at(-1) ?? 0).toFixed(1)}`,
+    `atrd1=${f(atr(d1, 14))}`,
+    `atrh1=${f(atr(h1, 14))}`,
+    `pdh=${f(d1.at(-1)!.high)}`,
+    `pdl=${f(d1.at(-1)!.low)}`,
+    `pwh=${f(Math.max(...pw.map((c) => c.high)))}`,
+    `pwl=${f(Math.min(...pw.map((c) => c.low)))}`,
+  ].join(";");
+  const line = (c: Candle[]) => c.map((x) => `${f(x.open)},${f(x.high)},${f(x.low)},${f(x.close)}`).join(" ");
+  return `${head}
+D1 ${line(d1.slice(-40))}
+H4 ${line(h4.slice(-60))}
+H1 ${line(h1.slice(-48))}
+M15 ${line(m15.slice(-32))}
+`;
+}
+async function fallbackSnapshots(acc: CloudRow, cl: Cl) {
+  if (Date.now() - lastSnapRun < 14 * 60_000) return;
+  lastSnapRun = Date.now();
+  const { symbolTrading } = await import("@/lib/market-hours");
+  const rows = await db().select({ symbol: schema.marketSnapshots.symbol, updatedAt: schema.marketSnapshots.updatedAt }).from(schema.marketSnapshots).where(inArray(schema.marketSnapshots.symbol, SNAP_SYMBOLS));
+  const fresh = new Map(rows.map((r) => [r.symbol, r.updatedAt.getTime()]));
+  const stale = SNAP_SYMBOLS.filter((sym) => symbolTrading(sym) && Date.now() - (fresh.get(sym) ?? 0) > 30 * 60_000);
+  if (!stale.length) return;
+  const { resolveInstrument } = await import("@/lib/cloud-signals");
+  const ins = await cl.instruments(true);
+  const list = ins.ok ? (ins.data.instruments ?? []) : [];
+  let body = "";
+  const done: string[] = [];
+  for (const base of stale) {
+    const inst = resolveInstrument(base === "GER40" ? "DE30" : base, list);
+    if (!inst) continue;
+    try {
+      const snap = await snapshotOf(cl, base, inst);
+      if (snap) {
+        body += snap;
+        done.push(base);
+      }
+    } catch (e) {
+      await logCloud(acc.id, "engine", false, { symbol: base, error: `resumo: ${(e as Error).message}` });
+    }
+  }
+  if (!body) return;
+  const { handleSnapshot } = await import("@/lib/market-bias");
+  await handleSnapshot(`cloud:${acc.accountId}`, body);
+  await logCloud(acc.id, "engine", true, { why: `resumo de mercado de reserva (MT4 parado): ${done.join(", ")}` });
+}
+
 // liga cada sinal da sombra ao sinal real do MT4 equivalente (mesmo ativo, método e lado, até 30 min de diferença)
 async function matchReal() {
   const open = await db()
@@ -344,6 +456,7 @@ export async function runCloudEngine() {
     await scanPdhl(acc, cl);
     await scanTurtle(acc, cl);
     await matchReal();
+    await fallbackSnapshots(acc, cl);
   } catch (e) {
     console.error("cloud engine", e);
   } finally {
@@ -367,4 +480,4 @@ export async function engineComparison(days = 7) {
 }
 
 // conferência (aix-lab/cloud/_engcheck.mts): diário no dia da corretora
-export { brokerDaily as cloudBrokerDaily };
+export { brokerDaily as cloudBrokerDaily, snapshotOf as cloudSnapshotOf };

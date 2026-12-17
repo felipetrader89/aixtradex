@@ -39,6 +39,10 @@ export async function adminWatch() {
       }
     }
 
+    // 2026-12-17 Ai X Cloud: a API da Exness parou de responder (17/12 19:20 UTC ficou ~10 min em 503 pra todas as contas).
+    // A conta do Motor da Sala de Sinais é lida a cada minuto: 3 min com erro = aviso no celular; voltou = aviso de volta.
+    await cloudOutageWatch(now);
+
     // robôs de clientes (contas reais, licença ativa)
     if (!marketOpen(now)) return;
     const rows = await db().execute<{ login: string; reported_at: string; email: string | null; name: string | null; user_id: string | null }>(sql`
@@ -60,5 +64,25 @@ export async function adminWatch() {
     }
   } catch (error) {
     console.error("adminWatch", error);
+  }
+}
+
+// Ai X Cloud fora do ar (17/12): olha a conta do Motor da Sala de Sinais (atualizada a cada minuto pelo executor dos sinais)
+async function cloudOutageWatch(now: number) {
+  const { eq } = await import("drizzle-orm");
+  const { getSetting, setSetting } = await import("@/lib/config");
+  const [acc] = await db().select().from(schema.cloudAccounts).where(eq(schema.cloudAccounts.role, "signals")).limit(1);
+  if (!acc) return;
+  const st = ((await getSetting("cloud_outage")) ?? {}) as { since?: string; notified?: boolean };
+  if (acc.status === "error") {
+    const since = st.since ? Date.parse(st.since) : (acc.lastCheckAt?.getTime() ?? now);
+    if (!st.since) await setSetting("cloud_outage", { since: new Date(since).toISOString(), notified: false });
+    if (!st.notified && now - since >= 3 * 60_000) {
+      await recordActivity("engine", null, `Ai X Cloud: a API da Exness não responde desde ${new Date(since).toISOString().slice(11, 16)} UTC (conta ${acc.accountId}) - ${(acc.lastError ?? "").slice(0, 80)}. Os motores na nuvem ficam parados até voltar; o MT4 segue.`);
+      await setSetting("cloud_outage", { since: new Date(since).toISOString(), notified: true });
+    }
+  } else if (st.since) {
+    if (st.notified) await recordActivity("engine", null, `Ai X Cloud: a API da Exness VOLTOU às ${new Date(now).toISOString().slice(11, 16)} UTC (fora desde ${st.since.slice(11, 16)} UTC). Motores na nuvem rodando de novo.`);
+    await setSetting("cloud_outage", null);
   }
 }
