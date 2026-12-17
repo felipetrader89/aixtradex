@@ -143,8 +143,9 @@ export default async function AccountOverview({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 2026-12-09 (Alesson): relógio + aviso de vagas na mesma linha, retangulares, texto curto */}
-      <div className="-mb-3 flex flex-wrap items-center justify-end gap-2">
+      <PortalHeader icon="dashboard" title={t("overview.titleNoName")} intro={user.name ? `${t("overview.title", { name: user.name.split(" ")[0] })} ${t("overview.intro", { product: PRODUCT.name })}` : t("overview.intro", { product: PRODUCT.name })} />
+      {/* 17/12 (Alesson): embaixo do título, o retângulo das vagas e ao lado o relógio do mercado (aberto/fechado) */}
+      <div className="-mt-2 flex flex-wrap items-center gap-2">
         {freeSlots > 0 && rows.length > 0 && (
           <NextLink
             href={`${base}/licenses`}
@@ -153,9 +154,8 @@ export default async function AccountOverview({ params }: Props) {
             💻 {t("overview.alerts.slotsShort", { count: freeSlots })} <span className="font-semibold text-brand-accent">{t("overview.actions.addShort")} →</span>
           </NextLink>
         )}
-        {!(rows.length > 0 && active.length > 0) && <MarketClock inline />}
+        <MarketClock inline />
       </div>
-      <PortalHeader icon="dashboard" title={t("overview.titleNoName")} intro={user.name ? `${t("overview.title", { name: user.name.split(" ")[0] })} ${t("overview.intro", { product: PRODUCT.name })}` : t("overview.intro", { product: PRODUCT.name })} />
 
       {/* 2026-12-04: licença ativa e NENHUMA conta MT4 (cliente antigo recém-cadastrado, licença criada pelo admin) - pede as contas logo no 1º acesso */}
       {active.length > 0 && rows.length === 0 && (

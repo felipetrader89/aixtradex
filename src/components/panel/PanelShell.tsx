@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, Fragment } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, Fragment } from "react";
 import Link from "next/link";
 import { TableSorter } from "@/components/ui/TableSorter";
 import { usePathname } from "next/navigation";
@@ -377,11 +377,11 @@ function groupsOf(items: PanelNavItem[]) {
   return out;
 }
 
-function GroupMenuTop({ items, isActive, full }: { items: PanelNavItem[]; isActive: (i: PanelNavItem) => boolean; full: boolean }) {
+function GroupMenuTop({ items, isActive, full, inline }: { items: PanelNavItem[]; isActive: (i: PanelNavItem) => boolean; full: boolean; inline?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const groups = groupsOf(items);
   return (
-    <nav className={`mx-auto flex flex-wrap items-center gap-1 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`} onMouseLeave={() => setOpen(null)}>
+    <nav className={inline ? "flex flex-wrap items-center gap-1" : `mx-auto flex flex-wrap items-center gap-1 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`} onMouseLeave={() => setOpen(null)}>
       {groups.map((g) =>
         !g.name ? (
           g.items.map((item) => <NavLink key={item.href} item={item} active={isActive(item)} compact />)
@@ -420,7 +420,7 @@ function GroupMenuTop({ items, isActive, full }: { items: PanelNavItem[]; isActi
 // 2026-12-06 (2ª leva, pedido do Alesson: "faça mais modelos"):
 //   groupTiles = títulos em RETÂNGULOS (cantos pouco arredondados) com ícone + nome; o submenu abre em quadradinhos ícone + nome
 //   mega       = passou o mouse em qualquer título, abre um painel largo com TODOS os blocos lado a lado em colunas
-function GroupTilesTop({ items, isActive, full, mega }: { items: PanelNavItem[]; isActive: (i: PanelNavItem) => boolean; full: boolean; mega?: boolean }) {
+function GroupTilesTop({ items, isActive, full, mega, inline }: { items: PanelNavItem[]; isActive: (i: PanelNavItem) => boolean; full: boolean; mega?: boolean; inline?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const groups = groupsOf(items);
   const named = groups.filter((g) => g.name);
@@ -430,7 +430,7 @@ function GroupTilesTop({ items, isActive, full, mega }: { items: PanelNavItem[];
       on ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent" : hot ? "border-brand-accent/40 bg-brand-surface-2 text-brand-ink" : "border-brand-hairline bg-brand-surface/60 text-brand-ink-dim hover:border-brand-accent/40 hover:text-brand-ink"
     }`;
   return (
-    <div className={`relative mx-auto px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`} onMouseLeave={() => setOpen(null)}>
+    <div className={inline ? "relative" : `relative mx-auto px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`} onMouseLeave={() => setOpen(null)}>
       <nav className="flex flex-wrap items-center gap-1.5">
         {named.map((g) => (
           <div key={g.name} className={mega ? "" : "relative"} onMouseEnter={() => setOpen(g.name)}>
@@ -458,7 +458,7 @@ function GroupTilesTop({ items, isActive, full, mega }: { items: PanelNavItem[];
         ))}
       </nav>
       {mega && open && (
-        <div className="panel-drawer absolute inset-x-8 top-full z-50 pt-1">
+        <div className={`panel-drawer absolute top-full z-50 pt-1 ${inline ? "left-0 w-[min(64rem,calc(100vw-4rem))]" : "inset-x-8"}`}>
           <div className="grid gap-5 rounded-2xl border border-brand-hairline bg-brand-bg p-5 shadow-[0_24px_70px_rgba(0,0,0,0.6)]" style={{ gridTemplateColumns: `repeat(${named.length}, minmax(0, 1fr))` }} onClick={() => setOpen(null)}>
             {named.map((g) => (
               <div key={g.name} className={`rounded-xl p-2 ${open === g.name ? "bg-brand-accent/5 ring-1 ring-brand-accent/30" : ""}`}>
@@ -851,6 +851,78 @@ function FavChip({ item, active }: { item: PanelNavItem; active: boolean }) {
   );
 }
 
+
+// 17/12 (Alesson, modelo da Exness): avatar + primeiro nome + setinha no topo; abre Perfil, formato do menu, Ver o site e Sair.
+export type UserMenuProps = {
+  name: string;
+  email: string;
+  avatar: React.ReactNode;
+  avatarSmall: React.ReactNode;
+  profileHref: string;
+  siteHref: string;
+  labels: { profile: string; site: string; menu: string; layout: string };
+  logout: React.ReactNode;
+};
+function UserMenu({ u, switcher }: { u: UserMenuProps; switcher: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  return (
+    <div ref={box} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title={u.labels.menu}
+        className={`flex h-10 items-center gap-2 rounded-full border py-0.5 pl-0.5 pr-2.5 transition ${open ? "border-brand-accent/60 bg-brand-surface-2" : "border-brand-hairline bg-brand-surface/70 hover:border-brand-accent/50"}`}
+      >
+        <span className="rounded-full ring-1 ring-brand-accent/40">{u.avatarSmall}</span>
+        <span className="hidden max-w-28 truncate text-sm font-semibold text-brand-ink min-[1380px]:inline">{u.name}</span>
+        <svg viewBox="0 0 20 20" className={`h-4 w-4 text-brand-ink-dim transition ${open ? "rotate-180" : ""}`} aria-hidden>
+          <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && (
+        <div role="menu" className="panel-drawer absolute right-0 top-full z-[90] mt-2 w-64 rounded-2xl border border-brand-hairline bg-brand-bg p-2 shadow-[0_18px_50px_rgba(0,0,0,0.6)]">
+          <div className="flex items-center gap-2.5 border-b border-brand-hairline px-2 pb-2.5 pt-1">
+            {u.avatar}
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-bold text-brand-ink">{u.name}</span>
+              <span className="block truncate text-[11px] text-brand-ink-dim" title={u.email}>{u.email}</span>
+            </span>
+          </div>
+          <Link href={u.profileHref} onClick={() => setOpen(false)} role="menuitem" className="mt-1.5 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-brand-ink hover:bg-brand-surface-2">
+            <PanelIconSvg name="profile" className="h-4 w-4 text-brand-accent" />
+            {u.labels.profile}
+          </Link>
+          <div className="hidden items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 lg:flex">
+            <span className="text-xs text-brand-ink-dim">{u.labels.layout}</span>
+            {switcher}
+          </div>
+          <Link href={u.siteHref} onClick={() => setOpen(false)} role="menuitem" className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-brand-ink hover:bg-brand-surface-2">
+            <PanelIconSvg name="site" className="h-4 w-4 text-brand-accent" />
+            {u.labels.site} ↗
+          </Link>
+          <div className="mt-1 border-t border-brand-hairline px-2.5 pb-1 pt-2.5 [&_button]:w-full [&_button]:rounded-lg [&_button]:border [&_button]:border-red-500/30 [&_button]:py-2 [&_button]:text-sm [&_button]:font-semibold [&_button]:text-red-300 [&_button:hover]:bg-red-500/10">
+            {u.logout}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export type MobileLabels = {
   title: string;
   drawerGrid: string;
@@ -893,8 +965,11 @@ export function PanelShell({
   favKey = "panel",
   initialWidth,
   widthLabels,
+  userMenu,
   children,
 }: {
+  // 17/12: topo do CLIENTE no modelo da Exness (logo | menu | conta + saldo | sininho | recarregar | bandeira | avatar + nome)
+  userMenu?: UserMenuProps;
   // largura da área de trabalho (só aparece a escolha quando vier widthLabels)
   initialWidth?: PanelWidth;
   widthLabels?: { center: string; full: string };
@@ -990,6 +1065,11 @@ export function PanelShell({
   }
 
   const side = position !== "top";
+  const client = Boolean(userMenu);
+  const positionSwitch = <PositionSwitch position={position} onChange={choose} labels={switchLabels} />;
+  const userMenuNode = userMenu ? <UserMenu u={userMenu} switcher={positionSwitch} /> : null;
+  // menus em bloco cabem na MESMA linha da logo e da conta; os outros estilos (um item por botão) ficam numa 2ª linha
+  const inlineMenu = client && (menuStyle === "groupTiles" || menuStyle === "mega" || menuStyle === "groups");
   const rail = side && menuStyle === "rail";
   const wide = useWide();
   const hasBurger = mobile === "drawer" || mobile === "drawerGrid";
@@ -1029,6 +1109,7 @@ export function PanelShell({
           <div className="flex shrink-0 items-center gap-2.5">
             {!wide && actions}
             {topRight}
+            {userMenuNode}
             {hasBurger && !account && burger}
           </div>
         </div>
@@ -1246,7 +1327,28 @@ export function PanelShell({
       {/* Computador: menu no topo. */}
       {!side && (
         <header className="sticky top-0 z-50 hidden border-b border-brand-hairline bg-brand-bg/95 backdrop-blur lg:block">
+          {/* 17/12 cliente (modelo da Exness): logo | menu | conta + saldo | sininho | recarregar | bandeira | avatar + nome, numa linha */}
+          {client && (
+            <div className="flex items-center gap-4 px-6 py-2.5 xl:px-8">
+              <div className="shrink-0 [&_img]:h-auto [&_img]:max-h-11 [&_img]:w-auto">{brand}</div>
+              <div className="min-w-0 flex-1">
+                {inlineMenu &&
+                  (menuStyle === "groups" ? (
+                    <GroupMenuTop items={items} isActive={isActive} full inline />
+                  ) : (
+                    <GroupTilesTop items={items} isActive={isActive} full mega={menuStyle === "mega"} inline />
+                  ))}
+              </div>
+              <div className="flex shrink-0 items-center gap-2.5">
+                {account}
+                {wide && actions}
+                {topRight}
+                {userMenuNode}
+              </div>
+            </div>
+          )}
           {/* Linha 1: marca + usuário; linha 2: menu com a largura toda (cabe tudo em telas de notebook). */}
+          {!client && (
           <div
             className={`mx-auto flex items-center justify-between gap-6 px-8 pt-3 ${full ? "" : "max-w-7xl"}`}
           >
@@ -1263,7 +1365,8 @@ export function PanelShell({
               {widthSwitch}
             </div>
           </div>
-          {menuStyle === "groupTiles" || menuStyle === "mega" ? (
+          )}
+          {inlineMenu ? null : menuStyle === "groupTiles" || menuStyle === "mega" ? (
             <GroupTilesTop items={items} isActive={isActive} full={full} mega={menuStyle === "mega"} />
           ) : menuStyle === "groups" ? (
             <GroupMenuTop items={items} isActive={isActive} full={full} />
@@ -1368,7 +1471,7 @@ export function PanelShell({
               <div className="min-w-0 flex-1 [&_img]:h-auto [&_img]:max-h-14 [&_img]:w-full [&_img]:object-contain [&_img]:object-left">
                 {brand}
               </div>
-              {wide && actions}
+              {wide && !client && actions}
             </div>
             {menuStyle === "groupTiles" || menuStyle === "mega" ? (
               <GroupTilesSide items={items} isActive={isActive} />
@@ -1433,6 +1536,7 @@ export function PanelShell({
                 />
               </nav>
             )}
+            {!client && (
             <div className="mt-auto flex flex-col gap-3 border-t border-brand-hairline px-3 pt-4">
               {sideFooter}
               <div className="flex items-center gap-1">
@@ -1444,17 +1548,26 @@ export function PanelShell({
                 {widthSwitch}
               </div>
             </div>
+            )}
           </aside>
         )}
         <main
           className={`min-w-0 flex-1 px-4 py-8 lg:px-8 ${mobile === "bottom" ? "pb-28 lg:pb-8" : ""} ${side || full ? "" : "mx-auto max-w-7xl"}`}
         >
           {/* Menu do lado: o seletor de conta fica numa faixa no topo, à direita (como nas corretoras). */}
-          {side && account && (
+          {side && account && !client && (
             <div
               className={`mx-auto mb-6 hidden justify-end lg:flex ${full ? "" : "max-w-6xl"}`}
             >
               {account}
+            </div>
+          )}
+          {side && client && (
+            <div className={`mx-auto mb-6 hidden items-center justify-end gap-2.5 lg:flex ${full ? "" : "max-w-6xl"}`}>
+              {account}
+              {wide && actions}
+              {topRight}
+              {userMenuNode}
             </div>
           )}
           <div

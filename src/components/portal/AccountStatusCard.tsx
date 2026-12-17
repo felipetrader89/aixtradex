@@ -68,13 +68,13 @@ export function AccountStatusCard({ s, base }: { s: AccountStatus; base: string 
 
   // 3) estratégias
   if (stratOk && robotOk)
-    lines.push({ key: "strat", tone: "on", title: t("stratOn", { n: s.strategies.n }), sub: s.strategies.pairs.slice(0, 6).join(" · "), href: `${base}/strategies`, cta: t("manage") });
-  else if (stratOk) lines.push({ key: "strat", tone: "warn", title: t("stratWaitRobot", { n: s.strategies.n }), sub: s.strategies.pairs.slice(0, 6).join(" · "), href: `${base}/strategies`, cta: t("manage") });
+    lines.push({ key: "strat", tone: "on", title: t("stratOn", { n: s.strategies.n }), href: `${base}/strategies`, cta: t("manage") });
+  else if (stratOk) lines.push({ key: "strat", tone: "warn", title: t("stratWaitRobot", { n: s.strategies.n }), href: `${base}/strategies`, cta: t("manage") });
   else lines.push({ key: "strat", tone: "warn", title: t("stratNone"), sub: t("stratNoneSub"), href: `${base}/start`, cta: t("stepByStep") });
 
   // 4) sala de sinais (opcional)
   if (s.signals.active && s.signals.online)
-    lines.push({ key: "sig", tone: "on", title: t("sigOn"), sub: `Ai X Connector ${s.signals.version ?? ""}`, href: `${base}/signals`, cta: t("seeSignals") });
+    lines.push({ key: "sig", tone: "on", title: t("sigOn"), sub: `Ai X Connector${s.signals.version ? ` v${s.signals.version.replace(/^v/i, "")}` : ""}`, href: `${base}/signals`, cta: t("seeSignals") });
   else if (s.signals.active) lines.push({ key: "sig", tone: "warn", title: t("sigWait"), sub: t("sigWaitSub"), href: `${base}/signals/start`, cta: t("stepByStep") });
   else lines.push({ key: "sig", tone: "off", title: t("sigOff"), sub: t("optional"), href: `${base}/signals/start`, cta: t("activate") });
 
@@ -111,23 +111,23 @@ export function AccountStatusCard({ s, base }: { s: AccountStatus; base: string 
         </div>
       )}
 
-      <ul className="mt-3 grid grid-cols-1 gap-1.5">
+      <ul className="mt-3 grid grid-cols-1 gap-1">
         {lines.map((l) => (
           <li
             key={l.key}
-            className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-2.5 ${
+            className={`flex min-w-0 items-center gap-3 rounded-lg border px-3 py-1.5 ${
               l.next ? "border-amber-300/70 bg-amber-300/10 shadow-[0_0_18px_rgba(252,211,77,0.15)]" : "border-brand-hairline bg-brand-bg/30"
             }`}
           >
             <StatusDot tone={l.tone} />
-            <div className="min-w-0 flex-1">
-              <p className={`text-sm font-bold ${l.tone === "on" ? "text-brand-ink" : l.tone === "off" ? "text-brand-ink-dim" : "text-brand-ink"}`}>{l.title}</p>
-              {l.sub && <p className="truncate text-[11px] text-brand-ink-dim">{l.sub}</p>}
-            </div>
+            <p className="min-w-0 flex-1 truncate text-sm">
+              <span className={`font-bold ${l.tone === "off" ? "text-brand-ink-dim" : "text-brand-ink"}`}>{l.title}</span>
+              {l.sub && <span className="text-xs text-brand-ink-dim"> - {l.sub}</span>}
+            </p>
             {l.href && l.cta && (
               <NextLink
                 href={l.href}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                className={`shrink-0 rounded-lg px-3 py-1 text-xs font-bold transition ${
                   l.next ? "bg-amber-300 text-brand-bg hover:brightness-110" : l.tone === "on" ? "text-brand-accent hover:underline" : "border border-brand-hairline text-brand-ink hover:border-brand-accent/60"
                 }`}
               >

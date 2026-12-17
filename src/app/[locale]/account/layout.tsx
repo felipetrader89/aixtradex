@@ -21,7 +21,6 @@ import { logoutAction } from "@/app/actions/auth";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import {
-  PanelIconSvg,
   PanelShell,
   type PanelNavItem,
 } from "@/components/panel/PanelShell";
@@ -29,13 +28,11 @@ import {
   ACCOUNT_COOKIE,
   MENU_COOKIE,
   MOBILE_MENU_COOKIE,
-  WIDTH_COOKIE,
   isDemoServer,
   parseMenuPosition,
   parseMenuStyle,
   parseMobileDefault,
   parseMobileMenu,
-  parsePanelWidth,
 } from "@/lib/panel";
 import { ReloadButton } from "@/components/pwa/ReloadButton";
 import { getSetting } from "@/lib/config";
@@ -51,7 +48,6 @@ import { ScrollToTopButton } from "@/components/ui/ScrollToTopButton";
 import { FounderBanner } from "@/components/founder/FounderBanner";
 import { RobotUpdateBanner } from "@/components/account/RobotUpdateBanner";
 import { connectorUpdateFor, robotUpdateFor } from "@/lib/robot-update";
-import { PanelFeed } from "@/components/account/PanelFeed";
 import { TrialBanner, type TrialInfo } from "@/components/account/TrialBanner";
 import { WEEK1_DAYS } from "@/lib/plans";
 import { ExpiryBanner, MarketClock } from "@/components/account/Countdown";
@@ -432,7 +428,7 @@ export default async function AccountLayout({
         items={nav}
         account={
           selected && paid ? (
-            <div className="flex w-full flex-col lg:w-auto lg:min-w-64">
+            <div className="w-full lg:w-auto">
             <AccountSwitcher
               accounts={switchAccounts}
               selected={selected}
@@ -447,7 +443,6 @@ export default async function AccountLayout({
                 offline: t("switcher.offline"),
               }}
             />
-              <MarketClock bar />
             </div>
           ) : undefined
         }
@@ -477,11 +472,18 @@ export default async function AccountLayout({
           top: t("menu.top"),
           right: t("menu.right"),
         }}
-        // 2026-12-05 (Alesson): largura da área de trabalho também pro cliente (centralizada ou tela toda), igual ao admin
-        initialWidth={parsePanelWidth(jar.get(WIDTH_COOKIE)?.value)}
-        widthLabels={{
-          center: t("menu.widthCenter"),
-          full: t("menu.widthFull"),
+        // 17/12 (Alesson): área de trabalho SEMPRE na tela toda (100%) - a escolha centralizada/tela toda saiu do painel do cliente
+        initialWidth="full"
+        // 17/12 (modelo da Exness): avatar + primeiro nome no topo, com Perfil, formato do menu, Ver o site e Sair
+        userMenu={{
+          name: user.name?.split(" ")[0] ?? user.email.split("@")[0],
+          email: user.email,
+          avatar: <RobotAvatar id={user.avatar} size={36} />,
+          avatarSmall: <RobotAvatar id={user.avatar} size={32} />,
+          profileHref: `${base}/profile`,
+          siteHref: `/${locale}`,
+          labels: { profile: t("nav.profile"), site: t("viewSite"), menu: t("signedInAs"), layout: t("menu.title") },
+          logout,
         }}
         mobileExtra={logout}
         favKey="client"
@@ -520,40 +522,11 @@ export default async function AccountLayout({
           <>
             <ReloadButton label={t("reload")} />
             <InstallButton />
-            <NextLink
-              href={`/${locale}`}
-              className="flex items-center gap-1 text-xs text-brand-ink-dim hover:text-brand-accent"
-              title={t("viewSite")}
-            >
-              <PanelIconSvg name="site" className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("viewSite")}</span>
-            </NextLink>
-            <span
-              className="hidden max-w-48 truncate text-xs text-brand-ink-dim xl:inline"
-              title={user.email}
-            >
-              {user.email}
-            </span>
             <LanguageSwitcher />
-            <NextLink
-              href={`${base}/profile`}
-              title={t("nav.profile")}
-              className="rounded-full ring-1 ring-brand-accent/40 transition hover:ring-brand-accent"
-            >
-              <RobotAvatar id={user.avatar} size={30} />
-            </NextLink>
-            <span className="hidden lg:inline-flex">{logout}</span>
           </>
         }
       >
-        {/* faixa de notícias de impacto e análises por par (2026-12-02) - só pra cliente pagante */}
-        {paid && (
-          <PanelFeed
-            newsHref={`${base}/tools/news`}
-            marketHref={`${base}/room`}   /* 2026-12-15: os comentários do trader sênior (antes: análise por par na Mesa Pro) */
-            defaultOpen={ui?.feedDesktop !== "closed"}
-          />
-        )}
+        {/* 17/12 (Alesson): a faixa "Notícias e comentários" saiu - o título da página (ícone + nome) fica nesse lugar */}
         {!(selected && paid) && <MarketClock />}
         {monthlySoon && <ExpiryBanner endsAt={monthlySoon} href={`${base}/licenses`} />}
         {trialInfo && <TrialBanner trial={trialInfo} buyHref={`${base}/plans`} base={base} />}
