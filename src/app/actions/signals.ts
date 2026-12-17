@@ -162,6 +162,7 @@ export async function publishSignalAction(form: FormData) {
     source: "admin",
   });
   await logEvent(admin.email, "signals.publish", `${symbol} ${side ? "venda" : "compra"} ${entry} SL ${sl} TP ${tp1}/${tp2}/${tp3}`);
+  void import("@/lib/cloud-signals").then((m) => m.kickCloudSignals()).catch(() => {});
   back(`Sinal ${symbol} publicado.`);
 }
 
@@ -173,6 +174,7 @@ export async function adminCloseSignalAction(form: FormData) {
   if (!["closed", "cancelled", "tp1", "tp2", "tp3", "tp4", "tp5", "sl"].includes(status) || (status !== "cancelled" && !(price > 0))) back("Informe o preço.");
   await updateSignal(id, status, status === "cancelled" ? 0 : price);
   await logEvent(admin.email, "signals.update", `#${id} → ${status}${price > 0 ? ` @ ${price}` : ""}`);
+  void import("@/lib/cloud-signals").then((m) => m.kickCloudSignals()).catch(() => {});
   back(`Sinal #${id} atualizado.`);
 }
 

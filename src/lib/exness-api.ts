@@ -124,6 +124,8 @@ export type Snapshot = { orders?: Order[]; positions?: Position[]; account_state
 export type Conditions = { instrument?: string; point_digits?: number; contract_size?: string; volume_min?: string; volume_max?: string; volume_step?: string; trade_mode?: string; exec_mode?: string; description?: string };
 export type Ack = { status?: string; operation_id?: string; client_request_id?: string };
 export type OperationStatus = { operation_id: string; status: "pending" | "confirmed" | "rejected" | "failed" | string; error_code?: number; error_message?: string };
+// conferido na demo 17/12: histórico vem em items[].deal, lucro em profit.amount
+export type DealItem = { event_time: string; deal: { deal_id: string; order_id: string; position_id: string; type: string; direction: string; instrument: string; volume: string; price: string; profit?: { amount: string; currency?: string }; create_time?: string } };
 export type Candle = { time: string; open: number; high: number; low: number; close: number; volume?: number };
 
 export function exnessClient(creds: ExnessCreds) {
@@ -143,9 +145,19 @@ export function exnessClient(creds: ExnessCreds) {
     if (!r.ok) return r;
     return r.data.access_point;
   }
+  // ritmo (limites lidos da conta demo em 17/12): conta 15/s no total, estado (snapshot) e velas 2/s, ordens 4/s
+  const last: Record<string, number> = {};
+  async function pace(path: string) {
+    const kind = path.includes("/snapshot") ? "snap" : path.includes("/candles") ? "candles" : "any";
+    const gap = kind === "any" ? 120 : 560;
+    const wait = (last[kind] ?? 0) + gap - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    last[kind] = Date.now();
+  }
   async function req<T>(method: string, path: string, body?: unknown, idem?: string): Promise<ExnessResult<T>> {
     const b = await base();
     if (typeof b !== "string") return b;
+    await pace(path);
     return call<T>(b, c, method, path, body, idem);
   }
 
@@ -171,7 +183,7 @@ export function exnessClient(creds: ExnessCreds) {
     closePosition: (positionId: string, volume?: string, idem?: string) =>
       req<Ack>("DELETE", `/v1/trading/accounts/${acc}/positions/${encodeURIComponent(positionId)}${volume ? `?volume=${encodeURIComponent(volume)}` : ""}`, undefined, idem),
     operation: (operationId: string) => req<OperationStatus>("GET", `/v1/trading/accounts/${acc}/operations/${encodeURIComponent(operationId)}`),
-    deals: (from: string, limit = 100) => req<{ deals?: Record<string, unknown>[]; cursor?: string }>("GET", `/v1/history/accounts/${acc}/deals?from=${encodeURIComponent(from)}&limit=${limit}`),
+    deals: (from: string, limit = 100) => req<{ items?: DealItem[]; has_more?: boolean; cursor?: string }>("GET", `/v1/history/accounts/${acc}/deals?from=${encodeURIComponent(from)}&limit=${limit}`),
   };
 }
 

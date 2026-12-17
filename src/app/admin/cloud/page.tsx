@@ -1,5 +1,6 @@
 import { cloudAdminList, cloudEventsOf } from "@/lib/cloud";
-import { connectCloudAction, refreshCloudAction, removeCloudAction, testOrderCloudAction } from "@/app/actions/cloud";
+import { connectCloudAction, refreshCloudAction, removeCloudAction, saveCloudSignalsAction, testOrderCloudAction } from "@/app/actions/cloud";
+import { cloudSignalSettings, cloudTradesOf } from "@/lib/cloud-signals";
 import { maskTail } from "@/lib/secret-box";
 import { Badge, Flash, InfoRow, Panel, adminBtn, adminBtnDanger, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
@@ -15,6 +16,8 @@ export default async function AdminCloud({ searchParams }: Props) {
   const { msg, err } = await searchParams;
   const rows = await cloudAdminList();
   const events = await Promise.all(rows.map((r) => cloudEventsOf(r.id, 8)));
+  const sigCfg = await Promise.all(rows.map((r) => cloudSignalSettings(r)));
+  const trades = await Promise.all(rows.map((r) => cloudTradesOf(r.id, 20)));
 
   return (
     <div className="flex flex-col gap-5">
@@ -171,6 +174,7 @@ export default async function AdminCloud({ searchParams }: Props) {
                 )}
               </div>
             </div>
+            <SignalsBox id={r.id} cfg={sigCfg[i]} trades={trades[i]} currency={r.currency} />
           </Panel>
         ))
       )}
@@ -178,4 +182,145 @@ export default async function AdminCloud({ searchParams }: Props) {
   );
 }
 
-const KIND: Record<string, string> = { connect: "Conta ligada", check: "Leitura", test: "Ordem de teste", order: "Ordem", close: "Fechamento" };
+const KIND: Record<string, string> = { connect: "Conta ligada", check: "Leitura", test: "Ordem de teste", order: "Ordem de sinal", close: "Fechamento", stop: "Stop movido", skip: "Sinal pulado", guard: "Proteção", error: "Erro" };
+
+const MODES: [string, string][] = [
+  ["split123", "Dividir em 3 alvos (TP1, TP2, TP3)"],
+  ["split12", "Dividir em 2 alvos (TP1, TP2)"],
+  ["split1234", "Dividir em 4 alvos"],
+  ["split12345", "Dividir em 5 alvos"],
+  ["partial3", "Parcial no TP1 + resto até o TP3"],
+  ["tp1", "Tudo no TP1"],
+  ["tp2", "Tudo no TP2"],
+  ["tp3", "Tudo no TP3"],
+];
+const TRAILS: [string, string][] = [
+  ["be2", "Zero a zero no TP2, depois um alvo atrás"],
+  ["full", "Um alvo atrás (entrada no TP1)"],
+  ["half", "Meio canal"],
+];
+const ST: Record<string, [string, "ok" | "warn" | "bad" | "muted"]> = {
+  sending: ["enviando", "warn"],
+  open: ["aberta", "ok"],
+  closed: ["fechada", "muted"],
+  failed: ["recusada", "bad"],
+  skipped: ["pulado", "muted"],
+};
+
+type Cfg = Awaited<ReturnType<typeof cloudSignalSettings>>;
+type TradeRow = Awaited<ReturnType<typeof cloudTradesOf>>[number];
+
+// Ai X Signals executado pelo servidor nessa conta: liga/desliga, gerenciamento e as últimas partes
+function SignalsBox({ id, cfg, trades, currency }: { id: number; cfg: Cfg; trades: TradeRow[]; currency: string | null }) {
+  const closed = trades.filter((t) => t.status === "closed");
+  const net = closed.reduce((a, t) => a + Number(t.profit ?? 0), 0);
+  const pausedTill = cfg.pausedUntil ? new Date(cfg.pausedUntil) : null;
+  return (
+    <div className="mt-6 border-t border-brand-hairline pt-5">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <p className="text-sm font-bold text-brand-ink">📡 Ai X Signals na nuvem</p>
+        {cfg.active ? <Badge tone="ok">Ligado</Badge> : <Badge tone="muted">Desligado</Badge>}
+        {pausedTill && pausedTill > new Date() && <Badge tone="bad">{`Parado até ${fmtDateTime(pausedTill)}`}</Badge>}
+        {cfg.active && cfg.since && <span className="text-xs text-brand-ink-dim">{`desde ${fmtDateTime(new Date(cfg.since))}`}</span>}
+      </div>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <form action={saveCloudSignalsAction} className="grid gap-3 sm:grid-cols-2">
+          <input type="hidden" name="id" value={id} />
+          <label className="flex items-center gap-2 text-sm text-brand-ink sm:col-span-2">
+            <input type="checkbox" name="active" defaultChecked={cfg.active} className="h-4 w-4 accent-[#2ee6a6]" />
+            Executar os sinais do Ai X Signals nesta conta
+          </label>
+          <div>
+            <label className={adminLabel} htmlFor={`risk${id}`}>
+              Risco por sinal (% do saldo)
+            </label>
+            <input id={`risk${id}`} name="riskPct" inputMode="decimal" defaultValue={String(cfg.riskPct)} className={`${adminInput} w-full`} />
+          </div>
+          <div>
+            <label className={adminLabel} htmlFor={`max${id}`}>
+              Máximo de sinais abertos
+            </label>
+            <input id={`max${id}`} name="maxOpen" inputMode="numeric" defaultValue={String(cfg.maxOpen)} className={`${adminInput} w-full`} />
+          </div>
+          <div className="sm:col-span-2">
+            <label className={adminLabel} htmlFor={`mode${id}`}>
+              Alvos
+            </label>
+            <select id={`mode${id}`} name="mode" defaultValue={cfg.mode} className={`${adminInput} w-full`}>
+              {MODES.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={adminLabel} htmlFor={`trail${id}`}>
+              Escada do stop
+            </label>
+            <select id={`trail${id}`} name="trailMode" defaultValue={cfg.trailMode} className={`${adminInput} w-full`}>
+              {TRAILS.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={adminLabel} htmlFor={`loss${id}`}>
+              Limite de perda do dia (%)
+            </label>
+            <input id={`loss${id}`} name="dailyLossPct" inputMode="decimal" defaultValue={String(cfg.dailyLossPct)} className={`${adminInput} w-full`} />
+          </div>
+          <div className="sm:col-span-2">
+            <button type="submit" className={adminBtn}>
+              Salvar
+            </button>
+            <p className="mt-2 text-xs text-brand-ink-dim">
+              Mesmas regras do Ai X Connector: só sinais publicados depois de ligar, até {cfg.maxDelayMin} min de atraso, filtro de notícia, sem entrada das 21h às 23h UTC nem no fim de
+              semana (menos cripto), lote pelo risco arredondado pra baixo e uma posição por alvo, com o alvo gravado na Exness.
+            </p>
+          </div>
+        </form>
+        <div className="min-w-0">
+          <p className={adminLabel}>{`Últimas ordens dos sinais${closed.length ? ` · fechadas: ${net >= 0 ? "+" : ""}${net.toFixed(2)} ${currency ?? ""}` : ""}`}</p>
+          {trades.length === 0 ? (
+            <p className="text-sm text-brand-ink-dim">Nenhuma ainda. Entra no próximo sinal publicado.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="text-left text-brand-ink-dim">
+                    <th className="py-1 pr-2">Sinal</th>
+                    <th className="py-1 pr-2">Ativo</th>
+                    <th className="py-1 pr-2">Lote</th>
+                    <th className="py-1 pr-2">Alvo</th>
+                    <th className="py-1 pr-2">Situação</th>
+                    <th className="py-1 pr-2 text-right">Resultado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trades.map((t) => (
+                    <tr key={t.id} className="border-t border-brand-hairline align-top">
+                      <td className="py-1.5 pr-2 font-mono">{`#${t.signalId}${t.part ? `·${t.part}` : ""}`}</td>
+                      <td className="py-1.5 pr-2">{`${t.instrument} ${t.side ? "venda" : "compra"}`}</td>
+                      <td className="py-1.5 pr-2 font-mono">{t.part ? t.volume : "-"}</td>
+                      <td className="py-1.5 pr-2 font-mono">{t.tp ?? "-"}</td>
+                      <td className="py-1.5 pr-2">
+                        <Badge tone={ST[t.status]?.[1] ?? "muted"}>{ST[t.status]?.[0] ?? t.status}</Badge>
+                        {t.error && <p className="mt-1 max-w-[16rem] break-words text-brand-ink-dim">{t.error}</p>}
+                      </td>
+                      <td className={`py-1.5 pr-2 text-right font-mono ${Number(t.profit ?? 0) > 0 ? "text-brand-accent" : Number(t.profit ?? 0) < 0 ? "text-red-300" : ""}`}>
+                        {t.profit != null ? `${Number(t.profit) > 0 ? "+" : ""}${Number(t.profit).toFixed(2)}` : "-"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

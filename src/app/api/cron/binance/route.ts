@@ -48,6 +48,8 @@ export async function POST(request: Request) {
     await adminWatch();
     // 2026-12-05: contas virtuais do Ai X Signals (executa os sinais da sala no servidor, sem MT4)
     await import("@/lib/virtual-signals").then((m) => m.syncVirtualAccounts()).catch((error) => console.error("virtual sync", error));
+    // 2026-12-17: Ai X Cloud - sinais executados nas contas da plataforma Exness (rede de segurança do minuto)
+    await import("@/lib/cloud-signals").then((m) => m.kickCloudSignals()).catch((error) => console.error("cloud signals", error));
     // 2026-12-06: emails automáticos do teste grátis (falta ligar o robô, começou, 12 h pro fim, terminou)
     await import("@/lib/trial-nurture").then((m) => m.runTrialNurture()).catch((error) => console.error("trial nurture", error));
     // 2026-12-08: emails do primeiro acesso (licença paga sem conta MT4 / robô nunca conectou) - 1, 3 e 7 dias, 48 h entre um e outro

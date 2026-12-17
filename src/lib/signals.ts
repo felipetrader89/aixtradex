@@ -199,6 +199,8 @@ export async function engineCommand(login: string, body: string): Promise<string
       out.push("OK");
     }
   }
+  // 2026-12-17: Ai X Cloud - sinal novo ou mudança de estado = o servidor executa já nas contas da nuvem (sem esperar o minuto)
+  if (body.includes("NEW|") || body.includes("UPD|")) void import("@/lib/cloud-signals").then((m) => m.kickCloudSignals()).catch(() => {});
   return out.join("\n");
 }
 

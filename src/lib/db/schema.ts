@@ -1293,3 +1293,30 @@ export const cloudEvents = pgTable(
   },
   (t) => [index("cloud_events_acc_idx").on(t.cloudAccountId, t.createdAt)]
 );
+
+// 17/12: Ai X Cloud - cada parte de um sinal executada numa conta da nuvem (uma posição por alvo, o alvo fica na corretora).
+// status: sending (gravado ANTES de mandar) -> open -> closed; failed = a Exness recusou; skipped (part 0) = sinal pulado com motivo.
+export const cloudTrades = pgTable(
+  "cloud_trades",
+  {
+    id: serial("id").primaryKey(),
+    cloudAccountId: integer("cloud_account_id").notNull().references(() => cloudAccounts.id, { onDelete: "cascade" }),
+    signalId: integer("signal_id").notNull(),
+    part: integer("part").notNull(),
+    instrument: text("instrument").notNull(),
+    side: integer("side").notNull(),
+    volume: text("volume").notNull(),
+    sl: text("sl"),
+    tp: text("tp"),
+    idem: text("idem").notNull().unique(),
+    operationId: text("operation_id"),
+    positionId: text("position_id"),
+    status: text("status", { enum: ["sending", "open", "closed", "failed", "skipped"] }).notNull().default("sending"),
+    error: text("error"),
+    profit: numeric("profit", { precision: 14, scale: 2 }),
+    openedAt: timestamp("opened_at", { withTimezone: true }),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("cloud_trades_acc_sig_part_uq").on(t.cloudAccountId, t.signalId, t.part), index("cloud_trades_status_idx").on(t.cloudAccountId, t.status)]
+);

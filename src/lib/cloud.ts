@@ -97,8 +97,8 @@ export async function cloudTestOrder(row: CloudRow, instrument: string) {
   const digits = Number(c.data.point_digits ?? 2);
   const vol = fitVolume(Number(c.data.volume_min ?? "0.01"), c.data);
   say(`✓ Regras do ${instrument}: ${digits} casas, lote mín ${c.data.volume_min}, passo ${c.data.volume_step}, contrato ${c.data.contract_size}`);
-  const from = new Date(Date.now() - 2 * 3600_000).toISOString();
-  const k = await cl.candles(instrument, "M1", from, 120);
+  // "from" + "count" conta a partir do início: janela curta pra última vela ser a de agora
+  const k = await cl.candles(instrument, "M1", new Date(Date.now() - 10 * 60_000).toISOString(), 10);
   const last = k.ok ? k.data.candles?.at(-1)?.close : undefined;
   if (!last || !vol) {
     say(`❌ Preço atual: ${k.ok ? "sem velas (mercado fechado?)" : k.error}`);
