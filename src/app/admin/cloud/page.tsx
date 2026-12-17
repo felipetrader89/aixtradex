@@ -25,7 +25,7 @@ export default async function AdminCloud({ searchParams }: Props) {
         icon="cloud"
         eyebrow="Ai X Cloud"
         title="Ai X Cloud"
-        description="Contas da plataforma Exness operadas pelo nosso servidor, pela API de negociação: sem MT4, sem VPS e sem computador ligado. Fase 1: provar tudo numa conta demo."
+        description="Contas da plataforma Exness operadas pelo nosso servidor, pela API de negociação: sem MT4, sem VPS e sem computador ligado. Fase atual: sinais reais rodando na demo antes de abrir pros clientes."
       />
       <Flash msg={msg} err={err} tight />
 
@@ -81,16 +81,17 @@ export default async function AdminCloud({ searchParams }: Props) {
           </form>
         </Panel>
 
-        <Panel title="O que esta fase prova" className="lg:col-span-2">
+        <Panel title="O que já foi provado na demo (17/12)" className="lg:col-span-2">
           <ul className="space-y-2 text-sm text-brand-ink-dim">
-            <li>✓ Assinatura das chamadas conferida com o exemplo oficial da Exness.</li>
-            <li>• A chave entra e a conta responde (demo ou real, moeda, alavancagem).</li>
-            <li>• Saldo, capital, margem e posições abertas.</li>
-            <li>• Ordem de teste (só demo): abre o lote mínimo com stop e alvo, move o stop e fecha.</li>
+            <li>✓ Assinatura das chamadas igual ao exemplo oficial da Exness.</li>
+            <li>✓ Conta, saldo, capital, margem e posições abertas.</li>
+            <li>✓ Entrada pelo risco, uma posição por alvo, com stop e alvo gravados na Exness.</li>
+            <li>✓ Escada do stop quando a sala marca o alvo (confirmada pela Exness).</li>
+            <li>✓ Stop móvel em meio alvo dos sinais do ouro, igual ao Connector 3.9.</li>
+            <li>✓ Fecha quando a sala cancela ou encerra e traz o resultado do histórico.</li>
           </ul>
           <p className="mt-4 text-xs leading-relaxed text-brand-ink-dim">
-            Depois disso: o servidor executa os sinais do Ai X Signals e as estratégias nessa conta, e abre pro cliente com o passo a passo no painel. Só conta da plataforma Exness (a API não opera
-            contas MT4/MT5).
+            Próximo: acompanhar os sinais reais nesta demo e abrir pro cliente com o passo a passo no painel. Só conta da plataforma Exness (a API não opera contas MT4/MT5).
           </p>
         </Panel>
       </div>
@@ -198,7 +199,7 @@ const MODES: [string, string][] = [
   ["tp3", "Tudo no TP3"],
 ];
 const TRAILS: [string, string][] = [
-  ["off", "Desligada (o stop fica onde o sinal mandou)"],
+  ["off", "Desligada"],
   ["be2", "Zero a zero no TP2, depois um alvo atrás"],
   ["full", "Um alvo atrás (entrada no TP1)"],
   ["half", "Meio canal"],
