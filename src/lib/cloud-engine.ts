@@ -152,7 +152,7 @@ async function scanTurtle(acc: CloudRow, cl: Cl) {
       const loB = lo(h1, n - 22, n - 3);
       const dir = c1 > hiA && c2 <= hiB ? 1 : c1 < loA && c2 >= loB ? -1 : 0;
       if (!dir) continue;
-      const h4 = await closed(cl, sym, "H4", 220);
+      const h4 = await closed(cl, sym, "H4", 160); // até 1000 velas por pedido: 160 dias = ~710 velas (a EMA 200 já fica igual à do MT4)
       const tH4 = trend(h4);
       if (tH4 !== dir) {
         await logCloud(acc.id, "engine-skip", true, { symbol: sym, why: `tartaruga ${dir > 0 ? "compra" : "venda"}: contra a tendência do H4` });
