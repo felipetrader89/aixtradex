@@ -357,6 +357,13 @@ export default async function AccountLayout({
       icon: "coin",
       group: gAc,
     },
+    // 16/12: passo a passo da demo pra conta real numa corretora parceira
+    {
+      href: `${base}/go-live`,
+      label: t("nav.goLive"),
+      icon: "accounts",
+      group: gAc,
+    },
     {
       href: `${base}/licenses`,
       label: t("nav.licenses"),

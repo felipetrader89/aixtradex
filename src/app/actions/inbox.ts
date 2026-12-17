@@ -8,7 +8,7 @@ import { db, schema } from "@/lib/db";
 import { getSetting, logEvent, setSetting } from "@/lib/config";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { normalizePhone } from "@/lib/phone";
-import { botSettings, ingestSiteContact, replyConversation, saveBot, setConversationStatus } from "@/lib/inbox";
+import { applyBotProfile, botSettings, botToken, ingestSiteContact, replyConversation, saveBot, setConversationStatus } from "@/lib/inbox";
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 function back(msg: string, err = false, conv?: number): never {
@@ -30,8 +30,11 @@ export async function botOptionsAction(form: FormData) {
   const admin = await requireAdmin();
   const welcome = { pt: field(form, "pt").slice(0, 900), en: field(form, "en").slice(0, 900), es: field(form, "es").slice(0, 900) };
   await setSetting("telegram_bot", { ...(await botSettings()), autoReply: form.get("autoReply") === "on", welcome });
-  await logEvent(admin.email, "inbox.botopts", "Atendimento automático do bot salvo");
-  back("Atendimento automático salvo.");
+  // reaplica a descrição e o menu de comandos no Telegram (idempotente)
+  const token = await botToken();
+  const prof = token ? await applyBotProfile(token).catch(() => null) : null;
+  await logEvent(admin.email, "inbox.botopts", `Atendimento automático do bot salvo${prof ? ` (perfil: ${prof.join(" ")})` : ""}`);
+  back(prof && prof.every((x) => x.split(":")[1].split("/").every((y) => y === "ok")) ? "Boas-vindas salvas e perfil do bot atualizado no Telegram." : "Boas-vindas salvas.");
 }
 
 export async function removeBotAction() {

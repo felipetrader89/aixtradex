@@ -2,7 +2,7 @@ import Link from "next/link";
 import { and, asc, desc, eq, gt, inArray, notLike, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getAdminEmails, getSetting } from "@/lib/config";
-import { botSettings } from "@/lib/inbox";
+import { WELCOME_DEFAULT, botSettings } from "@/lib/inbox";
 import { runReengage } from "@/lib/reengage";
 import { botOptionsAction, reengageToggleAction, removeBotAction, replyAction, saveBotAction, statusAction } from "@/app/actions/inbox";
 import { AdminTop } from "@/components/admin/AdminTop";
@@ -268,17 +268,21 @@ export default async function InboxPage({ searchParams }: Props) {
                 <form action={botOptionsAction} className="mt-4 flex flex-col gap-2">
                   <label className="flex items-center gap-2 text-sm text-brand-ink">
                     <input type="checkbox" name="autoReply" defaultChecked={bot.autoReply !== false} className="accent-[var(--color-brand-accent)]" />
-                    Atendimento automático: responde a 1ª mensagem com o menu (Comece grátis, painel, sinais) e pede o telefone
+                    Atendimento automático: responde a 1ª mensagem com o menu (Comece grátis, painel, sinais, resultados, conta real) e pede o telefone
                   </label>
+                  <p className="text-[11px] text-brand-ink-dim">
+                    O bot escolhe o idioma pelo Telegram do cliente. <b className="text-brand-ink">{"{nome}"}</b> vira o primeiro nome dele. Menu de comandos no Telegram: /gratis /painel /sinais
+                    /resultados /contareal /ajuda (em inglês e espanhol os nomes mudam).
+                  </p>
                   {(["pt", "en", "es"] as const).map((l) => (
                     <label key={l} className="text-xs">
-                      <span className={adminLabel}>Boas-vindas {l.toUpperCase()} (vazio = texto padrão)</span>
-                      <textarea name={l} defaultValue={bot.welcome?.[l] ?? ""} rows={2} maxLength={900} className={`${adminInput} w-full`} />
+                      <span className={adminLabel}>Boas-vindas {l.toUpperCase()}</span>
+                      <textarea name={l} defaultValue={bot.welcome?.[l]?.trim() || WELCOME_DEFAULT[l]} rows={7} maxLength={900} className={`${adminInput} w-full`} />
                     </label>
                   ))}
                   <div className="flex flex-wrap gap-2">
                     <button type="submit" className={adminBtnGhost}>
-                      Salvar
+                      Salvar e atualizar no Telegram
                     </button>
                   </div>
                 </form>

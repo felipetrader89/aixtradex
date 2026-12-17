@@ -17,6 +17,7 @@ export async function PartnerBrokerNotice({ userId, locale }: { userId: string; 
   const brokers = rows.map((r) => brokerOfServer(r.server));
   if (brokers.some((b) => b && b !== "other")) return null;
   const t = await getTranslations({ locale, namespace: "Portal.partnerNotice" });
+  const tg = await getTranslations({ locale, namespace: "Portal.goLive" });
   return (
     <DismissBox id="partner-notice-v1" closeLabel={t("close")}>
       <p className="font-display text-base font-extrabold text-chrome">🤝 {t("title")}</p>
@@ -33,8 +34,8 @@ export async function PartnerBrokerNotice({ userId, locale }: { userId: string; 
             {b.name} ↗
           </a>
         ))}
-        <a href={`/${locale}/account/plans`} className="ml-auto text-sm font-semibold text-brand-accent hover:underline">
-          {t("cta")} →
+        <a href={`/${locale}/account/go-live`} className="ml-auto text-sm font-semibold text-brand-accent hover:underline">
+          {tg("noticeCta")} →
         </a>
       </div>
     </DismissBox>

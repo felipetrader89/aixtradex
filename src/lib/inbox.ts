@@ -39,38 +39,165 @@ export async function connectBot(token: string) {
   const secret = randomBytes(24).toString("hex");
   const hook = await tg(token, "setWebhook", { url: `${SITE}/api/telegram/webhook`, secret_token: secret, allowed_updates: ["message"], drop_pending_updates: false });
   if (!hook.ok) return { ok: false as const, error: hook.description ?? "webhook recusado" };
-  await tg(token, "setMyCommands", { commands: [{ command: "start", description: "Menu / Menu / Menú" }] });
+  await applyBotProfile(token);
   return { ok: true as const, username: me.result.username, secret };
 }
 
+// 16/12 (Alesson): PERFIL DO BOT dentro do Telegram - a descrição que aparece na conversa vazia ("O que este bot pode fazer?"),
+// a frase curta do perfil e o menu de comandos (/), cada um no idioma do Telegram do cliente (sem idioma = inglês).
+const PROFILE: Record<Lang, { description: string; short: string; commands: [string, string][] }> = {
+  pt: {
+    description:
+      "Atendimento oficial da Ai X TradeX.\n\n🤖 Robô de trading pro MetaTrader 4\n📡 Sala de sinais Ai X Signals\n📊 Resultados reais e abertos\n\nTire as suas dúvidas, comece grátis numa conta demo e fale direto com o Alesson. Toque em INICIAR.",
+    short: "Atendimento oficial da Ai X TradeX: robô pro MT4, sala de sinais e suporte direto com o Alesson.",
+    commands: [
+      ["start", "Menu principal"],
+      ["gratis", "Começar grátis numa conta demo"],
+      ["painel", "Entrar no painel"],
+      ["sinais", "Sala de sinais Ai X Signals"],
+      ["resultados", "Resultados reais"],
+      ["contareal", "Ir pra conta real numa corretora parceira"],
+      ["ajuda", "Falar com o Alesson"],
+    ],
+  },
+  en: {
+    description:
+      "Official Ai X TradeX support.\n\n🤖 Trading robot for MetaTrader 4\n📡 Ai X Signals room\n📊 Real, open results\n\nAsk your questions, start free on a demo account and talk straight to Alesson. Tap START.",
+    short: "Official Ai X TradeX support: MT4 robot, signals room and direct help from Alesson.",
+    commands: [
+      ["start", "Main menu"],
+      ["free", "Start free on a demo account"],
+      ["dashboard", "Open the dashboard"],
+      ["signals", "Ai X Signals room"],
+      ["results", "Real results"],
+      ["live", "Go live with a partner broker"],
+      ["help", "Talk to Alesson"],
+    ],
+  },
+  es: {
+    description:
+      "Atención oficial de Ai X TradeX.\n\n🤖 Robot de trading para MetaTrader 4\n📡 Sala de señales Ai X Signals\n📊 Resultados reales y abiertos\n\nResuelve tus dudas, empieza gratis en una cuenta demo y habla directo con Alesson. Toca INICIAR.",
+    short: "Atención oficial de Ai X TradeX: robot para MT4, sala de señales y soporte directo con Alesson.",
+    commands: [
+      ["start", "Menú principal"],
+      ["gratis", "Empezar gratis en una cuenta demo"],
+      ["panel", "Entrar al panel"],
+      ["senales", "Sala de señales Ai X Signals"],
+      ["resultados", "Resultados reales"],
+      ["cuentareal", "Pasar a cuenta real en un bróker asociado"],
+      ["ayuda", "Hablar con Alesson"],
+    ],
+  },
+};
+
+export async function applyBotProfile(token: string) {
+  const out: string[] = [];
+  for (const l of ["en", "pt", "es"] as const) {
+    const p = PROFILE[l];
+    const code = l === "en" ? {} : { language_code: l };
+    const r = await Promise.all([
+      tg(token, "setMyDescription", { description: p.description, ...code }),
+      tg(token, "setMyShortDescription", { short_description: p.short, ...code }),
+      tg(token, "setMyCommands", { commands: p.commands.map(([command, description]) => ({ command, description })), ...code }),
+    ]);
+    out.push(`${l}:${r.map((x) => (x.ok ? "ok" : x.description ?? "erro")).join("/")}`);
+  }
+  await tg(token, "setChatMenuButton", { menu_button: { type: "commands" } });
+  return out;
+}
+
+// comandos do menu (/) em qualquer idioma -> o que o bot manda
+const CMD: Record<string, "free" | "panel" | "signals" | "results" | "live" | "help"> = {
+  gratis: "free", free: "free",
+  painel: "panel", dashboard: "panel", panel: "panel", login: "panel",
+  sinais: "signals", signals: "signals", senales: "signals",
+  resultados: "results", results: "results",
+  contareal: "live", live: "live", cuentareal: "live",
+  ajuda: "help", help: "help", ayuda: "help", suporte: "help", support: "help", soporte: "help",
+};
+
 const langOfTg = (code?: string): Lang => (code?.startsWith("pt") ? "pt" : code?.startsWith("es") ? "es" : "en");
 
-const WELCOME: Record<Lang, { text: (n: string) => string; free: string; panel: string; signals: string; human: string; phone: string; thanks: string; got: string }> = {
+type BotText = {
+  text: (n: string) => string;
+  free: string;
+  panel: string;
+  signals: string;
+  results: string;
+  live: string;
+  human: string;
+  phone: string;
+  thanks: string;
+  got: string;
+  cmd: Record<"free" | "panel" | "signals" | "results" | "live" | "help", string>;
+};
+// texto padrão das boas-vindas ({nome} = primeiro nome do Telegram); o Admin → Atendimento pode trocar por idioma
+export const WELCOME_DEFAULT: Record<Lang, string> = {
+  pt: "Olá, {nome}! 👋 Bem-vindo à Ai X TradeX.\n\n🤖 PULSE RS - robô de trading pro MetaTrader 4, com proteção da conta\n📡 Ai X Signals - sala de sinais com entrada, stop e alvos\n📊 Resultados reais e abertos no site\n\n🎁 Dá pra começar grátis numa conta demo, sem pagar nada.\n\nToque num botão abaixo ou escreva a sua dúvida aqui. Eu, Alesson, respondo pessoalmente.",
+  en: "Hi {nome}! 👋 Welcome to Ai X TradeX.\n\n🤖 PULSE RS - trading robot for MetaTrader 4, with account protection\n📡 Ai X Signals - signals room with entry, stop and targets\n📊 Real, open results on the website\n\n🎁 You can start free on a demo account, without paying anything.\n\nTap a button below or type your question here. I, Alesson, reply personally.",
+  es: "¡Hola, {nome}! 👋 Bienvenido a Ai X TradeX.\n\n🤖 PULSE RS - robot de trading para MetaTrader 4, con protección de la cuenta\n📡 Ai X Signals - sala de señales con entrada, stop y objetivos\n📊 Resultados reales y abiertos en el sitio\n\n🎁 Puedes empezar gratis en una cuenta demo, sin pagar nada.\n\nToca un botón abajo o escribe tu duda aquí. Yo, Alesson, respondo personalmente.",
+};
+const fillName = (tpl: string, n: string) =>
+  tpl
+    .replace(/,?\s*\{(nome|name|nombre)\}/gi, (m) => (n ? m.replace(/\{(nome|name|nombre)\}/i, n) : ""))
+    .replace(/\s+!/g, "!");
+
+const WELCOME: Record<Lang, BotText> = {
   pt: {
-    text: (n) => `Olá${n ? `, ${n}` : ""}! Aqui é o atendimento da Ai X TradeX 🤖\n\nRobô de trading com inteligência artificial pro MetaTrader 4, sala de sinais e resultados abertos.\n\nEscolha uma opção abaixo ou escreva a sua dúvida - o Alesson responde aqui mesmo.`,
+    text: (n) => fillName(WELCOME_DEFAULT.pt, n),
     free: "🎁 Comece grátis",
     panel: "🔐 Entrar no painel",
     signals: "📡 Sala de sinais",
+    results: "📊 Resultados reais",
+    live: "💰 Ir pra conta real",
+    cmd: {
+      free: "🎁 Comece grátis: crie a sua conta, coloque o número da sua conta demo do MT4 e o robô começa a operar nela. Sem pagar nada.",
+      panel: "🔐 Entre com o seu email - o código de acesso chega na hora.",
+      signals: "📡 Sinais ao vivo e o placar da sala Ai X Signals:",
+      results: "📊 Resultados reais, com as contas abertas:",
+      live: "💰 Passo a passo pra levar o robô da demo pra conta real numa corretora parceira - e pagar 20% menos no plano:",
+      help: "✍️ Escreva a sua dúvida numa mensagem só (pode mandar print). Eu respondo pessoalmente aqui mesmo.",
+    },
     human: "Se quiser, toque em \"Compartilhar meu telefone\" pra eu achar o seu cadastro mais rápido.",
     phone: "📱 Compartilhar meu telefone",
     thanks: "Recebi! Já te respondo por aqui.",
     got: "Obrigado! Achei o seu cadastro.",
   },
   en: {
-    text: (n) => `Hi${n ? ` ${n}` : ""}! This is Ai X TradeX support 🤖\n\nAI trading robot for MetaTrader 4, a signals room and open results.\n\nPick an option below or type your question - Alesson replies right here.`,
+    text: (n) => fillName(WELCOME_DEFAULT.en, n),
     free: "🎁 Start free",
     panel: "🔐 Open the dashboard",
     signals: "📡 Signals room",
+    results: "📊 Real results",
+    live: "💰 Go live",
+    cmd: {
+      free: "🎁 Start free: create your account, enter your MT4 demo account number and the robot starts trading on it. No payment.",
+      panel: "🔐 Sign in with your email - the access code arrives right away.",
+      signals: "📡 Live signals and the Ai X Signals scoreboard:",
+      results: "📊 Real results, with the accounts open:",
+      live: "💰 Step by step to take the robot from demo to a live account at a partner broker - and pay 20% less on your plan:",
+      help: "✍️ Type your question in one message (screenshots are welcome). I reply personally right here.",
+    },
     human: "If you like, tap \"Share my phone\" so I can find your account faster.",
     phone: "📱 Share my phone",
     thanks: "Got it! I'll reply here shortly.",
     got: "Thanks! I found your account.",
   },
   es: {
-    text: (n) => `¡Hola${n ? `, ${n}` : ""}! Aquí es la atención de Ai X TradeX 🤖\n\nRobot de trading con inteligencia artificial para MetaTrader 4, sala de señales y resultados abiertos.\n\nElige una opción abajo o escribe tu duda - Alesson responde aquí mismo.`,
+    text: (n) => fillName(WELCOME_DEFAULT.es, n),
     free: "🎁 Empieza gratis",
     panel: "🔐 Entrar al panel",
     signals: "📡 Sala de señales",
+    results: "📊 Resultados reales",
+    live: "💰 Pasar a cuenta real",
+    cmd: {
+      free: "🎁 Empieza gratis: crea tu cuenta, pon el número de tu cuenta demo de MT4 y el robot empieza a operar en ella. Sin pagar nada.",
+      panel: "🔐 Entra con tu email - el código de acceso llega al instante.",
+      signals: "📡 Señales en vivo y el marcador de la sala Ai X Signals:",
+      results: "📊 Resultados reales, con las cuentas abiertas:",
+      live: "💰 Paso a paso para llevar el robot de la demo a una cuenta real en un bróker asociado - y pagar 20% menos en tu plan:",
+      help: "✍️ Escribe tu duda en un solo mensaje (puedes mandar captura). Respondo personalmente aquí mismo.",
+    },
     human: "Si quieres, toca \"Compartir mi teléfono\" para encontrar tu registro más rápido.",
     phone: "📱 Compartir mi teléfono",
     thanks: "¡Recibido! Te respondo por aquí.",
@@ -136,9 +263,27 @@ export async function ingestTelegram(update: { message?: TgMessage }) {
   const cfg = await botSettings();
   const lang = langOfTg(m.from?.language_code);
   const name = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || null;
-  const conv = await upsertConversation({ channel: "telegram", externalId: String(m.chat.id), name, username: m.from?.username ?? null, lang });
   const w = WELCOME[lang];
   const chat = m.chat.id;
+  const LINK = {
+    free: `${SITE}/${lang}/trial?utm_source=telegram_bot`,
+    panel: `${SITE}/${lang}/login`,
+    signals: `${SITE}/${lang}/signals`,
+    results: `${SITE}/${lang}/results`,
+    live: `${SITE}/${lang}/account/go-live`,
+  };
+  // comando do menu (/gratis, /sinais...): responde com o atalho e não abre card no quadro (a dúvida escrita depois abre)
+  const cmd = /^\/([a-z]+)/i.exec(m.text ?? "")?.[1]?.toLowerCase();
+  const act = cmd ? CMD[cmd] : undefined;
+  if (act) {
+    await tg(token, "sendMessage", {
+      chat_id: chat,
+      text: w.cmd[act],
+      ...(act !== "help" ? { reply_markup: { inline_keyboard: [[{ text: w[act], url: LINK[act] }]] } } : {}),
+    });
+    return;
+  }
+  const conv = await upsertConversation({ channel: "telegram", externalId: String(m.chat.id), name, username: m.from?.username ?? null, lang });
 
   // telefone compartilhado pelo botão = liga ao cadastro
   if (m.contact && (!m.contact.user_id || m.contact.user_id === m.chat.id)) {
@@ -156,14 +301,17 @@ export async function ingestTelegram(update: { message?: TgMessage }) {
   if (!isStart) await addMessage(conv.id, "in", text);
   // 1ª mensagem ou /start = menu automático (se o atendimento automático estiver ligado)
   if ((isStart || n === 0) && cfg.autoReply !== false) {
-    const welcome = cfg.welcome?.[lang]?.trim() || w.text(m.from?.first_name ?? "");
+    const first = (m.from?.first_name ?? "").trim().slice(0, 40);
+    const custom = cfg.welcome?.[lang]?.trim();
+    const welcome = custom ? fillName(custom, first) : w.text(first);
     await tg(token, "sendMessage", {
       chat_id: chat,
       text: welcome,
       reply_markup: {
         inline_keyboard: [
-          [{ text: w.free, url: `${SITE}/${lang}/trial?utm_source=telegram_bot` }],
-          [{ text: w.panel, url: `${SITE}/${lang}/login` }, { text: w.signals, url: `${SITE}/${lang}/signals` }],
+          [{ text: w.free, url: LINK.free }],
+          [{ text: w.panel, url: LINK.panel }, { text: w.signals, url: LINK.signals }],
+          [{ text: w.results, url: LINK.results }, { text: w.live, url: LINK.live }],
         ],
       },
     });
