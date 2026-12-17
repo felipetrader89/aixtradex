@@ -14,6 +14,8 @@ import { Badge, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDate,
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 import { ContactButtons } from "@/components/admin/customer/ContactButtons";
 import type { FichaTab } from "@/components/admin/customer/FichaModal";
+import { ManualOrderForm } from "@/components/admin/customer/ManualOrderForm";
+import { MANUAL_METHODS, MANUAL_PLANS, MANUAL_PRODUCTS } from "@/lib/manual-order";
 
 // 16/12: a ficha do cliente (antes a página /admin/customers/[id]) em abas pra janela da lista de Clientes.
 const money = (v: number, cur = "USD") => `${v >= 0 ? "+" : ""}${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`;
@@ -57,6 +59,10 @@ export async function customerFicha(id: string, back: string) {
       .where(eq(schema.siteVisitors.userId, id)),
   ]);
   const licIds = licenses.map((l) => l.id);
+  // 17/12: pedidos com comprovante guardado (pagamento antigo registrado na ficha)
+  const receiptIds = new Set(
+    orders.length ? (await db().select({ id: schema.orderReceipts.orderId }).from(schema.orderReceipts).where(inArray(schema.orderReceipts.orderId, orders.map((o) => o.id)))).map((r) => r.id) : [],
+  );
   const accounts = licIds.length ? await db().select().from(schema.licenseAccounts).where(inArray(schema.licenseAccounts.licenseId, licIds)) : [];
   const logins = accounts.map((a) => a.login);
   const [stats, trades] = logins.length
@@ -316,7 +322,7 @@ export async function customerFicha(id: string, back: string) {
     </div>
   );
 
-  const pedidos =
+  const pedidosTable =
     orders.length === 0 ? (
       <p className="text-sm text-brand-ink-dim">Nenhum pedido.</p>
     ) : (
@@ -347,13 +353,42 @@ export async function customerFicha(id: string, back: string) {
                     {o.status === "paid" ? `pago${o.paymentMethod ? ` · ${o.paymentMethod}` : ""}` : o.status === "pending" ? "aguardando" : "cancelado"}
                   </Badge>
                 </td>
-                <td className="py-2 text-xs text-brand-ink-dim">{fmtDate(o.paidAt ?? o.createdAt)}</td>
+                <td className="py-2 text-xs text-brand-ink-dim">
+                  {fmtDate(o.paidAt ?? o.createdAt)}
+                  {receiptIds.has(o.id) && (
+                    <a href={`/api/admin/orders/receipt/${o.id}`} target="_blank" rel="noopener" className="ml-2 text-brand-accent hover:underline">
+                      📎 comprovante
+                    </a>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
     );
+
+  // 17/12 (Alesson): registrar o pagamento antigo achado no comprovante (cria o pedido pago + recebimento + comprovante)
+  const pedidos = (
+    <div className="flex flex-col gap-4">
+      <details className="group rounded-2xl border border-brand-accent/30 bg-brand-accent/5 p-4" open={orders.length === 0}>
+        <summary className="cursor-pointer list-none text-sm font-bold text-brand-ink">
+          <span className="text-brand-accent">＋</span> Registrar pagamento antigo <span className="text-xs font-normal text-brand-ink-dim">(achou o comprovante e o pedido não aparece aqui)</span>
+        </summary>
+        <div className="mt-4">
+          <ManualOrderForm
+            userId={id}
+            back={backTab("pedidos")}
+            plans={Object.entries(MANUAL_PLANS).map(([value, v]) => ({ value, label: v.label }))}
+            products={Object.entries(MANUAL_PRODUCTS).map(([value, label]) => ({ value, label }))}
+            methods={Object.entries(MANUAL_METHODS).map(([value, v]) => ({ value, label: v.label }))}
+            licenses={licenses.map((l) => ({ value: l.id, label: `${planLabelPt(l.plan, null, l.tier)} · ${l.key}${l.status !== "active" ? " (suspensa)" : ""}` }))}
+          />
+        </div>
+      </details>
+      {pedidosTable}
+    </div>
+  );
 
   const contato = (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">

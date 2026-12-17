@@ -52,6 +52,11 @@ export function OrdersTable({ rows, back }: { rows: { order: Order; user: User }
                   <p className="mt-1 text-xs text-brand-ink-dim">
                     Pago em {fmtDateTime(order.paidAt)} via {order.paymentMethod ?? "-"}
                     {order.paymentRef ? ` · ref ${order.paymentRef}` : ""}
+                    {order.paymentMethod?.includes("registro manual") && (
+                      <a href={`/api/admin/orders/receipt/${order.id}`} target="_blank" rel="noopener" className="ml-2 text-brand-accent hover:underline">
+                        📎 comprovante
+                      </a>
+                    )}
                   </p>
                 )}
               </div>

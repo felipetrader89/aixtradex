@@ -233,7 +233,7 @@ export const cryptoDeposits = pgTable(
   "crypto_deposits",
   {
     id: serial("id").primaryKey(),
-    source: text("source", { enum: ["deposit", "pay", "chain"] }).notNull(),
+    source: text("source", { enum: ["deposit", "pay", "chain", "manual"] }).notNull(), // manual = pagamento antigo registrado no admin (17/12)
     externalId: text("external_id").notNull().unique(),
     coin: text("coin").notNull(),
     network: text("network"),
@@ -1320,3 +1320,14 @@ export const cloudTrades = pgTable(
   },
   (t) => [uniqueIndex("cloud_trades_acc_sig_part_uq").on(t.cloudAccountId, t.signalId, t.part), index("cloud_trades_status_idx").on(t.cloudAccountId, t.status)]
 );
+
+// 17/12: comprovante de pagamento de um pedido (pedido antigo registrado à mão na ficha do cliente)
+export const orderReceipts = pgTable("order_receipts", {
+  orderId: uuid("order_id").primaryKey().references(() => orders.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  mime: text("mime").notNull(),
+  size: integer("size").notNull(),
+  dataBase64: text("data_base64").notNull(),
+  by: text("by"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
