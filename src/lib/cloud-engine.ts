@@ -203,6 +203,56 @@ async function scanTurtle(acc: CloudRow, cl: Cl) {
   }
 }
 
+
+// ---------------------------------------------------------------- dia da corretora (igual ao MT4 da FP)
+// A API da Exness fecha a vela diária à meia-noite UTC (e cria uma vela pequena de domingo); o MT4 da FP fecha o dia às 17h de
+// Nova York (22h UTC no inverno, 21h no verão), sem domingo. A média de 50 e o ATR do diário saíam diferentes (ouro em 17/12:
+// EMA50 3829 x 3863, ATR 95,6 x 107,7). Aqui o diário é montado com as velas de 1 hora, no dia que fecha às 17h de Nova York.
+function nyParts(t: number) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(t));
+  const g = (k: string) => Number(parts.find((x) => x.type === k)?.value ?? 0);
+  return { y: g("year"), mo: g("month"), d: g("day"), h: g("hour") % 24, mi: g("minute"), s: g("second") };
+}
+// chave do dia da corretora: a data de Nova York 7 h à frente (17h NY vira 00h do dia seguinte)
+const brokerDayKey = (t: number) => {
+  const p = nyParts(t + 7 * 3600_000);
+  return `${p.y}-${String(p.mo).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
+};
+function brokerDayStart(t: number) {
+  const p = nyParts(t);
+  const since = ((p.h - 17 + 24) % 24) * 3600_000 + p.mi * 60_000 + p.s * 1000;
+  return t - since - (t % 1000);
+}
+const dailyCache = new Map<string, { key: string; bars: Candle[] }>();
+async function brokerDaily(cl: Cl, inst: string) {
+  const key = brokerDayKey(Date.now());
+  const hit = dailyCache.get(inst);
+  if (hit && hit.key === key) return hit.bars;
+  const now = Date.now();
+  const h1: Candle[] = [];
+  // 200 dias de H1 em pedaços de 40 dias (até 1000 velas por pedido)
+  for (let k = 5; k >= 1; k--) {
+    const from = new Date(now - k * 40 * 86400_000).toISOString();
+    const to = new Date(now - (k - 1) * 40 * 86400_000).toISOString();
+    const r = await cl.candlesRange(inst, "H1", from, to);
+    if (!r.ok) throw new Error(`${inst} H1: ${r.error}`);
+    h1.push(...(r.data.candles ?? []));
+  }
+  const byDay = new Map<string, Candle[]>();
+  for (const c of h1) {
+    const dk = brokerDayKey(new Date(c.time).getTime());
+    if (dk === key) continue; // o dia de hoje ainda não fechou
+    const list = byDay.get(dk) ?? [];
+    list.push(c);
+    byDay.set(dk, list);
+  }
+  const bars: Candle[] = [...byDay.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([, cs]) => ({ time: cs[0].time, open: cs[0].open, high: Math.max(...cs.map((x) => x.high)), low: Math.min(...cs.map((x) => x.low)), close: cs.at(-1)!.close }));
+  dailyCache.set(inst, { key, bars });
+  return bars;
+}
+
 // ---------------------------------------------------------------- ouro na máxima/mínima de ontem
 const pdDone = new Map<string, string>(); // ativo -> dia (já deu sinal ou desistiu hoje)
 async function scanPdhl(acc: CloudRow, cl: Cl) {
@@ -210,11 +260,11 @@ async function scanPdhl(acc: CloudRow, cl: Cl) {
   const hr = now.getUTCHours();
   const dow = now.getUTCDay();
   if (dow === 0 || dow === 6 || hr < 7 || hr >= 17) return;
-  const day = now.toISOString().slice(0, 10);
+  const day = brokerDayKey(Date.now());
   for (const sym of PDHL) {
     if (pdDone.get(sym) === day) continue;
     try {
-      const d1 = await closed(cl, sym, "D1", 400);
+      const d1 = await brokerDaily(cl, sym);
       if (d1.length < 70) continue;
       const y = d1.at(-1)!; // ontem (última vela diária fechada)
       const e50 = ema(d1.map((x) => x.close), 50).at(-1)!;
@@ -225,7 +275,7 @@ async function scanPdhl(acc: CloudRow, cl: Cl) {
       const r = 0.15 * aD;
       const tol = 0.15 * r;
       // velas de 1 minuto de hoje: a PRIMEIRA que tocou o nível
-      const dayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      const dayStart = brokerDayStart(Date.now()); // começo do dia da corretora (17h de Nova York)
       const minsToday = Math.floor((Date.now() - dayStart) / 60_000);
       const m5 = await closed(cl, sym, "M5", Math.max(1, minsToday / 1440 + 0.01));
       const today = m5.filter((x) => new Date(x.time).getTime() >= dayStart);
@@ -315,3 +365,6 @@ export async function engineComparison(days = 7) {
   const matched = new Set(cloud.map((c) => c.matchedSignalId).filter(Boolean));
   return { cloud, real, missed: real.filter((r) => !matched.has(r.id)) };
 }
+
+// conferência (aix-lab/cloud/_engcheck.mts): diário no dia da corretora
+export { brokerDaily as cloudBrokerDaily };
