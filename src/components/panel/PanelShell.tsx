@@ -1333,9 +1333,9 @@ export function PanelShell({
         <header className="sticky top-0 z-50 hidden border-b border-brand-hairline bg-brand-bg/95 backdrop-blur lg:block">
           {/* 17/12 cliente (modelo da Exness): logo | menu | conta + saldo | sininho | recarregar | bandeira | avatar + nome, numa linha */}
           {client && (
-            <div className="flex items-center gap-2.5 px-4 py-1 2xl:gap-4 2xl:px-8">
-              {/* 17/12 (Alesson): faixa do topo fina - logo um pouco mais baixa (60 px) e sem sobra em cima e embaixo */}
-              <div className="shrink-0 [&_img]:h-[60px]">{brand}</div>
+            <div className="flex items-center gap-2.5 px-4 py-[3px] 2xl:gap-4 2xl:px-8">
+              {/* 17/12 (Alesson): faixa do topo fina - logo 58 px, faixa com 65 px e sem sobra em cima e embaixo */}
+              <div className="shrink-0 [&_img]:h-[58px]">{brand}</div>
               <div className="min-w-0 flex-1">
                 {inlineMenu &&
                   (menuStyle === "groups" ? (

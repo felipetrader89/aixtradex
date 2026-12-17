@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { logEvent } from "@/lib/config";
 import { db, schema } from "@/lib/db";
-import { cloudTestOrder, connectCloud, logCloud, refreshCloud } from "@/lib/cloud";
+import { CLOUD_ROLES, cloudTestOrder, connectCloud, logCloud, refreshCloud } from "@/lib/cloud";
 
 // 17/12: Ai X Cloud no admin - ligar a conta demo de teste, atualizar, ordem de teste e remover.
 function back(msg: string, error = false, extra = ""): never {
@@ -29,10 +29,12 @@ export async function connectCloudAction(form: FormData) {
   const privateKey = String(form.get("privateKey") ?? "");
   const accountId = str(form, "accountId");
   if (!gateway || !apiKey || !privateKey.trim() || !accountId) back("Preencha os 4 campos.", true);
-  const r = await connectCloud({ userId: null, label: str(form, "label"), gateway, apiKey, privateKey, accountId });
+  const roleIn = str(form, "role");
+  const role = (["test", "signals", "strategies", "approved"] as const).find((r) => r === roleIn) ?? "test";
+  const r = await connectCloud({ userId: null, label: str(form, "label"), gateway, apiKey, privateKey, accountId, role });
   if (!r.ok) back(`A Exness não aceitou: ${r.error}. Nada foi guardado.`, true);
   await logEvent(admin.email, "cloud.connect", `Ai X Cloud: conta ${r.row.accountId} ligada (${r.row.isDemo ? "demo" : "REAL"})`);
-  back(`Conta ${r.row.accountId} ligada (${r.row.isDemo ? "demo" : "real"}). Chave guardada criptografada. ✅`);
+  back(`Conta ${r.row.accountId} ligada como ${CLOUD_ROLES.find((x) => x.key === r.row.role)?.title ?? "conta"} (${r.row.isDemo ? "demo" : "real"}). Chave guardada criptografada. ✅`);
 }
 
 export async function refreshCloudAction(form: FormData) {
@@ -96,4 +98,16 @@ export async function saveCloudSignalsAction(form: FormData) {
   await logEvent(admin.email, "cloud.signals", `Ai X Cloud: sinais ${active ? "LIGADOS" : "desligados"} na conta ${row.accountId} (risco ${next.riskPct}%, ${next.mode}, escada ${next.trail ? next.trailMode : "desligada"})`);
   void kickCloudSignals();
   back(active ? `Ai X Signals ligado na conta ${row.accountId}: entra só nos sinais publicados daqui pra frente. ✅` : `Ai X Signals desligado na conta ${row.accountId}. As posições abertas seguem cuidadas até fechar.`);
+}
+
+// 17/12: muda a função da conta (Testes, Motor da Sala de Sinais, Motor das Estratégias, Motor das Aprovadas)
+export async function setCloudRoleAction(form: FormData) {
+  const admin = await requireAdmin();
+  const row = await rowOf(form);
+  if (!row) back("Conta não encontrada.", true);
+  const role = CLOUD_ROLES.find((x) => x.key === str(form, "role"));
+  if (!role) back("Escolha a função.", true);
+  await db().update(schema.cloudAccounts).set({ role: role.key }).where(eq(schema.cloudAccounts.id, row.id));
+  await logEvent(admin.email, "cloud.role", `Ai X Cloud: conta ${row.accountId} agora é ${role.title}`);
+  back(`Conta ${row.accountId} agora é ${role.title}.`);
 }

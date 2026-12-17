@@ -8,6 +8,14 @@ import { exnessClient, fitVolume, fmtPrice, loadPrivateKey, normHost, waitOperat
 // Fase 1: ligar a conta (chave criptografada), ler saldo/posições e uma ordem de teste SÓ em conta demo.
 
 export type CloudRow = typeof schema.cloudAccounts.$inferSelect;
+export type CloudRole = CloudRow["role"];
+// 17/12 (Alesson): cada conta tem uma função - tudo separado por motor no admin
+export const CLOUD_ROLES: { key: Exclude<CloudRole, "client">; icon: string; title: string; text: string }[] = [
+  { key: "signals", icon: "📡", title: "Motor da Sala de Sinais", text: "Gera os sinais da sala (troca o MT4 do notebook) e executa cada sinal nesta conta - o resultado real da sala." },
+  { key: "strategies", icon: "🧪", title: "Motor das Estratégias", text: "Roda TODAS as estratégias que estão em teste, pra medir cada uma." },
+  { key: "approved", icon: "🏆", title: "Motor das Estratégias Aprovadas", text: "Só as comprovadas: acerto real de 70% ou mais (contando as abertas), 10+ operações e resultado positivo." },
+  { key: "test", icon: "🔧", title: "Conta de Testes", text: "Testes de ordens, recursos novos e estratégias novas, sem misturar com os motores." },
+];
 
 export async function logCloud(cloudAccountId: number, kind: string, ok: boolean, detail: Record<string, unknown> = {}) {
   await db().insert(schema.cloudEvents).values({ cloudAccountId, kind, ok, detail });
@@ -20,7 +28,7 @@ export function clientOf(row: CloudRow) {
 }
 
 // confere tudo ANTES de guardar: chave abre, descoberta responde, conta existe e o estado lê
-export async function connectCloud(input: { userId: string | null; label?: string; gateway: string; apiKey: string; privateKey: string; accountId: string }) {
+export async function connectCloud(input: { userId: string | null; label?: string; gateway: string; apiKey: string; privateKey: string; accountId: string; role?: CloudRole }) {
   const gateway = normHost(input.gateway);
   const apiKey = input.apiKey.trim();
   const accountId = input.accountId.trim().replace(/\D/g, "");
@@ -41,6 +49,7 @@ export async function connectCloud(input: { userId: string | null; label?: strin
   const st = s.data.account_state ?? {};
   const values = {
     userId: input.userId,
+    role: input.role ?? (input.userId ? "client" : "test"),
     label: input.label?.trim() || null,
     gateway,
     apiKey,

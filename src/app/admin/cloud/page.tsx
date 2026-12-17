@@ -1,5 +1,6 @@
-import { cloudAdminList, cloudEventsOf } from "@/lib/cloud";
-import { connectCloudAction, refreshCloudAction, removeCloudAction, saveCloudSignalsAction, testOrderCloudAction } from "@/app/actions/cloud";
+import { CLOUD_ROLES, cloudAdminList, cloudEventsOf } from "@/lib/cloud";
+import { APPROVE_MIN_OPS, APPROVE_WR, strategyScoreboard, type StrategyScore } from "@/lib/strategy-scoreboard";
+import { connectCloudAction, refreshCloudAction, removeCloudAction, saveCloudSignalsAction, setCloudRoleAction, testOrderCloudAction } from "@/app/actions/cloud";
 import { cloudSignalSettings, cloudTradesOf } from "@/lib/cloud-signals";
 import { maskTail } from "@/lib/secret-box";
 import { Badge, Flash, InfoRow, Panel, adminBtn, adminBtnDanger, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
@@ -18,6 +19,107 @@ export default async function AdminCloud({ searchParams }: Props) {
   const events = await Promise.all(rows.map((r) => cloudEventsOf(r.id, 8)));
   const sigCfg = await Promise.all(rows.map((r) => cloudSignalSettings(r)));
   const trades = await Promise.all(rows.map((r) => cloudTradesOf(r.id, 20)));
+  const board = await strategyScoreboard().catch(() => [] as StrategyScore[]);
+
+  const accountPanel = (r: (typeof rows)[number], i: number) => (
+    <Panel key={r.id} title={`${r.label || "Conta"} · ${r.accountId}`}>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div>
+          <InfoRow label="Situação">
+            {r.status === "ok" ? <Badge tone="ok">Conectada</Badge> : r.status === "paused" ? <Badge tone="muted">Pausada</Badge> : <Badge tone="bad">Com erro</Badge>}{" "}
+            {r.isDemo === true ? <Badge tone="warn">DEMO</Badge> : r.isDemo === false ? <Badge tone="bad">REAL</Badge> : null}
+          </InfoRow>
+          <InfoRow label="Dono">{r.userId ? "Cliente" : "Teste do admin"}</InfoRow>
+          <InfoRow label="Saldo">{money(r.state.balance, r.currency)}</InfoRow>
+          <InfoRow label="Capital">{money(r.state.equity, r.currency)}</InfoRow>
+          <InfoRow label="Margem usada">{money(r.state.usedMargin, r.currency)}</InfoRow>
+          <InfoRow label="Abertas / pendentes">{`${r.state.positions ?? 0} / ${r.state.orders ?? 0}`}</InfoRow>
+          <InfoRow label="Alavancagem">{r.leverage ? `1:${r.leverage}` : "-"}</InfoRow>
+          <InfoRow label="Chave">{maskTail(r.apiKey, 6)}</InfoRow>
+          <InfoRow label="Última leitura">{r.lastCheckAt ? fmtDateTime(r.lastCheckAt) : "-"}</InfoRow>
+          {r.lastError && <p className="mt-2 text-xs text-red-300">{r.lastError}</p>}
+          <div className="mt-4 flex flex-wrap items-end gap-2">
+            <form action={refreshCloudAction}>
+              <input type="hidden" name="id" value={r.id} />
+              <button type="submit" className={adminBtnGhost}>
+                Atualizar
+              </button>
+            </form>
+            {r.isDemo === true && (
+              <form action={testOrderCloudAction} className="flex items-end gap-2">
+                <input type="hidden" name="id" value={r.id} />
+                <input name="instrument" defaultValue="XAUUSD" aria-label="Ativo" className={`${adminInput} w-28 font-mono`} translate="no" />
+                <button type="submit" className={adminBtn}>
+                  Ordem de teste
+                </button>
+              </form>
+            )}
+            <form action={setCloudRoleAction} className="flex items-end gap-2">
+              <input type="hidden" name="id" value={r.id} />
+              <select name="role" defaultValue={r.role} aria-label="Função da conta" className={`${adminInput} py-1.5 text-xs`}>
+                {CLOUD_ROLES.map((x) => (
+                  <option key={x.key} value={x.key}>
+                    {x.icon} {x.title}
+                  </option>
+                ))}
+              </select>
+              <button type="submit" className={adminBtnGhost}>
+                Mudar função
+              </button>
+            </form>
+            <form action={removeCloudAction}>
+              <input type="hidden" name="id" value={r.id} />
+              <button type="submit" className={adminBtnDanger}>
+                Remover
+              </button>
+            </form>
+          </div>
+        </div>
+        <div className="min-w-0">
+          <p className={adminLabel}>Diário</p>
+          {events[i].length === 0 ? (
+            <p className="text-sm text-brand-ink-dim">Sem registros.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {events[i].map((e) => {
+                const steps = Array.isArray(e.detail.steps) ? (e.detail.steps as string[]) : null;
+                return (
+                  <li key={e.id} className="rounded-lg border border-brand-hairline px-3 py-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone={e.ok ? "ok" : "bad"}>{e.ok ? "OK" : "Falha"}</Badge>
+                      <span className="font-semibold text-brand-ink">{KIND[e.kind] ?? e.kind}</span>
+                      <span className="text-brand-ink-dim">{fmtDateTime(e.createdAt)}</span>
+                    </div>
+                    {steps ? (
+                      <ul className="mt-1.5 space-y-0.5 text-brand-ink-dim">
+                        {steps.map((s, k) => (
+                          <li key={k} className="break-words">
+                            {s}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <>
+                        {summary(e.detail) && <p className="mt-1 break-words text-brand-ink-dim">{summary(e.detail)}</p>}
+                        {typeof e.detail.error === "string" && <p className="mt-1 break-words text-red-300">{e.detail.error}</p>}
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </div>
+      {r.role === "signals" || r.role === "test" || r.role === "client" ? (
+        <SignalsBox id={r.id} cfg={sigCfg[i]} trades={trades[i]} currency={r.currency} />
+      ) : (
+        <p className="mt-5 rounded-xl border border-amber-300/30 bg-amber-300/5 px-4 py-3 text-xs text-amber-100">
+          ⏳ O motor desta conta ainda não está ligado: as estratégias estão sendo levadas pro servidor, uma por vez. A conta já fica conectada e acompanhada.
+        </p>
+      )}
+    </Panel>
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -25,12 +127,41 @@ export default async function AdminCloud({ searchParams }: Props) {
         icon="cloud"
         eyebrow="Ai X Cloud"
         title="Ai X Cloud"
-        description="Contas da plataforma Exness operadas pelo nosso servidor, pela API de negociação: sem MT4, sem VPS e sem computador ligado. Fase atual: sinais reais rodando na demo antes de abrir pros clientes."
+        description="Contas da plataforma Exness operadas pelo nosso servidor, pela API de negociação: sem MT4, sem VPS e sem computador ligado. Cada motor roda numa conta demo própria, 24 horas, sem depender do notebook."
       />
       <Flash msg={msg} err={err} tight />
 
+      {/* os 4 motores numa grade de quadrados: conta ligada, saldo e o que cada um faz */}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {CLOUD_ROLES.map((role) => {
+          const list = rows.filter((r) => r.role === role.key);
+          return (
+            <a
+              key={role.key}
+              href={`#motor-${role.key}`}
+              className={`flex flex-col gap-1.5 rounded-2xl border p-4 transition hover:border-brand-accent/60 ${list.length ? "border-brand-accent/40 bg-brand-accent/5" : "border-amber-300/40 bg-amber-300/5"}`}
+            >
+              <span className="text-2xl">{role.icon}</span>
+              <span className="font-display text-sm font-extrabold text-brand-ink">{role.title}</span>
+              {list.length ? (
+                list.map((a) => (
+                  <span key={a.id} className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="font-mono text-brand-ink">#{a.accountId}</span>
+                    <Badge tone={a.status === "ok" ? "ok" : "bad"}>{a.status === "ok" ? "conectada" : "erro"}</Badge>
+                    <span className="font-mono text-brand-ink-dim">{money(a.state.balance, a.currency)}</span>
+                  </span>
+                ))
+              ) : (
+                <span className="text-xs font-semibold text-amber-200">Falta conectar a conta</span>
+              )}
+              <span className="text-[11px] leading-snug text-brand-ink-dim">{role.text}</span>
+            </a>
+          );
+        })}
+      </div>
+
       <div className="grid gap-5 lg:grid-cols-5">
-        <Panel title="Ligar uma conta demo" className="lg:col-span-3">
+        <Panel title="Ligar uma conta (motor ou testes)" className="lg:col-span-3">
           <ol className="mb-4 list-decimal space-y-1.5 pl-5 text-sm text-brand-ink-dim">
             <li>
               Na área da Exness, abra <b className="text-brand-ink">Perfil → Gerenciamento da API</b> e crie uma chave com o escopo <b className="text-brand-ink">Negociação · Acesso total</b> numa conta{" "}
@@ -43,6 +174,18 @@ export default async function AdminCloud({ searchParams }: Props) {
             <li>Cole aqui. Nada vai pelo chat. O portal confere com a Exness antes de guardar, e a chave privada fica criptografada.</li>
           </ol>
           <form action={connectCloudAction} className="grid gap-3 sm:grid-cols-2" autoComplete="off">
+            <div className="sm:col-span-2">
+              <label className={adminLabel} htmlFor="role">
+                Função desta conta
+              </label>
+              <select id="role" name="role" defaultValue="signals" className={`${adminInput} w-full`}>
+                {CLOUD_ROLES.map((x) => (
+                  <option key={x.key} value={x.key}>
+                    {x.icon} {x.title}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="sm:col-span-2">
               <label className={adminLabel} htmlFor="gateway">
                 Endereço de descoberta (DNS / Gateway)
@@ -96,91 +239,31 @@ export default async function AdminCloud({ searchParams }: Props) {
         </Panel>
       </div>
 
-      {rows.length === 0 ? (
-        <Panel title="Contas ligadas">
-          <p className="text-sm text-brand-ink-dim">Nenhuma conta ainda. Ligue a demo acima pra começar.</p>
-        </Panel>
-      ) : (
-        rows.map((r, i) => (
-          <Panel key={r.id} title={`${r.label || "Conta"} · ${r.accountId}`}>
-            <div className="grid gap-5 lg:grid-cols-2">
-              <div>
-                <InfoRow label="Situação">
-                  {r.status === "ok" ? <Badge tone="ok">Conectada</Badge> : r.status === "paused" ? <Badge tone="muted">Pausada</Badge> : <Badge tone="bad">Com erro</Badge>}{" "}
-                  {r.isDemo === true ? <Badge tone="warn">DEMO</Badge> : r.isDemo === false ? <Badge tone="bad">REAL</Badge> : null}
-                </InfoRow>
-                <InfoRow label="Dono">{r.userId ? "Cliente" : "Teste do admin"}</InfoRow>
-                <InfoRow label="Saldo">{money(r.state.balance, r.currency)}</InfoRow>
-                <InfoRow label="Capital">{money(r.state.equity, r.currency)}</InfoRow>
-                <InfoRow label="Margem usada">{money(r.state.usedMargin, r.currency)}</InfoRow>
-                <InfoRow label="Abertas / pendentes">{`${r.state.positions ?? 0} / ${r.state.orders ?? 0}`}</InfoRow>
-                <InfoRow label="Alavancagem">{r.leverage ? `1:${r.leverage}` : "-"}</InfoRow>
-                <InfoRow label="Chave">{maskTail(r.apiKey, 6)}</InfoRow>
-                <InfoRow label="Última leitura">{r.lastCheckAt ? fmtDateTime(r.lastCheckAt) : "-"}</InfoRow>
-                {r.lastError && <p className="mt-2 text-xs text-red-300">{r.lastError}</p>}
-                <div className="mt-4 flex flex-wrap items-end gap-2">
-                  <form action={refreshCloudAction}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <button type="submit" className={adminBtnGhost}>
-                      Atualizar
-                    </button>
-                  </form>
-                  {r.isDemo === true && (
-                    <form action={testOrderCloudAction} className="flex items-end gap-2">
-                      <input type="hidden" name="id" value={r.id} />
-                      <input name="instrument" defaultValue="XAUUSD" aria-label="Ativo" className={`${adminInput} w-28 font-mono`} translate="no" />
-                      <button type="submit" className={adminBtn}>
-                        Ordem de teste
-                      </button>
-                    </form>
-                  )}
-                  <form action={removeCloudAction}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <button type="submit" className={adminBtnDanger}>
-                      Remover
-                    </button>
-                  </form>
-                </div>
-              </div>
-              <div className="min-w-0">
-                <p className={adminLabel}>Diário</p>
-                {events[i].length === 0 ? (
-                  <p className="text-sm text-brand-ink-dim">Sem registros.</p>
-                ) : (
-                  <ul className="flex flex-col gap-2">
-                    {events[i].map((e) => {
-                      const steps = Array.isArray(e.detail.steps) ? (e.detail.steps as string[]) : null;
-                      return (
-                        <li key={e.id} className="rounded-lg border border-brand-hairline px-3 py-2 text-xs">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge tone={e.ok ? "ok" : "bad"}>{e.ok ? "OK" : "Falha"}</Badge>
-                            <span className="font-semibold text-brand-ink">{KIND[e.kind] ?? e.kind}</span>
-                            <span className="text-brand-ink-dim">{fmtDateTime(e.createdAt)}</span>
-                          </div>
-                          {steps ? (
-                            <ul className="mt-1.5 space-y-0.5 text-brand-ink-dim">
-                              {steps.map((s, k) => (
-                                <li key={k} className="break-words">
-                                  {s}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <>
-                              {summary(e.detail) && <p className="mt-1 break-words text-brand-ink-dim">{summary(e.detail)}</p>}
-                              {typeof e.detail.error === "string" && <p className="mt-1 break-words text-red-300">{e.detail.error}</p>}
-                            </>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-            </div>
-            <SignalsBox id={r.id} cfg={sigCfg[i]} trades={trades[i]} currency={r.currency} />
-          </Panel>
-        ))
+      {/* 17/12 (Alesson): tudo separado por motor - cada função com a conta dela */}
+      {CLOUD_ROLES.map((role) => {
+        const list = rows.map((r, i) => ({ r, i })).filter((x) => x.r.role === role.key);
+        return (
+          <section key={role.key} id={`motor-${role.key}`} className="flex scroll-mt-24 flex-col gap-4">
+            <h2 className="flex flex-wrap items-center gap-2 border-b border-brand-hairline pb-2 font-display text-lg font-extrabold text-brand-ink">
+              <span>{role.icon}</span> {role.title}
+              <span className="text-xs font-normal text-brand-ink-dim">· {role.text}</span>
+            </h2>
+            {list.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-brand-hairline px-4 py-3 text-sm text-brand-ink-dim">
+                Nenhuma conta nesta função ainda. Ligue a conta demo dela no formulário acima, escolhendo <b className="text-brand-ink">{role.title}</b>.
+              </p>
+            ) : (
+              list.map(({ r, i }) => accountPanel(r, i))
+            )}
+            {role.key === "approved" && <Scoreboard rows={board} />}
+          </section>
+        );
+      })}
+      {rows.some((r) => r.role === "client") && (
+        <section className="flex flex-col gap-4">
+          <h2 className="border-b border-brand-hairline pb-2 font-display text-lg font-extrabold text-brand-ink">👤 Contas de clientes</h2>
+          {rows.map((r, i) => (r.role === "client" ? accountPanel(r, i) : null))}
+        </section>
       )}
     </div>
   );
@@ -347,4 +430,61 @@ function summary(d: Record<string, unknown>) {
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+const DEMO_NAME: Record<string, string> = { "74033338": "Exness 1", "74034980": "Exness 2", "4962145": "FP" };
+const ST_LOOK: Record<StrategyScore["status"], [string, "ok" | "warn" | "muted"]> = { approved: ["aprovada", "ok"], watch: ["em observação", "warn"], no: ["não", "muted"] };
+
+// placar das estratégias das 3 demos: quem entra no motor das aprovadas (acerto real conta as ordens abertas no prejuízo)
+function Scoreboard({ rows }: { rows: StrategyScore[] }) {
+  const sign = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)}`;
+  return (
+    <Panel title={`Placar das estratégias nas 3 demos · aprovada = acerto real ${APPROVE_WR}%+, ${APPROVE_MIN_OPS}+ operações e resultado positivo`}>
+      <p className="mb-3 text-xs leading-relaxed text-brand-ink-dim">
+        Conta só desde que cada estratégia entrou no lugar dela. <b className="text-brand-ink">Acerto real</b> e <b className="text-brand-ink">resultado real</b> incluem as ordens ABERTAS: ordem aberta no
+        prejuízo conta como perda até fechar (uma grade parece 100% olhando só as fechadas).
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[860px] text-left text-xs">
+          <thead className="text-brand-ink-dim">
+            <tr>
+              <th className="py-2 pr-2 font-medium">Estratégia</th>
+              <th className="py-2 pr-2 font-medium">Conta</th>
+              <th className="py-2 pr-2 font-medium">Fechadas</th>
+              <th className="py-2 pr-2 font-medium">Acerto (fechadas)</th>
+              <th className="py-2 pr-2 font-medium">Abertas</th>
+              <th className="py-2 pr-2 font-medium">Acerto real</th>
+              <th className="py-2 pr-2 font-medium">Fator</th>
+              <th className="py-2 pr-2 text-right font-medium">Fechado</th>
+              <th className="py-2 pr-2 text-right font-medium">Aberto</th>
+              <th className="py-2 pr-2 text-right font-medium">Resultado real</th>
+              <th className="py-2 font-medium">Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={`${r.login}-${r.slot}`} className="border-t border-brand-hairline">
+                <td className="py-1.5 pr-2">
+                  <span className="font-semibold text-brand-ink">{r.name}</span>
+                  <span className="block max-w-[16rem] truncate text-[10px] text-brand-ink-dim">{r.symbols.join(" · ")}</span>
+                </td>
+                <td className="py-1.5 pr-2 text-brand-ink-dim">{DEMO_NAME[r.login] ?? r.login}</td>
+                <td className="py-1.5 pr-2 font-mono">{r.closed}</td>
+                <td className="py-1.5 pr-2 font-mono">{r.closed ? `${r.wrClosed}%` : "-"}</td>
+                <td className="py-1.5 pr-2 font-mono">{r.openN ? `${r.openN}${r.openLosing ? ` (${r.openLosing} no prejuízo)` : ""}` : "-"}</td>
+                <td className={`py-1.5 pr-2 font-mono font-bold ${r.wrReal >= APPROVE_WR ? "text-brand-accent" : "text-brand-ink"}`}>{r.closed + r.openLosing ? `${r.wrReal}%` : "-"}</td>
+                <td className="py-1.5 pr-2 font-mono">{r.pf === 99 ? "∞" : r.pf || "-"}</td>
+                <td className={`py-1.5 pr-2 text-right font-mono ${r.closedNet > 0 ? "text-brand-accent" : r.closedNet < 0 ? "text-red-300" : ""}`}>{sign(r.closedNet)}</td>
+                <td className={`py-1.5 pr-2 text-right font-mono ${r.floating > 0 ? "text-brand-accent" : r.floating < 0 ? "text-red-300" : ""}`}>{r.openN ? sign(r.floating) : "-"}</td>
+                <td className={`py-1.5 pr-2 text-right font-mono font-bold ${r.realNet > 0 ? "text-brand-accent" : r.realNet < 0 ? "text-red-300" : ""}`}>{sign(r.realNet)}</td>
+                <td className="py-1.5">
+                  <Badge tone={ST_LOOK[r.status][1]}>{ST_LOOK[r.status][0]}</Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  );
 }

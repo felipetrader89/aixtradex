@@ -1262,6 +1262,8 @@ export const cloudAccounts = pgTable(
     id: serial("id").primaryKey(),
     userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
     broker: text("broker").notNull().default("exness"),
+    // 17/12: função da conta - test, signals (motor da sala), strategies (motor das estratégias em teste), approved (só as aprovadas), client
+    role: text("role", { enum: ["test", "signals", "strategies", "approved", "client"] }).notNull().default("test"),
     accountId: text("account_id").notNull().unique(),
     label: text("label"),
     gateway: text("gateway").notNull(),
