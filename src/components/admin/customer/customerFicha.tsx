@@ -10,6 +10,7 @@ import { brokerOfServer } from "@/lib/exness-partner";
 import { contactTemplates } from "@/lib/reengage";
 import { logoutCustomerAction, updateCustomerAction } from "@/app/actions/admin";
 import { addContactNoteAction, sendReengageNowAction } from "@/app/actions/contact";
+import { ReceiptButton } from "@/components/admin/ReceiptButton";
 import { Badge, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDate, fmtDateTime, usd } from "@/components/admin/ui";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 import { ContactButtons } from "@/components/admin/customer/ContactButtons";
@@ -356,9 +357,7 @@ export async function customerFicha(id: string, back: string) {
                 <td className="py-2 text-xs text-brand-ink-dim">
                   {fmtDate(o.paidAt ?? o.createdAt)}
                   {receiptIds.has(o.id) && (
-                    <a href={`/api/admin/orders/receipt/${o.id}`} target="_blank" rel="noopener" className="ml-2 text-brand-accent hover:underline">
-                      📎 comprovante
-                    </a>
+                    <ReceiptButton orderId={o.id} code={o.code} className="ml-2" />
                   )}
                 </td>
               </tr>

@@ -1331,7 +1331,7 @@ export function PanelShell({
           {/* 17/12 cliente (modelo da Exness): logo | menu | conta + saldo | sininho | recarregar | bandeira | avatar + nome, numa linha */}
           {client && (
             <div className="flex items-center gap-3 px-5 py-2.5 2xl:gap-4 2xl:px-8">
-              <div className="shrink-0 [&_img]:h-auto [&_img]:max-h-11 [&_img]:w-auto">{brand}</div>
+              <div className="shrink-0">{brand}</div>
               <div className="min-w-0 flex-1">
                 {inlineMenu &&
                   (menuStyle === "groups" ? (

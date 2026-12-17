@@ -22,7 +22,18 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   deploymentId: DEPLOYMENT_ID,
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      // 17/12: o comprovante (foto/PDF) abre numa janela do próprio admin - ele pode ficar num quadro do MESMO site (o resto segue DENY)
+      { source: "/((?!api/admin/orders/receipt/).*)", headers: SECURITY_HEADERS },
+      {
+        source: "/api/admin/orders/receipt/:id",
+        headers: [
+          ...SECURITY_HEADERS.filter((h) => h.key !== "X-Frame-Options" && h.key !== "Content-Security-Policy"),
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'" },
+        ],
+      },
+    ];
   },
   // geoip-country lê os arquivos de dados do próprio pacote (país do visitante pelo IP, sem serviço externo)
   serverExternalPackages: ["geoip-country"],
