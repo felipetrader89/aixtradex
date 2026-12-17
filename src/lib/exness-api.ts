@@ -107,7 +107,8 @@ async function call<T>(base: string, c: { apiKey: string; key: KeyObject }, meth
     const code = typeof json?.code === "number" ? (json.code as number) : typeof json?.error_code === "number" ? (json.error_code as number) : undefined;
     const pt = ERR_PT[name] ?? (json?.cloudflare_error ? "Bloqueado pelo filtro da Exness (Cloudflare 1010)" : "");
     const desc = (json?.description as string) || "";
-    return { ok: false, status: res.status, code, error: [`HTTP ${res.status}`, pt || name || raw.slice(0, 160), pt && name ? `(${name})` : "", desc].filter(Boolean).join(" ") };
+    // com tradução, mostra só o português (o Alesson não lê inglês); sem tradução, o texto original ajuda a descobrir o problema
+    return { ok: false, status: res.status, code, error: [`HTTP ${res.status}`, pt || name || raw.slice(0, 160), pt && name ? `(${name})` : "", pt ? "" : desc].filter(Boolean).join(" ") };
   } catch (e) {
     return { ok: false, status: 0, error: e instanceof Error ? e.message : String(e) };
   }
