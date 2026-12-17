@@ -202,7 +202,8 @@ export default async function AccountLayout({
     balance: r.stats?.balance ?? null,
     equity: r.stats?.equity ?? null,
     currency: r.stats?.currency ?? null,
-    demo: isDemoServer(r.stats?.server),
+    // 16/12: sem servidor ainda (robô nunca conectou) não marca REAL - antes toda conta nova aparecia como REAL
+    demo: r.stats?.server || r.account.lastServer ? isDemoServer(r.stats?.server ?? r.account.lastServer) : null,
     online: r.state === "running",
   }));
   const chosen = jar.get(ACCOUNT_COOKIE)?.value;

@@ -15,13 +15,14 @@ export type SwitchAccount = {
   balance: string | null;
   equity: string | null;
   currency: string | null;
-  demo: boolean;
+  demo: boolean | null; // null = o robô ainda não mandou o servidor (não dá pra saber se é demo ou real)
   online: boolean;
 };
 
 type Labels = { demo: string; real: string; choose: string; balance: string; equity: string; noData: string; online: string; offline: string };
 
-function Badge({ demo, labels }: { demo: boolean; labels: Labels }) {
+function Badge({ demo, labels }: { demo: boolean | null; labels: Labels }) {
+  if (demo == null) return null;
   return (
     <span
       className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide ${
@@ -63,7 +64,7 @@ export function AccountSwitcher({ accounts, selected, labels }: { accounts: Swit
     router.refresh();
   }
 
-  const tone = (demo: boolean) => (demo ? "text-orange-300" : "text-brand-accent");
+  const tone = (demo: boolean | null) => (demo == null ? "text-brand-ink-dim" : demo ? "text-orange-300" : "text-brand-accent");
 
   return (
     <div ref={box} className="relative w-full">
