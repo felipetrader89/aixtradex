@@ -152,7 +152,7 @@ async function scanTurtle(acc: CloudRow, cl: Cl) {
       const loB = lo(h1, n - 22, n - 3);
       const dir = c1 > hiA && c2 <= hiB ? 1 : c1 < loA && c2 >= loB ? -1 : 0;
       if (!dir) continue;
-      const h4 = await closed(cl, sym, "H4", 160); // até 1000 velas por pedido: 160 dias = ~710 velas (a EMA 200 já fica igual à do MT4)
+      const h4 = await brokerH4(cl, sym); // H4 no horário da corretora, igual ao MT4
       const tH4 = trend(h4);
       if (tH4 !== dir) {
         await logCloud(acc.id, "engine-skip", true, { symbol: sym, why: `tartaruga ${dir > 0 ? "compra" : "venda"}: contra a tendência do H4` });
@@ -223,34 +223,58 @@ function brokerDayStart(t: number) {
   const since = ((p.h - 17 + 24) % 24) * 3600_000 + p.mi * 60_000 + p.s * 1000;
   return t - since - (t % 1000);
 }
-const dailyCache = new Map<string, { key: string; bars: Candle[] }>();
+// H1 de 200 dias guardado em memória (5 pedidos na 1ª vez; depois só os últimos 3 dias) - base do diário e do H4 da corretora
+const h1Cache = new Map<string, { bars: Candle[]; at: number }>();
+async function brokerH1(cl: Cl, inst: string) {
+  const now = Date.now();
+  const hit = h1Cache.get(inst);
+  if (hit && now - hit.at < 5 * 60_000) return hit.bars;
+  const fresh: Candle[] = [];
+  const chunks = hit ? [[3 * 86400_000, 0]] : [5, 4, 3, 2, 1].map((k) => [k * 40 * 86400_000, (k - 1) * 40 * 86400_000]);
+  for (const [fromAgo, toAgo] of chunks) {
+    const r = await cl.candlesRange(inst, "H1", new Date(now - fromAgo).toISOString(), new Date(now - toAgo).toISOString());
+    if (!r.ok) throw new Error(`${inst} H1: ${r.error}`);
+    fresh.push(...(r.data.candles ?? []));
+  }
+  const byTime = new Map((hit?.bars ?? []).map((c) => [c.time, c]));
+  for (const c of fresh) byTime.set(c.time, c);
+  const cut = now - 210 * 86400_000;
+  const bars = [...byTime.values()].filter((c) => new Date(c.time).getTime() >= cut).sort((x, y) => (x.time < y.time ? -1 : 1));
+  h1Cache.set(inst, { bars, at: now });
+  return bars;
+}
+const merge = (cs: Candle[]): Candle => ({ time: cs[0].time, open: cs[0].open, high: Math.max(...cs.map((x) => x.high)), low: Math.min(...cs.map((x) => x.low)), close: cs.at(-1)!.close });
+// diário da corretora (só dias fechados)
 async function brokerDaily(cl: Cl, inst: string) {
   const key = brokerDayKey(Date.now());
-  const hit = dailyCache.get(inst);
-  if (hit && hit.key === key) return hit.bars;
-  const now = Date.now();
-  const h1: Candle[] = [];
-  // 200 dias de H1 em pedaços de 40 dias (até 1000 velas por pedido)
-  for (let k = 5; k >= 1; k--) {
-    const from = new Date(now - k * 40 * 86400_000).toISOString();
-    const to = new Date(now - (k - 1) * 40 * 86400_000).toISOString();
-    const r = await cl.candlesRange(inst, "H1", from, to);
-    if (!r.ok) throw new Error(`${inst} H1: ${r.error}`);
-    h1.push(...(r.data.candles ?? []));
-  }
   const byDay = new Map<string, Candle[]>();
-  for (const c of h1) {
+  for (const c of await brokerH1(cl, inst)) {
     const dk = brokerDayKey(new Date(c.time).getTime());
     if (dk === key) continue; // o dia de hoje ainda não fechou
     const list = byDay.get(dk) ?? [];
     list.push(c);
     byDay.set(dk, list);
   }
-  const bars: Candle[] = [...byDay.entries()]
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([, cs]) => ({ time: cs[0].time, open: cs[0].open, high: Math.max(...cs.map((x) => x.high)), low: Math.min(...cs.map((x) => x.low)), close: cs.at(-1)!.close }));
-  dailyCache.set(inst, { key, bars });
-  return bars;
+  return [...byDay.entries()].sort(([x], [y]) => (x < y ? -1 : 1)).map(([, cs]) => merge(cs));
+}
+// H4 da corretora (17/12): a vela de 4 h do MT4 começa no horário da corretora (0h, 4h, 8h... em GMT+2 = 22h, 2h, 6h... UTC);
+// a da API começa em 0h, 4h, 8h UTC e o RSI/ADX do H4 saíam diferentes. Monta com as velas de 1 hora; só velas fechadas.
+function brokerOffsetSec(t: number) {
+  const p = nyParts(t);
+  return Math.round((Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - (t - (t % 1000))) / 3600_000) * 3600 + 7 * 3600;
+}
+async function brokerH4(cl: Cl, inst: string) {
+  const slot = (t: number) => Math.floor((t + brokerOffsetSec(t) * 1000) / (4 * 3600_000));
+  const nowSlot = slot(Date.now());
+  const bySlot = new Map<number, Candle[]>();
+  for (const c of await brokerH1(cl, inst)) {
+    const k = slot(new Date(c.time).getTime());
+    if (k === nowSlot) continue;
+    const list = bySlot.get(k) ?? [];
+    list.push(c);
+    bySlot.set(k, list);
+  }
+  return [...bySlot.entries()].sort(([x], [y]) => x - y).map(([, cs]) => merge(cs));
 }
 
 // ---------------------------------------------------------------- ouro na máxima/mínima de ontem
@@ -336,7 +360,10 @@ function rsi(values: number[], n: number) {
   return dn === 0 ? 100 : 100 - 100 / (1 + up / dn);
 }
 async function snapshotOf(cl: Cl, base: string, inst: string) {
-  const [d1, h4, h1, m15] = [await brokerDaily(cl, inst), await closed(cl, inst, "H4", 160), await closed(cl, inst, "H1", 16), await closed(cl, inst, "M15", 3)];
+  const d1 = await brokerDaily(cl, inst);
+  const h4 = await brokerH4(cl, inst);
+  const h1 = (await brokerH1(cl, inst)).filter((c) => new Date(c.time).getTime() + 3600_000 <= Date.now());
+  const m15 = await closed(cl, inst, "M15", 3);
   if (d1.length < 40 || h4.length < 220 || h1.length < 210) return "";
   const px = await lastPx(cl, inst, "bid");
   if (px == null) return "";
