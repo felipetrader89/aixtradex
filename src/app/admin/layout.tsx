@@ -100,6 +100,8 @@ export default async function AdminLayout({
     // 2026-12-11: Ai X Cortex - o cérebro da Ai X (fichas das estratégias, fontes e provas)
     { href: "/admin/cortex", label: "Ai X Cortex", icon: "brain", group: "Robô e sinais" },
     { href: "/admin/signals", label: "Ai X Signals", icon: "signal", group: "Robô e sinais" },
+    // 2026-12-17: Ai X Cloud - contas da plataforma Exness operadas pelo servidor pela API de negociação
+    { href: "/admin/cloud", label: "Ai X Cloud", icon: "cloud", group: "Robô e sinais" },
     { href: "/admin/intelligence", label: "Ai X Intelligence", icon: "intel", group: "Robô e sinais" },
     { href: "/admin/files", label: "Arquivos do robô", icon: "files", group: "Robô e sinais" },
     { href: "/admin/robot-updates", label: "Atualização do robô", icon: "update", group: "Robô e sinais" },

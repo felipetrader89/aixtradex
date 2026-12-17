@@ -1252,3 +1252,44 @@ export const messages = pgTable(
   },
   (t) => [index("messages_conv_idx").on(t.conversationId, t.createdAt)]
 );
+
+// 17/12: Ai X Cloud - conta da plataforma Exness operada pelo servidor pela API de negociação.
+// key_box = chave privada Ed25519 criptografada (secret-box); user_id nulo = conta de teste do admin.
+export type CloudState = { balance?: string; equity?: string; usedMargin?: string; positions?: number; orders?: number; at?: string };
+export const cloudAccounts = pgTable(
+  "cloud_accounts",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    broker: text("broker").notNull().default("exness"),
+    accountId: text("account_id").notNull().unique(),
+    label: text("label"),
+    gateway: text("gateway").notNull(),
+    apiKey: text("api_key").notNull(),
+    keyBox: text("key_box").notNull(),
+    accessPoint: text("access_point"),
+    isDemo: boolean("is_demo"),
+    currency: text("currency"),
+    leverage: text("leverage"),
+    status: text("status", { enum: ["ok", "error", "paused"] }).notNull().default("ok"),
+    lastError: text("last_error"),
+    lastCheckAt: timestamp("last_check_at", { withTimezone: true }),
+    state: jsonb("state").$type<CloudState>().notNull().default({}),
+    settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("cloud_accounts_user_idx").on(t.userId)]
+);
+
+export const cloudEvents = pgTable(
+  "cloud_events",
+  {
+    id: serial("id").primaryKey(),
+    cloudAccountId: integer("cloud_account_id").notNull().references(() => cloudAccounts.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(), // connect, check, order, close, error
+    ok: boolean("ok").notNull(),
+    detail: jsonb("detail").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("cloud_events_acc_idx").on(t.cloudAccountId, t.createdAt)]
+);
