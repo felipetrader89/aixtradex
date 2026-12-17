@@ -171,8 +171,12 @@ export function exnessClient(creds: ExnessCreds) {
     limits: () => req<Record<string, unknown>>("GET", `/v1/configuration/accounts/${acc}/limits`),
     instruments: (tradableOnly = true) => req<{ instruments?: string[] }>("GET", `/v1/configuration/accounts/${acc}/instruments?tradable_only=${tradableOnly ? "true" : "false"}`),
     conditions: (instrument: string) => req<Conditions>("GET", `/v1/configuration/accounts/${acc}/instruments/${encodeURIComponent(instrument)}/conditions`),
-    candles: (instrument: string, timeframe: string, from: string, count: number) =>
-      req<{ candles?: Candle[] }>("GET", `/v1/market-data/accounts/${acc}/candles?instrument=${encodeURIComponent(instrument)}&timeframe=${timeframe}&from=${encodeURIComponent(from)}&count=${count}`),
+    // priceType "ask" pra posição de venda (o stop da venda é tocado pelo ask)
+    candles: (instrument: string, timeframe: string, from: string, count: number, priceType?: "bid" | "ask") =>
+      req<{ candles?: Candle[] }>(
+        "GET",
+        `/v1/market-data/accounts/${acc}/candles?instrument=${encodeURIComponent(instrument)}&timeframe=${timeframe}&from=${encodeURIComponent(from)}&count=${count}${priceType ? `&price_type=${priceType}` : ""}`,
+      ),
     openPosition: (o: { instrument: string; side: "buy" | "sell"; volume: string; stop_loss_price?: string; take_profit_price?: string; comment?: string }, idem?: string) =>
       req<Ack>("POST", `/v1/trading/accounts/${acc}/positions`, o, idem),
     placeOrder: (o: { instrument: string; side?: "buy" | "sell"; type: "limit" | "stop" | "sltp"; volume?: string; price?: string; position_id?: string; stop_loss_price?: string; take_profit_price?: string }, idem?: string) =>

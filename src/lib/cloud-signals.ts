@@ -154,6 +154,8 @@ async function runAccount(acc: CloudRow, sigs: Sig[]) {
   const cl = clientOf(acc);
   const snap = await cl.snapshot();
   if (!snap.ok) {
+    // "aguarde" da Exness (limite de chamadas) não é erro da conta: tenta na próxima volta
+    if (snap.status === 429 || snap.code === 1 || snap.code === 3015) return;
     await db().update(schema.cloudAccounts).set({ status: "error", lastError: snap.error, lastCheckAt: new Date() }).where(eq(schema.cloudAccounts.id, acc.id));
     return;
   }
@@ -214,6 +216,35 @@ async function runAccount(acc: CloudRow, sigs: Sig[]) {
       await closeTrade(acc, cl, t, "fim de semana (sexta 20h UTC)");
       continue;
     }
+    // STOP MÓVEL EM MEIO ALVO (Connector 3.9, sinais "ht" = ouro máx/mín de ontem): andou metade do caminho até o TP1 = stop na
+    // entrada, depois segue o melhor preço a meio alvo de distância, em degraus de 10% do alvo, nunca volta. Melhor preço = velas M1
+    // desde a abertura (ask na venda). Vale enquanto a posição existir (cada conta segue o próprio preço).
+    if (sig && MOVE_HALF_TARGET_METHODS.includes(sig.method ?? "")) {
+      const o = sltpOf(t.positionId!);
+      const entry = n(pos.open_price);
+      const tgt = Math.abs(n(sig.tp1) - n(sig.entry));
+      if (o && tgt > 0 && entry > 0) {
+        const openedMs = new Date(pos.create_time ?? t.openedAt ?? t.createdAt).getTime();
+        const kc = await cl.candles(t.instrument, "M1", new Date(openedMs - 60_000).toISOString(), Math.min(1000, Math.ceil((now - openedMs) / 60_000) + 3), t.side === 0 ? "bid" : "ask");
+        const cs = kc.ok ? (kc.data.candles ?? []) : [];
+        if (cs.length) {
+          const best = t.side === 0 ? Math.max(...cs.map((c) => c.high)) : Math.min(...cs.map((c) => c.low));
+          const fav = t.side === 0 ? best - entry : entry - best;
+          if (fav >= tgt / 2) {
+            const stepT = tgt * 0.1;
+            const gain = Math.floor((fav - tgt / 2) / stepT + 1e-9) * stepT;
+            const want = t.side === 0 ? entry + gain : entry - gain;
+            const cur = o.stop_loss_price ? n(o.stop_loss_price) : null;
+            if (cur == null || (t.side === 0 ? want > cur + 1e-9 : want < cur - 1e-9)) {
+              const digits = (await conditions(acc, cl, t.instrument))?.point_digits ?? sig.digits;
+              const r = await cl.modifyOrder(o.order_id, { stop_loss_price: fmtPrice(want, digits) });
+              await logCloud(acc.id, "stop", r.ok, { signal: sig.id, part: t.part, to: fmtPrice(want, digits), why: "meio alvo -> móvel", error: r.ok ? undefined : r.error });
+              if (r.ok) o.stop_loss_price = fmtPrice(want, digits);
+            }
+          }
+        }
+      }
+    }
     if (!sig || sig.status === "sl" || sig.status === "be") continue; // cada conta segue o próprio stop
     const k = levelOf(sig);
     const want = ladderStop(sig, k, cfg);
@@ -250,10 +281,6 @@ async function runAccount(acc: CloudRow, sigs: Sig[]) {
     // motivos que não mudam: pula de vez (e anota)
     if (isTestSignal(sig)) {
       await skip("sinal em teste (o Connector também não executa)");
-      continue;
-    }
-    if (MOVE_HALF_TARGET_METHODS.includes(sig.method ?? "")) {
-      await skip("método com stop móvel em meio alvo: ainda não suportado no Cloud");
       continue;
     }
     if ((cfg.methods?.length && !cfg.methods.includes(sig.method ?? "")) || (cfg.symbols?.length && !cfg.symbols.includes(sig.symbol))) continue;

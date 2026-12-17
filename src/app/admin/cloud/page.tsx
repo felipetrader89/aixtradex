@@ -195,6 +195,7 @@ const MODES: [string, string][] = [
   ["tp3", "Tudo no TP3"],
 ];
 const TRAILS: [string, string][] = [
+  ["off", "Desligada (o stop fica onde o sinal mandou)"],
   ["be2", "Zero a zero no TP2, depois um alvo atrás"],
   ["full", "Um alvo atrás (entrada no TP1)"],
   ["half", "Meio canal"],
@@ -258,7 +259,7 @@ function SignalsBox({ id, cfg, trades, currency }: { id: number; cfg: Cfg; trade
             <label className={adminLabel} htmlFor={`trail${id}`}>
               Escada do stop
             </label>
-            <select id={`trail${id}`} name="trailMode" defaultValue={cfg.trailMode} className={`${adminInput} w-full`}>
+            <select id={`trail${id}`} name="trailMode" defaultValue={cfg.trail ? cfg.trailMode : "off"} className={`${adminInput} w-full`}>
               {TRAILS.map(([v, l]) => (
                 <option key={v} value={v}>
                   {l}

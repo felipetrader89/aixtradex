@@ -88,12 +88,12 @@ export async function saveCloudSignalsAction(form: FormData) {
     riskPct: num("riskPct", 0.1, 5, 0.5),
     mode: (SIGNAL_MODES as readonly string[]).includes(mode) ? mode : "split123",
     trailMode: (TRAIL_MODES as readonly string[]).includes(trailMode) ? trailMode : "be2",
-    trail: true,
+    trail: trailMode !== "off",
     maxOpen: Math.round(num("maxOpen", 1, 10, 5)),
     dailyLossPct: num("dailyLossPct", 0, 20, 3),
     ...(active ? {} : { pausedUntil: undefined }),
   });
-  await logEvent(admin.email, "cloud.signals", `Ai X Cloud: sinais ${active ? "LIGADOS" : "desligados"} na conta ${row.accountId} (risco ${next.riskPct}%, ${next.mode}, escada ${next.trailMode})`);
+  await logEvent(admin.email, "cloud.signals", `Ai X Cloud: sinais ${active ? "LIGADOS" : "desligados"} na conta ${row.accountId} (risco ${next.riskPct}%, ${next.mode}, escada ${next.trail ? next.trailMode : "desligada"})`);
   void kickCloudSignals();
   back(active ? `Ai X Signals ligado na conta ${row.accountId}: entra só nos sinais publicados daqui pra frente. ✅` : `Ai X Signals desligado na conta ${row.accountId}. As posições abertas seguem cuidadas até fechar.`);
 }
