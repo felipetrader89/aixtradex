@@ -1333,3 +1333,28 @@ export const orderReceipts = pgTable("order_receipts", {
   by: text("by"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// 17/12: motor de sinais NA NUVEM (lib/cloud-engine.ts). Fase "shadow": anota o sinal que publicaria (sem publicar) pra comparar
+// com o motor do MT4 (matched_signal_id = o sinal real equivalente). bar_key = método|ativo|vela (nunca anota 2x o mesmo sinal).
+export const cloudEngineSignals = pgTable(
+  "cloud_engine_signals",
+  {
+    id: serial("id").primaryKey(),
+    method: text("method").notNull(),
+    symbol: text("symbol").notNull(),
+    side: integer("side").notNull(),
+    entry: numeric("entry", { precision: 18, scale: 6 }).notNull(),
+    sl: numeric("sl", { precision: 18, scale: 6 }).notNull(),
+    tp1: numeric("tp1", { precision: 18, scale: 6 }).notNull(),
+    tp2: numeric("tp2", { precision: 18, scale: 6 }).notNull(),
+    tp3: numeric("tp3", { precision: 18, scale: 6 }).notNull(),
+    tp4: numeric("tp4", { precision: 18, scale: 6 }),
+    tp5: numeric("tp5", { precision: 18, scale: 6 }),
+    barKey: text("bar_key").notNull().unique(),
+    mode: text("mode").notNull().default("shadow"),
+    note: text("note"),
+    matchedSignalId: integer("matched_signal_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("cloud_engine_signals_created_idx").on(t.createdAt)]
+);

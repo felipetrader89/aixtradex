@@ -171,6 +171,12 @@ export function exnessClient(creds: ExnessCreds) {
     limits: () => req<Record<string, unknown>>("GET", `/v1/configuration/accounts/${acc}/limits`),
     instruments: (tradableOnly = true) => req<{ instruments?: string[] }>("GET", `/v1/configuration/accounts/${acc}/instruments?tradable_only=${tradableOnly ? "true" : "false"}`),
     conditions: (instrument: string) => req<Conditions>("GET", `/v1/configuration/accounts/${acc}/instruments/${encodeURIComponent(instrument)}/conditions`),
+    // velas de um intervalo (from até to, sem incluir to) - no máximo 1000 por chamada
+    candlesRange: (instrument: string, timeframe: string, from: string, to: string, priceType?: "bid" | "ask") =>
+      req<{ candles?: Candle[] }>(
+        "GET",
+        `/v1/market-data/accounts/${acc}/candles?instrument=${encodeURIComponent(instrument)}&timeframe=${timeframe}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}${priceType ? `&price_type=${priceType}` : ""}`,
+      ),
     // priceType "ask" pra posição de venda (o stop da venda é tocado pelo ask)
     candles: (instrument: string, timeframe: string, from: string, count: number, priceType?: "bid" | "ask") =>
       req<{ candles?: Candle[] }>(

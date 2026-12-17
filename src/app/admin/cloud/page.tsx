@@ -1,5 +1,6 @@
 import { CLOUD_ROLES, cloudAdminList, cloudEventsOf } from "@/lib/cloud";
 import { APPROVE_MIN_OPS, APPROVE_WR, strategyScoreboard, type StrategyScore } from "@/lib/strategy-scoreboard";
+import { engineComparison } from "@/lib/cloud-engine";
 import { connectCloudAction, refreshCloudAction, removeCloudAction, saveCloudSignalsAction, setCloudRoleAction, testOrderCloudAction } from "@/app/actions/cloud";
 import { cloudSignalSettings, cloudTradesOf } from "@/lib/cloud-signals";
 import { maskTail } from "@/lib/secret-box";
@@ -20,6 +21,7 @@ export default async function AdminCloud({ searchParams }: Props) {
   const sigCfg = await Promise.all(rows.map((r) => cloudSignalSettings(r)));
   const trades = await Promise.all(rows.map((r) => cloudTradesOf(r.id, 20)));
   const board = await strategyScoreboard().catch(() => [] as StrategyScore[]);
+  const cmp = await engineComparison(7).catch(() => null);
 
   const accountPanel = (r: (typeof rows)[number], i: number) => (
     <Panel key={r.id} title={`${r.label || "Conta"} · ${r.accountId}`}>
@@ -256,6 +258,7 @@ export default async function AdminCloud({ searchParams }: Props) {
               list.map(({ r, i }) => accountPanel(r, i))
             )}
             {role.key === "approved" && <Scoreboard rows={board} />}
+            {role.key === "signals" && cmp && <EnginePanel cmp={cmp} />}
           </section>
         );
       })}
@@ -269,7 +272,7 @@ export default async function AdminCloud({ searchParams }: Props) {
   );
 }
 
-const KIND: Record<string, string> = { connect: "Conta ligada", check: "Leitura", test: "Ordem de teste", order: "Ordem de sinal", close: "Fechamento", stop: "Stop movido", skip: "Sinal pulado", guard: "Proteção", error: "Erro" };
+const KIND: Record<string, string> = { connect: "Conta ligada", check: "Leitura", test: "Ordem de teste", order: "Ordem de sinal", close: "Fechamento", stop: "Stop movido", skip: "Sinal pulado", guard: "Proteção", error: "Erro", engine: "Motor na nuvem", "engine-skip": "Motor na nuvem: não entrou" };
 
 const MODES: [string, string][] = [
   ["split123", "Dividir em 3 alvos (TP1, TP2, TP3)"],
@@ -484,6 +487,61 @@ function Scoreboard({ rows }: { rows: StrategyScore[] }) {
             ))}
           </tbody>
         </table>
+      </div>
+    </Panel>
+  );
+}
+
+type Cmp = Awaited<ReturnType<typeof engineComparison>>;
+const METHOD: Record<string, string> = { turtle: "Tartaruga", pdhl: "Ouro máx/mín de ontem" };
+const hm = (d: Date) => d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+// 17/12: motor de sinais na nuvem EM SOMBRA x motor do MT4 (notebook): o que a nuvem publicaria e se o MT4 publicou o mesmo
+function EnginePanel({ cmp }: { cmp: NonNullable<Cmp> }) {
+  const realById = new Map(cmp.real.map((r) => [r.id, r]));
+  const hits = cmp.cloud.filter((c) => c.matchedSignalId).length;
+  return (
+    <Panel title={`Motor de sinais na nuvem · em sombra (7 dias): ${cmp.cloud.length} da nuvem · ${cmp.real.length} do MT4 · ${hits} iguais`}>
+      <p className="mb-3 text-xs leading-relaxed text-brand-ink-dim">
+        A nuvem roda as mesmas regras do motor do MT4 (tartaruga nas moedas e ouro na máxima/mínima de ontem) lendo os preços desta conta, mas <b className="text-brand-ink">ainda não publica</b>:
+        só anota. Quando os dois baterem por 1 semana, a nuvem passa a publicar e o MT4 do notebook pode ser desligado.
+      </p>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="min-w-0">
+          <p className={adminLabel}>O que a nuvem publicaria</p>
+          {cmp.cloud.length === 0 ? (
+            <p className="text-sm text-brand-ink-dim">Nenhum ainda. A tartaruga olha as moedas a cada 15 min (7-20 h UTC) e o ouro é checado a cada minuto (7-17 h UTC).</p>
+          ) : (
+            <ul className="flex flex-col gap-1.5 text-xs">
+              {cmp.cloud.map((c) => {
+                const r = c.matchedSignalId ? realById.get(c.matchedSignalId) : null;
+                return (
+                  <li key={c.id} className="rounded-lg border border-brand-hairline px-3 py-2">
+                    <span className="font-semibold text-brand-ink">{`${c.symbol} ${c.side ? "venda" : "compra"}`}</span>
+                    <span className="text-brand-ink-dim">{` · ${METHOD[c.method] ?? c.method} · ${hm(c.createdAt)} · entrada ${Number(c.entry)}`}</span>{" "}
+                    {r ? <Badge tone="ok">{`igual ao MT4 #${r.id} (${Number(r.entry)})`}</Badge> : <Badge tone="warn">MT4 não publicou</Badge>}
+                    {c.note && <p className="mt-0.5 text-[11px] text-brand-ink-dim">{c.note}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <div className="min-w-0">
+          <p className={adminLabel}>O que o MT4 publicou e a nuvem não viu</p>
+          {cmp.missed.length === 0 ? (
+            <p className="text-sm text-brand-ink-dim">Nada: tudo o que o MT4 publicou a nuvem também viu.</p>
+          ) : (
+            <ul className="flex flex-col gap-1.5 text-xs">
+              {cmp.missed.map((r) => (
+                <li key={r.id} className="rounded-lg border border-brand-hairline px-3 py-2">
+                  <span className="font-semibold text-brand-ink">{`#${r.id} ${r.symbol} ${r.side ? "venda" : "compra"}`}</span>
+                  <span className="text-brand-ink-dim">{` · ${METHOD[r.method ?? ""] ?? r.method} · ${hm(r.createdAt)} · entrada ${Number(r.entry)} · ${r.status}`}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </Panel>
   );
