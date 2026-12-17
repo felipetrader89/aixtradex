@@ -127,7 +127,7 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href={siteConfig.telegramDmUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                <a href={siteConfig.telegramBotUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
                   {t("telegramDm")}
                 </a>
               </li>

@@ -264,7 +264,7 @@ function FloatMenu({ prefs, logoExists, show }: { prefs: HomeMenuPrefs; logoExis
                 {tNav("account")}
               </Link>
               <a
-                href={siteConfig.telegramDmUrl}
+                href={siteConfig.telegramBotUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 rounded-md bg-gradient-to-b from-brand-accent to-brand-accent-dark px-4 py-3 text-sm font-bold text-brand-bg"
@@ -314,7 +314,7 @@ function FloatMenu({ prefs, logoExists, show }: { prefs: HomeMenuPrefs; logoExis
                 <IconLock className="!h-3.5 !w-3.5" />
                 {tNav("account")}
               </Link>
-              <a href={siteConfig.telegramDmUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 rounded-md bg-brand-accent px-2 py-2 text-xs font-bold text-brand-bg">
+              <a href={siteConfig.telegramBotUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 rounded-md bg-brand-accent px-2 py-2 text-xs font-bold text-brand-bg">
                 <IconTelegram className="!h-3.5 !w-3.5" />
                 {tNav("cta")}
               </a>
@@ -473,7 +473,7 @@ export function Header({ logoExists, homeMenu }: { logoExists: boolean; homeMenu
             {tNav("account")}
           </Link>
           <a
-            href={siteConfig.telegramDmUrl}
+            href={siteConfig.telegramBotUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={tNav("cta")}
@@ -558,7 +558,7 @@ export function Header({ logoExists, homeMenu }: { logoExists: boolean; homeMenu
               {tNav("account")}
             </Link>
             <a
-              href={siteConfig.telegramDmUrl}
+              href={siteConfig.telegramBotUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 rounded-full bg-gradient-to-b from-brand-accent to-brand-accent-dark px-4 py-3 text-sm font-bold text-brand-bg"
