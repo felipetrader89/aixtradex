@@ -121,7 +121,7 @@ export default async function LicensesPage({ params }: Props) {
                   max={license.maxAccounts}
                   initial={logins}
                   swapsLeft={swapsLeft(license)}
-                  supportUrl={siteConfig.telegramDmUrl}
+                  supportUrl={siteConfig.telegramBotUrl}
                 />
               </div>
               {license.plan === "trial" && license.status === "active" && (

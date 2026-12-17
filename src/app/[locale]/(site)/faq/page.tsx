@@ -57,7 +57,7 @@ export default async function FaqPage({ params }: Props) {
         </div>
 
         <div className="lg:sticky lg:top-24">
-          <TelegramCta title={t("cta.title")} body={t("cta.body")} cta={t("cta.button")} href={siteConfig.telegramDmUrl} />
+          <TelegramCta title={t("cta.title")} body={t("cta.body")} cta={t("cta.button")} href={siteConfig.telegramBotUrl} />
         </div>
       </div>
 

@@ -374,11 +374,11 @@ export default async function AccountLayout({
       count: pending.n,
       group: gAc,
     },
+    // 17/12 (Alesson): Suporte = página igual à de contato do site (bot do Telegram, formulário, grupo, email) - antes abria o privado
     {
-      href: siteConfig.telegramDmUrl,
+      href: `${base}/support`,
       label: t("nav.support"),
       icon: "support",
-      external: true,
       group: gAc,
     },
     // admin: atalho pro painel admin em todo menu (inclusive na grade do celular)

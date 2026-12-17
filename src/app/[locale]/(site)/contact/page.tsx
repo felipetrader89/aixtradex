@@ -27,7 +27,7 @@ export default async function ContactPage({ params }: Props) {
   const cards = t.raw("cards") as { t: string; d: string; cta: string }[];
   const quick = t.raw("quick") as { t: string; href: string }[];
   const channels = [
-    { Icon: IconTelegram, href: siteConfig.telegramDmUrl, primary: true, external: true },
+    { Icon: IconTelegram, href: siteConfig.telegramBotUrl, primary: true, external: true },
     { Icon: IconUser, href: siteConfig.telegramUrl, primary: false, external: true },
     { Icon: IconChat, href: `mailto:${EMAIL}`, primary: false, external: false },
   ];

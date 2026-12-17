@@ -71,7 +71,7 @@ export default async function GuidePage({ params }: Props) {
         </ul>
         <p className="mt-5 text-sm text-brand-ink-dim">
           {t("guide.help")}:{" "}
-          <a href={siteConfig.telegramDmUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-accent hover:underline">
+          <a href={siteConfig.telegramBotUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-accent hover:underline">
             @AlessonFelipe89
           </a>
         </p>

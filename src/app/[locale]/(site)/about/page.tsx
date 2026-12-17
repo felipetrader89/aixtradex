@@ -89,7 +89,7 @@ export default async function AboutPage({ params }: Props) {
             title={t("closing.title")}
             body={t("closing.body")}
             cta={t("cta")}
-            href={siteConfig.telegramDmUrl}
+            href={siteConfig.telegramBotUrl}
           />
         </div>
       </div>

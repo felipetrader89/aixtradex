@@ -2,6 +2,8 @@ export const siteConfig = {
   name: "Ai X TradeX",
   telegramUrl: "https://t.me/AiXTradeX",
   telegramDmUrl: "https://t.me/AlessonFelipe89",
+  // 17/12: bot de atendimento - responde na hora (boas-vindas + links) e a conversa cai em Admin → Atendimento (Alesson responde de lá)
+  telegramBotUrl: "https://t.me/AiXTradeXBot",
   youtubeUrl: "https://www.youtube.com/@AiXTradeX",
   instagramUrl: "https://www.instagram.com/aixtradex",
   tiktokUrl: "https://www.tiktok.com/@aixtradex",

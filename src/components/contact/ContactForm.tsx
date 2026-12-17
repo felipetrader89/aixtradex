@@ -6,10 +6,11 @@ import { contactFormAction } from "@/app/actions/inbox";
 
 // 16/12: formulário da página Contato - cai na Central de Atendimento do admin (resposta por email).
 // Regra dos formulários: o botão nunca fica morto sem explicação; campo faltando fica vermelho com o motivo.
-export function ContactForm() {
+// 17/12: no painel do cliente vem preenchido com o nome, email e telefone do cadastro
+export function ContactForm({ initial }: { initial?: { name?: string; email?: string; phone?: string } } = {}) {
   const t = useTranslations("Contact.form");
   const locale = useLocale();
-  const [v, setV] = useState({ name: "", email: "", phone: "", text: "", website: "" });
+  const [v, setV] = useState({ name: initial?.name ?? "", email: initial?.email ?? "", phone: initial?.phone ?? "", text: "", website: "" });
   const [bad, setBad] = useState<Record<string, boolean>>({});
   const [state, setState] = useState<"idle" | "ok" | "fields" | "limit" | "server">("idle");
   const [pending, start] = useTransition();

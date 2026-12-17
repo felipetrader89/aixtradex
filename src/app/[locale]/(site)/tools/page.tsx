@@ -99,7 +99,7 @@ export default async function ToolsPage({ params }: Props) {
             </div>
             <div className="flex flex-col items-start gap-3 lg:items-center lg:text-center">
               <p className="text-sm text-brand-ink-dim">{ta("ctaNote")}</p>
-              <a href={siteConfig.telegramDmUrl} target="_blank" rel="noopener noreferrer" className="rounded-full bg-brand-accent px-6 py-3 text-sm font-bold text-brand-bg hover:brightness-110">
+              <a href={siteConfig.telegramBotUrl} target="_blank" rel="noopener noreferrer" className="rounded-full bg-brand-accent px-6 py-3 text-sm font-bold text-brand-bg hover:brightness-110">
                 {ta("cta")} →
               </a>
             </div>

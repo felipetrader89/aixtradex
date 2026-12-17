@@ -778,9 +778,9 @@
     "intro": "Questions before you start, help with installation or license support: the person who answers is the one who builds and runs the robot.",
     "cards": [
       {
-        "t": "Telegram direct",
-        "d": "The fastest channel. Message me privately.",
-        "cta": "Message on Telegram"
+        "t": "Telegram (support)",
+        "d": "The fastest channel: the bot answers right away with the right links and I reply to your question there myself.",
+        "cta": "Open on Telegram"
       },
       {
         "t": "Telegram group",
@@ -4641,6 +4641,28 @@
       "doneH": "Congratulations! Your live account is connected",
       "doneP": "The robot is already trading live account {login} at {broker}. Follow everything on the Dashboard and in the Trading Room.",
       "noticeCta": "Step by step to go live"
+    },
+    "supportPage": {
+      "intro": "Talk to us on the channel you prefer. Every message reaches me and I answer personally.",
+      "quickTitle": "The answer may already be here",
+      "quick": [
+        {
+          "t": "Installation guide",
+          "href": "guide"
+        },
+        {
+          "t": "Downloads",
+          "href": "downloads"
+        },
+        {
+          "t": "FAQ",
+          "href": "/faq"
+        },
+        {
+          "t": "Go live",
+          "href": "go-live"
+        }
+      ]
     }
   },
   "Claim": {

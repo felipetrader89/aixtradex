@@ -778,9 +778,9 @@
     "intro": "Dudas antes de empezar, ayuda con la instalación o soporte de la licencia: quien responde es quien desarrolla y opera el robot.",
     "cards": [
       {
-        "t": "Telegram directo",
-        "d": "El canal más rápido. Escríbeme en privado.",
-        "cta": "Hablar por Telegram"
+        "t": "Telegram (atención)",
+        "d": "El canal más rápido: el bot responde al instante con los enlaces correctos y yo mismo respondo tu duda por ahí.",
+        "cta": "Abrir en Telegram"
       },
       {
         "t": "Grupo de Telegram",
@@ -4641,6 +4641,28 @@
       "doneH": "¡Felicidades! Tu cuenta real está conectada",
       "doneP": "El robot ya opera la cuenta real {login} en {broker}. Sigue todo en el Dashboard y en la Sala de Operaciones.",
       "noticeCta": "Paso a paso a cuenta real"
+    },
+    "supportPage": {
+      "intro": "Habla con nosotros por el canal que prefieras. Cada mensaje me llega y respondo personalmente.",
+      "quickTitle": "Quizás la respuesta ya está aquí",
+      "quick": [
+        {
+          "t": "Guía de instalación",
+          "href": "guide"
+        },
+        {
+          "t": "Descargas",
+          "href": "downloads"
+        },
+        {
+          "t": "Preguntas frecuentes",
+          "href": "/faq"
+        },
+        {
+          "t": "Pasar a cuenta real",
+          "href": "go-live"
+        }
+      ]
     }
   },
   "Claim": {

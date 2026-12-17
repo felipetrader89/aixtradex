@@ -482,7 +482,7 @@ export default async function HomePage({ params }: Props) {
                   {t("aboutTeaser.cta")}
                   <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
                 </Link>
-                <a href={siteConfig.telegramDmUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink-dim hover:text-brand-accent">
+                <a href={siteConfig.telegramBotUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink-dim hover:text-brand-accent">
                   <IconTelegram className="!h-4 !w-4" />
                   {t("aboutTeaser.telegram")}
                 </a>
@@ -568,7 +568,7 @@ export default async function HomePage({ params }: Props) {
               </ul>
               <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center md:justify-start">
                 <Button href="/trial">{t("finalCta.primary")}</Button>
-                <Button href={siteConfig.telegramDmUrl} variant="secondary">
+                <Button href={siteConfig.telegramBotUrl} variant="secondary">
                   <IconTelegram className="!h-4 !w-4" />
                   {t("finalCta.secondary")}
                 </Button>
