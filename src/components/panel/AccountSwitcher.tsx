@@ -77,7 +77,7 @@ export function AccountSwitcher({ accounts, selected, labels }: { accounts: Swit
         title={labels.choose}
         className={`flex h-10 w-full items-center rounded-lg border bg-brand-surface/80 text-left transition ${open ? "border-brand-accent/60" : "border-brand-hairline hover:border-brand-accent/50"}`}
       >
-        <span className="flex shrink-0 items-center gap-2 pl-3 pr-2.5">
+        <span className="flex shrink-0 items-center gap-2 pl-2.5 pr-2 2xl:pl-3 2xl:pr-2.5">
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${current.online ? "bg-brand-accent shadow-[0_0_8px_var(--color-brand-accent)]" : "bg-brand-ink-dim/50"}`}
             aria-label={current.online ? labels.online : labels.offline}
@@ -91,7 +91,7 @@ export function AccountSwitcher({ accounts, selected, labels }: { accounts: Swit
           )}
         </span>
         <span className="h-6 w-px shrink-0 bg-brand-hairline" aria-hidden />
-        <span className={`ml-auto whitespace-nowrap px-3 font-mono text-sm font-bold ${tone(current.demo)}`}>{money(current.balance, current.currency)}</span>
+        <span className={`ml-auto whitespace-nowrap px-2.5 font-mono text-sm font-bold 2xl:px-3 ${tone(current.demo)}`}>{money(current.balance, current.currency)}</span>
       </button>
 
       {open && accounts.length > 1 && (

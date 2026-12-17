@@ -484,6 +484,7 @@ export default async function AccountLayout({
           siteHref: `/${locale}`,
           labels: { profile: t("nav.profile"), site: t("viewSite"), menu: t("signedInAs"), layout: t("menu.title") },
           logout,
+          install: <InstallButton />,
         }}
         mobileExtra={logout}
         favKey="client"
@@ -521,7 +522,10 @@ export default async function AccountLayout({
         topRight={
           <>
             <ReloadButton label={t("reload")} />
-            <InstallButton />
+            {/* no notebook o "Instalar app" fica dentro do menu do avatar (a logo grande precisa do espaço) */}
+            <span className="flex lg:hidden min-[1536px]:flex">
+              <InstallButton />
+            </span>
             <LanguageSwitcher />
           </>
         }

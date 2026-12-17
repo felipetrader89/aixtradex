@@ -427,7 +427,7 @@ function GroupTilesTop({ items, isActive, full, mega, inline }: { items: PanelNa
   const loose = groups.filter((g) => !g.name).flatMap((g) => g.items);
   // na linha do topo do cliente (inline) os botões ficam mais justos pra caber tudo numa linha no notebook (1297 px)
   const tile = (on: boolean, hot: boolean) =>
-    `flex items-center rounded-lg border text-sm transition-colors ${inline ? "h-10 gap-1.5 px-2.5 2xl:gap-2 2xl:px-3" : "gap-2 px-3 py-2"} ${
+    `flex items-center rounded-lg border text-sm transition-colors ${inline ? "h-10 gap-1.5 px-2 2xl:gap-2 2xl:px-3" : "gap-2 px-3 py-2"} ${
       on ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent" : hot ? "border-brand-accent/40 bg-brand-surface-2 text-brand-ink" : "border-brand-hairline bg-brand-surface/60 text-brand-ink-dim hover:border-brand-accent/40 hover:text-brand-ink"
     }`;
   return (
@@ -863,6 +863,8 @@ export type UserMenuProps = {
   siteHref: string;
   labels: { profile: string; site: string; menu: string; layout: string };
   logout: React.ReactNode;
+  // botão "Instalar app": no notebook (até 1536 px) sai do topo e fica aqui dentro (a logo grande precisa do espaço)
+  install?: React.ReactNode;
 };
 function UserMenu({ u, switcher }: { u: UserMenuProps; switcher: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -911,6 +913,7 @@ function UserMenu({ u, switcher }: { u: UserMenuProps; switcher: React.ReactNode
             <span className="text-xs text-brand-ink-dim">{u.labels.layout}</span>
             {switcher}
           </div>
+          {u.install && <div className="flex px-2.5 py-1.5 min-[1536px]:hidden">{u.install}</div>}
           <Link href={u.siteHref} onClick={() => setOpen(false)} role="menuitem" className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-brand-ink hover:bg-brand-surface-2">
             <PanelIconSvg name="site" className="h-4 w-4 text-brand-accent" />
             {u.labels.site} ↗
@@ -1330,7 +1333,7 @@ export function PanelShell({
         <header className="sticky top-0 z-50 hidden border-b border-brand-hairline bg-brand-bg/95 backdrop-blur lg:block">
           {/* 17/12 cliente (modelo da Exness): logo | menu | conta + saldo | sininho | recarregar | bandeira | avatar + nome, numa linha */}
           {client && (
-            <div className="flex items-center gap-3 px-5 py-2.5 2xl:gap-4 2xl:px-8">
+            <div className="flex items-center gap-2.5 px-4 py-2.5 2xl:gap-4 2xl:px-8">
               <div className="shrink-0">{brand}</div>
               <div className="min-w-0 flex-1">
                 {inlineMenu &&
