@@ -425,13 +425,14 @@ function GroupTilesTop({ items, isActive, full, mega, inline }: { items: PanelNa
   const groups = groupsOf(items);
   const named = groups.filter((g) => g.name);
   const loose = groups.filter((g) => !g.name).flatMap((g) => g.items);
+  // na linha do topo do cliente (inline) os botões ficam mais justos pra caber tudo numa linha no notebook (1297 px)
   const tile = (on: boolean, hot: boolean) =>
-    `flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
+    `flex items-center rounded-lg border text-sm transition-colors ${inline ? "h-10 gap-1.5 px-2.5 2xl:gap-2 2xl:px-3" : "gap-2 px-3 py-2"} ${
       on ? "border-brand-accent/60 bg-brand-accent/15 font-semibold text-brand-accent" : hot ? "border-brand-accent/40 bg-brand-surface-2 text-brand-ink" : "border-brand-hairline bg-brand-surface/60 text-brand-ink-dim hover:border-brand-accent/40 hover:text-brand-ink"
     }`;
   return (
     <div className={inline ? "relative" : `relative mx-auto px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`} onMouseLeave={() => setOpen(null)}>
-      <nav className="flex flex-wrap items-center gap-1.5">
+      <nav className={`flex flex-wrap items-center ${inline ? "gap-1 2xl:gap-1.5" : "gap-1.5"}`}>
         {named.map((g) => (
           <div key={g.name} className={mega ? "" : "relative"} onMouseEnter={() => setOpen(g.name)}>
             <button type="button" onClick={() => setOpen((o) => (o === g.name ? null : g.name))} aria-expanded={open === g.name} className={tile(g.items.some(isActive), open === g.name)}>
@@ -1329,7 +1330,7 @@ export function PanelShell({
         <header className="sticky top-0 z-50 hidden border-b border-brand-hairline bg-brand-bg/95 backdrop-blur lg:block">
           {/* 17/12 cliente (modelo da Exness): logo | menu | conta + saldo | sininho | recarregar | bandeira | avatar + nome, numa linha */}
           {client && (
-            <div className="flex items-center gap-4 px-6 py-2.5 xl:px-8">
+            <div className="flex items-center gap-3 px-5 py-2.5 2xl:gap-4 2xl:px-8">
               <div className="shrink-0 [&_img]:h-auto [&_img]:max-h-11 [&_img]:w-auto">{brand}</div>
               <div className="min-w-0 flex-1">
                 {inlineMenu &&
@@ -1339,7 +1340,7 @@ export function PanelShell({
                     <GroupTilesTop items={items} isActive={isActive} full mega={menuStyle === "mega"} inline />
                   ))}
               </div>
-              <div className="flex shrink-0 items-center gap-2.5">
+              <div className="flex shrink-0 items-center gap-2 2xl:gap-2.5">
                 {account}
                 {wide && actions}
                 {topRight}

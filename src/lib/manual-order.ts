@@ -1,14 +1,15 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { newOrderCode } from "@/lib/licensing";
-import { PRODUCT } from "@/lib/plans";
+import { newLicenseKey, newOrderCode } from "@/lib/licensing";
+import { checkTx, type TxCheck } from "@/lib/tx-check";
+import { MONTHLY_DAYS, PLAN_ACCOUNTS, PLAN_MAX_ACCOUNTS, PRODUCT, newLifetimeProUntil, planLabelPt } from "@/lib/plans";
 import { logEvent } from "@/lib/config";
 
 // 17/12 (Alesson): registrar o PAGAMENTO ANTIGO de um cliente (achou o comprovante, mas o pedido não existe no portal).
 // Cria o pedido JÁ PAGO na data/hora do pagamento (entra na receita daquele dia/mês/ano, na ficha e em Pedidos), o recebimento
-// (crypto_deposits source "manual", ligado ao pedido - aparece em Recebimentos) e guarda o comprovante. NÃO cria nem mexe em
-// licença (o cliente antigo já tem a dele), NÃO manda email, NÃO gera comissão de indicação e NÃO avisa o celular.
+// (crypto_deposits source "manual", ligado ao pedido - aparece em Recebimentos), confere a hash na rede, guarda o comprovante
+// e atualiza a licença como o pagamento automático (applyManualLicense), NÃO manda email, NÃO gera comissão e NÃO avisa o celular.
 
 export const MANUAL_PLANS = {
   lifetime: { label: "Vitalícia", plan: "lifetime", tier: "full" },
@@ -57,6 +58,46 @@ export type ManualOrderInput = {
   by: string;
 };
 
+type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
+
+// 17/12 (Alesson: "o plano do Gabor continua mensal"): o pagamento registrado ATUALIZA A LICENÇA como o pagamento automático:
+//   Vitalícia -> a licença vira Vitalícia (sem vencimento, ferramentas Pro incluídas por 3 meses, pelo menos 5 contas MT4);
+//   Mensal    -> vira Mensal do nível pago, vencimento = o maior entre o atual e 30 dias depois do pagamento (nunca encurta);
+//   sem licença escolhida (Vitalícia/Mensal) -> cria a licença nova, como na compra; Passe -> só o registro.
+export async function applyManualLicense(tx: Tx, o: { id: string; code: string; userId: string; product: string; plan: string; tier: string }, licenseId: string | null, paidAt: Date) {
+  const label = planLabelPt(o.plan, null, o.tier);
+  if (o.plan === "trial") return null;
+  if (licenseId) {
+    const [lic] = await tx.select().from(schema.licenses).where(eq(schema.licenses.id, licenseId));
+    if (!lic) return null;
+    const note = `${lic.notes ? `${lic.notes} · ` : ""}${new Date().toISOString().slice(0, 10)}: virou ${label} pelo pagamento antigo registrado (pedido ${o.code})`.slice(0, 1000);
+    if (o.plan === "lifetime") {
+      await tx
+        .update(schema.licenses)
+        .set({ plan: "lifetime", tier: "full", status: "active", expiresAt: null, maxAccounts: Math.max(lic.maxAccounts, PLAN_MAX_ACCOUNTS.lifetime), proUntil: lic.proUntil && lic.proUntil > new Date() ? lic.proUntil : newLifetimeProUntil(), notes: note })
+        .where(eq(schema.licenses.id, lic.id));
+      return `licença ${lic.key}: ${planLabelPt(lic.plan, null, lic.tier)} → Vitalícia (sem vencimento)`;
+    }
+    if (lic.plan === "lifetime") return `licença ${lic.key} já é Vitalícia (não mudou)`;
+    const until = new Date(Math.max(lic.expiresAt?.getTime() ?? 0, paidAt.getTime() + MONTHLY_DAYS * 86_400_000));
+    await tx.update(schema.licenses).set({ plan: "monthly", tier: o.tier as "full" | "start" | "pro", status: "active", expiresAt: until, notes: note }).where(eq(schema.licenses.id, lic.id));
+    return `licença ${lic.key}: ${planLabelPt(lic.plan, null, lic.tier)} → ${label}, vence ${until.toISOString().slice(0, 10)}`;
+  }
+  const key = newLicenseKey();
+  await tx.insert(schema.licenses).values({
+    key,
+    userId: o.userId,
+    product: o.product,
+    plan: o.plan as "monthly" | "lifetime",
+    tier: o.tier as "full" | "start" | "pro",
+    maxAccounts: o.plan === "lifetime" ? PLAN_MAX_ACCOUNTS.lifetime : PLAN_ACCOUNTS[o.tier === "start" ? "licenseStart" : o.tier === "pro" ? "licensePro" : "licenseMonthly"],
+    proUntil: o.plan === "lifetime" ? newLifetimeProUntil() : null,
+    expiresAt: o.plan === "monthly" ? new Date(Math.max(Date.now(), paidAt.getTime() + MONTHLY_DAYS * 86_400_000)) : null,
+    notes: `Criada pelo pagamento antigo registrado (pedido ${o.code})`,
+  });
+  return `licença nova ${key} (${label})`;
+}
+
 export async function createManualOrder(i: ManualOrderInput) {
   const p = MANUAL_PLANS[i.plan];
   const m = MANUAL_METHODS[i.method];
@@ -66,11 +107,27 @@ export async function createManualOrder(i: ManualOrderInput) {
     const [lic] = await db().select().from(schema.licenses).where(eq(schema.licenses.id, i.licenseId));
     if (!lic || lic.userId !== i.userId) return { ok: false as const, error: "Essa licença não é deste cliente." };
   }
+  // hash: confere na rede (valor real, destino e data do bloco) - o que a rede diz vale mais que o digitado
+  let chain: Extract<TxCheck, { ok: true }> | null = null;
+  let reuse: typeof schema.cryptoDeposits.$inferSelect | null = null;
   if (i.txId) {
-    const [dup] = await db().select({ id: schema.cryptoDeposits.id }).from(schema.cryptoDeposits).where(eq(schema.cryptoDeposits.txId, i.txId));
-    if (dup) return { ok: false as const, error: "Esse código da transação (hash) já está registrado em outro recebimento." };
+    const [dup] = await db().select().from(schema.cryptoDeposits).where(eq(schema.cryptoDeposits.txId, i.txId));
+    if (dup?.status === "matched") return { ok: false as const, error: "Essa hash já pagou outro pedido (veja em Recebimentos → Pagaram pedido)." };
+    reuse = dup ?? null; // o portal já tinha visto esse depósito (carteira própria/Binance) e ele ficou sem pedido: liga nele
+    const c = await checkTx(i.method, i.txId);
+    if (!c.ok && !c.unsupported) return { ok: false as const, error: `Hash: ${c.error}` };
+    if (c.ok) chain = c;
   }
-  const methodText = `${m.label} · registro manual`;
+  const stable = m.coin === "USDT" || m.coin === "USDC";
+  const realAmount = chain?.amount ? Number(chain.amount) : null;
+  const amountUsd = stable && realAmount ? realAmount : i.amountUsd;
+  const paidAt = chain?.at && chain.at.getTime() > 0 ? chain.at : i.paidAt;
+  const coinAmount = realAmount ?? i.coinAmount ?? i.amountUsd;
+  const checkTxt = chain
+    ? `conferido na rede: ${chain.amount ? `${chain.amount} ${chain.coin}` : chain.coin}${chain.to ? ` → ${chain.to}${chain.mine === true ? " (sua carteira ✓)" : chain.mine === false ? " (NÃO é a carteira cadastrada)" : ""}` : ""} em ${paidAt.toISOString().slice(0, 16).replace("T", " ")} UTC${chain.note ? ` · ${chain.note}` : ""}`
+    : null;
+  const methodText = `${m.label} · registro manual${chain ? " · hash conferida" : ""}`;
+  let licenseInfo: string | null = null;
   const order = await db().transaction(async (tx) => {
     const [o] = await tx
       .insert(schema.orders)
@@ -80,7 +137,7 @@ export async function createManualOrder(i: ManualOrderInput) {
         product: i.product,
         plan: p.plan,
         tier: p.tier,
-        amountUsd: i.amountUsd.toFixed(2),
+        amountUsd: amountUsd.toFixed(2),
         payAmount: null,
         locale: "pt",
         mt4Logins: [],
@@ -88,28 +145,40 @@ export async function createManualOrder(i: ManualOrderInput) {
         status: "paid",
         paymentMethod: methodText,
         paymentRef: i.txId ? `tx:${i.txId}`.slice(0, 200) : `manual:${i.by}`,
-        paidAt: i.paidAt,
-        createdAt: i.paidAt,
+        paidAt,
+        createdAt: paidAt,
       })
       .returning();
-    await tx.insert(schema.cryptoDeposits).values({
-      source: "manual",
-      externalId: `manual:${o.id}`,
-      coin: m.coin,
-      network: m.network,
-      amount: String(i.coinAmount ?? i.amountUsd),
-      txId: i.txId,
-      sender: null,
-      receivedAt: i.paidAt,
-      status: "matched",
-      orderId: o.id,
-    });
+    if (reuse)
+      await tx.update(schema.cryptoDeposits).set({ status: "matched", orderId: o.id }).where(eq(schema.cryptoDeposits.id, reuse.id));
+    else
+      await tx.insert(schema.cryptoDeposits).values({
+        source: "manual",
+        externalId: `manual:${o.id}`,
+        coin: chain?.coin ?? m.coin,
+        network: m.network,
+        amount: String(coinAmount),
+        txId: i.txId,
+        sender: chain?.from ?? null,
+        receivedAt: paidAt,
+        status: "matched",
+        orderId: o.id,
+      });
     if (i.receipt)
       await tx.insert(schema.orderReceipts).values({ orderId: o.id, name: i.receipt.name.slice(0, 120), mime: i.receipt.mime, size: i.receipt.data.length, dataBase64: i.receipt.data.toString("base64"), by: i.by });
+    licenseInfo = await applyManualLicense(tx, o, i.licenseId, paidAt);
+    if (!i.licenseId && licenseInfo) {
+      const [nl] = await tx.select({ id: schema.licenses.id }).from(schema.licenses).where(eq(schema.licenses.userId, i.userId)).orderBy(desc(schema.licenses.createdAt)).limit(1);
+      if (nl) await tx.update(schema.orders).set({ licenseId: nl.id }).where(eq(schema.orders.id, o.id));
+    }
     // no histórico do cliente (Atividade da ficha), sem avisar o celular
-    await tx.insert(schema.activity).values({ kind: "paid", userId: i.userId, email: user.email, detail: `${o.code} · ${p.label} · US$ ${i.amountUsd.toFixed(2)} · ${m.label} (pagamento antigo registrado)`.slice(0, 300), createdAt: i.paidAt });
+    await tx.insert(schema.activity).values({ kind: "paid", userId: i.userId, email: user.email, detail: `${o.code} · ${p.label} · US$ ${amountUsd.toFixed(2)} · ${m.label} (pagamento antigo registrado)`.slice(0, 300), createdAt: paidAt });
     return o;
   });
-  await logEvent(i.by, "order.manual", `${order.code} · ${user.email} · ${p.label} · US$ ${i.amountUsd.toFixed(2)} · ${m.label} · pago em ${i.paidAt.toISOString()}${i.note ? ` · ${i.note}` : ""}`);
-  return { ok: true as const, order };
+  await logEvent(
+    i.by,
+    "order.manual",
+    `${order.code} · ${user.email} · ${p.label} · US$ ${amountUsd.toFixed(2)} · ${m.label} · pago em ${paidAt.toISOString()}${checkTxt ? ` · ${checkTxt}` : ""}${licenseInfo ? ` · ${licenseInfo}` : ""}${i.note ? ` · ${i.note}` : ""}`,
+  );
+  return { ok: true as const, order, licenseInfo, checkTxt, typedDiff: stable && realAmount != null && Math.abs(realAmount - i.amountUsd) >= 0.01 ? i.amountUsd : null };
 }

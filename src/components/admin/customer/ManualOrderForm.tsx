@@ -52,7 +52,7 @@ export function ManualOrderForm({ userId, back, plans, products, methods, licens
     setErr(null);
     try {
       const r = await fetch("/api/admin/orders/manual", { method: "POST", body: fd });
-      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; code?: string; error?: string; fields?: Record<string, string> };
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; code?: string; error?: string; fields?: Record<string, string>; licenseInfo?: string | null; checkTxt?: string | null; typedDiff?: number | null };
       if (!j.ok) {
         setBad(j.fields ?? {});
         setErr(j.error ?? `Não deu pra salvar (HTTP ${r.status}).`);
@@ -60,7 +60,13 @@ export function ManualOrderForm({ userId, back, plans, products, methods, licens
         return;
       }
       const url = new URL(back, window.location.origin);
-      url.searchParams.set("msg", `Pedido ${j.code} registrado como pago. Já conta na receita da data do pagamento e em Recebimentos.`);
+      const parts = [
+        `Pedido ${j.code} registrado como pago (receita da data do pagamento e Recebimentos).`,
+        j.licenseInfo ? `Licença: ${j.licenseInfo}.` : null,
+        j.checkTxt ? `Hash ${j.checkTxt}.` : null,
+        j.typedDiff != null ? `O valor digitado (US$ ${j.typedDiff}) foi trocado pelo valor real da rede.` : null,
+      ];
+      url.searchParams.set("msg", parts.filter(Boolean).join(" "));
       window.location.href = url.pathname + url.search;
     } catch (error) {
       setErr(`Sem conexão: ${error instanceof Error ? error.message : String(error)}`);
@@ -136,8 +142,8 @@ export function ManualOrderForm({ userId, back, plans, products, methods, licens
         {err && <p className="text-sm text-red-300">{err}</p>}
       </div>
       <p className="sm:col-span-2 text-xs leading-relaxed text-brand-ink-dim">
-        Cria o pedido já pago na data do pagamento (entra na receita daquele dia, mês e ano), o recebimento em Recebimentos e guarda o comprovante. Não cria nem muda licença, não manda email
-        pro cliente e não gera comissão de indicação.
+        Cria o pedido já pago na data do pagamento (entra na receita daquele dia, mês e ano), o recebimento em Recebimentos e guarda o comprovante. Com a hash, confere na rede o valor
+        real, a carteira e a data. Atualiza a licença escolhida pro plano pago (Vitalícia = sem vencimento). Não manda email pro cliente e não gera comissão de indicação.
       </p>
     </form>
   );

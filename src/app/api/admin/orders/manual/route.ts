@@ -50,5 +50,5 @@ export async function POST(request: Request) {
   const r = await createManualOrder({ userId, plan, product, amountUsd: amount, paidAt: paidAt!, method, coinAmount, txId, licenseId, note, receipt, by: admin.email });
   if (!r.ok) return NextResponse.json({ ok: false, error: r.error, fields: r.error.includes("hash") ? { txId: r.error } : undefined }, { status: 400 });
   revalidatePath("/admin", "layout");
-  return NextResponse.json({ ok: true, code: r.order.code });
+  return NextResponse.json({ ok: true, code: r.order.code, licenseInfo: r.licenseInfo, checkTxt: r.checkTxt, typedDiff: r.typedDiff });
 }
