@@ -4245,7 +4245,18 @@
       "riskTip": "Saldo pequeño para estos activos: incluso con el lote más pequeño (0,01) el robot no puede arriesgar menos. Para empezar con poco: prefiere divisas (EUR/USD, GBP/USD...) en lugar de oro, plata e índices, usa una sola estrategia y deja activado el límite de pérdida del día.",
       "riskWarnTip": "Todavía es aceptable, pero por encima del {ok}% por operación. Con saldo pequeño, menos activos y menos estrategias protegen más.",
       "riskAdjust": "Ajustar estrategias",
-      "riskLot": "lote {lots}"
+      "riskLot": "lote {lots}",
+      "guardTitle": "Protección de cuenta pequeña",
+      "guardOff": "Apagada. Actívala para que el robot no abra ninguna operación que arriesgue más que el límite que elijas.",
+      "guardOn": "Activa: el robot no abre operaciones que arriesguen más del {pct}% del saldo. Lo demás sigue normal.",
+      "guardTurnOn": "Activar",
+      "guardTurnOff": "Apagar",
+      "guardLimit": "Límite por operación",
+      "guardLocked": "bloqueado",
+      "guardBlocked": "{n, plural, one {# activo queda bloqueado} other {# activos quedan bloqueados}} con el saldo actual. Cuando el saldo crezca, vuelven solos.",
+      "guardNone": "Ningún activo bloqueado con el saldo actual.",
+      "guardNeedRobot": "Necesita el robot v7.9.24 o más nuevo (Descargas). El robot antiguo ignora esta protección.",
+      "guardError": "No se pudo guardar. Inténtalo de nuevo."
     },
     "audit": {
       "here": "Esta cuenta:",

@@ -4245,7 +4245,18 @@
       "riskTip": "Saldo pequeno pra estes ativos: mesmo no menor lote (0,01) o robô não consegue arriscar menos. Pra começar com pouco: prefira moedas (EUR/USD, GBP/USD...) em vez de ouro, prata e índices, use uma estratégia só e deixe o limite de perda do dia ligado.",
       "riskWarnTip": "Está dentro do aceitável, mas acima de {ok}% por operação. Com saldo pequeno, menos ativos e menos estratégias protegem mais.",
       "riskAdjust": "Ajustar estratégias",
-      "riskLot": "lote {lots}"
+      "riskLot": "lote {lots}",
+      "guardTitle": "Proteção de banca pequena",
+      "guardOff": "Desligada. Ligue pra o robô não abrir nenhuma operação que arrisque mais que o limite que você escolher.",
+      "guardOn": "Ligada: o robô não abre operação que arrisque mais de {pct}% do saldo. As outras seguem normais.",
+      "guardTurnOn": "Ligar",
+      "guardTurnOff": "Desligar",
+      "guardLimit": "Limite por operação",
+      "guardLocked": "travado",
+      "guardBlocked": "{n, plural, one {# ativo fica travado} other {# ativos ficam travados}} com o saldo de agora. Quando o saldo crescer, eles voltam sozinhos.",
+      "guardNone": "Nenhum ativo travado com o saldo de agora.",
+      "guardNeedRobot": "Precisa do robô v7.9.24 ou mais novo (Downloads). O robô antigo ignora esta proteção.",
+      "guardError": "Não deu pra salvar. Tente de novo."
     },
     "audit": {
       "here": "Nesta conta:",

@@ -1107,6 +1107,7 @@ export const accountPrefs = pgTable("account_prefs", {
   userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
   dayGoalPct: numeric("day_goal_pct", { precision: 5, scale: 2 }),
   dayLossPct: numeric("day_loss_pct", { precision: 5, scale: 2 }), // 2026-12-10: limite de perda do dia da conta (null = padrão)
+  maxRiskPct: numeric("max_risk_pct", { precision: 5, scale: 2 }), // 2026-12-18: proteção de banca pequena - % máx do saldo por operação (null/0 = desligada)
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -163,7 +163,7 @@ export async function GET(request: Request) {
     if (cs.length !== expected.length || !timingSafeEqual(cs, expected)) return reply("ERROR|bad_signature", 403);
     try {
       const lim = await accountGoal(account);
-      const cfg = configPayload(await robotConfigFor(product, account, params.get("v")), await biasForConfig(), lim.pct, lim.lossPct);
+      const cfg = configPayload(await robotConfigFor(product, account, params.get("v")), await biasForConfig(), lim.pct, lim.lossPct, lim.maxRisk);
       let body = params.get("cv") === cfg.slice(cfg.lastIndexOf(";ver=") + 5) ? "SAME" : `CFG|${cfg}|${sign(`${account}|${nonce}|${cfg}`)}`;
       // v7 (&sc=1): estudo de velas pendente pra esta conta → linha a mais "SCAN|id|pedido|assinatura".
       if (params.get("sc") === "1") {
@@ -234,7 +234,7 @@ CMD|${cmd.id}|${cmd.action}|${cmd.ticket}|${sign(`${account}|${nonce}|${cmd.id}|
     let body = `${result.status}|${result.plan}|${expires}|${now}|${sig}`;
     if (params.get("cfg") === "1" && result.status !== "NOT_FOUND") {
       const lim = await accountGoal(account);
-      const cfg = configPayload(await robotConfigFor(product, account, params.get("v")), await biasForConfig(), lim.pct, lim.lossPct);
+      const cfg = configPayload(await robotConfigFor(product, account, params.get("v")), await biasForConfig(), lim.pct, lim.lossPct, lim.maxRisk);
       body += `
 CFG|${cfg}|${sign(`${account}|${nonce}|${cfg}`)}`;
     }

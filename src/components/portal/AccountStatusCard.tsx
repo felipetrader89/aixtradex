@@ -5,7 +5,7 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { fmtLeft, useNow } from "@/components/account/Countdown";
-import { saveAccountGoalAction, saveAccountLossAction } from "@/app/actions/account-prefs";
+import { saveAccountGoalAction, saveAccountLossAction, saveMaxRiskAction } from "@/app/actions/account-prefs";
 import type { AccountStatus } from "@/lib/account-status";
 import { symbolLabel } from "@/lib/robot-options";
 
@@ -151,6 +151,8 @@ export function AccountStatusCard({ s, base }: { s: AccountStatus; base: string 
 function RiskBox({ s, base, pf }: { s: AccountStatus; base: string; pf: (v: number, d?: number) => string }) {
   const t = useTranslations("Portal.status");
   const locale = useLocale();
+  // proteção de banca pequena (18/12): estado aqui pra marcar os ativos que ficariam travados na lista
+  const [guard, setGuard] = useState(s.guard.pct);
   const r = s.risk;
   if (!r) return null;
   const money = (v: number) => new Intl.NumberFormat(locale, { style: "currency", currency: /^[A-Z]{3}$/.test(r.currency) ? r.currency : "USD", maximumFractionDigits: v < 10 ? 2 : 0 }).format(v);
@@ -160,6 +162,8 @@ function RiskBox({ s, base, pf }: { s: AccountStatus; base: string; pf: (v: numb
   const pctArg = worst < 0.1 ? `<${pf(0.1)}` : pf(worst);
   const tone: Tone = r.level === "high" ? "bad" : r.level === "warn" ? "warn" : "on";
   const title = r.level === "high" ? t("riskHigh", { pct: pctArg }) : r.level === "warn" ? t("riskWarn", { pct: pctArg }) : t("riskOk", { pct: pctArg });
+  const locked = (p: { pct: number }) => s.guard.available && guard > 0 && p.pct > guard;
+  // a lista já vem do maior risco pro menor: os travados ficam em cima
   const shown = r.pairs.slice(0, 8);
   return (
     <div className={`mt-3 rounded-xl border p-3 ${r.level === "high" ? "border-red-400/50 bg-red-400/[0.06]" : r.level === "warn" ? "border-amber-300/40 bg-amber-300/[0.05]" : "border-brand-hairline bg-brand-bg/30"}`}>
@@ -179,12 +183,19 @@ function RiskBox({ s, base, pf }: { s: AccountStatus; base: string; pf: (v: numb
               {money(p.money)} · {pctTxt(p.pct)}
             </p>
             <p className="truncate text-[10px] text-brand-ink-dim">
-              {t("riskLot", { lots: pf(p.lots, 2) })} {p.forced ? `(${t("riskMin")})` : ""}
+              {locked(p) ? (
+                <span className="font-bold text-sky-200">🔒 {t("guardLocked")}</span>
+              ) : (
+                <>
+                  {t("riskLot", { lots: pf(p.lots, 2) })} {p.forced ? `(${t("riskMin")})` : ""}
+                </>
+              )}
             </p>
           </li>
         ))}
       </ul>
       {r.level !== "ok" && <p className="mt-2 text-xs leading-relaxed text-brand-ink">{r.level === "high" ? t("riskTip") : t("riskWarnTip", { ok: 3 })}</p>}
+      {s.guard.available && <GuardRow s={s} guard={guard} setGuard={setGuard} nLocked={r.pairs.filter((p) => p.pct > guard).length} />}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] text-brand-ink-dim">{t("riskBalance", { money: money(r.balance) })}</p>
         {r.level !== "ok" && (
@@ -193,6 +204,81 @@ function RiskBox({ s, base, pf }: { s: AccountStatus; base: string; pf: (v: numb
           </NextLink>
         )}
       </div>
+    </div>
+  );
+}
+
+// PROTEÇÃO DE BANCA PEQUENA (18/12, Alesson: opcional, o cliente liga): o robô v7.9.24+ não abre operação que arriscaria mais
+// que o % escolhido do saldo. Desligada por padrão.
+const GUARD_CHOICES = [5, 10, 15, 20, 30];
+function GuardRow({ s, guard, setGuard, nLocked }: { s: AccountStatus; guard: number; setGuard: (v: number) => void; nLocked: number }) {
+  const t = useTranslations("Portal.status");
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [err, setErr] = useState(false);
+  const on = guard > 0;
+  const choose = (v: number) => {
+    const before = guard;
+    setGuard(v);
+    setErr(false);
+    start(async () => {
+      const res = await saveMaxRiskAction(s.login, v).catch(() => ({ ok: false }));
+      if (!res.ok) {
+        setGuard(before);
+        setErr(true);
+        return;
+      }
+      router.refresh();
+    });
+  };
+  return (
+    <div className={`mt-3 rounded-lg border p-2.5 ${on ? "border-sky-400/40 bg-sky-400/[0.06]" : "border-brand-hairline bg-brand-surface/40"}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm font-bold text-brand-ink">
+          <StatusDot tone={on ? (s.guard.robotOk ? "on" : "warn") : "off"} />
+          🛡️ {t("guardTitle")}
+        </p>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          disabled={pending}
+          onClick={() => choose(on ? 0 : 10)}
+          className={`rounded-lg border px-3 py-1 text-xs font-bold transition disabled:opacity-60 ${
+            on ? "border-brand-hairline bg-brand-surface text-brand-ink hover:border-red-400/60" : "border-brand-accent bg-brand-accent text-brand-bg hover:brightness-110"
+          }`}
+        >
+          {on ? t("guardTurnOff") : t("guardTurnOn")}
+        </button>
+      </div>
+      <p className="mt-1 text-xs leading-relaxed text-brand-ink">{on ? t("guardOn", { pct: guard }) : t("guardOff")}</p>
+      {on && (
+        <>
+          <p className="mt-2 text-[11px] font-semibold text-brand-ink-dim">{t("guardLimit")}</p>
+          <div className="mt-1 grid grid-cols-5 gap-1" role="radiogroup" aria-label={t("guardLimit")}>
+            {GUARD_CHOICES.map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={guard === v}
+                disabled={pending}
+                onClick={() => choose(v)}
+                className={`rounded-lg border py-1.5 text-xs font-bold transition ${
+                  guard === v ? "border-sky-400 bg-sky-400 text-brand-bg" : "border-brand-hairline bg-brand-surface text-brand-ink hover:border-sky-400/60"
+                }`}
+              >
+                {v}%
+              </button>
+            ))}
+          </div>
+          <p className={`mt-2 text-[11px] font-semibold ${nLocked > 0 ? "text-sky-200" : "text-brand-accent"}`}>
+            {nLocked > 0 ? t("guardBlocked", { n: nLocked }) : t("guardNone")}
+          </p>
+          {!s.guard.robotOk && <p className="mt-1 text-[11px] font-semibold text-amber-200">⚠ {t("guardNeedRobot")}</p>}
+        </>
+      )}
+      {err && <p className="mt-1 text-[11px] font-semibold text-red-300">{t("guardError")}</p>}
     </div>
   );
 }

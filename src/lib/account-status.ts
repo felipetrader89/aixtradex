@@ -6,6 +6,7 @@ import { isDemoServer } from "@/lib/panel";
 import { getRobotConfig } from "@/lib/robot-settings";
 import { DEFAULT_PAIR, SLOT_KEYS, symbolLabel } from "@/lib/robot-options";
 import { robotAtLeast } from "@/lib/robot-version";
+import { currentRobotVersion } from "@/lib/robot-update";
 import { calendarEvents } from "@/lib/market-news";
 import { accountGoal } from "@/lib/signal-audit";
 import { lastNewsEvent } from "@/lib/news-events";
@@ -31,6 +32,9 @@ export type AccountStatus = {
   loss: { pct: number; custom: boolean; robotOk: boolean; strategyPct: number }; // strategyPct = limite de CADA estratégia (Configurar robô)
   // 18/12 (Alesson, banca pequena): quanto UMA operação pode tirar da conta, em dinheiro e % do saldo, com o lote que o robô usa
   risk: { balance: number; sim: boolean; currency: string; pairs: PairRisk[]; level: "ok" | "warn" | "high" } | null;
+  // 18/12: PROTEÇÃO DE BANCA PEQUENA, opcional (o cliente liga). pct 0 = desligada; robotOk = robô desta conta >= v7.9.24;
+  // available = a conta já tem o robô novo ou a versão publicada já é a v7.9.24+ (antes disso o quadro não oferece a opção)
+  guard: { pct: number; robotOk: boolean; available: boolean };
 };
 
 export async function accountStatus(userId: string, row: Row, signal: { active: boolean; lastSeenAt: Date | null; connVersion: string | null } | null, opts: { simBalance?: number } = {}): Promise<AccountStatus> {
@@ -38,13 +42,15 @@ export async function accountStatus(userId: string, row: Row, signal: { active: 
   const server = row.stats?.server ?? row.account.lastServer ?? null;
   const ea = row.stats?.eaVersion ?? row.account.lastEaVersion ?? null;
   const now = Date.now();
-  const [cfg, [dl], goal, last, cal] = await Promise.all([
+  const [cfg, [dl], goal, last, cal, cur] = await Promise.all([
     getRobotConfig(PRODUCT.slug, login),
     db().select({ n: count() }).from(schema.robotDownloads).where(eq(schema.robotDownloads.userId, userId)),
     accountGoal(login),
     lastNewsEvent(login),
     calendarEvents().catch(() => []),
+    currentRobotVersion().catch(() => null),
   ]);
+  const guardRobot = robotAtLeast(ea, [7, 9, 24]);
   const connected = Boolean(row.account.lastCheckAt) || Boolean(row.stats);
   // estratégias com pares: a 1 + as extras (2..10)
   const slots = [cfg.symbols, ...SLOT_KEYS.map((k) => cfg.slots?.[k]?.symbols ?? [])].filter((s) => s.length > 0);
@@ -107,5 +113,6 @@ export async function accountStatus(userId: string, row: Row, signal: { active: 
     risk: riskPairs.length
       ? { balance, sim: opts.simBalance != null, currency: st?.currency || "USD", pairs: riskPairs, level: worst > RISK_HIGH_PCT ? "high" : worst > RISK_OK_PCT ? "warn" : "ok" }
       : null,
+    guard: { pct: goal.maxRisk, robotOk: guardRobot, available: guardRobot || robotAtLeast(cur?.version ? `v${cur.version.replace(/^v/i, "")}` : null, [7, 9, 24]) },
   };
 }

@@ -4245,7 +4245,18 @@
       "riskTip": "Small balance for these assets: even at the smallest lot (0.01) the robot cannot risk less. To start small: prefer currencies (EUR/USD, GBP/USD...) over gold, silver and indices, use a single strategy and keep the daily loss limit on.",
       "riskWarnTip": "Still acceptable, but above {ok}% per trade. With a small balance, fewer assets and fewer strategies protect you more.",
       "riskAdjust": "Adjust strategies",
-      "riskLot": "lot {lots}"
+      "riskLot": "lot {lots}",
+      "guardTitle": "Small account protection",
+      "guardOff": "Off. Turn it on so the robot never opens a trade that risks more than the limit you choose.",
+      "guardOn": "On: the robot won't open a trade that risks more than {pct}% of the balance. Everything else runs as usual.",
+      "guardTurnOn": "Turn on",
+      "guardTurnOff": "Turn off",
+      "guardLimit": "Limit per trade",
+      "guardLocked": "locked",
+      "guardBlocked": "{n, plural, one {# asset is locked} other {# assets are locked}} with the current balance. When the balance grows, they come back on their own.",
+      "guardNone": "No asset locked with the current balance.",
+      "guardNeedRobot": "Needs robot v7.9.24 or newer (Downloads). The old robot ignores this protection.",
+      "guardError": "Could not save. Please try again."
     },
     "audit": {
       "here": "This account:",
