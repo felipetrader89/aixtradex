@@ -46,6 +46,8 @@ type SettingsMap = {
   binance_config: BinanceSettings;
   // 17/12: Ai X Cloud fora do ar (vigia do admin) - desde quando e se já avisou o celular
   cloud_outage: { since?: string; notified?: boolean } | null;
+  // 17/12: idioma escolhido por quem fala com o bot do Telegram (chat -> pt/en/es)
+  tg_lang: Record<string, "pt" | "en" | "es">;
   smtp: SmtpSettings;
   wallets: WalletSettings;
   chain: { tronKeyBox?: string; tronKeyHint?: string; savedAt?: string; savedBy?: string }; // chave do TronGrid (2026-11-30)

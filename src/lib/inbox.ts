@@ -37,7 +37,7 @@ export async function connectBot(token: string) {
   const me = await tg<{ username: string }>(token, "getMe");
   if (!me.ok || !me.result) return { ok: false as const, error: me.description ?? "token recusado" };
   const secret = randomBytes(24).toString("hex");
-  const hook = await tg(token, "setWebhook", { url: `${SITE}/api/telegram/webhook`, secret_token: secret, allowed_updates: ["message"], drop_pending_updates: false });
+  const hook = await tg(token, "setWebhook", { url: `${SITE}/api/telegram/webhook`, secret_token: secret, allowed_updates: ["message", "callback_query"], drop_pending_updates: false });
   if (!hook.ok) return { ok: false as const, error: hook.description ?? "webhook recusado" };
   await applyBotProfile(token);
   return { ok: true as const, username: me.result.username, secret };
@@ -58,6 +58,7 @@ const PROFILE: Record<Lang, { description: string; short: string; commands: [str
       ["resultados", "Resultados reais"],
       ["contareal", "Ir pra conta real numa corretora parceira"],
       ["ajuda", "Falar com o Alesson"],
+      ["idioma", "Trocar o idioma"],
     ],
   },
   en: {
@@ -72,6 +73,7 @@ const PROFILE: Record<Lang, { description: string; short: string; commands: [str
       ["results", "Real results"],
       ["live", "Go live with a partner broker"],
       ["help", "Talk to Alesson"],
+      ["language", "Change language"],
     ],
   },
   es: {
@@ -86,6 +88,7 @@ const PROFILE: Record<Lang, { description: string; short: string; commands: [str
       ["resultados", "Resultados reales"],
       ["cuentareal", "Pasar a cuenta real en un bróker asociado"],
       ["ayuda", "Hablar con Alesson"],
+      ["idioma", "Cambiar idioma"],
     ],
   },
 };
@@ -254,27 +257,93 @@ async function userByPhone(phone: string) {
 
 type TgMessage = { chat: { id: number; type: string }; from?: { first_name?: string; last_name?: string; username?: string; language_code?: string; is_bot?: boolean }; text?: string; caption?: string; contact?: { phone_number: string; user_id?: number }; photo?: unknown; document?: unknown; voice?: unknown };
 
+type TgCallback = { id: string; data?: string; from?: { first_name?: string; language_code?: string }; message?: { chat: { id: number; type: string } } };
+
+// 17/12 (Alesson: "quem entrar já seleciona o idioma"): idioma escolhido por conversa (settings tg_lang). Sem escolha ainda = o
+// 1º contato recebe os 3 botões (Português / English / Español); depois tudo segue no escolhido. /idioma /language troca.
+const LANG_CMDS = new Set(["idioma", "language", "lang", "lingua", "língua"]);
+async function chatLang(chat: number): Promise<Lang | null> {
+  const map = (await getSetting("tg_lang")) ?? {};
+  return map[String(chat)] ?? null;
+}
+async function setChatLang(chat: number, lang: Lang) {
+  const map = (await getSetting("tg_lang")) ?? {};
+  await setSetting("tg_lang", { ...map, [String(chat)]: lang });
+}
+async function sendLangPicker(token: string, chat: number) {
+  await tg(token, "sendMessage", {
+    chat_id: chat,
+    text: "🌍 Escolha o seu idioma · Choose your language · Elige tu idioma",
+    reply_markup: { inline_keyboard: [[{ text: "🇧🇷 Português", callback_data: "lang:pt" }, { text: "🇺🇸 English", callback_data: "lang:en" }, { text: "🇪🇸 Español", callback_data: "lang:es" }]] },
+  });
+}
+const linksOf = (lang: Lang) => ({
+  free: `${SITE}/${lang}/trial?utm_source=telegram_bot`,
+  panel: `${SITE}/${lang}/login`,
+  signals: `${SITE}/${lang}/signals`,
+  results: `${SITE}/${lang}/results`,
+  live: `${SITE}/${lang}/account/go-live`,
+});
+// boas-vindas com os botões + o pedido do telefone (no idioma da conversa)
+async function sendWelcome(token: string, chat: number, lang: Lang, first: string) {
+  const cfg = await botSettings();
+  const w = WELCOME[lang];
+  const LINK = linksOf(lang);
+  const custom = cfg.welcome?.[lang]?.trim();
+  const welcome = custom ? fillName(custom, first) : w.text(first);
+  await tg(token, "sendMessage", {
+    chat_id: chat,
+    text: welcome,
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: w.free, url: LINK.free }],
+        [{ text: w.panel, url: LINK.panel }, { text: w.signals, url: LINK.signals }],
+        [{ text: w.results, url: LINK.results }, { text: w.live, url: LINK.live }],
+      ],
+    },
+  });
+  await tg(token, "sendMessage", { chat_id: chat, text: w.human, reply_markup: { keyboard: [[{ text: w.phone, request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } });
+  return welcome;
+}
+// toque num botão de idioma
+async function onCallback(q: TgCallback) {
+  const token = await botToken();
+  if (!token || !q.message || q.message.chat.type !== "private") return;
+  const lang = /^lang:(pt|en|es)$/.exec(q.data ?? "")?.[1] as Lang | undefined;
+  await tg(token, "answerCallbackQuery", { callback_query_id: q.id });
+  if (!lang) return;
+  const chat = q.message.chat.id;
+  await setChatLang(chat, lang);
+  const first = (q.from?.first_name ?? "").trim().slice(0, 40);
+  const welcome = await sendWelcome(token, chat, lang, first);
+  const [conv] = await db().select().from(schema.conversations).where(and(eq(schema.conversations.channel, "telegram"), eq(schema.conversations.externalId, String(chat))));
+  if (conv) {
+    await db().update(schema.conversations).set({ lang }).where(eq(schema.conversations.id, conv.id));
+    await addMessage(conv.id, "bot", welcome);
+  }
+}
+
 // webhook do Telegram (só conversa privada)
-export async function ingestTelegram(update: { message?: TgMessage }) {
+export async function ingestTelegram(update: { message?: TgMessage; callback_query?: TgCallback }) {
+  if (update.callback_query) return onCallback(update.callback_query);
   const m = update.message;
   if (!m || m.chat.type !== "private" || m.from?.is_bot) return;
   const token = await botToken();
   if (!token) return;
   const cfg = await botSettings();
-  const lang = langOfTg(m.from?.language_code);
+  const pref = await chatLang(m.chat.id);
+  const lang = pref ?? langOfTg(m.from?.language_code);
   const name = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || null;
   const w = WELCOME[lang];
   const chat = m.chat.id;
-  const LINK = {
-    free: `${SITE}/${lang}/trial?utm_source=telegram_bot`,
-    panel: `${SITE}/${lang}/login`,
-    signals: `${SITE}/${lang}/signals`,
-    results: `${SITE}/${lang}/results`,
-    live: `${SITE}/${lang}/account/go-live`,
-  };
+  const LINK = linksOf(lang);
   // comando do menu (/gratis, /sinais...): responde com o atalho e não abre card no quadro (a dúvida escrita depois abre)
   const cmd = /^\/([a-z]+)/i.exec(m.text ?? "")?.[1]?.toLowerCase();
   const act = cmd ? CMD[cmd] : undefined;
+  if (cmd && LANG_CMDS.has(cmd)) {
+    await sendLangPicker(token, chat);
+    return;
+  }
   if (act) {
     await tg(token, "sendMessage", {
       chat_id: chat,
@@ -301,22 +370,12 @@ export async function ingestTelegram(update: { message?: TgMessage }) {
   if (!isStart) await addMessage(conv.id, "in", text);
   // 1ª mensagem ou /start = menu automático (se o atendimento automático estiver ligado)
   if ((isStart || n === 0) && cfg.autoReply !== false) {
-    const first = (m.from?.first_name ?? "").trim().slice(0, 40);
-    const custom = cfg.welcome?.[lang]?.trim();
-    const welcome = custom ? fillName(custom, first) : w.text(first);
-    await tg(token, "sendMessage", {
-      chat_id: chat,
-      text: welcome,
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: w.free, url: LINK.free }],
-          [{ text: w.panel, url: LINK.panel }, { text: w.signals, url: LINK.signals }],
-          [{ text: w.results, url: LINK.results }, { text: w.live, url: LINK.live }],
-        ],
-      },
-    });
-    await tg(token, "sendMessage", { chat_id: chat, text: w.human, reply_markup: { keyboard: [[{ text: w.phone, request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } });
-    await addMessage(conv.id, "bot", welcome);
+    if (!pref) await sendLangPicker(token, chat);
+    else {
+      const first = (m.from?.first_name ?? "").trim().slice(0, 40);
+      const welcome = await sendWelcome(token, chat, lang, first);
+      await addMessage(conv.id, "bot", welcome);
+    }
   }
   if (!isStart) await notifyAdmin(`💬 Telegram: ${name ?? m.from?.username ?? "cliente"}`, text.slice(0, 140));
 }
