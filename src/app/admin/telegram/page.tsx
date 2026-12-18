@@ -49,6 +49,8 @@ export default async function TelegramPage({ searchParams }: Props) {
   const t = board.total ?? { leads: 0, started: 0, signed: 0, paid: 0, drip: 0 };
   const sentToday = lastPosts.filter((p) => p.status === "sent" && p.createdAt >= today).length;
   const open = groups.find((g) => g.role === "open");
+  // prévias no idioma do grupo aberto (o texto da imagem não é traduzido pelo Telegram)
+  const pLang = open?.lang ?? "pt";
   const tiles = [
     { icon: "👥", label: "Membros no grupo aberto", value: open?.members?.toLocaleString("pt-BR") ?? "-" },
     { icon: "🖼️", label: "Posts hoje", value: String(sentToday) },
@@ -251,12 +253,12 @@ export default async function TelegramPage({ searchParams }: Props) {
           {PREVIEWS.map((k) => (
             <div key={k} className="flex flex-col gap-2 rounded-xl border border-brand-hairline bg-brand-surface-2 p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/admin/tg/poster?kind=${k}&lang=pt&role=${k === "tip" ? "clients" : "open"}`} alt={POST_LABEL[k]} loading="lazy" className="aspect-square w-full rounded-lg bg-brand-bg object-cover" />
+              <img src={`/api/admin/tg/poster?kind=${k}&lang=${pLang}&role=${k === "tip" ? "clients" : "open"}`} alt={POST_LABEL[k]} loading="lazy" className="aspect-square w-full rounded-lg bg-brand-bg object-cover" />
               <p className="text-xs font-semibold text-brand-ink">{POST_LABEL[k]}</p>
               <form action={tgPreviewToMeAction} className="flex items-center gap-1.5">
                 <input type="hidden" name="kind" value={k} />
                 <input type="hidden" name="role" value={k === "tip" ? "clients" : "open"} />
-                <select name="lang" defaultValue="pt" className={`${adminInput} !px-2 !py-1 text-xs`}>
+                <select name="lang" defaultValue={pLang} className={`${adminInput} !px-2 !py-1 text-xs`}>
                   <option value="pt">PT</option>
                   <option value="en">EN</option>
                   <option value="es">ES</option>
