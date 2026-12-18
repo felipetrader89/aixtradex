@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { fmtLeft, useNow } from "@/components/account/Countdown";
 import { saveAccountGoalAction, saveAccountLossAction } from "@/app/actions/account-prefs";
 import type { AccountStatus } from "@/lib/account-status";
+import { symbolLabel } from "@/lib/robot-options";
 
 type Tone = "on" | "warn" | "off" | "bad";
 
@@ -140,7 +141,53 @@ export function AccountStatusCard({ s, base }: { s: AccountStatus; base: string 
 
       <GoalBar s={s} pf={pf} />
       <LossBar s={s} pf={pf} />
+      <RiskBox s={s} base={base} pf={pf} />
     </section>
+  );
+}
+
+// 18/12 (Alesson, banca de 100/200): quanto UMA operação pode tirar da conta, em dinheiro e % do saldo, com o lote que o robô usa.
+// O robô arredonda pro lote mínimo (0,01): com saldo pequeno, ouro/prata/índices arriscam bem mais que o % escolhido.
+function RiskBox({ s, base, pf }: { s: AccountStatus; base: string; pf: (v: number, d?: number) => string }) {
+  const t = useTranslations("Portal.status");
+  const locale = useLocale();
+  const r = s.risk;
+  if (!r) return null;
+  const money = (v: number) => new Intl.NumberFormat(locale, { style: "currency", currency: /^[A-Z]{3}$/.test(r.currency) ? r.currency : "USD", maximumFractionDigits: v < 10 ? 2 : 0 }).format(v);
+  const worst = r.pairs[0].pct;
+  const tone: Tone = r.level === "high" ? "bad" : r.level === "warn" ? "warn" : "on";
+  const title = r.level === "high" ? t("riskHigh", { pct: pf(worst) }) : r.level === "warn" ? t("riskWarn", { pct: pf(worst) }) : t("riskOk", { pct: pf(worst) });
+  const shown = r.pairs.slice(0, 8);
+  return (
+    <div className={`mt-3 rounded-xl border p-3 ${r.level === "high" ? "border-red-400/50 bg-red-400/[0.06]" : r.level === "warn" ? "border-amber-300/40 bg-amber-300/[0.05]" : "border-brand-hairline bg-brand-bg/30"}`}>
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink-dim">{t("riskTitle")}</p>
+      <p className="mt-1 flex items-center gap-2 text-sm font-bold text-brand-ink">
+        <StatusDot tone={tone} />
+        {title}
+      </p>
+      <ul className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        {shown.map((p) => (
+          <li key={p.symbol} className="min-w-0 rounded-lg border border-brand-hairline bg-brand-surface/60 px-2 py-1.5">
+            <p className="truncate text-xs font-semibold text-brand-ink">{symbolLabel(p.symbol)}</p>
+            <p className={`font-mono text-sm font-bold ${p.pct > 10 ? "text-red-300" : p.pct > 3 ? "text-amber-200" : "text-brand-accent"}`}>
+              {money(p.money)} · {pf(p.pct)}%
+            </p>
+            <p className="truncate text-[10px] text-brand-ink-dim">
+              {pf(p.lots, 2)} {p.forced ? `(${t("riskMin")})` : ""}
+            </p>
+          </li>
+        ))}
+      </ul>
+      {r.level !== "ok" && <p className="mt-2 text-xs leading-relaxed text-brand-ink">{r.level === "high" ? t("riskTip") : t("riskWarnTip", { ok: 3 })}</p>}
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[11px] text-brand-ink-dim">{t("riskBalance", { money: money(r.balance) })}</p>
+        {r.level !== "ok" && (
+          <NextLink href={`${base}/strategies`} className="rounded-lg border border-brand-hairline px-3 py-1 text-xs font-bold text-brand-ink transition hover:border-brand-accent/60">
+            {t("riskAdjust")} →
+          </NextLink>
+        )}
+      </div>
+    </div>
   );
 }
 

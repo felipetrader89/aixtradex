@@ -714,6 +714,21 @@ export const openPositions = pgTable(
   (t) => [primaryKey({ columns: [t.product, t.login, t.ticket] })]
 );
 
+// 18/12: stop de ENTRADA de cada ordem do robô (1ª vez que ela aparece com stop nas ordens abertas) - régua interna em R
+// (lib/trade-r.ts). Não some quando a ordem fecha: o stop que chega com a operação fechada já pode ter ido pro zero a zero.
+export const tradeRisk = pgTable(
+  "trade_risk",
+  {
+    product: text("product").notNull(),
+    login: text("login").notNull(),
+    ticket: bigint("ticket", { mode: "number" }).notNull(),
+    openPrice: numeric("open_price", { precision: 18, scale: 6 }).notNull(),
+    sl0: numeric("sl0", { precision: 18, scale: 6 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ name: "trade_risk_pk", columns: [t.product, t.login, t.ticket] })]
+);
+
 // v7.9.3: comandos do painel pro robô (pausar, retomar, fechar uma ordem ou todas). O robô busca na consulta de 30 s
 // (linha "CMD|id|ação|ticket|assinatura"), executa e avisa o último que fez (&cd=id). Pendente há mais de 10 min = vence.
 export const robotCommands = pgTable(

@@ -445,10 +445,11 @@ function Scoreboard({ rows }: { rows: StrategyScore[] }) {
     <Panel title={`Placar das estratégias nas 3 demos · aprovada = acerto real ${APPROVE_WR}%+, ${APPROVE_MIN_OPS}+ operações e resultado positivo`}>
       <p className="mb-3 text-xs leading-relaxed text-brand-ink-dim">
         Conta só desde que cada estratégia entrou no lugar dela. <b className="text-brand-ink">Acerto real</b> e <b className="text-brand-ink">resultado real</b> incluem as ordens ABERTAS: ordem aberta no
-        prejuízo conta como perda até fechar (uma grade parece 100% olhando só as fechadas).
+        prejuízo conta como perda até fechar (uma grade parece 100% olhando só as fechadas). <b className="text-brand-ink">R</b> = resultado ÷ o que cada operação arriscava na entrada
+        (régua interna: tira o peso do ouro/prata com 0,01 fixo; -1R = perdeu o stop inteiro). Com o risco conhecido, &quot;resultado positivo&quot; é em R. Só você vê o R; o cliente vê dinheiro.
       </p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[860px] text-left text-xs">
+        <table className="w-full min-w-[980px] text-left text-xs">
           <thead className="text-brand-ink-dim">
             <tr>
               <th className="py-2 pr-2 font-medium">Estratégia</th>
@@ -461,6 +462,7 @@ function Scoreboard({ rows }: { rows: StrategyScore[] }) {
               <th className="py-2 pr-2 text-right font-medium">Fechado</th>
               <th className="py-2 pr-2 text-right font-medium">Aberto</th>
               <th className="py-2 pr-2 text-right font-medium">Resultado real</th>
+              <th className="py-2 pr-2 text-right font-medium" title="R real (fechadas + abertas) e R médio por operação">R real · por op.</th>
               <th className="py-2 font-medium">Situação</th>
             </tr>
           </thead>
@@ -480,6 +482,10 @@ function Scoreboard({ rows }: { rows: StrategyScore[] }) {
                 <td className={`py-1.5 pr-2 text-right font-mono ${r.closedNet > 0 ? "text-brand-accent" : r.closedNet < 0 ? "text-red-300" : ""}`}>{sign(r.closedNet)}</td>
                 <td className={`py-1.5 pr-2 text-right font-mono ${r.floating > 0 ? "text-brand-accent" : r.floating < 0 ? "text-red-300" : ""}`}>{r.openN ? sign(r.floating) : "-"}</td>
                 <td className={`py-1.5 pr-2 text-right font-mono font-bold ${r.realNet > 0 ? "text-brand-accent" : r.realNet < 0 ? "text-red-300" : ""}`}>{sign(r.realNet)}</td>
+                <td className={`py-1.5 pr-2 text-right font-mono font-bold ${r.rReal > 0 ? "text-brand-accent" : r.rReal < 0 ? "text-red-300" : ""}`} title={`${r.rN} de ${r.closed} fechadas com o risco da entrada conhecido`}>
+                  {r.rN ? `${sign(r.rReal)}R` : "-"}
+                  {r.rN > 0 && <span className="block text-[10px] font-normal text-brand-ink-dim">{`${sign(r.rAvg)}R/op · ${r.rN}/${r.closed}`}</span>}
+                </td>
                 <td className="py-1.5">
                   <Badge tone={ST_LOOK[r.status][1]}>{ST_LOOK[r.status][0]}</Badge>
                 </td>

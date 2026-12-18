@@ -4,12 +4,13 @@ import { db, schema } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
 import { isDemoServer } from "@/lib/panel";
 import { getRobotConfig } from "@/lib/robot-settings";
-import { SLOT_KEYS, symbolLabel } from "@/lib/robot-options";
+import { DEFAULT_PAIR, SLOT_KEYS, symbolLabel } from "@/lib/robot-options";
 import { robotAtLeast } from "@/lib/robot-version";
 import { calendarEvents } from "@/lib/market-news";
 import { accountGoal } from "@/lib/signal-audit";
 import { lastNewsEvent } from "@/lib/news-events";
 import type { loadAccountsWithStats } from "@/lib/portal";
+import { RISK_HIGH_PCT, RISK_OK_PCT, accountPairRisk, type PairCfg, type PairRisk } from "@/lib/trade-r";
 
 type Row = Awaited<ReturnType<typeof loadAccountsWithStats>>["rows"][number];
 
@@ -28,6 +29,8 @@ export type AccountStatus = {
   news: { on: boolean; currencies: string[]; robotOk: boolean; next: { title: string; country: string; at: string } | null; last: { kind: string; symbol: string | null; detail: string | null; at: string } | null };
   goal: { pct: number; custom: boolean; today: number | null; robotOk: boolean; connOk: boolean };
   loss: { pct: number; custom: boolean; robotOk: boolean; strategyPct: number }; // strategyPct = limite de CADA estratégia (Configurar robô)
+  // 18/12 (Alesson, banca pequena): quanto UMA operação pode tirar da conta, em dinheiro e % do saldo, com o lote que o robô usa
+  risk: { balance: number; currency: string; pairs: PairRisk[]; level: "ok" | "warn" | "high" } | null;
 };
 
 export async function accountStatus(userId: string, row: Row, signal: { active: boolean; lastSeenAt: Date | null; connVersion: string | null } | null): Promise<AccountStatus> {
@@ -59,6 +62,19 @@ export async function accountStatus(userId: string, row: Row, signal: { active: 
   const dayBase = st ? Number(st.balance) - Number(st.resultToday) : 0;
   const today = st && dayBase > 0 ? ((Number(st.resultToday) + Number(st.floating)) / dayBase) * 100 : null;
   const connV = /^(\d+)\.(\d+)/.exec(signal?.connVersion ?? "");
+  // risco por operação: o maior lote configurado de cada ativo em todas as estratégias da conta
+  const pc: PairCfg[] = [];
+  const addPairs = (syms: string[] | undefined, pp: Record<string, Partial<typeof DEFAULT_PAIR>> | undefined) => {
+    for (const sym of syms ?? []) {
+      const q = { ...DEFAULT_PAIR, ...(pp?.[sym] ?? {}) };
+      pc.push({ symbol: sym, engine: Number(q.engine) || 0, riskPct: Number(q.riskPct) || 0, fixedLot: Number(q.fixedLot) || 0, lotPer: Number(q.lotPer) || 0 });
+    }
+  };
+  addPairs(cfg.symbols, cfg.pairs);
+  for (const k of SLOT_KEYS) addPairs(cfg.slots?.[k]?.symbols, cfg.slots?.[k]?.pairs);
+  const balance = st ? Number(st.balance) : 0;
+  const riskPairs = balance > 0 ? await accountPairRisk(PRODUCT.slug, login, balance, pc).catch(() => []) : [];
+  const worst = riskPairs[0]?.pct ?? 0;
   return {
     login,
     company: row.stats?.company ?? null,
@@ -88,5 +104,8 @@ export async function accountStatus(userId: string, row: Row, signal: { active: 
       connOk: !signal?.active || Boolean(connV && (Number(connV[1]) > 3 || (Number(connV[1]) === 3 && Number(connV[2]) >= 8))),
     },
     loss: { pct: goal.lossPct, custom: goal.lossCustom, robotOk: robotAtLeast(ea, [7, 9, 16]), strategyPct: Number(cfg.dailyLossPct ?? 0) },
+    risk: riskPairs.length
+      ? { balance, currency: st?.currency || "USD", pairs: riskPairs, level: worst > RISK_HIGH_PCT ? "high" : worst > RISK_OK_PCT ? "warn" : "ok" }
+      : null,
   };
 }

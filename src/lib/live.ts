@@ -107,6 +107,13 @@ export async function savePositions(product: string, login: string, body: string
       .insert(schema.openPositions)
       .values({ product, login, ticket: p.ticket, ...values })
       .onConflictDoUpdate({ target: [schema.openPositions.product, schema.openPositions.login, schema.openPositions.ticket], set: values });
+    // 18/12: régua R - guarda o stop da 1ª vez que a ordem aparece com stop (depois ele anda com zero a zero / stop móvel)
+    // (só stop do lado da perda: ordem que já estava aberta com o stop no zero a zero não tem o risco de entrada)
+    if (p.sl && p.openPrice && (p.side === 0 ? p.sl < p.openPrice : p.sl > p.openPrice))
+      await db()
+        .insert(schema.tradeRisk)
+        .values({ product, login, ticket: p.ticket, openPrice: String(p.openPrice), sl0: String(p.sl) })
+        .onConflictDoNothing();
     const event = eventOf(p, !known.has(p.ticket));
     if (event) void reviewLiveEvent(product, login, p, event).catch((error) => console.error("live event failed", login, p.ticket, error));
   }

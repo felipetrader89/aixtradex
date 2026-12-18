@@ -4235,7 +4235,16 @@
       "lossDefault": "Default -{pct}% ({kind} account).",
       "lossNeedRobot": "Needs robot v7.9.16 or newer (Downloads).",
       "lossStrategy": "Each strategy also has its own daily loss limit: {pct}% (when one hits it, only that one stops).",
-      "lossStrategyLink": "Change it in Configure robot"
+      "lossStrategyLink": "Change it in Configure robot",
+      "riskTitle": "Risk per trade",
+      "riskOk": "Each trade risks at most {pct}% of the balance",
+      "riskWarn": "One trade can take up to {pct}% of the balance",
+      "riskHigh": "Warning: one trade can take up to {pct}% of the balance",
+      "riskBalance": "Balance {money}. Approximate values from the stops of real trades on each asset.",
+      "riskMin": "minimum lot",
+      "riskTip": "Small balance for these assets: even at the smallest lot (0.01) the robot cannot risk less. To start small: prefer currencies (EUR/USD, GBP/USD...) over gold, silver and indices, use a single strategy and keep the daily loss limit on.",
+      "riskWarnTip": "Still acceptable, but above {ok}% per trade. With a small balance, fewer assets and fewer strategies protect you more.",
+      "riskAdjust": "Adjust strategies"
     },
     "audit": {
       "here": "This account:",
