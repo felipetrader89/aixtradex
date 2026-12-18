@@ -48,7 +48,7 @@ const T = {
     results: "📊 Resultados reais",
     lesson: "🎓 Ver a aula completa",
     risk: "Resultado passado não garante resultado futuro.",
-    status: { open: "Em andamento", tp: (n: number) => `TP${n} batido`, sl: "Stop", be: "Saiu no zero a zero", closed: "Encerrado" },
+    status: { open: "Em andamento", tp: (n: number) => `TP${n} batido`, sl: "Stop", be: "Alvo batido, resto na entrada", closed: "Encerrado" },
     morning: { eyebrow: (d: string) => `Bom dia · ${d}`, title: "Como o mercado abre hoje", news: "📰 Notícias fortes de hoje (horário de Brasília):", noNews: "📰 Sem notícia forte hoje - dia de mercado técnico.", cap: (d: string) => `☀️ Bom dia! O mercado de hoje (${d}), com o preço das nossas corretoras.` },
     crypto: { eyebrow: (d: string) => `Fim de semana · ${d}`, title: "Cripto não para no fim de semana", cap: "🪙 Sábado e domingo o forex fecha, mas a cripto segue aberta - e o robô e a sala operam cripto no fim de semana.", note: "Robô e sala de sinais operam cripto no sábado e no domingo." },
     live: { eyebrow: (d: string) => `Ao vivo · ${d}`, title: "Sala de sinais agora", hero: "sinais nas últimas 24 h", cap: (n: number) => `📡 Sala Ai X Signals ao vivo: ${n} sinal(is) nas últimas 24 h, com entrada, stop e até 5 alvos.\n\n🔒 Entrada e stop ficam só pra quem está na sala - no plano grátis você já recebe 1 sinal por dia.`, none: "Sem sinal nas últimas 24 h - a sala só publica quando o mercado dá a entrada." },
@@ -70,7 +70,7 @@ const T = {
     results: "📊 Real results",
     lesson: "🎓 Read the full lesson",
     risk: "Past results do not guarantee future results.",
-    status: { open: "Running", tp: (n: number) => `TP${n} hit`, sl: "Stop", be: "Closed at breakeven", closed: "Closed" },
+    status: { open: "Running", tp: (n: number) => `TP${n} hit`, sl: "Stop", be: "Target hit, rest at entry", closed: "Closed" },
     morning: { eyebrow: (d: string) => `Good morning · ${d}`, title: "How the market opens today", news: "📰 High-impact news today (UTC):", noNews: "📰 No high-impact news today - a technical market day.", cap: (d: string) => `☀️ Good morning! Today's market (${d}), with our brokers' prices.` },
     crypto: { eyebrow: (d: string) => `Weekend · ${d}`, title: "Crypto never stops on weekends", cap: "🪙 On Saturday and Sunday forex is closed, but crypto stays open - and the robot and the signals room trade crypto on weekends.", note: "The robot and the signals room trade crypto on Saturday and Sunday." },
     live: { eyebrow: (d: string) => `Live · ${d}`, title: "Signals room right now", hero: "signals in the last 24 h", cap: (n: number) => `📡 Ai X Signals room live: ${n} signal(s) in the last 24 h, with entry, stop and up to 5 targets.\n\n🔒 Entry and stop are only for room members - on the free plan you already get 1 signal a day.`, none: "No signal in the last 24 h - the room only posts when the market gives the entry." },
@@ -92,7 +92,7 @@ const T = {
     results: "📊 Resultados reales",
     lesson: "🎓 Ver la clase completa",
     risk: "Resultados pasados no garantizan resultados futuros.",
-    status: { open: "En curso", tp: (n: number) => `TP${n} alcanzado`, sl: "Stop", be: "Cerró en break even", closed: "Cerrado" },
+    status: { open: "En curso", tp: (n: number) => `TP${n} alcanzado`, sl: "Stop", be: "Objetivo alcanzado, resto en entrada", closed: "Cerrado" },
     morning: { eyebrow: (d: string) => `Buenos días · ${d}`, title: "Cómo abre el mercado hoy", news: "📰 Noticias fuertes de hoy (UTC):", noNews: "📰 Sin noticias fuertes hoy - día de mercado técnico.", cap: (d: string) => `☀️ ¡Buenos días! El mercado de hoy (${d}), con el precio de nuestros brókers.` },
     crypto: { eyebrow: (d: string) => `Fin de semana · ${d}`, title: "Las cripto no paran el fin de semana", cap: "🪙 Sábado y domingo el forex cierra, pero las cripto siguen abiertas - y el robot y la sala operan cripto el fin de semana.", note: "El robot y la sala de señales operan cripto el sábado y el domingo." },
     live: { eyebrow: (d: string) => `En vivo · ${d}`, title: "Sala de señales ahora", hero: "señales en las últimas 24 h", cap: (n: number) => `📡 Sala Ai X Signals en vivo: ${n} señal(es) en las últimas 24 h, con entrada, stop y hasta 5 objetivos.\n\n🔒 La entrada y el stop son solo para la sala - en el plan gratis ya recibes 1 señal al día.`, none: "Sin señales en las últimas 24 h - la sala solo publica cuando el mercado da la entrada." },
@@ -222,7 +222,7 @@ async function build(kind: PostKind, ctx: Ctx): Promise<Built | null> {
         const mon = new Date(from.getTime() - ((new Date(from.getTime() - 3 * 3600_000).getUTCDay() + 6) % 7) * 86_400_000);
         const r = await signalReport(mon);
         const net = fmtScore(r.net, unit, LOC[lang]);
-        return { poster: { eyebrow: L.result.eyebrow(d), title: L.result.noneTitle, hero: { value: net, label: L.week.hero, tone: r.net >= 0 ? "up" : "down" }, chips: L.week.chips(r.signals, r.closed, r.closed ? Math.round((r.won / r.closed) * 100) : 0), cta: ctx.role === "clients" ? "app.aixtradex.com" : L.startShort, risk: L.risk }, caption: L.result.noneCap(net), buttons: [[mainBtn(ctx)], [{ text: L.results, url: siteLink(ctx, "/signals") }]] };
+        return { poster: { eyebrow: L.result.eyebrow(d), title: L.result.noneTitle, hero: { value: net, label: L.week.hero, tone: r.net >= 0 ? "up" : "down" }, chips: L.week.chips(r.signals, r.closed, r.closed ? Math.round((r.wins / r.closed) * 100) : 0), cta: ctx.role === "clients" ? "app.aixtradex.com" : L.startShort, risk: L.risk }, caption: L.result.noneCap(net), buttons: [[mainBtn(ctx)], [{ text: L.results, url: siteLink(ctx, "/signals") }]] };
       }
       const res = closed.map((s) => ({ s, v: fromPips(Number(s.resultPips ?? 0), s, unit) })).sort((a, b) => b.v - a.v);
       const net = res.reduce((t, x) => t + x.v, 0);

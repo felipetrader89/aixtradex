@@ -99,7 +99,7 @@ export async function digestData(now = new Date()) {
   return {
     week: w,
     unit,
-    room: { signals: report.signals, closed: report.closed, wr: report.closed ? Math.round((report.won / report.closed) * 100) : 0, net: report.net },
+    room: { signals: report.signals, closed: report.closed, wr: report.closed ? Math.round((report.wins / report.closed) * 100) : 0, net: report.net },
     // ordem pelo resultado na unidade do placar (em pips o BTC sempre ganhava do ouro)
     best: best.map((s) => ({ symbol: s.symbol, side: s.side, status: s.status, result: fromPips(Number(s.resultPips ?? 0), s, unit) })).sort((x, y) => y.result - x.result).slice(0, 3),
     top: top.map((s) => ({ name: s.name, ops: s.closed + s.openLosing, wr: s.wrReal })),
