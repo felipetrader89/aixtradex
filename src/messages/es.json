@@ -4244,7 +4244,8 @@
       "riskMin": "lote mínimo",
       "riskTip": "Saldo pequeño para estos activos: incluso con el lote más pequeño (0,01) el robot no puede arriesgar menos. Para empezar con poco: prefiere divisas (EUR/USD, GBP/USD...) en lugar de oro, plata e índices, usa una sola estrategia y deja activado el límite de pérdida del día.",
       "riskWarnTip": "Todavía es aceptable, pero por encima del {ok}% por operación. Con saldo pequeño, menos activos y menos estrategias protegen más.",
-      "riskAdjust": "Ajustar estrategias"
+      "riskAdjust": "Ajustar estrategias",
+      "riskLot": "lote {lots}"
     },
     "audit": {
       "here": "Esta cuenta:",

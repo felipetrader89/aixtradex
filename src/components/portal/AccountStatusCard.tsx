@@ -155,8 +155,11 @@ function RiskBox({ s, base, pf }: { s: AccountStatus; base: string; pf: (v: numb
   if (!r) return null;
   const money = (v: number) => new Intl.NumberFormat(locale, { style: "currency", currency: /^[A-Z]{3}$/.test(r.currency) ? r.currency : "USD", maximumFractionDigits: v < 10 ? 2 : 0 }).format(v);
   const worst = r.pairs[0].pct;
+  // saldo alto: "0,0%" parece erro - mostra "<0,1%"
+  const pctTxt = (v: number) => (v < 0.1 ? `<${pf(0.1)}%` : `${pf(v)}%`);
+  const pctArg = worst < 0.1 ? `<${pf(0.1)}` : pf(worst);
   const tone: Tone = r.level === "high" ? "bad" : r.level === "warn" ? "warn" : "on";
-  const title = r.level === "high" ? t("riskHigh", { pct: pf(worst) }) : r.level === "warn" ? t("riskWarn", { pct: pf(worst) }) : t("riskOk", { pct: pf(worst) });
+  const title = r.level === "high" ? t("riskHigh", { pct: pctArg }) : r.level === "warn" ? t("riskWarn", { pct: pctArg }) : t("riskOk", { pct: pctArg });
   const shown = r.pairs.slice(0, 8);
   return (
     <div className={`mt-3 rounded-xl border p-3 ${r.level === "high" ? "border-red-400/50 bg-red-400/[0.06]" : r.level === "warn" ? "border-amber-300/40 bg-amber-300/[0.05]" : "border-brand-hairline bg-brand-bg/30"}`}>
@@ -170,10 +173,10 @@ function RiskBox({ s, base, pf }: { s: AccountStatus; base: string; pf: (v: numb
           <li key={p.symbol} className="min-w-0 rounded-lg border border-brand-hairline bg-brand-surface/60 px-2 py-1.5">
             <p className="truncate text-xs font-semibold text-brand-ink">{symbolLabel(p.symbol)}</p>
             <p className={`font-mono text-sm font-bold ${p.pct > 10 ? "text-red-300" : p.pct > 3 ? "text-amber-200" : "text-brand-accent"}`}>
-              {money(p.money)} · {pf(p.pct)}%
+              {money(p.money)} · {pctTxt(p.pct)}
             </p>
             <p className="truncate text-[10px] text-brand-ink-dim">
-              {pf(p.lots, 2)} {p.forced ? `(${t("riskMin")})` : ""}
+              {t("riskLot", { lots: pf(p.lots, 2) })} {p.forced ? `(${t("riskMin")})` : ""}
             </p>
           </li>
         ))}
