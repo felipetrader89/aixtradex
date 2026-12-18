@@ -30,10 +30,10 @@ export type AccountStatus = {
   goal: { pct: number; custom: boolean; today: number | null; robotOk: boolean; connOk: boolean };
   loss: { pct: number; custom: boolean; robotOk: boolean; strategyPct: number }; // strategyPct = limite de CADA estratégia (Configurar robô)
   // 18/12 (Alesson, banca pequena): quanto UMA operação pode tirar da conta, em dinheiro e % do saldo, com o lote que o robô usa
-  risk: { balance: number; currency: string; pairs: PairRisk[]; level: "ok" | "warn" | "high" } | null;
+  risk: { balance: number; sim: boolean; currency: string; pairs: PairRisk[]; level: "ok" | "warn" | "high" } | null;
 };
 
-export async function accountStatus(userId: string, row: Row, signal: { active: boolean; lastSeenAt: Date | null; connVersion: string | null } | null): Promise<AccountStatus> {
+export async function accountStatus(userId: string, row: Row, signal: { active: boolean; lastSeenAt: Date | null; connVersion: string | null } | null, opts: { simBalance?: number } = {}): Promise<AccountStatus> {
   const login = row.account.login;
   const server = row.stats?.server ?? row.account.lastServer ?? null;
   const ea = row.stats?.eaVersion ?? row.account.lastEaVersion ?? null;
@@ -72,7 +72,7 @@ export async function accountStatus(userId: string, row: Row, signal: { active: 
   };
   addPairs(cfg.symbols, cfg.pairs);
   for (const k of SLOT_KEYS) addPairs(cfg.slots?.[k]?.symbols, cfg.slots?.[k]?.pairs);
-  const balance = st ? Number(st.balance) : 0;
+  const balance = opts.simBalance ?? (st ? Number(st.balance) : 0);
   const riskPairs = balance > 0 ? await accountPairRisk(PRODUCT.slug, login, balance, pc).catch(() => []) : [];
   const worst = riskPairs[0]?.pct ?? 0;
   return {
@@ -105,7 +105,7 @@ export async function accountStatus(userId: string, row: Row, signal: { active: 
     },
     loss: { pct: goal.lossPct, custom: goal.lossCustom, robotOk: robotAtLeast(ea, [7, 9, 16]), strategyPct: Number(cfg.dailyLossPct ?? 0) },
     risk: riskPairs.length
-      ? { balance, currency: st?.currency || "USD", pairs: riskPairs, level: worst > RISK_HIGH_PCT ? "high" : worst > RISK_OK_PCT ? "warn" : "ok" }
+      ? { balance, sim: opts.simBalance != null, currency: st?.currency || "USD", pairs: riskPairs, level: worst > RISK_HIGH_PCT ? "high" : worst > RISK_OK_PCT ? "warn" : "ok" }
       : null,
   };
 }

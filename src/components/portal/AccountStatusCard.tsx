@@ -163,7 +163,10 @@ function RiskBox({ s, base, pf }: { s: AccountStatus; base: string; pf: (v: numb
   const shown = r.pairs.slice(0, 8);
   return (
     <div className={`mt-3 rounded-xl border p-3 ${r.level === "high" ? "border-red-400/50 bg-red-400/[0.06]" : r.level === "warn" ? "border-amber-300/40 bg-amber-300/[0.05]" : "border-brand-hairline bg-brand-bg/30"}`}>
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink-dim">{t("riskTitle")}</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink-dim">
+        {t("riskTitle")}
+        {r.sim && <span className="ml-2 rounded bg-sky-400/15 px-1.5 py-0.5 text-[9px] normal-case tracking-normal text-sky-200">simulação do admin</span>}
+      </p>
       <p className="mt-1 flex items-center gap-2 text-sm font-bold text-brand-ink">
         <StatusDot tone={tone} />
         {title}

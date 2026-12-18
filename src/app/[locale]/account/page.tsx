@@ -20,7 +20,7 @@ import { AccountStatusCard } from "@/components/portal/AccountStatusCard";
 import { PartnerBrokerNotice } from "@/components/portal/PartnerBrokerNotice";
 import { UpsellCards } from "@/components/account/UpsellCards";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ simBal?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const link = "text-sm font-semibold text-brand-accent hover:underline";
 
-export default async function AccountOverview({ params }: Props) {
+export default async function AccountOverview({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await requireCustomer(locale);
@@ -93,7 +93,10 @@ export default async function AccountOverview({ params }: Props) {
   const sigOf = new Map(sigRows.map((x) => [x.login, x]));
   // 2026-12-08: SITUAÇÃO DA CONTA no topo (o que está ligado + próximo passo + meta do dia da conta)
   const heroSig = heroRow ? sigOf.get(heroRow.account.login) : undefined;
-  const status = heroRow ? await accountStatus(user.id, heroRow, heroSig ? { active: heroSig.active, lastSeenAt: heroSig.seen, connVersion: heroSig.v } : null) : null;
+  // 18/12: só o admin - ?simBal=100 mostra o quadro "Risco por operação" como ficaria com esse saldo (nada é gravado)
+  const simRaw = Number((await searchParams)?.simBal);
+  const simBalance = user.isAdmin && simRaw > 0 && simRaw < 1e7 ? simRaw : undefined;
+  const status = heroRow ? await accountStatus(user.id, heroRow, heroSig ? { active: heroSig.active, lastSeenAt: heroSig.seen, connVersion: heroSig.v } : null, { simBalance }) : null;
   const pending = orders.filter((o) => o.status === "pending");
 
   // Alertas: o que o cliente precisa fazer agora.
