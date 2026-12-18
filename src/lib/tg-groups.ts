@@ -301,7 +301,7 @@ export async function onGroupMessage(m: TgGroupMessage) {
   // mensagem do próprio grupo/canal (admin anônimo) = é admin
   const isAdmin = m.sender_chat?.id === m.chat.id || (await adminIds(token, g.chatId)).has(from.id);
   const text = (m.text ?? m.caption ?? "").trim();
-  const noMail = text.replace(/S+@S+.S+/g, " "); // email escrito não é link
+  const noMail = text.replace(/\S+@\S+\.\S+/g, " "); // email escrito não é link
 
   // comandos (/resultado, /sinais, /gratis, /planos, /ajuda - também com @AiXTradeXBot)
   const cmd = /^\/([a-zçñ]+)(@\w+)?/i.exec(text);

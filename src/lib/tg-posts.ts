@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, gte, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, lt, or, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSetting } from "@/lib/config";
 import { renderPoster, type Poster, type PosterRow } from "@/lib/tg-poster";
@@ -208,7 +208,7 @@ async function build(kind: PostKind, ctx: Ctx): Promise<Built | null> {
     }
     case "result": {
       const { from, to } = brtDay(new Date(ctx.now.getTime() - 60_000));
-      const closed = (await db().select().from(schema.signals).where(and(isNotNull(schema.signals.closedAt), gte(schema.signals.closedAt, from), sql`${schema.signals.closedAt} < ${to}`, sql`${schema.signals.status} <> 'cancelled'`))).filter((s) => !isTestSignal(s));
+      const closed = (await db().select().from(schema.signals).where(and(isNotNull(schema.signals.closedAt), gte(schema.signals.closedAt, from), lt(schema.signals.closedAt, to), sql`${schema.signals.status} <> 'cancelled'`))).filter((s) => !isTestSignal(s));
       if (!closed.length) {
         const { signalReport } = await import("@/lib/signals");
         const mon = new Date(from.getTime() - ((new Date(from.getTime() - 3 * 3600_000).getUTCDay() + 6) % 7) * 86_400_000);

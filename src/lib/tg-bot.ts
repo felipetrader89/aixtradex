@@ -87,14 +87,14 @@ export function faqMenu(lang: Lang) {
 }
 // 18/12: resposta de dúvida por PALAVRA (grupo e privado do Alesson pelo Telegram Business - lá não tem botão de callback)
 const FAQ_WORDS: [FaqKey, RegExp][] = [
-  ["plans", /(pre[cç]o|quanto custa|valor|planos?|price|how much|cost|plans?|precio|cu[aá]nto cuesta|planes)/i],
-  ["pay", /(pagar|pagamento|pix|usdt|usdc|cart[aã]o|pay|payment|card|pago)/i],
-  ["install", /(instal|configur|webrequest|autotrading|install|setup|set up)w*/i],
-  ["demo", /(gr[aá]tis|teste|testar|demo|free|trial|prueba|probar)/i],
-  ["signals", /(sinais|sinal|signals?|se[nñ]ales?|connector)/i],
-  ["cloud", /(cloud|nuvem|sem mt4|without mt4|sin mt4)/i],
-  ["broker", /(corretora|broker|br[oó]ker|exness|fp ?markets|tickmill|vantage)/i],
-  ["safe", /(risco|seguro|seguran[cç]a|golpe|confi[aá]vel|risk|safe|scam|legit|riesgo|estafa)/i],
+  ["plans", /\b(pre[cç]o|quanto custa|valor|planos?|price|how much|cost|plans?|precio|cu[aá]nto cuesta|planes)\b/i],
+  ["pay", /\b(pagar|pagamento|pix|usdt|usdc|cart[aã]o|pay|payment|card|pago)\b/i],
+  ["install", /\b(instal|configur|webrequest|autotrading|install|setup|set up)\w*/i],
+  ["demo", /\b(gr[aá]tis|teste|testar|demo|free|trial|prueba|probar)\b/i],
+  ["signals", /\b(sinais|sinal|signals?|se[nñ]ales?|connector)\b/i],
+  ["cloud", /\b(cloud|nuvem|sem mt4|without mt4|sin mt4)\b/i],
+  ["broker", /\b(corretora|broker|br[oó]ker|exness|fp ?markets|tickmill|vantage)\b/i],
+  ["safe", /\b(risco|seguro|seguran[cç]a|golpe|confi[aá]vel|risk|safe|scam|legit|riesgo|estafa)\b/i],
 ];
 export function faqGuess(text: string): FaqKey | null {
   return FAQ_WORDS.find(([, re]) => re.test(text))?.[0] ?? null;

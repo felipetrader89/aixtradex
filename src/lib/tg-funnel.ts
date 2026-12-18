@@ -163,15 +163,15 @@ export async function funnelBoard(days = 30) {
       count(*) filter (where l.user_id is not null and exists (select 1 from orders o where o.user_id = l.user_id and o.status = 'paid'))::int as paid
     from tg_leads l
     left join tg_posts p on l.source ~ '^p[0-9]+$' and p.id = substring(l.source from 2)::int
-    where l.created_at >= ${since}
+    where l.created_at >= ${since.toISOString()}
     group by 1 order by 2 desc`);
   const posts = await db().execute<{ kind: string; posts: number; starts: number; failed: number }>(sql`
     select kind, count(*) filter (where status = 'sent')::int as posts, coalesce(sum(starts), 0)::int as starts, count(*) filter (where status = 'failed')::int as failed
-    from tg_posts where created_at >= ${since} group by kind order by 2 desc`);
+    from tg_posts where created_at >= ${since.toISOString()} group by kind order by 2 desc`);
   const total = await db().execute<{ leads: number; started: number; signed: number; paid: number; drip: number }>(sql`
     select count(*)::int as leads, count(started_at)::int as started, count(user_id)::int as signed,
       count(*) filter (where user_id is not null and exists (select 1 from orders o where o.user_id = tg_leads.user_id and o.status = 'paid'))::int as paid,
       count(*) filter (where drip_step > 0)::int as drip
-    from tg_leads where created_at >= ${since}`);
+    from tg_leads where created_at >= ${since.toISOString()}`);
   return { rows: [...rows] as FunnelRow[], posts: [...posts], total: [...total][0] };
 }
