@@ -82,7 +82,8 @@ export async function POST(request: Request) {
   if (!MT4_LOGIN.test(account) || !NONCE.test(nonce)) return reply("ERROR|bad_request", 400);
   if (!secret) return reply("ERROR|not_configured", 500);
   const body = await request.text();
-  if (body.length > 300_000) return reply("ERROR|too_large", 413);
+  // 18/12: o resumo do mercado (?snap=1) passou de 300 KB desde a v7.9.22 (mais pares) e voltava 413 nas 3 demos e em cliente com muitos pares
+  if (body.length > (params.get("snap") === "1" ? 3_000_000 : 300_000)) return reply("ERROR|too_large", 413);
   const ts = Buffer.from(params.get("ts") ?? "");
   const expected = Buffer.from(createHmac("sha256", secret).update(`${account}|${nonce}|${body}`).digest("hex"));
   if (ts.length !== expected.length || !timingSafeEqual(ts, expected)) return reply("ERROR|bad_signature", 403);
