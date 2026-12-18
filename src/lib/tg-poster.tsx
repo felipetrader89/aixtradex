@@ -86,7 +86,7 @@ export async function renderPoster(p: Poster): Promise<Buffer> {
             <div style={{ display: "flex", padding: "10px 20px", borderRadius: 999, border: `2px solid ${C.accent}`, color: C.accent, fontSize: 22, fontWeight: 700, letterSpacing: 3 }}>{p.eyebrow.toUpperCase()}</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: sparse ? "center" : "flex-start", paddingBottom: sparse ? 170 : 0 }}>
-          <div style={{ display: "flex", marginTop: sparse ? 0 : 44, fontSize: p.title.length > 34 ? (sparse ? 66 : 58) : sparse ? 84 : 70, fontWeight: 900, lineHeight: 1.04, letterSpacing: -2 }}>{p.title}</div>
+          <div style={{ display: "flex", marginTop: sparse ? 0 : 44, fontSize: p.title.length > 34 || (p.title.length > 24 && p.hero && rows.length > 0) ? (sparse ? 66 : 56) : sparse ? 84 : 70, fontWeight: 900, lineHeight: 1.04, letterSpacing: -2 }}>{p.title}</div>
           {p.hero && (
             <div style={{ display: "flex", alignItems: "flex-end", gap: 22, marginTop: 26 }}>
               <div style={{ display: "flex", fontSize: p.hero.value.length > 8 ? 120 : 150, fontWeight: 900, lineHeight: 1, letterSpacing: -5, color: toneColor(p.hero.tone ?? "up") }}>{p.hero.value}</div>
@@ -96,7 +96,7 @@ export async function renderPoster(p: Poster): Promise<Buffer> {
           {rows.length > 0 && (
             <div style={{ display: "flex", flexDirection: "column", marginTop: p.hero ? 30 : 40, borderTop: `2px solid ${C.line}` }}>
               {rows.map((r, i) => (
-                <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: big ? "22px 0" : "15px 0", borderBottom: `2px solid ${C.line}` }}>
+                <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: big ? (p.hero ? "15px 0" : "22px 0") : "15px 0", borderBottom: `2px solid ${C.line}` }}>
                   <div style={{ display: "flex", flexDirection: "column" }}>
                     <div style={{ display: "flex", fontSize: big ? 36 : 31, fontWeight: 700 }}>{r.label}</div>
                     {r.sub ? <div style={{ display: "flex", fontSize: 21, fontWeight: 500, color: C.dim, marginTop: 2 }}>{r.sub}</div> : null}

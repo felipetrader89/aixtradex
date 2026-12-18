@@ -207,7 +207,7 @@ async function build(kind: PostKind, ctx: Ctx): Promise<Built | null> {
       const since = new Date(ctx.now.getTime() - 24 * 3600_000);
       const sigs = (await db().select().from(schema.signals).where(and(sql`${schema.signals.status} <> 'cancelled'`, or(gte(schema.signals.createdAt, since), gte(schema.signals.closedAt, since)))).orderBy(desc(schema.signals.createdAt)).limit(40)).filter((s) => !isTestSignal(s));
       if (!sigs.length) return { poster: { eyebrow: L.live.eyebrow(d), title: L.live.title, note: L.live.none, cta: L.startShort }, caption: L.live.none, buttons: [[mainBtn(ctx)], [{ text: L.room, url: siteLink(ctx, "/signals") }]] };
-      const rows = sigs.slice(0, 6).map((s): PosterRow => {
+      const rows = sigs.slice(0, 5).map((s): PosterRow => {
         const st = statusOf(lang, s.status);
         const res = s.resultPips != null && s.status !== "open" ? fromPips(Number(s.resultPips), s, unit) : null;
         return { label: `${s.symbol} ${L.side[s.side] ?? ""}`, sub: st.text, value: res != null && /^(sl|be|closed|tp\d)$/.test(s.status) && s.closedAt ? fmtScore(res, unit, LOC[lang]) : st.text, tone: res != null && s.closedAt ? (res > 0 ? "up" : res < 0 ? "down" : "flat") : st.tone };
@@ -229,7 +229,7 @@ async function build(kind: PostKind, ctx: Ctx): Promise<Built | null> {
       const won = res.filter((x) => x.v > 0).length;
       const lost = res.filter((x) => x.v < 0).length;
       const wr = Math.round((won / res.length) * 100);
-      const shown = res.length > 6 ? [...res.slice(0, 4), ...res.slice(-2)] : res;
+      const shown = res.length > 4 ? [...res.slice(0, 3), ...res.slice(-1)] : res; // os 3 melhores e o pior (a perda aparece)
       return {
         poster: { eyebrow: L.result.eyebrow(d), title: L.result.title, hero: { value: fmtScore(net, unit, LOC[lang]), label: L.result.hero, tone: net >= 0 ? "up" : "down" }, rows: shown.map(({ s, v }) => ({ label: `${s.symbol} ${L.side[s.side] ?? ""}`, sub: statusOf(lang, s.status).text, value: fmtScore(v, unit, LOC[lang]), tone: v > 0 ? "up" : v < 0 ? "down" : "flat" })), chips: L.result.chips(res.length, wr), cta: ctx.role === "clients" ? "app.aixtradex.com" : L.startShort, risk: L.risk },
         caption: L.result.cap(fmtScore(net, unit, LOC[lang]), res.length, won, lost),
