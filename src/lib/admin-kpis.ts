@@ -3,6 +3,7 @@ import { CONNECTOR_TEST_MARKETS, CONNECTOR_TEST_METHODS } from "@/lib/signal-opt
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { PRODUCT } from "@/lib/plans";
+import { BROKER_REF_OFFSET_H, BR_OFFSET_H, CAL_LOOKBACK_DAYS, CAL_PERIODS, brDate, brNowDate, brokerDate, brokerNowDate, brokerTs, calHourly, calKeys, inCal, type CalPeriod } from "@/lib/admin-period";
 
 // 2026-12-08: o placar do admin conta só o que o Connector opera (sem moedas e varredura "em teste"), igual ao do cliente
 const NOT_TEST = sql.raw(
@@ -12,6 +13,8 @@ const NOT_TEST = sql.raw(
 // CENTRO DE COMANDO v2 (2026-12-03, pedido do Alesson): cartões em linhas de 4 (vendas, pedidos, licenças, clientes, visitas,
 // operações, resultados, Ai X Signals, sistema), o filtro Contas reais / demo / tudo pras operações e os dois gráficos com
 // 24 h / 48 h / 72 h / semana / mês. Vendas e visitas no dia de Brasília; operações no dia UTC (igual aos robôs).
+// 18/12 (Alesson): períodos do CALENDÁRIO (Hoje / Ontem / Semana / Mês - lib/admin-period.ts): operações no dia DA CORRETORA de cada
+// conta (igual ao painel do cliente), vendas e visitas no dia de Brasília. Nada de janela móvel.
 
 const TZ = "America/Sao_Paulo";
 const P = PRODUCT.slug;
@@ -20,9 +23,9 @@ const n = (v: unknown) => Number(v ?? 0) || 0;
 export type Scope = "real" | "demo" | "all";
 export const SCOPES: Scope[] = ["real", "demo", "all"];
 export const parseScope = (v: string | undefined): Scope => (v === "demo" || v === "all" ? v : "real");
-export type ChartPeriod = "24h" | "48h" | "72h" | "7d" | "30d";
-export const CHART_PERIODS: ChartPeriod[] = ["24h", "48h", "72h", "7d", "30d"];
-export const parseChartPeriod = (v: string | undefined): ChartPeriod => ((CHART_PERIODS as string[]).includes(v ?? "") ? (v as ChartPeriod) : "7d");
+export type ChartPeriod = CalPeriod;
+export const CHART_PERIODS: ChartPeriod[] = CAL_PERIODS;
+export const parseChartPeriod = (v: string | undefined): ChartPeriod => ((CHART_PERIODS as string[]).includes(v ?? "") ? (v as ChartPeriod) : "week");
 export const SCOPE_COOKIE = "aix_adm_scope";
 export const REV_COOKIE = "aix_adm_rev";
 export const RES_COOKIE = "aix_adm_res";
@@ -33,36 +36,28 @@ type Range = { n: number; v: number; w: number };
 const scopeWhere = (scope: Scope): SQL => (scope === "real" ? sql`where not demo` : scope === "demo" ? sql`where demo` : sql``);
 
 // Operações do robô + do Connector, com a marca demo/real pelo servidor da conta
+// 18/12: bd = data e bh = hora no relógio da corretora da conta; bn = "hoje" da corretora da conta
 const tradesCte = (days: number) => sql`
   with t as (
-    select t.close_at, t.net::float8 net, (coalesce(s.server, '') ~* '(demo|trial|contest)') demo, t.login, t.symbol, 'robot' src
+    select t.close_at, t.net::float8 net, (coalesce(s.server, '') ~* '(demo|trial|contest)') demo, t.login, t.symbol, 'robot' src,
+      ${brokerDate(sql`t.close_at`, sql`s.broker_gmt`)} bd, ${brokerNowDate(sql`s.broker_gmt`)} bn,
+      to_char(date_trunc('hour', ${brokerTs(sql`t.close_at`, sql`s.broker_gmt`)}), 'YYYY-MM-DD"T"HH24') bh
     from robot_trades t left join account_stats s on s.product = t.product and s.login = t.login
     where t.product = ${P} and t.close_at > now() - make_interval(days => ${days})
     union all
-    select c.close_at, c.profit::float8, (coalesce(s.server, '') ~* '(demo|trial|contest)'), c.login, c.symbol, 'conn'
+    select c.close_at, c.profit::float8, (coalesce(s.server, '') ~* '(demo|trial|contest)'), c.login, c.symbol, 'conn',
+      ${brokerDate(sql`c.close_at`, sql`s.broker_gmt`)}, ${brokerNowDate(sql`s.broker_gmt`)},
+      to_char(date_trunc('hour', ${brokerTs(sql`c.close_at`, sql`s.broker_gmt`)}), 'YYYY-MM-DD"T"HH24')
     from connector_trades c left join account_stats s on s.product = ${P} and s.login = c.login
     where c.close_at > now() - make_interval(days => ${days})
   )`;
 
-function series(period: ChartPeriod, rows: { k: string; v: number; n: number; w?: number }[], tz: "utc" | "br"): Bar[] {
+function series(period: ChartPeriod, rows: { k: string; v: number; n: number; w?: number }[], offsetH: number): Bar[] {
   const map = new Map(rows.map((r) => [r.k, r]));
-  const hourly = period === "24h" || period === "48h" || period === "72h";
-  const count = hourly ? Number(period.slice(0, 2)) : period === "7d" ? 7 : 30;
-  const step = hourly ? 3600_000 : 86_400_000;
-  const out: Bar[] = [];
-  for (let i = count - 1; i >= 0; i--) {
-    const at = new Date(Date.now() - i * step);
-    const key = tz === "br"
-      ? hourly
-        ? `${at.toLocaleDateString("en-CA", { timeZone: TZ })}T${at.toLocaleString("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }).slice(0, 2)}`
-        : at.toLocaleDateString("en-CA", { timeZone: TZ })
-      : hourly
-        ? at.toISOString().slice(0, 13)
-        : at.toISOString().slice(0, 10);
+  return calKeys(period, offsetH).map((key) => {
     const r = map.get(key);
-    out.push({ d: key, v: r?.v ?? 0, n: r?.n ?? 0, w: r?.w ?? 0 });
-  }
-  return out;
+    return { d: key, v: r?.v ?? 0, n: r?.n ?? 0, w: r?.w ?? 0 };
+  });
 }
 
 export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod: ChartPeriod) {
@@ -73,22 +68,19 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
   const uDay = sql`(date_trunc('day', now() at time zone 'UTC') at time zone 'UTC')`;
   const uWeek = sql`(date_trunc('week', now() at time zone 'UTC') at time zone 'UTC')`;
   const uMonth = sql`(date_trunc('month', now() at time zone 'UTC') at time zone 'UTC')`;
-  const revHourly = revPeriod.endsWith("h");
-  const resHourly = resPeriod.endsWith("h");
-  const revSpan = revHourly ? `${Number(revPeriod.slice(0, 2))} hours` : `${revPeriod === "7d" ? 7 : 30} days`;
-  const resDays = resHourly ? 4 : resPeriod === "7d" ? 8 : 31;
-  const resSpan = resHourly ? `${Number(resPeriod.slice(0, 2))} hours` : `${resPeriod === "7d" ? 7 : 30} days`;
+  const revHourly = calHourly(revPeriod);
+  const resHourly = calHourly(resPeriod);
+  const bY = inCal("yesterday", sql`bd`, sql`bn`), bD = inCal("today", sql`bd`, sql`bn`), bW = inCal("week", sql`bd`, sql`bn`), bM = inCal("month", sql`bd`, sql`bn`);
 
   // 2026-12-05: robô e Connector (sinais executados nas contas) separados - antes só a soma dos dois
   const opsOf = (src: "robot" | "conn" | null) =>
-    q<Record<string, number>>(sql`${tradesCte(32)}
+    q<Record<string, number>>(sql`${tradesCte(CAL_LOOKBACK_DAYS)}
       select
-        count(*) filter (where close_at >= ${uDay} - interval '1 day' and close_at < ${uDay})::int y_n, coalesce(sum(net) filter (where close_at >= ${uDay} - interval '1 day' and close_at < ${uDay}), 0)::float8 y_v,
-        count(*) filter (where close_at >= ${uDay} - interval '1 day' and close_at < ${uDay} and net > 0)::int y_w,
-        count(*) filter (where close_at >= ${uDay})::int d_n, coalesce(sum(net) filter (where close_at >= ${uDay}), 0)::float8 d_v, count(*) filter (where close_at >= ${uDay} and net > 0)::int d_w,
-        count(*) filter (where close_at >= ${uWeek})::int w_n, coalesce(sum(net) filter (where close_at >= ${uWeek}), 0)::float8 w_v, count(*) filter (where close_at >= ${uWeek} and net > 0)::int w_w,
-        count(*) filter (where close_at >= ${uMonth})::int m_n, coalesce(sum(net) filter (where close_at >= ${uMonth}), 0)::float8 m_v, count(*) filter (where close_at >= ${uMonth} and net > 0)::int m_w,
-        count(distinct login) filter (where close_at >= ${uDay})::int d_acc
+        count(*) filter (where ${bY})::int y_n, coalesce(sum(net) filter (where ${bY}), 0)::float8 y_v, count(*) filter (where ${bY} and net > 0)::int y_w,
+        count(*) filter (where ${bD})::int d_n, coalesce(sum(net) filter (where ${bD}), 0)::float8 d_v, count(*) filter (where ${bD} and net > 0)::int d_w,
+        count(*) filter (where ${bW})::int w_n, coalesce(sum(net) filter (where ${bW}), 0)::float8 w_v, count(*) filter (where ${bW} and net > 0)::int w_w,
+        count(*) filter (where ${bM})::int m_n, coalesce(sum(net) filter (where ${bM}), 0)::float8 m_v, count(*) filter (where ${bM} and net > 0)::int m_w,
+        count(distinct login) filter (where ${bD})::int d_acc
       from t ${scopeWhere(scope)} ${src ? (scope === "all" ? sql`where src = ${src}` : sql`and src = ${src}`) : sql``}`).then((r) => r[0]);
   const [[sales], [orders], [lic], [cli], [vis], ops, opsRobot, opsConn, [sig], revRows, resRows, pairs] = await Promise.all([
     q<Record<string, string | number>>(sql`
@@ -148,16 +140,16 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
     q<{ k: string; v: number; n: number }>(sql`
       select ${revHourly ? sql`to_char(date_trunc('hour', paid_at at time zone ${TZ}), 'YYYY-MM-DD"T"HH24')` : sql`to_char(paid_at at time zone ${TZ}, 'YYYY-MM-DD')`} k,
              sum(amount_usd)::float8 v, count(*)::int n
-      from orders where status = 'paid' and paid_at > now() - ${sql.raw(`interval '${revSpan}'`)} group by 1`),
-    q<{ k: string; v: number; n: number; w: number }>(sql`${tradesCte(resDays)}
-      select ${resHourly ? sql`to_char(date_trunc('hour', close_at at time zone 'UTC'), 'YYYY-MM-DD"T"HH24')` : sql`to_char(close_at at time zone 'UTC', 'YYYY-MM-DD')`} k,
+      from orders where status = 'paid' and paid_at > now() - interval '33 days' and ${inCal(revPeriod, brDate(sql`paid_at`), brNowDate)} group by 1`),
+    q<{ k: string; v: number; n: number; w: number }>(sql`${tradesCte(CAL_LOOKBACK_DAYS)}
+      select ${resHourly ? sql`bh` : sql`to_char(bd, 'YYYY-MM-DD')`} k,
              sum(net)::float8 v, count(*)::int n, count(*) filter (where net > 0)::int w
-      from t where close_at > now() - ${sql.raw(`interval '${resSpan}'`)} ${scope === "real" ? sql`and not demo` : scope === "demo" ? sql`and demo` : sql``}
+      from t where ${inCal(resPeriod, sql`bd`, sql`bn`)} ${scope === "real" ? sql`and not demo` : scope === "demo" ? sql`and demo` : sql``}
       group by 1`),
-    // pares nas últimas 24 h (robô + sinais), no filtro escolhido
-    q<{ symbol: string; n: number; w: number; net: number }>(sql`${tradesCte(2)}
+    // pares de HOJE (dia da corretora de cada conta - robô + sinais), no filtro escolhido
+    q<{ symbol: string; n: number; w: number; net: number }>(sql`${tradesCte(3)}
       select symbol, count(*)::int n, count(*) filter (where net > 0)::int w, sum(net)::float8 net
-      from t where close_at > now() - interval '24 hours' ${scope === "real" ? sql`and not demo` : scope === "demo" ? sql`and demo` : sql``}
+      from t where ${bD} ${scope === "real" ? sql`and not demo` : scope === "demo" ? sql`and demo` : sql``}
       group by 1 order by sum(net) desc`),
   ]);
 
@@ -172,8 +164,8 @@ export async function adminKpis(scope: Scope, revPeriod: ChartPeriod, resPeriod:
     robot: { y: r4(opsRobot, "y"), d: r4(opsRobot, "d"), w: r4(opsRobot, "w"), m: r4(opsRobot, "m"), accountsToday: n(opsRobot?.d_acc) },
     conn: { y: r4(opsConn, "y"), d: r4(opsConn, "d"), w: r4(opsConn, "w"), m: r4(opsConn, "m"), accountsToday: n(opsConn?.d_acc) },
     signals: { y: r4(sig, "y"), d: r4(sig, "d"), w: r4(sig, "w"), m: r4(sig, "m"), running: n(sig?.running) },
-    revenue: series(revPeriod, revRows.map((r) => ({ k: r.k, v: n(r.v), n: n(r.n) })), "br"),
-    results: series(resPeriod, resRows.map((r) => ({ k: r.k, v: n(r.v), n: n(r.n), w: n(r.w) })), "utc"),
+    revenue: series(revPeriod, revRows.map((r) => ({ k: r.k, v: n(r.v), n: n(r.n) })), BR_OFFSET_H),
+    results: series(resPeriod, resRows.map((r) => ({ k: r.k, v: n(r.v), n: n(r.n), w: n(r.w) })), BROKER_REF_OFFSET_H),
     pairs: pairs.map((p) => ({ symbol: p.symbol, n: n(p.n), w: n(p.w), net: n(p.net) })),
   };
 }
@@ -190,7 +182,7 @@ export async function adminSparks(scope: Scope): Promise<Record<string, number[]
   const brDayOf = (col: SQL) => sql`(${col} at time zone ${TZ})::date = d`;
   const scopeAnd = scope === "real" ? sql`and not demo` : scope === "demo" ? sql`and demo` : sql``;
   const tradesDay = (src: "robot" | "conn") =>
-    daily(ut, sql`select sum(net) from (${tradesCte(8)} select * from t) x where src = ${src} and (close_at at time zone 'UTC')::date = d ${scopeAnd}`);
+    daily(ut, sql`select sum(net) from (${tradesCte(9)} select * from t) x where src = ${src} and bd = d ${scopeAnd}`);
   const [sales, orders, licenses, clients, visits, robot, conn, room, clicks, ai] = await Promise.all([
     daily(br, sql`select sum(amount_usd) from orders where status = 'paid' and ${brDayOf(sql`paid_at`)}`),
     daily(br, sql`select count(*) from orders where ${brDayOf(sql`created_at`)}`),

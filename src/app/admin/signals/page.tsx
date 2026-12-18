@@ -8,6 +8,7 @@ import { db, schema } from "@/lib/db";
 import { RUNNING, engineHeartbeat, listSignals, periodStarts, signalReport, type Report } from "@/lib/signals";
 import { adminCloseSignalAction, publishSignalAction } from "@/app/actions/signals";
 import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
+import { brokerDate, brokerNowDate, inCal } from "@/lib/admin-period";
 import { AdminTop } from "@/components/admin/AdminTop";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
@@ -37,13 +38,15 @@ export default async function AdminSignals({ searchParams }: Props) {
   ]);
   // 2026-12-03: cada conta com o Connector - abertas agora (ordens que ele mandou nos últimos 3 min) e resultado real de hoje/7 dias.
   // Data vai como texto ISO: o driver do sql`` cru não aceita objeto Date (quebrava a página inteira).
-  const dayIso = per.day.toISOString();
+  const bd = brokerDate(sql`c.close_at`, sql`s.broker_gmt`), bn = brokerNowDate(sql`s.broker_gmt`);
   const [openBy, resBy] = await Promise.all([
     db().execute<{ login: string; n: number; pl: number }>(sql`select login, count(*)::int n, coalesce(sum(profit), 0)::float8 pl from connector_open where updated_at > now() - interval '3 minutes' group by 1`),
     db().execute<{ login: string; d: number; dn: number; w: number; wn: number; cur: string | null }>(sql`
-      select login, coalesce(sum(profit) filter (where close_at >= ${dayIso}::timestamptz), 0)::float8 d, (count(*) filter (where close_at >= ${dayIso}::timestamptz))::int dn,
-             coalesce(sum(profit), 0)::float8 w, count(*)::int wn, max(currency) cur
-      from connector_trades where close_at > now() - interval '7 days' group by 1`),
+      -- 18/12: Hoje e Semana no calendário DA CORRETORA de cada conta (igual ao painel do cliente; antes 7 dias corridos)
+      select c.login, coalesce(sum(c.profit) filter (where ${inCal("today", bd, bn)}), 0)::float8 d, (count(*) filter (where ${inCal("today", bd, bn)}))::int dn,
+             coalesce(sum(c.profit) filter (where ${inCal("week", bd, bn)}), 0)::float8 w, (count(*) filter (where ${inCal("week", bd, bn)}))::int wn, max(c.currency) cur
+      from connector_trades c left join account_stats s on s.product = ${PRODUCT.slug} and s.login = c.login
+      where c.close_at > now() - interval '8 days' group by 1`),
   ]);
   const openOf = new Map(openBy.map((r) => [r.login, r]));
   const resOf = new Map(resBy.map((r) => [r.login, r]));
@@ -251,7 +254,7 @@ export default async function AdminSignals({ searchParams }: Props) {
                 <th className="py-1.5 pr-3">Modo</th>
                 <th className="py-1.5 pr-3 text-right">Abertas agora</th>
                 <th className="py-1.5 pr-3 text-right">Hoje</th>
-                <th className="py-1.5 text-right">7 dias</th>
+                <th className="py-1.5 text-right">Semana</th>
               </tr>
             </thead>
             <tbody>

@@ -7,8 +7,15 @@ import { db } from "@/lib/db";
 // + o que veio depois: cadastro (users.referred_by) e venda (comissão de nível 1).
 const n = (v: unknown) => Number(v ?? 0) || 0;
 
-export async function affiliateTraffic(days: number) {
-  const since = sql`now() - make_interval(days => ${days})`;
+// 18/12 (Alesson): Hoje / Semana / Mês = calendário de Brasília (desde 00h de hoje, de segunda, do dia 1); 90 e 365 = dias corridos
+export type TrafficPeriod = "today" | "week" | "month" | "90" | "365";
+export async function affiliateTraffic(period: TrafficPeriod) {
+  const TZ = "America/Sao_Paulo";
+  const since =
+    period === "today" ? sql`(date_trunc('day', now() at time zone ${TZ}) at time zone ${TZ})`
+    : period === "week" ? sql`(date_trunc('week', now() at time zone ${TZ}) at time zone ${TZ})`
+    : period === "month" ? sql`(date_trunc('month', now() at time zone ${TZ}) at time zone ${TZ})`
+    : sql`now() - make_interval(days => ${Number(period)})`;
   const q = <T extends Record<string, unknown>>(s: ReturnType<typeof sql>) => db().execute<T>(s);
   const [byCode, sources, countries, pages, daily, recent, signups, sales, [tot]] = await Promise.all([
     q<{ code: string; clicks: number; uniq: number; last: string; user_id: string | null; name: string | null; email: string | null; avatar: string | null }>(sql`

@@ -192,7 +192,7 @@ export default async function AdminLayout({
                 className="flex items-center gap-1 text-xs text-brand-ink-dim hover:text-brand-accent"
                 title="App do admin no celular"
               >
-                📲<span className="hidden sm:inline">App admin</span>
+                📲<span className="hidden 2xl:inline">App admin</span>
               </Link>
               <Link
                 href="/pt"
@@ -200,10 +200,10 @@ export default async function AdminLayout({
                 title="Ver o site"
               >
                 <PanelIconSvg name="site" className="h-4 w-4" />
-                <span className="hidden sm:inline">Ver o site</span>
+                <span className="hidden 2xl:inline">Ver o site</span>
               </Link>
               <span
-                className="hidden max-w-48 truncate text-xs text-brand-ink-dim xl:inline"
+                className="hidden max-w-48 truncate text-xs text-brand-ink-dim min-[1800px]:inline"
                 title={user.email}
               >
                 {user.email}

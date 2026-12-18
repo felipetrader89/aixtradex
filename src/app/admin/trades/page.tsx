@@ -8,6 +8,7 @@ import { AdminTop } from "@/components/admin/AdminTop";
 import { CookieChoice } from "@/components/admin/CookieChoice";
 import { DayBars } from "@/components/admin/DayBars";
 import { SCOPE_COOKIE, parseScope } from "@/lib/admin-kpis";
+import { BROKER_REF_OFFSET_H, CAL_LABEL, CAL_LOOKBACK_DAYS, brokerDate, brokerNowDate, brokerTs, calHourly, calKeys, inCal, parseCal, type CalPeriod } from "@/lib/admin-period";
 import { slotKeyOfOffset } from "@/lib/robot-options";
 
 // OPERAÇÕES AO VIVO (admin) - v2 de 2026-12-03 (Alesson: "está completamente desatualizada").
@@ -20,8 +21,10 @@ export const dynamic = "force-dynamic";
 
 const PERIOD_COOKIE = "aix_adm_trp";
 const SRC_COOKIE = "aix_adm_trs";
-const PERIODS = { "24h": "24h", "48h": "48h", "72h": "72h", "7d": "Semana", "30d": "Mês" } as const;
-type Period = keyof typeof PERIODS;
+// 18/12 (Alesson): calendário DA CORRETORA de cada conta (Hoje / Ontem / Semana desde segunda / Mês desde o dia 1), igual ao painel do
+// cliente - antes era janela móvel (24h/48h/72h/7/30 dias) e o número não batia com o da conta.
+const PERIODS = CAL_LABEL;
+type Period = CalPeriod;
 const SOURCES = { all: "Robô + sinais", robot: "Só robô", sig: "Só Ai X Signals" } as const;
 type Source = keyof typeof SOURCES;
 
@@ -45,14 +48,13 @@ export default async function AdminTrades({ searchParams }: Props) {
   const jar = await cookies();
   const scope = parseScope(jar.get(SCOPE_COOKIE)?.value);
   const pRaw = jar.get(PERIOD_COOKIE)?.value ?? "";
-  const period: Period = pRaw in PERIODS ? (pRaw as Period) : "24h";
+  const period: Period = parseCal(pRaw, "today");
   const sRaw = jar.get(SRC_COOKIE)?.value ?? "";
   const source: Source = sRaw in SOURCES ? (sRaw as Source) : "all";
   const sym = sp.s && /^[A-Z0-9.]{2,16}$/.test(sp.s) ? sp.s : null;
   const login = sp.l && /^\d{3,12}$/.test(sp.l) ? sp.l : null;
   const P = PRODUCT.slug;
-  const hours = period === "24h" ? 24 : period === "48h" ? 48 : period === "72h" ? 72 : period === "7d" ? 168 : 720;
-  const hourly = hours <= 72;
+  const hourly = calHourly(period);
   const DEMO = sql`(coalesce(s.server, '') ~* '(demo|trial|contest)')`;
 
   // todas as operações fechadas no período (robô + sinais), com a marca demo/real pelo servidor da conta
@@ -60,22 +62,24 @@ export default async function AdminTrades({ searchParams }: Props) {
     with t as (
       select 'robot'::text src, r.login, r.symbol, r.side, r.lots::float8 lots, r.net::float8 net, r.open_at, r.close_at, r.slot, null::int sig,
              r.mfe::float8 mfe, r.mae::float8 mae, ('r' || r.id)::text uid
-      from robot_trades r where r.product = ${P} and r.close_at > now() - make_interval(hours => ${hours})
+      from robot_trades r where r.product = ${P} and r.close_at > now() - make_interval(days => ${CAL_LOOKBACK_DAYS})
       union all
       select 'sig', c.login, c.symbol, c.side, c.lots::float8, c.profit::float8, c.open_at, c.close_at, null, c.signal_id, null, null, ('c' || c.login || '-' || c.ticket)
-      from connector_trades c where c.close_at > now() - make_interval(hours => ${hours})
+      from connector_trades c where c.close_at > now() - make_interval(days => ${CAL_LOOKBACK_DAYS})
     ),
     x as (
-      select t.*, ${DEMO} demo from t left join account_stats s on s.product = ${P} and s.login = t.login
+      select t.*, ${DEMO} demo, ${brokerDate(sql`t.close_at`, sql`s.broker_gmt`)} bd, ${brokerNowDate(sql`s.broker_gmt`)} bn,
+        to_char(date_trunc('hour', ${brokerTs(sql`t.close_at`, sql`s.broker_gmt`)}), 'YYYY-MM-DD"T"HH24') bh
+      from t left join account_stats s on s.product = ${P} and s.login = t.login
     )`;
-  const filters: SQL[] = [];
+  const filters: SQL[] = [inCal(period, sql`bd`, sql`bn`)];
   if (scope === "real") filters.push(sql`not demo`);
   if (scope === "demo") filters.push(sql`demo`);
   if (source !== "all") filters.push(sql`src = ${source}`);
   if (sym) filters.push(sql`symbol = ${sym}`);
   if (login) filters.push(sql`login = ${login}`);
   const where = filters.length ? sql`where ${sql.join(filters, sql` and `)}` : sql``;
-  const bucket = hourly ? sql`to_char(date_trunc('hour', close_at at time zone 'UTC'), 'YYYY-MM-DD"T"HH24')` : sql`to_char(date_trunc('day', close_at at time zone 'UTC'), 'YYYY-MM-DD')`;
+  const bucket = hourly ? sql`bh` : sql`to_char(bd, 'YYYY-MM-DD')`;
 
   // abertas agora (robô + sinais)
   const openFilters: SQL[] = [];
@@ -132,20 +136,16 @@ export default async function AdminTrades({ searchParams }: Props) {
     : [];
   const ownerOf = new Map(owners.map((o) => [o.login, o.email]));
 
-  // barras com os buracos preenchidos (hora a hora ou dia a dia)
+  // barras com os buracos preenchidos (hora a hora em Hoje/Ontem, dia a dia em Semana/Mês)
   const filled: { d: string; v: number; n: number; w: number }[] = [];
   {
     const byKey = new Map(bars.map((b) => [b.d, b]));
-    const step = hourly ? 3_600_000 : 86_400_000;
-    const end = new Date().getTime();
-    const count = hourly ? hours : Math.round(hours / 24);
-    for (let i = count - 1; i >= 0; i--) {
-      const d = new Date(end - i * step).toISOString();
-      const key = hourly ? d.slice(0, 13) : d.slice(0, 10);
+    for (const key of calKeys(period, BROKER_REF_OFFSET_H)) {
       const b = byKey.get(key);
       filled.push({ d: key, v: b ? n(b.v) : 0, n: b ? n(b.n) : 0, w: b ? n(b.w) : 0 });
     }
   }
+
 
   const pf = n(sum?.gl) > 0 ? n(sum?.gw) / n(sum?.gl) : null;
   const openFloat = open.reduce((s, o) => s + n(o.profit), 0);
@@ -195,7 +195,7 @@ export default async function AdminTrades({ searchParams }: Props) {
           </Link>
         )}
         <span className="text-xs text-brand-ink-dim">
-          {scopeName} · {SOURCES[source].toLowerCase()} · últimas {PERIODS[period] === "Semana" ? "7 dias" : PERIODS[period] === "Mês" ? "30 dias" : PERIODS[period]}
+          {scopeName} · {SOURCES[source].toLowerCase()} · {PERIODS[period].toLowerCase()} (dia da corretora de cada conta)
         </span>
       </div>
 

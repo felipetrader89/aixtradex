@@ -17,7 +17,13 @@ type U = { id: string; name: string | null; email: string; avatar: string | null
 
 // REDE DE INDICAÇÃO (2026-12-05, pedido do Alesson): ranking de quem mais indica, a árvore de cada rede em 3 níveis com os
 // bonequinhos, quanto cada um gerou, saques pra pagar e ligar à mão um cliente a quem indicou. Regras em Configurações.
-const PERIODS = { "7": "7 dias", "30": "30 dias", "90": "90 dias", "365": "1 ano" } as const;
+// 18/12: Hoje / Semana / Mês do calendário de Brasília (antes 7 e 30 dias corridos) + 90 dias e 1 ano
+const PERIODS = { today: "Hoje", week: "Semana", month: "Mês", "90": "90 dias", "365": "1 ano" } as const;
+const PERIOD_ICON: Record<keyof typeof PERIODS, string> = { today: "📅", week: "🗓️", month: "📆", "90": "📈", "365": "🗂️" };
+// hora de Brasília agora (fora do componente: regra de pureza do React)
+function brasiliaNow() {
+  return new Date(Date.now() - 3 * 3600_000);
+}
 const regionName = new Intl.DisplayNames(["pt-BR"], { type: "region" });
 const countryName = (c: string | null) => {
   if (!c) return "País desconhecido";
@@ -39,7 +45,7 @@ const hmDate = (iso: string) => new Date(iso).toLocaleString("pt-BR", { day: "2-
 
 export default async function AdminAffiliates({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const { p: pRaw } = await searchParams;
-  const per = (pRaw && pRaw in PERIODS ? pRaw : "30") as keyof typeof PERIODS;
+  const per = (pRaw && pRaw in PERIODS ? pRaw : "month") as keyof typeof PERIODS;
   const [cfg, users, affs, comms, requested, recent, active, tr] = await Promise.all([
     getAffiliateConfig(),
     db()
@@ -64,10 +70,11 @@ export default async function AdminAffiliates({ searchParams }: { searchParams: 
       .selectDistinct({ id: schema.licenses.userId })
       .from(schema.licenses)
       .where(sql`${schema.licenses.status} = 'active' and ${schema.licenses.plan} in ('monthly','lifetime') and (${schema.licenses.expiresAt} is null or ${schema.licenses.expiresAt} > now())`),
-    affiliateTraffic(Number(per)),
+    affiliateTraffic(per),
   ]);
   // gráfico de cliques por dia (dias vazios entram com zero)
-  const nDays = Math.min(Number(per), 90);
+  const brNow = brasiliaNow();
+  const nDays = per === "today" ? 1 : per === "week" ? ((brNow.getUTCDay() + 6) % 7) + 1 : per === "month" ? brNow.getUTCDate() : Math.min(Number(per), 90);
   const dayMap = new Map(tr.daily.map((x) => [x.d, x.v]));
   const nowMs = new Date().getTime();
   const days = Array.from({ length: nDays }, (_, i) => {
@@ -145,10 +152,10 @@ export default async function AdminAffiliates({ searchParams }: { searchParams: 
 
       {/* 2026-12-05: LINKS E CLIQUES - quem está divulgando, quantos cliques, de onde vêm e o que virou cadastro/venda */}
       <Panel title="📈 Links e cliques">
-        <div className={`${tileGrid(4, 4)} mb-4`}>
+        <div className={`${tileGrid(5, 3)} mb-4`}>
           {(Object.keys(PERIODS) as (keyof typeof PERIODS)[]).map((k) => (
             <Link key={k} href={`/admin/affiliates?p=${k}`} className={tileClass(per === k, "accent", true)}>
-              <TileBody icon={k === "7" ? "📅" : k === "30" ? "🗓️" : k === "90" ? "📆" : "🗂️"} label={PERIODS[k]} />
+              <TileBody icon={PERIOD_ICON[k]} label={PERIODS[k]} />
             </Link>
           ))}
         </div>
@@ -327,7 +334,7 @@ export default async function AdminAffiliates({ searchParams }: { searchParams: 
 
       <Panel title="🏆 Ranking de quem mais indica">
         {board.length === 0 ? (
-          <p className="text-sm text-brand-ink-dim">Ninguém indicou ainda. Os clientes ganham o código quando abrem "Indique e ganhe" no painel - e você liga indicações antigas aqui embaixo.</p>
+          <p className="text-sm text-brand-ink-dim">Ninguém indicou ainda. Os clientes ganham o código quando abrem &quot;Indique e ganhe&quot; no painel - e você liga indicações antigas aqui embaixo.</p>
         ) : (
           <ol className="grid gap-2">
             {board.slice(0, 15).map((b, i) => {
@@ -436,7 +443,7 @@ export default async function AdminAffiliates({ searchParams }: { searchParams: 
       )}
 
       <Panel title="🔗 Ligar um cliente a quem indicou">
-        <p className="mb-2 text-xs text-brand-ink-dim">Pros clientes antigos que vieram por indicação (ex.: Silent Wolf, Abdalle). Quem indicou precisa ter aberto "Indique e ganhe" uma vez pra ter código.</p>
+        <p className="mb-2 text-xs text-brand-ink-dim">Pros clientes antigos que vieram por indicação (ex.: Silent Wolf, Abdalle). Quem indicou precisa ter aberto &quot;Indique e ganhe&quot; uma vez pra ter código.</p>
         <form action={setReferrerAction} className="flex flex-col gap-2 sm:flex-row">
           <input name="email" required placeholder="email do cliente indicado" className={`${adminInput} min-w-0 flex-1`} />
           <input name="code" required placeholder="código de quem indicou" className={`${adminInput} font-mono uppercase sm:w-48`} />

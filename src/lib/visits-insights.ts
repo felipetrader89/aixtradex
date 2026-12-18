@@ -5,16 +5,19 @@ import { db } from "@/lib/db";
 // idiomas, novos x que voltaram, páginas, países e origens. Sem IP: o país vem do IP na hora e o IP não é guardado.
 
 export const VISITS_PERIOD_COOKIE = "aix_adm_vp";
-export const VISITS_PERIODS = { "24h": "24 horas", "7d": "7 dias", "30d": "30 dias" } as const;
+// 18/12 (Alesson): calendário de Brasília - Hoje (desde 00h), Semana (desde segunda), Mês (desde o dia 1). Antes 24 h / 7 / 30 dias corridos.
+export const VISITS_PERIODS = { today: "Hoje", week: "Semana", month: "Mês" } as const;
 export type VisitsPeriod = keyof typeof VISITS_PERIODS;
-export const parseVisitsPeriod = (v: string | undefined): VisitsPeriod => (v === "7d" || v === "30d" ? v : "24h");
-const HOURS: Record<VisitsPeriod, number> = { "24h": 24, "7d": 168, "30d": 720 };
+export const parseVisitsPeriod = (v: string | undefined): VisitsPeriod => (v === "week" || v === "month" ? v : "today");
+const TZB = "America/Sao_Paulo";
+const START: Record<VisitsPeriod, string> = { today: "day", week: "week", month: "month" };
 
 const n = (v: unknown) => Number(v ?? 0) || 0;
 
 export async function visitsInsights(period: VisitsPeriod) {
-  const h = HOURS[period];
-  const since = sql`now() - make_interval(hours => ${h})`;
+  const start = sql`(date_trunc(${START[period]}, now() at time zone ${TZB}) at time zone ${TZB})`;
+  const since = start;
+  const h = 168; // o mapa de calor (dia da semana x hora) usa sempre pelo menos 7 dias
   const q = <T extends Record<string, unknown>>(s: ReturnType<typeof sql>) => db().execute<T>(s);
   const [[tot], devices, langs, [funnel], pages, countries, refs, [money], extra] = await Promise.all([
     q<{ visitors: number; fresh: number; views: number; countries: number; avg_pages: number; avg_min: number }>(sql`

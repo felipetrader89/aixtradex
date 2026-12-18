@@ -18,6 +18,7 @@ import { engineHeartbeat, periodStarts, signalReport } from "@/lib/signals";
 import { cookies } from "next/headers";
 import { CookieChoice } from "@/components/admin/CookieChoice";
 import { REV_COOKIE, RES_COOKIE, SCOPE_COOKIE, adminKpis, adminSparks, parseChartPeriod, parseScope } from "@/lib/admin-kpis";
+import { CAL_LABEL, CAL_PERIODS } from "@/lib/admin-period";
 
 type Props = { searchParams: Promise<{ msg?: string }> };
 export const dynamic = "force-dynamic";
@@ -306,13 +307,8 @@ export default async function AdminHome({ searchParams }: Props) {
     const data = sparks[st.key === "connector" ? "conn" : st.key];
     if (data) Object.assign(st, { spark: data, sparkKind: SPARK[st.key]?.kind, sparkLabel: SPARK[st.key]?.label });
   }
-  const periodOpts = [
-    { v: "24h", label: "24h" },
-    { v: "48h", label: "48h" },
-    { v: "72h", label: "72h" },
-    { v: "7d", label: "7 dias" },
-    { v: "30d", label: "30 dias" },
-  ];
+  // 18/12: calendário (Hoje / Ontem / Semana desde segunda / Mês desde o dia 1) - lib/admin-period.ts
+  const periodOpts = CAL_PERIODS.map((v) => ({ v, label: CAL_LABEL[v] }));
   const periodName = (p: string) => periodOpts.find((o) => o.v === p)?.label ?? p;
 
   return (
@@ -333,7 +329,7 @@ export default async function AdminHome({ searchParams }: Props) {
           </div>
           <DayBars bars={k.revenue} mode="revenue" />
         </Panel>
-        <Panel title={`Resultado das operações - ${periodName(resP)} · ${scopeName} · ${usd(k.results.reduce((s, d) => s + d.v, 0), true)}`}>
+        <Panel title={`Resultado das operações - ${periodName(resP)} (dia da corretora) · ${scopeName} · ${usd(k.results.reduce((s, d) => s + d.v, 0), true)}`}>
           <div className="mb-3">
             <CookieChoice name={RES_COOKIE} value={resP} options={periodOpts} />
           </div>
@@ -419,7 +415,7 @@ export default async function AdminHome({ searchParams }: Props) {
 
       {/* Pares, versões e saúde */}
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        <Panel title={`Pares nas últimas 24 h · robô + sinais · ${scopeName}`}>
+        <Panel title={`Pares de hoje (dia da corretora) · robô + sinais · ${scopeName}`}>
           {k.pairs.length === 0 ? (
             <p className="text-sm text-brand-ink-dim">Nenhuma operação fechada.</p>
           ) : (

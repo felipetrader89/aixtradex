@@ -1075,7 +1075,8 @@ export function PanelShell({
   const positionSwitch = <PositionSwitch position={position} onChange={choose} labels={switchLabels} />;
   const userMenuNode = userMenu ? <UserMenu u={userMenu} switcher={positionSwitch} /> : null;
   // menus em bloco cabem na MESMA linha da logo e da conta; os outros estilos (um item por botão) ficam numa 2ª linha
-  const inlineMenu = client && (menuStyle === "groupTiles" || menuStyle === "mega" || menuStyle === "groups");
+  // 18/12 (Alesson): o admin no modo "menu no topo" também numa linha só (faixa de no máximo 65 px), como o painel do cliente
+  const inlineMenu = menuStyle === "groupTiles" || menuStyle === "mega" || menuStyle === "groups";
   const rail = side && menuStyle === "rail";
   const wide = useWide();
   const hasBurger = mobile === "drawer" || mobile === "drawerGrid";
@@ -1354,8 +1355,28 @@ export function PanelShell({
               </div>
             </div>
           )}
+          {/* 18/12 admin: marca | menu em grupos | atalhos, numa linha de 64 px */}
+          {!client && inlineMenu && (
+            <div className="flex h-16 items-center gap-3 px-4 2xl:gap-4 2xl:px-8">
+              <div className="shrink-0">{brand}</div>
+              <div className="min-w-0 flex-1">
+                {menuStyle === "groups" ? (
+                  <GroupMenuTop items={items} isActive={isActive} full inline />
+                ) : (
+                  <GroupTilesTop items={items} isActive={isActive} full mega={menuStyle === "mega"} inline />
+                )}
+              </div>
+              <div className="flex shrink-0 items-center gap-2.5 2xl:gap-3">
+                {account}
+                {wide && actions}
+                {topRight}
+                {positionSwitch}
+                {widthSwitch}
+              </div>
+            </div>
+          )}
           {/* Linha 1: marca + usuário; linha 2: menu com a largura toda (cabe tudo em telas de notebook). */}
-          {!client && (
+          {!client && !inlineMenu && (
           <div
             className={`mx-auto flex items-center justify-between gap-6 px-8 pt-3 ${full ? "" : "max-w-7xl"}`}
           >
@@ -1373,11 +1394,8 @@ export function PanelShell({
             </div>
           </div>
           )}
-          {inlineMenu ? null : menuStyle === "groupTiles" || menuStyle === "mega" ? (
-            <GroupTilesTop items={items} isActive={isActive} full={full} mega={menuStyle === "mega"} />
-          ) : menuStyle === "groups" ? (
-            <GroupMenuTop items={items} isActive={isActive} full={full} />
-          ) : menuStyle === "tiles" ? (
+          {/* grupos / blocos / mega menu já ficam na linha de cima (inlineMenu) - aqui só os estilos de 2 linhas */}
+          {inlineMenu ? null : menuStyle === "tiles" ? (
             <nav
               className={`mx-auto grid gap-1.5 px-8 pb-3 pt-2 ${full ? "" : "max-w-7xl"}`}
               style={{

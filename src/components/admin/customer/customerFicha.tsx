@@ -66,15 +66,18 @@ export async function customerFicha(id: string, back: string) {
   );
   const accounts = licIds.length ? await db().select().from(schema.licenseAccounts).where(inArray(schema.licenseAccounts.licenseId, licIds)) : [];
   const logins = accounts.map((a) => a.login);
+  const gmtOf = sql`coalesce((select s.broker_gmt from account_stats s where s.product = ${PRODUCT.slug} and s.login = ${schema.robotTrades.login}), 0)`;
+  const inMonth = sql`date_trunc('month', (${schema.robotTrades.closeAt} + make_interval(secs => ${gmtOf})) at time zone 'UTC') = date_trunc('month', (now() + make_interval(secs => ${gmtOf})) at time zone 'UTC')`;
   const [stats, trades] = logins.length
     ? await Promise.all([
         db().select().from(schema.accountStats).where(and(eq(schema.accountStats.product, PRODUCT.slug), inArray(schema.accountStats.login, logins))),
         db()
           .select({
+            // 18/12 (Alesson): MÊS do calendário da corretora de cada conta (igual ao painel do cliente; antes 30 dias corridos)
             login: schema.robotTrades.login,
-            n: sql<number>`count(*) filter (where ${schema.robotTrades.closeAt} > now() - interval '30 days')::int`,
-            w: sql<number>`count(*) filter (where ${schema.robotTrades.closeAt} > now() - interval '30 days' and ${schema.robotTrades.net} > 0)::int`,
-            net: sql<string>`coalesce(sum(${schema.robotTrades.net}) filter (where ${schema.robotTrades.closeAt} > now() - interval '30 days'), 0)::text`,
+            n: sql<number>`count(*) filter (where ${inMonth})::int`,
+            w: sql<number>`count(*) filter (where ${inMonth} and ${schema.robotTrades.net} > 0)::int`,
+            net: sql<string>`coalesce(sum(${schema.robotTrades.net}) filter (where ${inMonth}), 0)::text`,
             totalN: sql<number>`count(*)::int`,
             totalNet: sql<string>`coalesce(sum(${schema.robotTrades.net}), 0)::text`,
           })
@@ -105,7 +108,7 @@ export async function customerFicha(id: string, back: string) {
     { label: "Total pago", value: usd(totalPaid), sub: `${paid.length} pedido(s) pago(s)` },
     { label: "Licenças ativas", value: String(activeLic.length), sub: activeLic.some((l) => l.plan === "lifetime") ? "inclui vitalícia" : `${licenses.length} no total` },
     { label: "Contas MT4", value: String(logins.length), sub: `${liveN} com robô ligado agora` },
-    { label: "Resultado 30 dias", value: money(net30).replace(" USD", ""), sub: "soma das contas", cls: tone(net30) },
+    { label: "Resultado do mês", value: money(net30).replace(" USD", ""), sub: "soma das contas · mês da corretora", cls: tone(net30) },
   ];
 
   const resumo = (
@@ -314,7 +317,7 @@ export async function customerFicha(id: string, back: string) {
             </p>
             {tr && (
               <p className="mt-1 text-[11px] text-brand-ink-dim">
-                30 dias: {tr.n} op. · {tr.n ? Math.round((tr.w / tr.n) * 100) : 0}% acerto · <b className={tone(Number(tr.net))}>{money(Number(tr.net), cur)}</b>
+                Mês: {tr.n} op. · {tr.n ? Math.round((tr.w / tr.n) * 100) : 0}% acerto · <b className={tone(Number(tr.net))}>{money(Number(tr.net), cur)}</b>
               </p>
             )}
           </div>
