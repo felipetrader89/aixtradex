@@ -52,6 +52,8 @@ import { TrialBanner, type TrialInfo } from "@/components/account/TrialBanner";
 import { WEEK1_DAYS } from "@/lib/plans";
 import { ExpiryBanner, MarketClock } from "@/components/account/Countdown";
 import { WeekendBanner } from "@/components/account/WeekendBanner";
+import { TelegramConnectBanner } from "@/components/account/TelegramConnectBanner";
+import { telegramLinkUrl } from "@/lib/tg-bot";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 
 // Área do cliente: painel com menu (esquerda, direita ou topo - o cliente escolhe).
@@ -547,6 +549,13 @@ export default async function AccountLayout({
         )}
         {/* 2026-12-05: fim de semana = lembrete de cripto (só cliente pagante) */}
         {paid && <WeekendBanner wizardHref={`${base}/weekend`} />}
+        {/* 18/12 (Alesson): faixa "Conectar Telegram" até o cliente ligar - some sozinha quando o bot confirma (users.tg_chat) */}
+        {!user.isAdmin && !user.tgChat && (
+          <TelegramConnectBanner
+            linkUrl={telegramLinkUrl(user.id)}
+            labels={{ title: t("tgBanner.title"), body: t("tgBanner.body"), button: t("tgBanner.button"), waiting: t("tgBanner.waiting") }}
+          />
+        )}
         {children}
       </PanelShell>
       <InstallApp />

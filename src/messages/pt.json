@@ -4801,6 +4801,12 @@
         "notFound": "Conta não encontrada.",
         "generic": "Algo deu errado. Tente de novo."
       }
+    },
+    "tgBanner": {
+      "title": "Conecte o seu Telegram",
+      "body": "Receba no Telegram os avisos da sua conta (ordem fechada, meta do dia, robô parado, plano vencendo) e seja atendido mais rápido. Leva 10 segundos: toque no botão e depois em INICIAR no bot.",
+      "button": "Conectar Telegram",
+      "waiting": "Abrimos o bot no Telegram: toque em INICIAR lá. Esta faixa some sozinha assim que a ligação for confirmada."
     }
   },
   "Claim": {

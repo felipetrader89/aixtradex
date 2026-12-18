@@ -4801,6 +4801,12 @@
         "notFound": "Account not found.",
         "generic": "Something went wrong. Try again."
       }
+    },
+    "tgBanner": {
+      "title": "Connect your Telegram",
+      "body": "Get your account alerts on Telegram (closed trade, daily goal, robot stopped, plan expiring) and faster support. It takes 10 seconds: tap the button, then START in the bot.",
+      "button": "Connect Telegram",
+      "waiting": "We opened the bot on Telegram: tap START there. This bar disappears by itself once the link is confirmed."
     }
   },
   "Claim": {
