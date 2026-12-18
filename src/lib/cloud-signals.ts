@@ -1,7 +1,9 @@
 import "server-only";
 import { and, eq, gte, inArray, isNotNull, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { RUNNING, getSignalDefaults, targetsOf } from "@/lib/signals";
+import { RUNNING, allowedSignalIds, getSignalDefaults, targetsOf } from "@/lib/signals";
+import { TIER_RANK, tierOf, type TierKey } from "@/lib/plans";
+import { licenseState } from "@/lib/licensing";
 import { MOVE_HALF_TARGET_METHODS, isTestSignal, type SignalValues } from "@/lib/signal-options";
 import { newsHit } from "@/lib/market-news";
 import { clientOf, logCloud, type CloudRow } from "@/lib/cloud";
@@ -273,6 +275,11 @@ async function runAccount(acc: CloudRow, sigs: Sig[]) {
   );
   const openSignals = new Set(open.map((t) => t.signalId));
   const list = await instruments(acc, cl);
+  // 17/12: conta de CLIENTE segue o limite de sinais do plano dele, igual ao Connector (Grátis = 1 por dia do método de maior
+  // acerto, saída no TP3; Start 2; Pro 5...). Contas da casa (motores, testes) sem limite.
+  const tier = acc.role === "client" ? await userTier(acc.userId) : null;
+  const allowed = tier ? await allowedSignalIds("", { methods: cfg.methods, symbols: cfg.symbols }, tier) : null;
+  if (tier === "free") cfg.mode = "tp3";
   for (const sig of sigs) {
     if (sig.status !== "open" || done.has(sig.id) || sig.createdAt.getTime() < since) continue;
     if ((now - sig.createdAt.getTime()) / 60_000 > cfg.maxDelayMin) continue;
@@ -286,6 +293,7 @@ async function runAccount(acc: CloudRow, sigs: Sig[]) {
       continue;
     }
     if ((cfg.methods?.length && !cfg.methods.includes(sig.method ?? "")) || (cfg.symbols?.length && !cfg.symbols.includes(sig.symbol))) continue;
+    if (allowed && !allowed.has(sig.id)) continue; // fora do limite de sinais do plano
     if (cfg.markets?.length && !cfg.markets.includes(sig.market)) continue;
     const inst = resolveInstrument(sig.symbol, list);
     if (!inst) {
@@ -517,3 +525,11 @@ export { settingsOf as cloudSignalSettings };
 
 // teste (aix-lab/cloud/_e2e.mts): roda o executor com um sinal que só existe no script, sem publicar na sala
 export { openSignal as cloudOpenSignalForTest, runAccount as cloudRunAccountForTest };
+
+// melhor plano ativo do cliente (sem licença ativa = Grátis)
+async function userTier(userId: string | null): Promise<TierKey> {
+  if (!userId) return "free";
+  const lics = await db().select().from(schema.licenses).where(eq(schema.licenses.userId, userId));
+  const active = lics.filter((l) => licenseState(l) === "active");
+  return active.map((l) => tierOf(l)).sort((x, y) => TIER_RANK[y] - TIER_RANK[x])[0] ?? "free";
+}

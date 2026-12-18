@@ -243,6 +243,13 @@ export default async function AccountLayout({
             icon: "room",
             group: gOp,
           },
+          // 17/12: Ai X Cloud - sinais direto na conta Exness pelo servidor (grátis no IB do Alesson)
+          {
+            href: `${base}/cloud`,
+            label: t("nav.cloud"),
+            icon: "cloud",
+            group: gOp,
+          },
           {
             href: `${base}/accounts`,
             label: t("nav.accounts"),
