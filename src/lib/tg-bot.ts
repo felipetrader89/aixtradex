@@ -341,7 +341,8 @@ const PAY: Record<Lang, { text: string; pay: string; help: string }> = {
   en: { text: "👋 Your order {code} (US$ {amount}) is waiting for payment. Any questions? The exact amount and the address are in the dashboard - and the license unlocks by itself when the payment arrives.", pay: "💳 See the order and pay", help: "✍️ Ask a question" },
   es: { text: "👋 Tu pedido {code} (US$ {amount}) está esperando el pago. ¿Te quedó alguna duda? El valor exacto y la dirección están en el panel - y la licencia se libera sola cuando llega el pago.", pay: "💳 Ver el pedido y pagar", help: "✍️ Hacer una pregunta" },
 };
-export async function runTgRecovery() {
+// onlyUserId: só os pedidos deste cliente (teste)
+export async function runTgRecovery(opts: { onlyUserId?: string } = {}) {
   const { botToken } = await import("@/lib/inbox");
   const token = await botToken();
   if (!token) return 0;
@@ -349,7 +350,7 @@ export async function runTgRecovery() {
     .select({ order: schema.orders, chat: schema.users.tgChat, userId: schema.users.id })
     .from(schema.orders)
     .innerJoin(schema.users, eq(schema.users.id, schema.orders.userId))
-    .where(and(eq(schema.orders.status, "pending"), isNotNull(schema.users.tgChat), lt(schema.orders.createdAt, new Date(Date.now() - 60 * 60_000)), gte(schema.orders.createdAt, new Date(Date.now() - 20 * 3600_000))))
+    .where(and(eq(schema.orders.status, "pending"), isNotNull(schema.users.tgChat), opts.onlyUserId ? eq(schema.users.id, opts.onlyUserId) : undefined, lt(schema.orders.createdAt, new Date(Date.now() - 60 * 60_000)), gte(schema.orders.createdAt, new Date(Date.now() - 20 * 3600_000))))
     .limit(10);
   let sent = 0;
   for (const r of rows) {
@@ -372,7 +373,8 @@ const FUNNEL: Record<Lang, { ack: string; follow: string }> = {
   en: { ack: "👍 Got your message! I (Alesson) reply personally within 12 h. Meanwhile, the answer may already be here:", follow: "Hi! Did it work out? If anything is still unclear, just reply here and I'll keep helping. 🙂" },
   es: { ack: "👍 ¡Recibí tu mensaje! Yo (Alesson) respondo personalmente en hasta 12 h. Mientras tanto, quizás la respuesta ya esté aquí:", follow: "¡Hola! ¿Pudiste resolverlo? Si quedó alguna duda, responde aquí y sigo contigo. 🙂" },
 };
-export async function runTgFunnel() {
+// onlyConversationId: só esta conversa (teste)
+export async function runTgFunnel(opts: { onlyConversationId?: number } = {}) {
   const cfg = (await getSetting("telegram_bot")) ?? {};
   if (cfg.funnel === false) return;
   const { botToken } = await import("@/lib/inbox");
@@ -381,7 +383,7 @@ export async function runTgFunnel() {
   const convs = await db()
     .select()
     .from(schema.conversations)
-    .where(and(eq(schema.conversations.channel, "telegram"), inArray(schema.conversations.status, ["new", "pending", "answered"]), gte(schema.conversations.lastAt, new Date(Date.now() - 6 * 86_400_000))))
+    .where(and(eq(schema.conversations.channel, "telegram"), opts.onlyConversationId ? eq(schema.conversations.id, opts.onlyConversationId) : undefined, inArray(schema.conversations.status, ["new", "pending", "answered"]), gte(schema.conversations.lastAt, new Date(Date.now() - 6 * 86_400_000))))
     .limit(100);
   for (const c of convs) {
     const msgs = await db().select().from(schema.messages).where(eq(schema.messages.conversationId, c.id)).orderBy(desc(schema.messages.createdAt)).limit(6);
