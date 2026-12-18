@@ -88,9 +88,9 @@ export const TIERS: Record<TierKey, TierLimits> = {
 };
 export const TIER_RANK: Record<TierKey, number> = { free: 0, pass: 1, start: 1, pro: 2, lifebase: 2.5, vip: 3, lifetime: 4 };
 export const TIER_PLAN_KEY: Partial<Record<TierKey, PlanKey>> = { start: "licenseStart", pro: "licensePro", vip: "licenseMonthly", lifetime: "licenseLifetime" };
-/** tier de uma licença */
+/** tier de uma licença (18/12: grátis com pro_until no futuro = Pro - prêmio do desafio da semana; depois volta ao grátis) */
 export const tierOf = (l: { plan: string; tier?: string | null; freeTrial?: boolean | null; proUntil?: Date | null }, now = Date.now()): TierKey =>
-  l.freeTrial ? "free" : l.plan === "lifetime" ? (lifetimeProActive(l, now) ? "lifetime" : "lifebase") : l.plan === "trial" ? "pass" : l.tier === "start" ? "start" : l.tier === "pro" ? "pro" : "vip";
+  l.freeTrial ? (l.proUntil && l.proUntil.getTime() > now ? "pro" : "free") : l.plan === "lifetime" ? (lifetimeProActive(l, now) ? "lifetime" : "lifebase") : l.plan === "trial" ? "pass" : l.tier === "start" ? "start" : l.tier === "pro" ? "pro" : "vip";
 // 2026-12-14 (Alesson): FERRAMENTAS PRO DA VITALÍCIA = 3 meses incluídos (quem já tinha: a partir de 18/12/2026), depois US$29/mês.
 export const LIFETIME_PRO_DAYS = 90;
 export const LIFETIME_PRO_PRICE = 29;

@@ -100,6 +100,7 @@ export async function tgPostingSaveAction(form: FormData) {
     targets: on(form, "targets"),
     targetsMax: Math.max(0, Math.min(6, Number(field(form, "targetsMax")) || 2)),
     drip: on(form, "drip"),
+    challenge: on(form, "challenge"),
     at: new Date().toISOString(),
     by: admin.email,
   };

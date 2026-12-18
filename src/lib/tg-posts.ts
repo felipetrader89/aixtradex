@@ -18,8 +18,8 @@ import { isTestSignal } from "@/lib/signal-options";
 // MARCA ANTES DE ENVIAR: a linha em tg_posts (chave única) nasce antes do envio, então nada sai 2 vezes.
 type Lang = "pt" | "en" | "es";
 type Role = "open" | "clients";
-export type PostKind = "morning" | "crypto" | "live" | "result" | "academy" | "ranking" | "week" | "tip" | "target" | "start" | "poll";
-export const POST_KINDS: PostKind[] = ["morning", "crypto", "live", "result", "academy", "ranking", "week", "tip", "target", "start", "poll"];
+export type PostKind = "morning" | "crypto" | "live" | "result" | "academy" | "ranking" | "week" | "tip" | "target" | "start" | "poll" | "challenge";
+export const POST_KINDS: PostKind[] = ["morning", "crypto", "live", "result", "academy", "ranking", "week", "tip", "target", "start", "poll", "challenge"];
 export const POST_LABEL: Record<PostKind, string> = {
   morning: "☀️ Mercado do dia",
   crypto: "₿ Cripto do fim de semana",
@@ -32,6 +32,7 @@ export const POST_LABEL: Record<PostKind, string> = {
   target: "🎯 Alvo batido",
   start: "📌 Comece aqui (fixado)",
   poll: "🗳️ Enquete",
+  challenge: "🏁 Desafio da semana",
 };
 const SITE = "https://app.aixtradex.com";
 const BOT = "AiXTradeXBot";
@@ -60,6 +61,7 @@ const T = {
     pin: { eyebrow: "Comece aqui", title: "Robô, sala de sinais e resultado real", note: "Plano grátis sem prazo numa conta demo. O robô opera de verdade, sem risco, e você acompanha tudo no painel.", cap: "📌 COMECE AQUI\n\n🤖 PULSE RS - robô pro MetaTrader 4 com stop em toda ordem, meta e limite do dia\n📡 Ai X Signals - sala de sinais com entrada, stop e até 5 alvos\n☁️ Ai X Cloud - sinais direto na Exness, sem MT4\n📊 Resultados reais, com as perdas também\n\n🎁 Plano grátis sem prazo numa conta demo. Toque no botão: o bot faz o seu cadastro em 1 minuto." },
     tip: { eyebrow: "Dica do dia" },
     poll: { q: "🗳️ Ouro hoje: sobe ou desce?", o: ["📈 Sobe", "📉 Desce", "↔️ Fica de lado"] },
+    challenge: { eyebrow: "Desafio da semana", title: "Ligue o robô na demo e ganhe 30 dias de Pro", note: "Quem ligar o robô numa conta demo até domingo concorre. Sorteio domingo às 21h (Brasília).", chips: ["Plano grátis", "Conta demo", "30 dias de Pro"], last: "Ganhador(a) da semana passada", prize: "30 dias de Pro", cap: "🏁 DESAFIO DA SEMANA\n\n1️⃣ Crie a conta grátis (aqui no bot, 1 minuto)\n2️⃣ Abra uma conta DEMO no MT4\n3️⃣ Ligue o robô até domingo\n\n🎁 Domingo às 21h (Brasília) o bot sorteia 30 dias do plano Pro entre todos que ligaram o robô nesta semana: mais estratégias, 5 sinais por dia, Mesa Pro e Price Action.", won: (w: string) => `\n\n🏆 Ganhador(a) da semana passada: ${w}`, weekWin: (w: string) => `\n\n🏆 Desafio da semana: ${w} ganhou 30 dias de Pro. Segunda tem desafio novo.` },
   },
   en: {
     side: ["buy", "sell"],
@@ -82,6 +84,7 @@ const T = {
     pin: { eyebrow: "Start here", title: "Robot, signals room and real results", note: "Free plan with no end date on a demo account. The robot really trades, with no risk, and you follow everything in the dashboard.", cap: "📌 START HERE\n\n🤖 PULSE RS - MetaTrader 4 robot with a stop on every order, daily goal and loss limit\n📡 Ai X Signals - signals room with entry, stop and up to 5 targets\n☁️ Ai X Cloud - signals straight on Exness, no MT4\n📊 Real results, losses included\n\n🎁 Free plan with no end date on a demo account. Tap the button: the bot signs you up in 1 minute." },
     tip: { eyebrow: "Tip of the day" },
     poll: { q: "🗳️ Gold today: up or down?", o: ["📈 Up", "📉 Down", "↔️ Sideways"] },
+    challenge: { eyebrow: "Weekly challenge", title: "Turn the robot on in demo and win 30 days of Pro", note: "Everyone who turns the robot on in a demo account by Sunday enters the draw. Draw on Sunday night (Monday 00:00 UTC).", chips: ["Free plan", "Demo account", "30 days of Pro"], last: "Last week's winner", prize: "30 days of Pro", cap: "🏁 WEEKLY CHALLENGE\n\n1️⃣ Create the free account (here in the bot, 1 minute)\n2️⃣ Open an MT4 DEMO account\n3️⃣ Turn the robot on by Sunday\n\n🎁 On Sunday night (Monday 00:00 UTC) the bot draws 30 days of the Pro plan among everyone who turned the robot on this week: more strategies, 5 signals a day, Mesa Pro and Price Action.", won: (w: string) => `\n\n🏆 Last week's winner: ${w}`, weekWin: (w: string) => `\n\n🏆 Weekly challenge: ${w} won 30 days of Pro. A new challenge starts on Monday.` },
   },
   es: {
     side: ["compra", "venta"],
@@ -104,6 +107,7 @@ const T = {
     pin: { eyebrow: "Empieza aquí", title: "Robot, sala de señales y resultados reales", note: "Plan gratis sin plazo en una cuenta demo. El robot opera de verdad, sin riesgo, y sigues todo en el panel.", cap: "📌 EMPIEZA AQUÍ\n\n🤖 PULSE RS - robot para MetaTrader 4 con stop en cada orden, meta y límite del día\n📡 Ai X Signals - sala de señales con entrada, stop y hasta 5 objetivos\n☁️ Ai X Cloud - señales directo en Exness, sin MT4\n📊 Resultados reales, con las pérdidas también\n\n🎁 Plan gratis sin plazo en una cuenta demo. Toca el botón: el bot te registra en 1 minuto." },
     tip: { eyebrow: "Consejo del día" },
     poll: { q: "🗳️ Oro hoy: ¿sube o baja?", o: ["📈 Sube", "📉 Baja", "↔️ Lateral"] },
+    challenge: { eyebrow: "Desafío de la semana", title: "Enciende el robot en demo y gana 30 días de Pro", note: "Quien encienda el robot en una cuenta demo hasta el domingo participa. Sorteo el domingo en la noche (lunes 00:00 UTC).", chips: ["Plan gratis", "Cuenta demo", "30 días de Pro"], last: "Ganador(a) de la semana pasada", prize: "30 días de Pro", cap: "🏁 DESAFÍO DE LA SEMANA\n\n1️⃣ Crea la cuenta gratis (aquí en el bot, 1 minuto)\n2️⃣ Abre una cuenta DEMO de MT4\n3️⃣ Enciende el robot hasta el domingo\n\n🎁 El domingo en la noche (lunes 00:00 UTC) el bot sortea 30 días del plan Pro entre todos los que encendieron el robot esta semana: más estrategias, 5 señales al día, Mesa Pro y Price Action.", won: (w: string) => `\n\n🏆 Ganador(a) de la semana pasada: ${w}`, weekWin: (w: string) => `\n\n🏆 Desafío de la semana: ${w} ganó 30 días de Pro. El lunes empieza uno nuevo.` },
   },
 } as const;
 
@@ -176,6 +180,18 @@ async function marketRows(lang: Lang, symbols: string[]) {
     const range = a.hi24 && a.lo24 ? `${nf(lang, a.lo24, a.digits > 3 ? 4 : 2)} - ${nf(lang, a.hi24, a.digits > 3 ? 4 : 2)}` : "";
     return [{ label: NAMES[sym]?.[lang] ? `${NAMES[sym][lang]} · ${a.pair}` : a.pair, sub: range ? `24 h: ${range}` : undefined, value: pct(lang, a.change), tone: a.change > 0.05 ? "up" : a.change < -0.05 ? "down" : "flat" }];
   });
+}
+
+// ganhador do desafio no texto (só o primeiro nome e o país)
+const winnerText = (w: { first: string; country: string }) => [w.first, w.country ? `(${w.country})` : ""].filter(Boolean).join(" ");
+async function challengeLine(ctx: Ctx, where: "week" | "challenge") {
+  const cfg = (await getSetting("tg_posting")) ?? {};
+  if (!cfg.challenge || ctx.role !== "open") return "";
+  const { challengeState, challengeWeek, previousWeekKey } = await import("@/lib/tg-challenge");
+  const st = await challengeState();
+  const w = (where === "week" ? st[challengeWeek(ctx.now).key] : st[previousWeekKey(ctx.now)])?.winner;
+  if (!w) return "";
+  return where === "week" ? T[ctx.lang].challenge.weekWin(winnerText(w)) : T[ctx.lang].challenge.won(winnerText(w));
 }
 
 async function build(kind: PostKind, ctx: Ctx): Promise<Built | null> {
@@ -260,8 +276,18 @@ async function build(kind: PostKind, ctx: Ctx): Promise<Built | null> {
       const net = fmtScore(w.room.net, unit, LOC[lang]);
       return {
         poster: { eyebrow: L.week.eyebrow(d), title: L.week.title, hero: { value: net, label: L.week.hero, tone: w.room.net >= 0 ? "up" : "down" }, rows: w.best.map((b) => ({ label: `${b.symbol} ${L.side[b.side] ?? ""}`, sub: statusOf(lang, b.status).text, value: fmtScore(b.result, unit, LOC[lang]), tone: "up" })), chips: L.week.chips(w.room.signals, w.room.closed, w.room.wr), cta: ctx.role === "clients" ? "app.aixtradex.com" : L.startShort, risk: L.risk },
-        caption: L.week.cap(net),
+        caption: L.week.cap(net) + (await challengeLine(ctx, "week")),
         buttons: [[mainBtn(ctx)], [{ text: L.results, url: siteLink(ctx, "/signals") }]],
+      };
+    }
+    case "challenge": {
+      const C = L.challenge;
+      const { challengeState, previousWeekKey } = await import("@/lib/tg-challenge");
+      const last = (await challengeState())[previousWeekKey(ctx.now)]?.winner;
+      return {
+        poster: { eyebrow: C.eyebrow, title: C.title, note: C.note, chips: [...C.chips], rows: last ? [{ label: C.last, sub: winnerText(last), value: C.prize, tone: "gold" }] : undefined, cta: L.startShort },
+        caption: C.cap + (await challengeLine(ctx, "challenge")),
+        buttons: [[mainBtn(ctx)]],
       };
     }
     case "tip": {
@@ -407,10 +433,11 @@ async function runTargets(groups: Group[], max: number, now: Date) {
 }
 
 // o que sai em cada horário (dia da semana de Brasília: 0 = domingo)
-export function kindFor(role: Role, slot: "s08" | "s14" | "s21", dow: number): PostKind {
+export function kindFor(role: Role, slot: "s08" | "s14" | "s21", dow: number, challenge = false): PostKind {
   const weekend = dow === 0 || dow === 6;
   if (slot === "s08") return weekend ? "crypto" : "morning";
-  if (slot === "s14") return role === "clients" ? "tip" : weekend ? "academy" : "live";
+  // segunda 14h no grupo aberto: desafio da semana (quando ligado)
+  if (slot === "s14") return role === "clients" ? "tip" : weekend ? "academy" : dow === 1 && challenge ? "challenge" : "live";
   return dow === 6 ? "ranking" : dow === 0 ? "week" : "result";
 }
 const SLOT_HOUR = { s08: 8, s14: 14, s21: 21 } as const;
@@ -419,6 +446,11 @@ const SLOT_HOUR = { s08: 8, s14: 14, s21: 21 } as const;
 export async function runTgPosts(now = new Date()) {
   const cfg = (await getSetting("tg_posting")) ?? {};
   if (!cfg.enabled) return;
+  // domingo 21h: sorteio do desafio ANTES do resumo da semana (o resumo cita o ganhador)
+  if (cfg.challenge) {
+    const { runChallengeDraw } = await import("@/lib/tg-challenge");
+    await runChallengeDraw(now).catch((e) => console.error("tg challenge", e));
+  }
   const groups = (await db().select().from(schema.tgGroups).where(and(inArray(schema.tgGroups.role, ["open", "clients"]), eq(schema.tgGroups.botStatus, "administrator")))).filter((g) => g.settings?.posts !== false);
   if (!groups.length) return;
   const brt = new Date(now.getTime() - 3 * 3600_000);
@@ -430,7 +462,7 @@ export async function runTgPosts(now = new Date()) {
     for (const g of groups) {
       for (const slot of ["s08", "s14", "s21"] as const) {
         if (SLOT_HOUR[slot] !== h || cfg.slots?.[slot] === false) continue;
-        await publishPost(g, kindFor(g.role as Role, slot, dow), `${slot}:${date}:${g.chatId}`, { now });
+        await publishPost(g, kindFor(g.role as Role, slot, dow, cfg.challenge === true), `${slot}:${date}:${g.chatId}`, { now });
       }
       if (cfg.slots?.poll !== false && h === 11 && (dow === 1 || dow === 4) && g.role === "open" && g.settings?.polls !== false) await publishPost(g, "poll", `poll:${date}:${g.chatId}`, { now });
     }

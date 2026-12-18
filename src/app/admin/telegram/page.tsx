@@ -5,6 +5,7 @@ import { botSettings } from "@/lib/inbox";
 import { settingsOf } from "@/lib/tg-groups";
 import { POST_LABEL, kindFor, type PostKind } from "@/lib/tg-posts";
 import { funnelBoard } from "@/lib/tg-funnel";
+import { challengeParticipants, challengeState } from "@/lib/tg-challenge";
 import { tgBusinessToggleAction, tgGroupRefreshAction, tgGroupSaveAction, tgLinkCreateAction, tgPostNowAction, tgPostingSaveAction, tgPreviewToMeAction, tgRefreshAction } from "@/app/actions/telegram";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
@@ -22,7 +23,7 @@ const SLOTS = [
   ["s21", "21h", "Resultado do dia (seg-sex) · Ranking (sáb) · Resumo da semana (dom)"],
   ["poll", "11h", "Enquete do ouro (seg e qui, só no grupo aberto)"],
 ] as const;
-const PREVIEWS: PostKind[] = ["morning", "live", "result", "crypto", "academy", "ranking", "week", "tip", "target", "start"];
+const PREVIEWS: PostKind[] = ["morning", "live", "result", "crypto", "academy", "ranking", "week", "tip", "target", "start", "challenge"];
 
 // hora de Brasília agora (fora do componente: a regra de pureza do React)
 function clock() {
@@ -46,6 +47,9 @@ export default async function TelegramPage({ searchParams }: Props) {
     db().select().from(schema.tgGroupDays).where(gte(schema.tgGroupDays.day, weekAgo)),
     db().select({ chat: schema.tgMembers.chatId, via: schema.tgMembers.via, n: sql<number>`count(*)::int` }).from(schema.tgMembers).where(sql`${schema.tgMembers.via} is not null`).groupBy(schema.tgMembers.chatId, schema.tgMembers.via),
   ]);
+  // 18/12: desafio da semana - quem já participa esta semana e os últimos ganhadores
+  const [chPeople, chState] = await Promise.all([challengeParticipants().catch(() => []), challengeState().catch(() => ({}))]);
+  const chLast = Object.entries(chState).sort(([a], [b]) => b.localeCompare(a)).slice(0, 4);
   const t = board.total ?? { leads: 0, started: 0, signed: 0, paid: 0, drip: 0 };
   const sentToday = lastPosts.filter((p) => p.status === "sent" && p.createdAt >= today).length;
   const open = groups.find((g) => g.role === "open");
@@ -233,6 +237,15 @@ export default async function TelegramPage({ searchParams }: Props) {
               até <input name="targetsMax" type="number" min={0} max={6} defaultValue={posting.targetsMax ?? 2} className={`${adminInput} w-16`} /> por dia
             </label>
           </div>
+          <label className="flex items-center gap-2 text-sm font-bold text-brand-ink">
+            <input type="checkbox" name="challenge" defaultChecked={posting.challenge === true} className="h-5 w-5 accent-[var(--color-brand-accent)]" />
+            🏁 Desafio da semana {posting.challenge ? <Badge tone="ok">LIGADO</Badge> : <Badge tone="warn">desligado</Badge>}
+          </label>
+          <p className="-mt-2 text-[11px] text-brand-ink-dim">
+            Segunda 14h no grupo aberto: &quot;ligue o robô na demo até domingo e concorra a 30 dias de Pro&quot;. Domingo 21h o bot sorteia entre quem ligou o robô pela 1ª vez na semana (plano grátis), dá 30 dias de Pro na própria licença (volta sozinha ao grátis), avisa o ganhador e o seu celular. No grupo só aparece o primeiro nome e o país.
+            {" "}Esta semana: <b className="text-brand-ink">{chPeople.length}</b> participante(s).
+            {chLast.length > 0 && <> Últimos: {chLast.map(([k, v]) => `${k.slice(8, 10)}/${k.slice(5, 7)} ${v.winner ? `${v.winner.first} (${v.winner.country})` : "ninguém participou"}`).join(" · ")}.</>}
+          </p>
           <label className="flex items-center gap-2 text-sm font-bold text-brand-ink">
             <input type="checkbox" name="drip" defaultChecked={posting.drip === true} className="h-5 w-5 accent-[var(--color-brand-accent)]" />
             Sequência no privado {posting.drip ? <Badge tone="ok">LIGADA</Badge> : <Badge tone="warn">desligada</Badge>}
