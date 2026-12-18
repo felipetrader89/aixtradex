@@ -90,7 +90,7 @@ export async function digestData(now = new Date()) {
     .from(schema.signals)
     .where(and(gte(schema.signals.closedAt, w.from), lt(schema.signals.closedAt, w.to), sql`${schema.signals.resultPips} > 0`))
     .orderBy(desc(schema.signals.resultPips))
-    .limit(3);
+    .limit(40);
   const strats = (await strategyScoreboard({ days: 7 }).catch(() => []))
     .filter((s) => s.closed >= 3 && s.wrReal >= 60 && s.realNet > 0)
     .sort((a, b) => b.wrReal - a.wrReal || b.realNet - a.realNet);
@@ -100,7 +100,8 @@ export async function digestData(now = new Date()) {
     week: w,
     unit,
     room: { signals: report.signals, closed: report.closed, wr: report.closed ? Math.round((report.won / report.closed) * 100) : 0, net: report.net },
-    best: best.map((s) => ({ symbol: s.symbol, side: s.side, status: s.status, result: fromPips(Number(s.resultPips ?? 0), s, unit) })),
+    // ordem pelo resultado na unidade do placar (em pips o BTC sempre ganhava do ouro)
+    best: best.map((s) => ({ symbol: s.symbol, side: s.side, status: s.status, result: fromPips(Number(s.resultPips ?? 0), s, unit) })).sort((x, y) => y.result - x.result).slice(0, 3),
     top: top.map((s) => ({ name: s.name, ops: s.closed + s.openLosing, wr: s.wrReal })),
   };
 }
