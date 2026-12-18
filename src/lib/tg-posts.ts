@@ -141,7 +141,15 @@ const brtDay = (now = new Date()) => {
   return { from, to: new Date(from.getTime() + 86_400_000) };
 };
 
-export type Btn = { text: string; url: string };
+export type Btn = { text: string; url: string } | { text: string; callback_data: string };
+// 18/12 (Alesson: público maior é de fora): o grupo posta em INGLÊS e cada post ganha os botões dos outros idiomas -> o bot manda
+// o MESMO post (imagem + texto) no privado no idioma escolhido (t.me/AiXTradeXBot?start=t<id>_<idioma>) e a pessoa entra no funil.
+const LANG_BTN: Record<Lang, string> = { pt: "🇧🇷 Ver em português", en: "🇺🇸 See in English", es: "🇪🇸 Ver en español" };
+function withLangs(b: Built, lang: Lang, postId: number): Built {
+  if (b.poll) return b;
+  const others = (["en", "pt", "es"] as Lang[]).filter((l) => l !== lang);
+  return { ...b, buttons: [...b.buttons, others.map((l) => ({ text: LANG_BTN[l], url: `https://t.me/${BOT}?start=t${postId}_${l}` }))] };
+}
 export type Built = { poster: Poster | null; caption: string; buttons: Btn[][]; poll?: { question: string; options: string[] } };
 type Ctx = { lang: Lang; role: Role; postId: number; now: Date };
 const botLink = (ctx: Ctx, tag?: string) => `https://t.me/${BOT}?start=${ctx.postId ? `p${ctx.postId}` : tag ?? "post"}`;
@@ -303,7 +311,8 @@ export async function publishPost(g: Group, kind: PostKind, key: string, opts: {
   const [row] = await db().insert(schema.tgPosts).values({ key, chatId: g.chatId, kind, lang }).onConflictDoNothing().returning();
   if (!row) return { ok: false as const, error: "já publicado" };
   try {
-    const b = await build(kind, { lang, role: (g.role as Role) ?? "open", postId: row.id, now: opts.now ?? new Date() });
+    const built = await build(kind, { lang, role: (g.role as Role) ?? "open", postId: row.id, now: opts.now ?? new Date() });
+    const b = built ? withLangs(built, lang, row.id) : null;
     if (!b) {
       await db().update(schema.tgPosts).set({ status: "skipped", error: "sem dados" }).where(eq(schema.tgPosts.id, row.id));
       return { ok: false as const, error: "sem dados pra esse post agora" };
@@ -326,9 +335,30 @@ export async function publishPost(g: Group, kind: PostKind, key: string, opts: {
 export async function previewPost(kind: PostKind, lang: Lang, role: Role) {
   if (kind === "target") {
     const [s] = await db().select().from(schema.signals).where(isNotNull(schema.signals.tp2At)).orderBy(desc(schema.signals.tp2At)).limit(1);
-    return s ? targetBuilt(s, { lang, role, postId: 0, now: new Date() }) : null;
+    return s ? withLangs(await targetBuilt(s, { lang, role, postId: 0, now: new Date() }), lang, 0) : null;
   }
-  return build(kind, { lang, role, postId: 0, now: new Date() });
+  const b = await build(kind, { lang, role, postId: 0, now: new Date() });
+  return b ? withLangs(b, lang, 0) : null;
+}
+
+// o post do grupo no idioma de quem tocou no botão, no privado (os números são os do momento do post)
+export async function sendPostTranslated(token: string, chat: number, postId: number, lang: Lang) {
+  const [row] = await db().select().from(schema.tgPosts).where(eq(schema.tgPosts.id, postId));
+  if (!row || row.kind === "poll") return false;
+  const [g] = await db().select().from(schema.tgGroups).where(eq(schema.tgGroups.chatId, row.chatId));
+  const ctx: Ctx = { lang, role: (g?.role as Role) ?? "open", postId: row.id, now: row.createdAt };
+  let b: Built | null = null;
+  if (row.kind === "target") {
+    const sid = Number(row.key.split(":").pop());
+    const [s] = sid ? await db().select().from(schema.signals).where(eq(schema.signals.id, sid)) : [];
+    b = s ? await targetBuilt(s, ctx) : null;
+  } else b = await build(row.kind as PostKind, ctx);
+  if (!b) return false;
+  // no privado o botão que abriria o bot vira "criar conta grátis aqui" (cadastro dentro do bot)
+  const { TG_SIGNUP_TEXT } = await import("@/lib/tg-bot");
+  const buttons = b.buttons.map((r) => r.map((x): Btn => ("url" in x && x.url.startsWith(`https://t.me/${BOT}`) ? { text: TG_SIGNUP_TEXT[lang].start, callback_data: "signup" } : x)));
+  const r = await sendBuilt(token, String(chat), { ...b, buttons });
+  return r.ok;
 }
 
 // ---------------------------------------------------------------- alvo batido (na hora)
@@ -368,7 +398,7 @@ async function runTargets(groups: Group[], max: number, now: Date) {
       const lang = (["pt", "en", "es"].includes(g.lang) ? g.lang : "pt") as Lang;
       const [row] = await db().insert(schema.tgPosts).values({ key: `tp:${g.chatId}:${s.id}`, chatId: g.chatId, kind: "target", lang }).onConflictDoNothing().returning();
       if (!row) continue;
-      const b = await targetBuilt(s, { lang, role: "open", postId: row.id, now });
+      const b = withLangs(await targetBuilt(s, { lang, role: "open", postId: row.id, now }), lang, row.id);
       const r = await sendBuilt(token, g.chatId, b, g.settings?.thread ?? null);
       await db().update(schema.tgPosts).set({ status: r.ok ? "sent" : "failed", error: r.ok ? null : (r.description ?? "erro").slice(0, 300), messageId: (r.result as { message_id?: number } | undefined)?.message_id ?? null, caption: b.caption.slice(0, 1000) }).where(eq(schema.tgPosts.id, row.id));
       if (r.ok) left--;

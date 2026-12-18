@@ -394,6 +394,21 @@ export async function ingestTelegram(update: AnyUpdate) {
     await noteStart({ id: chat, first_name: m.from.first_name, username: m.from.username, language_code: m.from.language_code }, startPayload && !startPayload.startsWith("L") ? startPayload : undefined).catch((e) => console.error("tg funnel", e));
   }
   // 18/12: "Entrar pelo Telegram" (página de login) e /painel = entra sem código
+  // 18/12: botão de idioma do post do grupo -> o mesmo post no privado, no idioma escolhido (e o bot passa a falar nesse idioma)
+  const tr = /^t(\d{1,9})_(pt|en|es)$/.exec(startPayload ?? "");
+  if (tr) {
+    const tl = tr[2] as Lang;
+    await setChatLang(chat, tl);
+    const { sendPostTranslated } = await import("@/lib/tg-posts");
+    await sendPostTranslated(token, chat, Number(tr[1]), tl).catch((e) => console.error("tg post traduzido", e));
+    const [had] = await db().select({ id: schema.conversations.id }).from(schema.conversations).where(and(eq(schema.conversations.channel, "telegram"), eq(schema.conversations.externalId, String(chat))));
+    if (!had && cfg.autoReply !== false) {
+      const conv = await upsertConversation({ channel: "telegram", externalId: String(chat), name, username: m.from?.username ?? null, lang: tl });
+      const welcome = await sendWelcome(token, chat, tl, (m.from?.first_name ?? "").trim().slice(0, 40));
+      await addMessage(conv.id, "bot", welcome);
+    }
+    return;
+  }
   if (startPayload === "login" || act === "panel") {
     const { sendLoginButtons } = await import("@/lib/tg-login");
     await sendLoginButtons(token, chat, lang);

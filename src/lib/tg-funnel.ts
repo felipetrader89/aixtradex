@@ -34,9 +34,9 @@ export async function trackLead(u: TgUser, source: string, kind: "start" | "join
 // /start <payload>: conta o toque no botão do post e registra a origem
 export async function noteStart(u: TgUser, payload: string | undefined) {
   const p = (payload ?? "").slice(0, 40);
-  const post = /^p(\d{1,9})$/.exec(p);
+  const post = /^[pt](\d{1,9})(_[a-z]{2})?$/.exec(p);
   if (post) await db().update(schema.tgPosts).set({ starts: sql`${schema.tgPosts.starts} + 1` }).where(eq(schema.tgPosts.id, Number(post[1])));
-  const source = post ? p : p === "gj" ? "join" : p === "gw" ? "welcome" : p === "gc" ? "group-cmd" : p === "pin" ? "pinned" : p === "gb" ? "business" : p ? `link:${p}` : "organic";
+  const source = post ? `p${post[1]}` : p === "gj" ? "join" : p === "gw" ? "welcome" : p === "gc" ? "group-cmd" : p === "pin" ? "pinned" : p === "gb" ? "business" : p ? `link:${p}` : "organic";
   await trackLead(u, source, "start");
 }
 
