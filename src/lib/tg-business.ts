@@ -4,6 +4,7 @@ import { db, schema } from "@/lib/db";
 import { getSetting, logEvent, setSetting } from "@/lib/config";
 import { botToken, tg } from "@/lib/inbox";
 import { faqAnswerText, faqGuess } from "@/lib/tg-bot";
+import { appLang, customerLang, textLang } from "@/lib/tg-lang";
 
 // 18/12 (Alesson: "aqueles que vierem ao meu privado, o bot atender, tirar as dúvidas"): TELEGRAM BUSINESS - com o Telegram
 // Premium, o Alesson liga o @AiXTradeXBot como "chatbot" da conta pessoal (Configurações → Telegram Business → Chatbots).
@@ -18,7 +19,6 @@ type TgUser = { id: number; is_bot?: boolean; first_name?: string; last_name?: s
 export type BusinessConnection = { id: string; user: TgUser; user_chat_id: number; date: number; can_reply?: boolean; rights?: { can_reply?: boolean }; is_enabled: boolean };
 export type BusinessMessage = { message_id: number; business_connection_id: string; chat: { id: number; type: string; first_name?: string; last_name?: string; username?: string }; from?: TgUser; text?: string; caption?: string; photo?: unknown; document?: unknown; voice?: unknown };
 
-const langOf = (code?: string): Lang => (code?.startsWith("pt") ? "pt" : code?.startsWith("es") ? "es" : "en");
 const HELLO: Record<Lang, { text: (n: string) => string; free: string; faq: string; results: string }> = {
   pt: { text: (n) => `Olá${n ? `, ${n}` : ""}! 👋 Obrigado pela mensagem. Eu respondo pessoalmente assim que puder.\n\nEnquanto isso:\n🎁 Dá pra começar grátis numa conta demo (sem prazo)\n❓ As dúvidas mais comuns têm resposta na hora no bot\n📊 Os resultados reais ficam abertos no site`, free: "🎁 Começar grátis", faq: "❓ Dúvidas frequentes", results: "📊 Resultados reais" },
   en: { text: (n) => `Hi${n ? ` ${n}` : ""}! 👋 Thanks for your message. I'll reply personally as soon as I can.\n\nMeanwhile:\n🎁 You can start free on a demo account (no end date)\n❓ The most common questions get an instant answer in the bot\n📊 Real results are open on the website`, free: "🎁 Start free", faq: "❓ Frequent questions", results: "📊 Real results" },
@@ -66,13 +66,15 @@ export async function onBusinessMessage(m: BusinessMessage) {
     return;
   }
   if (m.from.is_bot) return;
-  const lang = langOf(m.from.language_code);
+  // idioma: cadastro do cliente > o que ele escreveu > o já guardado na conversa > idioma do aplicativo (lib/tg-lang.ts)
+  const sure = (await customerLang({ tgUser: m.from.id, username: m.from.username, text })) ?? textLang(text);
   const name = [m.from.first_name, m.from.last_name].filter(Boolean).join(" ") || null;
   const [conv] = await db()
     .insert(schema.conversations)
-    .values({ channel: "telegram", externalId: ext, name: name ? `${name} (seu privado)` : "Seu privado", username: m.from.username ?? null, lang, status: "new" })
-    .onConflictDoUpdate({ target: [schema.conversations.channel, schema.conversations.externalId], set: { username: sql`coalesce(excluded.username, ${schema.conversations.username})` } })
+    .values({ channel: "telegram", externalId: ext, name: name ? `${name} (seu privado)` : "Seu privado", username: m.from.username ?? null, lang: sure ?? appLang(m.from.language_code), status: "new" })
+    .onConflictDoUpdate({ target: [schema.conversations.channel, schema.conversations.externalId], set: { username: sql`coalesce(excluded.username, ${schema.conversations.username})`, ...(sure ? { lang: sure } : {}) } })
     .returning();
+  const lang = (["pt", "en", "es"].includes(conv.lang ?? "") ? conv.lang : appLang(m.from.language_code)) as Lang;
   const [{ n }] = await db().select({ n: sql<number>`count(*)::int` }).from(schema.messages).where(eq(schema.messages.conversationId, conv.id));
   const [lastBot] = await db().select({ at: sql<string | null>`max(${schema.messages.createdAt})` }).from(schema.messages).where(and(eq(schema.messages.conversationId, conv.id), eq(schema.messages.direction, "bot")));
   await db().insert(schema.messages).values({ conversationId: conv.id, direction: "in", text: text.slice(0, 4000) });

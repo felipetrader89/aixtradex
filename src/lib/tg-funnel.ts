@@ -3,6 +3,7 @@ import { and, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSetting } from "@/lib/config";
 import { userByTgUsername } from "@/lib/tg-link";
+import { customerLang } from "@/lib/tg-lang";
 
 // 18/12 (Alesson: "4 mil membros e nem 10% de conversão - precisamos converter ao máximo"): FUNIL DO TELEGRAM.
 // Cada pessoa que abre o bot ou entra no grupo vira um LEAD com a origem (post p<id>, entrada no grupo, link com nome, comando
@@ -116,7 +117,7 @@ export async function runTgDrip(opts: { onlyTgUser?: string; now?: number } = {}
   let sent = 0;
   for (const l of rows) {
     if (sent >= 25) break;
-    const lang = (langMap[l.tgUser] ?? langOf(l.lang)) as Lang;
+    let lang = (langMap[l.tgUser] ?? langOf(l.lang)) as Lang;
     const name = (l.firstName ?? "").split(/\s+/)[0]?.slice(0, 30) ?? "";
     let msg: Msg | null = null;
     let next = l.dripStep;
@@ -140,6 +141,8 @@ export async function runTgDrip(opts: { onlyTgUser?: string; now?: number } = {}
         await db().update(schema.tgLeads).set({ dripStep: 20, paidAt: sql`coalesce(${schema.tgLeads.paidAt}, now())` }).where(eq(schema.tgLeads.tgUser, l.tgUser));
         continue;
       }
+      // 18/12: cadastrado sem idioma escolhido no bot = idioma do cadastro (país do celular), não o do aplicativo Telegram
+      if (!langMap[l.tgUser]) lang = (await customerLang({ userId: l.userId })) ?? lang;
       msg = DRIP[lang].free[i](name);
       next = 10 + i + 1;
     }

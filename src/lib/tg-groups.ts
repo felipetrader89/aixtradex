@@ -1,4 +1,5 @@
 import "server-only";
+import { customerLang } from "@/lib/tg-lang";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import type { TgGroupSettings, TgRights } from "@/lib/db/schema";
@@ -196,7 +197,8 @@ export async function onJoinRequest(r: JoinRequest) {
   const g = await upsertGroup(r.chat);
   const token = await botToken();
   if (!token || !g) return;
-  const lang = langOf(r.from.language_code);
+  // 18/12: cliente cadastrado = idioma do cadastro; senão o idioma do aplicativo Telegram
+  const lang = ((await customerLang({ tgUser: r.from.id, username: r.from.username })) ?? langOf(r.from.language_code)) as Lang;
   const J = JOIN[lang];
   const name = (r.from.first_name ?? "").trim().slice(0, 40);
   const via = r.invite_link?.name ?? null;
