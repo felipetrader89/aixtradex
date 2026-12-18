@@ -4,7 +4,9 @@ import { db, schema } from "@/lib/db";
 import { getAdminEmails, getSetting } from "@/lib/config";
 import { WELCOME_DEFAULT, botSettings } from "@/lib/inbox";
 import { runReengage } from "@/lib/reengage";
-import { botOptionsAction, reengageToggleAction, removeBotAction, replyAction, saveBotAction, statusAction } from "@/app/actions/inbox";
+import { botOptionsAction, exnessNudgeToggleAction, mailTestAction, reengageToggleAction, removeBotAction, replyAction, saveBotAction, statusAction, weeklyDigestToggleAction } from "@/app/actions/inbox";
+import { runExnessNudge, exnessFunnel } from "@/lib/exness-ib-nudge";
+import { runWeeklyDigest } from "@/lib/weekly-digest";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 import { FichaModal } from "@/components/admin/customer/FichaModal";
@@ -34,7 +36,7 @@ const CH_LABEL: Record<string, string> = { telegram: "Telegram", site: "Contato 
 // (estilo Kanban), resposta pelo próprio painel, e a lista de clientes sumidos pra retomar contato.
 export default async function InboxPage({ searchParams }: Props) {
   const { c, msg, err } = await searchParams;
-  const [convs, bot, reengage] = await Promise.all([
+  const [convs, bot, reengage, exNudge, weekly] = await Promise.all([
     db()
       .select()
       .from(schema.conversations)
@@ -43,6 +45,14 @@ export default async function InboxPage({ searchParams }: Props) {
       .limit(300),
     botSettings(),
     getSetting("reengage"),
+    getSetting("exness_nudge"),
+    getSetting("weekly_digest"),
+  ]);
+  // 17/12: funil da Exness e email semanal - quantos receberiam agora (prévia sem enviar)
+  const [exPreview, exTotal, wkPreview] = await Promise.all([
+    runExnessNudge(undefined, { dry: true }).catch(() => []),
+    exnessFunnel().catch(() => ({ total: 0 })),
+    runWeeklyDigest(undefined, { dry: true }).catch(() => []),
   ]);
   const openId = Number(c);
   const open = openId ? convs.find((x) => x.id === openId) ?? (await db().select().from(schema.conversations).where(eq(schema.conversations.id, openId)))[0] : null;
@@ -208,6 +218,43 @@ export default async function InboxPage({ searchParams }: Props) {
             </button>
             {!reengage?.enabled && <span className="text-[11px] text-brand-ink-dim">Ligando agora, {preview.length} cliente(s) receberiam um email (até 8 por minuto, um passo por vez: 3, 7 e 14 dias).</span>}
           </form>
+          {/* 17/12 (Alesson): funil da Exness (fora do IB) e email semanal - desligados até o Alesson ligar; teste vai pro email dele */}
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-brand-hairline bg-brand-surface-2 p-3">
+            <form action={exnessNudgeToggleAction} className="flex flex-wrap items-center gap-3">
+              <input type="hidden" name="enabled" value={exNudge?.enabled ? "0" : "1"} />
+              <span className="text-sm text-brand-ink">
+                🟡 Funil Exness - cliente na Exness FORA do seu IB (dias 3, 5 e 7): {exNudge?.enabled ? <Badge tone="ok">ligado</Badge> : <Badge tone="warn">desligado</Badge>}
+              </span>
+              <button type="submit" className={exNudge?.enabled ? adminBtnGhost : adminBtn}>
+                {exNudge?.enabled ? "Desligar" : "Ligar"}
+              </button>
+            </form>
+            <form action={mailTestAction}>
+              <input type="hidden" name="what" value="exness" />
+              <button type="submit" className={adminBtnGhost}>Enviar os 3 pra mim (teste)</button>
+            </form>
+            <span className="w-full text-[11px] text-brand-ink-dim">
+              {exTotal.total} cliente(s) com conta Exness fora do seu IB. Ligando agora, {exPreview.length} receberiam o próximo email (até 8 por minuto, 48 h entre emails automáticos).
+            </span>
+          </div>
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-brand-hairline bg-brand-surface-2 p-3">
+            <form action={weeklyDigestToggleAction} className="flex flex-wrap items-center gap-3">
+              <input type="hidden" name="enabled" value={weekly?.enabled ? "0" : "1"} />
+              <span className="text-sm text-brand-ink">
+                📈 Email semanal - melhores resultados da semana (toda segunda a partir das 12h UTC): {weekly?.enabled ? <Badge tone="ok">ligado</Badge> : <Badge tone="warn">desligado</Badge>}
+              </span>
+              <button type="submit" className={weekly?.enabled ? adminBtnGhost : adminBtn}>
+                {weekly?.enabled ? "Desligar" : "Ligar"}
+              </button>
+            </form>
+            <form action={mailTestAction}>
+              <input type="hidden" name="what" value="weekly" />
+              <button type="submit" className={adminBtnGhost}>Enviar o desta semana pra mim (teste)</button>
+            </form>
+            <span className="w-full text-[11px] text-brand-ink-dim">
+              {wkPreview.length} cadastrado(s) recebem (quem clicou em &quot;não quero mais receber&quot; fica de fora). Até 20 por minuto, um por semana.{weekly?.lastRun ? ` Último envio: ${fmtDateTime(new Date(weekly.lastRun))}.` : ""}
+            </span>
+          </div>
           <div className="-mx-2 overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <thead className="text-left text-[11px] uppercase tracking-wide text-brand-ink-dim">

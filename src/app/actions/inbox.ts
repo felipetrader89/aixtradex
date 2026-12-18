@@ -95,3 +95,35 @@ export async function reengageToggleAction(form: FormData) {
   await logEvent(admin.email, "reengage.toggle", enabled ? "ligado" : "desligado");
   back(enabled ? "Email automático de retorno LIGADO." : "Email automático de retorno desligado.");
 }
+
+// 17/12: funil da Exness e email semanal - ligar/desligar e teste pro admin
+export async function exnessNudgeToggleAction(form: FormData) {
+  const admin = await requireAdmin();
+  const enabled = field(form, "enabled") === "1";
+  await setSetting("exness_nudge", { enabled, at: new Date().toISOString(), by: admin.email });
+  await logEvent(admin.email, "exness.nudge.toggle", enabled ? "ligado" : "desligado");
+  back(enabled ? "Funil da Exness LIGADO (dias 3, 5 e 7)." : "Funil da Exness desligado.");
+}
+export async function weeklyDigestToggleAction(form: FormData) {
+  const admin = await requireAdmin();
+  const enabled = field(form, "enabled") === "1";
+  await setSetting("weekly_digest", { ...((await getSetting("weekly_digest")) ?? {}), enabled, at: new Date().toISOString(), by: admin.email });
+  await logEvent(admin.email, "weekly.toggle", enabled ? "ligado" : "desligado");
+  back(enabled ? "Email semanal LIGADO (toda segunda a partir das 12h UTC)." : "Email semanal desligado.");
+}
+export async function mailTestAction(form: FormData) {
+  const admin = await requireAdmin();
+  const what = field(form, "what");
+  try {
+    if (what === "weekly") {
+      const { sendDigestTest } = await import("@/lib/weekly-digest");
+      await sendDigestTest(admin.email);
+    } else {
+      const { sendExnessTest } = await import("@/lib/exness-ib-nudge");
+      await sendExnessTest(admin.email, "pt");
+    }
+  } catch (e) {
+    back(`Não deu pra enviar o teste: ${e instanceof Error ? e.message : String(e)}`, true);
+  }
+  back(what === "weekly" ? `Resumo semanal de teste enviado pra ${admin.email} (PT, EN e ES).` : `Os 3 emails do funil da Exness foram enviados pra ${admin.email}.`);
+}

@@ -83,6 +83,9 @@ type SettingsMap = {
   exness_partner: import("@/lib/exness-partner").ExnessPartnerSettings;
   // 2026-12-16: email automático de retorno pra cliente sumido (lib/reengage.ts) - liga/desliga em Admin → Atendimento
   reengage: { enabled?: boolean; at?: string; by?: string };
+  // 2026-12-17: funil da Exness (cliente fora do IB, dias 3/5/7) e email semanal - liga/desliga em Admin → Atendimento
+  exness_nudge: { enabled?: boolean; at?: string; by?: string };
+  weekly_digest: { enabled?: boolean; at?: string; by?: string; lastRun?: string };
   // 2026-12-16: bot do Telegram da Central de Atendimento (token criptografado; lib/inbox.ts)
   telegram_bot: { tokenBox?: string; username?: string; secret?: string; welcome?: Partial<Record<"pt" | "en" | "es", string>>; autoReply?: boolean; savedAt?: string; savedBy?: string };
 };

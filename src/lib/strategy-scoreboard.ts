@@ -35,7 +35,8 @@ export type StrategyScore = {
   status: "approved" | "watch" | "no";
 };
 
-export async function strategyScoreboard(): Promise<StrategyScore[]> {
+// days: só as operações dos últimos N dias (email semanal); sem days = desde que a estratégia entrou no lugar dela
+export async function strategyScoreboard(opts: { days?: number } = {}): Promise<StrategyScore[]> {
   const out: StrategyScore[] = [];
   const from60 = new Date(Date.now() - 60 * 86400_000);
   const [trades, open] = await Promise.all([
@@ -61,7 +62,7 @@ export async function strategyScoreboard(): Promise<StrategyScore[]> {
     for (const d of defs) {
       const key = slotKeyOfOffset(d.slot);
       const iso = key ? (cfg.slotSince?.[key] ?? null) : null;
-      const from = iso ? Date.parse(iso) : 0;
+      const from = Math.max(iso ? Date.parse(iso) : 0, opts.days ? Date.now() - opts.days * 86400_000 : 0);
       const mine = trades.filter((t) => t.login === login && t.slot === d.slot && t.closeAt.getTime() >= from);
       const op = open.filter((o) => o.login === login && o.slot === d.slot);
       if (!mine.length && !op.length && (d.slot === 9 || d.slot === 11)) continue;

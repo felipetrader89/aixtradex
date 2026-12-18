@@ -39,6 +39,8 @@ export const users = pgTable("users", {
   exnessIb: text("exness_ib"),
   exnessAccounts: text("exness_accounts").array().notNull().default([]),
   exnessCheckedAt: timestamp("exness_checked_at", { withTimezone: true }),
+  // 2026-12-17: pediu pra não receber emails de divulgação (semanal, funil Exness) pelo link do email
+  mailOptOutAt: timestamp("mail_opt_out_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 

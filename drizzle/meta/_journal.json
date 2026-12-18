@@ -484,6 +484,13 @@
       "when": 1797740000000,
       "tag": "0068_cloud_engine",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797750000000,
+      "tag": "0069_mail_opt_out",
+      "breakpoints": true
     }
   ]
 }
