@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { EMAIL_RE, findOrCreateUser, isPlaceholderEmail, normalizeEmail, requireAdmin } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { approveOrder, extendLicense, loginsInUse, newLicenseKey, newOrderCode, setLicenseAccounts } from "@/lib/licensing";
@@ -12,6 +12,7 @@ import { approveClaim, rejectClaim } from "@/lib/claims";
 import { logEvent } from "@/lib/config";
 import { cleanName } from "@/lib/names";
 import { normalizePhone } from "@/lib/phone";
+import { cleanTgUsername, syncTgUsername } from "@/lib/tg-link";
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 
@@ -359,14 +360,27 @@ export async function updateCustomerAction(form: FormData) {
     const [other] = await db().select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email));
     if (other) back(form, `Já existe outro cadastro com ${email}. Pra juntar as licenças, use "Trocar email" em Licenças.`);
   }
-  await db().update(schema.users).set({ name, country, phone, email }).where(eq(schema.users.id, id));
+  // 18/12 (Alesson): @ do Telegram do cliente (liga aos grupos/funil do bot e aprova a entrada no grupo de clientes)
+  const rawTg = field(form, "tg");
+  const tgUsername = rawTg ? cleanTgUsername(rawTg) : null;
+  if (rawTg && !tgUsername) back(form, "Telegram inválido: use o @ do cliente (ex.: @earthpk) ou o link t.me/earthpk.");
+  if (tgUsername && tgUsername.toLowerCase() !== (user.tgUsername ?? "").toLowerCase()) {
+    const [other] = await db().select({ email: schema.users.email }).from(schema.users).where(and(sql`lower(${schema.users.tgUsername}) = ${tgUsername.toLowerCase()}`, ne(schema.users.id, id)));
+    if (other) back(form, `O Telegram @${tgUsername} já está no cadastro de ${other.email}.`);
+  }
+  await db().update(schema.users).set({ name, country, phone, email, tgUsername }).where(eq(schema.users.id, id));
+  const tgSt = tgUsername ? await syncTgUsername(id, tgUsername) : null;
   const changes = [
     name !== user.name && `nome: ${user.name ?? "-"} → ${name ?? "-"}`,
     email !== user.email && `email: ${user.email} → ${email}`,
     phone !== user.phone && `telefone: ${user.phone ?? "-"} → ${phone ?? "-"}`,
     country !== user.country && `país: ${user.country ?? "-"} → ${country ?? "-"}`,
+    (tgUsername ?? "") !== (user.tgUsername ?? "") && `telegram: ${user.tgUsername ? `@${user.tgUsername}` : "-"} → ${tgUsername ? `@${tgUsername}` : "-"}`,
   ].filter(Boolean);
-  await done(form, admin.email, "customer.edit", `${email}: ${changes.join(" · ") || "sem mudança"}`, changes.length ? "Cadastro salvo." : "Nada mudou.");
+  const tgMsg = tgSt
+    ? ` Telegram @${tgUsername}: ${tgSt.groups ? `está em ${tgSt.groups} grupo(s) do bot` : "ainda não está nos grupos do bot"}${tgSt.started ? ", já abriu o bot" : ""}; o pedido pra entrar no grupo de clientes é aprovado pelo @.${tgSt.linked ? "" : " Pra ligar os avisos e o login pelo Telegram, mande pra ele o link de “Ligar o Telegram” (aba Contato)."}`
+    : "";
+  await done(form, admin.email, "customer.edit", `${email}: ${changes.join(" · ") || "sem mudança"}`, changes.length ? `Cadastro salvo.${tgMsg}` : "Nada mudou.");
 }
 
 // Desconecta o cliente de todos os aparelhos (ele entra de novo com o código no email).
@@ -377,4 +391,38 @@ export async function logoutCustomerAction(form: FormData) {
   if (!user) back(form, "Cliente não encontrado.");
   await db().delete(schema.sessions).where(eq(schema.sessions.userId, id));
   await done(form, admin.email, "customer.logout", user.email, "Cliente desconectado de todos os aparelhos.");
+}
+
+// 18/12 (Alesson): ficha do cliente → Contas MT4 → adicionar conta(s) que o cliente passou (ex.: Exness e Tickmill no seu IB).
+// Liga na licença escolhida, guarda a corretora informada (vale até o robô conectar e mostrar o servidor). Licença cheia:
+// só passa se marcar "aumentar o limite".
+const ACC_BROKERS = ["exness", "tickmill", "fpmarkets", "vantage", "other"];
+export async function addCustomerAccountsAction(form: FormData) {
+  const admin = await requireAdmin();
+  const userId = field(form, "userId");
+  const [license] = await db().select().from(schema.licenses).where(eq(schema.licenses.id, field(form, "licenseId")));
+  if (!license || license.userId !== userId) back(form, "Escolha uma licença deste cliente.");
+  const logins = [...new Set(splitLogins(field(form, "logins")))];
+  if (!logins.length) back(form, "Digite o número da conta MT4 (só os dígitos).");
+  if (logins.some((l) => !/^\d{4,12}$/.test(l))) back(form, "Número de conta MT4 inválido: só dígitos, de 4 a 12.");
+  const broker = ACC_BROKERS.includes(field(form, "broker")) ? field(form, "broker") : null;
+  const current = await db().select({ login: schema.licenseAccounts.login }).from(schema.licenseAccounts).where(eq(schema.licenseAccounts.licenseId, license.id));
+  const fresh = logins.filter((l) => !current.some((c) => c.login === l));
+  if (!fresh.length) back(form, "Essas contas já estão nessa licença.");
+  const taken = await loginsInUse(fresh, license.id);
+  if (taken.length) back(form, `Já estão em outra licença: ${taken.join(", ")} (veja em Licenças).`);
+  const need = current.length + fresh.length;
+  const raise = field(form, "raise") === "1";
+  if (need > license.maxAccounts && !raise) back(form, `A licença ${license.key} aceita ${license.maxAccounts} conta(s) e ficaria com ${need}. Marque "aumentar o limite" pra adicionar assim mesmo.`);
+  await db().transaction(async (tx) => {
+    if (need > license.maxAccounts) await tx.update(schema.licenses).set({ maxAccounts: need }).where(eq(schema.licenses.id, license.id));
+    await tx.insert(schema.licenseAccounts).values(fresh.map((login) => ({ licenseId: license.id, product: license.product, login, brokerHint: broker })));
+  });
+  await done(
+    form,
+    admin.email,
+    "license.accounts",
+    `${license.key}: + ${fresh.join(", ")}${broker ? ` (${broker})` : ""}${need > license.maxAccounts ? ` · limite ${license.maxAccounts} → ${need}` : ""}`,
+    `Conta(s) ${fresh.join(", ")} adicionada(s) à licença ${license.key}${need > license.maxAccounts ? ` (limite subiu pra ${need})` : ""}. O robô já funciona nelas.`,
+  );
 }

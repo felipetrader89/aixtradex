@@ -5,6 +5,7 @@ import type { TgGroupSettings, TgRights } from "@/lib/db/schema";
 import { getSetting, logEvent, setSetting } from "@/lib/config";
 import { botToken, tg } from "@/lib/inbox";
 import { trackLead } from "@/lib/tg-funnel";
+import { userByTgUsername } from "@/lib/tg-link";
 
 // 18/12 (Alesson: "gerenciar o grupo de clientes e o grupo aberto também, aquele de +4k membros"): o bot como ADMINISTRADOR
 // dos grupos. Aberto (@AiXTradeX) = conversão: boas-vindas com o botão do bot, entrada por aprovação com mensagem no privado,
@@ -133,12 +134,15 @@ export async function onChatMember(u: MemberUpdate) {
 }
 async function memberMove(g: { chatId: string; role: string | null }, user: TgUser, joined: boolean, via: string | null) {
   const id = String(user.id);
+  const uid = joined ? await userByTgUsername(user.username) : null; // 18/12: @ que o admin pôs na ficha
   await db()
     .insert(schema.tgMembers)
-    .values({ chatId: g.chatId, tgUser: id, status: joined ? "member" : "left", firstName: user.first_name ?? null, username: user.username ?? null, via, joinedAt: joined ? new Date() : null, leftAt: joined ? null : new Date() })
+    .values({ chatId: g.chatId, tgUser: id, status: joined ? "member" : "left", firstName: user.first_name ?? null, username: user.username ?? null, via, userId: uid, joinedAt: joined ? new Date() : null, leftAt: joined ? null : new Date() })
     .onConflictDoUpdate({
       target: [schema.tgMembers.chatId, schema.tgMembers.tgUser],
-      set: joined ? { status: "member", joinedAt: new Date(), leftAt: null, firstName: user.first_name ?? null, username: user.username ?? null, ...(via ? { via } : {}), updatedAt: new Date() } : { status: "left", leftAt: new Date(), updatedAt: new Date() },
+      set: joined
+        ? { status: "member", joinedAt: new Date(), leftAt: null, firstName: user.first_name ?? null, username: user.username ?? null, ...(via ? { via } : {}), ...(uid ? { userId: sql`coalesce(${schema.tgMembers.userId}, ${uid}::uuid)` } : {}), updatedAt: new Date() }
+        : { status: "left", leftAt: new Date(), updatedAt: new Date() },
     });
   await dayRow(g.chatId, joined ? { join: 1 } : { leave: 1 });
   if (joined && g.role === "open") await trackLead(user, via ? `link:${via}` : "group", "join");
@@ -177,8 +181,11 @@ const JOIN: Record<Lang, { open: string; btn: string; ok: string; noLink: string
 const fill = (s: string, name: string) => s.replace(/,?\s*\{name\}/, name ? (s.includes(", {name}") ? `, ${name}` : ` ${name}`) : "").replace(/\s+!/g, "!");
 
 // plano pago ativo do cadastro ligado a esse Telegram
-async function paidUserOf(tgUser: number) {
-  const [u] = await db().select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.tgChat, String(tgUser)));
+// 18/12: ou o cadastro cujo @ do Telegram o admin pôs na ficha (lib/tg-link.ts)
+async function paidUserOf(tgUser: number, username?: string) {
+  const [byChat] = await db().select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.tgChat, String(tgUser)));
+  const byName = byChat ? null : await userByTgUsername(username);
+  const u = byChat ?? (byName ? { id: byName } : null);
   if (!u) return { user: null, paid: false };
   const { userTier } = await import("@/lib/entitlements");
   const tier = await userTier({ id: u.id });
@@ -194,7 +201,7 @@ export async function onJoinRequest(r: JoinRequest) {
   const name = (r.from.first_name ?? "").trim().slice(0, 40);
   const via = r.invite_link?.name ?? null;
   if (g.role === "clients") {
-    const { user, paid } = await paidUserOf(r.from.id);
+    const { user, paid } = await paidUserOf(r.from.id, r.from.username);
     if (!user || !paid) {
       await tg(token, "sendMessage", { chat_id: r.user_chat_id, text: fill(user ? J.noPlan : J.noLink, name), reply_markup: { inline_keyboard: [[user ? { text: J.plans, url: `${SITE}/${lang}/account/plans` } : { text: J.link, url: `${SITE}/${lang}/account/profile` }]] } });
       await tg(token, "declineChatJoinRequest", { chat_id: g.chatId, user_id: r.from.id });

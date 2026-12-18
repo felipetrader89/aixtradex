@@ -44,7 +44,7 @@ export default async function AdminCustomers({ searchParams }: Props) {
   const { q = "", filter = "all", sort = "recent", ficha, tab, msg, err } = await searchParams;
   const term = q.trim();
   const search = term
-    ? or(ilike(schema.users.email, `%${term}%`), ilike(schema.users.name, `%${term}%`), ilike(schema.users.country, `%${term}%`), ilike(schema.users.phone, `%${term.replace(/\D/g, "") || term}%`))
+    ? or(ilike(schema.users.email, `%${term}%`), ilike(schema.users.name, `%${term}%`), ilike(schema.users.country, `%${term}%`), ilike(schema.users.phone, `%${term.replace(/\D/g, "") || term}%`), ilike(schema.users.tgUsername, `%${term.replace(/^@/, "")}%`))
     : undefined;
   const noEmail = filter === "noemail" ? ilike(schema.users.email, `%@${PLACEHOLDER_EMAIL_DOMAIN}`) : undefined;
 
@@ -219,6 +219,11 @@ export default async function AdminCustomers({ searchParams }: Props) {
                       {ph && (
                         <a href={`https://wa.me/${ph.digits}`} target="_blank" rel="noopener noreferrer" title={`WhatsApp ${ph.text}`} aria-label={`WhatsApp ${ph.text}`} className="rounded-lg border border-emerald-400/40 px-2 py-1 text-[11px] font-bold text-emerald-300 no-underline hover:bg-emerald-400/10">
                           WA
+                        </a>
+                      )}
+                      {user.tgUsername && (
+                        <a href={`https://t.me/${user.tgUsername}`} target="_blank" rel="noopener noreferrer" title={`Telegram @${user.tgUsername}`} aria-label={`Telegram @${user.tgUsername}`} className="rounded-lg border border-sky-400/40 px-2 py-1 text-[11px] font-bold text-sky-300 no-underline hover:bg-sky-400/10">
+                          TG
                         </a>
                       )}
                       <Link href={fichaOf(user.id)} scroll={false} className="rounded-lg bg-brand-accent px-2.5 py-1 text-[11px] font-bold text-brand-bg no-underline hover:brightness-110">

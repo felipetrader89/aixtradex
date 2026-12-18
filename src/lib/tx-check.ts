@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { getSetting, getWallets } from "@/lib/config";
+import { getBinanceCreds, getSetting, getWallets } from "@/lib/config";
+import { BinanceError, findBinanceTransfer } from "@/lib/binance";
 import { decryptSecret } from "@/lib/secret-box";
 
 // 17/12 (Alesson): confere a HASH de um pagamento direto na rede (registro de pagamento antigo na ficha do cliente):
@@ -8,7 +9,20 @@ import { decryptSecret } from "@/lib/secret-box";
 // nas carteiras próprias (lib/chain-watch.ts): Tron pelo TronGrid, Ethereum/BNB/Base pelo nó público (recibo da transação).
 
 export type TxCheck =
-  | { ok: true; amount: string; coin: string; network: string; from: string | null; to: string | null; at: Date; mine: boolean | null; note?: string }
+  | {
+      ok: true;
+      amount: string;
+      coin: string;
+      network: string;
+      from: string | null;
+      to: string | null;
+      at: Date;
+      mine: boolean | null;
+      note?: string;
+      // 18/12: achado no histórico da SUA Binance (transferência interna "Off-chain transfer ..." ou Binance Pay)
+      binance?: { kind: "deposit" | "pay"; externalId: string; done: Date | null };
+      txId?: string; // como a Binance/rede escreve (é o que fica guardado no recebimento)
+    }
   | { ok: false; error: string; unsupported?: boolean };
 
 const TRANSFER = "ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
@@ -75,9 +89,42 @@ async function myWallet(key: string | undefined) {
   return w?.value?.trim() || null;
 }
 
+// "Off-chain transfer 347714633124" (transferência interna da Binance) ou só o número; também o número do Binance Pay
+export function binanceRef(raw: string) {
+  const m = /^(?:off-?chain\s*transfer\s*[:#]?\s*)?(\d{6,24})$/i.exec(raw.trim());
+  return m ? m[1] : null;
+}
+
+// 18/12: procura a transferência interna / Binance Pay no histórico da sua Binance (chave só leitura de Admin → Binance)
+export async function checkBinanceRef(ref: string): Promise<TxCheck> {
+  const creds = await getBinanceCreds();
+  if (!creds) return { ok: false, error: "A leitura da Binance não está ligada (Admin → Binance): sem ela não dá pra conferir transferência interna." };
+  try {
+    const f = await findBinanceTransfer(creds, ref);
+    if (!f) return { ok: false, error: `Não achei a transferência ${ref} na sua Binance (procurei depósitos e Binance Pay dos últimos 4 anos). Confira o número ou se foi pra outra conta.` };
+    return {
+      ok: true,
+      amount: f.amount,
+      coin: f.coin,
+      network: f.kind === "pay" ? "BINANCE_PAY" : f.network ?? "BINANCE",
+      from: f.sender,
+      to: f.address,
+      at: f.at,
+      mine: true,
+      note: f.kind === "pay" ? "Binance Pay" : `transferência interna da Binance (sem taxa, rede ${f.network ?? "-"})`,
+      binance: { kind: f.kind, externalId: f.id, done: f.done },
+      txId: f.txId,
+    };
+  } catch (e) {
+    return { ok: false, error: `Não deu pra consultar a Binance agora: ${e instanceof BinanceError || e instanceof Error ? e.message : String(e)}` };
+  }
+}
+
 export async function checkTx(method: string, txIdRaw: string): Promise<TxCheck> {
+  const ref = binanceRef(txIdRaw);
+  if (ref) return checkBinanceRef(ref);
   const txId = txIdRaw.trim().replace(/^0x/i, "");
-  if (!/^[0-9a-fA-F]{64}$/.test(txId)) return { ok: false, error: "Hash inválida (são 64 letras e números)." };
+  if (!/^[0-9a-fA-F]{64}$/.test(txId)) return { ok: false, error: "Hash inválida: na rede são 64 letras e números; transferência interna da Binance é \"Off-chain transfer\" + o número." };
   try {
     if (method === "usdt-trc20") {
       const key = decryptSecret((await getSetting("chain"))?.tronKeyBox) ?? null;

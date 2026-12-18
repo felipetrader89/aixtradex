@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { TxResult, brtLocal, lookup, type TxInfo } from "@/components/admin/TxLookup";
 
 // 17/12 (Alesson): registrar o pagamento antigo de um cliente na ficha (plano, valor, data/hora, forma de pagamento, comprovante).
 // Manda pro /api/admin/orders/manual; campo errado fica em vermelho com o motivo (nunca falha calado).
@@ -31,6 +32,36 @@ export function ManualOrderForm({ userId, back, plans, products, methods, licens
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [bad, setBad] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement>(null);
+  const [checking, setChecking] = useState(false);
+  const [found, setFound] = useState<Awaited<ReturnType<typeof lookup>> | null>(null);
+  // 18/12: "Conferir" consulta a hash / o ID da Binance e já preenche valor, quantidade e data/hora (Brasília)
+  async function conferir() {
+    const f = formRef.current;
+    if (!f) return;
+    const el = (n: string) => f.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement | null;
+    const tx = el("txId")?.value.trim() ?? "";
+    if (!tx) {
+      setBad((b) => ({ ...b, txId: "Cole a hash ou o ID da transferência pra conferir." }));
+      return;
+    }
+    setChecking(true);
+    const r = await lookup(el("method")?.value ?? "usdt-trc20", tx);
+    setChecking(false);
+    setFound(r);
+    if (!r.ok) return setBad((b) => ({ ...b, txId: r.error }));
+    const info = r as TxInfo;
+    setBad((b) => {
+      const n = { ...b };
+      delete n.txId;
+      delete n.amount;
+      delete n.paidAt;
+      return n;
+    });
+    if (["USDT", "USDC", "FDUSD"].includes(info.coin) && info.amount) (el("amount") as HTMLInputElement).value = String(Number(info.amount));
+    if (info.amount) (el("coinAmount") as HTMLInputElement).value = info.amount;
+    (el("paidAt") as HTMLInputElement).value = brtLocal(info.at);
+  }
   const cls = (k: string) => `${input} ${bad[k] ? "border-red-400" : "border-brand-hairline"}`;
   const hint = (k: string) => (bad[k] ? <p className="mt-1 text-xs text-red-300">{bad[k]}</p> : null);
 
@@ -75,7 +106,7 @@ export function ManualOrderForm({ userId, back, plans, products, methods, licens
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2" translate="no" noValidate>
+    <form ref={formRef} onSubmit={submit} className="grid gap-3 sm:grid-cols-2" translate="no" noValidate>
       <input type="hidden" name="userId" value={userId} />
       <div>
         <label className={label} htmlFor="mo-plan">Plano</label>
@@ -114,9 +145,20 @@ export function ManualOrderForm({ userId, back, plans, products, methods, licens
         {hint("coinAmount")}
       </div>
       <div className="sm:col-span-2">
-        <label className={label} htmlFor="mo-tx">Código da transação / hash (opcional)</label>
-        <input id="mo-tx" name="txId" placeholder="cole o hash da transação, se tiver" className={`${cls("txId")} font-mono text-xs`} />
+        <label className={label} htmlFor="mo-tx">Hash da transação ou ID da transferência da Binance (opcional)</label>
+        <div className="flex gap-2">
+          <input id="mo-tx" name="txId" placeholder='hash da rede ou "Off-chain transfer 347714633124"' className={`${cls("txId")} min-w-0 flex-1 font-mono text-xs`} onChange={() => setFound(null)} />
+          <button type="button" onClick={conferir} disabled={checking} className="shrink-0 rounded-lg border border-brand-accent/50 px-3 py-2 text-xs font-semibold text-brand-accent hover:bg-brand-accent/10 disabled:opacity-60">
+            {checking ? "Conferindo..." : "Conferir"}
+          </button>
+        </div>
         {hint("txId")}
+        {found?.ok && (
+          <div className="mt-2">
+            <TxResult r={found} />
+            <p className="mt-1 text-[11px] text-brand-ink-dim">Valor, quantidade e data/hora foram preenchidos com o que a {(found as TxInfo).source === "rede" ? "rede" : "Binance"} mostra.</p>
+          </div>
+        )}
       </div>
       <div>
         <label className={label} htmlFor="mo-lic">Ligar à licença</label>

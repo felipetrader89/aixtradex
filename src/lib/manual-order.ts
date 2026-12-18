@@ -1,8 +1,8 @@
 import "server-only";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { newLicenseKey, newOrderCode } from "@/lib/licensing";
-import { checkTx, type TxCheck } from "@/lib/tx-check";
+import { binanceRef, checkTx, type TxCheck } from "@/lib/tx-check";
 import { MONTHLY_DAYS, PLAN_ACCOUNTS, PLAN_MAX_ACCOUNTS, PRODUCT, newLifetimeProUntil, planLabelPt } from "@/lib/plans";
 import { logEvent } from "@/lib/config";
 
@@ -111,22 +111,21 @@ export async function createManualOrder(i: ManualOrderInput) {
   let chain: Extract<TxCheck, { ok: true }> | null = null;
   let reuse: typeof schema.cryptoDeposits.$inferSelect | null = null;
   if (i.txId) {
-    const [dup] = await db().select().from(schema.cryptoDeposits).where(eq(schema.cryptoDeposits.txId, i.txId));
-    if (dup?.status === "matched") return { ok: false as const, error: "Essa hash já pagou outro pedido (veja em Recebimentos → Pagaram pedido)." };
-    reuse = dup ?? null; // o portal já tinha visto esse depósito (carteira própria/Binance) e ele ficou sem pedido: liga nele
     const c = await checkTx(i.method, i.txId);
     if (!c.ok && !c.unsupported) return { ok: false as const, error: `Hash: ${c.error}` };
     if (c.ok) chain = c;
+    const dup = await depositOf(chain?.txId ?? i.txId, chain?.binance?.externalId);
+    if (dup?.status === "matched") return { ok: false as const, error: "Essa hash já pagou outro pedido (veja em Recebimentos → Pagaram pedido)." };
+    reuse = dup ?? null; // o portal já tinha visto esse depósito (carteira própria/Binance) e ele ficou sem pedido: liga nele
   }
-  const stable = m.coin === "USDT" || m.coin === "USDC";
+  const txId = chain?.txId ?? i.txId;
+  const stable = ["USDT", "USDC", "FDUSD"].includes(chain?.coin ?? m.coin);
   const realAmount = chain?.amount ? Number(chain.amount) : null;
   const amountUsd = stable && realAmount ? realAmount : i.amountUsd;
   const paidAt = chain?.at && chain.at.getTime() > 0 ? chain.at : i.paidAt;
   const coinAmount = realAmount ?? i.coinAmount ?? i.amountUsd;
-  const checkTxt = chain
-    ? `conferido na rede: ${chain.amount ? `${chain.amount} ${chain.coin}` : chain.coin}${chain.to ? ` → ${chain.to}${chain.mine === true ? " (sua carteira ✓)" : chain.mine === false ? " (NÃO é a carteira cadastrada)" : ""}` : ""} em ${paidAt.toISOString().slice(0, 16).replace("T", " ")} UTC${chain.note ? ` · ${chain.note}` : ""}`
-    : null;
-  const methodText = `${m.label} · registro manual${chain ? " · hash conferida" : ""}`;
+  const checkTxt = chain ? checkText(chain) : null;
+  const methodText = `${chain?.binance ? (chain.binance.kind === "pay" ? "Binance Pay" : `Binance · transferência interna (${chain.coin})`) : m.label} · registro manual${chain ? (chain.binance ? " · conferido na Binance" : " · hash conferida") : ""}`;
   let licenseInfo: string | null = null;
   const order = await db().transaction(async (tx) => {
     const [o] = await tx
@@ -144,7 +143,7 @@ export async function createManualOrder(i: ManualOrderInput) {
         licenseId: i.licenseId,
         status: "paid",
         paymentMethod: methodText,
-        paymentRef: i.txId ? `tx:${i.txId}`.slice(0, 200) : `manual:${i.by}`,
+        paymentRef: txId ? `tx:${txId}`.slice(0, 200) : `manual:${i.by}`,
         paidAt,
         createdAt: paidAt,
       })
@@ -156,9 +155,9 @@ export async function createManualOrder(i: ManualOrderInput) {
         source: "manual",
         externalId: `manual:${o.id}`,
         coin: chain?.coin ?? m.coin,
-        network: m.network,
+        network: chain?.binance ? chain.network : m.network,
         amount: String(coinAmount),
-        txId: i.txId,
+        txId,
         sender: chain?.from ?? null,
         receivedAt: paidAt,
         status: "matched",
@@ -181,4 +180,98 @@ export async function createManualOrder(i: ManualOrderInput) {
     `${order.code} · ${user.email} · ${p.label} · US$ ${amountUsd.toFixed(2)} · ${m.label} · pago em ${paidAt.toISOString()}${checkTxt ? ` · ${checkTxt}` : ""}${licenseInfo ? ` · ${licenseInfo}` : ""}${i.note ? ` · ${i.note}` : ""}`,
   );
   return { ok: true as const, order, licenseInfo, checkTxt, typedDiff: stable && realAmount != null && Math.abs(realAmount - i.amountUsd) >= 0.01 ? i.amountUsd : null };
+}
+
+// texto do que a rede / a Binance confirmou (vai no aviso da tela e no histórico)
+function checkText(c: Extract<TxCheck, { ok: true }>) {
+  const when = `${c.at.toISOString().slice(0, 19).replace("T", " ")} UTC`;
+  if (c.binance) return `conferido na sua Binance: ${c.amount} ${c.coin} · ${c.note ?? ""} · crédito em ${when}`;
+  return `conferido na rede: ${c.amount ? `${c.amount} ${c.coin}` : c.coin}${c.to ? ` → ${c.to}${c.mine === true ? " (sua carteira ✓)" : c.mine === false ? " (NÃO é a carteira cadastrada)" : ""}` : ""} em ${when}${c.note ? ` · ${c.note}` : ""}`;
+}
+
+// recebimento que o portal já guardou com essa hash / esse depósito da Binance
+async function depositOf(txId: string, externalId?: string) {
+  const [d] = await db()
+    .select()
+    .from(schema.cryptoDeposits)
+    .where(or(eq(schema.cryptoDeposits.txId, txId), externalId ? eq(schema.cryptoDeposits.externalId, externalId) : undefined))
+    .limit(1);
+  return d ?? null;
+}
+
+type OrderRef = { id: string; code: string; userId: string; email: string; name: string | null; amountUsd: string };
+const orderRefCols = { id: schema.orders.id, code: schema.orders.code, userId: schema.orders.userId, email: schema.users.email, name: schema.users.name, amountUsd: schema.orders.amountUsd };
+
+// 18/12 (Alesson): CONSULTAR uma hash ou um ID de transferência da Binance sem gravar nada - valor, moeda, rede, data e hora
+// exatas e se já pagou algum pedido (qual, de quem). Usado no "Conferir" do registro de pagamento e em Recebimentos.
+export async function lookupTx(method: string, raw: string): Promise<{ check: TxCheck; order: OrderRef | null; seen: boolean }> {
+  const c = await checkTx(method, raw);
+  if (!c.ok) return { check: c, order: null, seen: false };
+  const ref = c.txId ?? raw.trim();
+  const dep = await depositOf(ref, c.binance?.externalId);
+  let order: OrderRef | null = null;
+  if (dep?.orderId) {
+    const [o] = await db().select(orderRefCols).from(schema.orders).innerJoin(schema.users, eq(schema.users.id, schema.orders.userId)).where(eq(schema.orders.id, dep.orderId));
+    order = o ?? null;
+  } else {
+    // pedido pago com a mesma referência que ainda não tem recebimento ligado
+    const [o] = await db()
+      .select(orderRefCols)
+      .from(schema.orders)
+      .innerJoin(schema.users, eq(schema.users.id, schema.orders.userId))
+      .where(and(eq(schema.orders.status, "paid"), ilike(schema.orders.paymentRef, `%${binanceRef(ref) ?? ref}%`)))
+      .limit(1);
+    order = o ?? null;
+  }
+  return { check: c, order, seen: Boolean(dep) };
+}
+
+// 18/12 (Alesson, cliente Earth Pk): o pedido pago JÁ EXISTE (registrado sem a hash) - liga a hash / o ID da Binance a ele e
+// corrige pelo que a rede/Binance diz: data e hora exatas, valor real (moeda estável), recebimento com a referência.
+// Não mexe na licença (ela já foi atualizada quando o pedido foi registrado).
+export async function attachTxToOrder(orderId: string, method: string, raw: string, by: string) {
+  const [o] = await db().select().from(schema.orders).where(eq(schema.orders.id, orderId));
+  if (!o || o.status !== "paid") return { ok: false as const, error: "Pedido pago não encontrado." };
+  const c = await checkTx(method, raw);
+  if (!c.ok) return { ok: false as const, error: c.error };
+  const txId = c.txId ?? raw.trim();
+  const dup = await depositOf(txId, c.binance?.externalId);
+  if (dup?.status === "matched" && dup.orderId !== o.id) return { ok: false as const, error: "Essa hash / transferência já pagou outro pedido (veja em Recebimentos → Pagaram pedido)." };
+  const stable = ["USDT", "USDC", "FDUSD"].includes(c.coin);
+  const real = c.amount ? Number(c.amount) : null;
+  const amountUsd = stable && real ? real.toFixed(2) : o.amountUsd;
+  const paidAt = c.at.getTime() > 0 ? c.at : (o.paidAt ?? o.createdAt);
+  const wasManual = (o.paymentMethod ?? "").includes("registro manual");
+  const label = c.binance ? (c.binance.kind === "pay" ? "Binance Pay" : `Binance · transferência interna (${c.coin})`) : `${c.coin} · ${c.network}`;
+  await db().transaction(async (tx) => {
+    await tx
+      .update(schema.orders)
+      .set({
+        paymentRef: `tx:${txId}`.slice(0, 200),
+        paymentMethod: `${label}${wasManual ? " · registro manual" : ""} · ${c.binance ? "conferido na Binance" : "hash conferida"}`,
+        amountUsd,
+        paidAt,
+        ...(wasManual ? { createdAt: paidAt } : {}),
+      })
+      .where(eq(schema.orders.id, o.id));
+    const mine = await tx.select().from(schema.cryptoDeposits).where(eq(schema.cryptoDeposits.orderId, o.id));
+    const vals = { coin: c.coin, network: c.network, amount: c.amount || String(amountUsd), txId, sender: c.from, receivedAt: paidAt, status: "matched" as const, orderId: o.id };
+    if (dup && dup.orderId !== o.id) {
+      // o portal já tinha esse depósito solto (leitura automática): liga nele e tira o registro manual repetido
+      await tx.update(schema.cryptoDeposits).set({ status: "matched", orderId: o.id }).where(eq(schema.cryptoDeposits.id, dup.id));
+      for (const d of mine.filter((d) => d.source === "manual")) await tx.delete(schema.cryptoDeposits).where(eq(schema.cryptoDeposits.id, d.id));
+    } else if (mine[0]) {
+      await tx.update(schema.cryptoDeposits).set(vals).where(eq(schema.cryptoDeposits.id, mine[0].id));
+    } else {
+      await tx.insert(schema.cryptoDeposits).values({ source: "manual", externalId: `manual:${o.id}`, ...vals });
+    }
+    if (wasManual)
+      await tx
+        .update(schema.activity)
+        .set({ createdAt: paidAt })
+        .where(and(eq(schema.activity.userId, o.userId), eq(schema.activity.kind, "paid"), ilike(schema.activity.detail, `${o.code}%`)));
+  });
+  const txt = checkText(c);
+  await logEvent(by, "order.attach_tx", `${o.code} · ${txId} · ${txt}${amountUsd !== o.amountUsd ? ` · valor US$ ${o.amountUsd} → ${amountUsd}` : ""}`);
+  return { ok: true as const, code: o.code, checkTxt: txt, amountChanged: amountUsd !== o.amountUsd ? { from: o.amountUsd, to: amountUsd } : null };
 }

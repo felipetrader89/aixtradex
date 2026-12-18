@@ -8,7 +8,9 @@ import { displayPhone } from "@/lib/phone";
 import { getCountries } from "@/lib/countries";
 import { brokerOfServer } from "@/lib/exness-partner";
 import { contactTemplates } from "@/lib/reengage";
-import { logoutCustomerAction, updateCustomerAction } from "@/app/actions/admin";
+import { addCustomerAccountsAction, logoutCustomerAction, updateCustomerAction } from "@/app/actions/admin";
+import { telegramLinkUrl } from "@/lib/tg-bot";
+import { tgStatus } from "@/lib/tg-link";
 import { addContactNoteAction, sendReengageNowAction } from "@/app/actions/contact";
 import { ReceiptButton } from "@/components/admin/ReceiptButton";
 import { Badge, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDate, fmtDateTime, usd } from "@/components/admin/ui";
@@ -16,6 +18,8 @@ import { RobotAvatar } from "@/components/brand/RobotAvatar";
 import { ContactButtons } from "@/components/admin/customer/ContactButtons";
 import type { FichaTab } from "@/components/admin/customer/FichaModal";
 import { ManualOrderForm } from "@/components/admin/customer/ManualOrderForm";
+import { AttachTxButton } from "@/components/admin/TxLookup";
+import { Fragment } from "react";
 import { MANUAL_METHODS, MANUAL_PLANS, MANUAL_PRODUCTS } from "@/lib/manual-order";
 
 // 16/12: a ficha do cliente (antes a página /admin/customers/[id]) em abas pra janela da lista de Clientes.
@@ -103,6 +107,13 @@ export async function customerFicha(id: string, back: string) {
   const lastSite = visits[0]?.last ? new Date(visits[0].last) : null;
   const daysAway = user.lastSeenAt ? Math.floor((now.getTime() - user.lastSeenAt.getTime()) / 86_400_000) : null;
   const backTab = (tab: string) => `${back}${back.includes("?") ? "&" : "?"}tab=${tab}`;
+  const tgSt = await tgStatus(id, user.tgUsername);
+  const brokerOf = (a: { lastServer: string | null; brokerHint: string | null }) =>
+    a.lastServer
+      ? `${BROKER_NAME[brokerOfServer(a.lastServer) ?? "other"] ?? "Outra"} · ${a.lastServer}`
+      : a.brokerHint
+        ? `${BROKER_NAME[a.brokerHint] ?? a.brokerHint} (informada) · robô ainda não conectou`
+        : "robô nunca conectou";
 
   const kpis = [
     { label: "Total pago", value: usd(totalPaid), sub: `${paid.length} pedido(s) pago(s)` },
@@ -167,7 +178,7 @@ export async function customerFicha(id: string, back: string) {
             {accounts.map((a) => (
               <li key={a.id} className="flex justify-between gap-2">
                 <span className="font-mono text-xs text-brand-ink-dim">MT4 {a.login}</span>
-                <span className="text-xs text-brand-ink">{a.lastServer ? `${BROKER_NAME[brokerOfServer(a.lastServer) ?? "other"]} · ${a.lastServer}` : "robô nunca conectou"}</span>
+                <span className="text-xs text-brand-ink">{brokerOf(a)}</span>
               </li>
             ))}
             {user.exnessCheckedAt && <li className="text-[11px] text-brand-ink-dim">Conferido na Exness {fmtDateTime(user.exnessCheckedAt)}</li>}
@@ -219,6 +230,15 @@ export async function customerFicha(id: string, back: string) {
                 <option key={c.code} value={c.name} />
               ))}
             </datalist>
+          </label>
+          <label className="sm:col-span-2">
+            <span className={adminLabel}>Telegram do cliente (@)</span>
+            <input name="tg" defaultValue={user.tgUsername ? `@${user.tgUsername}` : ""} placeholder="@usuario ou t.me/usuario" maxLength={60} className={`${adminInput} w-full font-mono`} translate="no" autoComplete="off" />
+            <span className="mt-1 block text-[11px] text-brand-ink-dim">
+              {user.tgUsername
+                ? `${tgSt.groups ? `Está em ${tgSt.groups} grupo(s) do bot` : "Ainda não está nos grupos do bot"}${tgSt.started ? " · já abriu o bot" : ""} · ${tgSt.linked ? "Telegram ligado à conta ✓" : "avisos e login pelo Telegram: mande o link da aba Contato"}. O pedido pra entrar no grupo de clientes é aprovado pelo @.`
+                : "Com o @ o bot reconhece o cliente nos grupos e aprova a entrada no grupo de clientes, e a ficha ganha o botão do Telegram."}
+            </span>
           </label>
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
             <button type="submit" className={adminBtn}>
@@ -273,7 +293,59 @@ export async function customerFicha(id: string, back: string) {
     </div>
   );
 
+  // 18/12 (Alesson): adicionar a conta MT4 que o cliente passou (ex.: as do seu IB na Exness e na Tickmill)
+  const addAccount = licenses.length ? (
+    <details className="group rounded-2xl border border-brand-accent/30 bg-brand-accent/5 p-4" open={accounts.length === 0}>
+      <summary className="cursor-pointer list-none text-sm font-bold text-brand-ink">
+        <span className="text-brand-accent">＋</span> Adicionar conta MT4 <span className="text-xs font-normal text-brand-ink-dim">(a conta que o cliente te passou)</span>
+      </summary>
+      <form action={addCustomerAccountsAction} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" translate="no">
+        <input type="hidden" name="userId" value={id} />
+        <input type="hidden" name="back" value={backTab("contas")} />
+        <label className="sm:col-span-2">
+          <span className={adminLabel}>Número da conta MT4</span>
+          <input name="logins" required inputMode="numeric" placeholder="ex.: 52717769 (várias: separe com vírgula)" className={`${adminInput} w-full font-mono`} autoComplete="off" />
+        </label>
+        <label>
+          <span className={adminLabel}>Corretora</span>
+          <select name="broker" defaultValue="exness" className={`${adminInput} w-full`}>
+            {Object.entries(BROKER_NAME).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className={adminLabel}>Licença</span>
+          <select name="licenseId" defaultValue={(activeLic[0] ?? licenses[0]).id} className={`${adminInput} w-full`}>
+            {licenses.map((l) => (
+              <option key={l.id} value={l.id}>
+                {planLabelPt(l.plan, null, l.tier)} · {accounts.filter((a) => a.licenseId === l.id).length}/{l.maxAccounts} · {l.key}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-wrap items-center gap-4 sm:col-span-2 lg:col-span-4">
+          <button type="submit" className={adminBtn}>
+            Adicionar conta
+          </button>
+          <label className="flex items-center gap-2 text-xs text-brand-ink-dim">
+            <input type="checkbox" name="raise" value="1" className="accent-brand-accent" /> aumentar o limite de contas da licença se precisar
+          </label>
+        </div>
+        <p className="text-[11px] text-brand-ink-dim sm:col-span-2 lg:col-span-4">
+          A conta passa a valer na hora: o robô e o Ai X Signals funcionam nela e ela aparece no painel do cliente. A corretora fica anotada até o robô conectar e mostrar o servidor de verdade.
+        </p>
+      </form>
+    </details>
+  ) : (
+    <p className="text-sm text-brand-ink-dim">Pra adicionar conta MT4 o cliente precisa de uma licença (registre o pagamento em Pedidos ou crie em Licenças).</p>
+  );
+
   const contas = (
+    <div className="flex flex-col gap-4">
+    {addAccount}
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {logins.length === 0 && <p className="text-sm text-brand-ink-dim">Nenhuma conta cadastrada.</p>}
       {accounts.map((a) => {
@@ -287,7 +359,7 @@ export async function customerFicha(id: string, back: string) {
               <p className="flex min-w-0 items-center gap-2">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${live ? "bg-brand-accent shadow-[0_0_8px_rgba(51,214,160,0.8)]" : "bg-brand-ink-dim/40"}`} />
                 <span className="font-mono font-semibold text-brand-ink">{a.login}</span>
-                <span className="truncate text-xs text-brand-ink-dim">{s?.company || a.lastServer || "-"}</span>
+                <span className="truncate text-xs text-brand-ink-dim">{s?.company || a.lastServer || (a.brokerHint ? `${BROKER_NAME[a.brokerHint] ?? a.brokerHint} (informada)` : "-")}</span>
               </p>
               <Link href={`/pt/account/accounts/${a.login}`} className="text-xs font-semibold text-brand-accent hover:underline">
                 Configurar robô →
@@ -324,6 +396,7 @@ export async function customerFicha(id: string, back: string) {
         );
       })}
     </div>
+    </div>
   );
 
   const pedidosTable =
@@ -343,7 +416,8 @@ export async function customerFicha(id: string, back: string) {
           </thead>
           <tbody>
             {orders.map((o) => (
-              <tr key={o.id} className="border-t border-brand-hairline">
+              <Fragment key={o.id}>
+              <tr className="border-t border-brand-hairline">
                 <td className="py-2 pr-3">
                   <Link href={`/admin/orders?q=${o.code}`} className="font-mono text-brand-accent hover:underline">
                     {o.code}
@@ -364,6 +438,15 @@ export async function customerFicha(id: string, back: string) {
                   )}
                 </td>
               </tr>
+              {/* 18/12: pedido pago sem hash / ID da Binance -> conferir e ligar (corrige data, hora e valor pelo real) */}
+              {o.status === "paid" && !(o.paymentRef ?? "").startsWith("tx:") && (
+                <tr>
+                  <td colSpan={5} className="pb-2">
+                    <AttachTxButton orderId={o.id} code={o.code} back={backTab("pedidos")} />
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             ))}
           </tbody>
         </table>
@@ -396,7 +479,7 @@ export async function customerFicha(id: string, back: string) {
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-4">
         <Panel title="Falar com o cliente">
-          <ContactButtons userId={id} whatsapp={tpl.whatsapp} telegram={tpl.telegram} text={tpl.text} />
+          <ContactButtons userId={id} whatsapp={tpl.whatsapp} telegram={tpl.telegram} text={tpl.text} tgUsername={user.tgUsername} tgLinkUrl={telegramLinkUrl(id)} tgLinked={tgSt.linked} />
           <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-brand-hairline pt-4">
             {!noEmail && (
               <form action={sendReengageNowAction}>

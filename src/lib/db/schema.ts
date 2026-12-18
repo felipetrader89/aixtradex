@@ -44,6 +44,8 @@ export const users = pgTable("users", {
   // 2026-12-17: Telegram ligado ao cadastro pelo botão "Conectar Telegram" do Perfil (chat do bot) e se quer os avisos por lá
   tgChat: text("tg_chat"),
   tgNotify: boolean("tg_notify").notNull().default(true),
+  // 2026-12-18: @ do Telegram digitado na ficha do cliente (sem o @), liga ao bot/grupos quando ele aparecer
+  tgUsername: text("tg_username"),
   createdAt: createdAt(),
 });
 
@@ -180,6 +182,8 @@ export const licenseAccounts = pgTable(
     lastIp: text("last_ip"),
     lastEaVersion: text("last_ea_version"),
     lastServer: text("last_server"),
+    // 2026-12-18: corretora informada pelo admin ao adicionar a conta na ficha (exness, tickmill...) - vale até o robô conectar
+    brokerHint: text("broker_hint"),
     createdAt: createdAt(),
   },
   // Uma conta MT4 só pode estar em uma licença por produto.

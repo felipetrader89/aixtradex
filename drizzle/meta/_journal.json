@@ -512,6 +512,13 @@
       "when": 1797780000000,
       "tag": "0072_trade_risk",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797790000000,
+      "tag": "0073_customer_tg_broker",
+      "breakpoints": true
     }
   ]
 }

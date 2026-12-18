@@ -151,3 +151,52 @@ export async function fetchDepositAddress(creds: BinanceCreds, coin: string, net
   const r = await signedGet<{ address: string; tag?: string }>(creds, "/sapi/v1/capital/deposit/address", { coin, network });
   return r.address;
 }
+
+// 18/12 (Alesson, cliente que pagou por TRANSFERÊNCIA INTERNA da Binance: "Off-chain transfer 347714633124"): acha esse depósito
+// no histórico da conta. A Binance só devolve janelas de até 90 dias, então volta de 89 em 89 dias até 4 anos atrás.
+// Também olha o Binance Pay (o número do Pay é o transactionId). Devolve o valor, a moeda, a rede e a hora exata do crédito.
+export type FoundTransfer = { kind: "deposit" | "pay"; id: string; txId: string; amount: string; coin: string; network: string | null; address: string | null; sender: string | null; at: Date; done: Date | null };
+
+export async function findBinanceTransfer(creds: BinanceCreds, ref: string, years = 4): Promise<FoundTransfer | null> {
+  const span = 89 * 86_400_000;
+  const stop = Date.now() - years * 365 * 86_400_000;
+  const hit = (s: string | undefined | null) => Boolean(s) && (s === ref || s!.replace(/\D/g, "") === ref);
+  for (let end = Date.now(); end > stop; end -= span) {
+    const start = end - span;
+    const rows = await signedGet<(DepositRow & { address?: string; completeTime?: number | string })[]>(creds, "/sapi/v1/capital/deposit/hisrec", { startTime: String(start), endTime: String(end), limit: "1000" });
+    const d = rows.find((x) => hit(x.txId));
+    if (d)
+      return {
+        kind: "deposit",
+        id: `deposit:${d.id ?? d.txId}`,
+        txId: d.txId ?? ref,
+        amount: String(d.amount),
+        coin: d.coin.toUpperCase(),
+        network: d.network ?? null,
+        address: d.address ?? null,
+        sender: null,
+        at: new Date(d.insertTime),
+        done: Number(d.completeTime) > 0 ? new Date(Number(d.completeTime)) : null,
+      };
+    try {
+      const pay = await signedGet<{ data?: PayRow[] }>(creds, "/sapi/v1/pay/transactions", { startTime: String(start), endTime: String(end), limit: "100" });
+      const p = (pay.data ?? []).find((t) => hit(t.transactionId));
+      if (p)
+        return {
+          kind: "pay",
+          id: `pay:${p.transactionId}`,
+          txId: p.transactionId,
+          amount: String(Math.abs(Number(p.amount))),
+          coin: p.currency.toUpperCase(),
+          network: "Binance Pay",
+          address: null,
+          sender: p.payerInfo?.name ?? (p.payerInfo?.binanceId ? `ID ${p.payerInfo.binanceId}` : null),
+          at: new Date(p.transactionTime),
+          done: null,
+        };
+    } catch {
+      // o Pay pode não aceitar janelas antigas: segue só com os depósitos
+    }
+  }
+  return null;
+}

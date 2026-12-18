@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSetting } from "@/lib/config";
+import { userByTgUsername } from "@/lib/tg-link";
 
 // 18/12 (Alesson: "4 mil membros e nem 10% de conversão - precisamos converter ao máximo"): FUNIL DO TELEGRAM.
 // Cada pessoa que abre o bot ou entra no grupo vira um LEAD com a origem (post p<id>, entrada no grupo, link com nome, comando
@@ -16,12 +17,14 @@ const langOf = (code?: string | null): Lang => (code?.startsWith("pt") ? "pt" : 
 export async function trackLead(u: TgUser, source: string, kind: "start" | "join") {
   if (u.is_bot) return;
   const now = new Date();
+  const uid = await userByTgUsername(u.username); // 18/12: @ que o admin pôs na ficha do cliente
   await db()
     .insert(schema.tgLeads)
-    .values({ tgUser: String(u.id), firstName: u.first_name ?? null, username: u.username ?? null, lang: langOf(u.language_code), source, lastSource: source, ...(kind === "start" ? { startedAt: now } : { joinedAt: now }) })
+    .values({ tgUser: String(u.id), firstName: u.first_name ?? null, username: u.username ?? null, lang: langOf(u.language_code), source, lastSource: source, userId: uid, ...(kind === "start" ? { startedAt: now } : { joinedAt: now }) })
     .onConflictDoUpdate({
       target: schema.tgLeads.tgUser,
       set: {
+        ...(uid ? { userId: sql`coalesce(${schema.tgLeads.userId}, ${uid}::uuid)` } : {}),
         lastSource: source,
         firstName: sql`coalesce(excluded.first_name, ${schema.tgLeads.firstName})`,
         username: sql`coalesce(excluded.username, ${schema.tgLeads.username})`,

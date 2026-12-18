@@ -4,6 +4,7 @@ import { db, schema } from "@/lib/db";
 import { getBinanceCreds, getBinanceSettings } from "@/lib/config";
 import { getBinanceState } from "@/lib/payments";
 import { approveDepositAction, createOrderFromDepositAction, ignoreDepositAction } from "@/app/actions/admin";
+import { TxLookupPanel } from "@/components/admin/TxLookup";
 import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, fmtDateTime } from "@/components/admin/ui";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { TileBody, tileClass, tileGrid } from "@/components/ui/Tiles";
@@ -84,6 +85,11 @@ export default async function AdminBinance({ searchParams }: Props) {
         </Link>
       </AdminTop>
       <Flash msg={msg} tight />
+
+      {/* 18/12 (Alesson): consultar qualquer pagamento - hash da rede ou ID de transferência interna da Binance */}
+      <Panel title="Consultar pagamento (hash ou ID da Binance)">
+        <TxLookupPanel />
+      </Panel>
 
       <Panel title="Leitura automática da Binance">
         <div className="flex flex-wrap items-center gap-3 text-sm text-brand-ink">
