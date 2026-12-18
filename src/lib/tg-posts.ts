@@ -22,7 +22,7 @@ export type PostKind = "morning" | "crypto" | "live" | "result" | "academy" | "r
 export const POST_KINDS: PostKind[] = ["morning", "crypto", "live", "result", "academy", "ranking", "week", "tip", "target", "start", "poll"];
 export const POST_LABEL: Record<PostKind, string> = {
   morning: "☀️ Mercado do dia",
-  crypto: "🪙 Cripto do fim de semana",
+  crypto: "₿ Cripto do fim de semana",
   live: "📡 Sala de sinais ao vivo",
   result: "📊 Resultado do dia",
   academy: "🎓 Aula da Ai X Academy",

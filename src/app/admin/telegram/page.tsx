@@ -62,7 +62,7 @@ export default async function TelegramPage({ searchParams }: Props) {
       <AdminTop icon="send" eyebrow="Telegram" title="Bot nos grupos" description="O @AiXTradeXBot como administrador dos grupos: posts com imagem 3 vezes por dia com os números reais, boas-vindas, limpeza, entrada por aprovação com mensagem no privado, grupo de clientes pela licença e o placar do funil." />
       <Flash msg={msg} err={err} tight />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
         {tiles.map((x) => (
           <div key={x.label} className="rounded-2xl border border-brand-hairline bg-brand-surface p-4">
             <p className="text-2xl">{x.icon}</p>
@@ -92,7 +92,7 @@ export default async function TelegramPage({ searchParams }: Props) {
         {groups.length === 0 ? (
           <p className="text-sm text-brand-ink-dim">Nenhum grupo ainda. Adicione o @AiXTradeXBot como administrador e mande qualquer mensagem no grupo - ele aparece aqui sozinho.</p>
         ) : (
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className={groups.length > 1 ? "grid gap-4 xl:grid-cols-2" : "grid gap-4"}>
             {groups.map((g) => {
               const st = settingsOf(g);
               const d = days.filter((x) => x.chatId === g.chatId);
@@ -261,8 +261,8 @@ export default async function TelegramPage({ searchParams }: Props) {
                   <option value="en">EN</option>
                   <option value="es">ES</option>
                 </select>
-                <button type="submit" className="rounded-full border border-brand-hairline px-2.5 py-1 text-[11px] text-brand-ink-dim hover:border-brand-accent/60 hover:text-brand-accent">
-                  Mandar pro meu Telegram
+                <button type="submit" className="flex-1 whitespace-nowrap rounded-full border border-brand-hairline px-2 py-1 text-[11px] text-brand-ink-dim hover:border-brand-accent/60 hover:text-brand-accent">
+                  ✈️ Enviar pra mim
                 </button>
               </form>
             </div>
@@ -302,7 +302,7 @@ export default async function TelegramPage({ searchParams }: Props) {
 
       {/* ------------------------------------------------ FUNIL */}
       <Panel title="Placar do funil (30 dias)">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
           {[
             ["Pessoas", t.leads],
             ["Abriram o bot", t.started],
