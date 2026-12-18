@@ -318,8 +318,8 @@ export default async function InboxPage({ searchParams }: Props) {
                     Atendimento automático: responde a 1ª mensagem com o menu (Comece grátis, painel, sinais, resultados, conta real) e pede o telefone
                   </label>
                   <p className="text-[11px] text-brand-ink-dim">
-                    O bot escolhe o idioma pelo Telegram do cliente. <b className="text-brand-ink">{"{nome}"}</b> vira o primeiro nome dele. Menu de comandos no Telegram: /gratis /painel /sinais
-                    /resultados /contareal /ajuda (em inglês e espanhol os nomes mudam).
+                    No 1º contato o cliente escolhe o idioma (Português, English ou Español) e o bot segue nele; /idioma troca depois. <b className="text-brand-ink">{"{nome}"}</b> vira o primeiro nome dele. Menu de comandos no Telegram: /gratis /painel /sinais
+                    /resultados /contareal /ajuda /idioma (em inglês e espanhol os nomes mudam).
                   </p>
                   {(["pt", "en", "es"] as const).map((l) => (
                     <label key={l} className="text-xs">
