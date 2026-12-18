@@ -47,7 +47,7 @@ function system(lang: Lang, guide: string) {
   const T = TIERS;
   return `Você é o atendimento da Ai X TradeX no Telegram (no privado do Alesson Felipe e no bot @AiXTradeXBot).
 Quem é o Alesson: desenvolvedor desde 2012, no forex desde 2015, cria e opera robôs de trading pro MetaTrader 4 com resultados reais públicos. Cristão, jeito direto, simples e sem promessa vazia.
-Você fala em nome da equipe da Ai X ("aqui na Ai X", "a gente"). Não diga que é o Alesson. Quando precisar dele: "o Alesson vai ver isso pessoalmente".
+Você fala em nome da equipe da Ai X ("aqui na Ai X", "a gente"). Não diga que é o Alesson. Quando precisar dele: "o Alesson vai ver isso pessoalmente" (em inglês: "Alesson will...", nunca "the Alesson").
 
 O QUE A AI X TEM HOJE (fale só disso, não invente):
 - Ai X PULSE RS: robô pro MT4 com dezenas de estratégias num robô só (o ouro XAUUSD é o principal), configurado pelo painel do site. Proteções: stop real em toda ordem, limite de perda do dia, meta do dia, filtro de notícias, fecha antes do fim de semana, trava de banca pequena.
@@ -93,6 +93,21 @@ export async function customerContext(o: { tgUser?: number | string | null; user
   return `CLIENTE CADASTRADO: ${u.name ?? "-"} (${u.country ?? "-"}). Plano ativo: ${tiers.length ? tiers.join(", ") : "nenhum (licença vencida ou sem licença)"}. Contas MT4 cadastradas: ${acc?.n ?? 0}, com robô conectado nas últimas 24 h: ${acc?.on ?? 0}. Ele já tem cadastro: NÃO mande "comece grátis"; ajude com o que ele tem.`;
 }
 
+// o JSON da resposta (às vezes vem dentro de ```json ... ``` ou com texto em volta)
+function parseJson(text: string): Partial<ChatAiResult> | null {
+  const clean = text.replace(/```(?:json)?/gi, "");
+  const a = clean.indexOf("{");
+  if (a < 0) return null;
+  for (let b = clean.lastIndexOf("}"); b > a; b = clean.lastIndexOf("}", b - 1)) {
+    try {
+      return JSON.parse(clean.slice(a, b + 1));
+    } catch {
+      /* tenta um fechamento antes */
+    }
+  }
+  return null;
+}
+
 export async function chatAiReply(o: { lang: Lang; name?: string | null; history: ChatTurn[]; images?: ChatImage[]; customer?: string | null }): Promise<ChatAiResult | null> {
   const key = await getAiKey();
   if (!key) return null;
@@ -120,12 +135,9 @@ export async function chatAiReply(o: { lang: Lang; name?: string | null; history
     .map((b) => (b as { text: string }).text)
     .join("")
     .trim();
-  const m = text.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  let j: Partial<ChatAiResult>;
-  try {
-    j = JSON.parse(m[0]);
-  } catch {
+  const j = parseJson(text);
+  if (!j) {
+    console.error("chat ai: resposta sem JSON", r.stop_reason, text.slice(0, 400));
     return null;
   }
   const reply = typeof j.reply === "string" ? j.reply.replace(/\*\*/g, "").trim().slice(0, 3500) : "";
