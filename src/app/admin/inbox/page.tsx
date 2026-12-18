@@ -4,7 +4,9 @@ import { db, schema } from "@/lib/db";
 import { getAdminEmails, getSetting } from "@/lib/config";
 import { WELCOME_DEFAULT, botSettings } from "@/lib/inbox";
 import { runReengage } from "@/lib/reengage";
-import { botOptionsAction, exnessNudgeToggleAction, mailTestAction, reengageToggleAction, removeBotAction, replyAction, saveBotAction, statusAction, weeklyDigestToggleAction } from "@/app/actions/inbox";
+import { botOptionsAction, broadcastAction, exnessNudgeToggleAction, mailTestAction, reengageToggleAction, removeBotAction, replyAction, saveBotAction, statusAction, tgFunnelToggleAction, weeklyDigestToggleAction } from "@/app/actions/inbox";
+import { AUDIENCE_LABEL, QUICK_REPLIES, broadcastTargets, type Audience } from "@/lib/tg-bot";
+import { QuickReplyBox } from "@/components/admin/QuickReplyBox";
 import { runExnessNudge, exnessFunnel } from "@/lib/exness-ib-nudge";
 import { runWeeklyDigest } from "@/lib/weekly-digest";
 import { AdminTop } from "@/components/admin/AdminTop";
@@ -49,6 +51,8 @@ export default async function InboxPage({ searchParams }: Props) {
     getSetting("weekly_digest"),
   ]);
   // 17/12: funil da Exness e email semanal - quantos receberiam agora (prévia sem enviar)
+  // 17/12: quantos recebem a mensagem em massa em cada grupo
+  const audCounts = await Promise.all((Object.keys(AUDIENCE_LABEL) as Audience[]).map(async (a) => [a, (await broadcastTargets(a).catch(() => [])).length] as const));
   const [exPreview, exTotal, wkPreview] = await Promise.all([
     runExnessNudge(undefined, { dry: true }).catch(() => []),
     exnessFunnel().catch(() => ({ total: 0 })),
@@ -105,7 +109,11 @@ export default async function InboxPage({ searchParams }: Props) {
         {open && open.channel !== "whatsapp" && (
           <form action={replyAction} className="flex flex-col gap-2 border-t border-brand-hairline p-3">
             <input type="hidden" name="id" value={open.id} />
-            <textarea name="text" required rows={3} maxLength={4000} placeholder={open.channel === "telegram" ? "Responder pelo bot do Telegram…" : "Responder por email (sai no modelo da marca)…"} className={`${adminInput} w-full resize-y`} />
+            <QuickReplyBox
+              replies={QUICK_REPLIES.map((q) => ({ key: q.key, label: q.label, text: q.text[(["pt", "en", "es"].includes(open.lang ?? "") ? open.lang : "en") as "pt" | "en" | "es"] }))}
+              placeholder={open.channel === "telegram" ? "Responder pelo bot do Telegram… (ou toque numa resposta pronta)" : "Responder por email (sai no modelo da marca)…"}
+              className={`${adminInput} w-full resize-y`}
+            />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] text-brand-ink-dim">{open.channel === "telegram" ? "Chega no Telegram do cliente, enviado pelo bot." : `Chega no email ${open.email ?? open.externalId}.`}</span>
               <button type="submit" className={adminBtn}>
@@ -319,7 +327,7 @@ export default async function InboxPage({ searchParams }: Props) {
                   </label>
                   <p className="text-[11px] text-brand-ink-dim">
                     No 1º contato o cliente escolhe o idioma (Português, English ou Español) e o bot segue nele; /idioma troca depois. <b className="text-brand-ink">{"{nome}"}</b> vira o primeiro nome dele. Menu de comandos no Telegram: /gratis /painel /sinais
-                    /resultados /contareal /ajuda /idioma (em inglês e espanhol os nomes mudam).
+                    /resultados /contareal /ajuda /duvidas /idioma (em inglês e espanhol os nomes mudam). Nas boas-vindas tem &quot;Criar conta grátis aqui&quot; (cadastro dentro do bot) e &quot;Dúvidas&quot; (respostas na hora).
                   </p>
                   {(["pt", "en", "es"] as const).map((l) => (
                     <label key={l} className="text-xs">
@@ -332,6 +340,18 @@ export default async function InboxPage({ searchParams }: Props) {
                       Salvar e atualizar no Telegram
                     </button>
                   </div>
+                </form>
+                <form action={tgFunnelToggleAction} className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-brand-hairline bg-brand-surface-2 p-3">
+                  <input type="hidden" name="enabled" value={bot.funnel === false ? "1" : "0"} />
+                  <span className="text-sm text-brand-ink">
+                    🔁 Funil do quadro: {bot.funnel === false ? <Badge tone="warn">desligado</Badge> : <Badge tone="ok">ligado</Badge>}
+                  </span>
+                  <button type="submit" className={bot.funnel === false ? adminBtn : adminBtnGhost}>
+                    {bot.funnel === false ? "Ligar" : "Desligar"}
+                  </button>
+                  <span className="w-full text-[11px] text-brand-ink-dim">
+                    Mensagem sem resposta há 10 min: o bot avisa &quot;recebi, respondo em até 12 h&quot; e mostra as Dúvidas. Você respondeu e o cliente sumiu 24 h: &quot;conseguiu resolver?&quot;. Mais 48 h sem resposta: vai sozinha pra Resolvidas.
+                  </span>
                 </form>
                 <form action={removeBotAction} className="mt-3">
                   <button type="submit" className="text-xs text-brand-ink-dim hover:text-red-300">
@@ -357,6 +377,37 @@ export default async function InboxPage({ searchParams }: Props) {
               </>
             )}
           </Panel>
+          {bot.tokenBox && (
+            <Panel title="Mensagem em massa (Telegram)">
+              <form action={broadcastAction} className="flex flex-col gap-2">
+                <label className="text-xs">
+                  <span className={adminLabel}>Pra quem</span>
+                  <select name="audience" defaultValue="all" className={`${adminInput} w-full`}>
+                    {audCounts.map(([a, n]) => (
+                      <option key={a} value={a}>
+                        {AUDIENCE_LABEL[a]} ({n})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {(["pt", "en", "es"] as const).map((l) => (
+                  <label key={l} className="text-xs">
+                    <span className={adminLabel}>Mensagem {l.toUpperCase()}{l === "pt" ? "" : " (vazio = vai o texto em inglês ou português)"}</span>
+                    <textarea name={l} rows={3} maxLength={3500} className={`${adminInput} w-full`} />
+                  </label>
+                ))}
+                <label className="flex items-center gap-2 text-xs text-brand-ink">
+                  <input type="checkbox" name="confirm" className="accent-[var(--color-brand-accent)]" /> Conferi o texto e quero enviar agora
+                </label>
+                <div>
+                  <button type="submit" className={adminBtn}>
+                    Enviar pelo bot
+                  </button>
+                </div>
+                <p className="text-[11px] text-brand-ink-dim">Cada pessoa recebe no idioma dela. Quem bloqueou o bot não recebe. Use com moderação: promoção, novidade grande, aviso importante.</p>
+              </form>
+            </Panel>
+          )}
           <Panel title="Outros canais">
             <ul className="space-y-3 text-sm">
               <li>

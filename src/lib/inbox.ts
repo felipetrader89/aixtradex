@@ -3,6 +3,9 @@ import { randomBytes } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSetting, setSetting } from "@/lib/config";
+import { TG_SIGNUP_TEXT, faqMenu, linkFromStart, signupMessage, startSignup, tgCallback } from "@/lib/tg-bot";
+const FAQ_BTN = { pt: "Dúvidas", en: "Questions", es: "Dudas" } as const;
+const FAQ_CMDS = new Set(["duvidas", "faq", "duvida", "dudas", "preguntas", "questions"]);
 import { decryptSecret } from "@/lib/secret-box";
 import { sendEmail } from "@/lib/email";
 import { brandEmail, esc, type EmailLang } from "@/lib/email-layout";
@@ -58,6 +61,7 @@ const PROFILE: Record<Lang, { description: string; short: string; commands: [str
       ["resultados", "Resultados reais"],
       ["contareal", "Ir pra conta real numa corretora parceira"],
       ["ajuda", "Falar com o Alesson"],
+      ["duvidas", "Dúvidas frequentes"],
       ["idioma", "Trocar o idioma"],
     ],
   },
@@ -73,6 +77,7 @@ const PROFILE: Record<Lang, { description: string; short: string; commands: [str
       ["results", "Real results"],
       ["live", "Go live with a partner broker"],
       ["help", "Talk to Alesson"],
+      ["faq", "Frequent questions"],
       ["language", "Change language"],
     ],
   },
@@ -88,6 +93,7 @@ const PROFILE: Record<Lang, { description: string; short: string; commands: [str
       ["resultados", "Resultados reales"],
       ["cuentareal", "Pasar a cuenta real en un bróker asociado"],
       ["ayuda", "Hablar con Alesson"],
+      ["dudas", "Preguntas frecuentes"],
       ["idioma", "Cambiar idioma"],
     ],
   },
@@ -296,7 +302,8 @@ async function sendWelcome(token: string, chat: number, lang: Lang, first: strin
     text: welcome,
     reply_markup: {
       inline_keyboard: [
-        [{ text: w.free, url: LINK.free }],
+        [{ text: TG_SIGNUP_TEXT[lang].start, callback_data: "signup" }],
+        [{ text: w.free, url: LINK.free }, { text: "❓ " + FAQ_BTN[lang], callback_data: "faq" }],
         [{ text: w.panel, url: LINK.panel }, { text: w.signals, url: LINK.signals }],
         [{ text: w.results, url: LINK.results }, { text: w.live, url: LINK.live }],
       ],
@@ -311,7 +318,12 @@ async function onCallback(q: TgCallback) {
   if (!token || !q.message || q.message.chat.type !== "private") return;
   const lang = /^lang:(pt|en|es)$/.exec(q.data ?? "")?.[1] as Lang | undefined;
   await tg(token, "answerCallbackQuery", { callback_query_id: q.id });
-  if (!lang) return;
+  if (!lang) {
+    // dúvidas, cadastro grátis, falar com o Alesson (lib/tg-bot.ts)
+    const cur = (await chatLang(q.message.chat.id)) ?? langOfTg(q.from?.language_code);
+    await tgCallback(token, q.message.chat.id, q.data ?? "", cur);
+    return;
+  }
   const chat = q.message.chat.id;
   await setChatLang(chat, lang);
   const first = (q.from?.first_name ?? "").trim().slice(0, 40);
@@ -340,15 +352,34 @@ export async function ingestTelegram(update: { message?: TgMessage; callback_que
   // comando do menu (/gratis, /sinais...): responde com o atalho e não abre card no quadro (a dúvida escrita depois abre)
   const cmd = /^\/([a-z]+)/i.exec(m.text ?? "")?.[1]?.toLowerCase();
   const act = cmd ? CMD[cmd] : undefined;
+  // /start L... = botão "Conectar Telegram" do Perfil
+  const startPayload = /^\/start\s+(\S+)/.exec(m.text ?? "")?.[1];
+  if (startPayload?.startsWith("L")) {
+    await linkFromStart(token, chat, startPayload, lang);
+    return;
+  }
+  // cadastro grátis em andamento (email, celular, conta demo, código) - não vai pro quadro
+  if (await signupMessage(token, chat, m)) return;
   if (cmd && LANG_CMDS.has(cmd)) {
     await sendLangPicker(token, chat);
+    return;
+  }
+  if (cmd && FAQ_CMDS.has(cmd)) {
+    const f = faqMenu(lang);
+    await tg(token, "sendMessage", { chat_id: chat, text: f.text, reply_markup: f.reply_markup });
+    return;
+  }
+  if (cmd === "cadastro" || cmd === "signup" || cmd === "registro") {
+    await startSignup(token, chat, lang);
     return;
   }
   if (act) {
     await tg(token, "sendMessage", {
       chat_id: chat,
       text: w.cmd[act],
-      ...(act !== "help" ? { reply_markup: { inline_keyboard: [[{ text: w[act], url: LINK[act] }]] } } : {}),
+      ...(act !== "help"
+        ? { reply_markup: { inline_keyboard: [...(act === "free" ? [[{ text: TG_SIGNUP_TEXT[lang].start, callback_data: "signup" }]] : []), [{ text: w[act], url: LINK[act] }]] } }
+        : {}),
     });
     return;
   }

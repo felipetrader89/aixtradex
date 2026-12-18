@@ -41,6 +41,9 @@ export const users = pgTable("users", {
   exnessCheckedAt: timestamp("exness_checked_at", { withTimezone: true }),
   // 2026-12-17: pediu pra não receber emails de divulgação (semanal, funil Exness) pelo link do email
   mailOptOutAt: timestamp("mail_opt_out_at", { withTimezone: true }),
+  // 2026-12-17: Telegram ligado ao cadastro pelo botão "Conectar Telegram" do Perfil (chat do bot) e se quer os avisos por lá
+  tgChat: text("tg_chat"),
+  tgNotify: boolean("tg_notify").notNull().default(true),
   createdAt: createdAt(),
 });
 

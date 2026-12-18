@@ -1,6 +1,6 @@
 import "server-only";
 import { symbolTrading } from "@/lib/market-hours";
-import { and, desc, eq, gte, inArray, or } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSetting } from "@/lib/config";
 import { loadAccountsWithStats } from "@/lib/portal";
@@ -136,6 +136,18 @@ export async function refreshNotices(userId: string, force = false) {
       .returning();
     // aviso no aparelho (app fechado): só o que aconteceu agora (não os antigos de quem ficou dias sem abrir)
     const fresh = added.filter((n) => now - Number(n.params.at ?? now) < 15 * 60_000).slice(0, 3);
+    // 17/12: os mesmos avisos pelo Telegram (quem ligou o Telegram no Perfil), no idioma do cliente
+    try {
+      const [u] = await db().select({ phone: schema.users.phone, country: schema.users.country, chat: schema.users.tgChat }).from(schema.users).where(eq(schema.users.id, userId));
+      if (u?.chat && fresh.length) {
+        const { langOf } = await import("@/lib/email-layout");
+        const { tgNotifyUser } = await import("@/lib/tg-bot");
+        const lg = langOf(u.phone, u.country);
+        await tgNotifyUser(userId, fresh.map((n) => ({ ...noticeText(n.kind as NoticeKind, n.params, lg), url: `/${lg}${n.href ?? "/account"}` })));
+      }
+    } catch (e) {
+      console.error("tg notices", e);
+    }
     for (const n of fresh)
       await pushToUsers([userId], (loc) => {
         const tx = noticeText(n.kind as NoticeKind, n.params, loc);
@@ -149,7 +161,10 @@ export async function refreshNotices(userId: string, force = false) {
 // Rotina de cada minuto: quem tem aviso no aparelho recebe mesmo com o painel fechado.
 export async function refreshNoticesForPushUsers() {
   const subs = await db().selectDistinct({ userId: schema.pushSubscriptions.userId }).from(schema.pushSubscriptions);
-  for (const s of subs) if (s.userId) await refreshNotices(s.userId);
+  // 17/12: + quem ligou o Telegram (recebe os avisos pelo bot mesmo sem o app)
+  const tgs = await db().select({ userId: schema.users.id }).from(schema.users).where(and(isNotNull(schema.users.tgChat), eq(schema.users.tgNotify, true)));
+  const ids = new Set([...subs.map((x) => x.userId), ...tgs.map((x) => x.userId)].filter(Boolean) as string[]);
+  for (const id of ids) await refreshNotices(id);
 }
 
 export async function noticesFor(userId: string, limit = 30) {

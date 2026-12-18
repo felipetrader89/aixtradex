@@ -127,3 +127,25 @@ export async function mailTestAction(form: FormData) {
   }
   back(what === "weekly" ? `Resumo semanal de teste enviado pra ${admin.email} (PT, EN e ES).` : `Os 3 emails do funil da Exness foram enviados pra ${admin.email}.`);
 }
+
+// 17/12: funil do quadro (recebi / conseguiu resolver? / fecha sozinha) - liga/desliga
+export async function tgFunnelToggleAction(form: FormData) {
+  const admin = await requireAdmin();
+  const funnel = field(form, "enabled") === "1";
+  await setSetting("telegram_bot", { ...(await botSettings()), funnel });
+  await logEvent(admin.email, "tg.funnel", funnel ? "ligado" : "desligado");
+  back(funnel ? "Funil do quadro LIGADO." : "Funil do quadro desligado.");
+}
+
+// 17/12: mensagem em massa pelo bot (por idioma e por grupo de clientes)
+export async function broadcastAction(form: FormData) {
+  const admin = await requireAdmin();
+  const { AUDIENCE_LABEL, sendBroadcast } = await import("@/lib/tg-bot");
+  const aud = field(form, "audience") as keyof typeof AUDIENCE_LABEL;
+  if (!(aud in AUDIENCE_LABEL)) back("Escolha pra quem vai.", true);
+  const text = { pt: field(form, "pt").slice(0, 3500), en: field(form, "en").slice(0, 3500), es: field(form, "es").slice(0, 3500) };
+  if (!text.pt && !text.en && !text.es) back("Escreva a mensagem em pelo menos um idioma.", true);
+  if (form.get("confirm") !== "on") back("Marque a caixa de confirmação antes de enviar.", true);
+  const r = await sendBroadcast(aud, text, admin.email);
+  back(`Mensagem em massa: ${r.sent} enviada(s)${r.failed ? `, ${r.failed} não chegaram (bloquearam o bot)` : ""}${r.skipped ? `, ${r.skipped} sem texto no idioma` : ""}.`);
+}

@@ -5,6 +5,10 @@ import { loadAccountsWithStats, loadOrders, requireCustomer } from "@/lib/portal
 import { PortalHeader } from "@/components/portal/ui";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 import { AvatarPicker, ProfileForm } from "@/components/account/ProfileEditor";
+import { TelegramCard } from "@/components/account/TelegramCard";
+import { telegramLinkUrl } from "@/lib/tg-bot";
+import { eq } from "drizzle-orm";
+import { db, schema } from "@/lib/db";
 
 type Props = { params: Promise<{ locale: string }> };
 export const dynamic = "force-dynamic";
@@ -22,7 +26,7 @@ export default async function ProfilePage({ params }: Props) {
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.me");
   const ta = await getTranslations("Account");
-  const [{ licenses, rows }, orders] = await Promise.all([loadAccountsWithStats(user.id), loadOrders(user.id)]);
+  const [{ licenses, rows }, orders, [tgu]] = await Promise.all([loadAccountsWithStats(user.id), loadOrders(user.id), db().select({ chat: schema.users.tgChat, notify: schema.users.tgNotify }).from(schema.users).where(eq(schema.users.id, user.id))]);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
   const now = new Date().getTime();
   const active = licenses.filter((l) => l.status === "active" && (!l.expiresAt || l.expiresAt.getTime() > now));
@@ -69,6 +73,11 @@ export default async function ProfilePage({ params }: Props) {
           </NextLink>
         ))}
       </div>
+
+      {/* 17/12: Telegram ligado ao cadastro (avisos e atendimento pelo bot) */}
+      <section className="rounded-2xl border border-brand-accent/30 bg-brand-surface p-4 sm:p-5">
+        <TelegramCard linked={Boolean(tgu?.chat)} notify={tgu?.notify !== false} linkUrl={telegramLinkUrl(user.id)} />
+      </section>
 
       <section className="rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">
         <AvatarPicker current={user.avatar} />

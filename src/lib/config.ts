@@ -87,7 +87,9 @@ type SettingsMap = {
   exness_nudge: { enabled?: boolean; at?: string; by?: string };
   weekly_digest: { enabled?: boolean; at?: string; by?: string; lastRun?: string };
   // 2026-12-16: bot do Telegram da Central de Atendimento (token criptografado; lib/inbox.ts)
-  telegram_bot: { tokenBox?: string; username?: string; secret?: string; welcome?: Partial<Record<"pt" | "en" | "es", string>>; autoReply?: boolean; savedAt?: string; savedBy?: string };
+  telegram_bot: { tokenBox?: string; username?: string; secret?: string; welcome?: Partial<Record<"pt" | "en" | "es", string>>; autoReply?: boolean; funnel?: boolean; savedAt?: string; savedBy?: string };
+  // 17/12: cadastro grátis em andamento dentro do bot (chat -> passo e dados)
+  tg_flow: Record<string, unknown>;
 };
 
 // Cache curto em memória (o site roda num processo só): evita ir no banco a cada página.

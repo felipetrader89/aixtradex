@@ -3335,7 +3335,15 @@
       "err_country": "Enter your country.",
       "err_phone": "Invalid phone: use the country code, e.g. +1 555 123 4567.",
       "err_denied": "Could not save. Please sign in again.",
-      "emailNote": "Your email is your login. To change it, contact support."
+      "emailNote": "Your email is your login. To change it, contact support.",
+      "tg": {
+        "linked": "connected",
+        "body": "Connect your Telegram to get your account alerts there (signals, targets, daily goal, robot stopped, plan expiring) and faster help from the bot.",
+        "linkedBody": "The Ai X bot knows who you are: support is faster and alerts arrive on Telegram.",
+        "notify": "Get the alerts on Telegram",
+        "connect": "Connect Telegram",
+        "unlink": "Disconnect"
+      }
     },
     "roomSig": {
       "wall": "Signal Room wall",

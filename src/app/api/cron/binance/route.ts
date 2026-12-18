@@ -55,6 +55,9 @@ export async function POST(request: Request) {
     // 2026-12-17: funil da Exness (fora do IB) e email semanal (segunda 12h UTC) - só com o interruptor ligado
     await import("@/lib/exness-ib-nudge").then((m) => m.runExnessNudge()).catch((error) => console.error("exness nudge", error));
     await import("@/lib/weekly-digest").then((m) => m.runWeeklyDigest()).catch((error) => console.error("weekly digest", error));
+    // 17/12: bot do Telegram - recuperar pedido não pago (1 h) e o funil do quadro do Atendimento
+    await import("@/lib/tg-bot").then((m) => m.runTgRecovery()).catch((error) => console.error("tg recovery", error));
+    await import("@/lib/tg-bot").then((m) => m.runTgFunnel()).catch((error) => console.error("tg funnel", error));
     // 2026-12-06: emails automáticos do teste grátis (falta ligar o robô, começou, 12 h pro fim, terminou)
     await import("@/lib/trial-nurture").then((m) => m.runTrialNurture()).catch((error) => console.error("trial nurture", error));
     // 2026-12-08: emails do primeiro acesso (licença paga sem conta MT4 / robô nunca conectou) - 1, 3 e 7 dias, 48 h entre um e outro

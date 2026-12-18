@@ -3335,7 +3335,15 @@
       "err_country": "Informe o país.",
       "err_phone": "Telefone inválido: use o código do país, ex. +55 11 91234-5678.",
       "err_denied": "Não foi possível salvar. Entre de novo.",
-      "emailNote": "O email é o seu login. Pra trocar, fale com o suporte."
+      "emailNote": "O email é o seu login. Pra trocar, fale com o suporte.",
+      "tg": {
+        "linked": "conectado",
+        "body": "Conecte o seu Telegram pra receber os avisos da sua conta por lá (sinais, alvos, meta do dia, robô parado, plano vencendo) e ser atendido mais rápido pelo bot.",
+        "linkedBody": "O bot da Ai X sabe quem você é: o atendimento é mais rápido e os avisos chegam pelo Telegram.",
+        "notify": "Receber os avisos pelo Telegram",
+        "connect": "Conectar Telegram",
+        "unlink": "Desconectar"
+      }
     },
     "roomSig": {
       "wall": "Telão da Sala de Sinais",

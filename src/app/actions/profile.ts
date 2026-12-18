@@ -37,3 +37,18 @@ export async function saveAvatarAction(avatar: string): Promise<{ ok: boolean }>
   revalidatePath("/[locale]/account", "layout");
   return { ok: true };
 }
+
+// 17/12: Telegram ligado ao cadastro - avisos pelo bot liga/desliga e desconectar
+export async function tgNotifyAction(on: boolean): Promise<{ ok: boolean }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false };
+  await db().update(schema.users).set({ tgNotify: Boolean(on) }).where(eq(schema.users.id, user.id));
+  return { ok: true };
+}
+export async function tgUnlinkAction(): Promise<{ ok: boolean }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false };
+  await db().update(schema.users).set({ tgChat: null }).where(eq(schema.users.id, user.id));
+  revalidatePath("/[locale]/account/profile", "page");
+  return { ok: true };
+}
