@@ -34,7 +34,7 @@ export function customerEmailHtml(lines: string[], cta?: { href: string; label: 
   };
   for (const l of lines) {
     if (!l) continue;
-    if (/@AlessonFelipe89/.test(l)) continue;
+    if (/@AlessonFelipe89|@AiXTradeXBot/.test(l)) continue; // o rodapé do modelo já tem o Telegram
     const m = /^\d+\.\s+(.*)$/.exec(l);
     if (m) steps.push(esc(m[1]));
     else if (l.trim().endsWith(":")) {

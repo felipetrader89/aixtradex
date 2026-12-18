@@ -36,7 +36,7 @@ const OFF = {
       "A conta mudou de servidor ou de senha na corretora.",
     ],
     button: "Ver a situação da conta",
-    note: "Desligou de propósito? Pode ignorar este email. Se precisar de ajuda, responda ou me chame no Telegram @AlessonFelipe89.",
+    note: "Desligou de propósito? Pode ignorar este email. Se precisar de ajuda, responda ou me chame no Telegram @AiXTradeXBot.",
   },
   en: {
     subject: "Your robot is offline",
@@ -50,7 +50,7 @@ const OFF = {
       "The account changed server or password at the broker.",
     ],
     button: "See the account status",
-    note: "Turned it off on purpose? Just ignore this email. If you need help, reply or message me on Telegram @AlessonFelipe89.",
+    note: "Turned it off on purpose? Just ignore this email. If you need help, reply or message me on Telegram @AiXTradeXBot.",
   },
   es: {
     subject: "Tu robot está apagado",
@@ -64,7 +64,7 @@ const OFF = {
       "La cuenta cambió de servidor o de contraseña en la corredora.",
     ],
     button: "Ver la situación de la cuenta",
-    note: "¿Lo apagaste a propósito? Ignora este email. Si necesitas ayuda, responde o escríbeme por Telegram @AlessonFelipe89.",
+    note: "¿Lo apagaste a propósito? Ignora este email. Si necesitas ayuda, responde o escríbeme por Telegram @AiXTradeXBot.",
   },
 } as const;
 

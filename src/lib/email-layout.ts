@@ -93,7 +93,7 @@ export function brandEmail({ lang, preheader, eyebrow, title, blocks }: { lang: 
   <tr><td align="center" style="padding:22px 20px 0">
     <p style="margin:0 0 10px;${FONT};font-size:13px;line-height:1.6;color:${C.silver}">${esc(f.help)}</p>
     <p style="margin:0 0 14px;${FONT};font-size:13px;line-height:1.6">
-      <a href="https://t.me/AlessonFelipe89" style="color:${C.mint};text-decoration:none;font-weight:600">Telegram @AlessonFelipe89</a>
+      <a href="https://t.me/AiXTradeXBot" style="color:${C.mint};text-decoration:none;font-weight:600">Telegram @AiXTradeXBot</a>
       <span style="color:${C.line}">&nbsp;|&nbsp;</span>
       <a href="mailto:support@aixtradex.com" style="color:${C.mint};text-decoration:none;font-weight:600">support@aixtradex.com</a>
       <span style="color:${C.line}">&nbsp;|&nbsp;</span>
@@ -206,7 +206,7 @@ export function welcomeEmail(d: WelcomeData) {
     "",
     `${w.btn}: ${loginUrl}`,
     "",
-    "Telegram @AlessonFelipe89 · support@aixtradex.com",
+    "Telegram @AiXTradeXBot · support@aixtradex.com",
   ].join("\n");
   return { subject: w.subject, html, text };
 }

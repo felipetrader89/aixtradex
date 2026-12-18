@@ -61,7 +61,7 @@ function texts(fam: Fam, n: 1 | 2 | 3, lang: EmailLang, r: Row): Tx {
         ],
         steps: [login, `Complete o cadastro (nome, país e telefone) e informe o ${b("número (ID) da sua conta MT4")} - aparece no MT4 em Arquivo → Login, ou no email da corretora.`, `Baixe o robô em ${b("Downloads")} e siga o ${b("Guia")}: liberar o WebRequest pra https://license.aixtradex.com e arrastar o robô pro gráfico com o AutoTrading ligado.`, `Na ${b("Dashboard")}, o quadro ${b("Situação da conta")} mostra com bolinha verde o que já está funcionando e o próximo passo.`],
         button: "Continuar de onde parei",
-        note: "Travou em algum passo? Responda este email ou me chame no Telegram @AlessonFelipe89 com um print da tela - eu te ajudo na hora.",
+        note: "Travou em algum passo? Responda este email ou me chame no Telegram @AiXTradeXBot com um print da tela - eu te ajudo na hora.",
         facts: "Onde você parou",
         rows,
       };
@@ -79,7 +79,7 @@ function texts(fam: Fam, n: 1 | 2 | 3, lang: EmailLang, r: Row): Tx {
         `Entre no MT4 com a mesma conta cadastrada (${accs}) e deixe o MT4 ligado - no computador ou numa VPS.`,
       ],
       button: "Abrir o guia passo a passo",
-      note: "Se aparecer alguma mensagem no gráfico ou na aba Experts, mande um print no Telegram @AlessonFelipe89 (ou responda este email) que eu te digo o que fazer.",
+      note: "Se aparecer alguma mensagem no gráfico ou na aba Experts, mande um print no Telegram @AiXTradeXBot (ou responda este email) que eu te digo o que fazer.",
       facts: "Onde você parou",
       rows,
     };
@@ -102,7 +102,7 @@ function texts(fam: Fam, n: 1 | 2 | 3, lang: EmailLang, r: Row): Tx {
         ],
         steps: [login, `Completa el registro (nombre, país y teléfono) e informa el ${b("número (ID) de tu cuenta MT4")} - aparece en MT4 en Archivo → Login, o en el email de la corredora.`, `Descarga el robot en ${b("Descargas")} y sigue la ${b("Guía")}: habilitar WebRequest para https://license.aixtradex.com y arrastrar el robot al gráfico con AutoTrading activado.`, `En el ${b("Dashboard")}, el cuadro ${b("Situación de la cuenta")} muestra con un punto verde lo que ya funciona y el próximo paso.`],
         button: "Continuar donde lo dejé",
-        note: "¿Te trabaste en algún paso? Responde este email o escríbeme por Telegram @AlessonFelipe89 con una captura - te ayudo al instante.",
+        note: "¿Te trabaste en algún paso? Responde este email o escríbeme por Telegram @AiXTradeXBot con una captura - te ayudo al instante.",
         facts: "Dónde te quedaste",
         rows,
       };
@@ -120,7 +120,7 @@ function texts(fam: Fam, n: 1 | 2 | 3, lang: EmailLang, r: Row): Tx {
         `Entra en MT4 con la misma cuenta registrada (${accs}) y deja el MT4 encendido - en la computadora o en un VPS.`,
       ],
       button: "Abrir la guía paso a paso",
-      note: "Si aparece algún mensaje en el gráfico o en la pestaña Expertos, mándame una captura por Telegram @AlessonFelipe89 (o responde este email) y te digo qué hacer.",
+      note: "Si aparece algún mensaje en el gráfico o en la pestaña Expertos, mándame una captura por Telegram @AiXTradeXBot (o responde este email) y te digo qué hacer.",
       facts: "Dónde te quedaste",
       rows,
     };
@@ -142,7 +142,7 @@ function texts(fam: Fam, n: 1 | 2 | 3, lang: EmailLang, r: Row): Tx {
       ],
       steps: [login, `Complete your profile (name, country and phone) and enter your ${b("MT4 account number (ID)")} - you'll find it in MT4 under File → Login, or in your broker's email.`, `Download the robot under ${b("Downloads")} and follow the ${b("Guide")}: allow WebRequest for https://license.aixtradex.com and drag the robot onto the chart with AutoTrading on.`, `On the ${b("Dashboard")}, the ${b("Account status")} box shows a green dot on what's already working and your next step.`],
       button: "Continue where I left off",
-      note: "Stuck on a step? Reply to this email or message me on Telegram @AlessonFelipe89 with a screenshot - I'll help right away.",
+      note: "Stuck on a step? Reply to this email or message me on Telegram @AiXTradeXBot with a screenshot - I'll help right away.",
       facts: "Where you stopped",
       rows,
     };
@@ -160,7 +160,7 @@ function texts(fam: Fam, n: 1 | 2 | 3, lang: EmailLang, r: Row): Tx {
       `Log into MT4 with the same registered account (${accs}) and keep MT4 running - on your computer or a VPS.`,
     ],
     button: "Open the step-by-step guide",
-    note: "If a message shows on the chart or in the Experts tab, send me a screenshot on Telegram @AlessonFelipe89 (or reply to this email) and I'll tell you what to do.",
+    note: "If a message shows on the chart or in the Experts tab, send me a screenshot on Telegram @AiXTradeXBot (or reply to this email) and I'll tell you what to do.",
     facts: "Where you stopped",
     rows,
   };

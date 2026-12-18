@@ -390,9 +390,9 @@ export async function ingestSiteContact(v: { name: string; email: string; phone?
 }
 
 const REPLY_MAIL: Record<Lang, { subject: string; eyebrow: string; title: (n: string) => string; foot: string }> = {
-  pt: { subject: "Resposta da Ai X TradeX", eyebrow: "Atendimento", title: (n) => `${n || "Olá"}, respondendo a sua mensagem`, foot: "Pode responder este email ou falar comigo no Telegram @AlessonFelipe89." },
-  en: { subject: "Reply from Ai X TradeX", eyebrow: "Support", title: (n) => `${n || "Hi"}, replying to your message`, foot: "You can reply to this email or message me on Telegram @AlessonFelipe89." },
-  es: { subject: "Respuesta de Ai X TradeX", eyebrow: "Atención", title: (n) => `${n || "Hola"}, respondiendo a tu mensaje`, foot: "Puedes responder este email o escribirme por Telegram @AlessonFelipe89." },
+  pt: { subject: "Resposta da Ai X TradeX", eyebrow: "Atendimento", title: (n) => `${n || "Olá"}, respondendo a sua mensagem`, foot: "Pode responder este email ou falar comigo no Telegram @AiXTradeXBot." },
+  en: { subject: "Reply from Ai X TradeX", eyebrow: "Support", title: (n) => `${n || "Hi"}, replying to your message`, foot: "You can reply to this email or message me on Telegram @AiXTradeXBot." },
+  es: { subject: "Respuesta de Ai X TradeX", eyebrow: "Atención", title: (n) => `${n || "Hola"}, respondiendo a tu mensaje`, foot: "Puedes responder este email o escribirme por Telegram @AiXTradeXBot." },
 };
 
 // resposta do admin: Telegram pelo bot, site por email (modelo da marca)

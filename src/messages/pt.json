@@ -1628,7 +1628,7 @@
       "step1": "Entre em {url} com o email {email} (você recebe um código de acesso).",
       "step2": "Baixe o robô em Downloads e instale no MT4.",
       "step3": "No MT4, vá em Ferramentas > Opções > Expert Advisors e adicione {url} em \"Permitir WebRequest para as URL listadas\".",
-      "help": "Dúvidas? Responda este email ou fale comigo no Telegram: @AlessonFelipe89",
+      "help": "Dúvidas? Responda este email ou fale comigo no Telegram: @AiXTradeXBot",
       "cta": "Abrir Minha Conta"
     },
     "claimApproved": {
@@ -1638,13 +1638,13 @@
       "step1": "Entre em {url} com este email (você recebe um código de acesso, sem senha).",
       "step2": "Em Licenças, confira suas contas MT4 (se precisar, você pode trocar 1 vez).",
       "step3": "Em Downloads, baixe a versão atual do robô e siga o Guia de instalação.",
-      "help": "Dúvidas? Responda este email ou fale comigo no Telegram: @AlessonFelipe89",
+      "help": "Dúvidas? Responda este email ou fale comigo no Telegram: @AiXTradeXBot",
       "cta": "Entrar no portal"
     },
     "claimRejected": {
       "subject": "Sobre seu pedido de acesso - Ai X TradeX",
       "intro": "Olá! Não consegui confirmar seu pedido de acesso ao portal com os dados enviados.",
-      "help": "Fale comigo no Telegram (@AlessonFelipe89) que eu resolvo com você."
+      "help": "Fale comigo no Telegram (@AiXTradeXBot) que eu resolvo com você."
     }
   },
   "Portal": {
