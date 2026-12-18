@@ -6,7 +6,7 @@ import { settingsOf } from "@/lib/tg-groups";
 import { POST_LABEL, kindFor, type PostKind } from "@/lib/tg-posts";
 import { funnelBoard } from "@/lib/tg-funnel";
 import { challengeParticipants, challengeState } from "@/lib/tg-challenge";
-import { tgBusinessToggleAction, tgGroupRefreshAction, tgGroupSaveAction, tgLinkCreateAction, tgPostNowAction, tgPostingSaveAction, tgPreviewToMeAction, tgRefreshAction } from "@/app/actions/telegram";
+import { tgAiToggleAction, tgBusinessToggleAction, tgGroupRefreshAction, tgGroupSaveAction, tgLinkCreateAction, tgPostNowAction, tgPostingSaveAction, tgPreviewToMeAction, tgRefreshAction } from "@/app/actions/telegram";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 
@@ -427,7 +427,18 @@ export default async function TelegramPage({ searchParams }: Props) {
             <p>
               {biz.enabled ? <Badge tone="ok">ligado</Badge> : <Badge tone="warn">desligado no Telegram</Badge>} {biz.canReply ? <Badge tone="ok">pode responder</Badge> : <Badge tone="bad">sem permissão de responder</Badge>} desde {biz.at ? fmtDateTime(new Date(biz.at)) : "-"}
             </p>
-            <p className="text-xs text-brand-ink-dim">1ª mensagem de alguém = boas-vindas com os botões. Depois, dúvida conhecida = resposta na hora. Você escreveu na conversa = o bot fica quieto 12 h nela. Tudo aparece no Atendimento com &quot;(seu privado)&quot; no nome.</p>
+            <p className="text-xs text-brand-ink-dim">
+              {biz.ai === false
+                ? "IA desligada: 1ª mensagem = boas-vindas com os botões; depois, dúvida conhecida = resposta pronta."
+                : "🤖 IA ligada: lê a mensagem (e as fotos), responde no idioma da pessoa, nunca fala preço (só 'comece grátis'), marca a conversa com etiquetas e avisa no seu celular quando precisa de você (pagamento, reclamação, compra do HFT...)."}{" "}
+              Você escreveu na conversa = o bot fica quieto 12 h nela. Tudo aparece no Atendimento com &quot;(seu privado)&quot; no nome. A IA também responde no privado do @AiXTradeXBot.
+            </p>
+            <form action={tgAiToggleAction}>
+              <input type="hidden" name="ai" value={biz.ai === false ? "1" : "0"} />
+              <button type="submit" className={biz.ai === false ? adminBtn : adminBtnGhost}>
+                {biz.ai === false ? "🤖 Ligar o atendimento com IA" : "Desligar a IA (voltar às respostas prontas)"}
+              </button>
+            </form>
             <form action={tgBusinessToggleAction}>
               <input type="hidden" name="auto" value={biz.auto === false ? "1" : "0"} />
               <button type="submit" className={biz.auto === false ? adminBtn : adminBtnGhost}>

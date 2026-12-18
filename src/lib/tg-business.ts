@@ -5,6 +5,7 @@ import { getSetting, logEvent, setSetting } from "@/lib/config";
 import { botToken, tg } from "@/lib/inbox";
 import { faqAnswerText, faqGuess } from "@/lib/tg-bot";
 import { appLang, customerLang, textLang } from "@/lib/tg-lang";
+import { answerConversation } from "@/lib/chat-ai";
 
 // 18/12 (Alesson: "aqueles que vierem ao meu privado, o bot atender, tirar as dúvidas"): TELEGRAM BUSINESS - com o Telegram
 // Premium, o Alesson liga o @AiXTradeXBot como "chatbot" da conta pessoal (Configurações → Telegram Business → Chatbots).
@@ -61,7 +62,7 @@ export async function onBusinessMessage(m: BusinessMessage) {
     const [conv] = await db().select().from(schema.conversations).where(and(eq(schema.conversations.channel, "telegram"), eq(schema.conversations.externalId, ext)));
     if (conv) {
       await db().insert(schema.messages).values({ conversationId: conv.id, direction: "out", text: text.slice(0, 4000), by: "Alesson (Telegram)" });
-      await db().update(schema.conversations).set({ status: "answered", unread: 0, lastText: text.slice(0, 300), lastAt: new Date() }).where(eq(schema.conversations.id, conv.id));
+      await db().update(schema.conversations).set({ status: "answered", unread: 0, lastText: text.slice(0, 300), lastAt: new Date(), needsHuman: false, followupAt: null }).where(eq(schema.conversations.id, conv.id));
     }
     return;
   }
@@ -91,7 +92,29 @@ export async function onBusinessMessage(m: BusinessMessage) {
   let reply: string | null = null;
   let buttons: { text: string; url: string }[][] | undefined;
   const lastBotAt = lastBot?.at ? new Date(lastBot.at).getTime() : 0;
-  if (n === 0 || Date.now() - lastBotAt > 24 * 3600_000) {
+  const fresh = n === 0 || Date.now() - lastBotAt > 24 * 3600_000;
+  const freeButtons = [[{ text: H.free, url: `${SITE}/${lang}/trial?utm_source=telegram_private` }, { text: H.results, url: `${SITE}/${lang}/results?utm_source=telegram_private` }]];
+
+  // 18/12 (Alesson aprovou): ATENDIMENTO COM IA - lê a conversa e as fotos, responde no idioma da pessoa, marca a conversa e
+  // passa pro Alesson quando precisa. Interruptor em Admin → Telegram → Seu privado (cfg.ai). Sem IA = respostas antigas.
+  if (cfg.ai !== false) {
+    const ai = await answerConversation({ token, convId: conv.id, photo: m.photo, tgUser: m.from.id, username: m.from.username, lang, name }).catch((e) => {
+      console.error("chat ai", e);
+      return null;
+    });
+    if (ai === "limit") return;
+    if (ai) {
+      // a IA respondeu (ou decidiu que não há o que dizer): não cai nas respostas antigas
+      reply = ai.reply || null;
+      if (!reply) return;
+      if (fresh && !ai.customer && !ai.handoff) buttons = freeButtons;
+      const r = await sendBiz(token, cfg.id!, m.chat.id, reply, buttons);
+      if (r.ok) await db().insert(schema.messages).values({ conversationId: conv.id, direction: "bot", text: reply.slice(0, 4000) });
+      return;
+    }
+    // IA fora do ar / sem chave: segue com as respostas antigas abaixo
+  }
+  if (fresh) {
     reply = H.text(first);
     buttons = [[{ text: H.free, url: `https://t.me/${BOT}?start=gb` }, { text: H.faq, url: `https://t.me/${BOT}?start=gb` }], [{ text: H.results, url: `${SITE}/${lang}/results?utm_source=telegram_private` }]];
   } else {
@@ -112,4 +135,42 @@ export async function replyBusiness(externalId: string, text: string) {
   const r = await sendBiz(token, cfg.id, chat, text);
   if (r.ok) await setSetting("tg_business", { ...cfg, quiet: { ...(cfg.quiet ?? {}), [String(chat)]: Date.now() + QUIET_MS } });
   return r.ok ? { ok: true } : { ok: false, error: `O Telegram recusou: ${r.description ?? "erro"}` };
+}
+
+// 18/12 (ideia 2 aprovada pelo Alesson): RETOMADA DENTRO DAS 24 H - a IA marcou interesse (followup_at) e a pessoa não respondeu.
+// Uma mensagem gentil antes de a janela do Telegram fechar (o Business só responde conversa com mensagem do cliente nas últimas
+// 24 h). Uma vez só por conversa; marca ANTES de enviar. Roda na rotina de cada minuto.
+const NUDGE: Record<Lang, (link: string) => string> = {
+  pt: (l) => `Conseguiu dar uma olhada? 🙂 Se quiser, é só criar a conta grátis aqui, leva 1 minutinho e você testa numa conta demo:
+${l}
+Qualquer dúvida é só me chamar.`,
+  en: (l) => `Did you get a chance to take a look? 🙂 If you like, just create your free account here, it takes 1 minute and you test it on a demo account:
+${l}
+Any question, just message me.`,
+  es: (l) => `¿Pudiste echar un vistazo? 🙂 Si quieres, crea tu cuenta gratis aquí, toma 1 minuto y lo pruebas en una cuenta demo:
+${l}
+Cualquier duda, escríbeme.`,
+};
+export async function runChatFollowups() {
+  const cfg = await businessSettings();
+  if (cfg.ai === false) return;
+  const token = await botToken();
+  if (!token) return;
+  const due = await db().execute<{ id: number; ext: string; lang: string | null }>(sql`select c.id, c.external_id ext, c.lang from conversations c
+    where c.followup_at is not null and c.followup_at <= now() and c.status <> 'done' and not c.needs_human and c.channel = 'telegram'
+      and (select m.direction from messages m where m.conversation_id = c.id order by m.created_at desc limit 1) = 'bot'
+      and exists (select 1 from messages m where m.conversation_id = c.id and m.direction = 'in' and m.created_at > now() - interval '23 hours 30 minutes')
+    limit 5`);
+  for (const c of due) {
+    // marca antes de enviar (só uma retomada por conversa)
+    const done = await db().update(schema.conversations).set({ followupAt: null }).where(and(eq(schema.conversations.id, c.id), sql`${schema.conversations.followupAt} is not null`)).returning({ id: schema.conversations.id });
+    if (!done.length) continue;
+    const lang = (["pt", "en", "es"].includes(c.lang ?? "") ? c.lang : "en") as Lang;
+    const text = NUDGE[lang](`${SITE}/${lang}/trial?utm_source=telegram_followup`);
+    const biz = c.ext.startsWith("biz:");
+    if (biz && (!cfg.id || !cfg.enabled || !cfg.canReply || cfg.auto === false)) continue;
+    if (biz && (cfg.quiet?.[c.ext.slice(4)] ?? 0) > Date.now()) continue;
+    const r = biz ? await sendBiz(token, cfg.id!, Number(c.ext.slice(4)), text) : await tg(token, "sendMessage", { chat_id: Number(c.ext), text, disable_web_page_preview: true });
+    if (r.ok) await db().insert(schema.messages).values({ conversationId: c.id, direction: "bot", text });
+  }
 }

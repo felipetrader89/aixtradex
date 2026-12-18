@@ -252,7 +252,7 @@ async function addMessage(conversationId: number, direction: "in" | "out" | "bot
     .set(
       direction === "in"
         ? { lastText: text.slice(0, 300), lastAt: new Date(), unread: sql`${schema.conversations.unread} + 1`, status: sql`case when ${schema.conversations.status} = 'new' then 'new' else 'pending' end` }
-        : { lastText: text.slice(0, 300), lastAt: new Date(), ...(direction === "out" ? { status: "answered" as const, unread: 0 } : {}) }
+        : { lastText: text.slice(0, 300), lastAt: new Date(), ...(direction === "out" ? { status: "answered" as const, unread: 0, needsHuman: false, followupAt: null } : {}) }
     )
     .where(eq(schema.conversations.id, conversationId));
 }
@@ -467,6 +467,18 @@ export async function ingestTelegram(update: AnyUpdate) {
       const welcome = await sendWelcome(token, chat, lang, first);
       await addMessage(conv.id, "bot", welcome);
     }
+  } else if (!isStart && cfg.autoReply !== false && (await getSetting("tg_business"))?.ai !== false) {
+    // 18/12: depois do menu, o bot responde com a IA (mesmo cérebro do privado do Alesson - lib/chat-ai.ts)
+    try {
+      const { answerConversation } = await import("@/lib/chat-ai");
+      const ai = await answerConversation({ token, convId: conv.id, photo: m.photo, tgUser: chat, username: m.from?.username, lang, name: name ?? null });
+      if (ai && ai !== "limit" && ai.reply) {
+        const r = await tg(token, "sendMessage", { chat_id: chat, text: ai.reply, disable_web_page_preview: true });
+        if (r.ok) await addMessage(conv.id, "bot", ai.reply);
+      }
+    } catch (e) {
+      console.error("bot chat ai", e);
+    }
   }
   if (!isStart) await notifyAdmin(`💬 Telegram: ${name ?? m.from?.username ?? "cliente"}`, text.slice(0, 140));
 }
@@ -526,7 +538,7 @@ export async function replyConversation(id: number, text: string, by: string) {
 }
 
 export async function setConversationStatus(id: number, status: "new" | "pending" | "answered" | "done") {
-  await db().update(schema.conversations).set({ status, ...(status === "done" ? { unread: 0 } : {}) }).where(eq(schema.conversations.id, id));
+  await db().update(schema.conversations).set({ status, ...(status === "done" ? { unread: 0, needsHuman: false, followupAt: null } : {}) }).where(eq(schema.conversations.id, id));
 }
 
 export async function saveBot(token: string, by: string) {

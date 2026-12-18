@@ -526,6 +526,13 @@
       "when": 1797800000000,
       "tag": "0074_max_risk",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1797810000000,
+      "tag": "0075_chat_ai",
+      "breakpoints": true
     }
   ]
 }

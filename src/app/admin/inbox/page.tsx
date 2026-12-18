@@ -12,6 +12,7 @@ import { runWeeklyDigest } from "@/lib/weekly-digest";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 import { FichaModal } from "@/components/admin/customer/FichaModal";
+import { CHAT_TAG_LABEL } from "@/lib/chat-ai";
 // quando chegou a última mensagem (agoText diz "online agora", que é coisa de cliente no painel)
 function when(d: Date) {
   const s = Math.round((Date.now() - d.getTime()) / 1000);
@@ -144,6 +145,22 @@ export default async function InboxPage({ searchParams }: Props) {
               <p className="mt-3 text-xs text-brand-ink-dim">Ainda não ligado a um cadastro{open.channel === "telegram" ? " (liga sozinho quando ele compartilha o telefone)" : ""}.</p>
             )}
           </Panel>
+          {(open.aiNote || open.needsHuman || (open.tags?.length ?? 0) > 0) && (
+            <Panel title="🤖 Leitura da IA">
+              {open.needsHuman && <p className="mb-2 rounded-lg border border-rose-400/40 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-100">🙋 Essa conversa precisa de você (some quando você responder ou resolver).</p>}
+              {open.aiNote && <p className="text-sm text-brand-ink">{open.aiNote}</p>}
+              {(open.tags?.length ?? 0) > 0 && (
+                <p className="mt-2 flex flex-wrap gap-1">
+                  {(open.tags ?? []).map((t) => (
+                    <span key={t} className="rounded bg-brand-surface-2 px-1.5 py-0.5 text-[11px] text-brand-ink-dim">
+                      {CHAT_TAG_LABEL[t] ?? t}
+                    </span>
+                  ))}
+                </p>
+              )}
+              {open.followupAt && <p className="mt-2 text-[11px] text-brand-ink-dim">Retomada automática em {fmtDateTime(open.followupAt)} se o cliente não responder.</p>}
+            </Panel>
+          )}
           <Panel title="Situação">
             <div className="grid grid-cols-2 gap-2">
               {COLS.map((col) => (
@@ -205,6 +222,17 @@ export default async function InboxPage({ searchParams }: Props) {
                     {x.unread > 0 && <span className="rounded-full bg-amber-400 px-1.5 text-[10px] font-bold text-amber-950">{x.unread}</span>}
                   </span>
                   <span className="mt-1 line-clamp-2 block text-xs text-brand-ink-dim">{x.lastText ?? "-"}</span>
+                  {/* 18/12: atendimento com IA - etiquetas e "precisa de você" */}
+                  {(x.needsHuman || (x.tags?.length ?? 0) > 0) && (
+                    <span className="mt-1.5 flex flex-wrap gap-1">
+                      {x.needsHuman && <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-200">🙋 precisa de você</span>}
+                      {(x.tags ?? []).slice(0, 3).map((t) => (
+                        <span key={t} className="rounded bg-brand-surface-2 px-1.5 py-0.5 text-[10px] text-brand-ink-dim">
+                          {CHAT_TAG_LABEL[t] ?? t}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                   <span className="mt-1 block text-[10px] text-brand-ink-dim">{when(x.lastAt)}</span>
                 </Link>
               ))}

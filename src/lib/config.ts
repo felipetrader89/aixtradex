@@ -93,7 +93,7 @@ type SettingsMap = {
   // 18/12: posts automáticos nos grupos (lib/tg-posts.ts) e sequência do privado (lib/tg-funnel.ts) - liga/desliga em Admin → Telegram
   tg_posting: { enabled?: boolean; slots?: Partial<Record<"s08" | "s14" | "s21" | "poll", boolean>>; targets?: boolean; targetsMax?: number; drip?: boolean; challenge?: boolean; at?: string; by?: string };
   // 18/12: Telegram Business (o bot atendendo o privado pessoal do Alesson) - conexão e conversas em que o Alesson respondeu (bot fica quieto)
-  tg_business: { id?: string; owner?: number; canReply?: boolean; enabled?: boolean; auto?: boolean; at?: string; quiet?: Record<string, number> };
+  tg_business: { id?: string; owner?: number; canReply?: boolean; enabled?: boolean; auto?: boolean; ai?: boolean; at?: string; quiet?: Record<string, number> };
   // 18/12: mensagens do bot no grupo pra apagar depois (resposta de comando, boas-vindas) e entradas únicas do login pelo Telegram
   tg_cleanup: { chat: string; msg: number; at: number }[];
   tg_magic: Record<string, number>;

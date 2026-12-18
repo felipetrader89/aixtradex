@@ -1259,6 +1259,11 @@ export const conversations = pgTable(
     lastText: text("last_text"),
     lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    // 2026-12-18: atendimento com IA (lib/chat-ai.ts) - etiquetas, próximo passo pro Alesson, precisa dele, retomada em 24 h
+    tags: text("tags").array(),
+    aiNote: text("ai_note"),
+    needsHuman: boolean("needs_human").notNull().default(false),
+    followupAt: timestamp("followup_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("conversations_channel_ext_uq").on(t.channel, t.externalId), index("conversations_status_idx").on(t.status, t.lastAt)]
 );

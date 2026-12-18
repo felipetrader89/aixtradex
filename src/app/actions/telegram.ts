@@ -123,6 +123,16 @@ export async function tgLinkCreateAction(form: FormData) {
   back(`Link "${name}" criado.`, false, "links");
 }
 
+// 18/12: atendimento com IA (privado do Alesson e bot) - liga/desliga
+export async function tgAiToggleAction(form: FormData) {
+  const admin = await requireAdmin();
+  const cur = (await getSetting("tg_business")) ?? {};
+  const ai = field(form, "ai") === "1";
+  await setSetting("tg_business", { ...cur, ai });
+  await logEvent(admin.email, "tg.ai", ai ? "atendimento com IA LIGADO" : "atendimento com IA desligado");
+  back(ai ? "A IA voltou a responder no Telegram." : "A IA parou de responder (o bot volta às respostas prontas).", false, "business");
+}
+
 export async function tgBusinessToggleAction(form: FormData) {
   const admin = await requireAdmin();
   const cur = (await getSetting("tg_business")) ?? {};
