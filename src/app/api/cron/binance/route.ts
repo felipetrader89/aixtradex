@@ -58,6 +58,10 @@ export async function POST(request: Request) {
     // 17/12: bot do Telegram - recuperar pedido não pago (1 h) e o funil do quadro do Atendimento
     await import("@/lib/tg-bot").then((m) => m.runTgRecovery()).catch((error) => console.error("tg recovery", error));
     await import("@/lib/tg-bot").then((m) => m.runTgFunnel()).catch((error) => console.error("tg funnel", error));
+    // 18/12: grupos do Telegram (limpeza, membros, grupo de clientes), posts com imagem nos horários e a sequência do privado
+    await import("@/lib/tg-groups").then((m) => m.runTgGroups()).catch((error) => console.error("tg groups", error));
+    await import("@/lib/tg-posts").then((m) => m.runTgPosts()).catch((error) => console.error("tg posts", error));
+    await import("@/lib/tg-funnel").then((m) => m.runTgDrip()).catch((error) => console.error("tg drip", error));
     // 2026-12-06: emails automáticos do teste grátis (falta ligar o robô, começou, 12 h pro fim, terminou)
     await import("@/lib/trial-nurture").then((m) => m.runTrialNurture()).catch((error) => console.error("trial nurture", error));
     // 2026-12-08: emails do primeiro acesso (licença paga sem conta MT4 / robô nunca conectou) - 1, 3 e 7 dias, 48 h entre um e outro

@@ -109,6 +109,8 @@ const ICONS: Record<string, React.ReactNode> = {
   swap: <path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3" />,
   // 2026-12-03: ícones das páginas e das Configurações do admin
   live: <path d="M3 12h4l2.5-6 4 12 2.5-6H21" />,
+  // 18/12: Telegram (avião de papel)
+  send: <path d="M21 3 3 10.4l6.8 2.6L21 3Zm0 0-11.2 10 2.7 7.5L21 3Z" />,
   cloud: <path d="M7 18.5a4.5 4.5 0 0 1-.7-8.95 6 6 0 0 1 11.6-1.05A4.75 4.75 0 0 1 17.25 18.5H7Z" />,
   signal: (
     <path d="M12 13v8M8.5 9.5a5 5 0 0 1 7 0M5.6 6.6a9 9 0 0 1 12.8 0M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" />

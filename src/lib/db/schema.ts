@@ -1363,3 +1363,94 @@ export const cloudEngineSignals = pgTable(
   },
   (t) => [index("cloud_engine_signals_created_idx").on(t.createdAt)]
 );
+
+// 2026-12-18: bot do Telegram nos GRUPOS - o grupo aberto (os 4 mil+) e o de clientes. role: open | clients | null (ainda não
+// escolhido no admin). rights = permissões que o bot recebeu; settings = horários/tópico/moderação do grupo (lib/tg-groups.ts).
+export type TgRights = { admin?: boolean; post?: boolean; delete?: boolean; ban?: boolean; invite?: boolean; pin?: boolean; topics?: boolean };
+export type TgGroupSettings = { posts?: boolean; thread?: number | null; clean?: boolean; antiLink?: boolean; welcome?: boolean; approve?: boolean; faq?: boolean; polls?: boolean };
+export const tgGroups = pgTable("tg_groups", {
+  chatId: text("chat_id").primaryKey(),
+  title: text("title"),
+  username: text("username"),
+  type: text("type"),
+  isForum: boolean("is_forum").notNull().default(false),
+  role: text("role"),
+  lang: text("lang").notNull().default("pt"),
+  botStatus: text("bot_status"),
+  rights: jsonb("rights").$type<TgRights>(),
+  settings: jsonb("settings").$type<TgGroupSettings>(),
+  members: integer("members"),
+  membersAt: timestamp("members_at", { withTimezone: true }),
+  inviteLink: text("invite_link"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const tgGroupDays = pgTable(
+  "tg_group_days",
+  {
+    chatId: text("chat_id").notNull(),
+    day: date("day").notNull(),
+    members: integer("members"),
+    joins: integer("joins").notNull().default(0),
+    leaves: integer("leaves").notNull().default(0),
+  },
+  (t) => [primaryKey({ name: "tg_group_days_pk", columns: [t.chatId, t.day] })]
+);
+// quem entrou/saiu (via = nome do link de convite usado; by_license = entrou no grupo de clientes aprovado pela licença)
+export const tgMembers = pgTable(
+  "tg_members",
+  {
+    chatId: text("chat_id").notNull(),
+    tgUser: text("tg_user").notNull(),
+    status: text("status").notNull(),
+    firstName: text("first_name"),
+    username: text("username"),
+    via: text("via"),
+    byLicense: boolean("by_license").notNull().default(false),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    joinedAt: timestamp("joined_at", { withTimezone: true }),
+    leftAt: timestamp("left_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ name: "tg_members_pk", columns: [t.chatId, t.tgUser] }), index("tg_members_user_idx").on(t.userId)]
+);
+// FUNIL: cada pessoa que chegou ao bot ou ao grupo (source = de onde veio: p<post>, join, group, organic...)
+export const tgLeads = pgTable(
+  "tg_leads",
+  {
+    tgUser: text("tg_user").primaryKey(),
+    firstName: text("first_name"),
+    username: text("username"),
+    lang: text("lang"),
+    source: text("source"),
+    lastSource: text("last_source"),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    joinedAt: timestamp("joined_at", { withTimezone: true }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    signedAt: timestamp("signed_at", { withTimezone: true }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    dripStep: integer("drip_step").notNull().default(0),
+    dripAt: timestamp("drip_at", { withTimezone: true }),
+    blockedAt: timestamp("blocked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("tg_leads_source_idx").on(t.source)]
+);
+// posts do bot nos grupos (key única = marca ANTES de enviar; starts = quantos tocaram no botão e abriram o bot)
+export const tgPosts = pgTable(
+  "tg_posts",
+  {
+    id: serial("id").primaryKey(),
+    key: text("key").notNull(),
+    chatId: text("chat_id").notNull(),
+    kind: text("kind").notNull(),
+    lang: text("lang"),
+    messageId: integer("message_id"),
+    status: text("status").notNull().default("sending"),
+    error: text("error"),
+    caption: text("caption"),
+    starts: integer("starts").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("tg_posts_key_uq").on(t.key), index("tg_posts_chat_idx").on(t.chatId, t.createdAt)]
+);

@@ -85,6 +85,22 @@ export function faqMenu(lang: Lang) {
   const rows = FAQ_KEYS.map((k) => [{ text: f.q[k], callback_data: `faq:${k}` }]);
   return { text: f.title, reply_markup: { inline_keyboard: [...rows, [{ text: f.human, callback_data: "human" }]] } };
 }
+// 18/12: resposta de dúvida por PALAVRA (grupo e privado do Alesson pelo Telegram Business - lá não tem botão de callback)
+const FAQ_WORDS: [FaqKey, RegExp][] = [
+  ["plans", /(pre[cç]o|quanto custa|valor|planos?|price|how much|cost|plans?|precio|cu[aá]nto cuesta|planes)/i],
+  ["pay", /(pagar|pagamento|pix|usdt|usdc|cart[aã]o|pay|payment|card|pago)/i],
+  ["install", /(instal|configur|webrequest|autotrading|install|setup|set up)w*/i],
+  ["demo", /(gr[aá]tis|teste|testar|demo|free|trial|prueba|probar)/i],
+  ["signals", /(sinais|sinal|signals?|se[nñ]ales?|connector)/i],
+  ["cloud", /(cloud|nuvem|sem mt4|without mt4|sin mt4)/i],
+  ["broker", /(corretora|broker|br[oó]ker|exness|fp ?markets|tickmill|vantage)/i],
+  ["safe", /(risco|seguro|seguran[cç]a|golpe|confi[aá]vel|risk|safe|scam|legit|riesgo|estafa)/i],
+];
+export function faqGuess(text: string): FaqKey | null {
+  return FAQ_WORDS.find(([, re]) => re.test(text))?.[0] ?? null;
+}
+export const faqAnswerText = (lang: Lang, k: FaqKey) => FAQ[lang].a[k];
+export type { FaqKey };
 function faqAnswer(lang: Lang, k: FaqKey) {
   const f = FAQ[lang];
   const extra: { text: string; url?: string; callback_data?: string }[][] = [];
@@ -265,6 +281,8 @@ export async function signupMessage(token: string, chat: number, m: { text?: str
       const user = await findOrCreateUser(f.email!, { name: f.name, country: countryName(f.phone!, f.lang), phone: f.phone, fillOnly: true });
       await createFreeTrial(user.id, f.login!);
       await linkChat(user.id, chat);
+      const { linkLead } = await import("@/lib/tg-funnel");
+      await linkLead(chat, user.id, true);
       const { recordActivity } = await import("@/lib/activity");
       await recordActivity("trial", user, `Plano grátis pelo Telegram · conta ${f.login}`);
       await setFlow(chat, null);
@@ -311,6 +329,8 @@ export async function linkFromStart(token: string, chat: number, payload: string
   const [u] = await db().select({ id: schema.users.id, name: schema.users.name, email: schema.users.email }).from(schema.users).where(eq(schema.users.id, id));
   if (!u) { await send(token, chat, LINKED[lang].bad); return; }
   await linkChat(u.id, chat);
+  const { linkLead } = await import("@/lib/tg-funnel");
+  await linkLead(chat, u.id, false);
   // a conversa do Atendimento desse chat passa a mostrar o cliente
   await db().update(schema.conversations).set({ userId: u.id, email: u.email }).where(and(eq(schema.conversations.channel, "telegram"), eq(schema.conversations.externalId, String(chat))));
   await logEvent("sistema", "tg.link", `${u.email} ligou o Telegram`);

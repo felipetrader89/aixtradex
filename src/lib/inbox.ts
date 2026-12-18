@@ -35,12 +35,24 @@ export async function tg<T = unknown>(token: string, method: string, body?: unkn
   return (await r.json().catch(() => ({ ok: false, description: `HTTP ${r.status}` }))) as { ok: boolean; result?: T; description?: string };
 }
 
+// 18/12: grupos (bot entrou/saiu, membros, pedidos de entrada) e Telegram Business (privado do Alesson)
+const ALLOWED_UPDATES = ["message", "callback_query", "my_chat_member", "chat_member", "chat_join_request", "business_connection", "business_message"];
+// reaponta o webhook com a lista nova de avisos (mesmo segredo) - botão do Admin → Telegram e depois de publicar
+export async function refreshWebhook() {
+  const token = await botToken();
+  const { secret } = await botSettings();
+  if (!token || !secret) return { ok: false, error: "bot não conectado" };
+  const hook = await tg(token, "setWebhook", { url: `${SITE}/api/telegram/webhook`, secret_token: secret, allowed_updates: ALLOWED_UPDATES, drop_pending_updates: false });
+  if (hook.ok) await applyBotProfile(token);
+  return hook.ok ? { ok: true } : { ok: false, error: hook.description ?? "erro" };
+}
+
 // conecta: confere o token (getMe) e aponta o webhook pro portal com um segredo (o Telegram manda no cabeçalho)
 export async function connectBot(token: string) {
   const me = await tg<{ username: string }>(token, "getMe");
   if (!me.ok || !me.result) return { ok: false as const, error: me.description ?? "token recusado" };
   const secret = randomBytes(24).toString("hex");
-  const hook = await tg(token, "setWebhook", { url: `${SITE}/api/telegram/webhook`, secret_token: secret, allowed_updates: ["message", "callback_query"], drop_pending_updates: false });
+  const hook = await tg(token, "setWebhook", { url: `${SITE}/api/telegram/webhook`, secret_token: secret, allowed_updates: ALLOWED_UPDATES, drop_pending_updates: false });
   if (!hook.ok) return { ok: false as const, error: hook.description ?? "webhook recusado" };
   await applyBotProfile(token);
   return { ok: true as const, username: me.result.username, secret };
@@ -335,9 +347,31 @@ async function onCallback(q: TgCallback) {
   }
 }
 
-// webhook do Telegram (só conversa privada)
-export async function ingestTelegram(update: { message?: TgMessage; callback_query?: TgCallback }) {
+// webhook do Telegram: conversa privada aqui; grupos em lib/tg-groups.ts; privado do Alesson (Business) em lib/tg-business.ts
+type AnyUpdate = {
+  message?: TgMessage;
+  callback_query?: TgCallback;
+  my_chat_member?: unknown;
+  chat_member?: unknown;
+  chat_join_request?: unknown;
+  business_connection?: unknown;
+  business_message?: unknown;
+};
+export async function ingestTelegram(update: AnyUpdate) {
   if (update.callback_query) return onCallback(update.callback_query);
+  if (update.my_chat_member || update.chat_member || update.chat_join_request || (update.message && update.message.chat.type !== "private")) {
+    const g = await import("@/lib/tg-groups");
+    if (update.my_chat_member) return g.onMyChatMember(update.my_chat_member as Parameters<typeof g.onMyChatMember>[0]);
+    if (update.chat_member) return g.onChatMember(update.chat_member as Parameters<typeof g.onChatMember>[0]);
+    if (update.chat_join_request) return g.onJoinRequest(update.chat_join_request as Parameters<typeof g.onJoinRequest>[0]);
+    if (update.message && /group/.test(update.message.chat.type)) return g.onGroupMessage(update.message as unknown as Parameters<typeof g.onGroupMessage>[0]);
+    return;
+  }
+  if (update.business_connection || update.business_message) {
+    const b = await import("@/lib/tg-business");
+    if (update.business_connection) return b.onBusinessConnection(update.business_connection as Parameters<typeof b.onBusinessConnection>[0]);
+    return b.onBusinessMessage(update.business_message as Parameters<typeof b.onBusinessMessage>[0]);
+  }
   const m = update.message;
   if (!m || m.chat.type !== "private" || m.from?.is_bot) return;
   const token = await botToken();
@@ -354,6 +388,17 @@ export async function ingestTelegram(update: { message?: TgMessage; callback_que
   const act = cmd ? CMD[cmd] : undefined;
   // /start L... = botão "Conectar Telegram" do Perfil
   const startPayload = /^\/start\s+(\S+)/.exec(m.text ?? "")?.[1];
+  // 18/12: funil - de onde veio (post do grupo, entrada no grupo, comando...)
+  if (/^\/start\b/.test(m.text ?? "") && m.from) {
+    const { noteStart } = await import("@/lib/tg-funnel");
+    await noteStart({ id: chat, first_name: m.from.first_name, username: m.from.username, language_code: m.from.language_code }, startPayload && !startPayload.startsWith("L") ? startPayload : undefined).catch((e) => console.error("tg funnel", e));
+  }
+  // 18/12: "Entrar pelo Telegram" (página de login) e /painel = entra sem código
+  if (startPayload === "login" || act === "panel") {
+    const { sendLoginButtons } = await import("@/lib/tg-login");
+    await sendLoginButtons(token, chat, lang);
+    return;
+  }
   if (startPayload?.startsWith("L")) {
     await linkFromStart(token, chat, startPayload, lang);
     return;
@@ -430,7 +475,11 @@ const REPLY_MAIL: Record<Lang, { subject: string; eyebrow: string; title: (n: st
 export async function replyConversation(id: number, text: string, by: string) {
   const [c] = await db().select().from(schema.conversations).where(eq(schema.conversations.id, id));
   if (!c) return { ok: false, error: "Conversa não encontrada." };
-  if (c.channel === "telegram") {
+  if (c.channel === "telegram" && c.externalId.startsWith("biz:")) {
+    const { replyBusiness } = await import("@/lib/tg-business");
+    const r = await replyBusiness(c.externalId, text);
+    if (!r.ok) return r;
+  } else if (c.channel === "telegram") {
     const token = await botToken();
     if (!token) return { ok: false, error: "O bot do Telegram não está conectado." };
     const r = await tg(token, "sendMessage", { chat_id: Number(c.externalId), text });

@@ -6,6 +6,8 @@ import { PortalHeader } from "@/components/portal/ui";
 import { RobotAvatar } from "@/components/brand/RobotAvatar";
 import { AvatarPicker, ProfileForm } from "@/components/account/ProfileEditor";
 import { TelegramCard } from "@/components/account/TelegramCard";
+import { userTier } from "@/lib/entitlements";
+import { clientsGroupLink } from "@/lib/tg-groups";
 import { telegramLinkUrl } from "@/lib/tg-bot";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -26,6 +28,10 @@ export default async function ProfilePage({ params }: Props) {
   const user = await requireCustomer(locale);
   const t = await getTranslations("Portal.me");
   const ta = await getTranslations("Account");
+  // 18/12: grupo de clientes no Telegram (só plano pago; o bot aprova a entrada pela licença)
+  const tier = await userTier({ id: user.id });
+  const paidPlan = Boolean(tier && tier !== "free");
+  const groupUrl = paidPlan ? await clientsGroupLink().catch(() => null) : null;
   const [{ licenses, rows }, orders, [tgu]] = await Promise.all([loadAccountsWithStats(user.id), loadOrders(user.id), db().select({ chat: schema.users.tgChat, notify: schema.users.tgNotify }).from(schema.users).where(eq(schema.users.id, user.id))]);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
   const now = new Date().getTime();
@@ -76,7 +82,7 @@ export default async function ProfilePage({ params }: Props) {
 
       {/* 17/12: Telegram ligado ao cadastro (avisos e atendimento pelo bot) */}
       <section className="rounded-2xl border border-brand-accent/30 bg-brand-surface p-4 sm:p-5">
-        <TelegramCard linked={Boolean(tgu?.chat)} notify={tgu?.notify !== false} linkUrl={telegramLinkUrl(user.id)} />
+        <TelegramCard linked={Boolean(tgu?.chat)} notify={tgu?.notify !== false} linkUrl={telegramLinkUrl(user.id)} groupUrl={groupUrl} paid={paidPlan} />
       </section>
 
       <section className="rounded-2xl border border-brand-hairline bg-brand-surface p-4 sm:p-5">

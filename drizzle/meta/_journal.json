@@ -498,6 +498,13 @@
       "when": 1797760000000,
       "tag": "0070_users_telegram",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797770000000,
+      "tag": "0071_telegram_groups",
+      "breakpoints": true
     }
   ]
 }

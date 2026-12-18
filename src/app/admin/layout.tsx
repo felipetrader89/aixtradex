@@ -95,6 +95,8 @@ export default async function AdminLayout({
     { href: "/admin/customers", label: "Clientes", icon: "customers", group: "Clientes" },
     { href: "/admin/accounts", label: "Contas MT4", icon: "accounts", group: "Clientes" },
     { href: "/admin/inbox", label: "Atendimento", icon: "support", count: inbox.n, group: "Clientes" },
+    // 18/12: bot do Telegram nos grupos - posts com imagem, funil, grupo de clientes, privado do Alesson
+    { href: "/admin/telegram", label: "Telegram", icon: "send", group: "Clientes" },
     { href: "/admin/claims", label: "Pedidos de acesso", icon: "claims", count: claims.n, group: "Clientes" },
     { href: "/admin/emails", label: "Emails", icon: "mail", group: "Clientes" },
     // 2026-12-11: Ai X Cortex - o cérebro da Ai X (fichas das estratégias, fontes e provas)

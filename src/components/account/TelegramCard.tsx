@@ -7,12 +7,13 @@ import { tgNotifyAction, tgUnlinkAction } from "@/app/actions/profile";
 
 // 17/12 (Alesson): CONECTAR TELEGRAM no Perfil - liga o Telegram ao cadastro (o bot reconhece o cliente) e os avisos do sininho
 // (sinais, alvos, meta do dia, robô parado, plano vencendo) chegam também pelo Telegram.
-export function TelegramCard({ linked, notify, linkUrl }: { linked: boolean; notify: boolean; linkUrl: string }) {
+export function TelegramCard({ linked, notify, linkUrl, groupUrl, paid }: { linked: boolean; notify: boolean; linkUrl: string; groupUrl?: string | null; paid?: boolean }) {
   const t = useTranslations("Portal.me.tg");
   const router = useRouter();
   const [on, setOn] = useState(notify);
   const [pending, start] = useTransition();
   return (
+    <div className="flex flex-col gap-4">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-brand-ink">
@@ -57,6 +58,19 @@ export function TelegramCard({ linked, notify, linkUrl }: { linked: boolean; not
         <a href={linkUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-brand-bg hover:brightness-110">
           {t("connect")}
         </a>
+      )}
+    </div>
+      {/* 18/12: grupo de clientes (o bot aprova a entrada pela licença) */}
+      {groupUrl && paid && (
+        <div className="flex flex-col gap-3 border-t border-brand-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-brand-ink">👥 {t("group")}</p>
+            <p className="mt-1 text-xs leading-relaxed text-brand-ink-dim">{t("groupBody")}</p>
+          </div>
+          <a href={groupUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full border border-brand-accent/60 px-5 py-2.5 text-center text-sm font-bold text-brand-accent hover:bg-brand-accent/10">
+            {t("groupBtn")}
+          </a>
+        </div>
       )}
     </div>
   );

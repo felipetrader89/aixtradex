@@ -1434,7 +1434,10 @@
       ],
       "noAccount": "No account yet?",
       "trial": "Start free"
-    }
+    },
+    "tgLogin": "Sign in with Telegram",
+    "tgHint": "Already connected Telegram in your Profile? Sign in without a code through the bot.",
+    "tgExpired": "The Telegram sign-in link expired or was already used. Ask the bot for a new one (/dashboard) or sign in with your email."
   },
   "Account": {
     "payIntroAuto": "Pay exactly {amount} USDT or USDC (Binance Pay or the USDT/USDC wallets below). Confirmation is automatic within a few minutes. Order {code}.",
@@ -3342,7 +3345,11 @@
         "linkedBody": "The Ai X bot knows who you are: support is faster and alerts arrive on Telegram.",
         "notify": "Get the alerts on Telegram",
         "connect": "Connect Telegram",
-        "unlink": "Disconnect"
+        "unlink": "Disconnect",
+        "group": "Clients group on Telegram",
+        "groupBody": "A group just for paid plans: notices, tips and direct talk with Alesson. The bot approves your entry right away (your Telegram must be connected above).",
+        "groupBtn": "Join the group",
+        "groupLocked": "The clients group is for active paid plans."
       }
     },
     "roomSig": {
