@@ -95,6 +95,8 @@ type SettingsMap = {
   // 18/12: Telegram Business (o bot atendendo o privado pessoal do Alesson) - conexão e conversas em que o Alesson respondeu (bot fica quieto)
   tg_business: { id?: string; owner?: number; canReply?: boolean; enabled?: boolean; auto?: boolean; ai?: boolean; at?: string; quiet?: Record<string, number> };
   // 18/12: mensagens do bot no grupo pra apagar depois (resposta de comando, boas-vindas) e entradas únicas do login pelo Telegram
+  // 18/12: resumo da semana da conta no Telegram (sábado) - lib/tg-weekly.ts
+  tg_weekly: { enabled?: boolean; lastRun?: string };
   tg_cleanup: { chat: string; msg: number; at: number }[];
   tg_magic: Record<string, number>;
   // 18/12: desafio da semana (lib/tg-challenge.ts) - semana (segunda em Brasília) -> sorteio e ganhador

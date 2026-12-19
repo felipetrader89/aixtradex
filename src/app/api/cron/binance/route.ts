@@ -64,6 +64,8 @@ export async function POST(request: Request) {
     await import("@/lib/tg-funnel").then((m) => m.runTgDrip()).catch((error) => console.error("tg drip", error));
     // 18/12: retomada da conversa dentro das 24 h (atendimento com IA)
     await import("@/lib/tg-business").then((m) => m.runChatFollowups()).catch((error) => console.error("chat followups", error));
+    // 18/12: resumo da semana da conta no Telegram (sábado a partir das 12h UTC)
+    await import("@/lib/tg-weekly").then((m) => m.runTgWeekly()).catch((error) => console.error("tg weekly", error));
     // 2026-12-06: emails automáticos do teste grátis (falta ligar o robô, começou, 12 h pro fim, terminou)
     await import("@/lib/trial-nurture").then((m) => m.runTrialNurture()).catch((error) => console.error("trial nurture", error));
     // 2026-12-08: emails do primeiro acesso (licença paga sem conta MT4 / robô nunca conectou) - 1, 3 e 7 dias, 48 h entre um e outro

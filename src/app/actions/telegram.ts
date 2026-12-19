@@ -123,6 +123,16 @@ export async function tgLinkCreateAction(form: FormData) {
   back(`Link "${name}" criado.`, false, "links");
 }
 
+// 18/12: resumo da semana da conta no Telegram (sábado) - liga/desliga
+export async function tgWeeklyToggleAction(form: FormData) {
+  const admin = await requireAdmin();
+  const cur = (await getSetting("tg_weekly")) ?? {};
+  const enabled = field(form, "on") === "1";
+  await setSetting("tg_weekly", { ...cur, enabled });
+  await logEvent(admin.email, "tg.weekly", enabled ? "resumo da semana no Telegram LIGADO" : "desligado");
+  back(enabled ? "O resumo da semana volta a sair todo sábado." : "O resumo da semana no Telegram foi desligado.", false, "business");
+}
+
 // 18/12: atendimento com IA (privado do Alesson e bot) - liga/desliga
 export async function tgAiToggleAction(form: FormData) {
   const admin = await requireAdmin();

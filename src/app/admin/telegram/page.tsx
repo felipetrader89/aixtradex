@@ -6,7 +6,7 @@ import { settingsOf } from "@/lib/tg-groups";
 import { POST_LABEL, kindFor, type PostKind } from "@/lib/tg-posts";
 import { funnelBoard } from "@/lib/tg-funnel";
 import { challengeParticipants, challengeState } from "@/lib/tg-challenge";
-import { tgAiToggleAction, tgBusinessToggleAction, tgGroupRefreshAction, tgGroupSaveAction, tgLinkCreateAction, tgPostNowAction, tgPostingSaveAction, tgPreviewToMeAction, tgRefreshAction } from "@/app/actions/telegram";
+import { tgAiToggleAction, tgWeeklyToggleAction, tgBusinessToggleAction, tgGroupRefreshAction, tgGroupSaveAction, tgLinkCreateAction, tgPostNowAction, tgPostingSaveAction, tgPreviewToMeAction, tgRefreshAction } from "@/app/actions/telegram";
 import { AdminTop } from "@/components/admin/AdminTop";
 import { Badge, Flash, Panel, adminBtn, adminBtnGhost, adminInput, adminLabel, fmtDateTime } from "@/components/admin/ui";
 
@@ -37,10 +37,11 @@ export default async function TelegramPage({ searchParams }: Props) {
   const { msg, err } = await searchParams;
   const bot = await botSettings();
   const { dow, today, weekAgo } = clock();
-  const [groups, posting, biz, links, board, lastPosts, days, viaRows] = await Promise.all([
+  const [groups, posting, biz, weekly, links, board, lastPosts, days, viaRows] = await Promise.all([
     db().select().from(schema.tgGroups).orderBy(desc(schema.tgGroups.members)),
     getSetting("tg_posting").then((v) => v ?? {}),
     getSetting("tg_business").then((v) => v ?? {}),
+    getSetting("tg_weekly").then((v) => v ?? {}),
     getSetting("tg_links").then((v) => v ?? []),
     funnelBoard(30).catch(() => ({ rows: [], posts: [], total: { leads: 0, started: 0, signed: 0, paid: 0, drip: 0 } })),
     db().select().from(schema.tgPosts).orderBy(desc(schema.tgPosts.createdAt)).limit(12),
@@ -433,6 +434,11 @@ export default async function TelegramPage({ searchParams }: Props) {
                 : "🤖 IA ligada: lê a mensagem (e as fotos), responde no idioma da pessoa, nunca fala preço (só 'comece grátis'), marca a conversa com etiquetas e avisa no seu celular quando precisa de você (pagamento, reclamação, compra do HFT...)."}{" "}
               Você escreveu na conversa = o bot fica quieto 12 h nela. Tudo aparece no Atendimento com &quot;(seu privado)&quot; no nome. A IA também responde no privado do @AiXTradeXBot.
             </p>
+            <form action={tgWeeklyToggleAction} className="flex flex-wrap items-center gap-2">
+              <input type="hidden" name="on" value={weekly.enabled === false ? "1" : "0"} />
+              <span className="text-xs text-brand-ink-dim">📊 Resumo da semana da conta no Telegram (sábado, pra quem ligou o Telegram): {weekly.enabled === false ? "desligado" : "ligado"}{weekly.lastRun ? ` · último ${fmtDateTime(new Date(weekly.lastRun))}` : ""}</span>
+              <button type="submit" className={adminBtnGhost}>{weekly.enabled === false ? "Ligar" : "Desligar"}</button>
+            </form>
             <form action={tgAiToggleAction}>
               <input type="hidden" name="ai" value={biz.ai === false ? "1" : "0"} />
               <button type="submit" className={biz.ai === false ? adminBtn : adminBtnGhost}>
