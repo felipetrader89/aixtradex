@@ -80,9 +80,9 @@ export async function accountsOf(userId: string, from: Date, to: Date): Promise<
       select distinct a.login from license_accounts a join licenses l on l.id = a.license_id
       where l.user_id = ${userId} and l.status = 'active' and (l.expires_at is null or l.expires_at > now())
     ), tr as (
-      select login, symbol, net::numeric v from robot_trades where login in (select login from logins) and close_at >= ${from} and close_at < ${to}
+      select login, symbol, net::numeric v from robot_trades where login in (select login from logins) and close_at >= ${from.toISOString()}::timestamptz and close_at < ${to.toISOString()}::timestamptz
       union all
-      select login, symbol, profit::numeric v from connector_trades where login in (select login from logins) and close_at >= ${from} and close_at < ${to}
+      select login, symbol, profit::numeric v from connector_trades where login in (select login from logins) and close_at >= ${from.toISOString()}::timestamptz and close_at < ${to.toISOString()}::timestamptz
     )
     select g.login, coalesce(count(tr.v), 0)::int n, coalesce(count(*) filter (where tr.v > 0), 0)::int wins, coalesce(sum(tr.v), 0)::text net,
       (select s.balance::text from account_stats s where s.login = g.login order by s.reported_at desc limit 1) bal,
